@@ -115,7 +115,9 @@ read. Names update the shared caches consumed by menu rows, list titles,
 mailbox headers, contact-list choosers and lifecycle menus/dashboard labels.
 Cached Inbox rows, the open conversation and contact field choices retain
 their stable stage keys and take their visible stage names from the changed
-definitions. No customer-record collection is reloaded for a stage rename.
+definitions. No customer-record collection is reloaded for a stage rename. Removed or
+inaccessible stage authorities also retire cached conversation stage chips and
+field choices; temporary provider outages retain the last valid labels.
 Team-bound user hints remain on the ephemeral lane: the current replay ledger
 does not store the owner/team conjunction, and must not replay them as unrestricted
 user events. A reconnect bootstraps mounted metadata collections once. Per-row
@@ -130,6 +132,18 @@ change producer. The precise remaining dependency is a provider callback that
 validates the bound authority and advances that authority's metadata revision.
 The existing id-only `crm-stages` consumer then reads fresh definitions for each
 eligible viewer. Nessie does not mirror CRM records or infer changes by polling.
+
+A changed mailbox's exact directory presenter also returns the current
+administrator's optional Add channel choice. The Clients endpoint cache patches
+that one choice beside the connected-mail row. Enrolling/removing an endpoint
+hints its mailbox too, so the choice disappears/reappears without reading all
+endpoints. Directory timestamps are stable within a transaction: PostgreSQL
+coalesces repeated hints for the same entity and audience in a bulk import.
+
+The exact mailbox presenter authorizes the account and Add channel choice
+independently. An admitted team administrator can receive a shared mailbox
+choice when mail-reader entitlement provides no account row. An absent account
+never creates a mail-reader grant.
 
 ## People
 
@@ -194,13 +208,6 @@ removed UOA people cannot be reintroduced by retained local membership rows.
 A context-free machine purpose cannot acquire a human directory. Explicit
 recipient-id alert paths retain their existing admission. Local-install textual
 mention candidates require the selected team and exclude UOA-subject rows.
-A changed mailbox's exact directory presenter also returns the current
-administrator's optional Add channel choice. The Clients endpoint cache patches
-that one choice beside the connected-mail row. Enrolling/removing an endpoint
-hints its mailbox too, so the choice disappears/reappears without reading all
-endpoints. Directory timestamps are stable within a transaction: PostgreSQL
-coalesces repeated hints for the same entity and audience in a bulk import.
-
 Documents space- and folder-access changes also recheck only already loaded page IDs: a direct
 page share can remain entitled when the viewer cannot read the whole space.
 Folder changes repair loaded Get Info locations as well as Finder captions.
