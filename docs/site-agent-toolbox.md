@@ -219,6 +219,9 @@ route templates, tool name and outcome only. It never supplies previous-page
 assistant prose, page-derived field values, results or control references to
 the next page. One request runs for at most 24 model rounds; session quotas
 still apply. Navigation uses observed controls and the existing Back resolver.
+For `page_back`, the resolver omits the assistant's own rail owner while retaining
+the current page's dialog and nested-stage owners. This lets the assistant leave
+an editor or close a business dialog without dismissing its own conversation.
 
 Live verification additionally requires the existing Ledger base URL/app bearer,
 UOA config signing key id/private key, UOA client secret/domain/config URL and

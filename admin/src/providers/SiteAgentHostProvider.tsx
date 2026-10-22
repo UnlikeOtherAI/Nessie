@@ -74,11 +74,9 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
       pageAddress: () => siteAgentPageAddress(window.location),
       roots: () => isCurrentTeamContent(content) ? siteAgentPageRoots(document) : [], showHelp: show,
-      back: () => latest.current.navigation?.performBack(),
+      back: () => latest.current.navigation?.performBackExcludingOwner('overlay:site-agent-global-rail'),
       onState: (state) => {
         if (state !== 'closed') return
-        const debug = Reflect.get(window, '__siteAgentJourneyFixture') as { events?: string[] } | undefined
-        debug?.events?.push(new Error('host closed').stack ?? 'host closed')
         setChatOpen(false)
         setActionHidden(false)
         const rail = currentRail()
