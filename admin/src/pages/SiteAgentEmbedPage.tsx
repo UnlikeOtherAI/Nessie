@@ -73,7 +73,8 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
     if (signingIn) return
     setSigningIn(true)
     setError(null)
-    try { await signInSiteAgent(publicId, auth.redeemLoginCode) }
+    try { await signInSiteAgent(publicId, (code) => auth.redeemLoginCode(code,
+      requestedOrigin ? { installationId: publicId, hostOrigin: requestedOrigin } : undefined), requestedOrigin ?? undefined) }
     catch { setError('signIn') }
     finally { setSigningIn(false) }
   }

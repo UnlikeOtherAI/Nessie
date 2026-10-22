@@ -52,13 +52,18 @@ export const redeemSessionDebugCode = async (
 ): Promise<SessionPayload> => {
   const { getBaseUrl } = await import('./api-client')
   const { mintAccountSlot } = await import('./account-slots')
-  const accountSlot = mintAccountSlot()
+  const accountSlot = siteAgent ? null : mintAccountSlot()
   const response = await fetch(`${getBaseUrl()}/api/auth/debug-login/redeem`, {
-    method: 'POST', credentials: 'include',
-    headers: { 'Content-Type': 'application/json', 'x-nessie-account-slot': accountSlot },
+    method: 'POST', credentials: siteAgent ? 'omit' : 'include',
+    headers: { 'Content-Type': 'application/json', ...(accountSlot ? { 'x-nessie-account-slot': accountSlot } : {}) },
     body: JSON.stringify({ token, ...(siteAgent ? { siteAgent } : {}) }),
   })
   if (!response.ok) throw new Error('This code expired, was renewed, or was already used.')
-  const body = await response.json() as { data: SessionPayload }
+  const body = await response.json() as { data: SessionPayload & { frameRefreshToken?: string } }
+  if (siteAgent) {
+    if (!body.data.frameRefreshToken) throw new Error('Missing frame renewal handle')
+    const { adoptSiteAgentFrameSession } = await import('./site-agent-frame-refresh')
+    adoptSiteAgentFrameSession(body.data.frameRefreshToken)
+  }
   return { ...body.data, accountSlot }
 }

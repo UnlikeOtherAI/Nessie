@@ -68,3 +68,9 @@ requires the same target in the body and verifies the current registration and
 UOA exchange before issuing a frame session. The underlying UOA grant remains
 the one-use and source-revocation authority; raw debug codes cannot impersonate
 this host-context contract. See [the SDK guide](../testing/site-agent-embed-sdk.md).
+
+Site-agent redemption returns a rotating opaque `frameRefreshToken` instead of
+setting a browser refresh cookie. It renews through the shared refresh
+coordinator’s frame transport and expires locally within 30 minutes of the last
+renewal; exact-family disposal never signs out the source. The ordinary debug
+login response and its cookie/account-slot contract remain unchanged.

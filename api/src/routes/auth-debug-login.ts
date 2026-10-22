@@ -129,10 +129,11 @@ export const registerAuthDebugLoginRoutes = (
       const session = await deps.buildSessionForUser({ userId: user.id,
         organizationId: context.organizationId, projectId: context.projectId,
         teamId: context.teamId, roles: [roles.orgRole], providerId: 'uoa', providerType: 'uoa', uoaIdentity })
-      await issueRefreshCookie(request, reply, { userId: user.id, organizationId: context.organizationId,
+      const refresh = await issueRefreshCookie(request, reply, { frameSession: Boolean(handoff),
+        userId: user.id, organizationId: context.organizationId,
         sessionId: session.sessionId, providerId: 'uoa', providerType: 'uoa',
         uoaSession: { exchange, identity: uoaIdentity } })
-      return createApiResponse({ token: session.token,
+      return createApiResponse({ token: session.token, ...(refresh ?? {}),
         me: MeResponseSchema.parse(await upstream.buildMe(deps.prisma, user, session.claims, deps.config)) })
     } catch {
       return sendApiError(reply, 401, 'LOGIN_CODE_INVALID', 'This login code expired, was renewed, or was already used.')

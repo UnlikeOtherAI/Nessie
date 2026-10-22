@@ -22,7 +22,7 @@ export type PageToolOptions = {
   epoch: () => string
   roots: () => readonly Element[]
   showHelp: (mode: 'help' | 'chat') => void | boolean
-  back: () => void | boolean
+  back: () => void | boolean | Promise<void | boolean>
   allowNavigation?: (destination: URL) => boolean
   beforeAction?: () => Promise<void>
   available?: () => boolean
@@ -332,7 +332,7 @@ export const createPageTools = (options: PageToolOptions) => {
     }
     if (name === 'page_back') {
       if (!keysAre(args, [])) return failed('invalid_arguments')
-      if (options.back() === false) return { status: 'unsupported', error: 'navigation_unavailable' }
+      if (await options.back() === false) return { status: 'unsupported', error: 'navigation_unavailable' }
       observer.invalidate()
       return { status: 'dispatched' }
     }

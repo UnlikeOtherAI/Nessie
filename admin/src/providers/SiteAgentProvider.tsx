@@ -165,7 +165,12 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     setError(null)
     setScreenshot(null)
     setSaved(null)
-    retire()
+    pageSync.current = pageSync.current.catch(() => {
+      const remote = latest.current.transport?.getPage()
+      const template = remote?.routeTemplate ?? siteAgentRouteTemplate(latest.current.location.pathname)
+      if (!template) throw new Error('page_unavailable')
+      return latest.current.api.page(epoch.current, template, instance.current)
+    })
     const goal = { role: 'user' as const, content: message.trim().slice(0, 4000) }
     const conversation = [...inference.current, goal].slice(-20)
     let conversationEpoch = epoch.current
@@ -246,7 +251,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     } finally {
       if (active.current === controller) { active.current = null; if (mounted.current) setBusy(false) }
     }
-  }, [enabled, retire])
+  }, [enabled])
 
   const saveProcedure = useCallback(async (candidate: string) => {
     if (!observation || observation.epoch !== epoch.current || saving || !candidate.trim()) return

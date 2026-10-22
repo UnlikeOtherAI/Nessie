@@ -1,4 +1,4 @@
-import type { BillingCreditAmount, BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingCreditAmount, BillingCreditsManagerV1, BillingCreditsV1 } from '@unlikeotherai/billing-statement-protocol'
 
 type CreditOffer = BillingCreditsManagerV1['funding_policy']['offers'][number]
 type ReloadOption = BillingCreditsManagerV1['automatic_top_up']['options'][number]
@@ -70,3 +70,6 @@ t: Translate, locale?: string): string => t('autoTopUp.option', {
  */
 export const regionCurrencyValue = <T extends { currency: string }>(value: T | null | undefined): T | null =>
   value && value.currency !== 'USD' ? value : null
+
+export const isManagerCredits = (credits: BillingCreditsV1): credits is BillingCreditsManagerV1 =>
+  credits.viewer.role === 'billing_manager'

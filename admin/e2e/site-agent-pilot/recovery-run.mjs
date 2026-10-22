@@ -36,6 +36,7 @@ try {
       route.fulfill({ contentType: 'text/html', body: documents[0] }))
     await context.route('**/site-agent/embed/*', (route) => route.fulfill({ contentType: 'text/html', body: documents[1] }))
     await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: { teamId, signedIn: true } }))
+    await context.route('**/api/auth/site-agent/end', (route) => route.fulfill({ json: { data: { ended: true } } }))
     await context.route('**/api/auth/debug-login/*', (route) => {
       const input = route.request().postDataJSON()
       if (route.request().url().endsWith('/issue')) {
@@ -46,7 +47,7 @@ try {
       }
       assert.equal(input.token, 'nessie-site-session-v1.fixture')
       assert.equal(input.siteAgent.installationId, publicId)
-      return route.fulfill({ json: { data: { token: 'fixture-isolated-session' } } })
+      return route.fulfill({ json: { data: { token: 'fixture-isolated-session', frameRefreshToken: 'f'.repeat(43) } } })
     })
     await context.route('**/api/billing/**', async (route) => {
       const path = new URL(route.request().url()).pathname

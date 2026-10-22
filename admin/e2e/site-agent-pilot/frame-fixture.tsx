@@ -38,7 +38,7 @@ const FrameFixture = () => {
     setAuthenticated(true)
   }
   const session = { me: authenticated ? me : null, sessionState: authenticated ? 'authenticated' : 'unauthenticated',
-    redeemLoginCode: signIn, switchUoaTeam: async () => undefined } as unknown as AuthSessionContextValue
+    readCurrentAccountSlot: () => null, redeemLoginCode: signIn, switchUoaTeam: async () => undefined } as unknown as AuthSessionContextValue
   const network = createApiClient({ baseUrl: location.origin,
     token: authenticated ? `frame-fixture-${fixtureAuth.teamId}` : null })
   const get: typeof network.get = (path, schema) => (path.startsWith('/api/site-agent/') || path.startsWith('/api/billing/')) ? network.get(path, schema)

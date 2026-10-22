@@ -24,6 +24,8 @@ import {
   storeToken,
   type StoredTokenMode,
 } from '../lib/storage'
+import { isSiteAgentFrame } from '../lib/site-agent-frame-session'
+import { refreshSiteAgentFrameSession } from '../lib/site-agent-frame-refresh'
 import { getBaseUrl } from '../lib/api-client'
 import { setActiveWebPushUser } from '../lib/web-push'
 import { activateTeamContent, retireTeamContent } from '../lib/team-content-context'
@@ -75,10 +77,12 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   const accountSlotRef = useRef<string | null>(startup.accountSlot)
   // Admin (web) supplies the Vite-resolved base URL; @nessie/client-core stays
   // env-agnostic. localStorage is the web TokenStore backing.
-  const authApi = useMemo(() => createAuthSessionApi(getBaseUrl(), {
-    accountSlot: () => accountSlotRef.current,
-    sessionClient: getSessionClientType,
-  }), [])
+  const authApi = useMemo(() => {
+    const api = createAuthSessionApi(getBaseUrl(), {
+      accountSlot: () => accountSlotRef.current, sessionClient: getSessionClientType,
+    })
+    return isSiteAgentFrame() ? { ...api, refresh: refreshSiteAgentFrameSession } : api
+  }, [])
   // Session restoration is one lifecycle, not a side effect of token changes:
   // keep its callback stable while still reading the latest login/logout token.
   const tokenRef = useRef(token)
