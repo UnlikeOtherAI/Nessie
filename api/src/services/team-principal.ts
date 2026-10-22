@@ -4,7 +4,6 @@ import { projectOrganizationWideMemberships } from '@nessie/team-admin'
 import { enqueueAutomaticMembershipProvisioning } from './automatic-membership/signin.js'
 import { lockExternalOrganization } from './external-organization.js'
 import { seedDefaultPolicies } from './policy-seed.js'
-import { syncProfileMirrorFromClaims } from './uoa-profile-mirror.js'
 import { projectUoaRoles, type UoaRoleClaims } from './uoa-roles.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 
@@ -26,16 +25,14 @@ export class UoaSubjectConflictError extends Error {
 
 export type PrincipalIdentityInput = {
   avatarUrl?: string
-  // What the provider asserted, if anything. A row created without one is named
-  // by its email address until the provider supplies a name — Nessie does not
-  // manufacture one (see `identity-display.ts`).
+  // Transient provider assertions. Only generic OIDC principals store them;
+  // UOA principals retain their stable subject and resolve profiles upstream.
   displayName?: string
   email: string
   uoaSub?: string
 }
 
-// A brand-new row still needs a value in the non-null column. The email address
-// is the honest placeholder: it is what we actually know about the person.
+// Generic OIDC principals preserve their existing email/display behavior.
 const initialDisplayName = (input: PrincipalIdentityInput): string =>
   input.displayName?.trim() || input.email
 
@@ -109,15 +106,13 @@ const resolvePrincipalUser = async (
     // update is needed — no competing claim can interleave.
     await transaction.user.update({
       where: { id: byEmail.id },
-      data: { uoaSub: input.uoaSub },
+      data: { uoaSub: input.uoaSub, email: null, displayName: null, avatarUrl: null,
+        avatarAttachmentId: null, passwordHash: null },
     })
     return { id: byEmail.id }
   }
   return transaction.user.create({
     data: {
-      avatarUrl: input.avatarUrl,
-      displayName: initialDisplayName(input),
-      email: input.email,
       uoaSub: input.uoaSub,
     },
     select: { id: true },
@@ -282,13 +277,12 @@ export const ensureTeamPrincipal = async (
   }
   await advisoryLock(transaction, `nessie:uoa-principal:${input.email}`)
   const user = await resolvePrincipalUser(transaction, input)
-  // The profile columns are a mirror of the provider's claims, not a Nessie
-  // record: re-sync them from this exchange's verified assertions so a rename
-  // or a new picture in UOA propagates instead of being frozen at provisioning.
-  await syncProfileMirrorFromClaims(transaction, user.id, {
-    avatarUrl: input.avatarUrl,
-    displayName: input.displayName,
-  })
+  if (!input.uoaSub && (input.displayName?.trim() || input.avatarUrl?.trim())) {
+    await transaction.user.update({ where: { id: user.id }, data: {
+      ...(input.displayName?.trim() ? { displayName: input.displayName.trim() } : {}),
+      ...(input.avatarUrl?.trim() ? { avatarUrl: input.avatarUrl.trim() } : {}),
+    } })
+  }
   const firstOrgMember = input.externalOrgId
     ? await isFirstOrganizationMember(transaction, input.organizationId)
     : false

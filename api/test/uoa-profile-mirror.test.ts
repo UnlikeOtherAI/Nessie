@@ -1,98 +1,37 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import pg from 'pg'
 
-import type { PrismaClient } from '@prisma/client'
+const databaseUrl = process.env.DATABASE_URL
 
-import { syncProfileMirrorFromClaims } from '../src/services/uoa-profile-mirror.js'
-
-const userId = '00000000-0000-4000-8000-00000000000a'
-
-type Row = { avatarUrl: string | null; displayName: string }
-
-const makePrisma = (row: Row | null) => {
-  const updates: Array<Record<string, unknown>> = []
-  const prisma = {
-    user: {
-      findUnique: async ({ where }: { where: { id: string } }) => {
-        assert.equal(where.id, userId)
-        return row
-      },
-      update: async ({ data, where }: { data: Record<string, unknown>; where: { id: string } }) => {
-        assert.equal(where.id, userId)
-        updates.push(data)
-        return {}
-      },
-    },
-  } as unknown as PrismaClient
-
-  return { prisma, updates }
-}
-
-test('a changed name or picture is written back to the mirror', async () => {
-  const { prisma, updates } = makePrisma({
-    avatarUrl: 'https://uoa.test/old.png',
-    displayName: 'ada.lovelace@example.com',
+test('UOA profile migration removes SSO copies, preserves local profiles, and prevents reintroduction',
+  { skip: !databaseUrl }, async () => {
+    const client = new pg.Client({ connectionString: databaseUrl })
+    await client.connect()
+    const schema = `identity_${randomUUID().replaceAll('-', '')}`
+    try {
+      await client.query('BEGIN')
+      await client.query(`CREATE SCHEMA ${schema}`)
+      await client.query(`SET LOCAL search_path TO ${schema}`)
+      await client.query(`CREATE TABLE users (id text PRIMARY KEY, uoa_sub text,
+        email text NOT NULL, display_name text NOT NULL, avatar_url text,
+        avatar_attachment_id text, password_hash text)`)
+      await client.query(`INSERT INTO users VALUES
+        ('sso','subject','old@example.test','Old name','old-avatar','old-attachment','old-password'),
+        ('local',NULL,'local@example.test','Local name','local-avatar',NULL,'local-password')`)
+      await client.query(readFileSync(new URL('../prisma/migrations/20261022130000_remove_uoa_profile_mirrors/migration.sql', import.meta.url), 'utf8'))
+      const result = await client.query('SELECT * FROM users ORDER BY id')
+      assert.equal(result.rows[0].email, 'local@example.test')
+      assert.equal(result.rows[0].display_name, 'Local name')
+      assert.equal(result.rows[0].password_hash, 'local-password')
+      assert.deepEqual(result.rows[1], { id: 'sso', uoa_sub: 'subject', email: null,
+        display_name: null, avatar_url: null, avatar_attachment_id: null, password_hash: null })
+      await assert.rejects(client.query("UPDATE users SET display_name='Mirror' WHERE id='sso'"),
+        (error: unknown) => (error as { code?: string }).code === '23514')
+    } finally {
+      await client.query('ROLLBACK')
+      await client.end()
+    }
   })
-
-  await syncProfileMirrorFromClaims(prisma, userId, {
-    avatarUrl: 'https://uoa.test/new.png',
-    displayName: 'Ada Lovelace',
-  })
-
-  assert.deepEqual(updates, [{
-    displayName: 'Ada Lovelace',
-    avatarUrl: 'https://uoa.test/new.png',
-  }])
-})
-
-test('only the field that actually changed is written', async () => {
-  const { prisma, updates } = makePrisma({
-    avatarUrl: 'https://uoa.test/same.png',
-    displayName: 'Ada L.',
-  })
-
-  await syncProfileMirrorFromClaims(prisma, userId, {
-    avatarUrl: 'https://uoa.test/same.png',
-    displayName: 'Ada Lovelace',
-  })
-
-  assert.deepEqual(updates, [{ displayName: 'Ada Lovelace' }])
-})
-
-test('unchanged claims write nothing at all', async () => {
-  const { prisma, updates } = makePrisma({
-    avatarUrl: 'https://uoa.test/same.png',
-    displayName: 'Ada Lovelace',
-  })
-
-  await syncProfileMirrorFromClaims(prisma, userId, {
-    avatarUrl: 'https://uoa.test/same.png',
-    displayName: 'Ada Lovelace',
-  })
-
-  assert.deepEqual(updates, [])
-})
-
-test('a claim the provider did not assert never blanks the mirror', async () => {
-  // UOA's access token carries no picture claim, so an avatar captured from a
-  // generic OIDC `picture` (or nothing at all) must survive the sync rather
-  // than being cleared by its absence.
-  const { prisma, updates } = makePrisma({
-    avatarUrl: 'https://provider.test/picture.png',
-    displayName: 'Ada Lovelace',
-  })
-
-  await syncProfileMirrorFromClaims(prisma, userId, { displayName: 'Ada Lovelace' })
-  await syncProfileMirrorFromClaims(prisma, userId, {})
-  await syncProfileMirrorFromClaims(prisma, userId, { displayName: '   ' })
-
-  assert.deepEqual(updates, [])
-})
-
-test('a missing user row is a no-op, not a crash', async () => {
-  const { prisma, updates } = makePrisma(null)
-
-  await syncProfileMirrorFromClaims(prisma, userId, { displayName: 'Ada Lovelace' })
-
-  assert.deepEqual(updates, [])
-})
