@@ -3,7 +3,9 @@
 UOA owns people, their names, email addresses, pictures and memberships. Nessie
 stores the stable `User.uoaSub` reference and its product-specific data. UOA-bound
 principals have null local profile/password fields; the migration removes old
-copies and a database constraint prevents reintroducing them. Local and generic
+copies and a database constraint prevents reintroducing them. A companion
+migration clears legacy `CommsMessage.authorLabel` snapshots for UOA human
+authors while retaining agent/provider labels. Local and generic
 OIDC accounts retain their existing fields.
 
 The producer is `UnlikeOtherAI/UnlikeOtherAuthenticator`, not the marketing
