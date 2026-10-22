@@ -18,17 +18,22 @@ export const createWsDirectoryRecovery = (input: {
       || connection.directoryRecovering || !subscribed(connection)) return
     connection.directoryRecovering = true
     connection.directoryPending = []
+    const admitted = async (): Promise<boolean> => {
+      if (!input.connections.has(connection) || !subscribed(connection)) return false
+      if (!(await input.canReadTeam(connection))) {
+        input.connections.delete(connection)
+        connection.close(1008, 'Team access ended')
+        return false
+      }
+      return input.connections.has(connection) && subscribed(connection)
+    }
     try {
       await input.invalidateDisplays(connection.organizationId)
       for (;;) {
-        if (!input.connections.has(connection) || !subscribed(connection)) return
-        if (!(await input.canReadTeam(connection))) {
-          input.connections.delete(connection)
-          connection.close(1008, 'Team access ended')
-          return
-        }
+        if (!(await admitted())) return
         const page = await input.readAfter({ organizationId: connection.organizationId,
           teamId: connection.teamId, afterEventId: connection.directoryEventId ?? 0n })
+        if (!(await admitted())) return
         for (const event of page.events) {
           if (!subscribed(connection)) return
           if (event.id <= (connection.directoryEventId ?? 0n)) continue
@@ -40,7 +45,7 @@ export const createWsDirectoryRecovery = (input: {
         }
         if (!page.truncated) break
       }
-      if (!(await input.canReadTeam(connection)) || !subscribed(connection)) return
+      if (!(await admitted())) return
       const pending = connection.directoryPending.sort((left, right) => left.eventId < right.eventId ? -1 : 1)
       for (const event of pending) {
         if (event.eventId <= (connection.directoryEventId ?? 0n)) continue

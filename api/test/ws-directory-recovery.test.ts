@@ -64,6 +64,23 @@ test('replay failure closes the socket for recovery instead of advancing past th
   assert.equal(state.connections.size, 0)
 })
 
+test('a team withdrawal or closed socket during a replay read sends no references', async () => {
+  for (const transition of ['withdrawn', 'closed'] as const) {
+    const state = fixture()
+    let entitled = true
+    await createWsDirectoryRecovery({ connections: state.connections, canReadTeam: async () => entitled,
+      invalidateDisplays: async () => {}, readAfter: async () => {
+        if (transition === 'withdrawn') entitled = false
+        else state.connections.delete(state.connection)
+        return { events: [row(2n)], truncated: false }
+      } }).recoverAll()
+    assert.deepEqual(state.sent, [])
+    assert.equal(state.connection.directoryEventId, 1n)
+    assert.deepEqual(state.closed, transition === 'withdrawn' ? [1008] : [])
+    assert.equal(state.connections.size, 0)
+  }
+})
+
 test('registration retains an initializing change and does not resurrect a closed socket', async () => {
   const { initializeWsDirectoryCursor } = await import('../src/realtime/ws-directory-registration.js')
   const state = fixture()

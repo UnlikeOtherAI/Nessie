@@ -31,7 +31,7 @@ transport. The event's idempotency key and occurrence timestamp remain stable
 across retries; the realtime row and its notification commit together. Delivery
 checks the current reader's team entitlement. An open view reads just
 `GET /api/users/by-subject/:subject` and updates or removes that subject's cached
-row. A missing/removed person returns404. A newly admitted person materialises a
+row. A missing/removed person returns 404. A newly admitted person materialises a
 subject-only product reference, never a profile or membership copy.
 
 The exact read reuses UOA's existing selected-subject members API:
@@ -63,6 +63,9 @@ gap, the hub replays only that socket's exact team's durable directory IDs,
 rechecks current original-assurance entitlement and invalidates its organisation's
 display reuse. Live events arriving during repair are buffered and merged by id.
 Private agent/channel/message streams do not acquire a new replay audience.
+Recovery rechecks current entitlement and socket liveness after every replay
+read, before sending its references; withdrawal closes the socket without
+advancing its cursor.
 
 Socket registration is synchronous so drain and close can remove a socket even
 while its initial directory cursor query is pending. Exact-team directory hints
