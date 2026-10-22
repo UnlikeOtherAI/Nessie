@@ -5,7 +5,7 @@ import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { inspectionFillAnswers } from './observation-turn.mjs'
 
 /** Built one-tag host + actual protected EmbedPage; only upstream auth/model HTTP is controlled. */
-export const verifyExternalFrame = async ({ browser, directory, frameDocument, origin, publicId, width }) => {
+export const verifyExternalFrame = async ({ browser, directory, frameDocument, origin, publicId, width, before = false, evidencePrefix }) => {
   const script = await readFile(resolve(REPO_ROOT, 'packages/site-agent-browser/dist/site-agent.js'))
   const host = origin.replace('127.0.0.1', 'localhost')
   assert.notEqual(host, origin)
@@ -21,6 +21,7 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
   const requests = []
   const queue = []
   let signedIn = false
+  let failIssue = true
   await context.addInitScript(() => {
     Element.prototype.moveBefore = undefined
     if (parent !== window) Object.defineProperty(window, 'localStorage', {
@@ -45,6 +46,10 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
   } }))
   await context.route('**/api/auth/site-agent/end', (route) => route.fulfill({ json: { data: { ended: true } } }))
   await context.route('**/api/auth/debug-login/*', (route) => {
+    if (route.request().url().endsWith('/issue') && failIssue) {
+      failIssue = false
+      return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'safe' } } })
+    }
     if (route.request().url().endsWith('/issue')) return route.fulfill({ json: { data: {
       url: origin, token: route.request().postDataJSON().siteAgent
         ? 'nessie-site-session-v1.external-fixture' : 'b'.repeat(43),
@@ -90,6 +95,9 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
       observationId: crypto.randomUUID(), canTeach: false, ...next })
   })
   const page = await context.newPage()
+  const capture = (name, target = page) => target.screenshot({
+    path: resolve(directory, `${evidencePrefix ?? 'external'}-${name}-${width}.png`), animations: 'disabled',
+  })
   try {
     await page.goto(`${host}/external-product`)
     await page.waitForFunction(() => window.NessieSiteAgent)
@@ -103,14 +111,25 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
       if (!frame) await page.waitForTimeout(50)
     }
     assert.ok(frame, 'The one-tag launcher did not open the actual protected frame')
+    await frame.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+    await capture('sign-in')
+    await frame.evaluate(() => { window.__fixtureOpen = window.open; window.open = () => null })
+    await frame.getByRole('button', { name: 'Sign in', exact: true }).click()
+    await frame.getByRole('alert').waitFor()
+    await capture('popup-blocked')
+    await frame.evaluate(() => { window.open = window.__fixtureOpen })
     const popupPromise = page.waitForEvent('popup')
     await frame.getByRole('button', { name: 'Sign in', exact: true }).click()
     const popup = await popupPromise
     await popup.getByRole('heading', { name: 'Connect Nessie chat', exact: true }).waitFor()
+    await capture('choose-team', popup)
+    await popup.getByRole('button', { name: 'Continue', exact: true }).click()
+    await popup.getByRole('alert').waitFor()
+    await capture('sign-in-unavailable', popup)
     await popup.getByRole('button', { name: 'Continue', exact: true }).click()
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
     assert.equal(await page.evaluate(() => window.NessieSiteAgent.ready), true)
-    await page.screenshot({ path: resolve(directory, `external-chat-empty-${width}.png`), animations: 'disabled' })
+    await capture('chat-empty')
     const frameId = await frame.evaluate(() => window.__frameFixtureId)
     const send = async (message, answers) => {
       queue.push(...answers)
@@ -127,7 +146,8 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
     assert.ok(await frame.locator('[data-site-agent-message="assistant"]').count() > 0)
     assert.equal(await frame.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     assert.equal(await page.getByRole('textbox', { name: 'Draft name', exact: true }).inputValue(), 'Reviewed draft')
-    await page.screenshot({ path: resolve(directory, `external-chat-${width}.png`), animations: 'disabled' })
+    await capture('chat')
+    if (!before) {
     await page.evaluate(() => {
       const base = document.createElement('base')
       base.href = 'https://foreign.example.test/'
@@ -140,6 +160,7 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
     assert.equal(requests.at(-1).result?.status, 'unsupported')
     assert.equal(requests.at(-1).result?.error, 'navigation_forbidden')
     await page.evaluate(() => document.querySelector('base').remove())
+    }
     await send('Open projects.', [{ reply: 'An old external page fact.', target: 'Open projects' },
       { reply: 'External projects is open.' }])
     await page.getByRole('heading', { name: 'External projects', exact: true }).waitFor()

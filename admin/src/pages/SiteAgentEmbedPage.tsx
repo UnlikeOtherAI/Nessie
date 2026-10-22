@@ -86,20 +86,22 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
       event.stopPropagation()
       transport.dismiss()
     }}>
-    {auth.sessionState === 'loading' ? <p role="status">{t('siteAgent.connecting')}</p> : !signedIn ? <>
+    {auth.sessionState === 'loading' ? <p role="status">{t('siteAgent.connecting')}</p> : !signedIn ? <section className="mt-auto grid gap-3">
       <p className="text-sm text-[color:var(--tx2)]">{t('siteAgent.signInExplanation')}</p>
+      {error === 'signIn' ? <p className="text-sm text-[color:var(--danger)]" role="alert">
+        {t('siteAgent.signInFailed')}</p> : null}
       <button className="admin-button admin-button-primary min-h-11" disabled={signingIn}
         onClick={() => { void signIn() }} type="button">
         {t(signingIn ? 'siteAgent.signingIn' : 'siteAgent.signIn')}
       </button>
-    </> : transport && permitted ? <SiteAgentProvider transport={transport}
+    </section> : transport && permitted ? <SiteAgentProvider transport={transport}
       endpoint={`/api/site-agent/embed/${encodeURIComponent(publicId)}`}
       siteOrigin={config.data?.hostOrigin}
       admission={{ enabled: true, canTeach: config.data?.canTeach === true }}>
       <SiteAgentChat onReconnect={reconnect} creditRecovery={<BillingRecoveryNotice embedded />} />
     </SiteAgentProvider> : !error && !config.isError && !(config.data && !permitted)
       ? <p role="status">{t('siteAgent.connecting')}</p> : null}
-    {error || config.isError || (config.data && !permitted) ? <div className="mt-auto grid gap-2">
+    {error === 'connection' || config.isError || (config.data && !permitted) ? <div className="mt-auto grid gap-2">
       <p className="text-sm text-[color:var(--danger)]" role="alert">
         {t(error === 'signIn' ? 'siteAgent.signInFailed' : 'siteAgent.connectionRefused')}
       </p>

@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { verifyExternalFrame } from './external-frame.mjs'
 import { startSiteAgentFixture } from './fixture-server.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
@@ -237,6 +238,8 @@ try {
       assert.ok(ended > priorEnds, 'Removing the frame must deliver its pagehide retirement request')
     }
     assert.deepEqual(errors, [])
+    await verifyExternalFrame({ browser, directory, frameDocument: documents[1], origin: ADMIN_URL, publicId, width,
+      before, evidencePrefix: `${label}-external` })
     report.push({ width, label, requests, passed: true })
     await context.close()
   }
