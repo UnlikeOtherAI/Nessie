@@ -436,4 +436,5 @@ retain their provider conditions; no schedule is inferred from a label. Expired
 conditional evidence is withheld. Prices refresh each minute and on focus;
 expired UOA quotes are not displayed. These advisory rates do not reserve
 credits or freeze a future charge. Actual settlement remains UOA-owned and
-uses independent Ledger receipt evidence.
+uses independent Ledger receipt evidence. When UOA disables payment collection,
+the page says usage is still tracked in credits and no payment is collected.

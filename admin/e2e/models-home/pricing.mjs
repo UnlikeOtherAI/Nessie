@@ -20,7 +20,8 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     const shots = before ? ['collapsed']
-      : ['collapsed', 'standard', 'peak', 'missing', 'currency', 'non_token', 'dynamic', 'invalid', 'loading', 'error', 'no_collection']
+      : ['collapsed', 'standard', 'peak', 'missing', 'currency', 'non_token', 'dynamic', 'invalid',
+          'loading', 'error', 'no_collection', 'partial', 'free', 'conditions', 'expired']
     for (const state of shots) {
       await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?state=some&help=0&prices=${state}`, { timeout: 120_000 })
       const table = page.getByRole('table', { name: 'Models', exact: true })
@@ -51,6 +52,9 @@ try {
             await page.getByText('Peak · Input', { exact: true }).waitFor()
             await page.getByText('Off-peak · Output', { exact: true }).waitFor()
           }
+          if (state === 'partial') assert.equal(await page.getByText('Price unavailable', { exact: true }).count(), 1)
+          if (state === 'expired') assert.equal(await page.getByText('Price evidence expired', { exact: true }).count(), 4)
+          if (state === 'conditions') await page.getByText('Provider receipt required', { exact: false }).waitFor()
         }
         // The independent switch must not trigger the row's disclosure.
         if (state === 'collapsed') {
