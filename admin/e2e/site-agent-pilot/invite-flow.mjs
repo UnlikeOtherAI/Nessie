@@ -20,7 +20,8 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
     async (input) => {
       assert.equal(input.page.routeTemplate, '/admin')
       assert.equal(input.messages.some((message) => message.content === goal), true)
-      await page.screenshot({ path: resolve(directory, `invite-admin-${width}.png`), animations: 'disabled' })
+      await page.screenshot({ path: resolve(directory, `invite-admin-${width}.png`),
+        animations: 'allow', caret: 'initial' })
       return { reply: '', action: { name: 'page_click', arguments: {
         ref: currentControl(input, 'Open People'),
       } } }
@@ -28,14 +29,16 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
     async (input) => {
       assert.equal(input.page.routeTemplate, '/admin/people')
       await page.getByRole('button', { name: 'Invite people', exact: true }).waitFor()
-      await page.screenshot({ path: resolve(directory, `invite-people-${width}.png`), animations: 'disabled' })
+      await page.screenshot({ path: resolve(directory, `invite-people-${width}.png`),
+        animations: 'allow', caret: 'initial' })
       return { reply: '', action: { name: 'page_inspect', arguments: {} } }
     },
     (input) => ({ reply: '', action: { name: 'page_click', arguments: {
       ref: inspectedControl(input, 'Invite people'),
     } } }),
     async (input) => {
-      await page.screenshot({ path: resolve(directory, `invite-choices-${width}.png`), animations: 'disabled' })
+      await page.screenshot({ path: resolve(directory, `invite-choices-${width}.png`),
+        animations: 'allow', caret: 'initial' })
       return { reply: '', action: { name: 'page_click', arguments: {
         ref: currentControl(input, 'Invite by email'),
       } } }
