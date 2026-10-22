@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import type { UoaAssuranceInput } from './uoa-assurance.js'
+import { sameOriginalAssurance } from './uoa-refresh-original.js'
 import type { SsoTheme } from '../contracts/auth.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { safeFetch } from '@nessie/runtime'
@@ -361,6 +363,7 @@ const isSafeTeamSwitchFailure = (
 export const refreshUoaSession = async (input: {
   configUrl: string
   expectedIdentity: UoaSessionIdentity
+  expectedAssurance?: UoaAssuranceInput
   refreshToken: string
   teamSwitch?: UoaTeamSwitchTarget
 } & UoaSessionHttpDeps): Promise<UoaSessionExchange> => {
@@ -446,6 +449,19 @@ export const refreshUoaSession = async (input: {
       '[uoa] refresh response changed the bound session identity',
       true,
     )
+  }
+  const original = input.expectedAssurance
+  if (original?.id !== input.expectedIdentity.assuranceCredentialId
+    || !sameOriginalAssurance(original, refreshed.assurance)
+    || (original && (selected.organizationId !== input.expectedIdentity.organizationId
+      || selected.teamId !== input.expectedIdentity.teamId))) {
+    throw new UoaSessionRefreshError('[uoa] refresh response replaced its original session proof', true)
+  }
+  // No directory or service request may use a substituted proof. Normalize only
+  // the decoder's ephemeral local ID after the complete original matches.
+  if (original && refreshed.assurance) {
+    refreshed.assurance = { ...refreshed.assurance, id: original.id }
+    refreshed.identity = { ...refreshed.identity, assuranceCredentialId: original.id }
   }
   return {
     ...refreshed,
