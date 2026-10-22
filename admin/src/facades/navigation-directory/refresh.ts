@@ -74,7 +74,8 @@ export const refreshDirectoryRecord = (
         await settleDirectoryReads(cache, [
           { queryKey: event.kind === 'channel' ? channelKeys.all : projectKeys.all, exact: true },
           ...(event.kind === 'channel' ? [{ queryKey: channelKeys.detail(event.id), exact: true }]
-            : [{ queryKey: teamKeys.all, exact: true }]),
+            : [{ queryKey: teamKeys.all, exact: true }, { queryKey: channelKeys.all, exact: true },
+              { queryKey: channelKeys.all, predicate: (query) => query.queryKey[1] === 'detail' }]),
         ])
         if (!isCurrentTeamContent(content)) return
         if (event.kind === 'channel') {

@@ -114,6 +114,7 @@ try {
     const observer = await setup(browser, name, state)
     const detail = await setup(browser, name, state)
     const list = await setup(browser, name, state)
+    const author = await setup(browser, name, state)
     const menu = observer.page
     const capture = (page, screen) => page.screenshot({ path: resolve(output, `${revision}-${name}-${screen}.png`) })
     try {
@@ -126,6 +127,11 @@ try {
       await capture(list.page, 'agents-list-initial')
       await capture(detail.page, 'agent-detail-initial')
       await capture(menu, 'channels-initial')
+      await author.page.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
+      await author.page.getByText('I can help with this customer.', { exact: true }).waitFor()
+      await author.page.getByText('Sales agent', { exact: true }).first().waitFor()
+      await capture(author.page, 'agent-message-initial')
+      const messageReads = author.reads.filter(({ path }) => path.endsWith('/messages')).length
       const collectionReads = observer.reads.filter(({ path }) => path === '/api/agents').length
       // A different authenticated view writes through the same REST boundary
       // as the editable field; both already-open views must consume its event.
@@ -144,6 +150,9 @@ try {
       await capture(detail.page, 'agent-detail-renamed')
       await list.page.getByText(expectedName, { exact: true }).first().waitFor()
       await capture(list.page, 'agents-list-renamed')
+      await author.page.getByText(expectedName, { exact: true }).first().waitFor()
+      await capture(author.page, 'agent-message-renamed')
+      assert.equal(author.reads.filter(({ path }) => path.endsWith('/messages')).length, messageReads)
       if (!before) assert.equal(observer.reads.filter(({ path }) => path === `/api/agents/${agent.id}`).length, 1)
       {
         state.agents.push({ ...agent, id: newAgentId, name: 'New colleague', channelIds: [] })
@@ -210,12 +219,14 @@ try {
       await capture(menu, 'person-message-removed')
       assert.deepEqual(observer.errors, [])
       assert.deepEqual(detail.errors, [])
+      assert.deepEqual(list.errors, [])
+      assert.deepEqual(author.errors, [])
       results.push({ viewport: name, revision, reads: observer.reads, passed: true,
         limits: 'Real admin; controlled HTTP/WS boundaries. No native or upstream provider verification.' })
     } catch (error) {
       await capture(menu, 'failure').catch(() => {})
       throw error
-    } finally { await observer.close(); await detail.close(); await list.close() }
+    } finally { await observer.close(); await detail.close(); await list.close(); await author.close() }
   }
   await writeFile(resolve(output, `${revision}-results.json`), JSON.stringify(results, null, 2))
 } finally { await browser.close(); await stopProcess(admin) }

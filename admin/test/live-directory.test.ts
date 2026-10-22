@@ -159,6 +159,24 @@ test('project additions repair their selected team placement without reloading t
     assert.deepEqual(cache.getQueryData<typeof teams>(key)?.[0].projectIds, [id(12)])
   }))
 
+test('a project rename settles initial channel breadcrumbs before applying the precise project row', () =>
+  withCache(async (cache) => {
+    const held = Promise.withResolvers<typeof channel[]>()
+    const bootstrap = cache.fetchQuery({ queryKey: channelKeys.all, queryFn: () => held.promise })
+    const paths: string[] = []
+    mock.method(globalThis, 'fetch', async (url: string) => {
+      paths.push(url)
+      return response({ access: 'full', project: { ...project, name: 'Current delivery' }, viewerIsMember: true })
+    })
+    const renamed = refreshDirectoryRecord(cache, api, { kind: 'project', id: project.id })
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    assert.equal(paths.length, 0)
+    held.resolve([channel])
+    await Promise.all([bootstrap, renamed])
+    assert.deepEqual(paths, [`http://localhost/api/projects/${project.id}`])
+    assert.equal(cache.getQueryData<typeof channel[]>(channelKeys.all)?.[0].projectName, 'Current delivery')
+  }))
+
 test('an initial agent bootstrap settles before the exact changed-row read, so its old snapshot cannot win', () =>
   withCache(async (cache) => {
     let finishBootstrap!: (rows: typeof agent[]) => void
