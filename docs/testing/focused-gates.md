@@ -13,7 +13,7 @@ suites never in CI, Playwright headless) are in
 For shared field errors and invitation validation, run `node
 admin/e2e/member-management/validation.mjs` against this worktree's admin dev
 server with `NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE=1`. The headless journey covers
-empty and malformed email and missing team selection at desktop and phone
+empty and malformed email in the selected team's invitation at desktop and phone
 widths; it saves screenshots under `e2e/screenshots/form-validation/`.
 Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
 the error copy. See [the design system](../standards/design-system.md).
@@ -63,6 +63,13 @@ the default inline assertions on the changed revision; its suite-specific
 signature details form has no required fields or native constraints, and the
 import mapping form uses custom mapping status with plain controls, so neither
 has an empty-submit screenshot state to add. These are local-only journeys.
+## People invitations
+
+Run local headless `@nessie/admin test:e2e:invite-current-team` for the People
+invitation dialog. It checks the organisation form has no team picker or paging,
+the request names the current team, and a roster for another team still sends
+to that named team at desktop and phone widths. See
+[member management](member-management-e2e.md).
 
 ## Native build and release scope
 
@@ -468,6 +475,19 @@ viewport and swipes the catalogue; it needs no API or database.
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
 
+### AI model customer prices
+
+Run `test:model-pricing` through Turbo on `@nessie/api` and `@nessie/admin`
+with `DATABASE_URL` exported. It checks backend-only Ledger cards, exact UOA
+subject/model/unit/expiry binding, lifecycle credential and exact endpoint audience,
+region transport regressions, catalogue authorization regressions and exact
+credit formatting. Run the local headless `@nessie/admin test:e2e:model-pricing`
+with `NESSIE_MODELS_HOME_E2E_FIXTURE=1` and a durable
+`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers desktop
+and phone collapsed/expanded rows, keyboard controls, independent switches,
+standard/cached/time-band rates, missing/nonstandard/invalid pricing and loading.
+Synthetic rates do not verify a live UOA tariff or provider settlement.
+
 ## Admin architecture boundaries
 
 Run `test:admin-architecture` through Turbo for `@nessie/admin` and `@nessie/api`, with
@@ -574,3 +594,31 @@ Exact agent-authored scheduled messages: `test:scheduled-messages` on
 Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
+
+The embedded host-session and recovery flow adds cryptographic scope/expiry cases
+and auth-grant wire cases to API `test:site-agents`, and typed refusal cases to
+the admin gate. The local `test:e2e:site-agent-frame` journey verifies the shared
+host callback; `test:e2e:site-agent-recovery` covers the 402 manager/member,
+provider/service failure and handoff reconnect states with desktop/phone evidence.
+
+Classic (`nebula`) palette changes use `test:custom-themes` on `@nessie/admin`
+through Turbo and the local headless `test:e2e:classic-theme` journey.
+`CLASSIC_THEME_PHASE=before` captures the base revision before palette edits;
+the default `after` checks text, selected-row and navigation Retry contrast.
+`CLASSIC_THEME_ONLY` selects named states for a focused rerun.
+`CLASSIC_THEME_EVIDENCE_DIR` keeps matching reference-size, desktop and phone
+captures outside the checkout. The journey uses synthetic API data and changes
+no account preferences.
+
+## Page Help and chat
+
+The local-only `@nessie/admin test:e2e:help-header` journey audits Dashboard,
+Inbox, connected mail, newsletter pages, models/choices/profiles, Computers,
+platform Skills, Website chat, Email addresses and SMS at 1280 and 390 px.
+Set `HELP_HEADER_EVIDENCE_DIR` outside the checkout and enable the existing
+newsletter/models/computers/platform-skills fixture flags for its Vite server.
+It checks one trailing header action or one existing More item, no body Help
+buttons, help-present versus chat-only panels, closing/reopening, and browser
+errors. `HELP_HEADER_PHASE=before` captures matching base-revision evidence;
+`HELP_HEADER_CASES` can narrow a debugging run. Its API and inference answers
+are controlled; this does not establish live model inference or native builds.

@@ -1,5 +1,5 @@
 import { MODEL_HOSTING_REGIONS, type ModelHostingRegion } from '@nessie/schemas'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon, type IconName } from '../../../primitives/icons'
@@ -8,13 +8,14 @@ import { Switch } from '../../../primitives/Switch'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { EmptyState } from '../../../shared/EmptyState'
 import { Input } from '../../../shared/FormControls'
-import { HelpButton, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
+import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import { ListToolbar } from '../../../shared/ListToolbar'
 import { PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Row, RowList } from '../../../shared/RowList'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { ModelsHelpRail } from './ModelsHelpRail'
+import { ModelPriceDetails, ModelPriceSummary } from './ModelPriceDetails'
 import {
   choicesSentence,
   inUseSentence,
@@ -105,6 +106,7 @@ export const ModelsHome = ({
   const { t: pagesT } = useTranslation('operations')
   const help = useHelpRail('admin-models', initialHelpOpen)
   const { catalogue, choices, filters, hosting, ownComputers, profiles, scope } = data
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(() => new Set())
 
   /** Where a row's host stands, and whether that is why it is off. */
   const hostNote = (row: CatalogueRow) => (
@@ -157,8 +159,7 @@ export const ModelsHome = ({
       render: (row) => (
         <div className="min-w-0">
           {/* The name is what the row is about, so it wraps rather than truncates. */}
-          <div className="break-words text-sm font-medium text-[color:var(--tx)]">{row.displayName}</div>
-          <div className="truncate font-mono text-xs text-[color:var(--tx3)]" title={row.model}>{row.model}</div>
+          <div className="break-all text-sm font-medium text-[color:var(--tx)]">{row.model}</div>
           {/* While the table is narrow the two folded columns read here, each on its own line under the name. */}
           <div className="mt-0.5 grid justify-items-start gap-0.5 text-xs text-[color:var(--tx3)] @3xl:hidden">
             <span>
@@ -168,6 +169,7 @@ export const ModelsHome = ({
             </span>
             {inUse(row, '')}
           </div>
+          <ModelPriceSummary row={row} />
         </div>
       ),
     },
@@ -212,7 +214,7 @@ export const ModelsHome = ({
           ) : null}
         </div>
       ),
-      width: '6.5rem',
+      width: '5rem',
     },
     {
       header: t('models.table.on'),
@@ -230,20 +232,21 @@ export const ModelsHome = ({
           />
         </span>
       ),
-      width: '5rem',
+      width: '4rem',
     },
   ]
 
   const rail = <ModelsHelpRail onClose={() => help.setOpen(false)} scope={scope} />
 
   return (
-    <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
+    <HelpRailLayout
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
+      open={help.open} rail={rail} wide={help.wide}>
       <ScreenHeader
         subtitle={team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
         tabs={(
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">{scopeStrip}</div>
-            {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         )}
         title={pagesT('adminPages.models')}
@@ -380,6 +383,10 @@ export const ModelsHome = ({
             {catalogue.error ? (
               <Notice role="alert" size="sm" tone="danger">{catalogue.error}</Notice>
             ) : null}
+            <p className="text-xs text-[color:var(--tx3)]">{t('pricing.scope')}</p>
+            {data.paymentCollectionEnabled === false ? <p className="text-xs text-[color:var(--tx2)]">
+              {t('pricing.noCollection')}
+            </p> : null}
             {catalogue.error && catalogue.rows.length === 0 ? null : (
               <DataTable
                 columns={columns}
@@ -390,6 +397,16 @@ export const ModelsHome = ({
                 label={t('models.table.label')}
                 layout="fixed"
                 loading={catalogue.loading}
+                onRowClick={(row) => setExpandedRows((current) => {
+                  const next = new Set(current)
+                  if (next.has(rowId(row))) next.delete(rowId(row))
+                  else next.add(rowId(row))
+                  return next
+                })}
+                rowActionLabel={(row) => t(expandedRows.has(rowId(row)) ? 'pricing.collapse' : 'pricing.expand',
+                  { model: row.model })}
+                isRowExpanded={(row) => expandedRows.has(rowId(row))}
+                renderRowDetails={(row) => <ModelPriceDetails row={row} />}
                 rowKey={rowId}
                 rows={catalogue.rows}
               />

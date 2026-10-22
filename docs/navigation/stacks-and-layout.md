@@ -4,6 +4,10 @@ Chapter of [Navigation — how it is done](overview.md). §4–§6: the surface
 registry and the one controller that pushes, the single Back resolver behind
 every doorway, the `single | split` layout decision, and nested stages.
 
+An automated page action can ask the same Back controller to omit its own
+assistant rail owner. Other active owners keep their precedence, so a page
+dialog closes before the route changes.
+
 Conversation Details retain the originating thread in their route when opened
 from a conversation: `/channels/:channelId/threads/:threadId/info`, with the
 same People and Add people suffixes. Their cold Back returns to that exact

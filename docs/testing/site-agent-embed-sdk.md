@@ -1,7 +1,6 @@
 # Drop-in site-agent SDK
 
-The host includes one built script. No bundler, host authentication callback,
-provider key or backend endpoint is required in that product:
+The host includes one built script. No bundler or provider key is required. The basic unauthenticated-host setup is:
 
 ```html
 <script async src="https://api.nessie.works/api/site-agent/script.js"
@@ -12,9 +11,9 @@ The installation must already allow the host's exact origin. The script asks
 its own API origin for public installation configuration without credentials.
 A refused installation creates no iframe or working page connection. A
 successful configuration creates the launcher and a protected Nessie iframe.
-The member signs in and selects their own authorized team inside that frame;
-the host never receives a token, authentication code, session identifier,
-model credential or billing identity. Existing team billing and teaching
+A compatible authenticated host hands off its already selected team; otherwise
+the member explicitly signs in on Nessie’s origin. The host never receives
+a bearer, refresh credential, profile or billing identity. Existing team billing and teaching
 authority remain on the server.
 
 Hosts with a Content Security Policy must permit the configured script,
@@ -151,3 +150,68 @@ closed-shadow focus owner, native dialog/popover page isolation, and the
 continued protected session and conversation after Escape dismissal and
 keyboard reopening. Hidden/retired transport dismissal and stale-epoch
 dismissal are refused without affecting the current widget.
+
+## Inheriting the host's selected team
+
+A signed-in client site supplies `data-session-endpoint="/integrations/nessie/session"`
+on the same script tag. That same-origin backend POST returns `{token}`: the
+opaque, 60-second Nessie site-session envelope. The endpoint must authenticate
+its own current human and selected team; it must not accept a visitor-provided
+team ID as authority. It obtains the envelope through the authenticated Nessie
+`POST /api/auth/debug-login/issue` with `siteAgent: {installationId, hostOrigin}`
+and the matching human refresh-cookie slot. A site without that compatible
+UOA/Nessie relying-party integration cannot silently inherit an identity or team.
+It may retain the explicit service-origin sign-in flow instead.
+
+Programmatic hosts supply `sessionHandoff: () => Promise<string>` to the same
+`loadSiteAgentHost` SDK. Nessie's own drawer uses this callback and its live
+session's cookie slot, rather than whichever slot another tab last stored.
+The protected frame reads the public registration before requesting a handoff.
+The SDK accepts requests only from its exact frame window and configured origin;
+the frame accepts the response only from its actual parent at the registered
+origin and the current attempt nonce. The host receives only an encrypted,
+purpose-specific grant, never a bearer, refresh credential or profile. No grant
+is placed in a URL. The API verifies registration and envelope expiry, redeems
+the UOA one-use code, then checks its exact subject, organisation and team before
+creating a frame session. UOA rechecks live membership, epoch and source-family
+revocation and prevents replay. The resulting bearer and rotating opaque refresh handle stay in frame memory;
+no refresh cookie or account-menu slot is created, so they cannot overwrite
+another tab’s selected team. A reload
+requests a fresh handoff. Host team retirement disposes the frame and cancels
+pending commands before a replacement can be admitted.
+
+Chat has no team picker or routine billing notice. A failed host handoff stays
+on a reconnect control; it never falls back to an independently selected team.
+A host without a handoff may explicitly sign in on Nessie's origin. Bridge and
+sign-in errors have separate copy and recovery; neither asks a normally signed-in
+person to retry in a new window.
+
+Only `402 CREDITS_EXHAUSTED`, originating from Ledger's authoritative refusal,
+opens credit recovery above the composer. The shared billing notice reads UOA's
+billing capability: managers can use the existing credit-offer dialog, members
+receive the existing funding-request action. Checkout opens outside the iframe
+while the original conversation and selected team remain available. An upstream
+billing-capability 502 is an unavailable billing service, never evidence that
+the balance is empty. Other model/provider failures remain separate recoverable
+chat errors. Failed messages are restored to the composer for explicit resend.
+
+The host's `allowNavigation` callback can narrow same-origin link destinations;
+foreign-origin links are refused. An explicit host `back` callback is required
+for Back; the generic widget never calls unbounded browser history. SPA changes
+retire page references and continue the current goal with fresh observations.
+Full document navigation starts a fresh widget and conversation; cross-document
+resume is not implemented. Registered site callbacks remain trusted application
+code and must enforce their own navigation and authorization policy.
+
+Frame renewal uses the existing UOA refresh coordinator through
+`POST /api/auth/site-agent/refresh`, with a rotating opaque handle kept only
+in frame memory. The independent local family expires after at most 30 minutes
+without renewal. Handoff replacement and document disposal call the exact-family
+`/api/auth/site-agent/end`; this retires its local session and upstream UOA family,
+without touching the host family. No frame refresh cookie or account-menu slot
+is created. If document disposal cannot reach the server, the bounded local
+expiry still prevents an abandoned usable session from remaining indefinitely.
+Normal renewal retains the same admitted content and conversation. Only a real
+page or entitlement change retires model history; retrying a failed page sync
+preserves follow-up context. Relative link checks resolve against `document.baseURI`
+and are repeated after focus handlers, immediately before dispatch.

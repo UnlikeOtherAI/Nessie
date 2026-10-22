@@ -7,7 +7,6 @@ const organizationMembersKey = ['organization', 'members'] as const
 
 export const organizationKeys = {
   current: ['organization', 'current'] as const,
-  invitationTargets: [...organizationMembersKey, 'invitation-targets'] as const,
   memberRoster: (resource: 'members' | 'invitations') =>
     [...organizationMembersKey, resource] as const,
   members: organizationMembersKey,

@@ -368,7 +368,7 @@
   "siteAgent": {
     "tabs": "Ayuda y chat",
     "chat": "Chat",
-    "intro": "Pídeme ayuda con esta página. Tu equipo paga el uso de la IA.",
+    "intro": "Pregúntame sobre esta página o cualquier otra cosa.",
     "teaching": "El modo de aprendizaje está activo. Se comprueba que los procedimientos no contengan información privada antes de guardarlos.",
     "you": "Tú",
     "agent": "Nessie",
@@ -379,7 +379,7 @@
     "saveProcedure": "Guardar procedimiento",
     "saved": "Procedimiento guardado.",
     "refused": "No se ha podido guardar este procedimiento. Elimina los datos privados e inténtalo de nuevo.",
-    "placeholder": "Pregunta sobre esta página…",
+    "placeholder": "Pregúntame lo que quieras…",
     "latestMessages": "Últimos mensajes",
     "message": "Mensaje",
     "stop": "Detener",
@@ -389,14 +389,21 @@
     "teamBilling": "Elige el equipo que pagará el uso de la IA en este chat.",
     "team": "Equipo",
     "continue": "Continuar",
-    "signInFailed": "El inicio de sesión o la conexión ha fallado. Inténtalo en una ventana nueva.",
+    "signInFailed": "No se completó el inicio de sesión. Inténtalo de nuevo.",
     "changeTeam": "Cambiar de equipo",
     "payingTeam": "{{team}} paga el uso de la IA.",
-    "signInExplanation": "Inicia sesión con UnlikeOtherAI para usar los créditos de IA de tu equipo. Se abrirá una ventana independiente.",
+    "signInExplanation": "Inicia sesión para usar el chat.",
     "signingIn": "Iniciando sesión…",
     "signIn": "Iniciar sesión",
-    "connectionRefused": "Este sitio no está autorizado para este agente o el acceso ha terminado.",
+    "connectionRefused": "El chat no pudo conectarse a esta página. Inténtalo de nuevo.",
     "connecting": "Conectando con esta página…",
-    "procedurePublished": "Procedimiento del agente web publicado"
+    "procedurePublished": "Procedimiento del agente web publicado",
+    "retry": "Reintentar",
+    "failure": {
+      "access": "No se pudo verificar tu acceso. Vuelve a conectar el chat.",
+      "service": "El asistente no está disponible temporalmente. Intenta enviar el mensaje de nuevo.",
+      "connection": "Se interrumpió la conexión. Intenta enviar el mensaje de nuevo.",
+      "billing": "La facturación no está disponible temporalmente. Inténtalo de nuevo en unos momentos."
+    }
   }
 }

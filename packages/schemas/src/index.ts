@@ -308,3 +308,5 @@ export * from './saved-product-reads.js'
 export * from './saved-board-cards.js'
 export * from './site-agent-chat.js'
 export * from './site-agent-routes.js'
+
+export * from './model-customer-pricing.js'

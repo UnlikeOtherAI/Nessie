@@ -654,6 +654,12 @@
       "outputs": [],
       "env": ["DATABASE_URL", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:model-pricing": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:model-discovery": {
       "dependsOn": ["^build"],
       "cache": false,

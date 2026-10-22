@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import { useQuery,
   useQueryClient, } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
@@ -176,6 +177,7 @@ const invalidateFunding = (
 const useHostedBillingMutation = <TVariables,>(
   path: (value: TVariables) => string,
   body?: (value: TVariables) => Record<string, unknown> | undefined,
+  checkoutWindow?: RefObject<Window | null>,
 ) => {
   const apiClient = useApiClient()
   const context = useTeamContentContext()
@@ -185,13 +187,14 @@ const useHostedBillingMutation = <TVariables,>(
     // the app-wide toast would say a second, vaguer thing over it.
     onError: () => undefined,
     mutationFn: async (value) => openBillingHostedRedirect(
-      await apiClient.post<BillingHostedRedirectResponse>(billingApiUrl(path(value), locale), body?.(value)), context,
+      await apiClient.post<BillingHostedRedirectResponse>(billingApiUrl(path(value), locale), body?.(value)),
+      context, checkoutWindow?.current,
     ),
   })
 }
 
-export const useUoaBillingCreditTopUp = () => useHostedBillingMutation<string>(
-  (offerId) => `/api/billing/credits/top-ups/${offerId}`,
+export const useUoaBillingCreditTopUp = (checkoutWindow?: RefObject<Window | null>) => useHostedBillingMutation<string>(
+  (offerId) => `/api/billing/credits/top-ups/${offerId}`, undefined, checkoutWindow,
 )
 
 export const useUoaBillingAutoTopUpSetup = () => useHostedBillingMutation<string>(

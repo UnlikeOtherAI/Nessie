@@ -98,3 +98,40 @@ test('silent storage failures retain this document session and cannot revive a t
     else delete (globalThis as Record<string, unknown>).localStorage
   }
 })
+
+test('an embedded handoff keeps its token, slot and renewal fence out of the host tab store', async () => {
+  const beforeWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const beforeStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const data = new Map([['nessie.admin.token', 'host-token'], ['nessie.admin.account-slot', 'host-slot']])
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {
+    parent: {}, location: { pathname: '/site-agent/embed/78000000-0000-4000-8000-000000000011' },
+  } })
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => data.set(key, value), removeItem: (key: string) => data.delete(key),
+  } })
+  const { storeAccountSlot, loadStoredAccountSlot } = await import('../src/lib/storage')
+  const { blockAmbientRefresh, isAmbientRefreshBlocked, unblockAmbientRefresh } =
+    await import('../src/providers/ambient-refresh-gate')
+  try {
+    clearStoredToken()
+    assert.equal(loadStoredToken(), null)
+    assert.equal(isAmbientRefreshBlocked(), true, 'The frame must not restore an ambient account before handoff')
+    storeToken('frame-only-token')
+    storeAccountSlot('frame-only-token', '7800000000000012')
+    unblockAmbientRefresh()
+    assert.equal(isAmbientRefreshBlocked(), false, 'The inherited session may renew its own slot')
+    assert.equal(loadStoredToken(), 'frame-only-token')
+    assert.equal(loadStoredAccountSlot(), '7800000000000012')
+    blockAmbientRefresh()
+    clearStoredToken()
+    assert.equal(data.get('nessie.admin.token'), 'host-token')
+    assert.equal(data.get('nessie.admin.account-slot'), 'host-slot')
+    assert.equal(data.has('nessie.admin.ambient-refresh-blocked'), false)
+  } finally {
+    if (beforeWindow) Object.defineProperty(globalThis, 'window', beforeWindow)
+    else delete (globalThis as Record<string, unknown>).window
+    if (beforeStorage) Object.defineProperty(globalThis, 'localStorage', beforeStorage)
+    else delete (globalThis as Record<string, unknown>).localStorage
+  }
+})
