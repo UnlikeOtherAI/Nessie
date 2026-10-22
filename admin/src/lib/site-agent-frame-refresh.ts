@@ -37,9 +37,10 @@ export const refreshSiteAgentFrameSession = async (): Promise<SessionPayload | n
   }
   try {
     const body = await response.json() as { data: SessionPayload & { frameRefreshToken?: unknown } }
-    if (typeof body.data.frameRefreshToken !== 'string'
-      || !/^[A-Za-z0-9_-]{43}$/.test(body.data.frameRefreshToken)) throw new Error('invalid_frame_renewal')
-    handle = body.data.frameRefreshToken
-    return { ...body.data, accountSlot: null }
+    const { frameRefreshToken, ...session } = body.data
+    if (typeof frameRefreshToken !== 'string'
+      || !/^[A-Za-z0-9_-]{43}$/.test(frameRefreshToken)) throw new Error('invalid_frame_renewal')
+    handle = frameRefreshToken
+    return { ...session, accountSlot: null }
   } catch (error) { throw new SessionMutationLoss('Frame renewal response could not be read.', error) }
 }
