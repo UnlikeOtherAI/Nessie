@@ -90,8 +90,9 @@ export const installDocumentFixtures = async (context, { includeArchive = false,
   const archive = { ...page(archiveId, 'Photos.tar.gz', 'file', nestedId), latestVersion: {
     ...page(archiveId, '', 'file', nestedId).latestVersion, body: null, attachmentId: archiveId,
   } }
-  const listedPages = includeArchive ? [...pages, archive] : [...pages]
-  const visibleSpace = readOnly ? { ...space, canWrite: false } : space
+  const listedPages = structuredClone(includeArchive ? [...pages, archive] : pages)
+  const scopedSpaces = structuredClone(spaces)
+  const visibleSpace = readOnly ? { ...scopedSpaces[0], canWrite: false } : scopedSpaces[0]
   await context.addInitScript((live) => {
     localStorage.setItem('nessie.admin.token', 'document-reader-fixture')
     class QuietWebSocket extends EventTarget {
@@ -129,17 +130,17 @@ export const installDocumentFixtures = async (context, { includeArchive = false,
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
     if (path === '/api/knowledge-base/root') return json({
-      myDocuments: visibleSpace, projects: [], shared: [otherSpace], agentHomes: [agentSpace],
+      myDocuments: visibleSpace, projects: [], shared: [scopedSpaces[1]], agentHomes: [agentSpace],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
     })
     if (path === '/api/knowledge-base/spaces') {
       const listed = new URL(request.url()).searchParams.has('projectId')
-        ? [visibleSpace] : [visibleSpace, ...spaces.slice(1)]
+        ? [visibleSpace] : [visibleSpace, ...scopedSpaces.slice(1)]
       return json(listed, { ...meta, total: listed.length })
     }
     if (path === '/api/knowledge-base/my-docs') return json({ spaceId })
     if (path === `/api/knowledge-base/projects/${projectId}/documents`) return json(space)
-    const foundSpace = [visibleSpace, ...spaces.slice(1)]
+    const foundSpace = [visibleSpace, ...scopedSpaces.slice(1)]
       .find((entry) => path === `/api/knowledge-base/spaces/${entry.id}`)
     if (foundSpace) return json(foundSpace)
     if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(listedPages)
@@ -162,5 +163,5 @@ export const installDocumentFixtures = async (context, { includeArchive = false,
     if (path === `/api/agents/${agentId}/docs`) return json({ space: { ...agentSpace, canRead: true } })
     return shell.respond(route, request)
   })
-  return { ...shell, documentFixture: { listedPages, visibleSpace, otherSpace } }
+  return { ...shell, documentFixture: { listedPages, visibleSpace, otherSpace: scopedSpaces[1] } }
 }
