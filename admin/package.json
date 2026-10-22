@@ -150,6 +150,7 @@
     "test:e2e:mailbox-onboarding": "node e2e/mailbox-onboarding/run.mjs",
     "test:e2e:email-addresses": "node e2e/email-addresses/run.mjs",
     "test:e2e:member-management": "node e2e/member-management/run.mjs",
+    "test:e2e:invite-current-team": "node e2e/member-management/invite-current-team.mjs",
     "test:e2e:model-subscription-device-link": "node e2e/model-subscription-device-link/run.mjs",
     "test:e2e:model-subscription-deepseek": "node e2e/model-subscription-deepseek/run.mjs",
     "test:e2e:navigation": "node e2e/navigation/run.mjs",

@@ -8,6 +8,14 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## People invitations
+
+Run local headless `@nessie/admin test:e2e:invite-current-team` for the People
+invitation dialog. It checks the organisation form has no team picker or paging,
+the request names the current team, and a roster for another team still sends
+to that named team at desktop and phone widths. See
+[member management](member-management-e2e.md).
+
 ## Native build and release scope
 
 Run `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs
