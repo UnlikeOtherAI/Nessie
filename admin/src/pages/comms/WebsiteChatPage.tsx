@@ -20,7 +20,7 @@ import {
 import { Sheet } from '../../components/overlays/Sheet'
 import { Icon } from '../../components/primitives/icons'
 import { Pill } from '../../components/primitives/Pill'
-import { HelpButton, HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
+import { HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
 import { PageBody } from '../../components/shared/PageBody'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { SaveStatus } from '../../components/shared/SaveStatus'
@@ -104,7 +104,7 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
 
   return (
     <HelpRailLayout
-      onClose={() => help.setOpen(false)}
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
       open={help.open}
       rail={<WebsiteChatHelpRail onClose={() => help.setOpen(false)} />}
       wide={help.wide}
@@ -121,7 +121,6 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
                 state={editor.state}
               />
             </div>
-            {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         )}
         leading={<Icon name="message" size="lg" />}
