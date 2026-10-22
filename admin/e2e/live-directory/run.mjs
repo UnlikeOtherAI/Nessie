@@ -230,6 +230,13 @@ try {
         limits: 'Real admin; controlled HTTP/WS boundaries. No native or upstream provider verification.' })
     } catch (error) {
       await capture(menu, 'failure').catch(() => {})
+      for (const [view, opened] of Object.entries({ menu: observer, detail, list, author })) {
+        await capture(opened.page, `failure-${view}`).catch(() => {})
+        await writeFile(resolve(output, `${revision}-${name}-failure-${view}.json`), JSON.stringify({
+          url: opened.page.url(), body: await opened.page.locator('body').innerText().catch(() => ''),
+          reads: opened.reads, errors: opened.errors,
+        }, null, 2))
+      }
       throw error
     } finally { await observer.close(); await detail.close(); await list.close(); await author.close() }
   }
