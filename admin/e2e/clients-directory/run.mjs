@@ -71,6 +71,15 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     const capture = (screen) => page.screenshot({ path: resolve(output, `${phase}-${device}-${screen}.png`) })
+    const captureMenu = async (screen) => {
+      const nav = page.getByRole('navigation', { name: 'Clients', exact: true })
+      for (const [part, name] of [['accounts', before ? 'Support' : state.endpoint.label],
+        ['lists', before ? 'Workshop guests' : state.lists[0].name],
+        ['mailboxes', before ? 'Operations inbox' : state.mail.label]]) {
+        await nav.getByText(name, { exact: true }).first().scrollIntoViewIfNeeded()
+        await capture(`${screen}-${part}`)
+      }
+    }
     const publish = (data) => {
       for (const socket of sockets) socket.send(JSON.stringify({
         type: 'event', event: 'directory.updated', data, ts: at,
@@ -92,7 +101,7 @@ try {
         if (await clients.isVisible()) await clients.click()
       }
       await page.getByText('Workshop guests', { exact: true }).first().waitFor()
-      await capture('menu-initial')
+      await captureMenu('menu-initial')
       const collections = new Set(['/api/comms/contact-lists', '/api/comms/endpoints', '/api/mail/accounts'])
       const menuCollections = reads.filter((path) => collections.has(path)).length
       state.lists[0].name = 'Spring guests'
@@ -102,7 +111,7 @@ try {
       publish({ kind: 'comms-endpoint', id: state.endpoint.id })
       publish({ kind: 'connected-mail-account', id: state.mail.id, source: 'mailbox' })
       await expected('Workshop guests', 'Spring guests')
-      await capture('menu-renamed')
+      await captureMenu('menu-renamed')
       if (!before) assert.equal(reads.filter((path) => collections.has(path)).length,
         menuCollections, 'a metadata hint refetched a collection')
       state.lists.push({ ...state.lists[0], id: id(4), name: 'New arrivals' })
@@ -120,12 +129,19 @@ try {
       publish({ kind: 'contact-list', id: id(1) })
       await expected('Spring guests', 'Summer guests')
       await capture('contact-list-renamed')
+      await page.goto(`${ADMIN_URL}/mail`, { waitUntil: 'domcontentloaded' })
+      await idle()
+      await capture('mailboxes-list-initial')
+      state.mail.label = 'Staff inbox'
+      publish({ kind: 'connected-mail-account', id: state.mail.id, source: 'mailbox' })
+      await expected('Personal inbox', 'Staff inbox')
+      await capture('mailboxes-list-renamed')
       await page.goto(`${ADMIN_URL}/mail/mailbox/${state.mail.id}`, { waitUntil: 'domcontentloaded' })
       await idle()
       await capture('mailbox-initial')
       state.mail.label = 'Research inbox'
       publish({ kind: 'connected-mail-account', id: state.mail.id, source: 'mailbox' })
-      await expected('Personal inbox', 'Research inbox')
+      await expected('Staff inbox', 'Research inbox')
       await capture('mailbox-renamed')
       await page.goto(`${ADMIN_URL}/comms/dashboard`, { waitUntil: 'domcontentloaded' })
       await idle()
@@ -136,6 +152,13 @@ try {
       publish({ kind: 'crm-stages', id: base.ids.team })
       await expected('Lead', 'Prospect')
       await capture('lifecycle-renamed-added')
+      await page.goto(`${ADMIN_URL}/comms/inbox?stage=customer`, { waitUntil: 'domcontentloaded' })
+      await page.getByTitle('Lifecycle stage: Customer', { exact: true }).first().waitFor()
+      await capture('inbox-stage-initial')
+      state.stages[1].label = 'Partner'
+      publish({ kind: 'crm-stages', id: base.ids.team })
+      await page.getByTitle(`Lifecycle stage: ${before ? 'Customer' : 'Partner'}`, { exact: true }).first().waitFor()
+      await capture('inbox-stage-renamed')
       results.push({ device, phase, errors, reads })
       assert.deepEqual(errors, [])
     } finally { await context.close() }
