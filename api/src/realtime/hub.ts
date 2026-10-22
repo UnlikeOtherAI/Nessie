@@ -285,6 +285,7 @@ export const createRealtimeHub = async (input: {
       input: {
         data: unknown
         event: string
+        idempotencyKey?: string
         ts?: string
       },
     ): Promise<WsEventMessage> => transport.publishWs(scopes, input),

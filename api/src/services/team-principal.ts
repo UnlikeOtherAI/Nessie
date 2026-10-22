@@ -4,7 +4,6 @@ import { projectOrganizationWideMemberships } from '@nessie/team-admin'
 import { enqueueAutomaticMembershipProvisioning } from './automatic-membership/signin.js'
 import { lockExternalOrganization } from './external-organization.js'
 import { seedDefaultPolicies } from './policy-seed.js'
-import { syncProfileMirrorFromClaims } from './uoa-profile-mirror.js'
 import { projectUoaRoles, type UoaRoleClaims } from './uoa-roles.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 
@@ -109,15 +108,12 @@ const resolvePrincipalUser = async (
     // update is needed — no competing claim can interleave.
     await transaction.user.update({
       where: { id: byEmail.id },
-      data: { uoaSub: input.uoaSub },
+      data: { uoaSub: input.uoaSub, email: null, displayName: null, avatarUrl: null },
     })
     return { id: byEmail.id }
   }
   return transaction.user.create({
     data: {
-      avatarUrl: input.avatarUrl,
-      displayName: initialDisplayName(input),
-      email: input.email,
       uoaSub: input.uoaSub,
     },
     select: { id: true },
@@ -282,13 +278,6 @@ export const ensureTeamPrincipal = async (
   }
   await advisoryLock(transaction, `nessie:uoa-principal:${input.email}`)
   const user = await resolvePrincipalUser(transaction, input)
-  // The profile columns are a mirror of the provider's claims, not a Nessie
-  // record: re-sync them from this exchange's verified assertions so a rename
-  // or a new picture in UOA propagates instead of being frozen at provisioning.
-  await syncProfileMirrorFromClaims(transaction, user.id, {
-    avatarUrl: input.avatarUrl,
-    displayName: input.displayName,
-  })
   const firstOrgMember = input.externalOrgId
     ? await isFirstOrganizationMember(transaction, input.organizationId)
     : false
