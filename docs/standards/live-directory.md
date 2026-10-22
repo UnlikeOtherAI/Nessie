@@ -133,6 +133,18 @@ validates the bound authority and advances that authority's metadata revision.
 The existing id-only `crm-stages` consumer then reads fresh definitions for each
 eligible viewer. Nessie does not mirror CRM records or infer changes by polling.
 
+DeepCRM's schema owner is `UnlikeOtherAI/deepcrm.live`:
+`packages/schema-engine/src/schema/mutate.ts` owns schema revisions and attribute
+changes, exposed by `api/src/services/schema.ts` and `api/src/mcp/tools/schema.ts`.
+Its `docs/spec/events.md` specifies `schema.changed` and its signed webhook
+protocol; `worker/src/deliver/targets/webhook.ts` owns delivery. Nessie still
+needs an authenticated subscription/callback binding for that provider contract.
+The callback must validate the configured authority's exact organisation/team,
+deduplicate provider revisions and advance only that authority's revision.
+HubSpot schema changes require the equivalent provider-specific authenticated
+notification. Neither integration may send provider profile/schema contents on
+the directory WebSocket or read CRM records as a refresh mechanism.
+
 A changed mailbox's exact directory presenter also returns the current
 administrator's optional Add channel choice. The Clients endpoint cache patches
 that one choice beside the connected-mail row. Enrolling/removing an endpoint
