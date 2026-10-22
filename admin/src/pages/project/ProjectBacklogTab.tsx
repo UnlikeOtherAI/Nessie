@@ -195,6 +195,7 @@ type ProjectBacklogTabProps = {
 
 export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
   const { t } = useTranslation('projects')
+  const { t: commonT } = useTranslation('common')
   const canAdminister = useCanModifyProject(projectId)
   const iterationsQuery = useIterations(projectId)
   const tasksQuery = useTasks(projectId)
@@ -204,6 +205,7 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
   const tasks = tasksQuery.data ?? []
   const createIteration = useCreateIteration(projectId)
   const [newName, setNewName] = useState('')
+  const [nameRequiredError, setNameRequiredError] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
 
   // Both queries feed every section on this tab, so a failure or an in-flight
@@ -234,7 +236,11 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
 
   const handleCreate = () => {
     const trimmed = newName.trim()
-    if (!trimmed) return
+    if (!trimmed) {
+      setNameRequiredError(true)
+      return
+    }
+    setNameRequiredError(false)
     createIteration.mutate({ name: trimmed }, { onSuccess: () => { setNewName(''); setCreateOpen(false) } })
   }
 
@@ -266,7 +272,12 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
                 </div>
               )}
               {canAdminister ? <button className="admin-button admin-button-primary justify-self-start"
-                onClick={() => { createIteration.reset(); setCreateOpen(true) }} type="button">
+                onClick={() => {
+                  createIteration.reset()
+                  setNewName('')
+                  setNameRequiredError(false)
+                  setCreateOpen(true)
+                }} type="button">
                 {t('backlog.addSprint')}
               </button> : null}
             </Section>
@@ -303,16 +314,16 @@ export const ProjectBacklogTab = ({ projectId }: ProjectBacklogTabProps) => {
     </PageBody>
     <Dialog dismissDisabled={createIteration.isPending} onClose={() => setCreateOpen(false)}
       open={canAdminister && createOpen} title={t('backlog.addSprint')}>
-      <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); handleCreate() }}>
-        <FormField error={createIteration.isError ? toFormErrors(createIteration.error).fieldErrors.name : undefined}
+      <form className="grid gap-4" noValidate onSubmit={(event) => { event.preventDefault(); handleCreate() }}>
+        <FormField error={nameRequiredError ? commonT('required') : createIteration.isError ? toFormErrors(createIteration.error).fieldErrors.name : undefined}
           label={t('backlog.sprintName')} required>
-          <Input onChange={(event) => setNewName(event.target.value)} required
+          <Input onChange={(event) => { setNewName(event.target.value); setNameRequiredError(false) }}
             placeholder={t('backlog.newSprintPlaceholder')} value={newName} />
         </FormField>
         <FormError>{createIteration.isError ? toFormErrors(createIteration.error).formError : null}</FormError>
         <FormActions>
           <button className="admin-button admin-button-primary"
-            disabled={!newName.trim() || createIteration.isPending} type="submit">{t('backlog.addSprint')}</button>
+            disabled={createIteration.isPending} type="submit">{t('backlog.addSprint')}</button>
         </FormActions>
       </form>
     </Dialog>

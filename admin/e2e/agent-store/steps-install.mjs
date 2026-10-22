@@ -38,6 +38,22 @@ export const installSteps = async (context, viewport) => {
   )
   await shoot(page, viewport, 'install-dialog')
 
+  // Required choices explain themselves at the field after an attempted submit.
+  await form.getByLabel('Name').fill(' ')
+  await form.getByTestId('install-submit').click()
+  const nameField = form.getByLabel('Name')
+  assert.equal(await nameField.getAttribute('aria-invalid'), 'true')
+  const nameErrorId = await nameField.getAttribute('aria-describedby')
+  assert.ok(nameErrorId)
+  const nameError = form.locator(`#${nameErrorId}`)
+  assert.equal(await nameError.getAttribute('role'), 'alert')
+  const errorClass = await nameError.getAttribute('class')
+  assert.match(errorClass ?? '', /text-xs/)
+  assert.match(errorClass ?? '', /text-\[color:var\(--danger-text\)\]/)
+  await shoot(page, viewport, 'install-dialog-name-error')
+  await form.getByLabel('Name').fill('Refund Desk')
+  assert.equal(await form.getByLabel('Name').getAttribute('aria-invalid'), null)
+
   // Every choice is the installer's.
   await form.getByLabel('Name').fill('Refunds')
   await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).click()
