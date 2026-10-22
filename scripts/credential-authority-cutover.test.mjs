@@ -206,6 +206,7 @@ test('deployment orders durable guard before mutation, reconciliation before adm
   assert.ok(deploy.indexOf('pnpm --filter @nessie/api reconcile') < deploy.indexOf('rollout nessie-api 240'));
   const workflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
   assert.ok(workflow.indexOf('Enforce persistent host compatibility floor') < workflow.indexOf('Sync source to host'));
+  assert.ok(workflow.includes('bash /var/lib/nessie-deployment/promote-compatible-v2.sh /srv/nessie'));
   const launcher = fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8');
   assert.ok(launcher.indexOf('check-source') < launcher.indexOf('bash "$release/infrastructure/compose/redeploy.sh"'));
   assert.ok(launcher.indexOf('check-image') < launcher.indexOf('bash "$release/infrastructure/compose/redeploy.sh"'));
