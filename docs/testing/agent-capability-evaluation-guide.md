@@ -473,6 +473,15 @@ finite receipts for the operator's independent billing and publication readback.
   Keep successful-answer presence and closed tool-outcome receipts without raw text.
 - [ ] Navigation, overlay changes, selected-team changes, logout and revocation
   retire stale actions and teaching receipts. Two tabs keep independent page fences.
+- [ ] Start a task on a page without the required control. Let the agent follow
+  visible navigation into the relevant page and form, then supply a missing
+  detail in a later turn. The drawer keeps the readable conversation; the
+  model retains active human details but drops old-page claims. Check that it
+  takes available steps without asking to open each screen, asks one direct
+  question when needed, and makes no unsupported success claim.
+- [ ] After a completed task and after Stop, make a different request. Neither
+  turn may revive the earlier task or repeat its write. Check the concise
+  opening and response copy at desktop and phone widths in every locale in scope.
 - [ ] Only the installation's currently entitled teacher can save a proposed
   generic procedure. Include private custom labels in another language: Jev must
   review the complete evidence, anonymization uses a separate model call when
