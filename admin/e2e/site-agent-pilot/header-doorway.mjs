@@ -4,7 +4,9 @@ export const settleChatRail = async (page) => {
   await page.getByTestId('help-rail').filter({ visible: true }).waitFor()
   await page.waitForFunction(() => {
     const panel = document.querySelector('[data-nessie-assistant-panel] [role="dialog"]')
-    if (!panel) return true
+    const threshold = getComputedStyle(document.documentElement).getPropertyValue('--breakpoint-lg').trim()
+    if (matchMedia(`(min-width: ${threshold})`).matches) return !panel
+    if (!panel || panel.getAnimations().some((animation) => animation.playState === 'running')) return false
     const bounds = panel.getBoundingClientRect()
     return bounds.left >= 0 && Math.abs(bounds.right - innerWidth) < 1
   })
