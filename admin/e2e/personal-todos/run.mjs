@@ -152,7 +152,7 @@ try {
     const addStep = page.getByRole('button', { name: text(agents, 'todos.editor.addStep') })
     const createTodoButton = dialog.getByRole('button', { name: text(agents, 'todos.editor.createTodo') })
     await createTodoButton.click()
-    const titleField = dialog.getByRole('textbox').first()
+    const titleField = dialog.locator('input, textarea').first()
     if (!before) {
       assert.equal(await titleField.getAttribute('aria-invalid'), 'true')
       const errorId = await titleField.getAttribute('aria-describedby')
