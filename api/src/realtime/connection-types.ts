@@ -20,12 +20,7 @@ export type SseResponseSink = {
   writableEnded?: boolean
 }
 
-/**
- * Connection bookkeeping and the LISTEN-side fan-out, split out of `hub.ts` so
- * neither file breaches the 500-line cap (AGENTS.md). `hub.ts` owns the
- * transport, the pool and the connect/hydrate lifecycle; this file owns who a
- * given notification is allowed to reach.
- */
+/** Shared connection state for hydration, delivery, buffering and shutdown. */
 
 export type ThreadSseConnection = {
   kind: 'thread'
