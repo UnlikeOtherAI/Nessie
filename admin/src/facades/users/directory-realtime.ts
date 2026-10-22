@@ -25,8 +25,8 @@ export const cachePersonRecord = (cache: QueryClient, subject: string, row: User
   void cache.invalidateQueries({ queryKey: peopleKeys.all })
   if (!id) return
   const patch = (message: ThreadMessageRecord): ThreadMessageRecord => message.userId === id
-    ? { ...message, author: row ? { id, displayName: row.displayName,
-      avatarUrl: null, avatarAttachmentId: null } : null } : message
+    ? { ...message, author: { id, displayName: row?.displayName ?? null,
+      avatarUrl: null, avatarAttachmentId: null } } : message
   cache.setQueriesData<ThreadMessagePages>({ predicate: (query) => query.queryKey[0] === 'threads'
     && (query.queryKey[2] === 'messages' || query.queryKey[2] === 'replies'),
   }, (data) => data && { ...data, pages: data.pages.map((page) => ({ ...page, data: page.data.map(patch) })) })
