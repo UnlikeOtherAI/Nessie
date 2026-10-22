@@ -16,6 +16,7 @@ import { taskKeys } from '../tasks/keys'
 import { threadKeys } from '../threads/keys'
 import { agentKeys } from './keys'
 import { refreshAgentRecord } from './record-realtime'
+import { refreshDirectoryRecord } from '../navigation-directory/refresh'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
@@ -118,6 +119,11 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.type !== 'event') {
+      return
+    }
+
+    if (message.event === 'directory.updated') {
+      void refreshDirectoryRecord(queryClient, apiClient, message.data, message.ts).catch(() => undefined)
       return
     }
 

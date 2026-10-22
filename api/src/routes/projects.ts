@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { publishDirectoryChange } from '../services/directory-realtime.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
   createProjectForUser,
@@ -147,6 +148,9 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       outcome: 'success',
     })
 
+    await publishDirectoryChange(deps.realtimeHub,
+      { organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant) },
+      { kind: 'project', id: project.id })
     return reply.code(201).send(
       createApiResponse(ProjectRecordSchema.parse(project)),
     )
@@ -247,6 +251,9 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       outcome: 'success',
     })
 
+    await publishDirectoryChange(deps.realtimeHub,
+      { organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant) },
+      { kind: 'project', id: updatedProject.id })
     return createApiResponse(ProjectRecordSchema.parse(toProjectRecord(updatedProject)))
   })
 

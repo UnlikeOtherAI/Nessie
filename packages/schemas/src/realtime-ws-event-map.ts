@@ -1,3 +1,4 @@
+import type { DirectoryUpdatedEvent } from './realtime-ws-payloads.js'
 import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
 import { type ExecutorStatusChanged } from './executor-realtime.js'
 import { type AgentId, type ChannelId, type RunId, type TaskId, type ThreadId, type UserId } from './ids.js'
@@ -48,6 +49,7 @@ export type WsEventMap = {
    * incidental refetch.
    */
   'agent.updated': { agentId: AgentId }
+  'directory.updated': DirectoryUpdatedEvent
   /** Id-only cache invalidation: to-do content is always fetched through ACL. */
   'agent.todo.updated': { agentId: AgentId; todoId: string }
   'run.updated': { runId: RunId; agentId: AgentId; status: RunStatus }

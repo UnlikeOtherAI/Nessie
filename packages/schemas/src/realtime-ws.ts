@@ -19,7 +19,7 @@ import { AgentStatusEventSchema, AgentToolStartEventSchema, AgentToolEndEventSch
   AlertCreatedEventSchema, AlertReadEventSchema, CallIncomingEventSchema,
   CallInviteUpdatedEventSchema, CallUpdatedEventSchema, DashboardUpdatedEventSchema,
   BoardUpdatedEventSchema, TaskActivityEventSchema, ExecutorLeaseChangedEventSchema,
-  ConversationUpdatedEventSchema } from './realtime-ws-payloads.js'
+  ConversationUpdatedEventSchema, DirectoryUpdatedEventSchema } from './realtime-ws-payloads.js'
 export * from './realtime-ws-payloads.js'
 export type { WsEventMap } from './realtime-ws-event-map.js'
 
@@ -32,6 +32,7 @@ export const WsEventNameSchema = z.enum([
   'agent.tool.end',
   'agent.spawned',
   'agent.updated',
+  'directory.updated',
   'agent.todo.updated',
   'run.updated',
   'task.updated',
@@ -191,6 +192,12 @@ export const WsEventSchema = z.union([
     type: z.literal('event'),
     event: z.literal('agent.spawned'),
     data: AgentSpawnedEventSchema,
+    ts: TimestampSchema,
+  }),
+  z.object({
+    type: z.literal('event'),
+    event: z.literal('directory.updated'),
+    data: DirectoryUpdatedEventSchema,
     ts: TimestampSchema,
   }),
   z.object({

@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query'
+import type { QueryClient, QueryFilters } from '@tanstack/react-query'
 import type { AgentRecord } from '../../lib/api-client'
 import { agentKeys } from './keys'
 
@@ -18,10 +18,12 @@ export const cacheAgentRecord = (client: QueryClient, agentId: string, agent: Ag
   // The menu is derived by useSavedProductRead from these canonical lists.
   // Detail queries also carry the content generation; only existing readers
   // are updated and the caller fences late results before reaching this code.
-  client.setQueriesData<AgentRecord>({
+  const detail: QueryFilters = {
     queryKey: agentKeys.all,
     predicate: (query) => query.queryKey[1] === agentId && query.queryKey[2] === 'detail',
-  }, () => agent ?? undefined)
+  }
+  if (agent) client.setQueriesData<AgentRecord>(detail, () => agent)
+  else void client.resetQueries(detail)
   // Server-side list filters and keyset order must be recomputed. These are
   // bounded pages, not the full catalogues used by the menu and pickers.
   void client.invalidateQueries({

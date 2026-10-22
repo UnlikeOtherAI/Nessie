@@ -488,3 +488,14 @@ Exact agent-authored scheduled messages: `test:scheduled-messages` on
 Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
+
+## Live directory rows
+
+`test:live-directory` through Turbo on `@nessie/admin` and `@nessie/api`, with
+`DATABASE_URL` exported, covers one-row agent cache replacement, entitlement
+refusal, late results after a team switch, coalesced subscribers, edits during
+an in-flight read, and team-scoped post-commit rename publication. It also checks
+targeted channel and project menu updates. The headless
+`@nessie/admin test:e2e:live-directory` journey drives the real admin against
+controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
+its evidence directory must live outside the worktree. No native build is needed.
