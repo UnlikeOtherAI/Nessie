@@ -36,7 +36,11 @@ try {
     await dialog.evaluate((element) => { element.scrollTop = 0 })
     await page.screenshot({ path: resolve(output, `${viewport.name}-news-title-required.png`), fullPage: true })
     if (viewport.name === 'phone-390') {
-      await dialog.getByRole('button', { name: 'Create article' }).scrollIntoViewIfNeeded()
+      await dialog.evaluate((element) => {
+        for (const scrollable of [element, ...element.querySelectorAll('*')]) {
+          if (scrollable.scrollHeight > scrollable.clientHeight) scrollable.scrollTop = scrollable.scrollHeight
+        }
+      })
       await page.screenshot({ path: resolve(output, `${viewport.name}-news-title-required-actions.png`), fullPage: true })
     }
     await page.close()
