@@ -1,3 +1,4 @@
+import { isSiteAgentFrame } from '../lib/site-agent-frame-session'
 import { useEffect } from 'react'
 import type { MeResponse } from '@nessie/schemas'
 import { isRenewableAdmissionRefusal, type AuthSessionApi, type AuthSessionState, type BootstrapModeResponse,
@@ -38,6 +39,7 @@ export const useCrossTabSessionRecovery = (input: {
     importedApplyTracker, importedSessionTokenRef, invalidate, meRef, setBootstrapState,
     setCoordinatorGeneration, setMe, setSessionState, setSignedOutReason, setToken, tokenRef } = input
   useEffect(() => {
+    if (isSiteAgentFrame()) return
     let generation = 0
     let retry: ReturnType<typeof setTimeout> | null = null
     const onStorage = (event: StorageEvent): void => {

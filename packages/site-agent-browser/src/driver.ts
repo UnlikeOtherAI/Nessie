@@ -33,6 +33,7 @@ export const executeSiteCommand = async (
   command: SiteAgentCommand,
   signal?: AbortSignal,
   current: () => boolean = () => true,
+  allowNavigation?: (destination: URL) => boolean,
 ): Promise<SiteAgentResult> => {
   if (command.kind === 'inspect') {
     return { status: 'observed', value: await observer.inspect(command.limit, signal) }
@@ -44,6 +45,10 @@ export const executeSiteCommand = async (
     if (!element || !(element instanceof HTMLElement)) return { status: 'failed', error: 'stale_target' }
     if (element instanceof HTMLInputElement && element.type === 'file') {
       return { status: 'unsupported', error: 'file_input' }
+    }
+    const link = element.closest('a[href],area[href]')
+    if (link && allowNavigation && !allowNavigation(new URL(link.getAttribute('href')!, document.baseURI))) {
+      return { status: 'unsupported', error: 'navigation_forbidden' }
     }
     const failure = prepareSiteAgentTarget(element, document)
     if (failure) return { status: 'failed', error: failure }
@@ -69,6 +74,9 @@ export const executeSiteCommand = async (
       element.focus({ preventScroll: true })
       if (signal?.aborted || !current() || prepareSiteAgentTarget(element, document) || !pointAvailable()) {
         return { status: 'failed', error: 'stale_target' }
+      }
+      if (link && allowNavigation && !allowNavigation(new URL(link.getAttribute('href')!, document.baseURI))) {
+        return { status: 'unsupported', error: 'navigation_forbidden' }
       }
       if (gesture === 'context') dispatch('contextmenu', 0)
       else {
