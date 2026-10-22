@@ -42,6 +42,7 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width === 390 })
     await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
+    await context.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }))
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     const errors = []
