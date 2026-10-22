@@ -20,6 +20,8 @@ import { STREAMING_HIGHLIGHT_CLASS } from './streaming-highlight'
 
 type ModelComboboxProps = {
   disabled?: boolean
+  ariaDescribedBy?: string
+  ariaInvalid?: boolean
   emptyLabel: string
   highlighted?: boolean
   id: string
@@ -75,6 +77,8 @@ const sectionLabelFor = (
  */
 export const ModelCombobox = ({
   disabled,
+  ariaDescribedBy,
+  ariaInvalid,
   emptyLabel,
   highlighted,
   id,
@@ -178,6 +182,8 @@ export const ModelCombobox = ({
           ? `${id}-option-${activeIndex}`
           : undefined}
         aria-autocomplete="list"
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid || undefined}
         aria-controls={`${id}-listbox`}
         aria-expanded={open}
         autoComplete="off"
