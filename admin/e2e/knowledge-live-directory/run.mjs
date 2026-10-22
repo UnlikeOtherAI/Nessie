@@ -80,6 +80,7 @@ try {
     const errors = []
     for (const page of [observer,project]) {
       page.setDefaultTimeout(30_000)
+      page.setDefaultNavigationTimeout(120_000)
       page.on('pageerror', error => errors.push(String(error)))
     }
     const current = page => page.locator('[data-phone-navigation-layer="current"]')
@@ -183,8 +184,15 @@ try {
       assert.equal(errors.length,0,errors.join('\n'))
       if (!baseline) assert.ok(reads.every(path => /\/directory\/(pages|spaces)\/[^/]+$/.test(path)))
       results.push({ width, revision, exactMetadataReads: reads.length, errors })
+    } catch (error) {
+      await capture(observer,'failure').catch(() => undefined)
+      await writeFile(resolve(output, `${revision}-${width}-failure.json`), JSON.stringify({
+        error: String(error), stack: error.stack, errors, observerUrl: observer.url(), projectUrl: project.url(),
+        body: await observer.locator('body').innerText().catch(() => ''), reads,
+      },null,2))
+      throw error
     } finally { await context.close() }
   }
   await writeFile(resolve(output, `${revision}-results.json`),JSON.stringify(results,null,2))
   console.log(JSON.stringify(results))
-} finally { await browser.close(); await stopProcess(server.child) }
+} finally { await browser.close(); await stopProcess(server) }
