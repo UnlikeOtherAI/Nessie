@@ -499,3 +499,15 @@ targeted channel and project menu updates. The headless
 `@nessie/admin test:e2e:live-directory` journey drives the real admin against
 controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
 its evidence directory must live outside the worktree. No native build is needed.
+
+### Clients metadata directory
+
+`test:live-directory` includes `admin/test/clients-directory.test.ts` and
+`api/test/clients-directory-db.test.ts`: exact-row cache replacement, insertion,
+removal, coalescing, selected-team fences, stage names, transactional rollback
+and the contact-list presenter boundary. Export `DATABASE_URL` and run through
+Turbo, with the Clients directory migration applied.
+`@nessie/admin test:e2e:clients-directory` drives the real admin shell at 1280
+and 390 px against controlled HTTP/WebSocket boundaries. Evidence belongs in
+`CLIENTS_DIRECTORY_EVIDENCE_DIR` outside the worktree;
+`CLIENTS_DIRECTORY_BASELINE=1` captures the base revision's stale states.

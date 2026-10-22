@@ -6,6 +6,7 @@ import {
   CommsOverviewLifecycleQuerySchema,
   CommsOverviewLifecycleSchema,
   CommsOverviewStagesSchema,
+  CommsStageDirectoryEntrySchema,
   CommsOverviewQueueQuerySchema,
   CommsOverviewQueueSchema,
   CommsOverviewTeamQuerySchema,
@@ -13,6 +14,8 @@ import {
   CommsOverviewTrendQuerySchema,
   CommsOverviewTrendSchema,
 } from '@nessie/schemas'
+import { z } from 'zod'
+import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { countCommsAccountAttention } from '../../services/comms/account-attention.js'
@@ -146,6 +149,19 @@ export const registerCommsOverviewRoutes = (
     return createApiResponse(CommsOverviewLifecycleSchema.parse(
       await lifecycle(actor, request.id, query.teamId),
     ))
+  })
+
+  app.get('/api/comms/overview/stages/:id', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = actor && parseInput(z.object({ id: z.string().uuid() }).strict(), request.params, reply, 'params')
+    if (!actor || !params) return reply
+    const teamIds = await visibleCommsTeamIds(prisma, actor)
+    const authority = await prisma.commsCrmAuthority.findFirst({ where: {
+      id: params.id, organizationId: actor.tenant.organizationId, teamId: { in: teamIds },
+    } })
+    if (!authority) return sendApiError(reply, 404, 'NOT_FOUND', 'CRM authority not found')
+    return createApiResponse(CommsStageDirectoryEntrySchema.parse({ authority,
+      stages: await stages(actor, request.id, authority.teamId) }))
   })
 
   app.get('/api/comms/overview/stages', async (request, reply) => {
