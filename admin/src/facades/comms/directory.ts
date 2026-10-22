@@ -40,7 +40,8 @@ export const refreshClientsDirectory = (
   }
   const filters: QueryFilters[] = change.kind === 'crm-stages' ? [
     { queryKey: customerCommsKeys.overview,
-      predicate: (query) => query.queryKey[2] === 'stages' || query.queryKey[2] === 'lifecycle' },
+      predicate: (query) => (query.queryKey[2] === 'stages' || query.queryKey[2] === 'lifecycle')
+        && (!query.queryKey[3] || query.queryKey[3] === change.id) },
     { queryKey: commsCrmKeys.all,
       predicate: (query) => ['authorities', 'fields', 'record'].includes(String(query.queryKey[1])) },
     { queryKey: customerCommsKeys.conversationLists },
@@ -58,9 +59,11 @@ export const refreshClientsDirectory = (
       (rows) => rows?.filter((row) => row.id !== change.id || row.source !== change.source))
     if (change.kind === 'crm-stages') {
       cache.setQueriesData<CommsOverviewStages>({ queryKey: customerCommsKeys.overview,
-        predicate: (query) => query.queryKey[2] === 'stages' }, { state: 'not_configured' })
+        predicate: (query) => query.queryKey[2] === 'stages'
+          && (!query.queryKey[3] || query.queryKey[3] === change.id) }, { state: 'not_configured' })
       cache.setQueriesData<CommsOverviewLifecycle>({ queryKey: customerCommsKeys.overview,
-        predicate: (query) => query.queryKey[2] === 'lifecycle' }, { state: 'not_configured' })
+        predicate: (query) => query.queryKey[2] === 'lifecycle'
+          && (!query.queryKey[3] || query.queryKey[3] === change.id) }, { state: 'not_configured' })
       cache.setQueriesData<CommsCustomerAuthorities>({ queryKey: commsCrmKeys.authorities },
         (value) => value && { ...value, authorities: [] })
     }
@@ -93,9 +96,11 @@ export const refreshClientsDirectory = (
           if (row.stages.state === 'unavailable') return // Preserve valid labels during provider outages.
           cacheClientsStageLabels(cache, row.stages)
           cache.setQueriesData<CommsOverviewStages>({ queryKey: customerCommsKeys.overview,
-            predicate: (query) => query.queryKey[2] === 'stages' }, row.stages)
+            predicate: (query) => query.queryKey[2] === 'stages'
+          && (!query.queryKey[3] || query.queryKey[3] === change.id) }, row.stages)
           cache.setQueriesData<CommsOverviewLifecycle>({ queryKey: customerCommsKeys.overview,
-            predicate: (query) => query.queryKey[2] === 'lifecycle' }, (value) => value?.state === 'ready'
+            predicate: (query) => query.queryKey[2] === 'lifecycle'
+          && (!query.queryKey[3] || query.queryKey[3] === change.id) }, (value) => value?.state === 'ready'
               && row.stages.state === 'ready' ? { ...value, stages: row.stages.stages.map((stage) => ({ ...stage,
                 count: value.stages.find((item) => item.key === stage.key)?.count ?? 0 })) }
                 : row.stages.state === 'not_configured' ? { state: 'not_configured' } : value)
@@ -104,9 +109,7 @@ export const refreshClientsDirectory = (
         }
       } catch (error) {
         if (!isCurrentTeamContent(content)) return
-        if (error instanceof ApiClientError && [403, 404].includes(error.status)) {
-          if (isCurrentTeamContent(content)) forget()
-        }
+        if (error instanceof ApiClientError && [403, 404].includes(error.status)) forget()
         else throw error
       }
     } while (entry.dirty && isCurrentTeamContent(content))
