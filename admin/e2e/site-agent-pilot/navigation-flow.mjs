@@ -23,8 +23,10 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
   queue.push(inspect,
     (input) => ({ reply: 'Prior-page detail that must not survive navigation.',
       action: { name: 'page_click', arguments: { ref: inspectedControl(input, 'Open Journey product') } } }),
-    (input) => {
+    async (input) => {
       assert.equal(input.page.routeTemplate, '/admin/site-agents/:installationId')
+      assert.equal(await page.getByRole('tab', { name: 'Chat' }).count(), 1,
+        'Chat must stay open on the editor after navigation')
       assert.equal(input.messages.some((message) => message.content.includes('Prior-page detail')), false)
       assert.equal(input.messages.filter((message) => message.role === 'user').at(-1)?.content, goal)
       assert.equal(input.messages.every((message) => message.role === 'user'), true)
