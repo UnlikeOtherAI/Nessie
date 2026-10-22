@@ -11,6 +11,7 @@ import { attributionFromActorContext } from '@nessie/runtime'
 import { SPREADSHEET_LIMITS, type AuditAction, type AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyReply } from 'fastify'
 
+import { organizationPersonNames } from '../services/organization-person-names.js'
 import { sendApiError } from '../lib/api.js'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 
@@ -124,11 +125,11 @@ export const spreadsheetActorFor = async (
         : {}),
     }
   }
-  const user = await deps.prisma.user.findUnique({
-    where: { id: actorId },
-    select: { displayName: true },
-  })
-  return { type: 'user', id: actorId, displayName: user?.displayName ?? 'Someone' }
+  const names = await organizationPersonNames(deps.prisma, {
+    organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId ?? '',
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+  }, deps.personDisplays)([actorId])
+  return { type: 'user', id: actorId, displayName: names.get(actorId) ?? null }
 }
 
 export const spreadsheetAttribution = attributionFromActorContext
@@ -174,3 +175,11 @@ export const publishLeaveOnClose = async (
     // The replica is shutting down or the page is gone; nothing to recover.
   }
 }
+
+/** Per-request authority with the existing process-owned workbook/model caches. */
+export const spreadsheetReadServiceFor = (
+  deps: KnowledgeRouteDeps, service: SpreadsheetServiceDeps, actor: AuthorizedActionContext,
+): SpreadsheetServiceDeps => ({ ...service, personNames: organizationPersonNames(deps.prisma, {
+  organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? '',
+  uoaIdentity: actor.actionContext.uoaIdentity,
+}, deps.personDisplays) })

@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { FileService } from '@nessie/runtime'
+import type { FileService, PersonDisplayNameReader } from '@nessie/runtime'
 import {
   SpreadsheetBatchSummarySchema,
   presenceColorFor,
@@ -21,7 +21,7 @@ import type {
 export type SpreadsheetWriteActor = {
   type: 'user' | 'agent'
   id: string
-  displayName: string
+  displayName: string | null
   /** Set when an agent wrote this batch; the audit row and presence use it. */
   agentId?: string | null
   /** The run whose first write triggers an automatic "before" version. */
@@ -85,6 +85,8 @@ export type SpreadsheetAuditWriter = (
 
 export type SpreadsheetServiceDeps = {
   prisma: PrismaClient
+  /** Captured per request/tool call from the owning app, never a process-wide identity. */
+  personNames?: PersonDisplayNameReader
   cache: SpreadsheetModelCache
   fileService: FileService
   /**
@@ -159,7 +161,7 @@ const structuralIntentsOf = (
 
 export const toAppliedBatch = (
   row: SpreadsheetBatchRow,
-  options: { displayName?: string; includeDiffs?: boolean } = {},
+  options: { displayName?: string | null; includeDiffs?: boolean } = {},
 ): SpreadsheetAppliedBatch => ({
   ...structuralIntentsOf(row),
   batchId: row.id,
@@ -170,7 +172,7 @@ export const toAppliedBatch = (
   actor: toSpreadsheetActor({
     type: row.actorType,
     id: row.actorId,
-    displayName: options.displayName ?? (row.actorType === 'agent' ? 'Agent' : 'Someone'),
+    displayName: options.displayName ?? (row.actorType === 'agent' ? 'Agent' : null),
     agentId: row.agentId,
     runId: row.runId,
   }),

@@ -148,3 +148,14 @@ The focused checks and headless controlled-boundary journey are recorded in
 [focused gates](../testing/focused-gates.md#live-directory-rows). Their synthetic
 names and WebSocket frames prove rendering/cache behavior; they do not prove an
 upstream UOA or CRM notification, native-device delivery, or production state.
+
+## Spreadsheet human labels
+
+Spreadsheet journal/history rows retain stable author ids. Their current human
+labels come from the owning API request's `organizationPersonNames` reader or
+the worker tool's `toolPersonReader`, both backed by the reviewed live UOA
+resolver and original selected-team authority. The shared knowledge package
+receives that reader as a per-call service dependency; it does not read durable
+SSO profile columns. A context-free operation keeps the human id and a null
+label. Agent names remain Nessie-owned. Request copies reuse the process-owned
+workbook caches without storing a caller's identity in the shared service.
