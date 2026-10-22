@@ -1,3 +1,4 @@
+import { personDisplayName } from './person-display-name'
 import type { AgentVisibility } from '@nessie/schemas'
 
 import type { AgentRecord, UserRecord } from './api-client'
@@ -93,7 +94,7 @@ export const buildRecipientOptions = (input: {
     detail: user.email ?? '',
     id: user.id,
     kind: 'user',
-    label: input.self?.userId === user.id ? input.self.label : user.displayName,
+    label: input.self?.userId === user.id ? input.self.label : personDisplayName(user),
     user,
   }))
   const agentOptions: RecipientOption[] = input.agents.map((agent) => ({

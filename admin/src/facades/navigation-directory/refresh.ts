@@ -6,6 +6,7 @@ import type { ApiClient, ChannelRecord, ProjectRecord } from '../../lib/api-clie
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { channelKeys } from '../channels/keys'
 import { projectKeys } from '../projects/keys'
+import { settleDirectoryReads } from '../realtime/settle-reads'
 
 export const cacheDirectoryChannel = (cache: QueryClient, id: string, row: ChannelRecord | null): void => {
   cache.setQueryData<ChannelRecord[]>(channelKeys.all, (rows) => {
@@ -61,6 +62,11 @@ export const refreshDirectoryRecord = (
     do {
       entry.dirty = false
       try {
+        await settleDirectoryReads(cache, [
+          { queryKey: event.kind === 'channel' ? channelKeys.all : projectKeys.all, exact: true },
+          ...(event.kind === 'channel' ? [{ queryKey: channelKeys.detail(event.id), exact: true }] : []),
+        ])
+        if (!isCurrentTeamContent(content)) return
         if (event.kind === 'channel') {
           const row = await api.get(`/api/channels/${event.id}`, ChannelDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
