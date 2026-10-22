@@ -30,8 +30,8 @@ export const KnowledgeHistoryDialog = () => {
       size={page.kind === 'file' ? 'md' : 'xl'}
       title={tKnowledge('versionHistory')}
       headerActions={siteAgent?.enabled ? (
-        <button aria-label={tCommon('siteAgent.tabs')} className="admin-button admin-button-secondary !px-2"
-          onClick={() => siteAgent.show(siteAgent.mode)} title={tCommon('siteAgent.tabs')} type="button">
+        <button aria-label={tCommon('siteAgent.chat')} className="admin-button admin-button-secondary !px-2"
+          onClick={() => siteAgent.show('chat')} title={tCommon('siteAgent.chat')} type="button">
           <Icon name="circleHelp" size="md" />
         </button>
       ) : undefined}
