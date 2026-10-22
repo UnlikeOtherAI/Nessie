@@ -1,0 +1,4115 @@
+{
+  "core": {
+    "sourceManifest": {
+      "beforeRevision": "0fdb8e6a07f5f0313870c6b63485d9f0373bcec4",
+      "afterProductRevision": "a0b87834198908f7cd4d516c9c23613f65bd30f2",
+      "harnessRevision": "a0b87834198908f7cd4d516c9c23613f65bd30f2",
+      "viewports": {
+        "desktop": {
+          "width": 1280,
+          "height": 800
+        },
+        "phone": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "boundary": "Actual base/final admin; controlled HTTP/activity WebSocket; no live provider or native proof",
+      "screenshots": [
+        {
+          "file": "after-desktop-agent-detail-initial.png",
+          "sha256": "35da46e57257941f9024719b4e94796380d15e8957ad096266122ea41648ec4f"
+        },
+        {
+          "file": "after-desktop-agent-detail-renamed.png",
+          "sha256": "6fc74e5dd66033d9a81d51c93769375551ae93b5d83e3128d374beb4fbbdc75d"
+        },
+        {
+          "file": "after-desktop-agent-message-initial.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        {
+          "file": "after-desktop-agent-message-renamed.png",
+          "sha256": "618d37e92cd41c80779a88ef77a3f16e6ae863e0d90b401a8a1e35cc2b9526d9"
+        },
+        {
+          "file": "after-desktop-agents-list-added.png",
+          "sha256": "1e430f44f3a9f8a8779d2eceebcca36d7a168dc432a5775b0473abb7034b4a58"
+        },
+        {
+          "file": "after-desktop-agents-list-initial.png",
+          "sha256": "a8f3dc657598ccceaa491721739a09db82cf4c1d02b068a0672b68e15a6069bb"
+        },
+        {
+          "file": "after-desktop-agents-list-renamed.png",
+          "sha256": "86ce69375e9d648116677c01ab37accf9c840b9568bdac78d62ee15032c7c704"
+        },
+        {
+          "file": "after-desktop-board-agent-renamed.png",
+          "sha256": "49f56f339c94bdc3ebb69e0bed99affb57b369813fef8aa4b72833cc839bffbb"
+        },
+        {
+          "file": "after-desktop-board-assignees-initial.png",
+          "sha256": "f7f3572ebc6adc4c3fa95ba211e734d74c758f363e5a9795231046b83e785540"
+        },
+        {
+          "file": "after-desktop-board-filter-initial.png",
+          "sha256": "10398fc7b92f262995e64ac42995d14b03738c86d46854b2724fc8f5114eff93"
+        },
+        {
+          "file": "after-desktop-board-filter-removed.png",
+          "sha256": "73e8b55a692fc727c99277ba587f1d0c43d4b5c338607e49e612ba8829a5c193"
+        },
+        {
+          "file": "after-desktop-board-filter-renamed.png",
+          "sha256": "8da0648444ffc8211554d086aa3bf3a707ac1f2b715e057937105a787a536015"
+        },
+        {
+          "file": "after-desktop-board-person-removed.png",
+          "sha256": "02835041735a1472ccfa5dcba0eb9414f7e2941e7ac86974824278540ac79e63"
+        },
+        {
+          "file": "after-desktop-board-person-renamed.png",
+          "sha256": "7fea997155d18847b16ea398d83a39542199fcfb91416a482a92632b46241cb5"
+        },
+        {
+          "file": "after-desktop-channel-added.png",
+          "sha256": "593e7929672cb7b16ddb557a49e7cdfe345df2bf1f6861b9e466c5e01a2c03c0"
+        },
+        {
+          "file": "after-desktop-channel-create-initial.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        {
+          "file": "after-desktop-channel-delete-initial.png",
+          "sha256": "593e7929672cb7b16ddb557a49e7cdfe345df2bf1f6861b9e466c5e01a2c03c0"
+        },
+        {
+          "file": "after-desktop-channel-message-author.png",
+          "sha256": "618d37e92cd41c80779a88ef77a3f16e6ae863e0d90b401a8a1e35cc2b9526d9"
+        },
+        {
+          "file": "after-desktop-channel-removed.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        {
+          "file": "after-desktop-channel-renamed.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        {
+          "file": "after-desktop-channels-initial.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        {
+          "file": "after-desktop-channels-renamed.png",
+          "sha256": "618d37e92cd41c80779a88ef77a3f16e6ae863e0d90b401a8a1e35cc2b9526d9"
+        },
+        {
+          "file": "after-desktop-person-message-initial.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        {
+          "file": "after-desktop-person-message-removed.png",
+          "sha256": "fc7f0006591598dfddd592895aa7c86cdd192e4d33761533ec76a45a30ca908d"
+        },
+        {
+          "file": "after-desktop-person-message-renamed.png",
+          "sha256": "69c57820bf3b44dae9bdbc3595e7f21650d15ae63d4212e6dff742926b803852"
+        },
+        {
+          "file": "after-desktop-person-picker-added.png",
+          "sha256": "4671258095810fdb156da8924cf02d42dd27ea3e0599f75daa8af2c263b99be6"
+        },
+        {
+          "file": "after-desktop-person-picker-initial.png",
+          "sha256": "953822b5007947a001054845f6f6535e96a65dfb403c914fd611ef9e7f5ae001"
+        },
+        {
+          "file": "after-desktop-person-picker-removed.png",
+          "sha256": "83e026b1a28d1be3c2762d8daf04bf67685bd96d79d6b7a75e9fb8c7a9efe46a"
+        },
+        {
+          "file": "after-desktop-person-picker-renamed.png",
+          "sha256": "e9cf6251796ac421e55e7cd403a286e15d4ff16c27109a89a0299622e9553d93"
+        },
+        {
+          "file": "after-desktop-project-added.png",
+          "sha256": "f300d4127ff18612ab5b136a51bf12eef56f8492ee53bdd520b9ccac671e380f"
+        },
+        {
+          "file": "after-desktop-project-delete-initial.png",
+          "sha256": "f300d4127ff18612ab5b136a51bf12eef56f8492ee53bdd520b9ccac671e380f"
+        },
+        {
+          "file": "after-desktop-project-removed.png",
+          "sha256": "f7f3572ebc6adc4c3fa95ba211e734d74c758f363e5a9795231046b83e785540"
+        },
+        {
+          "file": "after-desktop-projects-renamed.png",
+          "sha256": "f7f3572ebc6adc4c3fa95ba211e734d74c758f363e5a9795231046b83e785540"
+        },
+        {
+          "file": "after-phone-agent-detail-initial.png",
+          "sha256": "38741d7212bfeaad117bebad02e3c4675c2a5239915c48a0996e90ca64c1ad6a"
+        },
+        {
+          "file": "after-phone-agent-detail-renamed.png",
+          "sha256": "7c8ea9eb27deb5fee9460215aa967f0d6c9aaf26a4853dfc516223c40b0c0dfb"
+        },
+        {
+          "file": "after-phone-agent-message-initial.png",
+          "sha256": "c4a149346b2726080686893ac72afbddc8846cef54079399a385ac69bdc46bc1"
+        },
+        {
+          "file": "after-phone-agent-message-renamed.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        {
+          "file": "after-phone-agents-list-added.png",
+          "sha256": "329ce27f5ffe82ecba357d54f4f376228a7476052cad613b4144f6892a88fdbe"
+        },
+        {
+          "file": "after-phone-agents-list-initial.png",
+          "sha256": "586db61ad767a1129a05b57ad2a5bcb57fa3e857ea388e92ef4ab45cf132c4ec"
+        },
+        {
+          "file": "after-phone-agents-list-renamed.png",
+          "sha256": "539f9ea293ccda8501408ee4c634d85f11109d91241e8289358401a3f5d0537c"
+        },
+        {
+          "file": "after-phone-board-agent-renamed.png",
+          "sha256": "b4a50a406bec9116e8973b5c819eda25397965984108e0458b25afd21fe6ea5d"
+        },
+        {
+          "file": "after-phone-board-assignees-initial.png",
+          "sha256": "eac28379cdcf9e481ac79af353764d0827733c687bcc159d9a646aba0fa49c0e"
+        },
+        {
+          "file": "after-phone-board-filter-initial.png",
+          "sha256": "930c94483e5337694ca8e8c395f7eb71171f44804b9067ed4e002dae22965bcb"
+        },
+        {
+          "file": "after-phone-board-filter-removed.png",
+          "sha256": "79eb258d7b3415de355239156c57f958c1a8286f4049758fca6b9019ec922a55"
+        },
+        {
+          "file": "after-phone-board-filter-renamed.png",
+          "sha256": "688cc0af6f0dfa74762950b568f1326da9016bf74b958724445bf9f8d118e63a"
+        },
+        {
+          "file": "after-phone-board-person-removed.png",
+          "sha256": "07035c44c2a9734b95fadce73d1f42e5a11c117359131d59f425b7a67f1dc6a7"
+        },
+        {
+          "file": "after-phone-board-person-renamed.png",
+          "sha256": "a5909b50cc17fd599c9d4f52a958b67f6736ca7308043bbdb0ec4e36a82ad8fd"
+        },
+        {
+          "file": "after-phone-channel-added.png",
+          "sha256": "4121856b24c030907ede615aefe37efa4c64e362460ab72b8da3ac9073de126b"
+        },
+        {
+          "file": "after-phone-channel-create-initial.png",
+          "sha256": "369ed68ce8b82a7becfeff7c7919b969cc0c6da77f1ef7015efe7559c7bdb15e"
+        },
+        {
+          "file": "after-phone-channel-delete-initial.png",
+          "sha256": "4121856b24c030907ede615aefe37efa4c64e362460ab72b8da3ac9073de126b"
+        },
+        {
+          "file": "after-phone-channel-message-author.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        {
+          "file": "after-phone-channel-removed.png",
+          "sha256": "369ed68ce8b82a7becfeff7c7919b969cc0c6da77f1ef7015efe7559c7bdb15e"
+        },
+        {
+          "file": "after-phone-channel-renamed.png",
+          "sha256": "ebd92e48a25f241f4aee479ce507cb66f2091be7b4828550c06c15d6b0256b82"
+        },
+        {
+          "file": "after-phone-channels-initial.png",
+          "sha256": "5a127d60be8ae2f2befd3872c48458c08735d4a1458ccd2bca60a0a40b88cb41"
+        },
+        {
+          "file": "after-phone-channels-renamed.png",
+          "sha256": "7353f58b268976335fd7c0c2f6d1fb6fd9979584b140c7aaf50ff0359b0eb906"
+        },
+        {
+          "file": "after-phone-person-message-initial.png",
+          "sha256": "ebd92e48a25f241f4aee479ce507cb66f2091be7b4828550c06c15d6b0256b82"
+        },
+        {
+          "file": "after-phone-person-message-removed.png",
+          "sha256": "d11a1b4c0b79c8f51a97618a975bd087d013c3cda8c3cfc704b5d72925cf68b1"
+        },
+        {
+          "file": "after-phone-person-message-renamed.png",
+          "sha256": "a1ff18e50ddecdb677f317b5f46ad66af511dc9dea01e35e2129eaaaf992a3f5"
+        },
+        {
+          "file": "after-phone-person-picker-added.png",
+          "sha256": "66ec6dd3728a4ca4d17ecc15424b5bf0ad72ecbc895e0946f99ddc98682000cf"
+        },
+        {
+          "file": "after-phone-person-picker-initial.png",
+          "sha256": "4bca784e0dfa9e892b0b3225698c0186073c8f40224850e68f4830913c9cda20"
+        },
+        {
+          "file": "after-phone-person-picker-removed.png",
+          "sha256": "e83f9c6a8b909f96ee65a7ce6b21f618e499adccc38c51e9ce2d5f6965e66a43"
+        },
+        {
+          "file": "after-phone-person-picker-renamed.png",
+          "sha256": "ae56be497e81f027af083b4efb3efd1db0cf1693f5a96308b945a307e408f879"
+        },
+        {
+          "file": "after-phone-project-added.png",
+          "sha256": "27c3ecfd60eef1e7b44b87ebfae43f4c0672b49e149a354d01bc40b4bdd912eb"
+        },
+        {
+          "file": "after-phone-project-delete-initial.png",
+          "sha256": "27c3ecfd60eef1e7b44b87ebfae43f4c0672b49e149a354d01bc40b4bdd912eb"
+        },
+        {
+          "file": "after-phone-project-removed.png",
+          "sha256": "12dfbd8bce6ec7d2855580f1e2c525cea1546bb539204bb63de7726bf05415bf"
+        },
+        {
+          "file": "after-phone-projects-renamed.png",
+          "sha256": "12dfbd8bce6ec7d2855580f1e2c525cea1546bb539204bb63de7726bf05415bf"
+        },
+        {
+          "file": "before-desktop-agent-detail-initial.png",
+          "sha256": "35da46e57257941f9024719b4e94796380d15e8957ad096266122ea41648ec4f"
+        },
+        {
+          "file": "before-desktop-agent-detail-renamed.png",
+          "sha256": "35da46e57257941f9024719b4e94796380d15e8957ad096266122ea41648ec4f"
+        },
+        {
+          "file": "before-desktop-agent-message-initial.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        {
+          "file": "before-desktop-agent-message-renamed.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        {
+          "file": "before-desktop-agents-list-added.png",
+          "sha256": "a8f3dc657598ccceaa491721739a09db82cf4c1d02b068a0672b68e15a6069bb"
+        },
+        {
+          "file": "before-desktop-agents-list-initial.png",
+          "sha256": "a8f3dc657598ccceaa491721739a09db82cf4c1d02b068a0672b68e15a6069bb"
+        },
+        {
+          "file": "before-desktop-agents-list-renamed.png",
+          "sha256": "a8f3dc657598ccceaa491721739a09db82cf4c1d02b068a0672b68e15a6069bb"
+        },
+        {
+          "file": "before-desktop-board-agent-renamed.png",
+          "sha256": "aac58e77eb4aeaa01ebe6aca670eb9d96019d39b447ee728103caaaaf446f430"
+        },
+        {
+          "file": "before-desktop-board-assignees-initial.png",
+          "sha256": "f7f3572ebc6adc4c3fa95ba211e734d74c758f363e5a9795231046b83e785540"
+        },
+        {
+          "file": "before-desktop-board-filter-initial.png",
+          "sha256": "10398fc7b92f262995e64ac42995d14b03738c86d46854b2724fc8f5114eff93"
+        },
+        {
+          "file": "before-desktop-board-filter-removed.png",
+          "sha256": "10398fc7b92f262995e64ac42995d14b03738c86d46854b2724fc8f5114eff93"
+        },
+        {
+          "file": "before-desktop-board-filter-renamed.png",
+          "sha256": "10398fc7b92f262995e64ac42995d14b03738c86d46854b2724fc8f5114eff93"
+        },
+        {
+          "file": "before-desktop-board-person-removed.png",
+          "sha256": "aac58e77eb4aeaa01ebe6aca670eb9d96019d39b447ee728103caaaaf446f430"
+        },
+        {
+          "file": "before-desktop-board-person-renamed.png",
+          "sha256": "aac58e77eb4aeaa01ebe6aca670eb9d96019d39b447ee728103caaaaf446f430"
+        },
+        {
+          "file": "before-desktop-channel-added.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        {
+          "file": "before-desktop-channel-create-initial.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        {
+          "file": "before-desktop-channel-delete-initial.png",
+          "sha256": "593e7929672cb7b16ddb557a49e7cdfe345df2bf1f6861b9e466c5e01a2c03c0"
+        },
+        {
+          "file": "before-desktop-channel-message-author.png",
+          "sha256": "618d37e92cd41c80779a88ef77a3f16e6ae863e0d90b401a8a1e35cc2b9526d9"
+        },
+        {
+          "file": "before-desktop-channel-removed.png",
+          "sha256": "593e7929672cb7b16ddb557a49e7cdfe345df2bf1f6861b9e466c5e01a2c03c0"
+        },
+        {
+          "file": "before-desktop-channel-renamed.png",
+          "sha256": "4fa4fba5833d50d28056c09f8b3f2c460281a652f47b95f3acf4f5a3e46fcd71"
+        },
+        {
+          "file": "before-desktop-channels-initial.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        {
+          "file": "before-desktop-channels-renamed.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        {
+          "file": "before-desktop-person-message-initial.png",
+          "sha256": "4fa4fba5833d50d28056c09f8b3f2c460281a652f47b95f3acf4f5a3e46fcd71"
+        },
+        {
+          "file": "before-desktop-person-message-removed.png",
+          "sha256": "4fa4fba5833d50d28056c09f8b3f2c460281a652f47b95f3acf4f5a3e46fcd71"
+        },
+        {
+          "file": "before-desktop-person-message-renamed.png",
+          "sha256": "4fa4fba5833d50d28056c09f8b3f2c460281a652f47b95f3acf4f5a3e46fcd71"
+        },
+        {
+          "file": "before-desktop-person-picker-added.png",
+          "sha256": "3164d04eb89fbee829f3d86726f3e5fadc912cea13ac87397141111fcee27576"
+        },
+        {
+          "file": "before-desktop-person-picker-initial.png",
+          "sha256": "953822b5007947a001054845f6f6535e96a65dfb403c914fd611ef9e7f5ae001"
+        },
+        {
+          "file": "before-desktop-person-picker-removed.png",
+          "sha256": "953822b5007947a001054845f6f6535e96a65dfb403c914fd611ef9e7f5ae001"
+        },
+        {
+          "file": "before-desktop-person-picker-renamed.png",
+          "sha256": "953822b5007947a001054845f6f6535e96a65dfb403c914fd611ef9e7f5ae001"
+        },
+        {
+          "file": "before-desktop-project-added.png",
+          "sha256": "77cb71968176ead039c8f081dc7f46d588a83a8042737ffcbdbf2359cef618f1"
+        },
+        {
+          "file": "before-desktop-project-delete-initial.png",
+          "sha256": "f300d4127ff18612ab5b136a51bf12eef56f8492ee53bdd520b9ccac671e380f"
+        },
+        {
+          "file": "before-desktop-project-removed.png",
+          "sha256": "f300d4127ff18612ab5b136a51bf12eef56f8492ee53bdd520b9ccac671e380f"
+        },
+        {
+          "file": "before-desktop-projects-renamed.png",
+          "sha256": "77cb71968176ead039c8f081dc7f46d588a83a8042737ffcbdbf2359cef618f1"
+        },
+        {
+          "file": "before-phone-agent-detail-initial.png",
+          "sha256": "38741d7212bfeaad117bebad02e3c4675c2a5239915c48a0996e90ca64c1ad6a"
+        },
+        {
+          "file": "before-phone-agent-detail-renamed.png",
+          "sha256": "38741d7212bfeaad117bebad02e3c4675c2a5239915c48a0996e90ca64c1ad6a"
+        },
+        {
+          "file": "before-phone-agent-message-initial.png",
+          "sha256": "c4a149346b2726080686893ac72afbddc8846cef54079399a385ac69bdc46bc1"
+        },
+        {
+          "file": "before-phone-agent-message-renamed.png",
+          "sha256": "c4a149346b2726080686893ac72afbddc8846cef54079399a385ac69bdc46bc1"
+        },
+        {
+          "file": "before-phone-agents-list-added.png",
+          "sha256": "586db61ad767a1129a05b57ad2a5bcb57fa3e857ea388e92ef4ab45cf132c4ec"
+        },
+        {
+          "file": "before-phone-agents-list-initial.png",
+          "sha256": "586db61ad767a1129a05b57ad2a5bcb57fa3e857ea388e92ef4ab45cf132c4ec"
+        },
+        {
+          "file": "before-phone-agents-list-renamed.png",
+          "sha256": "586db61ad767a1129a05b57ad2a5bcb57fa3e857ea388e92ef4ab45cf132c4ec"
+        },
+        {
+          "file": "before-phone-board-agent-renamed.png",
+          "sha256": "29a53d40dbc07d75d42338bafdcf00b498d521df951a555a1321f6f61b46a2a9"
+        },
+        {
+          "file": "before-phone-board-assignees-initial.png",
+          "sha256": "eac28379cdcf9e481ac79af353764d0827733c687bcc159d9a646aba0fa49c0e"
+        },
+        {
+          "file": "before-phone-board-filter-initial.png",
+          "sha256": "930c94483e5337694ca8e8c395f7eb71171f44804b9067ed4e002dae22965bcb"
+        },
+        {
+          "file": "before-phone-board-filter-removed.png",
+          "sha256": "930c94483e5337694ca8e8c395f7eb71171f44804b9067ed4e002dae22965bcb"
+        },
+        {
+          "file": "before-phone-board-filter-renamed.png",
+          "sha256": "930c94483e5337694ca8e8c395f7eb71171f44804b9067ed4e002dae22965bcb"
+        },
+        {
+          "file": "before-phone-board-person-removed.png",
+          "sha256": "29a53d40dbc07d75d42338bafdcf00b498d521df951a555a1321f6f61b46a2a9"
+        },
+        {
+          "file": "before-phone-board-person-renamed.png",
+          "sha256": "29a53d40dbc07d75d42338bafdcf00b498d521df951a555a1321f6f61b46a2a9"
+        },
+        {
+          "file": "before-phone-channel-added.png",
+          "sha256": "369ed68ce8b82a7becfeff7c7919b969cc0c6da77f1ef7015efe7559c7bdb15e"
+        },
+        {
+          "file": "before-phone-channel-create-initial.png",
+          "sha256": "369ed68ce8b82a7becfeff7c7919b969cc0c6da77f1ef7015efe7559c7bdb15e"
+        },
+        {
+          "file": "before-phone-channel-delete-initial.png",
+          "sha256": "4121856b24c030907ede615aefe37efa4c64e362460ab72b8da3ac9073de126b"
+        },
+        {
+          "file": "before-phone-channel-message-author.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        {
+          "file": "before-phone-channel-removed.png",
+          "sha256": "4121856b24c030907ede615aefe37efa4c64e362460ab72b8da3ac9073de126b"
+        },
+        {
+          "file": "before-phone-channel-renamed.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        {
+          "file": "before-phone-channels-initial.png",
+          "sha256": "5a127d60be8ae2f2befd3872c48458c08735d4a1458ccd2bca60a0a40b88cb41"
+        },
+        {
+          "file": "before-phone-channels-renamed.png",
+          "sha256": "5a127d60be8ae2f2befd3872c48458c08735d4a1458ccd2bca60a0a40b88cb41"
+        },
+        {
+          "file": "before-phone-person-message-initial.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        {
+          "file": "before-phone-person-message-removed.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        {
+          "file": "before-phone-person-message-renamed.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        {
+          "file": "before-phone-person-picker-added.png",
+          "sha256": "1e5ac175da083a6a082511ad431bbc9d460bfbc4cd4bfcf9c13276e6dc5e2da7"
+        },
+        {
+          "file": "before-phone-person-picker-initial.png",
+          "sha256": "4bca784e0dfa9e892b0b3225698c0186073c8f40224850e68f4830913c9cda20"
+        },
+        {
+          "file": "before-phone-person-picker-removed.png",
+          "sha256": "4bca784e0dfa9e892b0b3225698c0186073c8f40224850e68f4830913c9cda20"
+        },
+        {
+          "file": "before-phone-person-picker-renamed.png",
+          "sha256": "4bca784e0dfa9e892b0b3225698c0186073c8f40224850e68f4830913c9cda20"
+        },
+        {
+          "file": "before-phone-project-added.png",
+          "sha256": "f0a590b51420187721056d9f0ec74c3f3f440cdb53f3a4721ac65c67f146f333"
+        },
+        {
+          "file": "before-phone-project-delete-initial.png",
+          "sha256": "27c3ecfd60eef1e7b44b87ebfae43f4c0672b49e149a354d01bc40b4bdd912eb"
+        },
+        {
+          "file": "before-phone-project-removed.png",
+          "sha256": "27c3ecfd60eef1e7b44b87ebfae43f4c0672b49e149a354d01bc40b4bdd912eb"
+        },
+        {
+          "file": "before-phone-projects-renamed.png",
+          "sha256": "f0a590b51420187721056d9f0ec74c3f3f440cdb53f3a4721ac65c67f146f333"
+        }
+      ]
+    },
+    "pairs": [
+      {
+        "file": "docs/evidence/live-directory/core/desktop-agents-list-initial.png",
+        "label": "Desktop \u00b7 agents list initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-agents-list-initial.png",
+          "sha256": "a8f3dc657598ccceaa491721739a09db82cf4c1d02b068a0672b68e15a6069bb"
+        },
+        "after": {
+          "file": "after-desktop-agents-list-initial.png",
+          "sha256": "a8f3dc657598ccceaa491721739a09db82cf4c1d02b068a0672b68e15a6069bb"
+        },
+        "pairSha256": "3744deca62953170444180b1353a390d99b0accacca511e71668bc1088d8ac86"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-agent-detail-initial.png",
+        "label": "Desktop \u00b7 agent detail initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-agent-detail-initial.png",
+          "sha256": "35da46e57257941f9024719b4e94796380d15e8957ad096266122ea41648ec4f"
+        },
+        "after": {
+          "file": "after-desktop-agent-detail-initial.png",
+          "sha256": "35da46e57257941f9024719b4e94796380d15e8957ad096266122ea41648ec4f"
+        },
+        "pairSha256": "7378f165c4142eb05bd0cfc4cdeab968bba09ee8330d9bcdbd0c729eb23f0159"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-channels-initial.png",
+        "label": "Desktop \u00b7 channels initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-channels-initial.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        "after": {
+          "file": "after-desktop-channels-initial.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        "pairSha256": "62da07b7dfdf8d54a4c2e0f6c7dfe5f0612a000d691c88853ef81e665cf3f1b8"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-agent-message-initial.png",
+        "label": "Desktop \u00b7 agent message initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-agent-message-initial.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        "after": {
+          "file": "after-desktop-agent-message-initial.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        "pairSha256": "62da07b7dfdf8d54a4c2e0f6c7dfe5f0612a000d691c88853ef81e665cf3f1b8"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-channels-renamed.png",
+        "label": "Desktop \u00b7 channels renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-channels-renamed.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        "after": {
+          "file": "after-desktop-channels-renamed.png",
+          "sha256": "618d37e92cd41c80779a88ef77a3f16e6ae863e0d90b401a8a1e35cc2b9526d9"
+        },
+        "pairSha256": "c99605100f79a6da536d6eba940c83a0c8473d2cfb2b3298fa4d380360520784"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-agent-detail-renamed.png",
+        "label": "Desktop \u00b7 agent detail renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-agent-detail-renamed.png",
+          "sha256": "35da46e57257941f9024719b4e94796380d15e8957ad096266122ea41648ec4f"
+        },
+        "after": {
+          "file": "after-desktop-agent-detail-renamed.png",
+          "sha256": "6fc74e5dd66033d9a81d51c93769375551ae93b5d83e3128d374beb4fbbdc75d"
+        },
+        "pairSha256": "d56b021f26258fdf204098cdb0213a1c938596990f136a7c9ac91d55046df4b2"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-agents-list-renamed.png",
+        "label": "Desktop \u00b7 agents list renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-agents-list-renamed.png",
+          "sha256": "a8f3dc657598ccceaa491721739a09db82cf4c1d02b068a0672b68e15a6069bb"
+        },
+        "after": {
+          "file": "after-desktop-agents-list-renamed.png",
+          "sha256": "86ce69375e9d648116677c01ab37accf9c840b9568bdac78d62ee15032c7c704"
+        },
+        "pairSha256": "d6bf6afa38fe22f9b6583a37d4618df2c05e93c6fc068dce71188ff138054bca"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-agent-message-renamed.png",
+        "label": "Desktop \u00b7 agent message renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-agent-message-renamed.png",
+          "sha256": "676eac06d8a0d030f931919e88888bffeff4c213b16f7b7f9204bb487fe8fa46"
+        },
+        "after": {
+          "file": "after-desktop-agent-message-renamed.png",
+          "sha256": "618d37e92cd41c80779a88ef77a3f16e6ae863e0d90b401a8a1e35cc2b9526d9"
+        },
+        "pairSha256": "c99605100f79a6da536d6eba940c83a0c8473d2cfb2b3298fa4d380360520784"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-agents-list-added.png",
+        "label": "Desktop \u00b7 agents list added",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-agents-list-added.png",
+          "sha256": "a8f3dc657598ccceaa491721739a09db82cf4c1d02b068a0672b68e15a6069bb"
+        },
+        "after": {
+          "file": "after-desktop-agents-list-added.png",
+          "sha256": "1e430f44f3a9f8a8779d2eceebcca36d7a168dc432a5775b0473abb7034b4a58"
+        },
+        "pairSha256": "3b78385ea3c893f06b420327e2eafe40c2e0f52e4748721a49196a20bdf7bbf4"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-channel-message-author.png",
+        "label": "Desktop \u00b7 channel message author",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-channel-message-author.png",
+          "sha256": "618d37e92cd41c80779a88ef77a3f16e6ae863e0d90b401a8a1e35cc2b9526d9"
+        },
+        "after": {
+          "file": "after-desktop-channel-message-author.png",
+          "sha256": "618d37e92cd41c80779a88ef77a3f16e6ae863e0d90b401a8a1e35cc2b9526d9"
+        },
+        "pairSha256": "e71e86072cccb6207c2f50c1229d227b52bac1ba2720e67256e63ce651720ff9"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-projects-renamed.png",
+        "label": "Desktop \u00b7 projects renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-projects-renamed.png",
+          "sha256": "77cb71968176ead039c8f081dc7f46d588a83a8042737ffcbdbf2359cef618f1"
+        },
+        "after": {
+          "file": "after-desktop-projects-renamed.png",
+          "sha256": "f7f3572ebc6adc4c3fa95ba211e734d74c758f363e5a9795231046b83e785540"
+        },
+        "pairSha256": "bc7956ab419cba6457e4c88c198b3e02bcbfc8f36d34e0f5a6243b239b48180b"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-project-added.png",
+        "label": "Desktop \u00b7 project added",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-project-added.png",
+          "sha256": "77cb71968176ead039c8f081dc7f46d588a83a8042737ffcbdbf2359cef618f1"
+        },
+        "after": {
+          "file": "after-desktop-project-added.png",
+          "sha256": "f300d4127ff18612ab5b136a51bf12eef56f8492ee53bdd520b9ccac671e380f"
+        },
+        "pairSha256": "22e5efc06f50661f1c61fee8d5be16fbb4d871ca5246c45dc8cb8372e46c0a95"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-project-delete-initial.png",
+        "label": "Desktop \u00b7 project delete initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-project-delete-initial.png",
+          "sha256": "f300d4127ff18612ab5b136a51bf12eef56f8492ee53bdd520b9ccac671e380f"
+        },
+        "after": {
+          "file": "after-desktop-project-delete-initial.png",
+          "sha256": "f300d4127ff18612ab5b136a51bf12eef56f8492ee53bdd520b9ccac671e380f"
+        },
+        "pairSha256": "5aa4a6817a8111cf74fc150079f9df648f77596637021b814d79cf909c718e2e"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-project-removed.png",
+        "label": "Desktop \u00b7 project removed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-project-removed.png",
+          "sha256": "f300d4127ff18612ab5b136a51bf12eef56f8492ee53bdd520b9ccac671e380f"
+        },
+        "after": {
+          "file": "after-desktop-project-removed.png",
+          "sha256": "f7f3572ebc6adc4c3fa95ba211e734d74c758f363e5a9795231046b83e785540"
+        },
+        "pairSha256": "c994e5288a9c9a2de91dbde3415dd8b8ccaa2a906356e058319b5bf6133f3748"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-channel-renamed.png",
+        "label": "Desktop \u00b7 channel renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-channel-renamed.png",
+          "sha256": "4fa4fba5833d50d28056c09f8b3f2c460281a652f47b95f3acf4f5a3e46fcd71"
+        },
+        "after": {
+          "file": "after-desktop-channel-renamed.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        "pairSha256": "4687d2f1e3a4061881fc4d2e0d46a918d6267603705cfe40528c11e7a6015219"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-channel-create-initial.png",
+        "label": "Desktop \u00b7 channel create initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-channel-create-initial.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        "after": {
+          "file": "after-desktop-channel-create-initial.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        "pairSha256": "5617a71c66c787a0e4672d81c64bfa593531915165285c50e3a3aa8d3a8cd791"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-channel-added.png",
+        "label": "Desktop \u00b7 channel added",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-channel-added.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        "after": {
+          "file": "after-desktop-channel-added.png",
+          "sha256": "593e7929672cb7b16ddb557a49e7cdfe345df2bf1f6861b9e466c5e01a2c03c0"
+        },
+        "pairSha256": "60ba4c27110a5aa67ff9189e0d924fa40b696afbb1e5ab88cecd3494f402e0cd"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-channel-delete-initial.png",
+        "label": "Desktop \u00b7 channel delete initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-channel-delete-initial.png",
+          "sha256": "593e7929672cb7b16ddb557a49e7cdfe345df2bf1f6861b9e466c5e01a2c03c0"
+        },
+        "after": {
+          "file": "after-desktop-channel-delete-initial.png",
+          "sha256": "593e7929672cb7b16ddb557a49e7cdfe345df2bf1f6861b9e466c5e01a2c03c0"
+        },
+        "pairSha256": "c222e5af789212dd6236b9133e4f691f107a8423a6eaa76f1524f6242e849e27"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-channel-removed.png",
+        "label": "Desktop \u00b7 channel removed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-channel-removed.png",
+          "sha256": "593e7929672cb7b16ddb557a49e7cdfe345df2bf1f6861b9e466c5e01a2c03c0"
+        },
+        "after": {
+          "file": "after-desktop-channel-removed.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        "pairSha256": "c00d829b43d548eabda4267c736c41db41af5f926cff0984d9723f25a954eacb"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-person-message-initial.png",
+        "label": "Desktop \u00b7 person message initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-person-message-initial.png",
+          "sha256": "4fa4fba5833d50d28056c09f8b3f2c460281a652f47b95f3acf4f5a3e46fcd71"
+        },
+        "after": {
+          "file": "after-desktop-person-message-initial.png",
+          "sha256": "c4f1e6dcd3611e62d8f2b6e0fffc25b8ab94bff1679e9a8251e9a01e770b929a"
+        },
+        "pairSha256": "4687d2f1e3a4061881fc4d2e0d46a918d6267603705cfe40528c11e7a6015219"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-person-picker-initial.png",
+        "label": "Desktop \u00b7 person picker initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-person-picker-initial.png",
+          "sha256": "953822b5007947a001054845f6f6535e96a65dfb403c914fd611ef9e7f5ae001"
+        },
+        "after": {
+          "file": "after-desktop-person-picker-initial.png",
+          "sha256": "953822b5007947a001054845f6f6535e96a65dfb403c914fd611ef9e7f5ae001"
+        },
+        "pairSha256": "62f3fa8711dfe862151de3486a9091846d8b26c87a1fa6f733103a32d0d05e70"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-board-assignees-initial.png",
+        "label": "Desktop \u00b7 board assignees initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-board-assignees-initial.png",
+          "sha256": "f7f3572ebc6adc4c3fa95ba211e734d74c758f363e5a9795231046b83e785540"
+        },
+        "after": {
+          "file": "after-desktop-board-assignees-initial.png",
+          "sha256": "f7f3572ebc6adc4c3fa95ba211e734d74c758f363e5a9795231046b83e785540"
+        },
+        "pairSha256": "3fac8e2cd32fab6911455be814c3fbe706337ec3112f8530e10d757f21c1b16e"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-board-filter-initial.png",
+        "label": "Desktop \u00b7 board filter initial",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-board-filter-initial.png",
+          "sha256": "10398fc7b92f262995e64ac42995d14b03738c86d46854b2724fc8f5114eff93"
+        },
+        "after": {
+          "file": "after-desktop-board-filter-initial.png",
+          "sha256": "10398fc7b92f262995e64ac42995d14b03738c86d46854b2724fc8f5114eff93"
+        },
+        "pairSha256": "6f4733f41a71bd3f70f48aa3c50559eade55ce67a4598343ba08a5f007955056"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-person-message-renamed.png",
+        "label": "Desktop \u00b7 person message renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-person-message-renamed.png",
+          "sha256": "4fa4fba5833d50d28056c09f8b3f2c460281a652f47b95f3acf4f5a3e46fcd71"
+        },
+        "after": {
+          "file": "after-desktop-person-message-renamed.png",
+          "sha256": "69c57820bf3b44dae9bdbc3595e7f21650d15ae63d4212e6dff742926b803852"
+        },
+        "pairSha256": "edf7423497bb63a8e6da79a1c3a74e4a81cc49dd2274e6b206e7a026f810b493"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-person-picker-renamed.png",
+        "label": "Desktop \u00b7 person picker renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-person-picker-renamed.png",
+          "sha256": "953822b5007947a001054845f6f6535e96a65dfb403c914fd611ef9e7f5ae001"
+        },
+        "after": {
+          "file": "after-desktop-person-picker-renamed.png",
+          "sha256": "e9cf6251796ac421e55e7cd403a286e15d4ff16c27109a89a0299622e9553d93"
+        },
+        "pairSha256": "2146374a17e7a1d086f0e2970b327d58a7354421959af7e976dcc79fa22f3dca"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-board-filter-renamed.png",
+        "label": "Desktop \u00b7 board filter renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-board-filter-renamed.png",
+          "sha256": "10398fc7b92f262995e64ac42995d14b03738c86d46854b2724fc8f5114eff93"
+        },
+        "after": {
+          "file": "after-desktop-board-filter-renamed.png",
+          "sha256": "8da0648444ffc8211554d086aa3bf3a707ac1f2b715e057937105a787a536015"
+        },
+        "pairSha256": "b06fa927706756e7be75832736559ddae99f8cd283bfb796790d34790045c117"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-board-person-renamed.png",
+        "label": "Desktop \u00b7 board person renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-board-person-renamed.png",
+          "sha256": "aac58e77eb4aeaa01ebe6aca670eb9d96019d39b447ee728103caaaaf446f430"
+        },
+        "after": {
+          "file": "after-desktop-board-person-renamed.png",
+          "sha256": "7fea997155d18847b16ea398d83a39542199fcfb91416a482a92632b46241cb5"
+        },
+        "pairSha256": "a8929042c769d1789db146573bdf78e0aa89e81db0fb15578aaa0d21773767fd"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-board-agent-renamed.png",
+        "label": "Desktop \u00b7 board agent renamed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-board-agent-renamed.png",
+          "sha256": "aac58e77eb4aeaa01ebe6aca670eb9d96019d39b447ee728103caaaaf446f430"
+        },
+        "after": {
+          "file": "after-desktop-board-agent-renamed.png",
+          "sha256": "49f56f339c94bdc3ebb69e0bed99affb57b369813fef8aa4b72833cc839bffbb"
+        },
+        "pairSha256": "f6adff47139e1d5efc0058e990c13ca0db8e5e49288c6a275d01d6cc3067c8cd"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-person-picker-added.png",
+        "label": "Desktop \u00b7 person picker added",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-person-picker-added.png",
+          "sha256": "3164d04eb89fbee829f3d86726f3e5fadc912cea13ac87397141111fcee27576"
+        },
+        "after": {
+          "file": "after-desktop-person-picker-added.png",
+          "sha256": "4671258095810fdb156da8924cf02d42dd27ea3e0599f75daa8af2c263b99be6"
+        },
+        "pairSha256": "88b4c6fef364f2b894245bf46bb2eecfa00d83c29b3d85b07f6c7bd834ad18b6"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-person-picker-removed.png",
+        "label": "Desktop \u00b7 person picker removed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-person-picker-removed.png",
+          "sha256": "953822b5007947a001054845f6f6535e96a65dfb403c914fd611ef9e7f5ae001"
+        },
+        "after": {
+          "file": "after-desktop-person-picker-removed.png",
+          "sha256": "83e026b1a28d1be3c2762d8daf04bf67685bd96d79d6b7a75e9fb8c7a9efe46a"
+        },
+        "pairSha256": "6170ab359f971badf5e2c0e33386962cddb0a3f7be4e51f5883cf4375e83da51"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-person-message-removed.png",
+        "label": "Desktop \u00b7 person message removed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-person-message-removed.png",
+          "sha256": "4fa4fba5833d50d28056c09f8b3f2c460281a652f47b95f3acf4f5a3e46fcd71"
+        },
+        "after": {
+          "file": "after-desktop-person-message-removed.png",
+          "sha256": "fc7f0006591598dfddd592895aa7c86cdd192e4d33761533ec76a45a30ca908d"
+        },
+        "pairSha256": "82862587dfd6d83fb2debab6f9e04d188c618e86810c74c30c610a184beab173"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-board-person-removed.png",
+        "label": "Desktop \u00b7 board person removed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-board-person-removed.png",
+          "sha256": "aac58e77eb4aeaa01ebe6aca670eb9d96019d39b447ee728103caaaaf446f430"
+        },
+        "after": {
+          "file": "after-desktop-board-person-removed.png",
+          "sha256": "02835041735a1472ccfa5dcba0eb9414f7e2941e7ac86974824278540ac79e63"
+        },
+        "pairSha256": "86c261a1a2d82c320087d00d5480f060dfeacbe892fdfd463c92a5599ba4570e"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/desktop-board-filter-removed.png",
+        "label": "Desktop \u00b7 board filter removed",
+        "imagePixels": {
+          "width": 2560,
+          "height": 1600
+        },
+        "before": {
+          "file": "before-desktop-board-filter-removed.png",
+          "sha256": "10398fc7b92f262995e64ac42995d14b03738c86d46854b2724fc8f5114eff93"
+        },
+        "after": {
+          "file": "after-desktop-board-filter-removed.png",
+          "sha256": "73e8b55a692fc727c99277ba587f1d0c43d4b5c338607e49e612ba8829a5c193"
+        },
+        "pairSha256": "e25f757bff8f78a6479ce9b22c98785e31fa9aec6d2f571ffd28ad5d225feaa3"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-agents-list-initial.png",
+        "label": "Phone \u00b7 agents list initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-agents-list-initial.png",
+          "sha256": "586db61ad767a1129a05b57ad2a5bcb57fa3e857ea388e92ef4ab45cf132c4ec"
+        },
+        "after": {
+          "file": "after-phone-agents-list-initial.png",
+          "sha256": "586db61ad767a1129a05b57ad2a5bcb57fa3e857ea388e92ef4ab45cf132c4ec"
+        },
+        "pairSha256": "eb7d71dbbb6134ea1ea87c7802b8077ec9cb268065266e91302fc66a33421bc0"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-agent-detail-initial.png",
+        "label": "Phone \u00b7 agent detail initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-agent-detail-initial.png",
+          "sha256": "38741d7212bfeaad117bebad02e3c4675c2a5239915c48a0996e90ca64c1ad6a"
+        },
+        "after": {
+          "file": "after-phone-agent-detail-initial.png",
+          "sha256": "38741d7212bfeaad117bebad02e3c4675c2a5239915c48a0996e90ca64c1ad6a"
+        },
+        "pairSha256": "8a425cf9ae1a05dd251af7b4d891c63bc5ef116081c63e17b90568ec547ccff5"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-channels-initial.png",
+        "label": "Phone \u00b7 channels initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-channels-initial.png",
+          "sha256": "5a127d60be8ae2f2befd3872c48458c08735d4a1458ccd2bca60a0a40b88cb41"
+        },
+        "after": {
+          "file": "after-phone-channels-initial.png",
+          "sha256": "5a127d60be8ae2f2befd3872c48458c08735d4a1458ccd2bca60a0a40b88cb41"
+        },
+        "pairSha256": "018c836d361ac3c0a62c0657aad58747c793057e36f797d621f31e028c26c328"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-agent-message-initial.png",
+        "label": "Phone \u00b7 agent message initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-agent-message-initial.png",
+          "sha256": "c4a149346b2726080686893ac72afbddc8846cef54079399a385ac69bdc46bc1"
+        },
+        "after": {
+          "file": "after-phone-agent-message-initial.png",
+          "sha256": "c4a149346b2726080686893ac72afbddc8846cef54079399a385ac69bdc46bc1"
+        },
+        "pairSha256": "13e9dfb131b8d8c66c7ddb7ee39c5d5f3505dbb2deb415ea205ce63d935b5e64"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-channels-renamed.png",
+        "label": "Phone \u00b7 channels renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-channels-renamed.png",
+          "sha256": "5a127d60be8ae2f2befd3872c48458c08735d4a1458ccd2bca60a0a40b88cb41"
+        },
+        "after": {
+          "file": "after-phone-channels-renamed.png",
+          "sha256": "7353f58b268976335fd7c0c2f6d1fb6fd9979584b140c7aaf50ff0359b0eb906"
+        },
+        "pairSha256": "0ac9399006cdd3a014efe9c5788d5dd646006cb36d819aecf0a35ab2796f8e68"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-agent-detail-renamed.png",
+        "label": "Phone \u00b7 agent detail renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-agent-detail-renamed.png",
+          "sha256": "38741d7212bfeaad117bebad02e3c4675c2a5239915c48a0996e90ca64c1ad6a"
+        },
+        "after": {
+          "file": "after-phone-agent-detail-renamed.png",
+          "sha256": "7c8ea9eb27deb5fee9460215aa967f0d6c9aaf26a4853dfc516223c40b0c0dfb"
+        },
+        "pairSha256": "ebf15582361a96ef3516d18818ed1fc55e15ecc803ee2838951b939fc9c057c4"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-agents-list-renamed.png",
+        "label": "Phone \u00b7 agents list renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-agents-list-renamed.png",
+          "sha256": "586db61ad767a1129a05b57ad2a5bcb57fa3e857ea388e92ef4ab45cf132c4ec"
+        },
+        "after": {
+          "file": "after-phone-agents-list-renamed.png",
+          "sha256": "539f9ea293ccda8501408ee4c634d85f11109d91241e8289358401a3f5d0537c"
+        },
+        "pairSha256": "6a7d60d1d883e5871650e8353a622451c453f5a782865c3761dcfc5c246e6fd4"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-agent-message-renamed.png",
+        "label": "Phone \u00b7 agent message renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-agent-message-renamed.png",
+          "sha256": "c4a149346b2726080686893ac72afbddc8846cef54079399a385ac69bdc46bc1"
+        },
+        "after": {
+          "file": "after-phone-agent-message-renamed.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        "pairSha256": "2af9dc4689c9e9c9d97d1d53841f4a292124c75a608ea0d6c311c7e2b23675cf"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-agents-list-added.png",
+        "label": "Phone \u00b7 agents list added",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-agents-list-added.png",
+          "sha256": "586db61ad767a1129a05b57ad2a5bcb57fa3e857ea388e92ef4ab45cf132c4ec"
+        },
+        "after": {
+          "file": "after-phone-agents-list-added.png",
+          "sha256": "329ce27f5ffe82ecba357d54f4f376228a7476052cad613b4144f6892a88fdbe"
+        },
+        "pairSha256": "457335c452836df9dcb3f14175890f045304d47e584e17fe2fac02971cb68197"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-channel-message-author.png",
+        "label": "Phone \u00b7 channel message author",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-channel-message-author.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        "after": {
+          "file": "after-phone-channel-message-author.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        "pairSha256": "24880934ca46ea3c3277814e90c957bbcfb049676eef6f523f1329523ce7fa88"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-projects-renamed.png",
+        "label": "Phone \u00b7 projects renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-projects-renamed.png",
+          "sha256": "f0a590b51420187721056d9f0ec74c3f3f440cdb53f3a4721ac65c67f146f333"
+        },
+        "after": {
+          "file": "after-phone-projects-renamed.png",
+          "sha256": "12dfbd8bce6ec7d2855580f1e2c525cea1546bb539204bb63de7726bf05415bf"
+        },
+        "pairSha256": "75ad240fb24ffdf1b4e10c1340909270caad2a9ccfea81863f5cf495f44408e3"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-project-added.png",
+        "label": "Phone \u00b7 project added",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-project-added.png",
+          "sha256": "f0a590b51420187721056d9f0ec74c3f3f440cdb53f3a4721ac65c67f146f333"
+        },
+        "after": {
+          "file": "after-phone-project-added.png",
+          "sha256": "27c3ecfd60eef1e7b44b87ebfae43f4c0672b49e149a354d01bc40b4bdd912eb"
+        },
+        "pairSha256": "0c8aa3d3afe1ca90ea609002bd4d3549a00927f3dc8d5114c512782b649715f2"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-project-delete-initial.png",
+        "label": "Phone \u00b7 project delete initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-project-delete-initial.png",
+          "sha256": "27c3ecfd60eef1e7b44b87ebfae43f4c0672b49e149a354d01bc40b4bdd912eb"
+        },
+        "after": {
+          "file": "after-phone-project-delete-initial.png",
+          "sha256": "27c3ecfd60eef1e7b44b87ebfae43f4c0672b49e149a354d01bc40b4bdd912eb"
+        },
+        "pairSha256": "fd385ef3a7f7e56601fa766d985af09232e56e2abfa8f97ac642cebf7803bf92"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-project-removed.png",
+        "label": "Phone \u00b7 project removed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-project-removed.png",
+          "sha256": "27c3ecfd60eef1e7b44b87ebfae43f4c0672b49e149a354d01bc40b4bdd912eb"
+        },
+        "after": {
+          "file": "after-phone-project-removed.png",
+          "sha256": "12dfbd8bce6ec7d2855580f1e2c525cea1546bb539204bb63de7726bf05415bf"
+        },
+        "pairSha256": "e917ebb6c5eeaece6a1a040a500021289b74835d8f916bc4a3a9bfd9430a1d09"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-channel-renamed.png",
+        "label": "Phone \u00b7 channel renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-channel-renamed.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        "after": {
+          "file": "after-phone-channel-renamed.png",
+          "sha256": "ebd92e48a25f241f4aee479ce507cb66f2091be7b4828550c06c15d6b0256b82"
+        },
+        "pairSha256": "900c17200db15a2be48d427d0e6862dc3f08e344ba6956e03141da233d24bf41"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-channel-create-initial.png",
+        "label": "Phone \u00b7 channel create initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-channel-create-initial.png",
+          "sha256": "369ed68ce8b82a7becfeff7c7919b969cc0c6da77f1ef7015efe7559c7bdb15e"
+        },
+        "after": {
+          "file": "after-phone-channel-create-initial.png",
+          "sha256": "369ed68ce8b82a7becfeff7c7919b969cc0c6da77f1ef7015efe7559c7bdb15e"
+        },
+        "pairSha256": "429eab12688b2f7407e592a45647962ad901b2bd1e44903d53f5cfebc5fcf893"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-channel-added.png",
+        "label": "Phone \u00b7 channel added",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-channel-added.png",
+          "sha256": "369ed68ce8b82a7becfeff7c7919b969cc0c6da77f1ef7015efe7559c7bdb15e"
+        },
+        "after": {
+          "file": "after-phone-channel-added.png",
+          "sha256": "4121856b24c030907ede615aefe37efa4c64e362460ab72b8da3ac9073de126b"
+        },
+        "pairSha256": "3a1c2ef6466663bbbb52234830e06a66114001185e81fb1bf4b0740b3ca42360"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-channel-delete-initial.png",
+        "label": "Phone \u00b7 channel delete initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-channel-delete-initial.png",
+          "sha256": "4121856b24c030907ede615aefe37efa4c64e362460ab72b8da3ac9073de126b"
+        },
+        "after": {
+          "file": "after-phone-channel-delete-initial.png",
+          "sha256": "4121856b24c030907ede615aefe37efa4c64e362460ab72b8da3ac9073de126b"
+        },
+        "pairSha256": "e27ed38b0f7c16ef799f6697d3c2b07a74f46d847006e96760ef405640f0a5d3"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-channel-removed.png",
+        "label": "Phone \u00b7 channel removed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-channel-removed.png",
+          "sha256": "4121856b24c030907ede615aefe37efa4c64e362460ab72b8da3ac9073de126b"
+        },
+        "after": {
+          "file": "after-phone-channel-removed.png",
+          "sha256": "369ed68ce8b82a7becfeff7c7919b969cc0c6da77f1ef7015efe7559c7bdb15e"
+        },
+        "pairSha256": "db98d851c14464588f1b419cac64861490e45167d22de4152bbcf8f77aa90821"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-person-message-initial.png",
+        "label": "Phone \u00b7 person message initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-person-message-initial.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        "after": {
+          "file": "after-phone-person-message-initial.png",
+          "sha256": "ebd92e48a25f241f4aee479ce507cb66f2091be7b4828550c06c15d6b0256b82"
+        },
+        "pairSha256": "900c17200db15a2be48d427d0e6862dc3f08e344ba6956e03141da233d24bf41"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-person-picker-initial.png",
+        "label": "Phone \u00b7 person picker initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-person-picker-initial.png",
+          "sha256": "4bca784e0dfa9e892b0b3225698c0186073c8f40224850e68f4830913c9cda20"
+        },
+        "after": {
+          "file": "after-phone-person-picker-initial.png",
+          "sha256": "4bca784e0dfa9e892b0b3225698c0186073c8f40224850e68f4830913c9cda20"
+        },
+        "pairSha256": "31282352f1d74384e9681d5b0d76403f8f5c788c7690b92c46b81992adece8ae"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-board-assignees-initial.png",
+        "label": "Phone \u00b7 board assignees initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-board-assignees-initial.png",
+          "sha256": "eac28379cdcf9e481ac79af353764d0827733c687bcc159d9a646aba0fa49c0e"
+        },
+        "after": {
+          "file": "after-phone-board-assignees-initial.png",
+          "sha256": "eac28379cdcf9e481ac79af353764d0827733c687bcc159d9a646aba0fa49c0e"
+        },
+        "pairSha256": "b17ac63f80b4020ed74ec5a821231735f48643fc5eef89838198dbe99952d563"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-board-filter-initial.png",
+        "label": "Phone \u00b7 board filter initial",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-board-filter-initial.png",
+          "sha256": "930c94483e5337694ca8e8c395f7eb71171f44804b9067ed4e002dae22965bcb"
+        },
+        "after": {
+          "file": "after-phone-board-filter-initial.png",
+          "sha256": "930c94483e5337694ca8e8c395f7eb71171f44804b9067ed4e002dae22965bcb"
+        },
+        "pairSha256": "a11fb7e853e0bfd0afc7e6d2a638a2a8734ca51a4b0e54606142dd4866a0ad62"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-person-message-renamed.png",
+        "label": "Phone \u00b7 person message renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-person-message-renamed.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        "after": {
+          "file": "after-phone-person-message-renamed.png",
+          "sha256": "a1ff18e50ddecdb677f317b5f46ad66af511dc9dea01e35e2129eaaaf992a3f5"
+        },
+        "pairSha256": "0bf097d9271c4f19dc4b25ca800acbdf323ad7a483a39a25748c4a7601eaa704"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-person-picker-renamed.png",
+        "label": "Phone \u00b7 person picker renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-person-picker-renamed.png",
+          "sha256": "4bca784e0dfa9e892b0b3225698c0186073c8f40224850e68f4830913c9cda20"
+        },
+        "after": {
+          "file": "after-phone-person-picker-renamed.png",
+          "sha256": "ae56be497e81f027af083b4efb3efd1db0cf1693f5a96308b945a307e408f879"
+        },
+        "pairSha256": "28375cb5707643f1d91d0c9fbe991d2e42b8b77be04f3dc2349f56427cfefba6"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-board-filter-renamed.png",
+        "label": "Phone \u00b7 board filter renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-board-filter-renamed.png",
+          "sha256": "930c94483e5337694ca8e8c395f7eb71171f44804b9067ed4e002dae22965bcb"
+        },
+        "after": {
+          "file": "after-phone-board-filter-renamed.png",
+          "sha256": "688cc0af6f0dfa74762950b568f1326da9016bf74b958724445bf9f8d118e63a"
+        },
+        "pairSha256": "1137dbdd6976347b1a2cc9b78ba3c9c1115c7453679746ef3744845f6afd7bd6"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-board-person-renamed.png",
+        "label": "Phone \u00b7 board person renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-board-person-renamed.png",
+          "sha256": "29a53d40dbc07d75d42338bafdcf00b498d521df951a555a1321f6f61b46a2a9"
+        },
+        "after": {
+          "file": "after-phone-board-person-renamed.png",
+          "sha256": "a5909b50cc17fd599c9d4f52a958b67f6736ca7308043bbdb0ec4e36a82ad8fd"
+        },
+        "pairSha256": "2a7f71aec45ad0a1311e5d132174c92ffcec7b79ba6585d12413f06c7b61a3cc"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-board-agent-renamed.png",
+        "label": "Phone \u00b7 board agent renamed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-board-agent-renamed.png",
+          "sha256": "29a53d40dbc07d75d42338bafdcf00b498d521df951a555a1321f6f61b46a2a9"
+        },
+        "after": {
+          "file": "after-phone-board-agent-renamed.png",
+          "sha256": "b4a50a406bec9116e8973b5c819eda25397965984108e0458b25afd21fe6ea5d"
+        },
+        "pairSha256": "5a663212e0e2ddc10d76cfa482caa7b334dcb28e6f0eeb92f07baabee713ea78"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-person-picker-added.png",
+        "label": "Phone \u00b7 person picker added",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-person-picker-added.png",
+          "sha256": "1e5ac175da083a6a082511ad431bbc9d460bfbc4cd4bfcf9c13276e6dc5e2da7"
+        },
+        "after": {
+          "file": "after-phone-person-picker-added.png",
+          "sha256": "66ec6dd3728a4ca4d17ecc15424b5bf0ad72ecbc895e0946f99ddc98682000cf"
+        },
+        "pairSha256": "1dcf12846ab41c1343bac9db815c4540937b39e8ad833dac321f3ace3da57e07"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-person-picker-removed.png",
+        "label": "Phone \u00b7 person picker removed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-person-picker-removed.png",
+          "sha256": "4bca784e0dfa9e892b0b3225698c0186073c8f40224850e68f4830913c9cda20"
+        },
+        "after": {
+          "file": "after-phone-person-picker-removed.png",
+          "sha256": "e83f9c6a8b909f96ee65a7ce6b21f618e499adccc38c51e9ce2d5f6965e66a43"
+        },
+        "pairSha256": "070f72b70d553835efd9fa71d0e96aee05059015c8d1e9b2b2cb0abc94aeded7"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-person-message-removed.png",
+        "label": "Phone \u00b7 person message removed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-person-message-removed.png",
+          "sha256": "41456efb2c713254a098cc1e36a25590b6a9a6ed6ec563535311cb9e1603e329"
+        },
+        "after": {
+          "file": "after-phone-person-message-removed.png",
+          "sha256": "d11a1b4c0b79c8f51a97618a975bd087d013c3cda8c3cfc704b5d72925cf68b1"
+        },
+        "pairSha256": "2aa35fbc33cb527258d3e0a4d56422bf8415af882e87276c73c4b6303421bfd1"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-board-person-removed.png",
+        "label": "Phone \u00b7 board person removed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-board-person-removed.png",
+          "sha256": "29a53d40dbc07d75d42338bafdcf00b498d521df951a555a1321f6f61b46a2a9"
+        },
+        "after": {
+          "file": "after-phone-board-person-removed.png",
+          "sha256": "07035c44c2a9734b95fadce73d1f42e5a11c117359131d59f425b7a67f1dc6a7"
+        },
+        "pairSha256": "c38b01be512956238565edf98c92d7909d47750d665b85627a78d028755f83f8"
+      },
+      {
+        "file": "docs/evidence/live-directory/core/phone-board-filter-removed.png",
+        "label": "Phone \u00b7 board filter removed",
+        "imagePixels": {
+          "width": 780,
+          "height": 1688
+        },
+        "before": {
+          "file": "before-phone-board-filter-removed.png",
+          "sha256": "930c94483e5337694ca8e8c395f7eb71171f44804b9067ed4e002dae22965bcb"
+        },
+        "after": {
+          "file": "after-phone-board-filter-removed.png",
+          "sha256": "79eb258d7b3415de355239156c57f958c1a8286f4049758fca6b9019ec922a55"
+        },
+        "pairSha256": "2265dd403731fdf35b7bbafbb14c16e81885354d1499f7e6533abf0da2e81ed5"
+      }
+    ]
+  },
+  "clients": {
+    "sourceManifest": {
+      "beforeRevision": "0fdb8e6a07f5f0313870c6b63485d9f0373bcec4",
+      "afterRevision": "715b8610ea8ae948dba4eab028d9262a11bca172",
+      "viewports": {
+        "desktop": {
+          "width": 1280,
+          "height": 800
+        },
+        "phone": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "boundary": "Real admin router/shell; synthetic HTTP and directory.updated WebSocket; no provider calls",
+      "screenshots": [
+        {
+          "file": "after-desktop-add-channel-catalogue.png",
+          "sha256": "d1ebf692589fd132121f3f3d48f80e9defea5be1e3bd2b5b2e1a6b788c744975"
+        },
+        {
+          "file": "after-desktop-add-channel-mailbox-enrolled-elsewhere.png",
+          "sha256": "a1d7127d81673e5624b4f3b9a80f729914f0fcadebe6812664bc621642f4ad6d"
+        },
+        {
+          "file": "after-desktop-add-channel-mailbox-initial.png",
+          "sha256": "291e6fa832434114ae93dfd3dd266ed01f9bac376e1f37666c8655a886e3e326"
+        },
+        {
+          "file": "after-desktop-add-channel-mailbox-renamed.png",
+          "sha256": "d80369f16296a1d4ac61073d37c3f8667b642c883c1033841c628334c885df4d"
+        },
+        {
+          "file": "after-desktop-channels-initial.png",
+          "sha256": "5acd585b89515dfa099d36c7e6a667286bbcb2689a5160bd3e62c1cbad4c1ca4"
+        },
+        {
+          "file": "after-desktop-contact-list-initial.png",
+          "sha256": "18e00b80f41ef31322bbdee62348a1d233dd2968a817279a34acc1466265ad0e"
+        },
+        {
+          "file": "after-desktop-contact-list-renamed.png",
+          "sha256": "0a7bbabecbf9c0730a4642c73f4878fb7693b3de5e8cb47fbe9b92d186eb9a09"
+        },
+        {
+          "file": "after-desktop-inbox-stage-authority-removed.png",
+          "sha256": "11ace9e4676b5729caafaad95a6a56e3a071c2c5f53b9d9b4bc9f86012bdd951"
+        },
+        {
+          "file": "after-desktop-inbox-stage-initial.png",
+          "sha256": "8a80f44034d17b01d08726a7fb997d53cef85da6255de7e1f5205691330d3e49"
+        },
+        {
+          "file": "after-desktop-inbox-stage-renamed.png",
+          "sha256": "cf4acd47075fc6e1e4e39f22f4680ffed0e992c3e2199a4c4f705fa4aaa37db3"
+        },
+        {
+          "file": "after-desktop-lifecycle-initial.png",
+          "sha256": "30d3c9c0b1666c60e0cf7dafa38e582f5ca7adf72c369251912a1ae312e41de2"
+        },
+        {
+          "file": "after-desktop-lifecycle-renamed-added.png",
+          "sha256": "e945e473892ed55b3ad5a8060769f04608264c419e78d39ca28a0ba5caa50225"
+        },
+        {
+          "file": "after-desktop-mailbox-initial.png",
+          "sha256": "d1e6b0f59857435112a4c641f4776dd639e0650b0ee392edf69e02e57270781b"
+        },
+        {
+          "file": "after-desktop-mailbox-renamed.png",
+          "sha256": "87110287444e68b50c8f8d62c0e722beb29aeedab7749868a2f68d672b717dbc"
+        },
+        {
+          "file": "after-desktop-mailboxes-list-initial.png",
+          "sha256": "f7f0ec54e2b7794ffdd8d5ecaa1238558341e48b9c238959fafcd2d5419030db"
+        },
+        {
+          "file": "after-desktop-mailboxes-list-renamed.png",
+          "sha256": "318c5f9b0f03864258bc23109b28d2db61dac3f88f4ef80adb73cf34394bc980"
+        },
+        {
+          "file": "after-desktop-menu-added.png",
+          "sha256": "3e3d78b9b688ee77bce62b183856632d09b8102425a4f7673fd526c0cc2a8b69"
+        },
+        {
+          "file": "after-desktop-menu-initial-accounts.png",
+          "sha256": "fcc14626ca85d06131165a02c27d2317dfca975e3e6c1f1479e8bc30b716f72b"
+        },
+        {
+          "file": "after-desktop-menu-initial-lists.png",
+          "sha256": "876ddbd8044400e9c490cdd718285f3bf43988329b7a3382e83f932fccb4a2cc"
+        },
+        {
+          "file": "after-desktop-menu-initial-mailboxes.png",
+          "sha256": "bc76dc0b78548346177d45df23cbe738b5f7ff9349080eeda640b782f1e5b45d"
+        },
+        {
+          "file": "after-desktop-menu-removed.png",
+          "sha256": "bb7ae5c115b46e5024d21858eb44cb4bc0bb397360efe6810c4d9223091bc87f"
+        },
+        {
+          "file": "after-desktop-menu-renamed-accounts.png",
+          "sha256": "bb7ae5c115b46e5024d21858eb44cb4bc0bb397360efe6810c4d9223091bc87f"
+        },
+        {
+          "file": "after-desktop-menu-renamed-lists.png",
+          "sha256": "bb7ae5c115b46e5024d21858eb44cb4bc0bb397360efe6810c4d9223091bc87f"
+        },
+        {
+          "file": "after-desktop-menu-renamed-mailboxes.png",
+          "sha256": "bb7ae5c115b46e5024d21858eb44cb4bc0bb397360efe6810c4d9223091bc87f"
+        },
+        {
+          "file": "after-phone-add-channel-catalogue.png",
+          "sha256": "8eba531fb874c8f47152dfe1f2fac3638d1134c66e94120257ec0edbe5a01325"
+        },
+        {
+          "file": "after-phone-add-channel-mailbox-enrolled-elsewhere.png",
+          "sha256": "b5f0b3cb63dd5ca2db9fa3458d11f328c932fc06ee282c7d471fb210ed7775db"
+        },
+        {
+          "file": "after-phone-add-channel-mailbox-initial.png",
+          "sha256": "a6ffe176f848df966280e9a5af67061f003f3e5c87e909e5251e8ce51a8838c0"
+        },
+        {
+          "file": "after-phone-add-channel-mailbox-renamed.png",
+          "sha256": "88d782825b68a939712aa3f80923a6bb50393c804e42b862d4ee6753e01930dd"
+        },
+        {
+          "file": "after-phone-channels-initial.png",
+          "sha256": "d0c8d491237ef5074caf33e7d63d805d941b978d58b6305074b2f459f95e846e"
+        },
+        {
+          "file": "after-phone-contact-list-initial.png",
+          "sha256": "b71f5f2ca3172d7fa0a21e713003e9206a64281ea7ca038da3020c9f4b1eba31"
+        },
+        {
+          "file": "after-phone-contact-list-renamed.png",
+          "sha256": "ba6b0d86db03f9f0ce2ce28c50a34e383b9be630af21fb750e84752811f2fe35"
+        },
+        {
+          "file": "after-phone-inbox-stage-authority-removed.png",
+          "sha256": "90251666ead2f9cd0978407d6d3a558109a730184df27fb290ff00150916cf50"
+        },
+        {
+          "file": "after-phone-inbox-stage-initial.png",
+          "sha256": "1b5efb1174bb1f0c8e3aafd5b882bd098325e7d34ffa6b71f8925d13418461ce"
+        },
+        {
+          "file": "after-phone-inbox-stage-renamed.png",
+          "sha256": "01b5965c1fc14a9880b727f0e2682f4e40f24d208069c6552b5c310454e21aa8"
+        },
+        {
+          "file": "after-phone-lifecycle-initial.png",
+          "sha256": "e65fdff273ce04b857f62a84783a239bfc2917dd94351fad47bffe1645d85cbb"
+        },
+        {
+          "file": "after-phone-lifecycle-renamed-added.png",
+          "sha256": "0c03071be63fc87d322442dc579b96123e7140d3d2adacf35ced52fec832a30c"
+        },
+        {
+          "file": "after-phone-mailbox-initial.png",
+          "sha256": "ab21dfc6315b18405476671e1fdc4f10b04734609a6c073d743de9807e076c5c"
+        },
+        {
+          "file": "after-phone-mailbox-renamed.png",
+          "sha256": "2a5270150bd9e4368a3d0342a8df554ac428ea0f1bb0004349edd95a08cfe180"
+        },
+        {
+          "file": "after-phone-mailboxes-list-initial.png",
+          "sha256": "0d6f32d11a120fa25127f299774bfd08d996f8f354760300111c70361be5e6f1"
+        },
+        {
+          "file": "after-phone-mailboxes-list-renamed.png",
+          "sha256": "697a93daa2ed303c78e6911ff23d921da881a25b2a0f40be1ad6aabfbc45d62e"
+        },
+        {
+          "file": "after-phone-menu-added.png",
+          "sha256": "e66c26b2cd145107259be6a71ad235a9a6ae32b27190cc62a224e292f15a7fc4"
+        },
+        {
+          "file": "after-phone-menu-initial-accounts.png",
+          "sha256": "6fdda15870ae925025b91803bf20befc0fc4fb7ed9fa96ed85ddc7aa5bf80a7c"
+        },
+        {
+          "file": "after-phone-menu-initial-lists.png",
+          "sha256": "6fdda15870ae925025b91803bf20befc0fc4fb7ed9fa96ed85ddc7aa5bf80a7c"
+        },
+        {
+          "file": "after-phone-menu-initial-mailboxes.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        {
+          "file": "after-phone-menu-removed.png",
+          "sha256": "0a8f60162e70338ec94e03ed7b7b68fb1ea6026ee15303f0fe2b9de5db481425"
+        },
+        {
+          "file": "after-phone-menu-renamed-accounts.png",
+          "sha256": "0a8f60162e70338ec94e03ed7b7b68fb1ea6026ee15303f0fe2b9de5db481425"
+        },
+        {
+          "file": "after-phone-menu-renamed-lists.png",
+          "sha256": "0a8f60162e70338ec94e03ed7b7b68fb1ea6026ee15303f0fe2b9de5db481425"
+        },
+        {
+          "file": "after-phone-menu-renamed-mailboxes.png",
+          "sha256": "0a8f60162e70338ec94e03ed7b7b68fb1ea6026ee15303f0fe2b9de5db481425"
+        },
+        {
+          "file": "before-desktop-add-channel-catalogue.png",
+          "sha256": "d1ebf692589fd132121f3f3d48f80e9defea5be1e3bd2b5b2e1a6b788c744975"
+        },
+        {
+          "file": "before-desktop-add-channel-mailbox-enrolled-elsewhere.png",
+          "sha256": "46dc9ab770e5abc99d887eec62285a6cdcd543cae4ea367901c48bbeae4b2d18"
+        },
+        {
+          "file": "before-desktop-add-channel-mailbox-initial.png",
+          "sha256": "291e6fa832434114ae93dfd3dd266ed01f9bac376e1f37666c8655a886e3e326"
+        },
+        {
+          "file": "before-desktop-add-channel-mailbox-renamed.png",
+          "sha256": "46dc9ab770e5abc99d887eec62285a6cdcd543cae4ea367901c48bbeae4b2d18"
+        },
+        {
+          "file": "before-desktop-channels-initial.png",
+          "sha256": "5acd585b89515dfa099d36c7e6a667286bbcb2689a5160bd3e62c1cbad4c1ca4"
+        },
+        {
+          "file": "before-desktop-contact-list-initial.png",
+          "sha256": "18e00b80f41ef31322bbdee62348a1d233dd2968a817279a34acc1466265ad0e"
+        },
+        {
+          "file": "before-desktop-contact-list-renamed.png",
+          "sha256": "18e00b80f41ef31322bbdee62348a1d233dd2968a817279a34acc1466265ad0e"
+        },
+        {
+          "file": "before-desktop-inbox-stage-authority-removed.png",
+          "sha256": "8a80f44034d17b01d08726a7fb997d53cef85da6255de7e1f5205691330d3e49"
+        },
+        {
+          "file": "before-desktop-inbox-stage-initial.png",
+          "sha256": "40f19cb6e2630072b2f7a8ad74973a9fe8f33a120e89dc4d2b9d94c6d1bb51c3"
+        },
+        {
+          "file": "before-desktop-inbox-stage-renamed.png",
+          "sha256": "8a80f44034d17b01d08726a7fb997d53cef85da6255de7e1f5205691330d3e49"
+        },
+        {
+          "file": "before-desktop-lifecycle-initial.png",
+          "sha256": "772046eb69efdc9f12865c5d33555cc11059efc1bfefb92300b0d4ac12b1f4f6"
+        },
+        {
+          "file": "before-desktop-lifecycle-renamed-added.png",
+          "sha256": "10bb3e028547c66220e30effe044921505ee3343c4dd3450f9db277f2fe49c7c"
+        },
+        {
+          "file": "before-desktop-mailbox-initial.png",
+          "sha256": "d1e6b0f59857435112a4c641f4776dd639e0650b0ee392edf69e02e57270781b"
+        },
+        {
+          "file": "before-desktop-mailbox-renamed.png",
+          "sha256": "d1e6b0f59857435112a4c641f4776dd639e0650b0ee392edf69e02e57270781b"
+        },
+        {
+          "file": "before-desktop-mailboxes-list-initial.png",
+          "sha256": "f7f0ec54e2b7794ffdd8d5ecaa1238558341e48b9c238959fafcd2d5419030db"
+        },
+        {
+          "file": "before-desktop-mailboxes-list-renamed.png",
+          "sha256": "f7f0ec54e2b7794ffdd8d5ecaa1238558341e48b9c238959fafcd2d5419030db"
+        },
+        {
+          "file": "before-desktop-menu-added.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        {
+          "file": "before-desktop-menu-initial-accounts.png",
+          "sha256": "18144065ec4837c0e82c31f3e9118b2d01a787532ba65009caa754f225ea8a3d"
+        },
+        {
+          "file": "before-desktop-menu-initial-lists.png",
+          "sha256": "87d44d947f8a3537f6b4835bdf1a965e6421b9457fb8c9ce821ae0f1c15b7884"
+        },
+        {
+          "file": "before-desktop-menu-initial-mailboxes.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        {
+          "file": "before-desktop-menu-removed.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        {
+          "file": "before-desktop-menu-renamed-accounts.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        {
+          "file": "before-desktop-menu-renamed-lists.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        {
+          "file": "before-desktop-menu-renamed-mailboxes.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        {
+          "file": "before-phone-add-channel-catalogue.png",
+          "sha256": "8eba531fb874c8f47152dfe1f2fac3638d1134c66e94120257ec0edbe5a01325"
+        },
+        {
+          "file": "before-phone-add-channel-mailbox-enrolled-elsewhere.png",
+          "sha256": "9a469e52fb062b58af1dd01625adf1b3450133eb131e0ac6345bddffa8c0d896"
+        },
+        {
+          "file": "before-phone-add-channel-mailbox-initial.png",
+          "sha256": "3d38584fd12375a9b2376e1020521596d2b9335b42219f22e4f14bc45821861f"
+        },
+        {
+          "file": "before-phone-add-channel-mailbox-renamed.png",
+          "sha256": "6e5c5fd48dc13cffc2930873525256404a752934260f96cb94d9646af6ffc0b0"
+        },
+        {
+          "file": "before-phone-channels-initial.png",
+          "sha256": "d0c8d491237ef5074caf33e7d63d805d941b978d58b6305074b2f459f95e846e"
+        },
+        {
+          "file": "before-phone-contact-list-initial.png",
+          "sha256": "896de71d395b2d6e421f089154a6a439d64d10b683c26141effc9538d229ca87"
+        },
+        {
+          "file": "before-phone-contact-list-renamed.png",
+          "sha256": "896de71d395b2d6e421f089154a6a439d64d10b683c26141effc9538d229ca87"
+        },
+        {
+          "file": "before-phone-inbox-stage-authority-removed.png",
+          "sha256": "1b5efb1174bb1f0c8e3aafd5b882bd098325e7d34ffa6b71f8925d13418461ce"
+        },
+        {
+          "file": "before-phone-inbox-stage-initial.png",
+          "sha256": "1b5efb1174bb1f0c8e3aafd5b882bd098325e7d34ffa6b71f8925d13418461ce"
+        },
+        {
+          "file": "before-phone-inbox-stage-renamed.png",
+          "sha256": "1b5efb1174bb1f0c8e3aafd5b882bd098325e7d34ffa6b71f8925d13418461ce"
+        },
+        {
+          "file": "before-phone-lifecycle-initial.png",
+          "sha256": "9bc2ef99140a9ef329315f8bf2ee509661f4892a67b4e522958f48e0a3f0848f"
+        },
+        {
+          "file": "before-phone-lifecycle-renamed-added.png",
+          "sha256": "9bc2ef99140a9ef329315f8bf2ee509661f4892a67b4e522958f48e0a3f0848f"
+        },
+        {
+          "file": "before-phone-mailbox-initial.png",
+          "sha256": "ab21dfc6315b18405476671e1fdc4f10b04734609a6c073d743de9807e076c5c"
+        },
+        {
+          "file": "before-phone-mailbox-renamed.png",
+          "sha256": "ab21dfc6315b18405476671e1fdc4f10b04734609a6c073d743de9807e076c5c"
+        },
+        {
+          "file": "before-phone-mailboxes-list-initial.png",
+          "sha256": "0d6f32d11a120fa25127f299774bfd08d996f8f354760300111c70361be5e6f1"
+        },
+        {
+          "file": "before-phone-mailboxes-list-renamed.png",
+          "sha256": "0d6f32d11a120fa25127f299774bfd08d996f8f354760300111c70361be5e6f1"
+        },
+        {
+          "file": "before-phone-menu-added.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        {
+          "file": "before-phone-menu-initial-accounts.png",
+          "sha256": "6fdda15870ae925025b91803bf20befc0fc4fb7ed9fa96ed85ddc7aa5bf80a7c"
+        },
+        {
+          "file": "before-phone-menu-initial-lists.png",
+          "sha256": "6fdda15870ae925025b91803bf20befc0fc4fb7ed9fa96ed85ddc7aa5bf80a7c"
+        },
+        {
+          "file": "before-phone-menu-initial-mailboxes.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        {
+          "file": "before-phone-menu-removed.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        {
+          "file": "before-phone-menu-renamed-accounts.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        {
+          "file": "before-phone-menu-renamed-lists.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        {
+          "file": "before-phone-menu-renamed-mailboxes.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        }
+      ]
+    },
+    "pairs": [
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-menu-initial-accounts.png",
+        "label": "Desktop \u00b7 menu initial accounts",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-menu-initial-accounts.png",
+          "sha256": "18144065ec4837c0e82c31f3e9118b2d01a787532ba65009caa754f225ea8a3d"
+        },
+        "after": {
+          "file": "after-desktop-menu-initial-accounts.png",
+          "sha256": "fcc14626ca85d06131165a02c27d2317dfca975e3e6c1f1479e8bc30b716f72b"
+        },
+        "pairSha256": "d693df7c6059b5810ee4e8c5a1e9fb5f7d1a6a343442088f14712a7f76a6428d"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-menu-initial-lists.png",
+        "label": "Desktop \u00b7 menu initial lists",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-menu-initial-lists.png",
+          "sha256": "87d44d947f8a3537f6b4835bdf1a965e6421b9457fb8c9ce821ae0f1c15b7884"
+        },
+        "after": {
+          "file": "after-desktop-menu-initial-lists.png",
+          "sha256": "876ddbd8044400e9c490cdd718285f3bf43988329b7a3382e83f932fccb4a2cc"
+        },
+        "pairSha256": "3d0fa36e1285b55b919cc118bee4ed37c9bce2da72ab7338c7fc0b913d297b99"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-menu-initial-mailboxes.png",
+        "label": "Desktop \u00b7 menu initial mailboxes",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-menu-initial-mailboxes.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        "after": {
+          "file": "after-desktop-menu-initial-mailboxes.png",
+          "sha256": "bc76dc0b78548346177d45df23cbe738b5f7ff9349080eeda640b782f1e5b45d"
+        },
+        "pairSha256": "acf48d5d02c97aed06c1b9c06304f5a83519f8fba3a23a355a26fface087f8a9"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-menu-renamed-accounts.png",
+        "label": "Desktop \u00b7 menu renamed accounts",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-menu-renamed-accounts.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        "after": {
+          "file": "after-desktop-menu-renamed-accounts.png",
+          "sha256": "bb7ae5c115b46e5024d21858eb44cb4bc0bb397360efe6810c4d9223091bc87f"
+        },
+        "pairSha256": "7137d60e8e5f6545c50feefb9344e2c86277ceaad495e9adff1cc54bffe7b2fe"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-menu-renamed-lists.png",
+        "label": "Desktop \u00b7 menu renamed lists",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-menu-renamed-lists.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        "after": {
+          "file": "after-desktop-menu-renamed-lists.png",
+          "sha256": "bb7ae5c115b46e5024d21858eb44cb4bc0bb397360efe6810c4d9223091bc87f"
+        },
+        "pairSha256": "7137d60e8e5f6545c50feefb9344e2c86277ceaad495e9adff1cc54bffe7b2fe"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-menu-renamed-mailboxes.png",
+        "label": "Desktop \u00b7 menu renamed mailboxes",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-menu-renamed-mailboxes.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        "after": {
+          "file": "after-desktop-menu-renamed-mailboxes.png",
+          "sha256": "bb7ae5c115b46e5024d21858eb44cb4bc0bb397360efe6810c4d9223091bc87f"
+        },
+        "pairSha256": "7137d60e8e5f6545c50feefb9344e2c86277ceaad495e9adff1cc54bffe7b2fe"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-menu-added.png",
+        "label": "Desktop \u00b7 menu added",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-menu-added.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        "after": {
+          "file": "after-desktop-menu-added.png",
+          "sha256": "3e3d78b9b688ee77bce62b183856632d09b8102425a4f7673fd526c0cc2a8b69"
+        },
+        "pairSha256": "f9dedef7abeccdcef28ebb2e53c8cf13c05f8acf2ff3d078e6dcf8567502f270"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-menu-removed.png",
+        "label": "Desktop \u00b7 menu removed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-menu-removed.png",
+          "sha256": "c6ca5c0fa2f6fbaa620dc6b12cf7ef941466f1cc081a2214f11083042a4bed6d"
+        },
+        "after": {
+          "file": "after-desktop-menu-removed.png",
+          "sha256": "bb7ae5c115b46e5024d21858eb44cb4bc0bb397360efe6810c4d9223091bc87f"
+        },
+        "pairSha256": "7137d60e8e5f6545c50feefb9344e2c86277ceaad495e9adff1cc54bffe7b2fe"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-contact-list-initial.png",
+        "label": "Desktop \u00b7 contact list initial",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-contact-list-initial.png",
+          "sha256": "18e00b80f41ef31322bbdee62348a1d233dd2968a817279a34acc1466265ad0e"
+        },
+        "after": {
+          "file": "after-desktop-contact-list-initial.png",
+          "sha256": "18e00b80f41ef31322bbdee62348a1d233dd2968a817279a34acc1466265ad0e"
+        },
+        "pairSha256": "7cdef2fd33a94a730cbbd84d48df1e3d39ae31ddfd00312a9de53420d9e89aed"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-contact-list-renamed.png",
+        "label": "Desktop \u00b7 contact list renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-contact-list-renamed.png",
+          "sha256": "18e00b80f41ef31322bbdee62348a1d233dd2968a817279a34acc1466265ad0e"
+        },
+        "after": {
+          "file": "after-desktop-contact-list-renamed.png",
+          "sha256": "0a7bbabecbf9c0730a4642c73f4878fb7693b3de5e8cb47fbe9b92d186eb9a09"
+        },
+        "pairSha256": "b89bf8b955ef076b0a78ec98cfd51ea9f2d15bcd80a6d7872274b5a4b3b241bf"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-mailboxes-list-initial.png",
+        "label": "Desktop \u00b7 mailboxes list initial",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-mailboxes-list-initial.png",
+          "sha256": "f7f0ec54e2b7794ffdd8d5ecaa1238558341e48b9c238959fafcd2d5419030db"
+        },
+        "after": {
+          "file": "after-desktop-mailboxes-list-initial.png",
+          "sha256": "f7f0ec54e2b7794ffdd8d5ecaa1238558341e48b9c238959fafcd2d5419030db"
+        },
+        "pairSha256": "03a18a3fb7a341d2fff155cfdc1af315780c90ffa2f8400f548e1cef5c5c57c8"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-mailboxes-list-renamed.png",
+        "label": "Desktop \u00b7 mailboxes list renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-mailboxes-list-renamed.png",
+          "sha256": "f7f0ec54e2b7794ffdd8d5ecaa1238558341e48b9c238959fafcd2d5419030db"
+        },
+        "after": {
+          "file": "after-desktop-mailboxes-list-renamed.png",
+          "sha256": "318c5f9b0f03864258bc23109b28d2db61dac3f88f4ef80adb73cf34394bc980"
+        },
+        "pairSha256": "49230cb3dc5c5a7132c46b3a25fd6ca6077c0473c10b922d775ac5520c51b0f6"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-mailbox-initial.png",
+        "label": "Desktop \u00b7 mailbox initial",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-mailbox-initial.png",
+          "sha256": "d1e6b0f59857435112a4c641f4776dd639e0650b0ee392edf69e02e57270781b"
+        },
+        "after": {
+          "file": "after-desktop-mailbox-initial.png",
+          "sha256": "d1e6b0f59857435112a4c641f4776dd639e0650b0ee392edf69e02e57270781b"
+        },
+        "pairSha256": "e90b8b1bae790aab4434021822be35a3d64e7cb0354cf959060d8ce35d7ea699"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-mailbox-renamed.png",
+        "label": "Desktop \u00b7 mailbox renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-mailbox-renamed.png",
+          "sha256": "d1e6b0f59857435112a4c641f4776dd639e0650b0ee392edf69e02e57270781b"
+        },
+        "after": {
+          "file": "after-desktop-mailbox-renamed.png",
+          "sha256": "87110287444e68b50c8f8d62c0e722beb29aeedab7749868a2f68d672b717dbc"
+        },
+        "pairSha256": "d0737527cc218542fe0b7acd271270c8cbfdafa08f59b033ddcea970f2de51c7"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-channels-initial.png",
+        "label": "Desktop \u00b7 channels initial",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-channels-initial.png",
+          "sha256": "5acd585b89515dfa099d36c7e6a667286bbcb2689a5160bd3e62c1cbad4c1ca4"
+        },
+        "after": {
+          "file": "after-desktop-channels-initial.png",
+          "sha256": "5acd585b89515dfa099d36c7e6a667286bbcb2689a5160bd3e62c1cbad4c1ca4"
+        },
+        "pairSha256": "d0baa6f01ccf45c69e5299916c7e79cd2da0d7976f9cb5ff85c51752e7fa9e6a"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-add-channel-catalogue.png",
+        "label": "Desktop \u00b7 add channel catalogue",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-add-channel-catalogue.png",
+          "sha256": "d1ebf692589fd132121f3f3d48f80e9defea5be1e3bd2b5b2e1a6b788c744975"
+        },
+        "after": {
+          "file": "after-desktop-add-channel-catalogue.png",
+          "sha256": "d1ebf692589fd132121f3f3d48f80e9defea5be1e3bd2b5b2e1a6b788c744975"
+        },
+        "pairSha256": "0fccdfeff4ebe4f5a6c241f7129838ac103a554cab9f31eae7a60b7ad6db9327"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-add-channel-mailbox-initial.png",
+        "label": "Desktop \u00b7 add channel mailbox initial",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-add-channel-mailbox-initial.png",
+          "sha256": "291e6fa832434114ae93dfd3dd266ed01f9bac376e1f37666c8655a886e3e326"
+        },
+        "after": {
+          "file": "after-desktop-add-channel-mailbox-initial.png",
+          "sha256": "291e6fa832434114ae93dfd3dd266ed01f9bac376e1f37666c8655a886e3e326"
+        },
+        "pairSha256": "caa173fb599fecc18e7d59bf674d9ff3d4339b0cf3ffddb014ac41f11049cb3a"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-add-channel-mailbox-renamed.png",
+        "label": "Desktop \u00b7 add channel mailbox renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-add-channel-mailbox-renamed.png",
+          "sha256": "46dc9ab770e5abc99d887eec62285a6cdcd543cae4ea367901c48bbeae4b2d18"
+        },
+        "after": {
+          "file": "after-desktop-add-channel-mailbox-renamed.png",
+          "sha256": "d80369f16296a1d4ac61073d37c3f8667b642c883c1033841c628334c885df4d"
+        },
+        "pairSha256": "fea44c8b28cb4f202881f3726538ebf35c35017ddf26900b9db37705f3a53541"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-add-channel-mailbox-enrolled-elsewhere.png",
+        "label": "Desktop \u00b7 add channel mailbox enrolled elsewhere",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-add-channel-mailbox-enrolled-elsewhere.png",
+          "sha256": "46dc9ab770e5abc99d887eec62285a6cdcd543cae4ea367901c48bbeae4b2d18"
+        },
+        "after": {
+          "file": "after-desktop-add-channel-mailbox-enrolled-elsewhere.png",
+          "sha256": "a1d7127d81673e5624b4f3b9a80f729914f0fcadebe6812664bc621642f4ad6d"
+        },
+        "pairSha256": "893d7384ba9f9e27afdce60029d9f8a27b7f2b44a4ee842b22b2d2dcf1b7ac8e"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-lifecycle-initial.png",
+        "label": "Desktop \u00b7 lifecycle initial",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-lifecycle-initial.png",
+          "sha256": "772046eb69efdc9f12865c5d33555cc11059efc1bfefb92300b0d4ac12b1f4f6"
+        },
+        "after": {
+          "file": "after-desktop-lifecycle-initial.png",
+          "sha256": "30d3c9c0b1666c60e0cf7dafa38e582f5ca7adf72c369251912a1ae312e41de2"
+        },
+        "pairSha256": "993a90e632e79475348aece4ae67ccb3e3ad25389666c9526eaa933aec67a968"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-lifecycle-renamed-added.png",
+        "label": "Desktop \u00b7 lifecycle renamed added",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-lifecycle-renamed-added.png",
+          "sha256": "10bb3e028547c66220e30effe044921505ee3343c4dd3450f9db277f2fe49c7c"
+        },
+        "after": {
+          "file": "after-desktop-lifecycle-renamed-added.png",
+          "sha256": "e945e473892ed55b3ad5a8060769f04608264c419e78d39ca28a0ba5caa50225"
+        },
+        "pairSha256": "e7d979d60736b9815a374b8d59696bcbdbd6dc82a21c93a3784664e4e7935818"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-inbox-stage-initial.png",
+        "label": "Desktop \u00b7 inbox stage initial",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-inbox-stage-initial.png",
+          "sha256": "40f19cb6e2630072b2f7a8ad74973a9fe8f33a120e89dc4d2b9d94c6d1bb51c3"
+        },
+        "after": {
+          "file": "after-desktop-inbox-stage-initial.png",
+          "sha256": "8a80f44034d17b01d08726a7fb997d53cef85da6255de7e1f5205691330d3e49"
+        },
+        "pairSha256": "74f1ef9b72b0f140462a9723258f1a75cc92d97a2af70c4478fd1d087b688a36"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-inbox-stage-renamed.png",
+        "label": "Desktop \u00b7 inbox stage renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-inbox-stage-renamed.png",
+          "sha256": "8a80f44034d17b01d08726a7fb997d53cef85da6255de7e1f5205691330d3e49"
+        },
+        "after": {
+          "file": "after-desktop-inbox-stage-renamed.png",
+          "sha256": "cf4acd47075fc6e1e4e39f22f4680ffed0e992c3e2199a4c4f705fa4aaa37db3"
+        },
+        "pairSha256": "01528145b8127dfd4abd1f041da445bb09fbbea351576fe3cb0be4bd675e659a"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/desktop-inbox-stage-authority-removed.png",
+        "label": "Desktop \u00b7 inbox stage authority removed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 800
+        },
+        "before": {
+          "file": "before-desktop-inbox-stage-authority-removed.png",
+          "sha256": "8a80f44034d17b01d08726a7fb997d53cef85da6255de7e1f5205691330d3e49"
+        },
+        "after": {
+          "file": "after-desktop-inbox-stage-authority-removed.png",
+          "sha256": "11ace9e4676b5729caafaad95a6a56e3a071c2c5f53b9d9b4bc9f86012bdd951"
+        },
+        "pairSha256": "54ef5b4a44b8a07aff58d71ad9c81f839b1694e805a382095c4be561b567c4db"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-menu-initial-accounts.png",
+        "label": "Phone \u00b7 menu initial accounts",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-menu-initial-accounts.png",
+          "sha256": "6fdda15870ae925025b91803bf20befc0fc4fb7ed9fa96ed85ddc7aa5bf80a7c"
+        },
+        "after": {
+          "file": "after-phone-menu-initial-accounts.png",
+          "sha256": "6fdda15870ae925025b91803bf20befc0fc4fb7ed9fa96ed85ddc7aa5bf80a7c"
+        },
+        "pairSha256": "8ea58427fbef4b602ab7c9c79b476c66e25ef332efe777b3d608d9840538db5f"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-menu-initial-lists.png",
+        "label": "Phone \u00b7 menu initial lists",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-menu-initial-lists.png",
+          "sha256": "6fdda15870ae925025b91803bf20befc0fc4fb7ed9fa96ed85ddc7aa5bf80a7c"
+        },
+        "after": {
+          "file": "after-phone-menu-initial-lists.png",
+          "sha256": "6fdda15870ae925025b91803bf20befc0fc4fb7ed9fa96ed85ddc7aa5bf80a7c"
+        },
+        "pairSha256": "8ea58427fbef4b602ab7c9c79b476c66e25ef332efe777b3d608d9840538db5f"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-menu-initial-mailboxes.png",
+        "label": "Phone \u00b7 menu initial mailboxes",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-menu-initial-mailboxes.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        "after": {
+          "file": "after-phone-menu-initial-mailboxes.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        "pairSha256": "3d838f1d90b5af979b06b64e6ddda15bb5e273c14ddd07d4a4a927f3fd533b8d"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-menu-renamed-accounts.png",
+        "label": "Phone \u00b7 menu renamed accounts",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-menu-renamed-accounts.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        "after": {
+          "file": "after-phone-menu-renamed-accounts.png",
+          "sha256": "0a8f60162e70338ec94e03ed7b7b68fb1ea6026ee15303f0fe2b9de5db481425"
+        },
+        "pairSha256": "c0f2266fa2fd1993b0f695a9ec4854446edd05a89cf252e6c1f4c3e9fc74e87e"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-menu-renamed-lists.png",
+        "label": "Phone \u00b7 menu renamed lists",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-menu-renamed-lists.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        "after": {
+          "file": "after-phone-menu-renamed-lists.png",
+          "sha256": "0a8f60162e70338ec94e03ed7b7b68fb1ea6026ee15303f0fe2b9de5db481425"
+        },
+        "pairSha256": "c0f2266fa2fd1993b0f695a9ec4854446edd05a89cf252e6c1f4c3e9fc74e87e"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-menu-renamed-mailboxes.png",
+        "label": "Phone \u00b7 menu renamed mailboxes",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-menu-renamed-mailboxes.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        "after": {
+          "file": "after-phone-menu-renamed-mailboxes.png",
+          "sha256": "0a8f60162e70338ec94e03ed7b7b68fb1ea6026ee15303f0fe2b9de5db481425"
+        },
+        "pairSha256": "c0f2266fa2fd1993b0f695a9ec4854446edd05a89cf252e6c1f4c3e9fc74e87e"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-menu-added.png",
+        "label": "Phone \u00b7 menu added",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-menu-added.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        "after": {
+          "file": "after-phone-menu-added.png",
+          "sha256": "e66c26b2cd145107259be6a71ad235a9a6ae32b27190cc62a224e292f15a7fc4"
+        },
+        "pairSha256": "75be613aa6b9928b1fa3db3f5df2bab39b648b80f7ed00450866eefdb77ae4f6"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-menu-removed.png",
+        "label": "Phone \u00b7 menu removed",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-menu-removed.png",
+          "sha256": "56f736c72dc9b62aa63247a662f5ecfbc733cd6f933e578611ba26aeb91c7445"
+        },
+        "after": {
+          "file": "after-phone-menu-removed.png",
+          "sha256": "0a8f60162e70338ec94e03ed7b7b68fb1ea6026ee15303f0fe2b9de5db481425"
+        },
+        "pairSha256": "c0f2266fa2fd1993b0f695a9ec4854446edd05a89cf252e6c1f4c3e9fc74e87e"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-contact-list-initial.png",
+        "label": "Phone \u00b7 contact list initial",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-contact-list-initial.png",
+          "sha256": "896de71d395b2d6e421f089154a6a439d64d10b683c26141effc9538d229ca87"
+        },
+        "after": {
+          "file": "after-phone-contact-list-initial.png",
+          "sha256": "b71f5f2ca3172d7fa0a21e713003e9206a64281ea7ca038da3020c9f4b1eba31"
+        },
+        "pairSha256": "b9169353e6d10a54144576847c25e1eabbd89384ed3410dd64842f868e61ed0c"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-contact-list-renamed.png",
+        "label": "Phone \u00b7 contact list renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-contact-list-renamed.png",
+          "sha256": "896de71d395b2d6e421f089154a6a439d64d10b683c26141effc9538d229ca87"
+        },
+        "after": {
+          "file": "after-phone-contact-list-renamed.png",
+          "sha256": "ba6b0d86db03f9f0ce2ce28c50a34e383b9be630af21fb750e84752811f2fe35"
+        },
+        "pairSha256": "16bace0f9e9176e90745883776cc3a1187aa5966159fa3228f0baf7d363512d7"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-mailboxes-list-initial.png",
+        "label": "Phone \u00b7 mailboxes list initial",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-mailboxes-list-initial.png",
+          "sha256": "0d6f32d11a120fa25127f299774bfd08d996f8f354760300111c70361be5e6f1"
+        },
+        "after": {
+          "file": "after-phone-mailboxes-list-initial.png",
+          "sha256": "0d6f32d11a120fa25127f299774bfd08d996f8f354760300111c70361be5e6f1"
+        },
+        "pairSha256": "5b0190fb07a8f01ea33412fb78da78e2bb25e20e3613a25647e92ed367d7660f"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-mailboxes-list-renamed.png",
+        "label": "Phone \u00b7 mailboxes list renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-mailboxes-list-renamed.png",
+          "sha256": "0d6f32d11a120fa25127f299774bfd08d996f8f354760300111c70361be5e6f1"
+        },
+        "after": {
+          "file": "after-phone-mailboxes-list-renamed.png",
+          "sha256": "697a93daa2ed303c78e6911ff23d921da881a25b2a0f40be1ad6aabfbc45d62e"
+        },
+        "pairSha256": "a518579d20335d3a93d8bc258427e183450a17298c473f5bdb3b3fd875a50a0f"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-mailbox-initial.png",
+        "label": "Phone \u00b7 mailbox initial",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-mailbox-initial.png",
+          "sha256": "ab21dfc6315b18405476671e1fdc4f10b04734609a6c073d743de9807e076c5c"
+        },
+        "after": {
+          "file": "after-phone-mailbox-initial.png",
+          "sha256": "ab21dfc6315b18405476671e1fdc4f10b04734609a6c073d743de9807e076c5c"
+        },
+        "pairSha256": "39e0d0c32694ed4edf4faf2c4a6d824901206c221365c472f91f7540c8c36e57"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-mailbox-renamed.png",
+        "label": "Phone \u00b7 mailbox renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-mailbox-renamed.png",
+          "sha256": "ab21dfc6315b18405476671e1fdc4f10b04734609a6c073d743de9807e076c5c"
+        },
+        "after": {
+          "file": "after-phone-mailbox-renamed.png",
+          "sha256": "2a5270150bd9e4368a3d0342a8df554ac428ea0f1bb0004349edd95a08cfe180"
+        },
+        "pairSha256": "9cf7e50b9dfb527f4aa7ffc6618c58860aba30a202632904dd4b8af8ecc5bb98"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-channels-initial.png",
+        "label": "Phone \u00b7 channels initial",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-channels-initial.png",
+          "sha256": "d0c8d491237ef5074caf33e7d63d805d941b978d58b6305074b2f459f95e846e"
+        },
+        "after": {
+          "file": "after-phone-channels-initial.png",
+          "sha256": "d0c8d491237ef5074caf33e7d63d805d941b978d58b6305074b2f459f95e846e"
+        },
+        "pairSha256": "cbdea8bf73ad617a9d8baefb1797ff85a720ad608f4dea033826e440ecfa417c"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-add-channel-catalogue.png",
+        "label": "Phone \u00b7 add channel catalogue",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-add-channel-catalogue.png",
+          "sha256": "8eba531fb874c8f47152dfe1f2fac3638d1134c66e94120257ec0edbe5a01325"
+        },
+        "after": {
+          "file": "after-phone-add-channel-catalogue.png",
+          "sha256": "8eba531fb874c8f47152dfe1f2fac3638d1134c66e94120257ec0edbe5a01325"
+        },
+        "pairSha256": "d9862cc0ba18925ad407c647e6f723c9422c0c8acd1a2865b7a2d221945cf480"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-add-channel-mailbox-initial.png",
+        "label": "Phone \u00b7 add channel mailbox initial",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-add-channel-mailbox-initial.png",
+          "sha256": "3d38584fd12375a9b2376e1020521596d2b9335b42219f22e4f14bc45821861f"
+        },
+        "after": {
+          "file": "after-phone-add-channel-mailbox-initial.png",
+          "sha256": "a6ffe176f848df966280e9a5af67061f003f3e5c87e909e5251e8ce51a8838c0"
+        },
+        "pairSha256": "f49190d25353799a1b1d14cf54317aef358052bd7ef7a8a5a26211426bc359a3"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-add-channel-mailbox-renamed.png",
+        "label": "Phone \u00b7 add channel mailbox renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-add-channel-mailbox-renamed.png",
+          "sha256": "6e5c5fd48dc13cffc2930873525256404a752934260f96cb94d9646af6ffc0b0"
+        },
+        "after": {
+          "file": "after-phone-add-channel-mailbox-renamed.png",
+          "sha256": "88d782825b68a939712aa3f80923a6bb50393c804e42b862d4ee6753e01930dd"
+        },
+        "pairSha256": "20cc6b2d3cecbf6e6fddb7288bf2d78c69522ffa1fcec11129ee388a67e60274"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-add-channel-mailbox-enrolled-elsewhere.png",
+        "label": "Phone \u00b7 add channel mailbox enrolled elsewhere",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-add-channel-mailbox-enrolled-elsewhere.png",
+          "sha256": "9a469e52fb062b58af1dd01625adf1b3450133eb131e0ac6345bddffa8c0d896"
+        },
+        "after": {
+          "file": "after-phone-add-channel-mailbox-enrolled-elsewhere.png",
+          "sha256": "b5f0b3cb63dd5ca2db9fa3458d11f328c932fc06ee282c7d471fb210ed7775db"
+        },
+        "pairSha256": "acd21e85f276efb71066c8bd43300aba202a1c03de9fef71e01a68b0ce5e9206"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-lifecycle-initial.png",
+        "label": "Phone \u00b7 lifecycle initial",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-lifecycle-initial.png",
+          "sha256": "9bc2ef99140a9ef329315f8bf2ee509661f4892a67b4e522958f48e0a3f0848f"
+        },
+        "after": {
+          "file": "after-phone-lifecycle-initial.png",
+          "sha256": "e65fdff273ce04b857f62a84783a239bfc2917dd94351fad47bffe1645d85cbb"
+        },
+        "pairSha256": "1f37aba071e4e801a24995b194094fe7c745133b609dd9e3767c68008111b945"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-lifecycle-renamed-added.png",
+        "label": "Phone \u00b7 lifecycle renamed added",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-lifecycle-renamed-added.png",
+          "sha256": "9bc2ef99140a9ef329315f8bf2ee509661f4892a67b4e522958f48e0a3f0848f"
+        },
+        "after": {
+          "file": "after-phone-lifecycle-renamed-added.png",
+          "sha256": "0c03071be63fc87d322442dc579b96123e7140d3d2adacf35ced52fec832a30c"
+        },
+        "pairSha256": "657f03241cf290b376e3fc306e145f9a4a933cb8960f751b1c7e1c8e1f29d0ca"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-inbox-stage-initial.png",
+        "label": "Phone \u00b7 inbox stage initial",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-inbox-stage-initial.png",
+          "sha256": "1b5efb1174bb1f0c8e3aafd5b882bd098325e7d34ffa6b71f8925d13418461ce"
+        },
+        "after": {
+          "file": "after-phone-inbox-stage-initial.png",
+          "sha256": "1b5efb1174bb1f0c8e3aafd5b882bd098325e7d34ffa6b71f8925d13418461ce"
+        },
+        "pairSha256": "7ee08a4d1761010e6f92233545fc434affaada82e4093e22f888caeed3a3fbd3"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-inbox-stage-renamed.png",
+        "label": "Phone \u00b7 inbox stage renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-inbox-stage-renamed.png",
+          "sha256": "1b5efb1174bb1f0c8e3aafd5b882bd098325e7d34ffa6b71f8925d13418461ce"
+        },
+        "after": {
+          "file": "after-phone-inbox-stage-renamed.png",
+          "sha256": "01b5965c1fc14a9880b727f0e2682f4e40f24d208069c6552b5c310454e21aa8"
+        },
+        "pairSha256": "1400e3ef728a3d9f0ea814cfcb4f4bd9261124a7d8840c6bcb32532438fa0a54"
+      },
+      {
+        "file": "docs/evidence/live-directory/clients/phone-inbox-stage-authority-removed.png",
+        "label": "Phone \u00b7 inbox stage authority removed",
+        "imagePixels": {
+          "width": 390,
+          "height": 844
+        },
+        "before": {
+          "file": "before-phone-inbox-stage-authority-removed.png",
+          "sha256": "1b5efb1174bb1f0c8e3aafd5b882bd098325e7d34ffa6b71f8925d13418461ce"
+        },
+        "after": {
+          "file": "after-phone-inbox-stage-authority-removed.png",
+          "sha256": "90251666ead2f9cd0978407d6d3a558109a730184df27fb290ff00150916cf50"
+        },
+        "pairSha256": "800cbf69ac41501f65cd5c280d6d1bf3e6a10f81bde98289822284d170b7fc6f"
+      }
+    ]
+  },
+  "knowledge-identity": {
+    "sourceManifest": {
+      "beforeProduct": "0fdb8e6a07f5f0313870c6b63485d9f0373bcec4",
+      "afterProduct": "8caacb2e87d73c1d3693b760a82121efb3739244",
+      "screenshots": [
+        {
+          "file": "before-1280-project-access-member-renamed.png",
+          "sha256": "8be563d42649be5f737c8b4bd8906b91f46ac49d1171d0dfcc2d0788acdfff16"
+        },
+        {
+          "file": "before-1280-project-access-null-member.png",
+          "sha256": "8be563d42649be5f737c8b4bd8906b91f46ac49d1171d0dfcc2d0788acdfff16"
+        },
+        {
+          "file": "before-1280-project-get-info-entry.png",
+          "sha256": "f1dd0992c432875058a1c63d47326fc010559546a0e6f499bdf403e77c8fabf8"
+        },
+        {
+          "file": "before-1280-stationary-agent-removed.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        {
+          "file": "before-1280-stationary-agent-renamed.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        {
+          "file": "before-1280-stationary-person-removed.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        {
+          "file": "before-1280-stationary-person-renamed.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        {
+          "file": "before-1280-stationary-person-unknown.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        {
+          "file": "before-390-project-access-member-renamed.png",
+          "sha256": "e4cef84ace5eddb197a62e383c33be8d4ef8330ebcdeda71dcead10b1eb87b1d"
+        },
+        {
+          "file": "before-390-project-access-null-member.png",
+          "sha256": "e4cef84ace5eddb197a62e383c33be8d4ef8330ebcdeda71dcead10b1eb87b1d"
+        },
+        {
+          "file": "before-390-project-get-info-entry.png",
+          "sha256": "e6ac17df2620c724513a6fe9728fa6d8afef32121a37975402d5d15e004240e7"
+        },
+        {
+          "file": "before-390-stationary-agent-removed.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        {
+          "file": "before-390-stationary-agent-renamed.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        {
+          "file": "before-390-stationary-person-removed.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        {
+          "file": "before-390-stationary-person-renamed.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        {
+          "file": "before-390-stationary-person-unknown.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        {
+          "file": "after-1280-project-access-member-renamed.png",
+          "sha256": "0dc9330f3a14ec6d98580a641834ee25b68789e1f3030335c17914ee637af5a4"
+        },
+        {
+          "file": "after-1280-project-access-null-member.png",
+          "sha256": "9776d51cf93d3f629254630349ae0d58e90a1fb64a05194e430a2e38f8bc82f5"
+        },
+        {
+          "file": "after-1280-project-get-info-entry.png",
+          "sha256": "f1dd0992c432875058a1c63d47326fc010559546a0e6f499bdf403e77c8fabf8"
+        },
+        {
+          "file": "after-1280-stationary-agent-removed.png",
+          "sha256": "89ed98abb4f7f60e26166fe2f756b60a2d71bdc380f5c12b5e0028426e812f00"
+        },
+        {
+          "file": "after-1280-stationary-agent-renamed.png",
+          "sha256": "58e5cecea79bb9f92e96c8535075c9b1b7fe4c7b9d9a12fe13f52ae47e145725"
+        },
+        {
+          "file": "after-1280-stationary-person-removed.png",
+          "sha256": "1a4a9b8ff7695fa54e094d416c57f306a2a90c7c71d414b413f2031990d5ebee"
+        },
+        {
+          "file": "after-1280-stationary-person-renamed.png",
+          "sha256": "8b8eaef83b65fbf907e21aaa6615a354f05b6c52bc266628f520852563a058c3"
+        },
+        {
+          "file": "after-1280-stationary-person-unknown.png",
+          "sha256": "5833161f1eb76914385c6aee7481708c879ad42185d8d9c6c8fd17749d96b949"
+        },
+        {
+          "file": "after-390-project-access-member-renamed.png",
+          "sha256": "a197d7f9c9ba365b013620fc7b08fcd18d750cf9ab8e046ce639d7d7f3e6a461"
+        },
+        {
+          "file": "after-390-project-access-null-member.png",
+          "sha256": "25a3b15f772ccd8e60cccc3e2b0c70a90ebb2f18c803b4ec07f89a868dea0d51"
+        },
+        {
+          "file": "after-390-project-get-info-entry.png",
+          "sha256": "e6ac17df2620c724513a6fe9728fa6d8afef32121a37975402d5d15e004240e7"
+        },
+        {
+          "file": "after-390-stationary-agent-removed.png",
+          "sha256": "07b48d217f463cac68ca90ce3ccdba26665f8eeb027e6b359e9e58f27fd97f0f"
+        },
+        {
+          "file": "after-390-stationary-agent-renamed.png",
+          "sha256": "45f786daf9fde5ac49267b2d515ec5b5e5928298a8a26600f3f6f2bb48e39bc4"
+        },
+        {
+          "file": "after-390-stationary-person-removed.png",
+          "sha256": "a74c15b25b14337756be9beca06dad209424c26fcef547bada5af9ff55c8b330"
+        },
+        {
+          "file": "after-390-stationary-person-renamed.png",
+          "sha256": "df5cf27e6a30bea2138e32b94e5d8d7a13d9c401d541eb0bd3584a3611d9bcb9"
+        },
+        {
+          "file": "after-390-stationary-person-unknown.png",
+          "sha256": "bac353c675873a2a4aa98cbed3e1ed6cdcb968c484906ff875ae52054a39f270"
+        }
+      ]
+    },
+    "pairs": [
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/1280-project-access-member-renamed.png",
+        "label": "Desktop \u00b7 project access member renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-project-access-member-renamed.png",
+          "sha256": "8be563d42649be5f737c8b4bd8906b91f46ac49d1171d0dfcc2d0788acdfff16"
+        },
+        "after": {
+          "file": "after-1280-project-access-member-renamed.png",
+          "sha256": "0dc9330f3a14ec6d98580a641834ee25b68789e1f3030335c17914ee637af5a4"
+        },
+        "pairSha256": "06f2ead9e4f7e38f5eec6106818839104e47b5d860e2509af9770c6d82e01381"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/1280-project-access-null-member.png",
+        "label": "Desktop \u00b7 project access null member",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-project-access-null-member.png",
+          "sha256": "8be563d42649be5f737c8b4bd8906b91f46ac49d1171d0dfcc2d0788acdfff16"
+        },
+        "after": {
+          "file": "after-1280-project-access-null-member.png",
+          "sha256": "9776d51cf93d3f629254630349ae0d58e90a1fb64a05194e430a2e38f8bc82f5"
+        },
+        "pairSha256": "76b5e4461c1f744823f878d9c6af526d5bcce03a1093edbbcd3ad0f39d949eb5"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/1280-project-get-info-entry.png",
+        "label": "Desktop \u00b7 project get info entry",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-project-get-info-entry.png",
+          "sha256": "f1dd0992c432875058a1c63d47326fc010559546a0e6f499bdf403e77c8fabf8"
+        },
+        "after": {
+          "file": "after-1280-project-get-info-entry.png",
+          "sha256": "f1dd0992c432875058a1c63d47326fc010559546a0e6f499bdf403e77c8fabf8"
+        },
+        "pairSha256": "26bb5e2b34628bd8d071de423e1db5b51940a7e6f0113c22877604cefb49984b"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/1280-stationary-agent-removed.png",
+        "label": "Desktop \u00b7 stationary agent removed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-stationary-agent-removed.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        "after": {
+          "file": "after-1280-stationary-agent-removed.png",
+          "sha256": "89ed98abb4f7f60e26166fe2f756b60a2d71bdc380f5c12b5e0028426e812f00"
+        },
+        "pairSha256": "440b36d85bbf65a09a8d39ecd02d402120852a04dd222e46308d1afa65a9ecdd"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/1280-stationary-agent-renamed.png",
+        "label": "Desktop \u00b7 stationary agent renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-stationary-agent-renamed.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        "after": {
+          "file": "after-1280-stationary-agent-renamed.png",
+          "sha256": "58e5cecea79bb9f92e96c8535075c9b1b7fe4c7b9d9a12fe13f52ae47e145725"
+        },
+        "pairSha256": "5b35fd9ed71f3f99b334ac03b0e836ea90f547c2b4613df3c9a321565b3cd05d"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/1280-stationary-person-removed.png",
+        "label": "Desktop \u00b7 stationary person removed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-stationary-person-removed.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        "after": {
+          "file": "after-1280-stationary-person-removed.png",
+          "sha256": "1a4a9b8ff7695fa54e094d416c57f306a2a90c7c71d414b413f2031990d5ebee"
+        },
+        "pairSha256": "3e3c7da6798a34da3fc0c9d8500d51bcf13e73fe637f30b1610669cbbd7f3a49"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/1280-stationary-person-renamed.png",
+        "label": "Desktop \u00b7 stationary person renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-stationary-person-renamed.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        "after": {
+          "file": "after-1280-stationary-person-renamed.png",
+          "sha256": "8b8eaef83b65fbf907e21aaa6615a354f05b6c52bc266628f520852563a058c3"
+        },
+        "pairSha256": "bbd7366bed37b3732a789a694126f90a032b0ee1909e02730546a72ee1106111"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/1280-stationary-person-unknown.png",
+        "label": "Desktop \u00b7 stationary person unknown",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-stationary-person-unknown.png",
+          "sha256": "c115b49fa04268e9d67aa9131acdbcb325a92bbdac59a1e4557bd1087838544c"
+        },
+        "after": {
+          "file": "after-1280-stationary-person-unknown.png",
+          "sha256": "5833161f1eb76914385c6aee7481708c879ad42185d8d9c6c8fd17749d96b949"
+        },
+        "pairSha256": "e0f7a44ed02b211ed4bd0a1d51e94cf7b66fc77c6978ace54b2790cd18782bf2"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/390-project-access-member-renamed.png",
+        "label": "Phone \u00b7 project access member renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-project-access-member-renamed.png",
+          "sha256": "e4cef84ace5eddb197a62e383c33be8d4ef8330ebcdeda71dcead10b1eb87b1d"
+        },
+        "after": {
+          "file": "after-390-project-access-member-renamed.png",
+          "sha256": "a197d7f9c9ba365b013620fc7b08fcd18d750cf9ab8e046ce639d7d7f3e6a461"
+        },
+        "pairSha256": "d511475b0f04c6ca6e254257c7d8192d3b0f16b60c078be473c021e0d904d32c"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/390-project-access-null-member.png",
+        "label": "Phone \u00b7 project access null member",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-project-access-null-member.png",
+          "sha256": "e4cef84ace5eddb197a62e383c33be8d4ef8330ebcdeda71dcead10b1eb87b1d"
+        },
+        "after": {
+          "file": "after-390-project-access-null-member.png",
+          "sha256": "25a3b15f772ccd8e60cccc3e2b0c70a90ebb2f18c803b4ec07f89a868dea0d51"
+        },
+        "pairSha256": "ef36488aa3401f251188347b9000eec4a7d9b507fad254f5da387886f568680a"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/390-project-get-info-entry.png",
+        "label": "Phone \u00b7 project get info entry",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-project-get-info-entry.png",
+          "sha256": "e6ac17df2620c724513a6fe9728fa6d8afef32121a37975402d5d15e004240e7"
+        },
+        "after": {
+          "file": "after-390-project-get-info-entry.png",
+          "sha256": "e6ac17df2620c724513a6fe9728fa6d8afef32121a37975402d5d15e004240e7"
+        },
+        "pairSha256": "1b527785ef5db8b2a9e719d9a07a7cbad12b112a07d3f258ec5e7752cc2863bf"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/390-stationary-agent-removed.png",
+        "label": "Phone \u00b7 stationary agent removed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-stationary-agent-removed.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        "after": {
+          "file": "after-390-stationary-agent-removed.png",
+          "sha256": "07b48d217f463cac68ca90ce3ccdba26665f8eeb027e6b359e9e58f27fd97f0f"
+        },
+        "pairSha256": "0924a808c95f80c6733727374f62fd0fd2ab967f72dd4c85c44e4c146ca46eb8"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/390-stationary-agent-renamed.png",
+        "label": "Phone \u00b7 stationary agent renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-stationary-agent-renamed.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        "after": {
+          "file": "after-390-stationary-agent-renamed.png",
+          "sha256": "45f786daf9fde5ac49267b2d515ec5b5e5928298a8a26600f3f6f2bb48e39bc4"
+        },
+        "pairSha256": "97e082853a95a5d18d1d49db575d40b4832dfe261252b3552eb09c8f9ae0f7d1"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/390-stationary-person-removed.png",
+        "label": "Phone \u00b7 stationary person removed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-stationary-person-removed.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        "after": {
+          "file": "after-390-stationary-person-removed.png",
+          "sha256": "a74c15b25b14337756be9beca06dad209424c26fcef547bada5af9ff55c8b330"
+        },
+        "pairSha256": "21381ecfa6e22fafbbafd9e6f94e7eb0480cbd1292ea2b716158587850bca9d7"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/390-stationary-person-renamed.png",
+        "label": "Phone \u00b7 stationary person renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-stationary-person-renamed.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        "after": {
+          "file": "after-390-stationary-person-renamed.png",
+          "sha256": "df5cf27e6a30bea2138e32b94e5d8d7a13d9c401d541eb0bd3584a3611d9bcb9"
+        },
+        "pairSha256": "507fb241b4af246f7821617fb925834b51828d987bbcd1dbce7bef97fc9b4d20"
+      },
+      {
+        "file": "docs/evidence/live-directory/knowledge-identity/390-stationary-person-unknown.png",
+        "label": "Phone \u00b7 stationary person unknown",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-stationary-person-unknown.png",
+          "sha256": "c64abe4c7427e5e10179224f2c544ad59e781b5ac925194921c7e232560d1bf8"
+        },
+        "after": {
+          "file": "after-390-stationary-person-unknown.png",
+          "sha256": "bac353c675873a2a4aa98cbed3e1ed6cdcb968c484906ff875ae52054a39f270"
+        },
+        "pairSha256": "686f0fedcac1c90afaad0186eba99a3d1494c69ed93fcb61e1ac8e0aaf33da9c"
+      }
+    ]
+  },
+  "documents": {
+    "sourceManifest": {
+      "beforeProduct": "0fdb8e6a07f5f0313870c6b63485d9f0373bcec4",
+      "afterProduct": "bc312b5f7b",
+      "screenshots": [
+        {
+          "file": "before-1280-document-info-inaccessible.png",
+          "sha256": "76ed06fe8bf317185cf71960dd467c51017958457ecf5039c3bd3c3ae7597f1d"
+        },
+        {
+          "file": "before-1280-document-info-renamed.png",
+          "sha256": "76ed06fe8bf317185cf71960dd467c51017958457ecf5039c3bd3c3ae7597f1d"
+        },
+        {
+          "file": "before-1280-documents-root-added.png",
+          "sha256": "b48504f8d8cb3fd7915d90ef271a581e9a93d5c5cf92e68853e11ab29c1f0137"
+        },
+        {
+          "file": "before-1280-documents-root-deleted.png",
+          "sha256": "a18c5d72090dfceeebfac45727e40e8ecbd8d5b2cb1107c6adf6c715251f733d"
+        },
+        {
+          "file": "before-1280-documents-root-renamed.png",
+          "sha256": "b48504f8d8cb3fd7915d90ef271a581e9a93d5c5cf92e68853e11ab29c1f0137"
+        },
+        {
+          "file": "before-1280-documents-tree-added.png",
+          "sha256": "515fceb1345e406b032af79e4effc809f5349dfb60119b14f267a3223561ae89"
+        },
+        {
+          "file": "before-1280-documents-tree-deleted.png",
+          "sha256": "14bd2b334851bee4a83db836a660cb0d77080530c033d1fce1138df2a9e60003"
+        },
+        {
+          "file": "before-1280-documents-tree-moved.png",
+          "sha256": "515fceb1345e406b032af79e4effc809f5349dfb60119b14f267a3223561ae89"
+        },
+        {
+          "file": "before-1280-documents-tree-renamed.png",
+          "sha256": "515fceb1345e406b032af79e4effc809f5349dfb60119b14f267a3223561ae89"
+        },
+        {
+          "file": "before-1280-latest-document-renamed.png",
+          "sha256": "4a70f80a9da36c258da523c199dd4a1ef89b688ee00e15aac18f9d9febb1cfdf"
+        },
+        {
+          "file": "before-1280-project-docs-tree-added.png",
+          "sha256": "7ef6e1007aa72096c48ebce98352267e13375ac785d4982df46c4bfaaaa8f406"
+        },
+        {
+          "file": "before-1280-project-docs-tree-deleted.png",
+          "sha256": "509603696cad318153031ef168144c0e53bd450f371d1fc47518c6b4746df071"
+        },
+        {
+          "file": "before-1280-project-docs-tree-moved.png",
+          "sha256": "7ef6e1007aa72096c48ebce98352267e13375ac785d4982df46c4bfaaaa8f406"
+        },
+        {
+          "file": "before-1280-project-docs-tree-renamed.png",
+          "sha256": "7ef6e1007aa72096c48ebce98352267e13375ac785d4982df46c4bfaaaa8f406"
+        },
+        {
+          "file": "before-1280-shared-document-renamed.png",
+          "sha256": "c7271d2cacc449465b59d98eb733d58ec028247e5d4fe712514fff3145befe32"
+        },
+        {
+          "file": "before-1280-standalone-document-renamed.png",
+          "sha256": "ba3cfc1714c3a9eca685e3ef1156a55d1cd460f5bd7f4e082d9512c127496526"
+        },
+        {
+          "file": "before-390-document-info-inaccessible.png",
+          "sha256": "f444c5fad306826afaa1daa3df1b8efe9c7f2251d89cbc835175d5677fa0fe20"
+        },
+        {
+          "file": "before-390-document-info-renamed.png",
+          "sha256": "f444c5fad306826afaa1daa3df1b8efe9c7f2251d89cbc835175d5677fa0fe20"
+        },
+        {
+          "file": "before-390-documents-root-added.png",
+          "sha256": "d9a85b0aff265bcfcaa48f8a663f147f55e64ad1226083764efbf358a2a8e726"
+        },
+        {
+          "file": "before-390-documents-root-deleted.png",
+          "sha256": "cd614f8b569da5ea90960d128b7309771dc11b5424cccac17c48b2b22e28ce17"
+        },
+        {
+          "file": "before-390-documents-root-renamed.png",
+          "sha256": "d9a85b0aff265bcfcaa48f8a663f147f55e64ad1226083764efbf358a2a8e726"
+        },
+        {
+          "file": "before-390-documents-tree-added.png",
+          "sha256": "c86d294be05c3127ae7a5176f8e48312ef0474563da051d27a9f85906b604b6d"
+        },
+        {
+          "file": "before-390-documents-tree-deleted.png",
+          "sha256": "478cc0ab8dfcffb1b215add3bb80e909d05fe60e61b19bfa2339549351c3bf02"
+        },
+        {
+          "file": "before-390-documents-tree-moved.png",
+          "sha256": "c86d294be05c3127ae7a5176f8e48312ef0474563da051d27a9f85906b604b6d"
+        },
+        {
+          "file": "before-390-documents-tree-renamed.png",
+          "sha256": "c86d294be05c3127ae7a5176f8e48312ef0474563da051d27a9f85906b604b6d"
+        },
+        {
+          "file": "before-390-latest-document-renamed.png",
+          "sha256": "e2c5fa69d20296f474ee9e0ed4f197f8fe7387bed770230b0220ce134e18392d"
+        },
+        {
+          "file": "before-390-project-docs-tree-added.png",
+          "sha256": "7b8da014e9e6b54784414d3e87b444ccbad406c10cb374440dcb8fde35127ce8"
+        },
+        {
+          "file": "before-390-project-docs-tree-deleted.png",
+          "sha256": "613b1038c625239ab43a53692a55a65247196fcdaf8f5e78e6c3bcb86e26dddb"
+        },
+        {
+          "file": "before-390-project-docs-tree-moved.png",
+          "sha256": "7b8da014e9e6b54784414d3e87b444ccbad406c10cb374440dcb8fde35127ce8"
+        },
+        {
+          "file": "before-390-project-docs-tree-renamed.png",
+          "sha256": "7b8da014e9e6b54784414d3e87b444ccbad406c10cb374440dcb8fde35127ce8"
+        },
+        {
+          "file": "before-390-shared-document-renamed.png",
+          "sha256": "bc86fb7a12575843e828cd763a6c781ee25dc3818b0b3830ba5b1bcd0c436599"
+        },
+        {
+          "file": "before-390-standalone-document-renamed.png",
+          "sha256": "b7faeacecea9bef2d86549353eb54ac42e88758c483aecb85a7c4b0ee3b62b59"
+        },
+        {
+          "file": "after-1280-document-info-inaccessible.png",
+          "sha256": "8f943dbd5d3862a00904ec519c689aabb984df1f0573c3a6a01065460d16bbc5"
+        },
+        {
+          "file": "after-1280-document-info-renamed.png",
+          "sha256": "fbc0dad5ca9d2d04916a16a74cb0cb2a0679127cf71bb752077b74be340fa6dd"
+        },
+        {
+          "file": "after-1280-documents-root-added.png",
+          "sha256": "13bb2e6daa02946c187b7b3c9d9ff4e685fd1984fd0a1b0f3a2780837330d614"
+        },
+        {
+          "file": "after-1280-documents-root-deleted.png",
+          "sha256": "9cbda297b5d0f17b95cc5d42d62847b65238023cd2d582dc5a9ce5f66b8c22d8"
+        },
+        {
+          "file": "after-1280-documents-root-renamed.png",
+          "sha256": "51b34c6c61eb6120b6f11cde6e04f908d63d7e98859208feec7d795d7ec68ded"
+        },
+        {
+          "file": "after-1280-documents-tree-added.png",
+          "sha256": "6db8a608fadbb9035dea693c1ac4515020cb43a0e64a6dcdce708b57b165045c"
+        },
+        {
+          "file": "after-1280-documents-tree-deleted.png",
+          "sha256": "9fb9c86fe98ea156c86fce9e94b6bd663af701e6ba4cf5c31ae16e6a918aec78"
+        },
+        {
+          "file": "after-1280-documents-tree-moved.png",
+          "sha256": "f810ea54ab4c01de3274f7defe032af91ff0c2bca51c18bb34eb08981d137f5c"
+        },
+        {
+          "file": "after-1280-documents-tree-renamed.png",
+          "sha256": "d3e24890a82e026b3fbb2303b3b31a6b93867f743dae9816d455ed9cada07614"
+        },
+        {
+          "file": "after-1280-latest-document-renamed.png",
+          "sha256": "6fd66550add1f2a879cf0a3a07d55e8022db48ab7dbff766a2aeab39288bb70f"
+        },
+        {
+          "file": "after-1280-project-docs-tree-added.png",
+          "sha256": "7d549cc8a7d64e6273963c4f20bd638cfc65fff1d1ced63b030469207fa3cb2f"
+        },
+        {
+          "file": "after-1280-project-docs-tree-deleted.png",
+          "sha256": "94c10394d91474bc29b30236cc8bd6b36dcaec366d6d0359e09de855660d6f9f"
+        },
+        {
+          "file": "after-1280-project-docs-tree-moved.png",
+          "sha256": "a59fe4b44a2bd8b57152d016267ba184e7cff45dd972f2005378cdb34c9dd53e"
+        },
+        {
+          "file": "after-1280-project-docs-tree-renamed.png",
+          "sha256": "4af48e68fbf8a406f3317acd93eece7531226dd869ac910446d72102f9e6f124"
+        },
+        {
+          "file": "after-1280-shared-document-renamed.png",
+          "sha256": "ef0f40daf5ff2baf48914d08c406f11cc9194157a206f9dcd64e51ca56282423"
+        },
+        {
+          "file": "after-1280-standalone-document-renamed.png",
+          "sha256": "adba292d1e3d7aefebf10da059048a3bb064782cf350a9b8f0b303dd172e5184"
+        },
+        {
+          "file": "after-390-document-info-inaccessible.png",
+          "sha256": "913a37bc3c66916eb97f308b824faf8eeb980947a28f3cf41af43f5e0921c0d8"
+        },
+        {
+          "file": "after-390-document-info-renamed.png",
+          "sha256": "013c3b4af86153ecdcafd9f74467801240fb289c6b3f2ea2e669c6ab4d618b5a"
+        },
+        {
+          "file": "after-390-documents-root-added.png",
+          "sha256": "e45f9886d2df170f936c950e1094bacb7196c37d4faf6a09b70a846e44294c4a"
+        },
+        {
+          "file": "after-390-documents-root-deleted.png",
+          "sha256": "d97d882f4e1ba985e15cbb61019e9be58d5753ba32d8242774f2b7f4aaf9d78d"
+        },
+        {
+          "file": "after-390-documents-root-renamed.png",
+          "sha256": "d97d882f4e1ba985e15cbb61019e9be58d5753ba32d8242774f2b7f4aaf9d78d"
+        },
+        {
+          "file": "after-390-documents-tree-added.png",
+          "sha256": "82501174dec652d20c5d4dd2742b15e7d4b65de7f93b77132374d9473a4825bb"
+        },
+        {
+          "file": "after-390-documents-tree-deleted.png",
+          "sha256": "548d74319b7ebec4d5e2c90f245c845849464ee5bc52eb06c73a06b8efcf0ecc"
+        },
+        {
+          "file": "after-390-documents-tree-moved.png",
+          "sha256": "67eafb1cc4e5ca764623334881897e097e3c58fa32ba94fee6b42f8739da4db3"
+        },
+        {
+          "file": "after-390-documents-tree-renamed.png",
+          "sha256": "74bfb48684e6e6f721a7998eb17206288bd41d5c9f24edb95fd6e86ac103172a"
+        },
+        {
+          "file": "after-390-latest-document-renamed.png",
+          "sha256": "78c751447bbd2024b01d8917febdbfff0571eed3c884936476640663664d0aec"
+        },
+        {
+          "file": "after-390-project-docs-tree-added.png",
+          "sha256": "e60e4aca00a905ecb1033ce1638e88fd747da991d0d487790de0324d3b8619e1"
+        },
+        {
+          "file": "after-390-project-docs-tree-deleted.png",
+          "sha256": "cb230cca0cac8fcc9c9371028bac52d3132ee1d748ed4bc11d41b6b3592e7716"
+        },
+        {
+          "file": "after-390-project-docs-tree-moved.png",
+          "sha256": "613b1038c625239ab43a53692a55a65247196fcdaf8f5e78e6c3bcb86e26dddb"
+        },
+        {
+          "file": "after-390-project-docs-tree-renamed.png",
+          "sha256": "ab9702e62b40a70317c0e4d2761f0854434a003b8f3dbe77a278920e5d0fce58"
+        },
+        {
+          "file": "after-390-shared-document-renamed.png",
+          "sha256": "165957b0c1e7d63da4019e833d6b2bb163e67802ede281fe263f7da0212d42bd"
+        },
+        {
+          "file": "after-390-standalone-document-renamed.png",
+          "sha256": "8147c033260e0bab22beed72b8bcacbbfd9c2369fb0392a48503706e504b61f9"
+        }
+      ]
+    },
+    "pairs": [
+      {
+        "file": "docs/evidence/live-directory/documents/1280-documents-tree-renamed.png",
+        "label": "Desktop \u00b7 documents tree renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-documents-tree-renamed.png",
+          "sha256": "515fceb1345e406b032af79e4effc809f5349dfb60119b14f267a3223561ae89"
+        },
+        "after": {
+          "file": "after-1280-documents-tree-renamed.png",
+          "sha256": "d3e24890a82e026b3fbb2303b3b31a6b93867f743dae9816d455ed9cada07614"
+        },
+        "pairSha256": "222a0af1b906b19e0618591012eee4f073af85cbf51bff0f5e7946a48c05cd7d"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-project-docs-tree-renamed.png",
+        "label": "Desktop \u00b7 project docs tree renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-project-docs-tree-renamed.png",
+          "sha256": "7ef6e1007aa72096c48ebce98352267e13375ac785d4982df46c4bfaaaa8f406"
+        },
+        "after": {
+          "file": "after-1280-project-docs-tree-renamed.png",
+          "sha256": "4af48e68fbf8a406f3317acd93eece7531226dd869ac910446d72102f9e6f124"
+        },
+        "pairSha256": "1be8c12b075b236cb0c9dc36e47fec57543ef927e7cd1fd032a5ae47021125f1"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-documents-tree-added.png",
+        "label": "Desktop \u00b7 documents tree added",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-documents-tree-added.png",
+          "sha256": "515fceb1345e406b032af79e4effc809f5349dfb60119b14f267a3223561ae89"
+        },
+        "after": {
+          "file": "after-1280-documents-tree-added.png",
+          "sha256": "6db8a608fadbb9035dea693c1ac4515020cb43a0e64a6dcdce708b57b165045c"
+        },
+        "pairSha256": "be5016712e480e922ca6a8d1a1883c27107a366a0ffdad75ff4a8ad23baf1c38"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-project-docs-tree-added.png",
+        "label": "Desktop \u00b7 project docs tree added",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-project-docs-tree-added.png",
+          "sha256": "7ef6e1007aa72096c48ebce98352267e13375ac785d4982df46c4bfaaaa8f406"
+        },
+        "after": {
+          "file": "after-1280-project-docs-tree-added.png",
+          "sha256": "7d549cc8a7d64e6273963c4f20bd638cfc65fff1d1ced63b030469207fa3cb2f"
+        },
+        "pairSha256": "e52f8e03527de4599b769801fa602a79dd55fb3db56580a9101c05bfac93ee81"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-documents-tree-moved.png",
+        "label": "Desktop \u00b7 documents tree moved",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-documents-tree-moved.png",
+          "sha256": "515fceb1345e406b032af79e4effc809f5349dfb60119b14f267a3223561ae89"
+        },
+        "after": {
+          "file": "after-1280-documents-tree-moved.png",
+          "sha256": "f810ea54ab4c01de3274f7defe032af91ff0c2bca51c18bb34eb08981d137f5c"
+        },
+        "pairSha256": "5c73167fccf972a42893c5dfca127b8c26d6aac469ef8e140190a87092acd1a5"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-project-docs-tree-moved.png",
+        "label": "Desktop \u00b7 project docs tree moved",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-project-docs-tree-moved.png",
+          "sha256": "7ef6e1007aa72096c48ebce98352267e13375ac785d4982df46c4bfaaaa8f406"
+        },
+        "after": {
+          "file": "after-1280-project-docs-tree-moved.png",
+          "sha256": "a59fe4b44a2bd8b57152d016267ba184e7cff45dd972f2005378cdb34c9dd53e"
+        },
+        "pairSha256": "2441b69aa79a9e97d4d431b82f9dd17a86e55bf29be2db6de93652c43c297f32"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-documents-tree-deleted.png",
+        "label": "Desktop \u00b7 documents tree deleted",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-documents-tree-deleted.png",
+          "sha256": "14bd2b334851bee4a83db836a660cb0d77080530c033d1fce1138df2a9e60003"
+        },
+        "after": {
+          "file": "after-1280-documents-tree-deleted.png",
+          "sha256": "9fb9c86fe98ea156c86fce9e94b6bd663af701e6ba4cf5c31ae16e6a918aec78"
+        },
+        "pairSha256": "2c45220bb42696427d5bd5bcd64843d382b7616e5c66f67162931ba21c359204"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-project-docs-tree-deleted.png",
+        "label": "Desktop \u00b7 project docs tree deleted",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-project-docs-tree-deleted.png",
+          "sha256": "509603696cad318153031ef168144c0e53bd450f371d1fc47518c6b4746df071"
+        },
+        "after": {
+          "file": "after-1280-project-docs-tree-deleted.png",
+          "sha256": "94c10394d91474bc29b30236cc8bd6b36dcaec366d6d0359e09de855660d6f9f"
+        },
+        "pairSha256": "43431cb7ae07520e47c63e297052ea03c259e0d49b75f3fb753c31cf5a3194c1"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-document-info-renamed.png",
+        "label": "Desktop \u00b7 document info renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-document-info-renamed.png",
+          "sha256": "76ed06fe8bf317185cf71960dd467c51017958457ecf5039c3bd3c3ae7597f1d"
+        },
+        "after": {
+          "file": "after-1280-document-info-renamed.png",
+          "sha256": "fbc0dad5ca9d2d04916a16a74cb0cb2a0679127cf71bb752077b74be340fa6dd"
+        },
+        "pairSha256": "ce7e0a3f8aac874dfd62f12f449ffd093b48221b85b8ac20aabf68c0788dc342"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-document-info-inaccessible.png",
+        "label": "Desktop \u00b7 document info inaccessible",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-document-info-inaccessible.png",
+          "sha256": "76ed06fe8bf317185cf71960dd467c51017958457ecf5039c3bd3c3ae7597f1d"
+        },
+        "after": {
+          "file": "after-1280-document-info-inaccessible.png",
+          "sha256": "8f943dbd5d3862a00904ec519c689aabb984df1f0573c3a6a01065460d16bbc5"
+        },
+        "pairSha256": "972dac7ff20c46a2396944bb4abdc9c89f3fe41bdb427fe5495314538e0a0ba0"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-standalone-document-renamed.png",
+        "label": "Desktop \u00b7 standalone document renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-standalone-document-renamed.png",
+          "sha256": "ba3cfc1714c3a9eca685e3ef1156a55d1cd460f5bd7f4e082d9512c127496526"
+        },
+        "after": {
+          "file": "after-1280-standalone-document-renamed.png",
+          "sha256": "adba292d1e3d7aefebf10da059048a3bb064782cf350a9b8f0b303dd172e5184"
+        },
+        "pairSha256": "e3ccd5d2cbdb5011f13e4dc2faebe2cc398111a9ffd5dd1d05a51c899729d78b"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-latest-document-renamed.png",
+        "label": "Desktop \u00b7 latest document renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-latest-document-renamed.png",
+          "sha256": "4a70f80a9da36c258da523c199dd4a1ef89b688ee00e15aac18f9d9febb1cfdf"
+        },
+        "after": {
+          "file": "after-1280-latest-document-renamed.png",
+          "sha256": "6fd66550add1f2a879cf0a3a07d55e8022db48ab7dbff766a2aeab39288bb70f"
+        },
+        "pairSha256": "46ea5458df6e11870338ecc7a007e9e801152b2ae7e3fc062d99b4644091c296"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-shared-document-renamed.png",
+        "label": "Desktop \u00b7 shared document renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-shared-document-renamed.png",
+          "sha256": "c7271d2cacc449465b59d98eb733d58ec028247e5d4fe712514fff3145befe32"
+        },
+        "after": {
+          "file": "after-1280-shared-document-renamed.png",
+          "sha256": "ef0f40daf5ff2baf48914d08c406f11cc9194157a206f9dcd64e51ca56282423"
+        },
+        "pairSha256": "a702020291467e882c0c3092c948ec7e1cbdfc2d21f6985ea945527a81fb3fd8"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-documents-root-renamed.png",
+        "label": "Desktop \u00b7 documents root renamed",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-documents-root-renamed.png",
+          "sha256": "b48504f8d8cb3fd7915d90ef271a581e9a93d5c5cf92e68853e11ab29c1f0137"
+        },
+        "after": {
+          "file": "after-1280-documents-root-renamed.png",
+          "sha256": "51b34c6c61eb6120b6f11cde6e04f908d63d7e98859208feec7d795d7ec68ded"
+        },
+        "pairSha256": "0a6122bb2e6a0aea39fd5898d1f1571a5b66ce180d7d9ef3d4581e00732e4c6a"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-documents-root-added.png",
+        "label": "Desktop \u00b7 documents root added",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-documents-root-added.png",
+          "sha256": "b48504f8d8cb3fd7915d90ef271a581e9a93d5c5cf92e68853e11ab29c1f0137"
+        },
+        "after": {
+          "file": "after-1280-documents-root-added.png",
+          "sha256": "13bb2e6daa02946c187b7b3c9d9ff4e685fd1984fd0a1b0f3a2780837330d614"
+        },
+        "pairSha256": "10d44548f374dac920bf6d4c83d6edc5b5f7bf911ad4a252c35cf127e5ae565a"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/1280-documents-root-deleted.png",
+        "label": "Desktop \u00b7 documents root deleted",
+        "imagePixels": {
+          "width": 1280,
+          "height": 900
+        },
+        "before": {
+          "file": "before-1280-documents-root-deleted.png",
+          "sha256": "a18c5d72090dfceeebfac45727e40e8ecbd8d5b2cb1107c6adf6c715251f733d"
+        },
+        "after": {
+          "file": "after-1280-documents-root-deleted.png",
+          "sha256": "9cbda297b5d0f17b95cc5d42d62847b65238023cd2d582dc5a9ce5f66b8c22d8"
+        },
+        "pairSha256": "28180049bbc4ed4d59589ae38297527509e38f4e4f9304364aa2959d83419287"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-documents-tree-renamed.png",
+        "label": "Phone \u00b7 documents tree renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-documents-tree-renamed.png",
+          "sha256": "c86d294be05c3127ae7a5176f8e48312ef0474563da051d27a9f85906b604b6d"
+        },
+        "after": {
+          "file": "after-390-documents-tree-renamed.png",
+          "sha256": "74bfb48684e6e6f721a7998eb17206288bd41d5c9f24edb95fd6e86ac103172a"
+        },
+        "pairSha256": "10c5223892ec05ff2cd3afc79b2e07582a47c481fbb49ae92c56bdf7e9451a43"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-project-docs-tree-renamed.png",
+        "label": "Phone \u00b7 project docs tree renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-project-docs-tree-renamed.png",
+          "sha256": "7b8da014e9e6b54784414d3e87b444ccbad406c10cb374440dcb8fde35127ce8"
+        },
+        "after": {
+          "file": "after-390-project-docs-tree-renamed.png",
+          "sha256": "ab9702e62b40a70317c0e4d2761f0854434a003b8f3dbe77a278920e5d0fce58"
+        },
+        "pairSha256": "8f955c9dac87d589ba99fcd0e10f45a811f62c9fe5ed8b52109b684cf17fe715"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-documents-tree-added.png",
+        "label": "Phone \u00b7 documents tree added",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-documents-tree-added.png",
+          "sha256": "c86d294be05c3127ae7a5176f8e48312ef0474563da051d27a9f85906b604b6d"
+        },
+        "after": {
+          "file": "after-390-documents-tree-added.png",
+          "sha256": "82501174dec652d20c5d4dd2742b15e7d4b65de7f93b77132374d9473a4825bb"
+        },
+        "pairSha256": "2e1d78ef5ac09da4fcc9f2311620282ba2fefa494b83d4c819876b70ad9d9766"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-project-docs-tree-added.png",
+        "label": "Phone \u00b7 project docs tree added",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-project-docs-tree-added.png",
+          "sha256": "7b8da014e9e6b54784414d3e87b444ccbad406c10cb374440dcb8fde35127ce8"
+        },
+        "after": {
+          "file": "after-390-project-docs-tree-added.png",
+          "sha256": "e60e4aca00a905ecb1033ce1638e88fd747da991d0d487790de0324d3b8619e1"
+        },
+        "pairSha256": "c0e3ce3290f1cdef2ff3aeb0eec47806e2e43964ac61802547401c327e438e0b"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-documents-tree-moved.png",
+        "label": "Phone \u00b7 documents tree moved",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-documents-tree-moved.png",
+          "sha256": "c86d294be05c3127ae7a5176f8e48312ef0474563da051d27a9f85906b604b6d"
+        },
+        "after": {
+          "file": "after-390-documents-tree-moved.png",
+          "sha256": "67eafb1cc4e5ca764623334881897e097e3c58fa32ba94fee6b42f8739da4db3"
+        },
+        "pairSha256": "6850d26481730ab6206f0e70196a181351462f9791fe6f354c92ba9f36d68f90"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-project-docs-tree-moved.png",
+        "label": "Phone \u00b7 project docs tree moved",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-project-docs-tree-moved.png",
+          "sha256": "7b8da014e9e6b54784414d3e87b444ccbad406c10cb374440dcb8fde35127ce8"
+        },
+        "after": {
+          "file": "after-390-project-docs-tree-moved.png",
+          "sha256": "613b1038c625239ab43a53692a55a65247196fcdaf8f5e78e6c3bcb86e26dddb"
+        },
+        "pairSha256": "9c0a0891a8d17ab24b73738f290acce8f1b65be548509881abda510d679be0b6"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-documents-tree-deleted.png",
+        "label": "Phone \u00b7 documents tree deleted",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-documents-tree-deleted.png",
+          "sha256": "478cc0ab8dfcffb1b215add3bb80e909d05fe60e61b19bfa2339549351c3bf02"
+        },
+        "after": {
+          "file": "after-390-documents-tree-deleted.png",
+          "sha256": "548d74319b7ebec4d5e2c90f245c845849464ee5bc52eb06c73a06b8efcf0ecc"
+        },
+        "pairSha256": "85810b06dbaf4c92dc4b1a878f19ffb9ce758f982bc4de51a5c6619faf0d7490"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-project-docs-tree-deleted.png",
+        "label": "Phone \u00b7 project docs tree deleted",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-project-docs-tree-deleted.png",
+          "sha256": "613b1038c625239ab43a53692a55a65247196fcdaf8f5e78e6c3bcb86e26dddb"
+        },
+        "after": {
+          "file": "after-390-project-docs-tree-deleted.png",
+          "sha256": "cb230cca0cac8fcc9c9371028bac52d3132ee1d748ed4bc11d41b6b3592e7716"
+        },
+        "pairSha256": "26fa66879458bc265e5e69dabeec821596d7b090adfb38dc6dbe0588ff0b704e"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-document-info-renamed.png",
+        "label": "Phone \u00b7 document info renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-document-info-renamed.png",
+          "sha256": "f444c5fad306826afaa1daa3df1b8efe9c7f2251d89cbc835175d5677fa0fe20"
+        },
+        "after": {
+          "file": "after-390-document-info-renamed.png",
+          "sha256": "013c3b4af86153ecdcafd9f74467801240fb289c6b3f2ea2e669c6ab4d618b5a"
+        },
+        "pairSha256": "133ab69dc8f6e81fdf8da4cf2750f6f886cf09a6f43550e44a7d11260a8d4893"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-document-info-inaccessible.png",
+        "label": "Phone \u00b7 document info inaccessible",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-document-info-inaccessible.png",
+          "sha256": "f444c5fad306826afaa1daa3df1b8efe9c7f2251d89cbc835175d5677fa0fe20"
+        },
+        "after": {
+          "file": "after-390-document-info-inaccessible.png",
+          "sha256": "913a37bc3c66916eb97f308b824faf8eeb980947a28f3cf41af43f5e0921c0d8"
+        },
+        "pairSha256": "c9c8bc6a0832d709d27222819f355f29e364bafb351cba5d93d68646b0827c9d"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-standalone-document-renamed.png",
+        "label": "Phone \u00b7 standalone document renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-standalone-document-renamed.png",
+          "sha256": "b7faeacecea9bef2d86549353eb54ac42e88758c483aecb85a7c4b0ee3b62b59"
+        },
+        "after": {
+          "file": "after-390-standalone-document-renamed.png",
+          "sha256": "8147c033260e0bab22beed72b8bcacbbfd9c2369fb0392a48503706e504b61f9"
+        },
+        "pairSha256": "076c19a25f5f08387275f810672a01b81fee51847c6eb00478df7233247990f6"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-latest-document-renamed.png",
+        "label": "Phone \u00b7 latest document renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-latest-document-renamed.png",
+          "sha256": "e2c5fa69d20296f474ee9e0ed4f197f8fe7387bed770230b0220ce134e18392d"
+        },
+        "after": {
+          "file": "after-390-latest-document-renamed.png",
+          "sha256": "78c751447bbd2024b01d8917febdbfff0571eed3c884936476640663664d0aec"
+        },
+        "pairSha256": "071915d8252b3a687a3fb48c20938f3d6751929365a1ccba199c0e4ffd5d3d3d"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-shared-document-renamed.png",
+        "label": "Phone \u00b7 shared document renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-shared-document-renamed.png",
+          "sha256": "bc86fb7a12575843e828cd763a6c781ee25dc3818b0b3830ba5b1bcd0c436599"
+        },
+        "after": {
+          "file": "after-390-shared-document-renamed.png",
+          "sha256": "165957b0c1e7d63da4019e833d6b2bb163e67802ede281fe263f7da0212d42bd"
+        },
+        "pairSha256": "d3a38fc6dc258cc235c7bcef5213c86cbaccb9ba1d257ba8cf769f02d6b34cf5"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-documents-root-renamed.png",
+        "label": "Phone \u00b7 documents root renamed",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-documents-root-renamed.png",
+          "sha256": "d9a85b0aff265bcfcaa48f8a663f147f55e64ad1226083764efbf358a2a8e726"
+        },
+        "after": {
+          "file": "after-390-documents-root-renamed.png",
+          "sha256": "d97d882f4e1ba985e15cbb61019e9be58d5753ba32d8242774f2b7f4aaf9d78d"
+        },
+        "pairSha256": "11e249dda41ac029f7b58b3f96f46c69826aabea927522502f6486dae48a6637"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-documents-root-added.png",
+        "label": "Phone \u00b7 documents root added",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-documents-root-added.png",
+          "sha256": "d9a85b0aff265bcfcaa48f8a663f147f55e64ad1226083764efbf358a2a8e726"
+        },
+        "after": {
+          "file": "after-390-documents-root-added.png",
+          "sha256": "e45f9886d2df170f936c950e1094bacb7196c37d4faf6a09b70a846e44294c4a"
+        },
+        "pairSha256": "0db6e77dcabad8d8928f541440c081874dd2de0555f171d55e308a1f5b926772"
+      },
+      {
+        "file": "docs/evidence/live-directory/documents/390-documents-root-deleted.png",
+        "label": "Phone \u00b7 documents root deleted",
+        "imagePixels": {
+          "width": 390,
+          "height": 900
+        },
+        "before": {
+          "file": "before-390-documents-root-deleted.png",
+          "sha256": "cd614f8b569da5ea90960d128b7309771dc11b5424cccac17c48b2b22e28ce17"
+        },
+        "after": {
+          "file": "after-390-documents-root-deleted.png",
+          "sha256": "d97d882f4e1ba985e15cbb61019e9be58d5753ba32d8242774f2b7f4aaf9d78d"
+        },
+        "pairSha256": "421945dc9e29711c49ef22d8a14bfdb84530a525b4da3ab3467494e9225a0cd0"
+      }
+    ]
+  }
+}
