@@ -155,25 +155,10 @@ export const resolveUoaLocalSessionContext = async (
 }
 
 /**
- * Advance Nessie's stable account-link epoch onto the team UOA has just
- * proven for this session — the same immutable subject, an epoch that has not
- * regressed, and whatever org/team the successor carries.
- *
- * **Identity is the subject and the epoch; the team is not an identity
- * claim.** Those two checks are what prove the successor belongs to the same
- * person, and they stay strictly enforced. The team is deliberately
- * allowed to differ: UOA can commit a team change on its own side, and
- * with the silent switch in the product a drifted team is the ordinary
- * way a committed switch surfaces on the next refresh. Refusing it made a
- * *successful* switch look like a logout, and Nessie was the last product in
- * the estate still doing so. Substitution is not what a drift means, and would
- * still be caught: adopting re-derives the local binding from the successor's
- * own team through the exact `Team.externalOrgId`/`externalTeamId`
- * mapping below, which fails closed when the team does not resolve to a
- * local org/project/team for the exact verified scope.
- *
- * ProductAccountLink.activeOrgId / activeTeamId are only last-seen UI metadata
- * and cannot invalidate another live family for the same user in another team.
+ * Advance the product binding after verified rotation. Proof-bearing families
+ * retain their exact original ID, selected scope and epoch. Legacy explicit
+ * switches may rebind only without acquiring original authority.
+ * First-party link last-seen metadata never invalidates another live family.
  */
 export const advanceUoaLocalSessionBindingInTransaction = async (
   transaction: Prisma.TransactionClient,
@@ -190,6 +175,10 @@ export const advanceUoaLocalSessionBindingInTransaction = async (
   if (
     input.nextIdentity.subject !== input.previousIdentity.subject
     || nextVersion < previousVersion
+    || input.nextIdentity.assuranceCredentialId !== input.previousIdentity.assuranceCredentialId
+    || (input.previousIdentity.assuranceCredentialId !== undefined && (nextVersion !== previousVersion
+      || input.nextIdentity.organizationId !== input.previousIdentity.organizationId
+      || input.nextIdentity.teamId !== input.previousIdentity.teamId))
   ) {
     throw new UoaLocalSessionBindingError(
       'UnlikeOtherAI returned a different session binding.',

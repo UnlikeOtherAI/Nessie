@@ -19,7 +19,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
  * A person's first entry into an organisation is not always a login.
  *
  * A team switch, a brand-new team or organisation created in-app, an accepted
- * invitation and an adopted refresh drift all land through `materializeUoaTeam`,
+ * invitation all land through `materializeUoaTeam`,
  * and none of them is followed by the login that provisions Nessie's own
  * agents. A person who created a new team found it with no Personal Assistant
  * and no Agent Designer: the rows are per organisation, and nothing had ever

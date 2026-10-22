@@ -15,6 +15,7 @@ import {
   type UoaSessionExchange,
   type UoaSessionHttpDeps,
 } from './uoa-session.js'
+import { confirmUoaTeamSwitchAccess, materializeUoaTeamSwitch } from './uoa-team-switch.js'
 import { UoaTeamSwitchError } from './uoa-team-switch-intent.js'
 
 const safeSwitchCode = (
@@ -55,11 +56,29 @@ export const createUoaRefreshCallbacks = (
         || !sameOriginalAssurance(original, refreshed.assurance)) {
         throw new UoaRefreshBindingError('UnlikeOtherAI refresh replaced its original session proof.')
       }
+      const selected = resolveExternalTeamSelection(refreshed.identity.team)
+      if (original && (selected.organizationId !== upstream.expectedIdentity.organizationId
+        || selected.teamId !== upstream.expectedIdentity.teamId)) {
+        throw new UoaRefreshBindingError('UnlikeOtherAI refresh replaced its original selected scope.')
+      }
       // Parsing assigns an ephemeral local UUID. Reuse custody only after every
       // provider-owned original field and confidential reference matches.
       if (original && refreshed.assurance) {
         refreshed.assurance = { ...refreshed.assurance, id: original.id }
         refreshed.identity = { ...refreshed.identity, assuranceCredentialId: original.id }
+      }
+      if (upstream.teamSwitch) {
+        // Legacy no-proof explicit grants retain exact target confirmation and
+        // product bootstrap. No original custody is issued along this path.
+        await confirmUoaTeamSwitchAccess({ sourceIdentity: {
+          subject: refreshed.identity.externalSubject,
+          organizationId: upstream.teamSwitch.organizationId, teamId: upstream.teamSwitch.teamId,
+          tokenVersion: refreshed.identity.uoaTokenVersion,
+          assuranceCredentialId: refreshed.identity.assuranceCredentialId,
+        }, target: upstream.teamSwitch }, { assuranceResolver: options.assuranceResolver })
+        await materializeUoaTeamSwitch(prisma, { identity: refreshed.identity,
+          onSystemAgentsBootstrapError: options.onSystemAgentsBootstrapError,
+          target: upstream.teamSwitch, userId: upstream.userId })
       }
 
     } catch (error) {
