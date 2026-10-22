@@ -63,10 +63,13 @@ const waitForWatcher = async (api, token, projectId, boardId, recipientId) => {
   throw new Error(`board ${boardId} did not save watcher ${recipientId}`)
 }
 
-const createBoardThroughUi = async ({ adminUrl, onCreated, page, projectId, sourceBoardId, name }) => {
+const createBoardThroughUi = async ({ adminUrl, onCreated, page, projectId, shot, sourceBoardId, name }) => {
   await gotoBoardList(page, adminUrl, projectId)
   await newBoardButton(page).click()
   const dialog = page.getByRole('dialog', { name: 'New board' })
+  await dialog.getByRole('button', { name: 'Create board' }).click()
+  assert.equal(await dialog.getByRole('textbox', { name: 'Name' }).getAttribute('aria-invalid'), 'true')
+  await shot(page, 'desktop-board-create-required-error')
   await dialog.getByRole('textbox', { name: 'Name' }).fill(name)
   await dialog.getByLabel('Starting columns').selectOption(sourceBoardId)
   const create = dialog.getByRole('button', { name: 'Create board' })
@@ -117,6 +120,7 @@ export const exerciseBoardManagement = async ({
     onCreated: onBoardCreated,
     page,
     projectId,
+    shot,
     sourceBoardId: sourceBoard.id,
   })
   const board = await waitForBoard(call, token, projectId, boardName)
@@ -248,6 +252,14 @@ export const exerciseBoardManagementPhone = async ({ adminUrl, board, page, proj
   }))
   assert.equal(documentWidth.scrollWidth, documentWidth.clientWidth, 'board list does not create page-wide horizontal scroll')
   await shot(page, 'phone-board-management-list')
+
+  await newBoard.click()
+  const createDialog = page.getByRole('dialog', { name: 'New board' })
+  await createDialog.getByRole('button', { name: 'Create board' }).click()
+  assert.equal(await createDialog.getByRole('textbox', { name: 'Name' }).getAttribute('aria-invalid'), 'true')
+  await shot(page, 'phone-board-create-required-error')
+  await createDialog.getByRole('button', { name: 'Cancel' }).click()
+  await createDialog.waitFor({ state: 'hidden' })
 
   await settings.click()
   await waitForSettings(page, projectId, board.id, 'general')
