@@ -20,25 +20,37 @@ const replace = <T extends { id: string }>(rows: T[], id: string, row: T | null)
     ? rows.map((item) => item.id === id ? row : item) : [...rows, row]
 
 /** One content-free hint results in one entitled row read per tab, including concurrent subscribers. */
-export const refreshClientsDirectory = (cache: QueryClient, api: ApiClient, event: DirectoryUpdatedEvent): Promise<void> => {
+export const refreshClientsDirectory = (
+  cache: QueryClient, api: ApiClient, event: DirectoryUpdatedEvent,
+): Promise<void> => {
   if (!clientsKinds.has(event.kind)) return Promise.resolve()
   const change = event as ClientsEvent
   const content = readTeamContentContext()
   if (!content.key) return Promise.resolve()
   let reads = pending.get(cache)
   if (!reads) { reads = new Map(); pending.set(cache, reads) }
-  const key = `${content.generation}:${change.kind}:${change.id}`
+  const source = change.kind === 'connected-mail-account' ? change.source : ''
+  const key = `${content.generation}:${change.kind}:${source}:${change.id}`
   const existing = reads.get(key)
   if (existing) {
     if (existing.event !== event) { existing.event = event; existing.dirty = true }
     return existing.promise
   }
+  const keyFor = change.kind === 'contact-list' ? commsContactListKeys.lists()
+    : change.kind === 'comms-endpoint' ? customerCommsKeys.endpoints()
+      : change.kind === 'connected-mail-account' ? connectedMailKeys.accounts() : customerCommsKeys.overview
+  // A bootstrap already in flight may contain the pre-event snapshot. Apply
+  // the row after that request settles so it cannot overwrite the notification.
+  const bootstraps = cache.getQueryCache().findAll({ queryKey: keyFor })
+    .map((query) => query.promise?.then(() => undefined, () => undefined))
+  const settle = () => Promise.all(bootstraps)
   const forget = () => {
     if (change.kind === 'contact-list') cache.setQueryData<CommsContactList[]>(commsContactListKeys.lists(),
       (rows) => rows && replace(rows, change.id, null))
     if (change.kind === 'comms-endpoint') cache.setQueryData<CommsEndpointListResponse>(customerCommsKeys.endpoints(),
       (value) => value && { ...value, endpoints: replace(value.endpoints, change.id, null) })
-    if (change.kind === 'connected-mail-account') cache.setQueryData<ConnectedMailAccountRecord[]>(connectedMailKeys.accounts(),
+    if (change.kind === 'connected-mail-account') cache.setQueryData<ConnectedMailAccountRecord[]>(
+      connectedMailKeys.accounts(),
       (rows) => rows?.filter((row) => row.id !== change.id || row.source !== change.source))
     if (change.kind === 'crm-stages') {
       cache.setQueriesData<CommsOverviewStages>({ queryKey: customerCommsKeys.overview,
@@ -56,20 +68,25 @@ export const refreshClientsDirectory = (cache: QueryClient, api: ApiClient, even
       try {
         if (change.kind === 'contact-list') {
           const row = await api.get(`/api/comms/contact-lists/${change.id}`, CommsContactListSchema)
+          await settle()
           if (!isCurrentTeamContent(content)) return
-          cache.setQueryData<CommsContactList[]>(commsContactListKeys.lists(), (rows) => rows && replace(rows, change.id, row))
+          cache.setQueryData<CommsContactList[]>(commsContactListKeys.lists(),
+            (rows) => rows && replace(rows, change.id, row))
         } else if (change.kind === 'comms-endpoint') {
           const row = await api.get(`/api/comms/endpoints/${change.id}`, CommsEndpointSchema)
+          await settle()
           if (!isCurrentTeamContent(content)) return
           cache.setQueryData<CommsEndpointListResponse>(customerCommsKeys.endpoints(),
             (value) => value && { ...value, endpoints: replace(value.endpoints, change.id, row) })
         } else if (change.kind === 'connected-mail-account') {
           const row = await api.get(`/api/mail/accounts/${change.source}/${change.id}`, ConnectedMailAccountRecordSchema)
+          await settle()
           if (!isCurrentTeamContent(content)) return
           cache.setQueryData<ConnectedMailAccountRecord[]>(connectedMailKeys.accounts(), (rows) => rows &&
             [...rows.filter((item) => item.id !== change.id || item.source !== change.source), row])
         } else {
           const row = await api.get(`/api/comms/overview/stages/${change.id}`, CommsStageDirectoryEntrySchema)
+          await settle()
           if (!isCurrentTeamContent(content)) return
           if (row.stages.state === 'unavailable') return // Preserve valid labels during provider outages.
           cache.setQueriesData<CommsOverviewStages>({ queryKey: customerCommsKeys.overview,
@@ -84,7 +101,10 @@ export const refreshClientsDirectory = (cache: QueryClient, api: ApiClient, even
         }
       } catch (error) {
         if (!isCurrentTeamContent(content)) return
-        if (error instanceof ApiClientError && [403, 404].includes(error.status)) forget()
+        if (error instanceof ApiClientError && [403, 404].includes(error.status)) {
+          await settle()
+          if (isCurrentTeamContent(content)) forget()
+        }
         else throw error
       }
     } while (entry.dirty && isCurrentTeamContent(content))
