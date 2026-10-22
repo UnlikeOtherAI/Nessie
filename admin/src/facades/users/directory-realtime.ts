@@ -65,7 +65,7 @@ export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event
         cachePersonRecord(cache, event.id, person, teamId)
       } catch (error) {
         if (!isCurrentTeamContent(content)) return
-        if (error instanceof ApiClientError && [403, 404].includes(error.status)) {
+        if (error instanceof ApiClientError && error.status === 404) {
           latest = null
           cachePersonRecord(cache, event.id, null, teamId)
         }
