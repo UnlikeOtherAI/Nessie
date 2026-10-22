@@ -31,7 +31,7 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
     const open = async (params = '') => {
       await page.goto(`${ADMIN_URL}/e2e/member-management/index.html${params}`)
-      await page.getByRole('heading', { name: 'People', exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'Members', exact: true }).waitFor()
     }
     const member = () => page.getByRole('button', { name: 'Open Jakub Rafaj', exact: true })
     const dialogClosed = () => page.getByRole('dialog').waitFor({ state: 'hidden' })
