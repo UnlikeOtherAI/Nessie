@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { channels as baseChannels, createReadCacheFixtures, ids, sidebar } from '../read-cache/fixtures.mjs'
+
+const output = process.env.LIVE_DIRECTORY_EVIDENCE_DIR
+if (!output) throw new Error('Set LIVE_DIRECTORY_EVIDENCE_DIR outside the worktree')
+const before = process.env.LIVE_DIRECTORY_BASELINE === '1'
+const revision = before ? 'before' : 'after'
+const at = '2026-10-22T12:00:00.000Z'
+const newAgentId = '83000000-0000-4000-8000-000000000888'
+const project = { id: ids.project, organizationId: ids.org, name: 'Delivery', avatarEmoji: null,
+  avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: at }
+const projectEntry = (row) => ({ access: 'full', id: row.id, name: row.name, description: null,
+  visibility: 'public', members: [], project: row, viewerIsMember: true })
+const agent = { id: sidebar.agentId, name: 'Sales agent', role: 'Sales', status: 'idle', visibility: 'team',
+  lastActivityAt: at, todosEnabled: false, createdAt: at, updatedAt: at, channelIds: [sidebar.dmId] }
+const agentDm = { ...baseChannels[0], id: sidebar.dmId, defaultThreadId: sidebar.dmThreadId,
+  label: 'Sales agent', slug: null, type: 'dm', visibility: 'private', projectId: null, projectName: null,
+  scope: undefined, memberRole: 'member', lastMessageAt: at }
+
+const setup = async (browser, name, state) => {
+  const base = createReadCacheFixtures()
+  const reads = []
+  const sockets = new Set()
+  const publish = (event, data) => {
+    const frame = JSON.stringify({ type: 'event', event, data, ts: new Date().toISOString() })
+    for (const socket of state.sockets) socket.send(frame)
+  }
+  const route = async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    const path = url.pathname
+    const method = request.method()
+    reads.push({ path, method })
+    const json = (data, meta) => route.fulfill({ json: { data, ...(meta ? { meta } : {}) } })
+    if (path === '/api/agents') return json(state.agents,
+      url.searchParams.has('listTab') ? { hasMore: false, nextCursor: null, prevCursor: null } : null)
+    if (path === `/api/agents/${agent.id}`) {
+      if (method === 'PUT') {
+        state.agents[0] = { ...state.agents[0], ...request.postDataJSON() }
+        await json(state.agents[0])
+        publish('agent.updated', { agentId: agent.id })
+        return
+      }
+      return json(state.agents[0])
+    }
+    if (path === `/api/agents/${newAgentId}`) return json(state.agents.find((row) => row.id === newAgentId))
+    if (path === '/api/projects') return json([state.project])
+    if (path === '/api/projects/directory') return json([projectEntry(state.project)],
+      { hasMore: false, nextCursor: null, prevCursor: null })
+    if (path === `/api/projects/${ids.project}`) return json(projectEntry(state.project))
+    if (path === '/api/channels') return json([...state.channels, agentDm])
+    const channel = state.channels.find((row) => path === `/api/channels/${row.id}`)
+    if (channel) return json({ access: 'full', channel, viewerIsMember: channel.viewerIsMember })
+    if (path === '/api/favorites') return json([{ targetId: agent.id, targetType: 'agent', createdAt: at }])
+    if (path.endsWith('/conversation-summaries') || path.endsWith('/conversations')) return json([],
+      { hasMore: false, nextCursor: null, prevCursor: null })
+    if (path.endsWith('/messages') && path.includes(baseChannels[0].defaultThreadId)) return json([{
+      id: '83000000-0000-4000-8000-000000000999', threadId: baseChannels[0].defaultThreadId,
+      role: 'agent', userId: null, agentId: agent.id, content: 'I can help with this customer.',
+      createdAt: at, reactions: [], rootMessageId: null,
+    }], { hasMore: false, nextCursor: null, prevCursor: null })
+    if (path.endsWith('/store-publication')) return json({ publishable: false, notPublishableReason: 'not_yours_to_edit' })
+    return base.respond(route)
+  }
+  const context = await openViewportContext(browser, { name, route, token: 'live-directory-fixture' })
+  const opened = await context.newPage()
+  await opened.page.routeWebSocket('**/api/activity*', (socket) => {
+    sockets.add(socket)
+    state.sockets.add(socket)
+    socket.onMessage((raw) => {
+      const message = JSON.parse(String(raw))
+      if (message.type === 'set_subscriptions') socket.send(JSON.stringify({
+        type: 'subscribed', scopes: message.scopes, snapshot: { agents: [] },
+      }))
+      if (message.type === 'ping') socket.send(JSON.stringify({ type: 'pong', ts: new Date().toISOString() }))
+    })
+    socket.onClose(() => { sockets.delete(socket); state.sockets.delete(socket) })
+  })
+  return { ...opened, reads, publish, close: context.close }
+}
+
+const results = []
+const admin = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+try {
+  await mkdir(output, { recursive: true })
+  for (const name of ['desktop', 'phone']) {
+    const state = { agents: [{ ...agent }], project: { ...project }, channels: baseChannels.map((row) => ({ ...row })),
+      sockets: new Set() }
+    const observer = await setup(browser, name, state)
+    const detail = await setup(browser, name, state)
+    const menu = observer.page
+    const capture = (page, screen) => page.screenshot({ path: resolve(output, `${revision}-${name}-${screen}.png`) })
+    try {
+      await menu.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
+      await menu.getByRole('button', { name: 'New conversation with Sales agent', exact: true }).waitFor()
+      await detail.page.goto(`${ADMIN_URL}/admin/agents/${agent.id}`, { waitUntil: 'domcontentloaded' })
+      await detail.page.getByRole('heading', { name: 'Sales agent', exact: true }).waitFor()
+      await capture(detail.page, 'agent-detail-initial')
+      await capture(menu, 'channels-initial')
+      const collectionReads = observer.reads.filter(({ path }) => path === '/api/agents').length
+      // A different authenticated view writes through the same REST boundary
+      // as the editable field; both already-open views must consume its event.
+      await detail.page.evaluate(async ({ id, name }) => {
+        const response = await fetch(`/api/agents/${id}`, {
+          method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }),
+        })
+        if (!response.ok) throw new Error(`rename failed: ${response.status}`)
+      }, { id: agent.id, name: 'The Sales Guy' })
+      const expectedName = before ? 'Sales agent' : 'The Sales Guy'
+      await menu.getByRole('button', { name: `New conversation with ${expectedName}`, exact: true }).waitFor()
+      await detail.page.getByRole('heading', { name: expectedName, exact: true }).waitFor()
+      if (before) await menu.waitForTimeout(800)
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/agents').length, collectionReads)
+      await capture(menu, 'channels-renamed')
+      await capture(detail.page, 'agent-detail-renamed')
+      if (!before) {
+        assert.equal(observer.reads.filter(({ path }) => path === `/api/agents/${agent.id}`).length, 1)
+        state.agents.push({ ...agent, id: newAgentId, name: 'New colleague', channelIds: [] })
+        observer.publish('agent.updated', { agentId: newAgentId })
+      }
+      await menu.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
+      await menu.getByText('I can help with this customer.', { exact: true }).waitFor()
+      await menu.getByText('The Sales Guy', { exact: true }).first().waitFor()
+      await capture(menu, 'channel-message-author')
+      // Re-mounting is deliberate only between separate screenshot journeys;
+      // the rename assertion above ran with both pages already mounted.
+      await menu.goto(`${ADMIN_URL}/projects`, { waitUntil: 'domcontentloaded' })
+      await menu.getByText('Delivery', { exact: true }).first().waitFor()
+      const projectReads = observer.reads.filter(({ path }) => path === '/api/projects').length
+      state.project = { ...state.project, name: 'Customer delivery' }
+      observer.publish('directory.updated', { kind: 'project', id: ids.project })
+      await menu.getByText(before ? 'Delivery' : 'Customer delivery', { exact: true }).first().waitFor()
+      if (before) await menu.waitForTimeout(800)
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/projects').length, projectReads)
+      await capture(menu, 'projects-renamed')
+      await menu.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
+      const channelReads = observer.reads.filter(({ path }) => path === '/api/channels').length
+      state.channels[0] = { ...state.channels[0], label: 'Customer planning' }
+      observer.publish('directory.updated', { kind: 'channel', id: baseChannels[0].id })
+      await menu.getByRole('heading', { name: before ? 'General' : 'Customer planning', exact: true }).waitFor()
+      if (before) await menu.waitForTimeout(800)
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/channels').length, channelReads)
+      await capture(menu, 'channel-renamed')
+      assert.deepEqual(observer.errors, [])
+      assert.deepEqual(detail.errors, [])
+      results.push({ viewport: name, revision, reads: observer.reads, passed: true,
+        limits: 'Real admin; controlled HTTP/WS boundaries. No native or upstream provider verification.' })
+    } catch (error) {
+      await capture(menu, 'failure').catch(() => {})
+      throw error
+    } finally { await observer.close(); await detail.close() }
+  }
+  await writeFile(resolve(output, `${revision}-results.json`), JSON.stringify(results, null, 2))
+} finally { await browser.close(); await stopProcess(admin) }

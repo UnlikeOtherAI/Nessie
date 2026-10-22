@@ -14,6 +14,7 @@ import { userKeys } from '../users/keys'
 import { channelKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { upsertChannel } from './channel-cache'
+import { cacheDirectoryChannel } from '../navigation-directory/refresh'
 
 export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const apiClient = useApiClient()
@@ -92,8 +93,8 @@ export const useCreateChannel = () => {
       visibility?: ChannelRecord['visibility']
     }) =>
       apiClient.post<ChannelRecord>('/api/channels', input, undefined, ChannelRecordSchema),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onSuccess: (channel) => {
+      cacheDirectoryChannel(queryClient, channel.id, channel)
     },
   })
 }
@@ -179,8 +180,8 @@ export const useUpdateChannel = () => {
         ChannelRecordSchema,
       )
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onSuccess: (channel) => {
+      cacheDirectoryChannel(queryClient, channel.id, channel)
     },
   })
 }
@@ -197,8 +198,8 @@ export const useArchiveChannel = () => {
         undefined,
         ChannelRecordSchema,
       ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onSuccess: (channel) => {
+      cacheDirectoryChannel(queryClient, channel.id, channel)
     },
   })
 }
