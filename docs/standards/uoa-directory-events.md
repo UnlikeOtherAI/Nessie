@@ -63,3 +63,9 @@ gap, the hub replays only that socket's exact team's durable directory IDs,
 rechecks current original-assurance entitlement and invalidates its organisation's
 display reuse. Live events arriving during repair are buffered and merged by id.
 Private agent/channel/message streams do not acquire a new replay audience.
+
+Socket registration is synchronous so drain and close can remove a socket even
+while its initial directory cursor query is pending. Exact-team directory hints
+received during that query are held until an authorized subscription replays
+from before the earliest captured id. Cursor failures close the socket for
+reconnect; completion never re-registers an already closed socket.

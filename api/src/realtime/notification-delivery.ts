@@ -103,6 +103,8 @@ export type SseConnection = ThreadSseConnection | UserSseConnection
 export type { DocumentSseConnection } from './document-lane.js'
 
 export type WsConnection = {
+  directoryInitializing?: boolean
+  directoryReady?: Promise<void>
   directoryEventId?: bigint
   directoryRecovering?: boolean
   directoryPending?: Array<{ eventId: bigint; message: WsEventMessage }>
@@ -722,6 +724,14 @@ export const createWsNotificationDelivery = (input: {
     }
 
     for (const connection of wsConnections) {
+      const directoryScope = notification.scopes[0]
+      if (connection.directoryInitializing && directory?.success && notification.scopes.length === 1
+        && directoryScope?.kind === 'team' && directoryScope.organizationId === connection.organizationId
+        && directoryScope.teamId === connection.teamId && replayEventId !== null && replayEventId > 0n) {
+        // Hold reference-only changes until subscription authority and the baseline are ready.
+        connection.directoryPending?.push({ eventId: replayEventId, message: notification.message })
+        continue
+      }
       const gates = gatesFor(
         connection,
         { organizationId: connection.organizationId, teamId: connection.teamId,
