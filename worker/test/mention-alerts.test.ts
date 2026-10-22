@@ -16,6 +16,8 @@ const MESSAGE = '00000000-0000-4000-8000-000000000404'
 const AGENT = '00000000-0000-4000-8000-000000000405'
 const OWNER = '00000000-0000-4000-8000-000000000406'
 const MEMBER = '00000000-0000-4000-8000-000000000407'
+const TEAM = '00000000-0000-4000-8000-000000000409'
+const PROJECT = '00000000-0000-4000-8000-000000000410'
 
 const SCOPES: WsScope[] = [{ kind: 'channel', channelId: parseChannelId(CHANNEL) }]
 
@@ -31,25 +33,32 @@ const makeDeps = (input: {
   members: { id: string; displayName: string }[]
   failCreateMany?: boolean
   visibility?: 'public' | 'protected' | 'private'
-  organizationMembers?: { id: string; displayName: string }[]
+  teamMembers?: { id: string; displayName: string }[]
 }) => {
   const created: AlertCreate[] = []
   const follows: { rootMessageId: string; userId: string }[] = []
   const published: { data: Record<string, unknown>; event: string }[] = []
   const prisma = {
     channel: {
-      findUnique: async () => ({
-        systemChannelType: null,
-        type: 'standard',
-        visibility: input.visibility ?? 'private',
+      findFirst: async () => ({
+        organizationId: ORG, projectId: PROJECT, teamId: TEAM,
+        organization: { externalOrgId: null }, members: input.members.map(member => ({ userId: member.id })),
+        systemChannelType: null, type: 'standard', visibility: input.visibility ?? 'private',
       }),
     },
-    channelMember: {
-      findMany: async () => input.members.map((member) => ({ user: member })),
-    },
-    organizationMember: {
-      findMany: async () => (input.organizationMembers ?? []).map((user) => ({ user })),
-    },
+    project: { findUnique: async () => ({ teamId: TEAM }) },
+    user: { findMany: async ({ where }: { where: { uoaSub: unknown; teamMembers: { some: { teamId: string } } } }) => {
+      assert.equal(where.uoaSub,null)
+      assert.equal(where.teamMembers.some.teamId,TEAM)
+      return input.members
+    } },
+    organizationMember: { findMany: async ({ where }: {
+      where: { user: { uoaSub: unknown; teamMembers: { some: { teamId: string } } } },
+    }) => {
+      assert.equal(where.user.uoaSub,null)
+      assert.equal(where.user.teamMembers.some.teamId,TEAM)
+      return (input.teamMembers ?? []).map(user => ({ user }))
+    } },
     userAlert: {
       createMany: async ({ data }: { data: AlertCreate[] }) => {
         if (input.failCreateMany) throw new Error('db down')
@@ -191,14 +200,14 @@ test('a durable completion mention propagates persistence failure for replay', a
 })
 
 // Who a mention can address (docs/standards/user-alerts.md): an open channel
-// adds every active organisation member; a private one adds nobody, so a
+// adds every active selected-team member; a private one adds nobody, so a
 // non-member named in an agent's message there is never alerted.
 const OUTSIDER = '00000000-0000-4000-8000-000000000408'
 
 test('an agent @mention of a non-member alerts them in a public channel', async () => {
   const deps = makeDeps({
     members: [{ id: MEMBER, displayName: 'Mentioned One' }],
-    organizationMembers: [
+    teamMembers: [
       { id: MEMBER, displayName: 'Mentioned One' },
       { id: OUTSIDER, displayName: 'Otto Outsider' },
     ],
@@ -216,7 +225,7 @@ test('an agent @mention of a non-member alerts them in a public channel', async 
 test('an agent @mention of a non-member alerts nobody in a private channel', async () => {
   const deps = makeDeps({
     members: [{ id: MEMBER, displayName: 'Mentioned One' }],
-    organizationMembers: [{ id: OUTSIDER, displayName: 'Otto Outsider' }],
+    teamMembers: [{ id: OUTSIDER, displayName: 'Otto Outsider' }],
     visibility: 'private',
   })
 

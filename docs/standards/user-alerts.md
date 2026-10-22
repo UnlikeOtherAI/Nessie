@@ -83,18 +83,21 @@ text; the shared Usage and billing screen owns the remedy.
 
 ## Who a mention can address
 
-**Anyone active in the organisation can be @mentioned; only somebody who can
-read the room is ever notified.** Candidates are people with an active
-`OrganizationMember` row — they accepted their invitation and have a Nessie
-principal. A UOA roster entry with no local user, a pending invitation and a
-deactivated member are never candidates, in the composer or on the server.
+**Anyone active in the selected team can be @mentioned; only somebody who can
+read the room is ever notified.** UOA candidates come from the current team
+roster under the original human proof and resolve to stable Nessie principal
+references. An unbound local install reads active local team members. Pending
+invitations, removed people and entries without a product principal are never
+candidates. A context-free machine run does not acquire a human directory.
 
 - **The composer offers everyone.** `useChannelParticipants` hands
   `useChannelMentions` the whole active directory (`mentionableUsers`, from
-  `GET /api/users`), not the room's participants.
+  `GET /api/users`) inside the selected team, not just the room's participants.
 - **The server resolves against the room's audience.** `resolveMessageMentions`
   matches against the channel's members plus, for an **open** channel,
-  `listOpenChannelMentionCandidates` — every active organisation member.
+  the current selected-team directory. The local-install adapter is
+  `listOpenChannelMentionCandidates`; UOA-backed API and worker paths reuse
+  their owning application's live roster and profile readers.
   `isOpenMentionChannel` (`@nessie/runtime`) is the one definition: public, not
   a DM, not a system conversation. The API's message create and the worker's
   agent-authored `createMessageMentionAlerts` both use it, so a person and an
@@ -107,7 +110,7 @@ deactivated member are never candidates, in the composer or on the server.
   `mention` row surfaces only while its recipient is a member of the channel or
   the channel is open, so even a stray row stays hidden.
 - **An open channel rings a non-member.** `handlePushDispatch` adds the active
-  organisation members in `mentionUserIds` who never joined an open channel,
+  selected-team members in `mentionUserIds` who never joined an open channel,
   framed as a mention; a private channel never widens its recipients. A job
   with explicit `recipientUserIds` (a DeepWater result naming its requester)
   follows the same rule for the mentioned people it addresses, and never rings

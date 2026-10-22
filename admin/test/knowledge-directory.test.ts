@@ -182,6 +182,7 @@ test('a folder event settles an initial descendant Get Info read before repairin
   })
   const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
   const refresh = refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
+  await new Promise<void>(resolve => setImmediate(resolve))
   assert.equal(reads,0)
   finish(info)
   await initial
