@@ -83,6 +83,8 @@ export const WsScopeSchema = z.union([
     kind: z.literal('user'),
     organizationId: OrganizationIdSchema,
     userId: UserIdSchema,
+    /** Optional conjunction: this owner while standing inside this team. */
+    teamId: TeamIdSchema.optional(),
   }),
   z.object({
     kind: z.literal('dashboard'),

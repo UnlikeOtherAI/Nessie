@@ -48,3 +48,23 @@ dbTest('Clients metadata hints commit atomically, contain only ids, and follow t
   assert.equal(read.json().data.name, 'Renamed')
   assert.equal((await api.get('/api/comms/contact-lists/not-an-id')).statusCode, 400)
 })
+
+import { shouldDeliverWsNotification } from '../src/realtime/notification-delivery.js'
+import { WsScopeSchema } from '@nessie/schemas'
+
+test('an owner/team scope requires the owner, selected team and live team admission together', async () => {
+  const org = '84000000-0000-4000-8000-000000000001'
+  const user = '84000000-0000-4000-8000-000000000002'
+  const team = '84000000-0000-4000-8000-000000000003'
+  const own = WsScopeSchema.parse({ kind: 'user', organizationId: org, userId: user })
+  const bound = WsScopeSchema.parse({ ...own, teamId: team })
+  const selected = WsScopeSchema.parse({ kind: 'team', organizationId: org, teamId: team })
+  const deliver = (connectionScopes: typeof own[], live = true) => shouldDeliverWsNotification({
+    connectionScopes, notificationScopes: [bound], canAccessAgent: async () => false,
+    canAccessChannel: async () => false, canAccessOrganization: async () => true, canAccessTeam: async () => live,
+  })
+  assert.equal(await deliver([own, selected]), true)
+  assert.equal(await deliver([own]), false)
+  assert.equal(await deliver([own, selected], false), false)
+  assert.equal(await deliver([selected]), false)
+})

@@ -49,7 +49,8 @@ try {
       if (path.startsWith(`/api/mail/accounts/mailbox/${state.mail.id}/threads`)) return json({ items: [] })
       const stages = { state: 'ready', teamId: base.ids.team, provider: 'hubspot', stages: state.stages }
       if (path === '/api/comms/overview/stages') return json(stages)
-      if (path === `/api/comms/overview/stages/${id(3)}`) return json({ authority: null, stages })
+      if (path === `/api/comms/overview/stages/${base.ids.team}`) return json({ authority: { teamId: base.ids.team, externalOrgId: null, externalTeamId: null, provider: 'hubspot',
+        providerAccountId: null, objectType: null, displayNameAttribute: null, emailAttribute: null, phoneAttribute: null }, stages })
       if (path === '/api/comms/overview/lifecycle') return json({ ...stages, total: 30,
         stages: state.stages.map((row, index) => ({ ...row, count: index ? 12 : 18 })) })
       return base.respond(route, request)
@@ -127,7 +128,7 @@ try {
       await capture('lifecycle-initial')
       state.stages[0].label = 'Prospect'
       state.stages.push({ key: 'new', label: 'Qualified' })
-      publish({ kind: 'crm-stages', id: id(3) })
+      publish({ kind: 'crm-stages', id: base.ids.team })
       await expected('Lead', 'Prospect')
       await capture('lifecycle-renamed-added')
       results.push({ device, phase, errors, reads })

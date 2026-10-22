@@ -77,7 +77,8 @@ export const refreshClientsDirectory = (cache: QueryClient, api: ApiClient, even
           cache.setQueriesData<CommsOverviewLifecycle>({ queryKey: customerCommsKeys.overview,
             predicate: (query) => query.queryKey[2] === 'lifecycle' }, (value) => value?.state === 'ready'
               && row.stages.state === 'ready' ? { ...value, stages: row.stages.stages.map((stage) => ({ ...stage,
-                count: value.stages.find((item) => item.key === stage.key)?.count ?? 0 })) } : value)
+                count: value.stages.find((item) => item.key === stage.key)?.count ?? 0 })) }
+                : row.stages.state === 'not_configured' ? { state: 'not_configured' } : value)
           cache.setQueriesData<CommsCustomerAuthorities>({ queryKey: commsCrmKeys.authorities },
             (value) => value && { ...value, authorities: row.authority ? [row.authority] : [] })
         }
