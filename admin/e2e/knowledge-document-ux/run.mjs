@@ -13,6 +13,7 @@ let api
 let admin
 let browser
 const captureBaseline = process.argv.includes('--before')
+const startBaselineServers = process.argv.includes('--start-baseline-servers')
 const artifacts = resolve(process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? '/private/tmp/nessie-product-validation')
 // The view strip saves the account's navigation style, and this suite signs in
 // as the database's own dev-login user, so the views it picks below would
@@ -21,7 +22,7 @@ const artifacts = resolve(process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? '/private/tm
 // that had never chosen is left on Classic, which is what it resolves to.
 let restoreNavigationStyle = null
 try {
-  if (captureBaseline) {
+  if (captureBaseline && !startBaselineServers) {
     const health = await fetch(`${API_URL}/api/health`)
     assert.ok(health.ok, '--before requires the base checkout API to be running')
     api = { output: () => '' }
@@ -42,7 +43,7 @@ try {
   })
   const initialRoot = await call('/api/knowledge-base/root', { token: seed.token })
   if (initialRoot.agentHomes.length === 0) await seedKnowledgeAgent(seed)
-  admin = captureBaseline ? null : await startAdmin({ reuseExisting: false })
+  admin = captureBaseline && !startBaselineServers ? null : await startAdmin({ reuseExisting: false })
   const root = await call('/api/knowledge-base/root', { token: seed.token })
   const projectRoot = root.projects.find(({ projectId }) => projectId === seed.project.id)
   assert.ok(projectRoot, 'project root is visible')
@@ -87,8 +88,7 @@ try {
   })
 
   await go('/knowledge-base')
-  const spaces = page.locator('#finder-spaces')
-  await spaces.getByRole('button', { name: /new space/i }).click()
+  await page.getByRole('button', { name: /new space/i }).click({ timeout: 120_000 })
   const spaceDialog = page.getByRole('dialog')
   let blockedSpace = 0
   const preventEmptySpace = async (route) => {
@@ -101,23 +101,27 @@ try {
     })
   }
   await page.route('**/api/knowledge-base/spaces', preventEmptySpace)
-  await spaceDialog.getByRole('button', { name: /create|save/i }).last().click()
-  if (!captureBaseline) {
-    const spaceName = spaceDialog.getByRole('textbox').first()
-    assert.equal(await spaceName.getAttribute('aria-invalid'), 'true')
-    await spaceDialog.getByRole('alert').waitFor()
-  }
   const originalViewport = page.viewportSize()
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    if (width === 390) {
+      await page.getByRole('button', { name: /^(Create new|New)$/i }).first().click()
+      await page.getByRole('menuitem', { name: /^Space/i }).click()
+    }
+    await spaceDialog.getByRole('button', { name: /create|save/i }).last().click()
+    if (!captureBaseline) {
+      const spaceName = spaceDialog.getByRole('textbox').first()
+      assert.equal(await spaceName.getAttribute('aria-invalid'), 'true')
+      await spaceDialog.getByRole('alert').waitFor()
+    }
     await page.screenshot({ animations: 'disabled', fullPage: true,
       path: resolve(artifacts, `knowledge-space-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
+    await spaceDialog.getByRole('button', { name: /cancel/i }).click()
+    await spaceDialog.waitFor({ state: 'hidden' })
   }
   if (!captureBaseline) assert.equal(blockedSpace, 0, 'invalid space name never posts a space')
   if (originalViewport) await page.setViewportSize(originalViewport)
   await page.unroute('**/api/knowledge-base/spaces', preventEmptySpace)
-  await spaceDialog.getByRole('button', { name: /cancel/i }).click()
-  await spaceDialog.waitFor({ state: 'hidden' })
 
   await page.getByRole('button', { name: 'Create new' }).first().click()
   const createMenu = page.getByRole('menu', { name: 'Create' })

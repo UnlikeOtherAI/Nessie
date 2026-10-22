@@ -34,3 +34,8 @@ and admin in both modes. The other journeys start their own services in normal
 mode. Browser-native validation bubbles are not included in Playwright
 screenshots, so a baseline screenshot may show the form after submit with no
 visible bubble.
+
+Newsletter, signup, and contact-form fixtures cover campaign creation, duplicate and template names,
+contact and signup form names, consent reasons, and challenge-provider keys. Set
+`NEWSLETTER_ONLY`, `CONTACT_ONLY`, or `NEWSLETTER_FLOW` to narrow a run; set
+`FORM_VALIDATION_EXPECT_INLINE=0` in a base checkout to capture the earlier disabled-submit state.
