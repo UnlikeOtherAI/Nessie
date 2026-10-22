@@ -64,7 +64,8 @@ const api = { get: async (path: string) => {
   Object.assign(record, input)
   return { ...record }
 } } as unknown as ApiClient
-const session = { me: { context: { organizationId: identity.organizationId, teamId: identity.teamId },
+const session = { me: { auth: { providerId: 'uoa', providerType: 'local-bootstrap' },
+  context: { organizationId: identity.organizationId, teamId: identity.teamId },
   user: { id: identity.userId, roleIds: ['owner'] } } as MeResponse } as AuthSessionContextValue
 const Shell = () => <PhoneNavigationProvider><SiteAgentHostProvider><SiteAgentGlobalRail>
   <Outlet />
