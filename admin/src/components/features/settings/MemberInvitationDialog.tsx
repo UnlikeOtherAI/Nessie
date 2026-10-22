@@ -9,6 +9,7 @@ import { UserAvatar } from '../../shared/UserAvatar'
 import { memberDisplayName } from '../../../lib/member-display-name'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
+import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
@@ -51,6 +52,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const inviteForm = useFormSubmit(invite.mutateAsync)
   const addCandidateForm = useFormSubmit(addMember.mutateAsync)
   const [email, setEmail] = useState('')
+  const [emailError, setEmailError] = useState<string | undefined>()
   const [name, setName] = useState('')
   const [targetIds, setTargetIds] = useState<string[]>([])
   // Names of the teams ticked so far. The team list is paged, so a team chosen
@@ -85,6 +87,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
     if (open) return
     setTargetError(null)
     setEmail('')
+    setEmailError(undefined)
     setName('')
     setTargetIds([])
     setTargetNames(new Map())
@@ -100,11 +103,20 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const submitInvite = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setTargetError(null)
+    const address = email.trim()
+    if (!address) {
+      setEmailError(t('members.invite.emailRequired'))
+      return
+    }
+    if (emailRef.current?.validity.typeMismatch) {
+      setEmailError(t('members.invite.emailInvalid'))
+      return
+    }
+    setEmailError(undefined)
     if (scope === 'organization' && targetIds.length === 0) {
       setTargetError(t('members.invite.chooseTeam'))
       return
     }
-    const address = email.trim()
     const result = await inviteForm.submit({
       email: address,
       ...(name.trim() ? { name: name.trim() } : {}),
@@ -272,7 +284,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
             <FormError>{addCandidateForm.formError}</FormError>
           </div>
         ) : (
-          <form className="space-y-4" onSubmit={(event) => void submitInvite(event)}>
+          <form className="space-y-4" noValidate onSubmit={(event) => void submitInvite(event)}>
             {scope === 'organization' ? (
               <fieldset className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
@@ -321,18 +333,16 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
                 />
               </fieldset>
             ) : null}
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-email">{t('members.invite.email')}</label>
+            <FormField error={emailError} label={t('members.invite.email')} required>
               <Input
                 autoComplete="email"
                 id="invite-email"
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => { setEmail(event.target.value); setEmailError(undefined) }}
                 ref={emailRef}
-                required
                 type="email"
                 value={email}
               />
-            </div>
+            </FormField>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-name">{t('members.invite.nameOptional')}</label>
               <Input id="invite-name" maxLength={120} onChange={(event) => setName(event.target.value)} value={name} />

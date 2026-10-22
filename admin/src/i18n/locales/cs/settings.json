@@ -904,6 +904,8 @@
       "teamsLoadFailed": "Týmy se nepodařilo načíst.",
       "loadingTeams": "Načítání týmů…",
       "email": "E-mail",
+      "emailRequired": "Zadejte e-mailovou adresu.",
+      "emailInvalid": "Zadejte platnou e-mailovou adresu.",
       "nameOptional": "Jméno (nepovinné)",
       "sending": "Odesílání…",
       "send": "Odeslat pozvání"
@@ -1104,6 +1106,8 @@
     "addMember": "Přidat člena",
     "displayName": "Zobrazované jméno",
     "email": "E-mail",
+    "emailRequired": "Zadejte e-mailovou adresu.",
+    "emailInvalid": "Zadejte platnou e-mailovou adresu.",
     "password": "Heslo",
     "role": "Role",
     "cancel": "Zrušit",

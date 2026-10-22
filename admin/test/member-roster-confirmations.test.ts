@@ -210,6 +210,37 @@ test('team lists read the way a person writes them', () => {
   assert.equal(memberAddedToast('Ada Lovelace', 'Design', translate).body, 'Ada Lovelace is now in Design.')
 })
 
+test('an invitation reports missing and invalid email below the field without sending', async () => {
+  const harness = await mount(
+    h(MemberInvitationDialog, { onClose: () => undefined, open: true, scope: 'team' }),
+    () => ({ ok: true }),
+  )
+  try {
+    const email = harness.body.querySelector('#invite-email') as HTMLInputElement
+    const form = email.closest('form')
+    assert.ok(form)
+    assert.equal(form.noValidate, true)
+
+    await harness.click(harness.button('Send invitation'))
+    assert.equal(harness.body.querySelector('[role="alert"]')?.textContent, 'Enter an email address.')
+    assert.equal(email.getAttribute('aria-invalid'), 'true')
+    assert.equal(harness.calls.some((call) => call.method === 'POST'), false)
+
+    await harness.type(email, 'not-an-email')
+    await harness.click(harness.button('Send invitation'))
+    assert.equal(harness.body.querySelector('[role="alert"]')?.textContent, 'Enter a valid email address.')
+    assert.equal(harness.calls.some((call) => call.method === 'POST'), false)
+
+    await harness.type(email, 'ada@example.test')
+    await harness.click(harness.button('Send invitation'))
+    assert.match(harness.body.textContent ?? '', /Choose at least one team\./)
+    assert.equal(email.getAttribute('aria-invalid'), null)
+    assert.equal(harness.calls.some((call) => call.method === 'POST'), false)
+  } finally {
+    await harness.unmount()
+  }
+})
+
 test('an organisation invitation that goes out closes the dialog and names the address and every team', async () => {
   let closed = 0
   const harness = await mount(
