@@ -517,5 +517,6 @@
   "showDifferentNumbers": "Zobrazit jiná čísla",
   "numberNameFor": "Název pro {{number}} (nepovinné)",
   "numberNameOptional": "Název (nepovinné)",
-  "updatedElsewhere": "Právě to upravil někdo jiný"
+  "updatedElsewhere": "Právě to upravil někdo jiný",
+  "contactEmailInvalid": "Zadejte platnou e-mailovou adresu."
 }

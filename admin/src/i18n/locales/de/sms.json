@@ -514,5 +514,6 @@
   "showDifferentNumbers": "Andere Nummern anzeigen",
   "numberNameFor": "Name für {{number}} (optional)",
   "numberNameOptional": "Name (optional)",
-  "updatedElsewhere": "Gerade von jemand anderem geändert"
+  "updatedElsewhere": "Gerade von jemand anderem geändert",
+  "contactEmailInvalid": "Gib eine gültige E-Mail-Adresse ein."
 }
