@@ -92,8 +92,8 @@ try {
         type: 'event', event: 'directory.updated', data, ts: at,
       }))
     }
-    const expected = async (oldName, newName) => {
-      await page.getByText(before ? oldName : newName, { exact: true }).filter({ visible: true }).first().waitFor()
+    const expected = async (oldName, newName, surface = page) => {
+      await surface.getByText(before ? oldName : newName, { exact: true }).filter({ visible: true }).first().waitFor()
     }
     const idle = async () => {
       await page.waitForFunction(() => document.querySelector('[data-shell-section]') || document.querySelector('main'))
@@ -131,27 +131,31 @@ try {
       await capture('menu-removed')
       await page.goto(`${ADMIN_URL}/comms/customers?view=people&list=${id(1)}`, { waitUntil: 'domcontentloaded' })
       await idle()
+      await expected('Spring guests', 'Spring guests', page.getByRole('main'))
       await capture('contact-list-initial')
       state.lists[0].name = 'Summer guests'
       publish({ kind: 'contact-list', id: id(1) })
-      await expected('Spring guests', 'Summer guests')
+      await expected('Spring guests', 'Summer guests', page.getByRole('main'))
       await capture('contact-list-renamed')
       await page.goto(`${ADMIN_URL}/mail`, { waitUntil: 'domcontentloaded' })
       await idle()
+      await expected('Personal inbox', 'Personal inbox', page.getByRole('main'))
       await capture('mailboxes-list-initial')
       state.mail.label = 'Staff inbox'
       publish({ kind: 'connected-mail-account', id: state.mail.id, source: 'mailbox' })
-      await expected('Personal inbox', 'Staff inbox')
+      await expected('Personal inbox', 'Staff inbox', page.getByRole('main'))
       await capture('mailboxes-list-renamed')
       await page.goto(`${ADMIN_URL}/mail/mailbox/${state.mail.id}`, { waitUntil: 'domcontentloaded' })
       await idle()
+      await expected('Staff inbox', 'Staff inbox', page.getByRole('main'))
       await capture('mailbox-initial')
       state.mail.label = 'Research inbox'
       publish({ kind: 'connected-mail-account', id: state.mail.id, source: 'mailbox' })
-      await expected('Staff inbox', 'Research inbox')
+      await expected('Staff inbox', 'Research inbox', page.getByRole('main'))
       await capture('mailbox-renamed')
       await page.goto(`${ADMIN_URL}/comms/accounts`, { waitUntil: 'domcontentloaded' })
       await idle()
+      await expected('Customer care', 'Customer care', page.getByRole('main'))
       await capture('channels-initial')
       const main = page.getByRole('main')
       const add = main.getByRole('button', { name: 'Add channel', exact: true })
@@ -184,12 +188,12 @@ try {
       await page.keyboard.press('Escape')
       await page.goto(`${ADMIN_URL}/comms/dashboard`, { waitUntil: 'domcontentloaded' })
       await idle()
-      await page.getByText('Lead', { exact: true }).first().waitFor()
+      await expected('Lead', 'Lead', page.getByRole('main'))
       await capture('lifecycle-initial')
       state.stages[0].label = 'Prospect'
       state.stages.push({ key: 'new', label: 'Qualified' })
       publish({ kind: 'crm-stages', id: base.ids.team })
-      await expected('Lead', 'Prospect')
+      await expected('Lead', 'Prospect', page.getByRole('main'))
       await capture('lifecycle-renamed-added')
       await page.goto(`${ADMIN_URL}/comms/inbox?stage=customer`, { waitUntil: 'domcontentloaded' })
       await page.getByTitle('Lifecycle stage: Customer', { exact: true }).first().waitFor()
