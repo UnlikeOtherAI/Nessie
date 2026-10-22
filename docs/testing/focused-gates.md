@@ -499,3 +499,16 @@ targeted channel and project menu updates. The headless
 `@nessie/admin test:e2e:live-directory` journey drives the real admin against
 controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
 its evidence directory must live outside the worktree. No native build is needed.
+
+### Documents live directory
+
+`test:live-directory` on API and admin includes knowledge metadata rollback,
+PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
+regressions. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
+`@nessie/admin test:e2e:knowledge-live-directory` is a local headless journey
+with controlled HTTP and WebSocket boundaries. Set `KNOWLEDGE_LIVE_EVIDENCE_DIR`
+outside the checkout. It captures Documents and project Docs rename, addition,
+move, deletion and root-name states at 1280 and 390 px. For matching base-revision
+captures set `KNOWLEDGE_LIVE_BASELINE=1`. This proves rendered cache behavior;
+PostgreSQL and real entitlement proof belong to the API leg. Native apps and
+production delivery are outside this gate.
