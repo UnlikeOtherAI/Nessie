@@ -343,12 +343,14 @@ export const shouldDeliverWsNotification = async (
  */
 export const createWsNotificationDelivery = (input: {
   canAccessChannelEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     channelId: string
     organizationId: string
     teamId?: string
     userId: string
   }) => Promise<boolean>
   canAccessDashboardEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     dashboardId: string
     organizationId: string
     teamId?: string
@@ -448,13 +450,14 @@ export const createWsNotificationDelivery = (input: {
   ) => {
     const existing = connectionGates.get(connection)
     if (existing) return existing
-    const clock = input.now ? { now: input.now } : {}
+    // UOA's factory owns the absolute deadline; an outer positive TTL must not extend it.
+    const clock = { ...(input.now ? { now: input.now } : {}), ...(identity.uoaIdentity ? { ttlMs: 0 } : {}) }
     const organization = createEntitlementGate(
       async (organizationId: string) =>
         input.entitlements?.canAccessOrganizationEvent
           ? input.entitlements.canAccessOrganizationEvent({
+              ...identity,
               organizationId,
-              userId: identity.userId,
             })
           : true,
       clock,
@@ -472,7 +475,8 @@ export const createWsNotificationDelivery = (input: {
       agent: createEntitlementGate(
         async (agentId: string) =>
           input.entitlements?.canAccessAgentEvent
-            ? input.entitlements.canAccessAgentEvent({ agentId, ...identity })
+            ? await organization(identity.organizationId)
+              && input.entitlements.canAccessAgentEvent({ agentId, ...identity })
             : true,
         clock,
       ),
@@ -494,7 +498,7 @@ export const createWsNotificationDelivery = (input: {
       dashboard: createEntitlementGate(
         async (dashboardId: string) =>
           input.canAccessDashboardEvent
-            ? input.canAccessDashboardEvent({ dashboardId, ...identity })
+            ? await organization(identity.organizationId) && input.canAccessDashboardEvent({ dashboardId, ...identity })
             : fallback.dashboard(dashboardId),
         clock,
       ),
@@ -684,6 +688,7 @@ export const createWsNotificationDelivery = (input: {
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
           organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
+          uoaIdentity: connection.uoaIdentity,
         }))) continue
 
       if (!replayEvent) {
@@ -737,6 +742,7 @@ export const createWsNotificationDelivery = (input: {
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
           organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
+          uoaIdentity: connection.uoaIdentity,
         }))) continue
 
       connection.send(notification.message)

@@ -15,10 +15,11 @@ import type { MailboxArrival } from './mailbox-arrivals.js'
 
 const LEASE_MS = 90_000
 const TICK_MS = 30_000
-const authorize = (deps: Pick<Deps, 'prisma' | 'resolveEntitlements'>, row: MailboxConnectionRow) =>
+const authorize = (deps: Pick<Deps, 'prisma' | 'resolveEntitlements' | 'humanAuthorityAdmission'>, row: MailboxConnectionRow) =>
   authorizeMailEvents(deps.prisma, { organizationId: row.organizationId,
-    userId: row.ownerUserId ?? row.createdByUserId, teamId: row.teamId, requireManager: row.ownerUserId === null,
-  }, deps.resolveEntitlements)
+    userId: row.ownerUserId ?? row.createdByUserId, teamId: row.teamId,
+    requireManager: row.ownerUserId === null, sourceOrigin: row.authorizationOrigin,
+  }, deps.resolveEntitlements, { humanAuthority: deps.humanAuthorityAdmission })
 
 type Deps = {
   prisma: PrismaClient
@@ -29,28 +30,29 @@ type Deps = {
   readStatus?: typeof readMailboxStatus
   listFolders?: MailFolderArrivalDependencies['listFolders']
   onArrival?: (tx: Prisma.TransactionClient, input: MailboxArrival) => Promise<void>
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision
 }
 
 const listenerIdentity = (row: MailboxConnectionRow): string => JSON.stringify([
-  row.ownerUserId, row.ownershipRevision, row.teamId, row.username, row.imapHost, row.imapPort,
+  row.ownerUserId, row.ownershipRevision, row.authorizationOrigin, row.teamId, row.username, row.imapHost, row.imapPort,
   row.imapSecurity, row.lastVerifiedAt, row.pollIntervalMinutes,
 ])
 
 export const mailPollIntervalMs = (minutes: number | null): number => (minutes ?? 10) * 60_000
 
-/** Current ownership is checked on every renewal; a private listener dies with its owner. */
+/** Candidates only: each renewal consumes the mailbox original authority through authorize. */
 export const mailboxEventEligibility = {
   status: 'active' as const,
   OR: [
-    { ownerUserId: { not: null }, ownerMembership: { deactivatedAt: null } },
+    { ownerUserId: { not: null } },
     { ownerUserId: null, teamId: { not: null } },
   ],
 }
 
 /** Status changes invalidate provider-live mail and wake only explicitly enrolled Clients. */
 export const recordMailboxStatus = async (
-  deps: Pick<Deps, 'prisma' | 'realtimeTransport' | 'resolveEntitlements' | 'onArrival'>,
+  deps: Pick<Deps, 'prisma' | 'realtimeTransport' | 'resolveEntitlements' | 'humanAuthorityAdmission' | 'onArrival'>,
   connection: MailboxConnectionRow,
   claimId: string,
   status: MailboxStatus,

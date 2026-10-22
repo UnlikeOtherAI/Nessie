@@ -1,3 +1,4 @@
+import { withLinearAuthority } from './graphql.js'
 import { SourceContainerGoneError, SourceRejectedError, type ConnectionContext,
   type ContainerDescription, type NormalisedItemLabel } from '@nessie/board-sources'
 import type { LinearGraphQl } from './lanes.js'
@@ -27,7 +28,8 @@ export const describeLinearTeam = async (
     const cursor = JSON.stringify([statesAfter, projectsAfter, statesDone, projectsDone])
     if (seen.has(cursor)) throw new SourceRejectedError('LINEAR_PAGINATION_STALLED', 'Linear discovery did not advance.')
     seen.add(cursor)
-    const { team } = await gql<{ team: Team | null }>(ctx.credential.accessToken, TEAM_DESCRIPTION_QUERY, {
+    const { team } = await withLinearAuthority(gql, ctx)<{ team: Team | null }>(ctx.credential.accessToken,
+      TEAM_DESCRIPTION_QUERY, {
       teamId: String(container.teamId ?? ''), ...(statesAfter ? { statesAfter } : {}),
       ...(projectsAfter ? { projectsAfter } : {}),
     }, { signal: ctx.signal })
@@ -44,7 +46,7 @@ export const describeLinearTeam = async (
     if (!statesDone) { statesAfter = next(team.states); statesDone = !statesAfter }
     if (!projectsDone) { projectsAfter = next(team.projects); projectsDone = !projectsAfter }
   } while (statesAfter || projectsAfter)
-  const workspace = await gql<{ issueLabels: Page<LinearLabel> }>(ctx.credential.accessToken,
+  const workspace = await withLinearAuthority(gql, ctx)<{ issueLabels: Page<LinearLabel> }>(ctx.credential.accessToken,
     WORKSPACE_LABELS_QUERY, undefined, { signal: ctx.signal })
   for (const label of workspace.issueLabels.nodes) labels.set(label.id, normaliseLinearLabel(label))
   return {

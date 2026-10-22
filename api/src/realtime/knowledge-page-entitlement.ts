@@ -11,7 +11,7 @@ import {
   versionInclude,
   viewerHoldsPageShare,
 } from '@nessie/knowledge'
-import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlements, type HumanAuthorityAdmission } from '@nessie/runtime'
 
 /**
  * "May this person still read this page?", for the document lane.
@@ -46,6 +46,7 @@ import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtim
 export const canReadSpaceForDocumentLane = async (
   prisma: PrismaClient,
   input: { pageId: string; organizationId: string; userId: string; teamId?: string; uoaIdentity?: UoaSessionIdentity },
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<boolean> => {
   const page = await prisma.knowledgePage.findFirst({
     where: { id: input.pageId, organizationId: input.organizationId, deletedAt: null },
@@ -81,7 +82,10 @@ export const canReadSpaceForDocumentLane = async (
   //
   // The connection carries its original assertion. A newer account link may
   // not replace its subject, team or epoch at delivery time.
-  const liveEntitlements = await resolveLiveEntitlements(prisma, {
+  const decision = humanAuthority ? await humanAuthority({ ...input, teamId }) : null
+  if (decision && decision.status !== 'allowed') return false
+  if (input.uoaIdentity && !decision) return false
+  const liveEntitlements = decision?.status === 'allowed' ? decision.entitlements : await resolveLiveEntitlements(prisma, {
     uoaIdentity: input.uoaIdentity,
     organizationId: input.organizationId,
     userId: input.userId,

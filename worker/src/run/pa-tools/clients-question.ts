@@ -1,6 +1,8 @@
+import { readClientsRunAuthorityBinding } from '../../control/clients-run-authority-binding.js'
 import { AgentCardSpecSchema, CLIENTS_REPLY_PURPOSE, ClientsAskInputSchema, OrganizationIdSchema } from '@nessie/schemas'
 import { assertCommsQuestionAuthority, decodeClientsReplyToken, ensureDefaultThread,
-  lockCommsConversation, prepareCommsMailboxAgentAuthority } from '@nessie/team-admin'
+  lockCommsConversation, prepareCommsMailboxAgentAuthority,
+  commsQuestionAuthoritySource } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { postAgentCard } from './agent-card-post.js'
 import { agentClientChannels, agentConversation, runConversationId, stampClientsRead } from './clients-conversations.js'
@@ -17,9 +19,11 @@ export const runClientsAskTool = async (
   const target = await agentConversation(context, await agentClientChannels(context), token.c)
   if (target.channel.provider !== 'email') throw new Error('Project questions currently require a Clients email account.')
   stampClientsRead(context, [target.channel])
+  const binding = await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id,
+    agentId: context.agentId, organizationId: context.channel.organizationId, threadId: context.run.threadId })
   const mailboxAuthority = await prepareCommsMailboxAgentAuthority(context.prisma, {
-    endpointId: target.channel.endpointId, agentId: context.agentId, sending: true,
-  })
+    endpointId: target.channel.endpointId, agentId: context.agentId, sending: true, expectedBinding: binding,
+  }, { humanAuthority: context.humanAuthorityAdmission, assuranceResolver: context.uoaAssuranceResolver })
   const role = await assertCommsQuestionAuthority(context.prisma, { endpointId: target.channel.endpointId,
     agentId: context.agentId }, mailboxAuthority)
   const existing = await context.prisma.commsQuestion.findFirst({ where: {
@@ -72,7 +76,8 @@ export const runClientsAskTool = async (
       await tx.commsQuestion.create({ data: { cardId, conversationId: token.c, inboundMessageId: token.m,
         streamId: token.s, customerAddress: stream.customerAddress,
         conversationRevision: token.r + 1, sendFenceRevision: token.f + 1,
-        agentId: context.agentId, endpointId: role.endpointId, questionRevision: role.questionRevision } })
+        agentId: context.agentId, endpointId: role.endpointId, questionRevision: role.questionRevision,
+        answerAuthorizationOrigin: commsQuestionAuthoritySource(binding) } })
       await tx.commsConversation.update({ where: { id: token.c },
         data: { revision: { increment: 1 }, sendFenceRevision: { increment: 1 } } })
     },

@@ -66,7 +66,7 @@ runDatabaseTest('a scheduled campaign whose time has come is started once, howev
   })
 })
 
-runDatabaseTest('a campaign whose scheduler left the team goes back to a draft, its audience with it', async () => {
+runDatabaseTest('a campaign whose scheduler left the team preserves its audience for explicit permission review', async () => {
   await withNewsletter(async (fixture) => {
     await assertNoForeignNewsletterWork(fixture.prisma, fixture.organizationId)
     const leftTeam = await scheduled(fixture, ['ada@example.com', 'zed@example.com'], 'due')
@@ -79,13 +79,13 @@ runDatabaseTest('a campaign whose scheduler left the team goes back to a draft, 
 
     for (const id of [leftTeam, nobody]) {
       const campaign = await campaignOf(fixture, id)
-      assert.deepEqual(
-        [campaign.status, campaign.scheduledFor, campaign.audienceState, campaign.sendContext,
-          campaign.audienceProgress, campaign.recipientCount, campaign.sentAt, campaign.sentByUserId],
-        ['draft', null, 'none', null, null, 0, null, null],
-      )
-      assert.equal(await fixture.prisma.newsletterRecipient.count({ where: { campaignId: id } }), 0)
-      assert.equal((await fixture.queued(id)).length, 0, 'nothing is queued for a draft')
+      assert.equal(campaign.status, 'sending')
+      assert.equal(campaign.authorizationPause, 'required')
+      assert.equal(campaign.audienceState, 'ready')
+      assert.ok(campaign.sendContext)
+      assert.equal(await fixture.prisma.newsletterRecipient.count({ where: { campaignId: id } }),
+        id === leftTeam ? 2 : 1)
+      assert.equal((await fixture.queued(id)).length, 0, 'permission requires an explicit current-person review')
     }
   })
 })
@@ -117,6 +117,7 @@ runDatabaseTest('a sending campaign with no live job gets one back, however busy
     `)
     const pending = async (id: string) =>
       (await fixture.queued(id)).filter((job) => job.status === 'pending').length
+    const epochId = async (id: string) => (await campaignOf(fixture, id)).currentSendAuthorityId!
     const emails = ['ada@example.com']
     const lost = await fixture.campaign(emails)
     const exhausted = await fixture.campaign(emails)
@@ -124,11 +125,13 @@ runDatabaseTest('a sending campaign with no live job gets one back, however busy
     const paused = await fixture.campaign(emails)
     const finished = await fixture.campaign(emails, { status: 'sent' })
     // Its last job failed every attempt and was set aside.
-    await enqueueNewsletterSend(prisma, { campaignId: exhausted })
+    await enqueueNewsletterSend(prisma, { campaignId: exhausted, authorityEpochId: await epochId(exhausted) })
     await killJobs(exhausted)
     // Its next batch is a minute away, and a pause has the job that ends it.
-    await enqueueNewsletterSend(prisma, { campaignId: moving, delayMs: 60_000 })
-    await pauseCampaign(prisma, paused, { ms: 30 * 60_000, reason: 'providerLimit', wait: 'fixed' })
+    await enqueueNewsletterSend(prisma, { campaignId: moving,
+      authorityEpochId: await epochId(moving), delayMs: 60_000 })
+    await pauseCampaign(prisma, paused, { ms: 30 * 60_000, reason: 'providerLimit', wait: 'fixed' },
+      await epochId(paused))
     // People are opening the ones that lost their jobs: the campaigns are written to all the while.
     await prisma.$executeRaw(Prisma.sql`
       UPDATE newsletter_campaigns SET updated_at = now() WHERE id IN (${lost}::uuid, ${exhausted}::uuid)

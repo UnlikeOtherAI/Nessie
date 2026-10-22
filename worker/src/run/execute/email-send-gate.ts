@@ -2,7 +2,7 @@ import { FrozenHostedEmailArgsSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { EMAIL_SEND_TOOL_ID } from '@nessie/runtime'
 
-import { liveApproverOrNull } from './approver.js'
+import { resolveEmailApprover, type EmailApproverReader } from './email-approver.js'
 import {
   emailConversationScope,
   sourcesBeyondOutsideRecipient,
@@ -166,6 +166,7 @@ export const buildEmailSendApprovalHook = (
   prisma: PrismaClient,
   context: RunContext,
   interactive: boolean,
+  reader: EmailApproverReader = {},
 ) =>
   async (input: { toolName: string; args: Record<string, unknown> }) => {
     if (input.toolName !== EMAIL_SEND_TOOL_ID) return null
@@ -193,9 +194,9 @@ export const buildEmailSendApprovalHook = (
       // The mailbox belongs to the agent, and the agent belongs to its steward:
       // a send acting as their agent is theirs to authorize. Falls back to the
       // owner role when the agent is unowned or its steward is deactivated.
-      requiredApproverUserId: await liveApproverOrNull(prisma, {
+      requiredApproverUserId: await resolveEmailApprover(prisma, {
         organizationId: context.channel.organizationId,
         userId: context.run.principalUserId ?? context.agent.ownerUserId,
-      }),
+      }, reader),
     }
   }

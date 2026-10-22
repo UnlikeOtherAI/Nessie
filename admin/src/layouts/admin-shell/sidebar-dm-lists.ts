@@ -1,4 +1,4 @@
-import { personDisplayName } from '../../lib/person-display-name'
+import { userDisplayLabel } from '../../lib/user-display-label'
 import {
   isExternalAgentChannel,
   isGlobalAgentChannel,
@@ -99,7 +99,7 @@ export const resolvePeopleDirectory = (
   const people = [
     {
       id: me.user.id,
-      label: personDisplayName(me.user),
+      label: userDisplayLabel(me.user.displayName),
       avatarUrl: currentUser?.avatarUrl ?? me.user.avatarUrl ?? null,
       avatarAttachmentId: currentUser?.avatarAttachmentId ?? me.user.avatarAttachmentId ?? null,
       isViewer: true,
@@ -108,7 +108,7 @@ export const resolvePeopleDirectory = (
       .filter((user) => user.id !== me.user.id)
       .map((user) => ({
         id: user.id,
-        label: personDisplayName(user),
+        label: userDisplayLabel(user.displayName),
         avatarUrl: user.avatarUrl,
         avatarAttachmentId: user.avatarAttachmentId,
       })),

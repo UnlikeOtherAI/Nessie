@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import type { MetaGraphClient } from '@nessie/comms-meta'
 import { CLIENTS_REPLY_PURPOSE, type CommsAgentMode } from '@nessie/schemas'
-import { setCommsEndpointAgentAccess } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, setCommsEndpointAgentAccess } from '@nessie/team-admin'
 
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
 import { processCommsMetaWebhookJob } from '../../src/control/comms-meta-webhook.js'
@@ -85,11 +85,14 @@ const cleanUp = async (fixture: WorkerMetaFixture, agentId: string) => {
 export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Promise<void> =>
   withWorkerMetaChannel(async (base) => {
     const { prisma } = base
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: base.facebookEndpointId } })
     const agent = await prisma.agent.create({
-      data: { name: 'Juno', organizationId: base.organizationId, ownerUserId: base.memberId, visibility: 'team' },
+      data: { name: 'Juno', organizationId: base.organizationId, teamId: endpoint.teamId,
+        agentKind: 'shared', ownerUserId: base.memberId, visibility: 'team' },
       select: { id: true },
     })
     const meta = fakeWorkerMetaClient({ customerProfile: async () => ({ displayName: 'Jana Nováková', pictureUrl: null }) })
+    const personDisplays = createLivePersonDisplayResolver()
     const fixture: ClientsFixture = {
       ...base,
       agentId: agent.id,
@@ -128,16 +131,17 @@ export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Pr
             requestId: randomUUID(),
             ...(input.wake === false ? {} : { purpose: CLIENTS_REPLY_PURPOSE }),
           },
-          tenant: { organizationId: base.organizationId },
+          tenant: { organizationId: base.organizationId, teamId: endpoint.teamId },
         },
         agentId: agent.id,
         agentKind: 'shared',
         atRestEncryptionKeyRing: META_WORKER_ENCRYPTION,
-        channel: { id: randomUUID(), organizationId: base.organizationId },
+        channel: { id: randomUUID(), organizationId: base.organizationId, teamId: endpoint.teamId },
         commsMetaClient: input.client === undefined ? meta.client : input.client,
         consumedSources: createConsumedSourceSink(),
         ledgerIdentity: null,
         prisma,
+        personDisplays,
         realtimeTransport: { publishWs: async () => undefined },
         run: { id: input.runId ?? randomUUID(), interactive: false, messageId: randomUUID(), threadId: randomUUID() },
         runContext: { commsConversationId: input.conversationId ?? null },

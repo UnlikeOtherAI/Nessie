@@ -5,7 +5,7 @@ import type {
   WebsiteChatHandling,
   WebsiteChatLimits,
 } from '@nessie/schemas'
-import { commsAgentRoleAuthorized, COMMS_WEB_CLOSED_STATES } from '@nessie/team-admin'
+import { prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps, COMMS_WEB_CLOSED_STATES } from '@nessie/team-admin'
 
 /*
  * Who answers a website chat, as the visitor's panel says it: the channel's
@@ -28,6 +28,7 @@ export type AutoAgent = { agentId: string; name: string }
 export const findAutoAgent = async (
   prisma: PrismaClient,
   widget: { endpointId: string; organizationId: string; limits: WebsiteChatLimits },
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<AutoAgent | null> => {
   if (widget.limits.autoRepliesPaused) return null
   const row = await prisma.commsEndpointAgentAccess.findFirst({
@@ -35,10 +36,16 @@ export const findAutoAgent = async (
     select: { agentId: true, grantedByUserId: true, agent: { select: { name: true } } },
   })
   if (!row) return null
-  const authorized = await commsAgentRoleAuthorized(prisma, {
-    endpointId: widget.endpointId, grantedByUserId: row.grantedByUserId, organizationId: widget.organizationId,
-  })
-  return authorized ? { agentId: row.agentId, name: row.agent.name } : null
+  const endpoint = await prisma.commsEndpoint.findUnique({ where: { id: widget.endpointId }, select: { teamId: true } })
+  if (!endpoint) return null
+  try {
+    const authority = await prepareCommsAgentEndpointAuthority(prisma, { endpointId: widget.endpointId,
+      organizationId: widget.organizationId, teamId: endpoint.teamId, agentId: row.agentId }, deps)
+    return await authority(prisma) ? { agentId: row.agentId, name: row.agent.name } : null
+  } catch (error) {
+    if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return null
+    throw error
+  }
 }
 
 /**

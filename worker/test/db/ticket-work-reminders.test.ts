@@ -14,6 +14,7 @@ import { sweepDueAgentReminders } from '../../src/control/agent-reminder-fire.js
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import {
   drainTicketJobs,
@@ -105,9 +106,9 @@ runDatabaseTest('a ticket reminder fires as the record\'s own ticket.work wake, 
   const [reminder] = await pendingOf(prisma, { workId: work.id })
   await dueNow(prisma, reminder!.id)
 
-  await sweepDueAgentReminders(prisma, { limit: 20 })
+  await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
   // A second tick finds nothing left to fire: the claim was one.
-  await sweepDueAgentReminders(prisma, { limit: 20 })
+  await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
 
   const fired = await prisma.agentReminder.findUniqueOrThrow({ where: { id: reminder!.id } })
   assert.equal(fired.status, 'fired')
@@ -162,8 +163,8 @@ runDatabaseTest('a ticket reminder fires as the record\'s own ticket.work wake, 
   assert.match(ended.output, /work has ended/)
 })
 
-/** A shared agent's run in an ordinary room, started by a person who is talking to it. */
-const personRunContext = async (
+/** A shared agent's autonomous run in an ordinary room. */
+const agentRunContext = async (
   prisma: PrismaClient,
   s: TicketWorkSeed,
   threadId: string,
@@ -171,9 +172,9 @@ const personRunContext = async (
   principalUserId?: string,
 ): Promise<BuiltinToolRuntimeContext> => onRealRun(prisma, {
   actorContext: {
-    actor: { actorId: s.editorId, actorType: 'user', roles: ['member'] },
-    actionContext: { effectiveUserId: s.editorId, requestId: randomUUID() },
-    tenant: { organizationId: s.organizationId },
+    actor: { actorId: s.agentId, actorType: 'agent', roles: ['system'] },
+    actionContext: { purpose: AGENT_REMINDER_PURPOSE, requestId: randomUUID() },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
   },
   agentId: s.agentId,
   agentKind: 'shared',
@@ -197,7 +198,7 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId, title: 'Release' } })
-  const context = await personRunContext(prisma, s, thread.id, { id: s.channelId })
+  const context = await agentRunContext(prisma, s, thread.id, { id: s.channelId })
 
   const set = await executeBuiltinTool('check_back_in', { minutes: 20, note: 'see if the release went out' }, context)
   assert.equal(set.success, true, set.output)
@@ -260,7 +261,7 @@ runDatabaseTest('outside ticket work check_back_in is refused in a system conver
   const inDm = await executeBuiltinTool(
     'check_back_in',
     { minutes: 10, note: 'later' },
-    await personRunContext(prisma, s, dmThread.id, { id: dm.id, systemChannelType: 'personal_assistant' }),
+    await agentRunContext(prisma, s, dmThread.id, { id: dm.id, systemChannelType: 'personal_assistant' }),
   )
   assert.equal(inDm.success, false)
   assert.match(inDm.output, /refused in a direct conversation with the Personal Assistant, the Agent Designer/)
@@ -269,13 +270,13 @@ runDatabaseTest('outside ticket work check_back_in is refused in a system conver
   const presence = await executeBuiltinTool(
     'check_back_in',
     { minutes: 10, note: 'later' },
-    await personRunContext(prisma, s, thread.id, { id: s.channelId }, s.editorId),
+    await agentRunContext(prisma, s, thread.id, { id: s.channelId }, s.editorId),
   )
   assert.equal(presence.success, false)
   assert.match(presence.output, /while you speak for a person in this room/)
   assert.equal(await prisma.agentReminder.count({ where: { agentId: s.agentId } }), 0, 'nothing was set')
 
-  const context = await personRunContext(prisma, s, thread.id, { id: s.channelId })
+  const context = await agentRunContext(prisma, s, thread.id, { id: s.channelId })
   for (let index = 0; index < AGENT_REMINDER_CAPS.pendingPerThread; index += 1) {
     assert.equal(
       (await executeBuiltinTool('check_back_in', { minutes: 10 + index, note: `step ${index}` }, context)).success,
@@ -299,7 +300,7 @@ runDatabaseTest('outside ticket work check_back_in is refused in a system conver
   const overDay = await executeBuiltinTool(
     'check_back_in',
     { minutes: 10, note: 'tomorrow' },
-    await personRunContext(prisma, s, other.id, { id: s.channelId }),
+    await agentRunContext(prisma, s, other.id, { id: s.channelId }),
   )
   assert.equal(overDay.success, false)
   assert.match(overDay.output, /already set 24 reminders today/)

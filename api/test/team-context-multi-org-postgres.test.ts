@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
 import {
   resolveUoaLocalSessionContext,
-  UoaLocalSessionBindingError,
 } from '../src/services/uoa-session-context.js'
+import { UoaSessionAdmissionError } from '../src/services/uoa-session-admission.js'
+import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 import { resolveUoaTeamContext } from '../src/services/team-context.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -27,7 +28,7 @@ runDatabaseTest('one principal, two UOA organisations, two isolated local tenant
   const email = `multi-org-${suffix}@example.com`
   const uoaSub = `uoa-sub-multi-${suffix}`
   t.after(async () => {
-    await prisma.user.deleteMany({ where: { email } })
+    await prisma.user.deleteMany({ where: { uoaSub } })
     await prisma.organization.deleteMany({
       where: { externalOrgId: { in: [extOrgA, extOrgB] } },
     })
@@ -45,7 +46,7 @@ runDatabaseTest('one principal, two UOA organisations, two isolated local tenant
       activeOrgId: input.extOrgId,
       activeTeamId: input.extTeamId,
       teamIds: [input.extTeamId],
-      teamRoles: {},
+      teamRoles: { [input.extTeamId]: 'member' },
       ...(input.orgRole ? { orgRole: input.orgRole } : {}),
     },
   })
@@ -100,7 +101,8 @@ runDatabaseTest('one principal, two UOA organisations, two isolated local tenant
     },
     select: { role: true },
   })
-  assert.equal(memberRow?.role, 'member')
+  assert.equal(memberRow, null)
+  assert.equal(await prisma.teamMember.count({ where: { userId: a.userId } }), 0)
 
   // Session binding: a proof for org A resolves org A's team…
   const tokenVersion = 5
@@ -115,29 +117,28 @@ runDatabaseTest('one principal, two UOA organisations, two isolated local tenant
       lastVerifiedAt: new Date(),
     },
   })
+  const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
+    configUrl: 'https://nessie.test/config', kid: 'test', clientSecret: 'fixture',
+    privateKeyPem: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
+      type: 'pkcs8', format: 'pem' }).toString() }
+  const original = await createUoaAssuranceFixture({ organizationId: extOrgA,
+    subject: uoaSub, teamId: teamA, tokenVersion }, settings)
+  t.after(() => original.close())
+  const deps = original.depsFor({ org: { org_id: extOrgA, org_role: 'member', teams: [teamA],
+    team_roles: { [teamA]: 'member' } } })
   const bound = await resolveUoaLocalSessionContext(prisma, {
-    identity: {
-      organizationId: extOrgA,
-      subject: uoaSub,
-      teamId: teamA,
-      tokenVersion,
-    },
+    identity: original.identity,
     userId: a.userId,
-  })
+  }, deps)
   assert.equal(bound.organizationId, a.organizationId)
   assert.equal(bound.teamId, a.teamId)
   // …and a proof claiming org A can NEVER reach org B's team, even though the
   // user is an active member of both organisations.
   await assert.rejects(
     resolveUoaLocalSessionContext(prisma, {
-      identity: {
-        organizationId: extOrgA,
-        subject: uoaSub,
-        teamId: teamB,
-        tokenVersion,
-      },
+      identity: { ...original.identity, teamId: teamB },
       userId: a.userId,
-    }),
-    UoaLocalSessionBindingError,
+    }, deps),
+    (error: unknown) => error instanceof UoaSessionAdmissionError && error.reason === 'refused',
   )
 })

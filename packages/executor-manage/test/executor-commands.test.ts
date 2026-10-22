@@ -30,6 +30,7 @@ test('command payload and terminal result are encrypted at rest and receipt tran
   const state: Record<string, unknown> = {
     binding: {
       capabilityRevision: { revision: 1 },
+      executor: { organization: { externalOrgId: null } },
       fence: BigInt(7),
       operationKey: 'sandbox.stop',
     },
@@ -107,7 +108,9 @@ test('command payload and terminal result are encrypted at rest and receipt tran
       }, reviewStatus: 'active' }),
     },
     executorTeamAccess: { findUnique: async () => null },
-  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    organizationMember: { findUnique: async () => ({ deactivatedAt: null, role: 'member' }) },
     agent: { findFirst: async () => ({ toolPolicy: { 'executor.sandbox.stop': true } }) },
     run: {
       findUnique: async () => ({
@@ -454,7 +457,9 @@ const currentBindingPrisma = (
       }, reviewStatus: 'active' }),
     },
     executorTeamAccess: { findUnique: async () => null },
-  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    organizationMember: { findUnique: async () => ({ deactivatedAt: null, role: 'member' }) },
     run: {
       findUnique: async () => ({
         agentId: candidate.agentId,

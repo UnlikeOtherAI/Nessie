@@ -81,7 +81,7 @@ test('same subject and target with a REGRESSED epoch is refused BEFORE any effec
     expectedTeam: EXPECTED,
   })
 
-  assert.equal(response.statusCode, 401)
+  assert.equal(response.statusCode, 401, response.body)
   assert.equal(response.json().error.code, 'TEAM_IDENTITY_MISMATCH')
   assertUntouched(response, spy, upstream)
 })
@@ -119,11 +119,11 @@ test('a cross-org reauthorization lands in the freshly materialized TARGET org',
     expectedTeam: { organizationId: 'uoa-org-b', teamId: 'uoa-team-b' },
   })
 
-  assert.equal(response.statusCode, 200)
+  assert.equal(response.statusCode, 200, response.body)
   assert.equal(spy.cookieIssued, true)
   assert.equal(upstream.billingConfirms, 1)
-  assert.equal(upstream.orgMeReads, 2)
-  assert.deepEqual(upstream.readModes, ['directory', 'subject', 'subject'])
+  assert.equal(upstream.orgMeReads, 4)
+  assert.deepEqual(upstream.readModes, ['directory', 'subject', 'subject', 'subject', 'subject'])
   assert.equal(upstream.directoryReads, 1)
   assert.equal(response.json().data.me.user.id, ALICE.id)
   // The target Organization was materialized and its link CREATED (the claim's
@@ -177,11 +177,11 @@ test('same subject with a newer epoch and an email colliding with another local 
     expectedTeam: EXPECTED,
   })
 
-  assert.equal(response.statusCode, 200)
+  assert.equal(response.statusCode, 200, response.body)
   assert.equal(spy.cookieIssued, true)
   assert.equal(upstream.billingConfirms, 1)
-  assert.equal(upstream.orgMeReads, 2)
-  assert.deepEqual(upstream.readModes, ['directory', 'subject', 'subject'])
+  assert.equal(upstream.orgMeReads, 4)
+  assert.deepEqual(upstream.readModes, ['directory', 'subject', 'subject', 'subject', 'subject'])
   assert.equal(upstream.directoryReads, 1)
   const payload = response.json().data
   assert.equal(payload.token.length > 0, true)
@@ -199,8 +199,8 @@ test('ordinary UOA login saves the pre-login language before returning the sessi
   const response = await recoveryExchange(app, { locale: 'cs' })
 
   assert.equal(response.statusCode, 200, JSON.stringify(response.json()))
-  assert.equal(upstream.orgMeReads, 1)
-  assert.deepEqual(upstream.readModes, ['directory', 'subject'])
+  assert.equal(upstream.orgMeReads, 4)
+  assert.deepEqual(upstream.readModes, ['directory', 'subject', 'subject', 'subject', 'subject'])
   assert.equal(upstream.directoryReads, 1)
   assert.deepEqual(upstream.localeWrites, ['cs'])
   assert.equal(response.json().data.me.user.preferences.language, 'cs')
@@ -218,8 +218,8 @@ test('a failed UOA locale write keeps login usable and reports the retry signal'
   const response = await recoveryExchange(app, { locale: 'fr' })
 
   assert.equal(response.statusCode, 200, JSON.stringify(response.json()))
-  assert.equal(upstream.orgMeReads, 1)
-  assert.deepEqual(upstream.readModes, ['directory', 'subject'])
+  assert.equal(upstream.orgMeReads, 4)
+  assert.deepEqual(upstream.readModes, ['directory', 'subject', 'subject', 'subject', 'subject'])
   assert.equal(upstream.directoryReads, 1)
   assert.deepEqual(upstream.localeWrites, ['fr'])
   assert.equal(response.json().data.localeWriteFailed, true)

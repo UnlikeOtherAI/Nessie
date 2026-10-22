@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import type { EncryptionKeyRingInput, PgRealtimeTransport } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import { publishClientsQuestionDelivery } from './control/clients-question-delivery.js'
 import { COMMS_META_VERIFY_SWEEP_TOPIC } from '@nessie/schemas'
 
@@ -33,6 +34,8 @@ const startMetaVerifySweep = (deps: { prisma: PrismaClient; abortSignal: AbortSi
 
 const startQuestionAnswerRecovery = (deps: {
   prisma: PrismaClient; abortSignal: AbortSignal; realtimeTransport: PgRealtimeTransport
+  humanAuthorityAdmission?: HumanAuthorityAdmission
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
 }) => {
   let running = false
   let cursor: string | null = null
@@ -40,7 +43,8 @@ const startQuestionAnswerRecovery = (deps: {
     if (running || deps.abortSignal.aborted) return
     running = true
     try { cursor = await recoverClientsQuestionAnswers(deps.prisma, cursor,
-      runId => publishClientsQuestionDelivery(deps.prisma, deps.realtimeTransport, runId)) } catch (error) {
+      runId => publishClientsQuestionDelivery(deps.prisma, deps.realtimeTransport, runId),
+      { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver }) } catch (error) {
       console.error('[worker.clients-question-recovery] maintenance failed', error)
     } finally { running = false }
   }
@@ -52,6 +56,10 @@ const startQuestionAnswerRecovery = (deps: {
 
 /** Clients' own timers: the Meta verify sweep where Meta is configured, and the newsletter sweep always. */
 export const startClientsSweeps = (deps: {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
+  personDisplays?: LivePersonDisplayResolver
+
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   prisma: PrismaClient
   encryptionSecret: EncryptionKeyRingInput
   abortSignal: AbortSignal

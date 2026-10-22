@@ -6,9 +6,9 @@ import {
   generateAgentCredentialToken,
   generateAgentRefreshToken,
   hashAgentCredential,
-  liveCredentialHolder,
   type MintedAgentCredential,
 } from './agent-credential.js'
+import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
 
 /**
  * The token endpoint's two answers after the code exchange: a refresh, and a
@@ -38,7 +38,7 @@ export const tokenResponse = (minted: MintedAgentCredential): Record<string, unk
 
 export type RefreshResult =
   | { credential: MintedAgentCredential; kind: 'issued' }
-  | { kind: 'invalid_grant' | 'invalid_scope' }
+  | { kind: 'invalid_grant' | 'invalid_scope' | 'temporarily_unavailable' }
 
 /**
  * Replace a credential's access and refresh tokens.
@@ -65,7 +65,12 @@ export const refreshAgentAccessCredential = async (
       return { kind: 'invalid_scope' }
     }
   }
-  if (!(await liveCredentialHolder(prisma, credential))) return { kind: 'invalid_grant' }
+  const authority = await readDelegatedCredentialAuthority(prisma, {
+    userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
+    identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
+  })
+  if (authority.status === 'unavailable') return { kind: 'temporarily_unavailable' }
+  if (authority.status !== 'allowed') return { kind: 'invalid_grant' }
 
   const token = generateAgentCredentialToken()
   const refreshToken = generateAgentRefreshToken()

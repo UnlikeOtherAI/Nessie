@@ -17,6 +17,8 @@
  * attack, not who is permitted to type.
  */
 
+import { isDeepStrictEqual } from 'node:util'
+import { currentDashboardActor } from './dashboard-actor.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   DashboardOutputColumnsSchema,
@@ -25,11 +27,11 @@ import {
 import { compileSandboxedJmespath } from '@nessie/team-admin'
 import {
   buildSourceUrl,
-  probeDashboardSource,
   type DashboardEgressPolicy,
-  type DashboardProbeResult,
-} from '../index.js'
-import { DashboardServiceError, type DashboardContext } from './dashboards.js'
+} from '../source-fetch.js'
+import { probeDashboardSource, type DashboardProbeResult } from '../probe.js'
+import { captureDashboardSourceEpoch, prepareDashboardSourceAuthority, consumeDashboardSourceAuthority } from './dashboard-source-authority.js'
+import { dashboardTransactionContext, DashboardServiceError, type DashboardContext } from './dashboards.js'
 import {
   dashboardSourceWhere, selectedDashboardSourceTeam, canReadDashboardSourceBasis,
 } from './dashboard-source-access.js'
@@ -83,6 +85,7 @@ const assertInterval = (mode: string, minutes: number | undefined): void => {
 }
 
 export type CreateSourceInput = {
+  sourceId?: string
   name: string
   origin: string
   path?: string
@@ -109,25 +112,54 @@ export const createDashboardSource = async (
   // be fetched cannot be saved and left to fail silently on a schedule.
   buildSourceUrl({ origin: input.origin, path: input.path ?? '/' }, policy)
 
-  try {
-    return await prisma.dashboardDataSource.create({
-      data: {
-        organizationId: actor.organizationId,
-        teamId: selectedDashboardSourceTeam(context),
-        name: input.name,
-        origin: input.origin,
-        path: input.path ?? '/',
-        queryParams: (input.queryParams ?? null) as Prisma.InputJsonValue,
-        transform: input.transform,
-        outputColumns: columns as unknown as Prisma.InputJsonValue,
-        refreshMode,
-        intervalMinutes: refreshMode === 'interval' ? (input.intervalMinutes ?? null) : null,
+  if (input.sourceId) {
+    const save = async (tx: Prisma.TransactionClient) => {
+      await tx.$queryRaw`SELECT id FROM dashboard_data_sources WHERE id = ${input.sourceId}::uuid FOR UPDATE`
+      const current = await tx.dashboardDataSource.findFirst({
+        where: { ...dashboardSourceWhere(context), id: input.sourceId, kind: 'http' },
+      })
+      if (!current) throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
+      // An explicit edit may retire an old secret, but cannot adopt its authority.
+      const needsCredential = Boolean(current.credentialRef)
+      const source = await tx.dashboardDataSource.update({ where: { id: current.id }, data: {
+        name: input.name, origin: input.origin, path: input.path ?? '/',
+        queryParams: (input.queryParams ?? {}) as Prisma.InputJsonValue,
+        transform: input.transform, outputColumns: columns as unknown as Prisma.InputJsonValue,
+        refreshMode, intervalMinutes: input.intervalMinutes ?? null,
         nextRunAt: refreshMode === 'interval' ? new Date() : null,
-        authorityUserId: actor.userId,
-        createdByType: input.createdByType ?? 'user',
-        createdBy: actor.userId,
-      },
-    })
+        ...(needsCredential ? { credentialRef: null, credentialMode: null, credentialHeader: null,
+          currentAuthorityEpochId: null, refreshAttemptId: null, claimedAt: null, nextRunAt: null,
+          lastErrorCode: 'SOURCE_CREDENTIAL_REVOKED' } : {}),
+      } })
+      if (!needsCredential) await captureDashboardSourceEpoch(dashboardTransactionContext(context, tx), source)
+      return source
+    }
+    return '$transaction' in prisma ? prisma.$transaction(save) : save(prisma)
+  }
+  try {
+    const create = async (tx: Prisma.TransactionClient) => {
+      const source = await tx.dashboardDataSource.create({
+        data: {
+          organizationId: actor.organizationId,
+          teamId: selectedDashboardSourceTeam(context),
+          name: input.name,
+          origin: input.origin,
+          path: input.path ?? '/',
+          queryParams: (input.queryParams ?? null) as Prisma.InputJsonValue,
+          transform: input.transform,
+          outputColumns: columns as unknown as Prisma.InputJsonValue,
+          refreshMode,
+          intervalMinutes: refreshMode === 'interval' ? (input.intervalMinutes ?? null) : null,
+          nextRunAt: refreshMode === 'interval' ? new Date() : null,
+          authorityUserId: actor.userId,
+          createdByType: input.createdByType ?? 'user',
+          createdBy: actor.userId,
+        },
+      })
+      await captureDashboardSourceEpoch(dashboardTransactionContext(context, tx), source)
+      return source
+    }
+    return '$transaction' in prisma ? await prisma.$transaction(create) : await create(prisma)
   } catch (error) {
     // A duplicate name is an author mistake, not a server fault, and the
     // message has to name the collision or a caller cannot fix it.
@@ -146,6 +178,7 @@ export const createDashboardSource = async (
 }
 
 export const listDashboardSources = async (context: DashboardContext) => {
+  await currentDashboardActor(context.prisma, context.actor, context.membership.selectedTeamId)
   const sources = await context.prisma.dashboardDataSource.findMany({
     where: dashboardSourceWhere(context),
     orderBy: { name: 'asc' },
@@ -191,6 +224,7 @@ export const probeSource = async (
   credentials: CredentialStore,
 ): Promise<DashboardProbeResult> => {
   const { prisma } = context
+  await currentDashboardActor(prisma, context.actor, context.membership.selectedTeamId)
   selectedDashboardSourceTeam(context)
 
   if (input.sourceId) {
@@ -200,14 +234,28 @@ export const probeSource = async (
     if (!source || source.kind !== 'http' || !source.origin || !source.path || !source.transform) {
       throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
     }
+    if ((input.origin !== undefined && input.origin !== source.origin)
+      || (input.path !== undefined && input.path !== source.path)
+      || (input.queryParams !== undefined && !isDeepStrictEqual(input.queryParams, source.queryParams))
+      || (input.transform !== undefined && input.transform !== source.transform)
+      || (input.outputColumns !== undefined
+        && !isDeepStrictEqual(assertColumns(input.outputColumns), assertColumns(source.outputColumns)))) {
+      throw new DashboardServiceError(409, 'SOURCE_SAVE_REQUIRED', 'Save changes before probing this source.')
+    }
+    const prepared = await prepareDashboardSourceAuthority(prisma, source, { reader: context.actor.sourceActor })
+    const check = (tx: Prisma.TransactionClient) => consumeDashboardSourceAuthority(tx, prepared)
+    await ('$transaction' in prisma ? prisma.$transaction(check) : check(prisma))
     const secret = source.credentialRef ? await credentials.resolve(source.credentialRef) : null
-    return probeDashboardSource(
+    if (source.credentialRef && !secret) throw new DashboardServiceError(403,
+      'SOURCE_CREDENTIAL_REENTRY_REQUIRED', 'Enter the credential again before using this source.')
+    await ('$transaction' in prisma ? prisma.$transaction(check) : check(prisma))
+    const result = await probeDashboardSource(
       {
         origin: source.origin,
         path: source.path,
         queryParams: source.queryParams as Record<string, string> | null,
-        transform: input.transform ?? source.transform,
-        columns: assertColumns(input.outputColumns ?? source.outputColumns),
+        transform: source.transform,
+        columns: assertColumns(source.outputColumns),
         ...(secret && source.credentialMode
           ? {
             credential: {
@@ -220,6 +268,8 @@ export const probeSource = async (
       },
       policy,
     )
+    await ('$transaction' in prisma ? prisma.$transaction(check) : check(prisma))
+    return result
   }
 
   if (!input.origin || !input.transform || !input.outputColumns) {
@@ -264,7 +314,7 @@ export const setSourceCredential = async (
 
   const source = await prisma.dashboardDataSource.findFirst({
     where: { ...dashboardSourceWhere(context), id: input.sourceId },
-    select: { id: true, credentialRef: true, kind: true, origin: true, path: true },
+
   })
   if (!source || source.kind !== 'http' || !source.origin || !source.path) {
     throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
@@ -280,22 +330,27 @@ export const setSourceCredential = async (
     throw new DashboardServiceError(400, 'DASHBOARD_CREDENTIAL_EMPTY', 'the credential is empty')
   }
 
+  await currentDashboardActor(prisma, actor, context.membership.selectedTeamId)
   const ref = await credentials.put(actor.organizationId, input.plaintext)
-  const previous = source.credentialRef
-
-  await prisma.dashboardDataSource.update({
-    where: { id: source.id },
-    data: {
-      credentialRef: ref,
-      credentialMode: input.mode,
-      credentialHeader: input.headerName ?? null,
-      // The authority becomes whoever attached the key: refreshes now run under
-      // their access, and that is what the audience is told.
-      authorityUserId: actor.userId,
-    },
-  })
-
-  if (previous) await credentials.delete(previous).catch(() => undefined)
+  try {
+    const save = async (tx: Prisma.TransactionClient) => {
+      await tx.$queryRaw`SELECT id FROM dashboard_data_sources WHERE id = ${source.id}::uuid FOR UPDATE`
+      const current = await tx.dashboardDataSource.findFirst({
+        where: { ...dashboardSourceWhere(context), id: source.id },
+      })
+      if (!current || current.updatedAt.getTime() !== source.updatedAt.getTime()) {
+        throw new DashboardServiceError(409, 'SOURCE_CHANGED', 'Save the credential again for the current source.')
+      }
+      const next = await tx.dashboardDataSource.update({ where: { id: source.id }, data: {
+        credentialRef: ref, credentialMode: input.mode, credentialHeader: input.headerName ?? null,
+      } })
+      await captureDashboardSourceEpoch(dashboardTransactionContext(context, tx), next)
+    }
+    await ('$transaction' in prisma ? prisma.$transaction(save) : save(prisma))
+  } catch (error) {
+    await credentials.delete(ref).catch(() => undefined)
+    throw error
+  }
 
   return { attached: true as const, mode: input.mode, headerName: input.headerName ?? null }
 }
@@ -324,43 +379,28 @@ export const updateSourceEndpoint = async (
   const nextPath = input.path ?? source.path
   buildSourceUrl({ origin: nextOrigin, path: nextPath }, policy)
 
-  const originChanged = nextOrigin !== source.origin
-  if (originChanged && source.credentialRef) {
-    await credentials.delete(source.credentialRef).catch(() => undefined)
+  const changed = nextOrigin !== source.origin || nextPath !== source.path
+  const save = async (tx: Prisma.TransactionClient) => {
+    await tx.$queryRaw`SELECT id FROM dashboard_data_sources WHERE id = ${source.id}::uuid FOR UPDATE`
+    const current = await tx.dashboardDataSource.findUniqueOrThrow({ where: { id: source.id } })
+    if (current.updatedAt.getTime() !== source.updatedAt.getTime()) {
+      throw new DashboardServiceError(409, 'SOURCE_CHANGED', 'Save the current source again.')
+    }
+    const next = await tx.dashboardDataSource.update({ where: { id: source.id }, data: {
+      origin: nextOrigin, path: nextPath,
+      ...(changed && source.credentialRef ? { currentAuthorityEpochId: null,
+        refreshAttemptId: null, credentialRef: null, credentialMode: null, credentialHeader: null,
+        refreshMode: 'manual', intervalMinutes: null, nextRunAt: null,
+        lastErrorCode: 'SOURCE_CREDENTIAL_REVOKED' } : {}),
+    } })
+    if (!source.credentialRef) await captureDashboardSourceEpoch(dashboardTransactionContext(context, tx), next)
+    return next
   }
-
-  return prisma.dashboardDataSource.update({
-    where: { id: source.id },
-    data: {
-      origin: nextOrigin,
-      path: nextPath,
-      ...(originChanged && source.credentialRef
-        ? {
-          credentialRef: null,
-          credentialMode: null,
-          credentialHeader: null,
-          refreshMode: 'manual' as const,
-          intervalMinutes: null,
-          nextRunAt: null,
-          lastErrorCode: 'SOURCE_CREDENTIAL_REVOKED',
-        }
-        : {}),
-    },
-  })
-}
-
-export const resolveSourceCredential = async (
-  source: { credentialRef: string | null; credentialMode: string | null; credentialHeader: string | null },
-  credentials: CredentialStore,
-) => {
-  if (!source.credentialRef || !source.credentialMode) return null
-  const value = await credentials.resolve(source.credentialRef)
-  if (!value) return null
-  return {
-    mode: source.credentialMode as 'bearer' | 'header',
-    ...(source.credentialHeader ? { headerName: source.credentialHeader } : {}),
-    value,
-  }
+  // Historical epochs retain encrypted custody; an endpoint edit never moves it.
+  void credentials
+  const saved = await ('$transaction' in prisma ? prisma.$transaction(save) : save(prisma))
+  return { id: saved.id, name: saved.name, origin: saved.origin, path: saved.path,
+    lastErrorCode: saved.lastErrorCode }
 }
 
 export type { PrismaClient }

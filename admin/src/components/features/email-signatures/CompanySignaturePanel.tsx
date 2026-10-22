@@ -40,7 +40,8 @@ export const CompanySignaturePanel = () => {
         const dirty = value !== stored
         const identity = sampleIdentity(
           loaded.fields,
-          { fullName: me?.user.displayName ?? '', email: me?.user.email ?? '' },
+          { fullName: me?.auth.providerType === 'uoa' ? '' : me?.user.displayName ?? '',
+            email: me?.user.email ?? '' },
           myValues.data?.values ?? {},
         )
         return (

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { EMAIL_EXTRACTION_VERSION, emailSourceHash, extractNewEmailText, isOversizeEmailStub, type ParsedEmail } from '@nessie/agent-mail'
 import { chunkPlainText } from '@nessie/knowledge'
-import type { DecisionModelClient, ModelClient } from '@nessie/runtime'
+import { QueueRetryAfterError, type DecisionModelClient, type ModelClient } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS, redactDetectedSecrets } from '@nessie/schemas'
 import { emailAuthorizationHash, recoverEmailProcessing } from './processing-recovery.js'
 import { assertMailboxExecutionAuthority, mailboxExecutionOrigin } from './authority.js'
@@ -65,7 +65,7 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
   }
   const mailbox = source.mailbox
   const { origin, authorizerId } = mailboxExecutionOrigin(mailbox)
-  const authority = () => assertMailboxExecutionAuthority(deps.prisma, mailbox)
+  const authority = () => assertMailboxExecutionAuthority(deps.prisma, mailbox, deps)
   const usage = {
     actorId: mailbox.agentId, actorType: 'service' as const, agentId: mailbox.agentId,
     channelId: mailbox.channelId, organizationId: mailbox.organizationId, teamId: mailbox.teamId,
@@ -129,7 +129,11 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
           } })
         })
       }
-    } catch {
+    } catch (error) {
+      if (error instanceof QueueRetryAfterError) {
+        await deferAuthority(deps.prisma, claim, 'index', admitted.indexAttempts, error)
+        return
+      }
       await retryState(deps.prisma, claim, 'index', admitted.indexAttempts)
     }
   }
@@ -199,7 +203,11 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
             fromAddressCount: 0,
           } as ParsedEmail)
         })
-      } catch {
+      } catch (error) {
+        if (error instanceof QueueRetryAfterError) {
+          await deferAuthority(deps.prisma, claim, 'admission', admitted.admissionAttempts, error)
+          return
+        }
         await retryState(deps.prisma, claim, 'admission', admitted.admissionAttempts)
       }
     }
@@ -207,6 +215,17 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
   await deps.prisma.emailMessageProcessing.updateMany({ where: { messageId: source.id,
     version: claim.version, leaseToken: claim.leaseToken }, data: { leaseToken: null, leaseUntil: null } })
 }
+
+const deferAuthority = async (
+  prisma: PrismaClient, claim: Claim, kind: 'index' | 'admission', attempts: number, error: QueueRetryAfterError,
+) => withLiveEmailClaim(prisma, claim, tx => tx.emailMessageProcessing.update({
+  where: { messageId: claim.messageId }, data: {
+    ...(kind === 'index' ? { indexState: 'pending', indexAttempts: Math.max(0, attempts - 1) }
+      : { admissionState: 'pending', admissionAttempts: Math.max(0, attempts - 1) }),
+    nextAttemptAt: new Date(Date.now() + error.delayMs), lastError: error.reason ?? 'email_authority_unavailable',
+    leaseToken: null, leaseUntil: null,
+  },
+}))
 
 const retryState = async (prisma: PrismaClient, claim: Claim, kind: 'index' | 'admission', attempts: number) => {
   await withLiveEmailClaim(prisma, claim, async (tx) => tx.emailMessageProcessing.update({

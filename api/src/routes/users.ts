@@ -1,5 +1,5 @@
-import { listUoaTeamDirectory, resolvePersonDirectoryTeam } from '../services/uoa-user-records.js'
-import { withUoaRosterSubjectAssertion } from '@nessie/team-admin'
+import { listSelectedTeamPeople } from '../services/selected-team-people.js'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 
 import type { FastifyInstance } from 'fastify'
@@ -16,13 +16,11 @@ import { sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
 import { requireUnboundMembershipManagement } from './membership-mode-gate.js'
 import {
   fetchUoaUserAvatar,
-  fetchUoaTeamPersonAvatar,
   resolveUoaAvatarSubject,
   UoaAvatarUnavailableError,
 } from '../services/uoa-avatar.js'
 import { sendLocalMembershipError } from './local-membership-errors.js'
 import {
-  uoaIdentityDirectory,
   type UoaIdentityDirectory,
 } from '../services/uoa-identity-directory.js'
 import {
@@ -45,7 +43,7 @@ import type { RouteDeps } from './types.js'
 export const registerUserRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  _identityDirectory: UoaIdentityDirectory = uoaIdentityDirectory,
+  identityDirectory: UoaIdentityDirectory = deps.uoaIdentityDirectory,
 ): void => {
   const {
     prisma,
@@ -92,10 +90,8 @@ export const registerUserRoutes = (
         return reply
       }
       try {
-        const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
-        if (!teamId) return sendApiError(reply, 403, 'TEAM_CONTEXT_REQUIRED', 'Select a team.')
-        const users = await listUoaTeamDirectory(prisma, { organizationId, teamId, identity,
-          viewerUserId: actorContext.actor.actorId, isAdmin: isOrganizationAdmin })
+        const users = await listSelectedTeamPeople(prisma,{organizationId,
+          teamId:selectedTeamIdOf(actorContext.tenant),identity},identityDirectory)
         return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
       } catch (error) {
         if (error instanceof UoaIdentityMappingError) {
@@ -347,21 +343,14 @@ export const registerUserRoutes = (
     }
 
     const { userId } = request.params as { userId: string }
+    const uoaSub = await resolveUoaAvatarSubject(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      userId,
+    })
+
     let image = null
     try {
-      const identity = actorContext.actionContext.uoaIdentity
-      const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
-      if (identity && teamId) {
-        const team = await resolvePersonDirectoryTeam(prisma, { organizationId: actorContext.tenant.organizationId,
-          teamId, identity, viewerUserId: actorContext.actor.actorId, isAdmin: isAdminActor(actorContext) })
-        const user = await prisma.user.findUnique({ where: { id: userId }, select: { uoaSub: true } })
-        image = user?.uoaSub ? await fetchUoaTeamPersonAvatar({ ...team, subject: user.uoaSub },
-          withUoaRosterSubjectAssertion(team, identity)) : null
-      } else {
-        const subject = await resolveUoaAvatarSubject(prisma, {
-          organizationId: actorContext.tenant.organizationId, userId })
-        image = subject ? await fetchUoaUserAvatar(subject) : null
-      }
+      image = uoaSub ? await fetchUoaUserAvatar(uoaSub) : null
     } catch (error) {
       if (error instanceof UoaAvatarUnavailableError) {
         request.log.warn({ err: error, userId }, 'uoa avatar relay failed')

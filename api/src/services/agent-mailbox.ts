@@ -4,7 +4,8 @@ import { buildPage, decodeKeysetCursor, encodeKeysetCursor, type AgentMailboxRec
   type PaginationMeta } from '@nessie/schemas'
 import { loadAgentMailbox, readMailboxSignatureSettings, resolveMailboxDisplayName,
   type MailboxRecord } from '@nessie/team-admin'
-import { queryAgentMailConversations, resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtime'
+import { queryAgentMailConversations, resolveAgentMailboxAuthority,
+  type MailboxViewer, type MailboxAuthorityDeps } from '@nessie/runtime'
 
 export const presentMailbox = (mailbox: MailboxRecord, signature: MailboxSignatureSettings): AgentMailboxRecord => ({
   address: mailbox.address, agentId: mailbox.agentId, channelId: mailbox.channelId,
@@ -21,19 +22,19 @@ export const presentMailboxWithSignature = async (
   presentMailbox(mailbox, await readMailboxSignatureSettings(prisma, { kind: 'agent', mailboxId: mailbox.id }))
 
 export const readableMailboxForAgent = async (
-  prisma: PrismaClient, input: MailboxViewer,
+  prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},
 ): Promise<MailboxRecord | null> => {
-  const authority = await resolveAgentMailboxAuthority(prisma, input)
+  const authority = await resolveAgentMailboxAuthority(prisma, input, deps)
   if (!authority.canRead) return null
   const mailbox = await loadAgentMailbox(prisma, { ...input, principalUserId: authority.principalUserId })
   return mailbox ? { ...mailbox, canManage: authority.canManage,
     displayName: await resolveMailboxDisplayName(prisma, { ...mailbox,
-      organizationId: input.organizationId, uoaIdentity: input.uoaIdentity }) } : null
+      organizationId: input.organizationId, uoaIdentity: input.uoaIdentity }, deps) } : null
 }
 export const manageableMailboxForAgent = async (
-  prisma: PrismaClient, input: MailboxViewer,
+  prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},
 ): Promise<MailboxRecord | null> => {
-  const mailbox = await readableMailboxForAgent(prisma, input)
+  const mailbox = await readableMailboxForAgent(prisma, input, deps)
   return mailbox?.canManage ? mailbox : null
 }
 

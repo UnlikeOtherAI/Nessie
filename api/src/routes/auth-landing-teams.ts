@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { LandingTeamsResponseSchema } from '@nessie/schemas'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -14,6 +15,7 @@ export const LANDING_TEAMS_PATH = '/api/auth/landing-teams'
 
 export type LandingTeamsRouteDeps = {
   prisma: PrismaClient
+  uoaAssuranceResolver?: UoaAssuranceResolver
   /** `NESSIE_LANDING_ORIGIN`: the exact origins this route answers. */
   landingOrigins: ReadonlySet<string>
   teamHostBaseDomain: string | undefined
@@ -72,9 +74,7 @@ export const registerAuthLandingTeamsRoute = (
           adminOrigin: deps.adminOrigin,
           teamHostBaseDomain: deps.teamHostBaseDomain,
           resolveTeamAddress: deps.resolveTeamAddress ?? resolveTeamAddressOrNull,
-          ...(deps.uoaDirectoryRefreshDeps
-            ? { uoaDirectoryRefreshDeps: deps.uoaDirectoryRefreshDeps }
-            : {}),
+          uoaDirectoryRefreshDeps: { assuranceResolver: deps.uoaAssuranceResolver, ...deps.uoaDirectoryRefreshDeps },
         })
       : []
     return createApiResponse(LandingTeamsResponseSchema.parse({ teams }))

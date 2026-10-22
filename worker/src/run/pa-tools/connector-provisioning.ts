@@ -249,7 +249,7 @@ export const runConnectorInstallTool = async (
       + CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION
   } else {
     testSummary = await runTestAndDescribe(context, ctx.organizationId, instance.id,
-      ctx.userId, ctx.access.selectedTeamId ?? '')
+      ctx.userId, ctx.access.selectedTeamId ?? '', ctx.actorContext)
   }
 
   return {
@@ -284,6 +284,7 @@ export const runConnectorAuthorizeTool = async (
     instance,
     selectedTeamIdOf(ctx.actorContext.tenant),
     ctx.access.role,
+    ctx.actorContext,
   )
   if (!allowed) {
     return {

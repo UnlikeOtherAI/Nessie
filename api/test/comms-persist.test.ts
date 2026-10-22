@@ -13,6 +13,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 test('reconnect preserves a stored refresh token when Google omits one', async () => {
   let credentialUpdate: Record<string, unknown> | undefined
   const transaction = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     commsConnection: {
       upsert: async () => ({ id: 'connection-1' }),
     },

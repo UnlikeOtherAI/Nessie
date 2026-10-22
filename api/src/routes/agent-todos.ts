@@ -105,7 +105,7 @@ export const registerAgentTodoRoutes = (
       ...agent,
       ...query,
       limit: query.limit ?? DEFAULT_PAGE_LIMIT,
-      visibility: deps.createAgentVisibilityScope(actorContext),
+      visibility: await deps.createAgentVisibilityScope(actorContext),
     })
     return reply.send(AgentTodoListResponseSchema.parse(
       createApiResponse(AgentTodoListItemSchema.array().parse(page.data), page.meta),
@@ -287,7 +287,7 @@ export const registerAgentTodoRoutes = (
     const todos = await listAgentTodos(deps.prisma, {
       ...agent,
       status: query.status,
-      visibility: deps.createAgentVisibilityScope(actorContext),
+      visibility: await deps.createAgentVisibilityScope(actorContext),
     })
     return createApiResponse(AgentTodoRecordSchema.array().parse(todos))
   })
@@ -339,7 +339,7 @@ export const registerAgentTodoRoutes = (
     const todo = await getAgentTodo(deps.prisma, {
       ...scope,
       todoId: params.todoId,
-      visibility: deps.createAgentVisibilityScope(actorContext),
+      visibility: await deps.createAgentVisibilityScope(actorContext),
     })
     if (!todo) {
       sendApiError(reply, 404, AGENT_TODO_ERROR_CODES.NOT_FOUND, 'To-do not found.')
@@ -373,7 +373,7 @@ export const registerAgentTodoRoutes = (
     const todo = await getAgentTodo(deps.prisma, {
       ...scope,
       todoId,
-      visibility: deps.createAgentVisibilityScope(actorContext),
+      visibility: await deps.createAgentVisibilityScope(actorContext),
     })
     if (!todo) {
       sendApiError(reply, 404, AGENT_TODO_ERROR_CODES.NOT_FOUND, 'To-do not found.')
@@ -444,7 +444,7 @@ export const registerAgentTodoRoutes = (
           actor: { id: actorContext.actor.actorId, type: 'user' },
           key: params.stepKey,
           todoId: params.todoId,
-          visibility: deps.createAgentVisibilityScope(actorContext),
+          visibility: await deps.createAgentVisibilityScope(actorContext),
         })
         await publishTodoUpdate(deps, scope, todo.id)
         return createApiResponse(AgentTodoRecordSchema.parse(todo))
@@ -477,7 +477,7 @@ export const registerAgentTodoRoutes = (
       const todo = await cancelAgentTodo(deps.prisma, {
         ...scope,
         todoId: params.todoId,
-        visibility: deps.createAgentVisibilityScope(actorContext),
+        visibility: await deps.createAgentVisibilityScope(actorContext),
       })
       await publishTodoUpdate(deps, scope, todo.id)
       return createApiResponse(AgentTodoRecordSchema.parse(todo))

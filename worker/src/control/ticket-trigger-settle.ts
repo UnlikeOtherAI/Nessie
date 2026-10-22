@@ -76,6 +76,8 @@ export const settleTicketDelivery = async (
     decision: SettledDecision
     /** The seam call for a start or a wake; absent for a skip. */
     act?: SeamAct
+    /** Dependency admission happened before locks; preserve its error through ordinary settlement. */
+    preparationError?: unknown
     claim?: SettleClaim
     retry?: RetryContext
   },
@@ -105,6 +107,7 @@ export const settleTicketDelivery = async (
         source: decision.source,
         triggerId,
       })
+      if (input.preparationError) throw input.preparationError
       if (decision.kind === 'skip') {
         await markSkipped(tx, delivery.id, payload, decision.reason)
         return

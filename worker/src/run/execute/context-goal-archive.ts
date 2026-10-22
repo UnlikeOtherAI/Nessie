@@ -43,7 +43,7 @@ export const authorizeGoalRevisionReceipt = async (deps: ExecutionDependencies,
     ? await loadArchivedGoalRevision(deps.prisma, payload.actorContext, revision.owner,
       revision.revision, revision.sha256)
     : await loadInheritedArchivedGoalRevision(deps.prisma, payload.actorContext, context.run.id,
-      revision.revision, revision.sha256)
+      revision.revision, revision.sha256, deps.humanAuthorityAdmission)
   if (hashJsonValue(block.sourceLineage) !== hashJsonValue(revision.sourceLineage)
     || hashJsonValue(receipt.basis) !== hashJsonValue(block.sourceLineage.basis)
     || hashJsonValue(receipt.privateSources) !== hashJsonValue(block.sourceLineage.privateSources)

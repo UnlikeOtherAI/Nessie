@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { PrismaClient } from '@prisma/client'
-import { runDatabaseTest } from './support.js'
+import { admitLocalActor, runDatabaseTest } from './support.js'
 import { seed, cleanup, buildContext, idFrom, idFromLink } from './designer-team-fixture.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runAgentUpdateTool } from '../../src/run/pa-tools/agent-config.js'
@@ -95,6 +95,7 @@ runDatabaseTest('project_create, agent_list and agent_trigger_create hand back l
     // agent_trigger_update announces the agent it changed.
     realtimeTransport: { publishWs: async () => undefined },
   } as unknown as BuiltinToolRuntimeContext
+  context.actorContext = await admitLocalActor(prisma, context.actorContext)
 
   // project_create → channel_create, with the projectId from the link and the
   // teamId from the result too — never only from the call's own arguments,

@@ -1,8 +1,10 @@
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import {
   beginDeepWaterPersonAction,
+  captureHumanAuthorityReference,
   type DeepWaterBriefRun,
   type LedgerAttribution,
 } from '@nessie/runtime'
@@ -80,7 +82,13 @@ export const withActionFixture = (name: string, body: (fixture: ActionFixture) =
         return { run: await watch.read(run.id), rs }
       },
       begin: async (run, action, actor = requester()) => {
-        const job = { organizationId: run.organizationId, runId: run.id, actionId: randomUUID(), actor, action }
+        const sourceActor = actor.userId === watch.ids.requester ? watch.sourceActor
+          : await prepareLocalFixtureActor(watch.prisma, {
+            ...watch.sourceActor, actor: { actorId: actor.userId, actorType: 'user', roles: [] },
+            actionContext: { ...watch.sourceActor.actionContext, effectiveUserId: actor.userId },
+          })
+        const job = { organizationId: run.organizationId, runId: run.id, actionId: randomUUID(),
+          actor, action, sourceActor }
         const started = await watch.prisma.$transaction((tx) => beginDeepWaterPersonAction(tx, { job }))
         if (started.kind !== 'started') throw new Error(`the action was not started (${started.kind})`)
         const [enqueued] = await watch.prisma.$queryRawUnsafe<Array<{ payload: unknown }>>(
@@ -92,14 +100,15 @@ export const withActionFixture = (name: string, body: (fixture: ActionFixture) =
       opening: (run) => {
         const action = run.scopeState?.pendingAction
         if (!action) throw new Error('a person brief is inserted with its opening action')
-        return {
+        return DeepWaterBriefActionJobPayloadSchema.parse({
           organizationId: run.organizationId,
           runId: run.id,
           actionId: action.actionId,
           acceptedAt: action.since,
           actor: requester(),
+          sourceActor: captureHumanAuthorityReference(watch.sourceActor),
           action: { kind: 'scope_start' },
-        }
+        })
       },
       perform: (payload) => runDeepWaterBriefAction(deps, payload, { attempt: 1 }),
     }

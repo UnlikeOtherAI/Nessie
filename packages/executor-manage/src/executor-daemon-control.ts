@@ -9,6 +9,8 @@ import {
   recordExecutorCommandReceiptInTransaction,
 } from './executor-command-results.js'
 import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
+import { readExecutorCommandAuthority, prepareExecutorCommandAuthority,
+  type ExecutorCommandAuthorityDeps } from './executor-command-authority.js'
 
 type DaemonControlIdentity = {
   connectionEpoch: string
@@ -33,20 +35,27 @@ export const pollAuthorizedExecutorCommand = async (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   input: DaemonPollInput,
   now = new Date(),
-): Promise<ExecutorCommandEnvelope | null> => authorizeExecutorDaemonControlCall(
-  prisma,
-  {
+  deps: ExecutorCommandAuthorityDeps = {},
+): Promise<ExecutorCommandEnvelope | null> => {
+  const startedAt = Date.now()
+  const control = {
     ...input,
     payload: {
       connectionEpoch: input.connectionEpoch,
       executorId: input.executorId,
       observedAt: input.observedAt,
     },
-    type: 'poll',
-  },
-  (tx) => pollExecutorCommandInTransaction(tx, encryptionSecret, input.executorId, now),
-  now,
-)
+    type: 'poll' as const,
+  }
+  const command = await authorizeExecutorDaemonControlCall(prisma, control,
+    tx => readExecutorCommandAuthority(tx, input.executorId, now), now)
+  if (!command) return null
+  const prepared = await prepareExecutorCommandAuthority(command, deps.humanAuthority)
+  if (!prepared) return null
+  const preparedAt = new Date(now.getTime() + Date.now() - startedAt)
+  return authorizeExecutorDaemonControlCall(prisma, control,
+    tx => pollExecutorCommandInTransaction(tx, encryptionSecret, input.executorId, preparedAt, prepared), preparedAt)
+}
 
 /** Optional active-command polls opt in to cancellation without changing an old daemon's response. */
 export const pollAuthorizedExecutorControl = async (
@@ -54,9 +63,10 @@ export const pollAuthorizedExecutorControl = async (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   input: DaemonPollInput,
   now = new Date(),
+  deps: ExecutorCommandAuthorityDeps = {},
 ): Promise<ExecutorDaemonCommandPollResponse> => {
   if (!input.activeCommand) {
-    return { command: await pollAuthorizedExecutorCommand(prisma, encryptionSecret, input, now) }
+    return { command: await pollAuthorizedExecutorCommand(prisma, encryptionSecret, input, now, deps) }
   }
   return authorizeExecutorDaemonControlCall(prisma, {
     ...input,

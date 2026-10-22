@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -162,4 +163,21 @@ dbTest('an accepted personal poll cannot return private input for a second provi
   const accepted = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })
   assert.equal(accepted.state, 'accepted')
   assert.ok(accepted.acceptedAt)
+})
+
+dbTest('an unavailable original authority preserves the queued attempt and recovers on the next signed poll', async t => {
+  const f = await personalAdmissionFixture(t)
+  const before = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })
+  const unavailable: HumanAuthorityAdmission = Object.assign(async () => ({ status: 'unavailable' as const }), {
+    prepare: async () => ({ decision: { status: 'unavailable' as const } }),
+    consume: async () => { throw new Error('Unavailable authority cannot produce a receipt') },
+  })
+  await assert.rejects(f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source }, undefined, unavailable),
+    (error: unknown) => error instanceof Error && 'statusCode' in error && error.statusCode === 503)
+  const held = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })
+  assert.equal(held.state, before.state)
+  assert.equal(held.dispatchFence, before.dispatchFence)
+  assert.deepEqual(held.encryptedRequest, before.encryptedRequest)
+  assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
+  assert.equal((await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })).state, 'leased')
 })

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
@@ -47,9 +48,9 @@ runDatabaseTest('project deletion dispatch shares the canonical soft delete and 
     channel: { id: randomUUID(), organizationId: organization.id, owningTeamId: team.id,
       systemChannelType: 'personal_assistant' },
     run: { id: randomUUID(), interactive: true },
-    actorContext: { actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
+    actorContext: await prepareLocalFixtureActor(prisma, { actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
       tenant: { organizationId: organization.id, teamId: team.id },
-      actionContext: { effectiveUserId: user.id, requestId: randomUUID() } },
+      actionContext: { effectiveUserId: user.id, requestId: randomUUID() } }),
   } as unknown as BuiltinToolRuntimeContext
   const deletable = await make('Member-owned project')
   const deleted = await PROJECT_STRUCTURE_TOOL_RUNNERS[toolId]!(context, { projectId: deletable.id })
@@ -85,6 +86,7 @@ runDatabaseTest('project deletion dispatch shares the canonical soft delete and 
     await assert.rejects(runProjectDeleteTool(rejected as BuiltinToolRuntimeContext,
       { projectId: untouched.id }), /live turn/)
   }
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
   const designer = { ...context, agentKind: 'shared', channel: {
     ...context.channel, systemChannelType: 'system_agent' }, runContext: {
     agent: { systemSlug: AGENT_DESIGNER_BLUEPRINT.slug }, channel: {

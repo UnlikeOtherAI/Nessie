@@ -1,6 +1,6 @@
 import type { InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
+import { createKelpieResumeHook } from '@nessie/team-admin/kelpie'
 import type { LoopResult } from '../agentic-loop.js'
 import type { RunInference } from './run-inference.js'
 import { applySuspendedState, persistSuspensionCheckpoint } from './run-suspend.js'
@@ -26,5 +26,11 @@ export const suspendRunForKelpie = async (
     invocations: input.loopResult.invocations,
   })
   // Admission already reserved this waiter: a process loss here is recovered by the sweep.
-  await deps.prisma.$transaction(tx => resumeKelpieJobInTransaction(tx, input.jobId), { timeout: 20_000 })
+  const owner = createKelpieResumeHook(deps.prisma, { humanAuthority: deps.humanAuthorityAdmission })
+  const wake = await owner.prepare!(input.jobId)
+  await deps.prisma.$transaction(async tx => {
+    const rows = await tx.$queryRaw<import('@nessie/runtime/kelpie').KelpieJobRecord[]>`
+      SELECT * FROM kelpie_jobs WHERE id = ${input.jobId}::uuid`
+    if (rows[0]) await wake(tx, rows[0])
+  }, { timeout: 20_000 })
 }

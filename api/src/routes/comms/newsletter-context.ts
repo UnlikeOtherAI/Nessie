@@ -84,13 +84,15 @@ export const createNewsletterRouteContext = (
   const optionalScopeFor: NewsletterRouteContext['optionalScopeFor'] = async (actor) => {
     const scope = await resolveCommsConversationScope(prisma, actor)
     const teamId = scope?.teamIds[0]
-    return scope && teamId ? { organizationId: scope.organizationId, teamId, userId: scope.actorUserId } : null
+    return scope && teamId ? { organizationId: scope.organizationId, teamId,
+      userId: scope.actorUserId, actorContext: actor } : null
   }
   return {
     actorFor,
     adminOrigin: () => commsAdminBaseUrl(deps.config),
     apiOrigin: (request) => resolvePublicOrigin(request, deps.config),
     contacts: createContactServiceDeps({
+    personDisplays:deps.personDisplays,
       prisma,
       encryptionKeyRing: deps.encryptionKeyRing,
       deepCrm: deepCrmConnectionFor(deps),
@@ -136,7 +138,8 @@ export const createNewsletterRouteContext = (
         const team = await resolveUoaTeam(prisma, {
           organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
         })
-        return team ? fetchUoaTeamAvatar(team, teamAvatarRelayCredentials(actor, team, {})) : null
+        return team ? fetchUoaTeamAvatar(team, await teamAvatarRelayCredentials(actor, team,
+          { assuranceResolver: deps.uoaAssuranceResolver })) : null
       }),
       fileService: deps.fileService,
       prisma,

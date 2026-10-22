@@ -9,6 +9,7 @@ import { cancelFailureCopy } from './deep-water-text'
 import {
   blockedReasonCopy,
   reportNoun,
+  requiresNewResearchBrief,
   retryDeliveryLabel,
   sourcesLabel,
 } from './research-presentation'
@@ -102,6 +103,8 @@ export const ResearchRunOutcome = ({
       break
   }
 
+  const needsNewBrief = requiresNewResearchBrief(run)
+  const requester = run.requestedByUserId !== null && run.requestedByUserId === meUserId
   const blocked = run.delivery.state === 'blocked' && run.delivery.blockedReason
   const underway = (run.status === 'running' || run.status === 'starting') && !blocked
   const summaryAction = run.summary ? (
@@ -131,7 +134,12 @@ export const ResearchRunOutcome = ({
           {actionsOnly ? null : (
             <p className="text-sm text-[color:var(--warning-text)]">{blockedReasonCopy(blocked, run, meUserId)}</p>
           )}
-          {run.viewer.canRetryDelivery ? (
+          {needsNewBrief && requester && onStartAgain ? <button
+            className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => onStartAgain('', { ...startAgainPlace(run), freshForRunId: run.id })} type="button">
+            {t('common.newResearch')}
+          </button> : null}
+          {!needsNewBrief && run.viewer.canRetryDelivery ? (
             <button
               className="admin-button admin-button-secondary admin-button-compact"
               disabled={retry.isPending}
@@ -146,7 +154,7 @@ export const ResearchRunOutcome = ({
       {retryError ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{retryError}</p> : null}
       {reportAction && !run.stages && !actionsOnly ? <div>{reportAction}</div> : null}
       <ResearchArtifactActions run={run} />
-      {run.status === 'failed' && ownPersonResearch && onStartAgain ? (
+      {run.status === 'failed' && ownPersonResearch && onStartAgain && !needsNewBrief ? (
         <div>
           <button
             className="admin-button admin-button-secondary admin-button-compact"

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { AuthorizedActionContextSchema } from './access-context.js'
 
 /**
  * DeepCRM as a source of agent tools (docs/plans/2026-09-28-deepcrm-agent-tools).
@@ -117,6 +118,8 @@ export const DeepCrmSyncStateSchema = z.object({
       organizationId: z.string().min(1),
       teamId: z.string().min(1),
       capturedAt: z.string().datetime(),
+      /** Exact original setup/sync source; old rows require explicit Sync as me. */
+      authorizerOrigin: AuthorizedActionContextSchema.optional(),
     }).strict(),
     toolListEtag: z.string().nullable(),
     lastSyncedAt: z.string().datetime().nullable(),
@@ -149,7 +152,7 @@ export const DeepCrmAgentToolsResponseSchema = z.object({
   viewerCanEdit: z.boolean(),
   teams: z.array(z.object({
     teamId: z.string().uuid(),
-    teamName: z.string(),
+    teamName: z.string().nullable(),
     instanceId: z.string().uuid(),
     lastSyncedAt: z.string().datetime().nullable(),
     counts: z.object({
@@ -193,7 +196,7 @@ export type DeepCrmAgentToolsResponse = z.infer<typeof DeepCrmAgentToolsResponse
 export const DeepCrmToolGroupsResponseSchema = z.object({
   team: z.object({
     teamId: z.string().uuid(),
-    teamName: z.string(),
+    teamName: z.string().nullable(),
     lastSyncedAt: z.string().datetime().nullable(),
     counts: z.object({
       tools: z.number().int().nonnegative(),
@@ -254,7 +257,8 @@ export type DeepCrmApprovalKind = z.infer<typeof DeepCrmApprovalKindSchema>
 
 /**
  * `ApprovalRequest.context.deepCrm` — what the card shows a person. DeepCRM's
- * words verbatim; people by display name, never an email or a UOA subject.
+ * words verbatim. Person and team names are response-only live projections;
+ * persisted requests retain their stable references and null labels.
  */
 export const DeepCrmApprovalContextSchema = z.object({
   kind: DeepCrmApprovalKindSchema,
@@ -264,10 +268,10 @@ export const DeepCrmApprovalContextSchema = z.object({
   exposedName: z.string().min(1),
   requiredRole: z.enum(['admin', 'owner']).nullable(),
   requesterUserId: z.string().uuid(),
-  requesterName: z.string(),
+  requesterName: z.string().nullable(),
   agentName: z.string(),
   teamId: z.string().uuid(),
-  teamName: z.string(),
+  teamName: z.string().nullable(),
   /** The run log's own summary of the arguments. */
   argumentsSummary: z.string(),
 }).strict()

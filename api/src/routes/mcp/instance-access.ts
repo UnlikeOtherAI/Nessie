@@ -8,7 +8,7 @@ export const requestMcpAccess = (
   actor: AuthorizedActionContext,
 ): Promise<McpUserAccess> => {
   return resolveMcpUserAccess(prisma, actor.tenant.organizationId, actor.actor.actorId,
-    selectedTeamIdOf(actor.tenant), mcpRoleFromRoles(actor.actor.roles))
+    selectedTeamIdOf(actor.tenant), mcpRoleFromRoles(actor.actor.roles), actor)
 }
 
 export const canAccessRequestInstance = async (
@@ -16,9 +16,6 @@ export const canAccessRequestInstance = async (
   actor: AuthorizedActionContext,
   instance: { scopeType: string; scopeId: string },
 ): Promise<boolean> => {
-  if (instance.scopeType === 'user' || instance.scopeType === 'organization' || instance.scopeType === 'system') {
-    return canAccessInstanceScope({}, actor.actor.actorId, instance.scopeType, instance.scopeId)
-  }
   return canAccessInstanceScope(await requestMcpAccess(prisma, actor),
     actor.actor.actorId, instance.scopeType, instance.scopeId)
 }

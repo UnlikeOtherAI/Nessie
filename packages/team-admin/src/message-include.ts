@@ -20,10 +20,7 @@ export const messageInclude = {
   user: {
     select: {
       id: true,
-      email: true,
-      displayName: true,
-      avatarUrl: true,
-      avatarAttachmentId: true,
+
     },
   },
   // Disclosure basis: zero rows means unrestricted, which is the common case.

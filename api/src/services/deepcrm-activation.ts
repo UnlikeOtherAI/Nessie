@@ -1,3 +1,4 @@
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   announceDeepCrmToolsSynced,
@@ -7,6 +8,7 @@ import {
   recordDeepCrmSyncAttempt,
   runWithProductTransitionLock,
   type DeepCrmProjectionResult,
+  type DeepCrmAnnounceDeps,
   type DeepCrmRealtime,
   type DeepCrmSyncIdentity,
 } from '@nessie/mcp-manage'
@@ -20,7 +22,7 @@ import {
 } from './approval-resume.js'
 import { emitAuditEvent } from './audit.js'
 import type { DeepCrmConnection } from './comms/customer-provider-resolution.js'
-import { canConfigureTeamCrm, deepCrmSessionPerson } from './deepcrm-readiness.js'
+import { deepCrmSessionPerson } from './deepcrm-readiness.js'
 import {
   adoptSyncIdentity,
   DEEP_CRM_HEALTH_FAILURES,
@@ -43,6 +45,23 @@ import {
 
 type TeamScope = { organizationId: string; teamId: string }
 
+const assertSyncSource = async (db: PrismaClient | Prisma.TransactionClient,
+  actor: AuthorizedActionContext, scope: TeamScope): Promise<void> => {
+  const current = await consumeActorHumanAuthority(db, actor)
+  if (current.status === 'unavailable' || current.status === 'expired') {
+    throw new DeepCrmSyncFailure('deepcrm_unreachable', 'UnlikeOtherAI did not answer for DeepCRM.')
+  }
+  const externalTeamId = actor.actionContext.uoaIdentity?.teamId
+  if (actor.tenant.organizationId !== scope.organizationId
+    || (actor.tenant.teamId ?? actor.actionContext.teamId) !== scope.teamId
+    || current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
+    || !current.entitlements.teamIds.includes(scope.teamId)
+    || !(['owner', 'admin'].includes(current.entitlements.organizationRole)
+      || ['owner', 'admin'].includes(current.entitlements.teamRoles[externalTeamId ?? ''] ?? ''))) {
+    throw new DeepCrmSyncFailure('forbidden', "Refreshing DeepCRM's tools needs a team owner or admin.")
+  }
+}
+
 const productLock = (scope: TeamScope) => ({ ...scope, productSlug: DEEP_CRM_PRODUCT_SLUG })
 
 /**
@@ -62,6 +81,7 @@ const projectDeepCrmForTeam = (
   },
 ): Promise<DeepCrmProjectionResult> =>
   runWithProductTransitionLock(tx, productLock(input.scope), async (lockTx) => {
+    await assertSyncSource(lockTx, input.actorContext, input.scope)
     const instanceId = await ensureDeepCrmTeamInstance(lockTx, input.actorContext, input.scope, input.mcpUrl)
     const result = await projectDeepCrmTeamTools(lockTx, {
       ...input.scope,
@@ -193,6 +213,7 @@ export const syncDeepCrmTeam = async (
     adoptIdentity: boolean
     connection: DeepCrmConnection
     requestId: string
+    rosterTransport?: DeepCrmAnnounceDeps['rosterTransport']
     probe?: DeepCrmProbeFn
     /** Where the content-free refetch goes after commit; absent in a test. */
     realtime?: DeepCrmRealtime | null
@@ -214,9 +235,7 @@ export const syncDeepCrmTeam = async (
   if (!team?.externalOrgId || !team.externalTeamId || authority?.provider !== 'deepcrm') {
     throw new DeepCrmSyncFailure('not_team_crm', 'This team\'s CRM is not DeepCRM.')
   }
-  if (!canConfigureTeamCrm(actorContext, team.externalTeamId)) {
-    throw new DeepCrmSyncFailure('forbidden', 'Refreshing DeepCRM\'s tools needs a team owner or admin.')
-  }
+  await assertSyncSource(prisma, actorContext, scope)
   if (!connection.identity) throw new DeepCrmSyncFailure('not_configured', 'DeepCRM is not set up on this Nessie.')
   const person = deepCrmSessionPerson(actorContext, team)
   if (!person) {
@@ -243,7 +262,7 @@ export const syncDeepCrmTeam = async (
     // nothing about the team's sync. A health that moved is redrawn live.
     if (error instanceof DeepCrmSyncFailure && DEEP_CRM_HEALTH_FAILURES.has(error.reason)) {
       const recorded = await recordDeepCrmSyncAttempt(prisma, scope, {
-        now, health: 'unavailable', reason: error.reason, synced: false,
+        now, health: 'unavailable', reason: error.reason, synced: false, sourceActor: actorContext,
       })
       if (recorded?.transitioned) await publishDeepCrmProductUpdated(input.realtime, scope)
     }
@@ -252,7 +271,8 @@ export const syncDeepCrmTeam = async (
   if (list.unchanged) {
     // Only the timestamps move — and the sync identity, when Sync as me adopted one.
     await recordDeepCrmSyncAttempt(prisma, scope, {
-      now, health: 'ok', reason: null, synced: true, ...(syncIdentity ? { adoptIdentity: syncIdentity } : {}),
+      now, health: 'ok', reason: null, synced: true, sourceActor: actorContext,
+      ...(syncIdentity ? { adoptIdentity: syncIdentity } : {}),
     })
     await publishDeepCrmProductUpdated(input.realtime, scope)
     return { projection: null, toolListEtag: list.toolListEtag, toolsChangedKey: null }
@@ -269,7 +289,8 @@ export const syncDeepCrmTeam = async (
   // A first projection — the team chose DeepCRM before agents could use it —
   // adds every tool, and the person who pressed Sync as me is reading the
   // result; only a change to a list the team already had rings the owners.
-  const announced = await announceDeepCrmToolsSynced({ prisma, realtime: input.realtime ?? null }, {
+  const announced = await announceDeepCrmToolsSynced({ prisma, sourceActor: actorContext,
+    rosterTransport: input.rosterTransport, realtime: input.realtime ?? null }, {
     ...scope,
     toolListEtag: fresh.toolListEtag,
     toolsNeedingGrant: stored.projected ? deepCrmToolsNeedingGrant(projection, fresh.descriptors) : [],

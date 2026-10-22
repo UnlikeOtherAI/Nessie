@@ -119,7 +119,6 @@ export const sendNewsletterSignupConfirmation = async (
     select: {
       confirmationCount: true, email: true, id: true, organizationId: true, state: true, teamId: true,
       form: { select: { language: true, organizationId: true, senderConnectionId: true, teamId: true, title: true } },
-      team: { select: { name: true } },
     },
   })
   // Confirmed, added, expired or gone; or an older twin of a resend, which the resend's own job answers.
@@ -140,7 +139,7 @@ export const sendNewsletterSignupConfirmation = async (
     select: { postalAddress: true },
   })
   // A From name is one header line.
-  const teamName = signup.team.name.replace(/\s+/g, ' ').trim()
+  const teamName = signup.form.title.replace(/\s+/g, ' ').trim()
   const token = issueNewsletterSignupToken(signup.id, deps.secret)
   const rendered = renderNewsletterSignupConfirmationEmail({
     confirmUrl: `${origins.api}${NEWSLETTER_SIGNUP_PUBLIC_PATHS.confirm(token)}`,

@@ -8,6 +8,7 @@ import {
   type PersonalAssistantHomeInput,
 } from './personal-assistant-home.js'
 import { createSystemAuthoredMessage } from './system-authored-message.js'
+import { consumeTeamMembershipSnapshot, type PreparedTeamMembershipSnapshot } from './team-membership-snapshot.js'
 
 type TransactionClient = PrismaClient | Prisma.TransactionClient
 
@@ -68,9 +69,19 @@ const canReadChannel = async (
 /** The approvers who are active members of the approval's team. */
 const approversInTeam = async (
   tx: TransactionClient,
-  input: { approverUserIds: string[]; organizationId: string; teamId: string },
+  input: { approverUserIds: string[]; organizationId: string; teamId: string;
+    preparedAudience?: PreparedTeamMembershipSnapshot },
 ): Promise<Set<string>> => {
   if (input.approverUserIds.length === 0) return new Set()
+  const organization = await tx.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return new Set()
+  if (organization.externalOrgId) {
+    if (!input.preparedAudience) return new Set()
+    const members = await consumeTeamMembershipSnapshot(tx, input.preparedAudience, input)
+    const candidates = new Set(input.approverUserIds)
+    return new Set(members.filter(member => candidates.has(member.userId)).map(member => member.userId))
+  }
   const members = await tx.teamMember.findMany({
     select: { userId: true },
     where: {
@@ -125,8 +136,10 @@ export const resolveApprovalCardTargets = async (
     originChannelId: string | null
     originSystemChannelType?: string | null
     originThreadId: string | null
+    preparedAudience?: PreparedTeamMembershipSnapshot
   },
 ): Promise<ApprovalCardTarget[]> => {
+  if ('$transaction' in tx) return tx.$transaction(transaction => resolveApprovalCardTargets(transaction, input))
   const targets: ApprovalCardTarget[] = []
   if (input.originThreadId && input.originChannelId) {
     targets.push({

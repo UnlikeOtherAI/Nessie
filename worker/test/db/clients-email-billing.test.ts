@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { attributionFromActorContext } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { syncCommsMailboxEndpoint } from '@nessie/team-admin'
+import { readCommsEndpointAuthorityBinding, syncCommsMailboxEndpoint } from '@nessie/team-admin'
 import { loadRunBillingOrigin } from '../../../packages/runtime/src/run-billing-origin.js'
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
 import { withEmail, message } from './clients-email-fixture.js'
@@ -27,6 +27,10 @@ databaseTest('UOA-backed email intake atomically admits project-free billing and
     await prisma.productAccountLink.create({ data: { organizationId, userId: memberId,
       productSlug: 'nessie', status: 'linked', uoaSub: uoaIdentity.subject,
       uoaTokenVersion: uoaIdentity.tokenVersion } })
+    const binding = await readCommsEndpointAuthorityBinding(prisma, { endpointId, agentId })
+    assert.ok(binding)
+    // This case exercises billing and rollback after an admitted wake; source custody has its own gate.
+    const authority = { endpointId, binding, consume: async () => true }
     const incoming = message({ to: [fixture.address] })
     let rollback = true
     const sync = () => syncCommsMailboxEndpoint(prisma, { endpointId, organizationId,
@@ -38,7 +42,7 @@ databaseTest('UOA-backed email intake atomically admits project-free billing and
         unread: true, hasAttachments: false, messageCount: 1 }] }),
       readThread: async () => ({ id: incoming.threadId, messages: [incoming], earlierMessagesMayExist: false }),
       onEligibleInbound: async (tx, arrival) => {
-        assert.equal((await queueClientsReplyRun(tx, arrival)).kind, 'started')
+        assert.equal((await queueClientsReplyRun(tx, arrival, { authority })).kind, 'started')
         if (rollback) throw new Error('Roll back after the real wake admission')
       },
     })

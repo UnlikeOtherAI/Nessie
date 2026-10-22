@@ -1,3 +1,5 @@
+import { resolveTicketAuthorizerPerson, type TicketAuthorizerPeople } from './ticket-authorizer-people.js'
+import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 import { boardColumnDisplayName } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -11,7 +13,7 @@ import {
   type TicketWorkKickoffEvent,
   type TicketWorkWakeReason,
 } from '@nessie/schemas'
-import { canMemberEditProjectBoards, taskDetailSha256 } from '@nessie/team-admin'
+import { taskDetailSha256 } from '@nessie/team-admin'
 
 /**
  * One event as a `ticket.work` kickoff tells it, and as its thread row names it
@@ -94,23 +96,14 @@ const describedDiff = (author: Author, before: string | null, after: string, unt
   )
 }
 
-type Loader = { prisma: PrismaClient | Prisma.TransactionClient; organizationId: string; projectId: string }
+type Loader = { prisma: PrismaClient | Prisma.TransactionClient; organizationId: string; projectId: string;
+  ownerOrigin?: ScheduledTriggerLaunchOrigin; ownerPeople?: TicketAuthorizerPeople }
 
 /** Who a `TaskEvent.by`, a comment or a message names, and whether their words are trusted. */
 const personAuthor = async (loader: Loader, userId: string): Promise<Author> => {
-  const [user, editor] = await Promise.all([
-    loader.prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } }),
-    canMemberEditProjectBoards(loader.prisma, {
-      organizationId: loader.organizationId,
-      userId,
-      projectId: loader.projectId,
-    }),
-  ])
-  return {
-    name: user?.displayName ?? 'A former member',
-    trusted: editor,
-    why: editor ? null : 'they cannot edit this board',
-  }
+  const person = await resolveTicketAuthorizerPerson(loader.prisma, { ...loader, userId })
+  return { name: person.name ?? 'A person', trusted: person.editor,
+    why: person.editor ? null : 'they cannot edit this board' }
 }
 
 const agentAuthor = async (loader: Loader, agentId: string): Promise<Author> => {
@@ -258,9 +251,10 @@ const describeTaskEvent = async (
     case 'unassigned': {
       const task = await loader.prisma.task.findUnique({
         where: { id: input.taskId },
-        select: { assignee: { select: { displayName: true } }, assigneeAgent: { select: { name: true } } },
+        select: { assigneeUserId: true, assigneeAgent: { select: { name: true } } },
       })
-      const now = task?.assignee?.displayName ?? task?.assigneeAgent?.name ?? 'nobody'
+      const person = task?.assigneeUserId ? await personAuthor(loader, task.assigneeUserId) : null
+      const now = person?.name ?? task?.assigneeAgent?.name ?? 'nobody'
       return { text: `${author.name} changed the assignee; the ticket is now assigned to ${now}.`, summary: `${author.name} changed the assignee` }
     }
     default:
@@ -316,6 +310,8 @@ export const describeWakeEvent = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     organizationId: string
+    ownerOrigin?: ScheduledTriggerLaunchOrigin
+    ownerPeople?: TicketAuthorizerPeople
     projectId: string
     taskId: string
     reason: TicketWorkWakeReason
@@ -330,7 +326,8 @@ export const describeWakeEvent = async (
     detailSeen?: string | null | undefined
   },
 ): Promise<DescribedWakeEvent> => {
-  const loader = { prisma, organizationId: input.organizationId, projectId: input.projectId }
+  const loader = { prisma, organizationId: input.organizationId, projectId: input.projectId,
+    ownerOrigin: input.ownerOrigin, ownerPeople: input.ownerPeople }
   const { source } = input
   const described = source.kind === 'described'
     ? { text: source.text, summary: source.summary }

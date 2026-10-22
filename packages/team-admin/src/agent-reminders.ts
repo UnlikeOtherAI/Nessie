@@ -1,5 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  AgentReminderAuthorizationSchema,
+  type AgentReminderAuthorization,
   AGENT_REMINDER_CAPS,
   AGENT_REMINDER_NOTE_MAX_CHARS,
   CHECK_BACK_IN_MINUTES,
@@ -36,6 +38,8 @@ export type AgentReminderSetInput = {
   workId: string | null
   /** The person a Personal Assistant presence speaks for in a shared room. */
   principalUserId?: string | null
+  /** Captured by the admitted server tool context, never model input. */
+  authorizationOrigin?: AgentReminderAuthorization
   now?: Date
 }
 
@@ -129,6 +133,8 @@ const setConversationReminder = async (
     return refuse('check_back_in is refused while you speak for a person in this room: '
       + 'the reminder would wake without them.')
   }
+  const authorization = AgentReminderAuthorizationSchema.safeParse(input.authorizationOrigin)
+  if (!authorization.success) return refuse('This reminder needs its original authorization before it can be set.')
   const refusal = await agentReminderThreadRefusal(tx, input)
   if (refusal) return refuse(refusal)
   // One agent's reminders are counted under one lock, so two calls cannot
@@ -159,6 +165,7 @@ const setConversationReminder = async (
       dueAt: input.dueAt,
       note: input.note,
       createdByRunId: input.runId,
+      authorizationOrigin: authorization.data as Prisma.InputJsonValue,
     },
     select: { id: true, dueAt: true, note: true },
   })

@@ -53,6 +53,7 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   fixtureScope.organizationId = organization.id
   const project = await prisma.project.create({ data: { name: 'Recovery project', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'Recovery team', projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@recovery.test`, displayName: 'Requester' } })
   fixtureScope.userId = user.id
   const other = await prisma.user.create({ data: { email: `${randomUUID()}@recovery.test`, displayName: 'Colleague' } })
@@ -64,6 +65,9 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   await prisma.organizationMember.createMany({ data: [user, other].map((person) => ({
     organizationId: organization.id, userId: person.id, role: 'member' as const,
+  })) })
+  await prisma.teamMember.createMany({ data: [user, other].map((person) => ({
+    teamId: team.id, userId: person.id, role: 'member' as const,
   })) })
   await prisma.channelMember.createMany({
     data: [user, other].map((person) => ({ channelId: channel.id, userId: person.id })),

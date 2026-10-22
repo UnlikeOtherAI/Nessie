@@ -369,7 +369,7 @@ export const CommsConversationPatchInputSchema = z.object({
 export const CommsAssigneeListResponseSchema = z.object({
   assignees: z.array(z.object({
     id: z.string().uuid(),
-    displayName: z.string(),
+    displayName: z.string().nullable(),
   })),
 })
 

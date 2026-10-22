@@ -272,7 +272,7 @@ export const registerMcpInstanceRoutes = (
         prisma,
         actorContext.tenant.organizationId,
         instanceId,
-        { secretResolver: ctx.secretResolver, probeUserId: actorContext.actor.actorId,
+        { sourceActor: actorContext, secretResolver: ctx.secretResolver, probeUserId: actorContext.actor.actorId,
           probeTeamId: actorContext.tenant.teamId },
       )
       return createApiResponse(publicInstance(instance))
@@ -294,7 +294,7 @@ export const registerMcpInstanceRoutes = (
         prisma,
         actorContext.tenant.organizationId,
         instanceId,
-        { secretResolver: ctx.secretResolver, probeUserId: actorContext.actor.actorId,
+        { sourceActor: actorContext, secretResolver: ctx.secretResolver, probeUserId: actorContext.actor.actorId,
           probeTeamId: actorContext.tenant.teamId },
       )
       return createApiResponse(publicInstance(instance))
@@ -317,7 +317,7 @@ export const registerMcpInstanceRoutes = (
         prisma,
         actorContext.tenant.organizationId,
         instanceId,
-        { secretResolver: ctx.secretResolver, probeUserId: actorContext.actor.actorId,
+        { sourceActor: actorContext, secretResolver: ctx.secretResolver, probeUserId: actorContext.actor.actorId,
           probeTeamId: actorContext.tenant.teamId },
       )
       return createApiResponse(result)

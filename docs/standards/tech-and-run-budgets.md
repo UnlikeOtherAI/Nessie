@@ -490,6 +490,28 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     holding the slot, which no longer takes a checkpoint it was not handed. It
     stops once someone resumes the checkpoint, and after its last try leaves
     it for a Continue press or reply.
+  - **An automatic continuation retains its original authority.** Before admission
+    and again under the existing thread-slot lock, its source must match the
+    stopped run's immutable `authorizationOrigin`, agent, principal, thread,
+    channel, organisation, selected team and reply placement. The checkpoint
+    must belong to that same stopped run, agent, thread and organisation and
+    is locked before consumption or claim. Existing private-ticket grants and
+    Goal-owner exclusions apply before a busy-slot retry as well. Human authority
+    is prepared outside the transaction and original custody is consumed inside
+    it before any checkpoint claim, new run, task or busy-slot retry enqueue.
+    A source withdrawn or expired between preparation and locking leaves all
+    those records untouched. A healthy newer login cannot replace the original;
+    an outage preserves the checkpoint for retry with the same source. Configured
+    agent work consumes its separate original owner grant without becoming that
+    human; pure machine work rechecks its existing product binding only.
+  - **Completion follow-ups re-admit the same completed run.** The durable queue
+    source must match its immutable original, exact completed run, task, agent,
+    thread and selected team before context is loaded. Each replay prepares that
+    original through its application-owned admission factory; protected follow-up
+    phases consume the same absolute receipt, without refreshing it between hops.
+    Missing legacy originals, expiry or withdrawal hold the queued follow-up and
+    preserve the completed answer. Dependency recovery retries the same source;
+    a newer login never substitutes for it.
   - **Crash** (`worker/src/run/execute/crash-checkpoint.ts`, reason `crash`,
     empty note) is machine state that nobody renders: the assembled transcript,
     the loop iteration count, the live inference-invocation accumulator, spend

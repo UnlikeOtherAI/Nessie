@@ -12,7 +12,7 @@ import { runAgentListTool } from '../../src/run/pa-tools/agent-placement.js'
 import { runAgentReadTool } from '../../src/run/pa-tools/agent-config.js'
 import { runTeamSearchTool } from '../../src/run/pa-tools/conversation-search.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
-import { runDatabaseTest } from './support.js'
+import { admitLocalActor, runDatabaseTest } from './support.js'
 
 // `channel_find` narrows by a label/slug `OR`. The visibility predicate is an
 // `OR` too, so spreading one object and then writing the other key replaced the
@@ -96,12 +96,12 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   }
 }
 
-const contextFor = (prisma: PrismaClient, s: Seed): BuiltinToolRuntimeContext => ({
-  actorContext: {
+const contextFor = async (prisma: PrismaClient, s: Seed): Promise<BuiltinToolRuntimeContext> => ({
+  actorContext: await admitLocalActor(prisma, {
     actionContext: { effectiveUserId: s.viewerId, requestId: randomUUID() },
     actor: { actorId: s.viewerId, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
-  },
+  }),
   agentId: s.agentId,
   agentKind: 'personal_assistant',
   channel: { id: s.publicChannelId, organizationId: s.organizationId, systemChannelType: null },
@@ -141,7 +141,7 @@ runDatabaseTest('project General references use Channel.project rather than the 
   } })
   // A matching structural pointer cannot admit another team's owning project.
   const foreignGeneral = await general(foreignProject.id)
-  const context = contextFor(prisma, s)
+  const context = await contextFor(prisma, s)
   context.memoryCaptureConfig = { pool }
   const bare = await runChannelFindTool(context, { query: 'general' })
   assert.match(bare.outputPreview, new RegExp(projectGeneral.id))
@@ -188,7 +188,7 @@ runDatabaseTest('channel_find never names a private channel the person has not j
     await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
     await prisma.$disconnect()
   })
-  const context = contextFor(prisma, s)
+  const context = await contextFor(prisma, s)
 
   const found = await runChannelFindTool(context, { query: 'findme' })
   assert.match(found.outputPreview, new RegExp(s.publicChannelId))
@@ -218,7 +218,7 @@ runDatabaseTest('a soft-deleted channel is invisible to the channel tools, archi
     await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
     await prisma.$disconnect()
   })
-  const context = contextFor(prisma, s)
+  const context = await contextFor(prisma, s)
   const now = new Date()
   await prisma.channel.updateMany({
     where: { id: { in: [s.publicChannelId, s.memberChannelId] } },

@@ -73,7 +73,7 @@ const searchUoaRoster = async (
 ): Promise<ToolExecutionResult> => {
   let roster: TeamMemberRecord[]
   try {
-    const subjectDeps = withUoaRosterSubjectAssertion(
+    const subjectDeps = await withUoaRosterSubjectAssertion(
       team,
       context.actorContext.actionContext.uoaIdentity,
       deps,

@@ -10,6 +10,7 @@ import {
   createUoaSubjectAssertion,
   type UoaDelegatedIdentitySettings,
   type UoaSubjectAssertionIdentity,
+  type UoaAssuranceResolver,
 } from '@nessie/runtime'
 
 import {
@@ -17,6 +18,7 @@ import {
   orgPath,
   requireSettings,
   rosterRequest,
+  toRosterError,
   rosterSettings,
   teamPath,
   UoaRosterRejectedError,
@@ -98,6 +100,7 @@ export type TeamMemberActivation = 'deactivate' | 'reactivate'
 export type TeamInvitationReview = 'approve' | 'deny'
 
 export type UoaRosterListQuery = {
+  subjectIds?: readonly string[]
   cursor?: string
   direction?: 'forward' | 'backward'
   limit?: number
@@ -129,13 +132,15 @@ export const requireOrgSessionIdentity = (
     subject: identity.subject,
     teamId: identity.teamId,
     tokenVersion: identity.tokenVersion,
+    assuranceCredentialId: identity.assuranceCredentialId,
   }
 }
 
 /** Exported for `uoa-org-members.ts`'s org-scoped subject assertion. */
-export const delegatedSettings = (): UoaDelegatedIdentitySettings => {
+export const delegatedSettings = (assuranceResolver?: UoaAssuranceResolver): UoaDelegatedIdentitySettings => {
   const settings = requireSettings()
   return {
+    assuranceResolver,
     authBaseUrl: settings.baseUrl,
     clientSecret: settings.clientSecret,
     configUrl: settings.configUrl,
@@ -152,11 +157,11 @@ export const delegatedSettings = (): UoaDelegatedIdentitySettings => {
  * intentionally not a target constraint: a manager may select another team
  * they are entitled to administer, and UOA authorizes that exact target.
  */
-export const withUoaRosterSubjectAssertion = (
+export const withUoaRosterSubjectAssertion = async (
   team: UoaRosterTeam,
   identity: UoaSessionIdentity | undefined,
   deps: UoaRosterDeps = {},
-): UoaRosterDeps => {
+): Promise<UoaRosterDeps> => {
   if (
     !identity
     || identity.tokenVersion === null
@@ -166,19 +171,20 @@ export const withUoaRosterSubjectAssertion = (
       'A current UnlikeOtherAI session for this organisation is required.',
     )
   }
-  const settings = delegatedSettings()
+  const settings = delegatedSettings(deps.assuranceResolver)
   return {
     ...deps,
-    subjectAssertion: createUoaSubjectAssertion(
+    subjectAssertion: await createUoaSubjectAssertion(
       settings,
       {
         organizationId: identity.organizationId,
         subject: identity.subject,
         teamId: identity.teamId,
         tokenVersion: identity.tokenVersion,
+        assuranceCredentialId: identity.assuranceCredentialId,
       },
       `${settings.authBaseUrl}/org`,
-    ),
+    ).catch(error => { throw toRosterError(error) }),
   }
 }
 
@@ -285,12 +291,13 @@ export const parseOrgMembers = (payload: unknown): Map<string, TeamMemberRecord>
     const identity = asRecord(row.identity)
     const uoaSub = trimString(row.subject) ?? trimString(row.userId)
     if (!uoaSub) continue
+    const orgRole = Object.hasOwn(row, 'orgRole') ? row.orgRole : row.role
     members.set(uoaSub, {
       uoaSub,
+      ...(orgRole === null ? { orgRole: null } : trimString(orgRole) ? { orgRole: trimString(orgRole) } : {}),
       ...optional([
         ['displayName', trimString(identity?.displayName) ?? trimString(row.name) ?? trimString(row.displayName)],
         ['email', trimString(identity?.email) ?? trimString(row.email)],
-        ['orgRole', trimString(row.role) ?? trimString(row.orgRole)],
         ['status', trimString(row.status)],
         ['avatarImageUrl', trimString(row.avatarImageUrl) ?? trimString(identity?.avatarImageUrl)],
       ]),
@@ -306,6 +313,8 @@ export const parseTeamRosterMembers = (payload: unknown): TeamMemberRecord[] =>
     if (!uoaSub) return []
     return [{
       uoaSub,
+      ...(row.orgRole === null ? { orgRole: null }
+        : trimString(row.orgRole) ? { orgRole: trimString(row.orgRole) } : {}),
       ...optional([
         ['displayName', trimString(identity?.displayName) ?? trimString(row.displayName)],
         ['email', trimString(identity?.email) ?? trimString(row.email)],

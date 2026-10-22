@@ -61,6 +61,7 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
       const original = await deps.prisma.attachment.findFirst({ where: { id: file.originalId,
         organizationId: value.draft.organizationId } })
       if (!original || !await canAccessAttachment(deps.prisma, original, {
+      sourceActor: value.actor,
         organizationId: value.draft.organizationId, teamId: value.teamId,
         userId: value.actor.actor.actorId, uoaIdentity: value.actor.actionContext.uoaIdentity,
       })) return sendApiError(reply, 404, 'NOT_FOUND', 'Screenshot not found.')

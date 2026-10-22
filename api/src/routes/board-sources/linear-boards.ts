@@ -4,7 +4,7 @@ import { resolveBoardSourceAdapter } from '@nessie/board-sources'
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { LinearBoardConfigSchema, LinearBoardSetupRecordSchema, PutLinearBoardConfigBodySchema,
   parseLinearBoardConfig, type AuthorizedActionContext } from '@nessie/schemas'
-import { isBoardSourceCredentialError, loadBoardSourceConnectionContext,
+import { BoardSourceAuthorityError, isBoardSourceCredentialError, loadBoardSourceConnectionContext,
   putLinearBoardConfiguration, readLinearSourceAuthority } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import type { RouteDeps } from '../types.js'
@@ -12,7 +12,9 @@ import type { RouteDeps } from '../types.js'
 const ParamsSchema = z.object({ projectId: z.string().uuid(), sourceId: z.string().uuid() }).strict()
 
 const refusal = (reply: FastifyReply, error: unknown) => {
-  const code = error instanceof Error ? error.message : ''
+  const code = error instanceof BoardSourceAuthorityError
+    ? error.reason === 'denied' ? 'LINEAR_OWNER_ACCESS_REVOKED' : 'UOA_AUTHORIZATION_UNAVAILABLE'
+    : error instanceof Error ? error.message : ''
   const messages: Record<string, [number, string]> = {
     SOURCE_NOT_FOUND: [404, 'Source not found.'],
     CONNECTION_NOT_OWNED: [403, 'Only the connection owner can configure its managed boards.'],
@@ -40,12 +42,16 @@ export const registerLinearBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
       organizationId: actor.tenant.organizationId, provider: 'linear' } })
     if (!source || !await deps.isProjectAccessibleToActor(actor, projectId)) throw new Error('SOURCE_NOT_FOUND')
     const authority = await readLinearSourceAuthority(deps.prisma, sourceId, {
-      userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity })
+      userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity },
+      { humanAuthority: deps.humanAuthority })
     if (authority.viewer.teamId !== selectedTeamIdOf(actor.tenant)) throw new Error('SOURCE_NOT_FOUND')
     return { source, authority }
   }
-  const describe = async (source: Awaited<ReturnType<typeof load>>['source']) => {
-    const context = await loadBoardSourceConnectionContext(deps.prisma, source.connectionId, deps.encryptionKeyRing)
+  const describe = async (source: Awaited<ReturnType<typeof load>>['source'],
+    authority: Awaited<ReturnType<typeof load>>['authority']) => {
+    const context = await loadBoardSourceConnectionContext(deps.prisma, source.connectionId,
+      deps.encryptionKeyRing, { humanAuthority: deps.humanAuthority,
+      projectId: source.projectId, expectedEpochId: authority.originalAuthority?.epoch.id })
     if (isBoardSourceCredentialError(context)) throw new Error('LINEAR_SETUP_UNAVAILABLE')
     return resolveBoardSourceAdapter('linear').describeContainer(context, source.container as Record<string, unknown>)
   }
@@ -56,8 +62,8 @@ export const registerLinearBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (!params) return reply
     const { projectId, sourceId } = params
     try {
-      const { source } = await load(actor, projectId, sourceId)
-      const description = await describe(source)
+      const { source, authority } = await load(actor, projectId, sourceId)
+      const description = await describe(source, authority)
       // Discovery can wait on the provider. Recheck the owner and destinations before
       // returning their current names, rather than mixing them with an old configuration.
       const { source: current } = await load(actor, projectId, sourceId)
@@ -93,10 +99,9 @@ export const registerLinearBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
     const { projectId, sourceId } = params
     try {
       const { source, authority } = await load(actor, projectId, sourceId)
-      const description = await describe(source)
+      const description = await describe(source, authority)
       const config = await putLinearBoardConfiguration(deps.prisma, { sourceId, body, description,
-        viewer: authority.viewer, refreshAuthority: () => readLinearSourceAuthority(deps.prisma, sourceId,
-          { userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity }) })
+        viewer: authority.viewer, refreshAuthority: async () => authority })
       return createApiResponse(LinearBoardConfigSchema.parse(config))
     } catch (error) { return refusal(reply, error) }
   })

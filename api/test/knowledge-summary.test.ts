@@ -219,6 +219,8 @@ const makeApp = (
   sharedModelClient: ModelClient | null = fakeModelClient(async () => ({ answer: 'unused', citations: [] })),
 ) => {
   const prisma = {
+    user: { findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === userId ? { id: userId, uoaSub: null } : null },
     $queryRaw: async () => [policyRow('allow')],
     auditLog: { create: async () => {} },
     projectMember: { findMany: async () => [{ projectId }] },

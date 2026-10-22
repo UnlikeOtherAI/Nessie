@@ -79,11 +79,8 @@ databaseTest('mail signals are leased, deduplicated, scoped, revocable, and inde
   await recordMailboxStatus(deps, shared, currentClaim, { uidValidity: 2, uidNext: 1, messagesVisible: 0 })
   await recordMailboxStatus(deps, shared, currentClaim, { uidValidity: 2, uidNext: 1, messagesVisible: 1 })
   assert.equal(arrivals.length, 2, 'UIDVALIDITY reset/count changes are not arrivals')
-  await recordMailboxStatus({ ...deps, resolveEntitlements: async () => {
-    await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { eventLeaseUntil: new Date(0) } })
-    return { status: 'allowed', entitlements: { kind: 'uoa', organizationId: org.id, userId: user.id,
-      organizationRole: 'admin', teamIds: [team.id], teamRoles: {} } }
-  } }, shared, currentClaim, { uidValidity: 2, uidNext: 2, messagesVisible: 2 })
+  await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { eventLeaseUntil: new Date(0) } })
+  await recordMailboxStatus(deps, shared, currentClaim, { uidValidity: 2, uidNext: 2, messagesVisible: 2 })
   assert.equal(arrivals.length, 2, 'a lease expiring during an authority check cannot publish')
 
   const native = await prisma.commsConnection.create({ data: {

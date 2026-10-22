@@ -6,6 +6,7 @@ import { RunExecuteJobPayloadSchema, sharedAgentDmKey } from '@nessie/schemas'
 import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 
 import { InvalidDelegationTargetError, startDelegationRun } from '../../src/run/delegation/dispatch.js'
+import { prepareDelegationAuthority } from '../../src/run/delegation/specialist-authority.js'
 import { deleteThreadQueueJobs, runDatabaseTest } from './support.js'
 
 /**
@@ -36,6 +37,7 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
   const threadIds: string[] = []
   t.after(async () => {
     for (const threadId of threadIds) await deleteThreadQueueJobs(prisma, threadId)
+    await prisma.outcomeJob.deleteMany({ where: { organizationId: organization.id } })
     await prisma.agent.deleteMany({ where: { organizationId: organization.id } })
     await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
     await prisma.organization.deleteMany({ where: { id: organization.id } })
@@ -50,7 +52,8 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
   const homeB = await homeIn(teamB.teamId)
   assert.equal(homeA.agentId, homeB.agentId, 'one Agent Designer, a home per team')
   const lead = await prisma.agent.create({
-    data: { name: 'Lead', organizationId: organization.id, role: 'assistant', visibility: 'team' },
+    data: { name: 'Lead', organizationId: organization.id, role: 'assistant', systemManaged: true,
+      systemSlug: 'delivery-manager', visibility: 'team' },
   })
 
   const assign = async (teamId: string, projectId: string) => {
@@ -63,6 +66,11 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
     const origin = await prisma.thread.create({ data: { channelId: room.id, title: 'General' } })
     threadIds.push(origin.id)
     const parent = await prisma.run.create({ data: { agentId: lead.id, threadId: origin.id } })
+    const job = await prisma.outcomeJob.create({ data: {
+      organizationId: organization.id, requesterUserId: person.id, originThreadId: origin.id,
+      rootRunId: parent.id, leadAgentId: lead.id,
+      title: 'Operating design', outcome: 'A bounded operating design',
+    } })
     const record = await prisma.agentDelegation.create({
       data: {
         actorContext: {
@@ -76,6 +84,7 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
         depth: 1,
         kind: 'design',
         organizationId: organization.id,
+        outcomeJobId: job.id,
         parentRunId: parent.id,
         requestingUserId: person.id,
         returnThreadId: origin.id,
@@ -87,7 +96,8 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
   }
 
   const recordB = await assign(teamB.teamId, teamB.projectId)
-  await prisma.$transaction((tx) => startDelegationRun(tx, recordB, []))
+  const preparedB = await prepareDelegationAuthority(prisma, recordB)
+  await prisma.$transaction((tx) => startDelegationRun(tx, recordB, [], preparedB))
   const started = await prisma.agentDelegation.findUniqueOrThrow({
     where: { id: recordB.id },
     select: { targetRun: { select: { id: true, thread: { select: { channelId: true, id: true } } } } },
@@ -101,7 +111,8 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
     'and the run it starts acts in Team B')
 
   const recordA = await assign(teamA.teamId, teamA.projectId)
-  await prisma.$transaction((tx) => startDelegationRun(tx, recordA, []))
+  const preparedA = await prepareDelegationAuthority(prisma, recordA)
+  await prisma.$transaction((tx) => startDelegationRun(tx, recordA, [], preparedA))
   const startedA = await prisma.agentDelegation.findUniqueOrThrow({
     where: { id: recordA.id },
     select: { targetRun: { select: { thread: { select: { channelId: true, id: true } } } } },
@@ -112,8 +123,9 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
   // A team where the requester has no home with the agent is refused, not
   // served from another team's.
   const recordC = await assign(teamC.teamId, teamC.projectId)
+  const preparedC = await prepareDelegationAuthority(prisma, recordC)
   await assert.rejects(
-    prisma.$transaction((tx) => startDelegationRun(tx, recordC, [])),
+    prisma.$transaction((tx) => startDelegationRun(tx, recordC, [], preparedC)),
     InvalidDelegationTargetError,
   )
 
@@ -122,25 +134,44 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
   // keyed by the home's hidden system team.
   const shared = await prisma.agent.create({
     data: {
-      name: 'Shared', organizationId: organization.id, projectId: teamA.projectId, role: 'assistant',
-      teamId: teamA.teamId, visibility: 'team',
+      name: 'Shared', organizationId: organization.id, ownerUserId: person.id,
+      projectId: teamA.projectId, role: 'assistant', teamId: teamA.teamId, visibility: 'team',
     },
   })
   const homeThread = await prisma.thread.create({ data: { channelId: homeA.channelId, title: 'Home' } })
   threadIds.push(homeThread.id)
   const homeParent = await prisma.run.create({ data: { agentId: homeA.agentId, threadId: homeThread.id } })
+  const homeJob = await prisma.outcomeJob.create({ data: {
+    organizationId: organization.id, requesterUserId: person.id, originThreadId: homeThread.id,
+    rootRunId: homeParent.id, leadAgentId: homeA.agentId, status: 'working',
+    title: 'Home specialist check', outcome: 'Check the numbers',
+  } })
+  const setup = await prisma.outcomeJobSetupRevision.create({ data: {
+    outcomeJobId: homeJob.id, revision: 1, proposal: {}, approvedAt: new Date(),
+    approvedByUserId: person.id,
+  } })
+  await prisma.outcomeJob.update({ where: { id: homeJob.id },
+    data: { currentSetupRevisionId: setup.id, approvedSetupRevisionId: setup.id } })
+  await prisma.run.update({ where: { id: homeParent.id }, data: { outcomeJobId: homeJob.id } })
+  const homeActor = {
+    actionContext: { effectiveUserId: person.id, requestId: randomUUID() },
+    actor: { actorId: person.id, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId: organization.id, teamId: teamA.teamId },
+  }
+  await prisma.outcomeJobSpecialist.create({ data: {
+    outcomeJobId: homeJob.id, setupRevisionId: setup.id,
+    organizationId: organization.id, coordinatorAgentId: homeA.agentId, specialistAgentId: shared.id,
+    targetOwnerUserId: person.id, purpose: 'Check the numbers', lifetime: 'job_only',
+  } })
   const fromHome = await prisma.agentDelegation.create({
     data: {
-      actorContext: {
-        actionContext: { effectiveUserId: person.id, requestId: randomUUID() },
-        actor: { actorId: person.id, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId: organization.id, teamId: teamA.teamId },
-      },
+      actorContext: homeActor,
       brief: 'Check the numbers.',
       coordinatorAgentId: homeA.agentId,
       correlationKey: `delegation-home:${randomUUID()}`,
       depth: 1,
       kind: 'specialist',
+      outcomeJobId: homeJob.id,
       organizationId: organization.id,
       parentRunId: homeParent.id,
       requestingUserId: person.id,
@@ -149,7 +180,8 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
       targetAgentId: shared.id,
     },
   })
-  await prisma.$transaction((tx) => startDelegationRun(tx, fromHome, []))
+  const preparedHome = await prepareDelegationAuthority(prisma, fromHome)
+  await prisma.$transaction((tx) => startDelegationRun(tx, fromHome, [], preparedHome))
   const dm = await prisma.agentDelegation.findUniqueOrThrow({
     where: { id: fromHome.id },
     select: { targetRun: { select: { thread: { select: { channel: { select: { dmKey: true } }, id: true } } } } },

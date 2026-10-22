@@ -4,7 +4,7 @@ import {
   AgentSpecialistCandidatesSchema, AgentSpecialistGraphSchema, UpsertAgentSpecialistBodySchema,
 } from '@nessie/schemas'
 import {
-  AgentSpecialistError, listAgentSpecialistCandidates, loadAgentSpecialistGraph,
+  AgentSpecialistError, SpecialistAuthorityUnavailableError, listAgentSpecialistCandidates, loadAgentSpecialistGraph,
   removeAgentSpecialist, upsertAgentSpecialist,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -16,7 +16,7 @@ const GraphQuery = z.object({
   revision: z.string().uuid().optional(), rootRunId: z.string().uuid().optional(),
 }).strict()
 const sendSpecialistError = (reply: FastifyReply, error: unknown) => {
-  if (!(error instanceof AgentSpecialistError)) throw error
+  if (!(error instanceof AgentSpecialistError) && !(error instanceof SpecialistAuthorityUnavailableError)) throw error
   return sendApiError(reply, error.statusCode, error.code, error.message)
 }
 

@@ -31,10 +31,11 @@ export const upsertAgentSpecialist = async (
   input: UpsertAgentSpecialistBody,
 ) => {
   const body = UpsertAgentSpecialistBodySchema.parse(input)
-  const viewer = await resolveSpecialistViewer(prisma, context)
+  const initial = await resolveSpecialistViewer(prisma, context)
   await prisma.$transaction(async (tx) => {
     // Serializes both opposite-edge creates and re-enabling dormant edges.
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-specialists:${viewer.actor.organizationId}`}, 0))`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-specialists:${initial.actor.organizationId}`}, 0))`
+    const viewer = await resolveSpecialistViewer(tx, context)
     const coordinator = await requireSpecialistAgent(tx, viewer, coordinatorAgentId)
     const target = await requireSpecialistAgent(tx, viewer, specialistAgentId)
     if (!await viewer.canEdit(coordinator) || !await viewer.canEdit(target)) {
@@ -94,6 +95,13 @@ export const removeAgentSpecialist = async (
   }
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-specialists:${viewer.actor.organizationId}`}, 0))`
+    const current = await resolveSpecialistViewer(tx, context)
+    const currentCoordinator = await tx.agent.findFirst({ where: { AND: [current.where], id: coordinatorAgentId } })
+    const currentTarget = await tx.agent.findFirst({ where: { AND: [current.where], id: specialistAgentId } })
+    if (!(currentCoordinator && await current.canEdit(currentCoordinator))
+      && !(currentTarget && await current.canEdit(currentTarget))) {
+      throw new AgentSpecialistError('SPECIALIST_REMOVE_DENIED', 'Only an editor of either agent can remove this relationship.')
+    }
     const relationship = await tx.agentSpecialist.findFirst({
       where: { organizationId: viewer.actor.organizationId, coordinatorAgentId, specialistAgentId },
     })

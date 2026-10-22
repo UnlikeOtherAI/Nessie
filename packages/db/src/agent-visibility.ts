@@ -35,7 +35,9 @@ export type VisibleAgentWhereInput = Pick<
 export const buildOwnedAgentWhere = (
   visibility: AgentVisibilityScope,
 ): Prisma.AgentWhereInput => ({
-  ...(visibility.uoaMembershipVerified ? {} : { ownerMembership: { deactivatedAt: null } }),
+  ...(visibility.uoaMembershipVerified ? {} : { ownerPrincipal: { uoaSub: null,
+    organizationMembers: { some: { organizationId: visibility.organizationId, deactivatedAt: null,
+      role: { not: null } } } } }),
   ownerUserId: visibility.userId,
   parentAgentId: null,
 })

@@ -415,7 +415,7 @@ export type AgentToolPolicyBatchInput = AgentToolPolicyActor & {
  * `details.toolRegistryEntryId` and nothing is written.
  */
 export const setAgentToolPoliciesForRegistryEntries = async (
-  prisma: PrismaClient,
+  prisma: RegistryDb,
   input: AgentToolPolicyBatchInput,
 ): Promise<AgentToolPolicyTarget> => {
   const ids = input.entries.map((entry) => entry.toolRegistryEntryId)
@@ -445,7 +445,7 @@ export const setAgentToolPoliciesForRegistryEntries = async (
   const lockOrder = [...locks.values()].sort((a, b) =>
     a.productSlug.localeCompare(b.productSlug) || a.teamId.localeCompare(b.teamId))
 
-  return prisma.$transaction(async (tx) => {
+  const apply = async (tx: Prisma.TransactionClient) => {
     for (const lock of lockOrder) {
       await acquireProductTransitionLock(tx, {
         organizationId: input.organizationId,
@@ -470,5 +470,6 @@ export const setAgentToolPoliciesForRegistryEntries = async (
         return next
       },
     })
-  })
+  }
+  return '$transaction' in prisma ? prisma.$transaction(apply) : apply(prisma)
 }

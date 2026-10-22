@@ -1,0 +1,26 @@
+import type { Prisma } from '@prisma/client'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+
+/** Read only after daemon signature admission, before taking effect locks. */
+export const readExecutorCommandAuthority = (prisma: Prisma.TransactionClient, executorId: string, now: Date) =>
+  prisma.executorCommand.findFirst({ where: { binding: { executorId }, payloadExpiresAt: { gt: now },
+    queueJob: { status: 'processing' }, state: 'leased' }, orderBy: { createdAt: 'asc' },
+  select: { id: true, humanAuthority: true,
+    binding: { select: { executor: { select: { organization: { select: { externalOrgId: true } } } } } } } })
+
+export const prepareExecutorCommandAuthority = async (
+  command: NonNullable<Awaited<ReturnType<typeof readExecutorCommandAuthority>>>,
+  admission?: HumanAuthorityAdmission,
+): Promise<{ commandId: string; actorContext?: AuthorizedActionContext } | null> => {
+  const bound = Boolean(command.binding.executor.organization.externalOrgId)
+  const parsed = AuthorizedActionContextSchema.safeParse(command.humanAuthority)
+  if (!parsed.success) return { commandId: command.id }
+  if (!admission) return bound ? null : { commandId: command.id }
+  const prepared = await prepareActorHumanAuthority(admission, parsed.data)
+  // An outage leaves the exact pending command available for its next poll.
+  if (prepared.decision.status === 'unavailable') return null
+  return { commandId: command.id, actorContext: prepared.actorContext }
+}
+
+export type ExecutorCommandAuthorityDeps = { humanAuthority?: HumanAuthorityAdmission }

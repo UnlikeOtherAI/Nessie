@@ -1,7 +1,9 @@
+import { prepareClientsAnswerSource } from '../../control/clients-answer-source.js'
+import { readClientsRunAuthoritySource } from '../../control/clients-run-authority-binding.js'
 import type { PrismaClient } from '@prisma/client'
 import { clientsResponderOwnsMailArrival, type RunExecuteJobPayload } from '@nessie/schemas'
-import { QueueRetryAfterError } from '@nessie/runtime'
-import { commsAgentRoleAuthorized, commsMailboxAgentAuthority, findChannelResponder } from '@nessie/team-admin'
+import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError, findChannelResponder } from '@nessie/team-admin'
 
 import { isClientsReplyRun } from './clients-reply-setup.js'
 import type { RunContext } from './types.js'
@@ -18,8 +20,12 @@ export const revalidateClientsReplyRunAdmission = async (
   prisma: PrismaClient,
   context: RunContext,
   payload: Pick<RunExecuteJobPayload, 'actorContext'>,
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
   if (!isClientsReplyRun(payload.actorContext)) return 'admitted'
+  const source = await readClientsRunAuthoritySource(prisma, { runId: context.run.id, agentId: context.agent.id,
+    organizationId: context.channel.organizationId, threadId: context.run.threadId })
+  const binding = source?.binding ?? null
   const actor = payload.actorContext
   const payer = actor.actionContext.billingOrigin?.userId
   if (actor.actor.actorType !== 'agent' || actor.actor.actorId !== context.agent.id
@@ -58,12 +64,27 @@ export const revalidateClientsReplyRunAdmission = async (
     if (endpoint.provider === 'email') {
       if (!clientsResponderOwnsMailArrival(endpoint.mailboxConnection?.mailAutomationSettings, endpoint.teamId,
         stream.providerFolderId ?? 'INBOX', context.agent.id, stream.mailAutomationExcluded)) continue
-      const authority = await commsMailboxAgentAuthority(prisma, { endpointId: endpoint.id, agentId: context.agent.id })
-      if (authority === 'unavailable') throw new QueueRetryAfterError('Mail delegation authority unavailable', 60_000)
-      if (authority === 'allowed') return 'admitted'
-    } else if (await commsAgentRoleAuthorized(prisma, {
-      endpointId: endpoint.id, grantedByUserId: payer, organizationId: endpoint.organizationId,
-    })) return 'admitted'
+    }
+    try {
+      const authority = await prepareCommsAgentEndpointAuthority(prisma, { endpointId: endpoint.id,
+        organizationId: endpoint.organizationId, teamId: endpoint.teamId, agentId: context.agent.id,
+        expectedBinding: binding },
+      { humanAuthority: humanAuthorityAdmission, assuranceResolver: humanAuthorityAdmission?.assuranceResolver })
+      if (!await authority(prisma)) continue
+      const question = source ? await prisma.commsQuestion.findFirst({ where: {
+        answerKickoffMessageId: source.messageId, conversationId, agentId: context.agent.id },
+    select: { id: true } }) : null
+      if (question) {
+        const answer = await prepareClientsAnswerSource(prisma, { questionId: question.id,
+          organizationId: endpoint.organizationId, teamId: endpoint.teamId },
+        { humanAuthority: humanAuthorityAdmission, assuranceResolver: humanAuthorityAdmission?.assuranceResolver })
+        if (!answer || !await answer(prisma)) continue
+      }
+      return 'admitted'
+    } catch (error) {
+      if (!(error instanceof CommsSourceAuthorityError)) throw error
+      if (error.status === 'unavailable') throw new QueueRetryAfterError('Channel authority unavailable', 60_000)
+    }
   }
   return 'cancelled'
 }

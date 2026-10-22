@@ -13,6 +13,7 @@ const teamId = '00000000-0000-4000-8000-000000000003'
 const listWhere = async (includeUnbound: boolean, includeSystemManaged: boolean) => {
   const calls: Array<{ where: unknown }> = []
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     agent: {
       findMany: async (input: { where: unknown }) => {
         calls.push(input)

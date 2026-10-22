@@ -1,14 +1,11 @@
-import { hydratePersonDisplays } from './person-displays.js'
+import { resolveHumanMessageMentions } from './message-human-mentions.js'
 import type { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
   createMentionUserAlerts,
   followReplyThread,
-  listOpenChannelMentionCandidates,
-  mergeMentionCandidates,
   notificationPreview,
-  resolveMessageMentions,
 } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -28,7 +25,7 @@ import {
 } from './channel-posting-policy.js'
 import {
   announcementAudienceProjectSelect,
-  listAnnouncementRecipients,
+  prepareAnnouncementAudience,
   persistAnnouncementAudience,
 } from './announcement-audience.js'
 import { findPendingAgentInvites, resolveAgentMentionsForSend } from './message-agent-mentions.js'
@@ -148,9 +145,10 @@ export const createThreadMessage = async (
     (thread.channel.mandatoryAnnouncements && isVerifiedAdmin && input.authorship === PERSON_MESSAGE_AUTHORSHIP)
     || input.requiresConfirmation,
   )
-  const announcementRecipients = isAnnouncement && input.actorContext
-    ? await listAnnouncementRecipients(prisma, thread.channel, input.actorContext, input.userId)
-    : []
+  const announcementAudience = isAnnouncement && input.actorContext
+    ? await prepareAnnouncementAudience(prisma, thread.channel, input.actorContext, input.userId)
+    : { recipients: [] }
+  const announcementRecipients = announcementAudience.recipients
 
   // An agent summoned by name comes from the team the sender stands in, whose
   // rooms are the only ones they reach (docs/standards/team-model.md).
@@ -166,25 +164,9 @@ export const createThreadMessage = async (
   const { agentMentions, channelAgents: resolvedChannelAgents,
     mentionedAgentIds } = resolvedAgentMentions
 
-  // Resolve human + broadcast mentions on the inbound content. Agent mentions
-  // are resolved below for engagement; here we record every mention class on
-  // message.metadata.mentions so clients can highlight/notify deterministically.
-  // Candidates are the channel's members, plus every active organisation member
-  // when the channel is open. A non-member of a private or protected channel is
-  // never a candidate, so a send that did not invite them writes no alert, no
-  // follow and no mention push for them.
-  const openMentionCandidates = input.content.includes('@')
-    ? await listOpenChannelMentionCandidates(prisma, thread.channel)
-    : []
-  const mentionPeople = await hydratePersonDisplays(prisma, { organizationId: thread.channel.organizationId,
-    teamId: mentionTeamId, uoaIdentity: input.actorContext?.actionContext.uoaIdentity },
-  thread.channel.members.map((member) => member.user))
-  const mentions = resolveMessageMentions(input.content, {
-    members: mergeMentionCandidates(
-      mentionPeople.flatMap((person) => person.displayName
-        ? [{ userId: person.id, displayName: person.displayName }] : []),
-      openMentionCandidates,
-    ),
+  const mentions = await resolveHumanMessageMentions(prisma, {
+    channel:thread.channel,content:input.content,teamId:mentionTeamId,
+    identity:input.actorContext?.actionContext.uoaIdentity,directory:input.identityDirectory,
   })
 
   const mergedMentions = {
@@ -317,7 +299,7 @@ export const createThreadMessage = async (
         rootMessageId,
         channelId: thread.channel.id,
         authorUserId: input.userId,
-        recipients: announcementRecipients,
+        recipients: announcementRecipients, preparedAudience: announcementAudience,
         mentionedUserIds: mentions.userIds,
       }) : await createMentionUserAlerts(tx, {
         organizationId: thread.channel.organizationId,
@@ -409,7 +391,7 @@ export const createThreadMessage = async (
         threadId: input.threadId,
         channelId: thread.channel.id,
         authorUserId: input.userId,
-        recipients: announcementRecipients,
+        recipients: announcementRecipients, preparedAudience: announcementAudience,
         mentionedUserIds: mentions.userIds,
       }) : await createMentionUserAlerts(tx, {
         organizationId: thread.channel.organizationId,

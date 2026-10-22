@@ -27,7 +27,8 @@ class AlreadyStaged extends Error {}
 
 /** Snapshot each file before the row becomes dispatchable. Storage and its manifest commit together. */
 export const stageOutboundFiles = async (
-  deps: { prisma: PrismaClient; files?: FileService },
+  deps: { prisma: PrismaClient; files?: FileService;
+    humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission },
   emailId: string,
   files: readonly EmailAttachment[],
   recovering = false,
@@ -36,7 +37,7 @@ export const stageOutboundFiles = async (
     include: { mailbox: { include: { channel: { select: { teamId: true, projectId: true } } } } } })
   if (!email.mailbox.enabled || !email.mailbox.canSend || email.mailbox.retiredAt || email.mailbox.deletedAt
     || email.mailbox.status !== 'active') throw new Error('Mailbox sending disabled.')
-  await assertMailboxExecutionAuthority(deps.prisma, email.mailbox)
+  await assertMailboxExecutionAuthority(deps.prisma, email.mailbox, deps)
   await assertQueuedEmailReceiptAdmission(deps.prisma, email)
   const manifest = FilesSchema.parse(email.outboundAttachments)
   const expected = outboundFileManifest(files)
@@ -90,7 +91,8 @@ export const stageOutboundFiles = async (
 }
 
 export const readOutboundFiles = async (
-  deps: { prisma: PrismaClient; files?: FileService },
+  deps: { prisma: PrismaClient; files?: FileService;
+    humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission },
   email: { id: string; organizationId: string; outboundAttachments: Prisma.JsonValue },
 ) => {
   const entries = FilesSchema.parse(email.outboundAttachments)
@@ -114,7 +116,8 @@ export const readOutboundFiles = async (
 
 /** The durable send intent can resume preparation even when its original tool process died. */
 export const resumeOutboundFiles = async (
-  deps: { prisma: PrismaClient; files?: FileService },
+  deps: { prisma: PrismaClient; files?: FileService;
+    humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission },
   email: { id: string; organizationId: string; outboundAttachments: Prisma.JsonValue },
 ) => {
   const manifest = FilesSchema.parse(email.outboundAttachments)

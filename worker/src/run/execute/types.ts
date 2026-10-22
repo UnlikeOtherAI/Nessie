@@ -29,6 +29,11 @@ import type {
 export type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from '@nessie/executor-manage'
 
 export type ExecutionDependencies = {
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
+  /** Attempt-owned closure, never persisted or supplied by a job payload. */
+  assertHumanAuthority?: () => Promise<unknown>
   clientsIdentityOperation?: (request: CommsContactAgentRequest) => Promise<unknown>
   personalInferenceConfig?: import('@nessie/config').NessieConfig
   /** Dedicated deployment ring for every durable secret a builtin reads or writes. */
@@ -101,6 +106,9 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  originalHumanActor?: import('@nessie/schemas').AuthorizedActionContext
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
+  assertHumanAuthority?: () => Promise<unknown>
   admittedSkillIds?: readonly string[]
   admittedSkillReleases?: Readonly<Record<string, string>>
   alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;

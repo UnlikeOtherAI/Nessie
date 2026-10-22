@@ -1,6 +1,6 @@
 import type { PersonTeam, TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
 
-import { createLiveOrganizationCache, liveCacheKey } from './uoa-live-cache.js'
+import { createLiveOrganizationCache, liveCacheKey } from '@nessie/runtime'
 import {
   listTeamMembers,
   UoaRosterRejectedError,
@@ -89,7 +89,7 @@ export const createUoaTeamMembershipDirectory = (
     listTeamMembers(
       { externalOrgId: input.externalOrgId, externalTeamId: input.externalTeamId },
       query,
-      withUoaRosterSubjectAssertion(
+      await withUoaRosterSubjectAssertion(
         { externalOrgId: input.externalOrgId, externalTeamId: input.externalTeamId },
         input.identity,
         rosterDeps,

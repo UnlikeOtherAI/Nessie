@@ -10,7 +10,8 @@ import {
   itemFingerprint,
 } from '@nessie/board-sources'
 
-import { sealSecret } from '@nessie/runtime'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { seedLocalBoardSourceAuthority } from './board-source-local-authority-fixture.js'
 
 import { applyInboundItem } from '../src/board-source-apply.js'
 import { createBoardSourceWriteBack } from '../src/board-source-writeback.js'
@@ -71,6 +72,7 @@ type Seed = {
   organizationId: string
   projectId: string
   sourceId: string
+  humanAuthority: HumanAuthorityAdmission
   taskId: string
   userId: string
 }
@@ -99,12 +101,8 @@ const seed = async (
       externalTenantId: `org-${suffix}`,
     },
   })
-  await prisma.boardSourceConnectionCredential.create({
-    data: {
-      connectionId: connection.id,
-      // Sealed with the same secret the tests pass in; never a real token.
-      accessTokenCiphertext: sealSecret('test-secret', 'token', 'board-source.credential'),
-    },
+  const { humanAuthority } = await seedLocalBoardSourceAuthority(prisma, {
+    connectionId: connection.id, projectId: project.id, userId: user.id, encryption: 'test-secret',
   })
   const source = await prisma.boardSource.create({
     data: {
@@ -165,6 +163,7 @@ const seed = async (
     organizationId: organization.id,
     projectId: project.id,
     sourceId: source.id,
+    humanAuthority,
     taskId: applied.taskId as string,
     userId: user.id,
   }
@@ -198,6 +197,7 @@ runDatabaseTest('a read-only source refuses a stage-changing move, in words', as
       createBoardSourceWriteBack({
         prisma,
         encryptionSecret: 'test-secret',
+        humanAuthority: seeded.humanAuthority,
         resolveAdapter: () => fakeAdapter({}),
       }),
     )
@@ -231,6 +231,7 @@ runDatabaseTest('a read-write move asks the provider and applies its echo', asyn
       createBoardSourceWriteBack({
         prisma,
         encryptionSecret: 'test-secret',
+        humanAuthority: seeded.humanAuthority,
         resolveAdapter: () => fakeAdapter({ onApply: (change) => asked.push(change) }),
       }),
     )
@@ -274,6 +275,7 @@ runDatabaseTest('a provider refusal is surfaced and nothing local changes', asyn
       createBoardSourceWriteBack({
         prisma,
         encryptionSecret: 'test-secret',
+        humanAuthority: seeded.humanAuthority,
         resolveAdapter: () =>
           fakeAdapter({
             refuseWith: new SourceRejectedError(
@@ -319,6 +321,7 @@ runDatabaseTest('a native task is untouched by the write-back path', async () =>
       createBoardSourceWriteBack({
         prisma,
         encryptionSecret: 'test-secret',
+        humanAuthority: seeded.humanAuthority,
         resolveAdapter: () => {
           throw new Error('a native task must never reach a provider')
         },

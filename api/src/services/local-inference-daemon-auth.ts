@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { authorizeExecutorPersonalDaemon, executorPersonalDaemonStillAuthorized,
@@ -60,7 +61,7 @@ const currentExecutor = async (
  * between the two authority shapes.
  */
 export const authorizeLocalInferenceDaemon = async (
-  prisma: LocalInferenceDatabase,
+  prisma: PrismaClient,
   input: {
     executorConnectionEpoch?: string
     hostId: string
@@ -68,7 +69,7 @@ export const authorizeLocalInferenceDaemon = async (
     connectionEpoch?: string
     purpose?: string
   },
-  options?: { config: NessieConfig; receipt?: PersonalReceiptInput },
+  options?: { config: NessieConfig; humanAuthority?: HumanAuthorityAdmission; receipt?: PersonalReceiptInput },
 ): Promise<LocalInferenceDaemonAuthorization | null> => {
   const host = await prisma.localInferenceHost.findFirst({
     where: { id: input.hostId, organizationId: input.organizationId,
@@ -90,11 +91,14 @@ export const authorizeLocalInferenceDaemon = async (
     },
   })
   if (!host) return null
+  if (!options?.receipt && input.connectionEpoch !== undefined
+    && input.connectionEpoch !== String(host.connectionEpoch)) return null
   if (host.role === 'chatgpt') {
     if (!options?.config || !host.publicKey) return null
     const personalAuthority = options.receipt
       ? await authorizeExecutorPersonalReceipt(prisma, host, input, options.receipt)
-      : await authorizeExecutorPersonalDaemon(prisma, host, input, options.config)
+      : await authorizeExecutorPersonalDaemon(prisma, host, input, options.config,
+        { humanAuthority: options.humanAuthority })
     return personalAuthority ? { executorConnectionEpoch: personalAuthority.parentConnectionEpoch,
       host, machinePublicKey: host.publicKey, personalAuthority } : null
   }

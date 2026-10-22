@@ -73,6 +73,8 @@ export const registerBrowserCloudDirectRoutes = (
     if (!selectedTeamId) return null
     const thread = await findThreadForUser(
       prisma, threadId, userId, organizationId, selectedTeamId, actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) return null
     const [teamId, selfTeam, member] = await Promise.all([
@@ -137,7 +139,8 @@ export const registerBrowserCloudDirectRoutes = (
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
     const startPage = await operations.homepageFor({
-      organizationId, teamId, threadId, userId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+      organizationId, teamId, threadId, userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
     })
     const empty = { canReset: false, hasBrowser: false, quarantined: false, startPage, tabs: [] }
     if (session === 'private') return createApiResponse(DirectBrowserResponseSchema.parse(empty))
@@ -260,7 +263,8 @@ export const registerBrowserCloudDirectRoutes = (
           threadId,
           teamId,
           homepage: await operations.homepageFor({
-            organizationId, teamId, threadId, userId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+            organizationId, teamId, threadId, userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
           }),
           userId,
         },

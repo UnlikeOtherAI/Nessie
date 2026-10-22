@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import type { AgentStoreReviewDecision, AgentStoreSubmissionItem } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
@@ -221,7 +222,7 @@ export const AgentStoreSubmissionPage = () => {
         <ReviewDecisionBar
           instructionsRead={instructionsRead}
           onDecided={decided}
-          publisherName={data.publisherName}
+          publisherName={userDisplayLabel(data.publisherName)}
           versionId={data.versionId}
         />
       ) : null}

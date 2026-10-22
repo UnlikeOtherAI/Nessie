@@ -8,7 +8,9 @@ import {
   type CommsAgentWakeJobPayload,
 } from '@nessie/schemas'
 import {
-  bindCommsRoomAgent,
+  bindCommsRoomAgent, prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError,
+  readCommsEndpointAuthorityBinding, readCommsQuestionAuthoritySource, commsEndpointAuthorityBindingAllowed,
+  type CommsSourceAuthorityDeps,
   commsAgentRoleAuthorized,
   smsAgentGrantAuthorized,
   ensureCommsConversationThread,
@@ -20,6 +22,7 @@ import {
   type CommsAgentArrival,
 } from '@nessie/team-admin'
 
+import { prepareClientsAnswerSource } from './clients-answer-source.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import {
   clientsKickoffConversationId,
@@ -100,10 +103,35 @@ const hasPendingKickoff = async (
   })
 }
 
+/** Intake prepares the saved grant once before entering its transport transaction. */
+export const prepareClientsReplyAuthority = async (
+  prisma: PrismaClient, endpointId: string, deps: CommsSourceAuthorityDeps,
+) => {
+  const [endpoint, role] = await Promise.all([
+    prisma.commsEndpoint.findUnique({ where: { id: endpointId }, select: { organizationId: true, teamId: true } }),
+    findChannelResponder(prisma, endpointId),
+  ])
+  const binding = endpoint && role
+    ? await readCommsEndpointAuthorityBinding(prisma, { endpointId, agentId: role.agentId }) : null
+  let consume: (tx: Prisma.TransactionClient) => Promise<boolean> = async () => false
+  if (endpoint && role) {
+    try {
+      consume = await prepareCommsAgentEndpointAuthority(prisma, { endpointId,
+        organizationId: endpoint.organizationId, teamId: endpoint.teamId, agentId: role.agentId,
+        expectedBinding: binding }, deps)
+    } catch (error) {
+      if (!(error instanceof CommsSourceAuthorityError && error.status === 'denied')) throw error
+    }
+  }
+  return { endpointId, binding, consume }
+}
+
 export const queueClientsReplyRun = async (
   tx: Prisma.TransactionClient,
   arrival: CommsAgentArrival,
-  options: { now?: Date; questionAnswerId?: string } = {},
+  options: { now?: Date; questionAnswerId?: string;
+    authority?: Awaited<ReturnType<typeof prepareClientsReplyAuthority>>;
+    answerAuthority?: ((tx: Prisma.TransactionClient) => Promise<boolean>) | null } = {},
 ): Promise<ClientsReplyRunOutcome> => {
   const now = options.now ?? new Date()
   const questionAnswer = options.questionAnswerId ? await tx.commsQuestion.findFirst({ where: {
@@ -173,11 +201,26 @@ export const queueClientsReplyRun = async (
   const pause = { organizationId: endpoint.organizationId, conversationId: conversation.id,
     endpointId: endpoint.id, agentId: responder.agentId, now }
   const authorizeGrant = endpoint.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
-  const authorized = await authorizeGrant(tx, {
+  const legacyOrganization = options.authority ? null : await tx.organization.findUnique({
+    where: { id: endpoint.organizationId }, select: { externalOrgId: true } })
+  const authorized = options.authority ? options.authority.endpointId === endpoint.id
+    && await options.authority.consume(tx) : legacyOrganization !== null && !legacyOrganization.externalOrgId
+      && await authorizeGrant(tx, {
     endpointId: endpoint.id, grantedByUserId: responder.grantorUserId, organizationId: endpoint.organizationId,
   })
   if (!authorized) {
     await pauseCommsConversationForAgent(tx, { ...pause, reason: 'authority' })
+    return skipped('authority_lost')
+  }
+  const authorityBinding = options.authority?.binding ?? await readCommsEndpointAuthorityBinding(tx, {
+    endpointId: endpoint.id, agentId: responder.agentId,
+  })
+  if (questionAnswer && !await commsEndpointAuthorityBindingAllowed(tx, {
+    endpointId: endpoint.id, agentId: responder.agentId, organizationId: endpoint.organizationId,
+    teamId: endpoint.teamId,
+    expectedBinding: readCommsQuestionAuthoritySource(questionAnswer.answerAuthorizationOrigin).endpointAuthority,
+  })) return skipped('authority_lost')
+  if (questionAnswer && (!options.answerAuthority || !await options.answerAuthority(tx))) {
     return skipped('authority_lost')
   }
   const billingOrigin = await captureClientsReplyBillingOrigin(tx, {
@@ -217,7 +260,7 @@ export const queueClientsReplyRun = async (
       threadId,
       role: 'system',
       content: facts ? renderClientsReplyKickoff(facts) : '',
-      metadata: clientsKickoffMetadata(conversation.id),
+      metadata: clientsKickoffMetadata(conversation.id, authorityBinding),
     },
     select: { id: true },
   })
@@ -260,10 +303,18 @@ export const queueClientsReplyRun = async (
  * locks intake takes, the newest unanswered customer message wakes the
  * channel's responder exactly as a new one would. Null when nothing is owed.
  */
-export const wakeClientsConversation = (
+export const wakeClientsConversation = async (
   prisma: PrismaClient,
   payload: CommsAgentWakeJobPayload,
-): Promise<ClientsReplyRunOutcome | null> => prisma.$transaction(async (tx) => {
+  deps: CommsSourceAuthorityDeps = {},
+): Promise<ClientsReplyRunOutcome | null> => {
+  const link = await prisma.commsConversationStream.findFirst({ where: { conversationId: payload.conversationId },
+    orderBy: { streamId: 'asc' }, select: { stream: { select: { endpointId: true } } } })
+  const authority = link ? await prepareClientsReplyAuthority(prisma, link.stream.endpointId, deps) : undefined
+  const answerAuthority = payload.questionAnswerId && authority?.binding
+    ? await prepareClientsAnswerSource(prisma, { questionId: payload.questionAnswerId,
+      organizationId: authority.binding.organizationId, teamId: authority.binding.teamId }, deps) : undefined
+  return prisma.$transaction(async (tx) => {
   const locked = await lockCommsConversation(tx, payload.conversationId)
   if (!locked) return null
   const [conversation, owed] = await Promise.all([
@@ -286,5 +337,6 @@ export const wakeClientsConversation = (
     conversationId: payload.conversationId,
     streamId: owed.streamId,
     messageId: owed.id,
-  }, { questionAnswerId: payload.questionAnswerId })
-})
+  }, { questionAnswerId: payload.questionAnswerId, authority, answerAuthority })
+  })
+}

@@ -1,4 +1,4 @@
-import { personDisplayName } from '../../../../lib/person-display-name'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../../../facades/integrations/hooks'
@@ -287,7 +287,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
 
       <AgentPreviewBanner />
 
-      {activeCall?.meetingUri && callerName ? (
+      {activeCall?.meetingUri ? (
         <CallBanner callerName={callerName} meetingUri={activeCall.meetingUri} />
       ) : null}
 
@@ -351,7 +351,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     avatarAttachmentId: me.user.avatarAttachmentId,
                     avatarUrl: me.user.avatarUrl,
                   }}
-                  meDisplayName={personDisplayName(me.user)}
+                  meDisplayName={userDisplayLabel(me.user.displayName)}
                   meUserId={me.user.id}
                   optimisticMessages={composer.optimisticMessages}
                   pendingMessages={pendingMessages}

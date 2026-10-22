@@ -64,7 +64,7 @@ import {
 const writeBackFor = (context: BuiltinToolRuntimeContext) =>
   context.boardSourceEncryptionSecret
     ? createBoardSourceWriteBack({
-        prisma: context.prisma,
+        prisma: context.prisma, humanAuthority: context.humanAuthorityAdmission,
         encryptionSecret: context.boardSourceEncryptionSecret,
       })
     : undefined

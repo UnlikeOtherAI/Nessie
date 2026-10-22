@@ -68,10 +68,10 @@ export const ContactPage = ({ email, formId, outcome }: {
   }, [attempt, formId])
   const form = view.kind === 'form' ? view.form : null
   useEffect(() => {
-    if (form) document.title = `${form.title} · ${form.teamName}`
+    if (form) document.title = form.title
   }, [form])
   const words = form ? CONTACT_FORM_WORDS[form.language] : null
-  const fill = (text: string) => fillContactFormWords(text, { email: email ?? '', team: form?.teamName ?? '' })
+  const fill = (text: string) => fillContactFormWords(text, { email: email ?? '', team: form?.brandName ?? '' })
 
   return (
     <main className="min-h-dvh bg-[color:var(--bg)] px-4 py-10 text-[color:var(--tx)]">
@@ -98,7 +98,7 @@ export const ContactPage = ({ email, formId, outcome }: {
         ) : (
           <HostedContactForm form={form} />
         )}
-        {form ? <p className="text-xs text-[color:var(--tx3)]">{form.teamName}</p> : null}
+
       </div>
     </main>
   )

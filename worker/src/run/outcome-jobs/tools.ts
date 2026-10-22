@@ -15,7 +15,7 @@ import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import { createDelegation } from '../delegation/dispatch.js'
-import { delegationViewerActor } from '../delegation/records.js'
+import { prepareDelegationViewer } from '../delegation/records.js'
 import { postAgentCard } from '../pa-tools/agent-card-post.js'
 import { resolveActingMember, resolveRunTeamId } from '../pa-tools/access.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
@@ -107,7 +107,7 @@ export const runOutcomeJobStartTool = async (
   await postJobReference(context, job.id, job.title)
   if (manager) {
     await assertOutcomeJobLeadInvocation(context.prisma, {
-      actorContext: delegationViewerActor(context.actorContext), outcomeJobId: job.id,
+      actorContext: await prepareDelegationViewer(context), outcomeJobId: job.id,
       coordinatorAgentId: context.agentId, managerAgentId: manager.agentId,
     })
     await createDelegation(context, {
@@ -134,7 +134,7 @@ export const runOutcomeJobDesignTool = async (
     teamId: resolveRunTeamId(context), userId: requesterUserId,
   })
   await assertOutcomeJobDesignInvocation(context.prisma, {
-    actorContext: delegationViewerActor(context.actorContext), outcomeJobId: args.jobId,
+    actorContext: await prepareDelegationViewer(context), outcomeJobId: args.jobId,
     coordinatorAgentId: context.agentId, designerAgentId: designer.agentId,
   })
   const record = await createDelegation(context, {
@@ -162,7 +162,8 @@ export const runOutcomeJobDiscoverTool = async (
       organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
       uoaIdentity: member.actorContext.actionContext.uoaIdentity,
     }, args.projectId ? { projectId: args.projectId } : {}),
-    listAgentsForUser(context.prisma, member.userId, member.organizationId, member.teamId, member.isOrganizationAdmin),
+    listAgentsForUser(context.prisma, member.userId, member.organizationId, member.teamId,
+      member.isOrganizationAdmin, false, member.actorContext),
     listOutcomeJobProfileOptions(context.prisma, member.actorContext, args.jobId),
   ])
   for (const agent of agents) sink.add({ scopeType: 'agent', scopeId: agent.id })
@@ -231,7 +232,7 @@ const presentOutcomeJobRevision = async (
   const proposal = knownProposal ?? OutcomeJobSetupProposalSchema.parse(revision.proposal)
   const member = await resolveActingMember(context)
   const visibleAgents = await listAgentsForUser(context.prisma, member.userId,
-    member.organizationId, member.teamId, member.isOrganizationAdmin)
+    member.organizationId, member.teamId, member.isOrganizationAdmin, false, member.actorContext)
   const ids = [...new Set([job.leadAgentId, ...proposal.members.flatMap((member) => [
     member.coordinatorAgentId, member.specialistAgentId,
   ]).filter((value): value is string => Boolean(value))])]
@@ -328,7 +329,7 @@ export const runOutcomeJobApproveTool = async (
   let assignmentId: string | undefined
   if (lead.systemSlug === DELIVERY_MANAGER_BLUEPRINT.slug && job.leadAgentId !== context.agentId) {
     await assertOutcomeJobLeadInvocation(context.prisma, {
-      actorContext: delegationViewerActor(context.actorContext), outcomeJobId: args.jobId,
+      actorContext: await prepareDelegationViewer(context), outcomeJobId: args.jobId,
       coordinatorAgentId: context.agentId, managerAgentId: job.leadAgentId,
     })
     const assignment = await createDelegation(context, {

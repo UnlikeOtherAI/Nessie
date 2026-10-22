@@ -54,6 +54,8 @@ export const resolveBriefOrigin = async (
   const thread = await findThreadForUser(
     prisma, origin.threadId, userId, organizationId, selectedTeamIdOf(actorContext.tenant),
     actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
   )
   if (!thread || thread.channelId !== origin.channelId) throw threadNotFound()
   const channel = await prisma.channel.findUnique({

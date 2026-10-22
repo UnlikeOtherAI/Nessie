@@ -5,6 +5,8 @@ import { SmtpError, type MailboxDelivery, type OutboundEmail, type SmtpStage } f
 import { AT_REST_SECRET_PURPOSE, sealSecret, type EncryptionKeyRing } from '@nessie/runtime'
 import {
   NEWSLETTER_DEFAULT_STYLE,
+  captureActorAuthorityReference,
+  AuthorizedActionContextSchema,
   NEWSLETTER_SEND_TOPIC,
   type NewsletterEmailDocument,
   type NewsletterSendContext,
@@ -46,7 +48,7 @@ const SEND_CONTEXT: NewsletterSendContext = {
 
 const NOTHING_SKIPPED = { bounced: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 }
 
-/** What the test's mail server does with one recipient's copy. `dropped`: the connection fails before the body leaves. */
+/** One copy's server answer. `dropped` means the connection failed before the body left. */
 export type MailAnswer = MailboxDelivery | { outcome: 'dropped' }
 
 export const ACCEPTED: MailAnswer = { outcome: 'accepted' }
@@ -190,6 +192,15 @@ export const withNewsletter = async (run: (fixture: NewsletterFixture) => Promis
           sendContext: SEND_CONTEXT, senderConnectionId: mailbox.id, sentAt: new Date(), sentByUserId: member.id,
           status: 'sending', subject: 'October news', teamId: team.id, ...overrides,
         } })
+        const original = captureActorAuthorityReference(AuthorizedActionContextSchema.parse({
+          actor: { actorType: 'user', actorId: member.id }, tenant: { organizationId: organization.id, teamId: team.id },
+          actionContext: { requestId: 'newsletter-worker-fixture' },
+        }))
+        const epoch = await prisma.newsletterSendAuthorityEpoch.create({ data: { campaignId: campaign.id,
+          organizationId: organization.id, teamId: team.id, userId: member.id, actorContext: original,
+          kind: 'historical', contentRevision: campaign.contentRevision, senderConnectionId: campaign.senderConnectionId } })
+        await prisma.newsletterCampaign.update({ where: { id: campaign.id },
+          data: { currentSendAuthorityId: epoch.id } })
         campaignIds.push(campaign.id)
         // Ids that sort as the addresses were given, so a test can say who is first in line.
         const idPrefix = randomUUID().slice(0, 24)

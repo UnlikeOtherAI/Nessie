@@ -55,11 +55,14 @@ export const reduceIncomingCallEvent = (
   input: { currentUserId: string; event: IncomingCallEvent; eventId: string; now: number },
 ): IncomingCallState => {
   const eventId = parseEventId(input.eventId)
-  if (eventId === null || (state.lastEventId !== null && eventId <= state.lastEventId)) return state
+  if (eventId === null) return state
+  // Hydrated incoming details may finish after an unrelated newer frame.
+  // Their own call revision/tombstone still guards terminal transitions below.
+  if (input.event.event !== 'call.incoming' && state.lastEventId !== null && eventId <= state.lastEventId) return state
 
   const next: IncomingCallState = {
     calls: new Map(state.calls),
-    lastEventId: eventId,
+    lastEventId: state.lastEventId !== null && state.lastEventId > eventId ? state.lastEventId : eventId,
     tombstones: new Map(state.tombstones),
   }
   const { event } = input

@@ -8,7 +8,7 @@ import {
 
 import { hasActiveUserSession } from '../refresh-session-management.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
-import { admitsUoaSelectedTeam } from '../uoa-selected-team-admission.js'
+import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
 import { VoiceSessionError } from './voice-session.js'
 
 /**
@@ -94,6 +94,7 @@ export const mintVoiceDeviceCredential = async (
     userId: string
     uoaIdentity?: UoaSessionIdentity
   },
+  authorize = authorizeUoaRequest,
 ): Promise<MintedVoiceCredential> => {
   const installation = await prisma.voiceInstallation.findFirst({
     where: {
@@ -111,6 +112,13 @@ export const mintVoiceDeviceCredential = async (
     )
   }
 
+  const authority = await readDelegatedCredentialAuthority(prisma, { ...input, identity: input.uoaIdentity }, authorize)
+  if (authority.status !== 'allowed') throw new VoiceSessionError(
+    authority.status === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'VOICE_CREDENTIAL_REVOKED',
+    'Voice authorization is unavailable.', authority.status === 'unavailable' ? 503 : 403,
+  )
+  const expiresAt = new Date(Math.min(Date.now() + VOICE_CREDENTIAL_TTL_MS,
+    authority.expiresAt?.getTime() ?? Number.POSITIVE_INFINITY))
   const token = mintToken()
   // One live credential per device slot: minting again replaces rather than
   // accumulates, so a person who reinstalls does not leave a usable token
@@ -122,7 +130,7 @@ export const mintVoiceDeviceCredential = async (
     })
     return tx.voiceDeviceCredential.create({
       data: {
-        expiresAt: new Date(Date.now() + VOICE_CREDENTIAL_TTL_MS),
+        expiresAt,
         installationId: installation.id,
         organizationId: input.organizationId,
         projectId: input.projectId,
@@ -185,96 +193,23 @@ export const verifyVoiceDeviceCredential = async (
     return { code: 'VOICE_CREDENTIAL_EXPIRED', message: 'Voice credential expired', ok: false }
   }
 
-  const [user, membership, installation, organization, link] = await Promise.all([
-    prisma.user.findUnique({
-      select: { tokenVersion: true },
-      where: { id: credential.userId },
-    }),
-    prisma.organizationMember.findUnique({
-      select: { deactivatedAt: true, role: true },
-      where: {
-        organizationId_userId: {
-          organizationId: credential.organizationId,
-          userId: credential.userId,
-        },
-      },
-    }),
-    prisma.voiceInstallation.findUnique({
-      select: { revokedAt: true },
-      where: { id: credential.installationId },
-    }),
-    prisma.organization.findUnique({
-      select: { externalOrgId: true },
-      where: { id: credential.organizationId },
-    }),
-    prisma.productAccountLink.findUnique({
-      where: { organizationId_userId_productSlug: {
-        organizationId: credential.organizationId,
-        userId: credential.userId,
-        productSlug: 'nessie',
-      } },
-      select: { status: true, uoaSub: true, uoaTokenVersion: true,
-        activeOrgId: true, activeTeamId: true },
-    }),
-  ])
-
-  // A forced sign-out bumps the user generation; a credential minted before it
-  // is as dead as the access tokens are.
-  if (!user || user.tokenVersion !== credential.tokenVersion) {
-    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
-  }
-  // The exact sign-in this came from. Logging out on the web has to end the
-  // phone's credential too, or "sign me out everywhere" quietly means
-  // "everywhere except the call in my pocket".
   if (!(await hasActiveUserSession(prisma, credential.userId, credential.sessionId))) {
     return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
   }
-  if (!organization?.externalOrgId && (!membership || membership.deactivatedAt)) {
-    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
-  }
+  const installation = await prisma.voiceInstallation.findUnique({
+    select: { revokedAt: true }, where: { id: credential.installationId },
+  })
   if (!installation || installation.revokedAt) {
     return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
   }
-  // The link can revoke access but cannot supply provisioning proof. Its
-  // current team/epoch may drift; only the credential's original tuple is
-  // delegated to UOA and forwarded to downstream authority checks.
-  if (organization?.externalOrgId && (
-    link?.status !== 'linked'
-    || !link.uoaSub
-    || link.uoaTokenVersion === null
-    || link.activeOrgId !== organization.externalOrgId
-    || !link.activeTeamId
-  )) {
-    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
+  const authority = await readDelegatedCredentialAuthority(prisma,
+    { ...credential, identity: credential.uoaIdentity }, authorize)
+  if (authority.status !== 'allowed') return {
+    code: authority.status === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'VOICE_CREDENTIAL_REVOKED',
+    message: authority.status === 'unavailable'
+      ? 'UnlikeOtherAI could not verify your access. Please retry.' : 'Voice credential revoked', ok: false,
   }
-  const originalIdentity = UoaSessionIdentitySchema.safeParse(credential.uoaIdentity)
-  const uoaIdentity = originalIdentity.success ? originalIdentity.data : undefined
-  if (organization?.externalOrgId && (!uoaIdentity
-    || uoaIdentity.organizationId !== organization.externalOrgId || uoaIdentity.subject !== link?.uoaSub)) {
-    return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
-  }
-
-  let role: string = membership?.role ?? 'member'
-  let teamRoles: Record<string, string> = {}
-  if (organization?.externalOrgId) {
-    const authorization = await authorize(organization.externalOrgId, uoaIdentity)
-    if (authorization.status !== 'allowed') {
-      return {
-        code: authorization.status === 'unavailable'
-          ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'VOICE_CREDENTIAL_REVOKED',
-        message: authorization.status === 'unavailable'
-          ? 'UnlikeOtherAI could not verify your access. Please retry.' : 'Voice credential revoked',
-        ok: false,
-      }
-    }
-    role = authorization.role
-    teamRoles = authorization.teamRoles ?? {}
-    if (!(await admitsUoaSelectedTeam(prisma, {
-      ...credential, externalOrganizationId: organization.externalOrgId,
-    }, authorization))) {
-      return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
-    }
-  }
+  const { role, teamRoles, identity: uoaIdentity } = authority
 
   return {
     // Parsed, never cast. This context reaches the same authorization and
@@ -328,7 +263,17 @@ export const touchVoiceDeviceCredential = async (
 export const rotateVoiceDeviceCredential = async (
   prisma: PrismaClient,
   credential: VoiceDeviceCredential,
+  authorize = authorizeUoaRequest,
 ): Promise<MintedVoiceCredential> => {
+  const authority = await readDelegatedCredentialAuthority(prisma,
+    { ...credential, identity: credential.uoaIdentity }, authorize)
+  if (credential.revokedAt || credential.expiresAt.getTime() <= Date.now() || authority.status !== 'allowed') {
+    throw new VoiceSessionError(authority.status === 'unavailable'
+      ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'VOICE_CREDENTIAL_REVOKED',
+    'Voice authorization is unavailable.', authority.status === 'unavailable' ? 503 : 401)
+  }
+  const expiresAt = new Date(Math.min(Date.now() + VOICE_CREDENTIAL_TTL_MS,
+    authority.expiresAt?.getTime() ?? Number.POSITIVE_INFINITY))
   const token = mintToken()
   const originalIdentity = UoaSessionIdentitySchema.safeParse(credential.uoaIdentity)
   const next = await prisma.$transaction(async (tx) => {
@@ -346,7 +291,7 @@ export const rotateVoiceDeviceCredential = async (
     }
     return tx.voiceDeviceCredential.create({
       data: {
-        expiresAt: new Date(Date.now() + VOICE_CREDENTIAL_TTL_MS),
+        expiresAt,
         installationId: credential.installationId,
         organizationId: credential.organizationId,
         projectId: credential.projectId,

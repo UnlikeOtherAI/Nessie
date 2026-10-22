@@ -70,6 +70,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -81,6 +82,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
     const page = await listThreadMessages(prisma, thread.id, {
+      sourceActor: actorContext,
       after: query.after,
       before: query.before,
       limit: query.limit,
@@ -92,6 +94,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ...(actorContext.actor.actorType === 'user'
         ? { viewerUserId: actorContext.actor.actorId }
         : {}),
+      personDisplays: deps.personDisplays,
       teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
@@ -127,6 +130,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -137,7 +141,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ThreadThinkingSchema.parse(
         await loadThreadThinking(prisma, thread.id, {
           organizationId: actorContext.tenant.organizationId,
-          teamId: actorContext.tenant.teamId ?? null,
+      teamId: actorContext.tenant.teamId ?? null,
           userId: actorContext.actor.actorId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         }),
@@ -160,6 +164,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -216,6 +221,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -274,6 +280,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -331,6 +338,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -401,7 +409,12 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const record = await mapMessageRecordWithAttachments(prisma, result.message)
+    const record = await mapMessageRecordWithAttachments(prisma, result.message, {
+      sourceActor: actorContext,
+      personDisplays: deps.personDisplays, channelId: thread.channel.id,
+      organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,userId: actorContext.actor.actorId,
+    })
     await realtimeHub.publishWs(
       buildChannelRealtimeScopes({
         channelId: thread.channel.id,
@@ -441,6 +454,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -472,8 +486,10 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     // so the record echoed back to them goes through the disclosure predicate
     // like any other read.
     const record = await mapMessageRecordWithAttachments(prisma, result.message, {
+      sourceActor: actorContext,
       channelId: thread.channel.id,
       organizationId: actorContext.tenant.organizationId,
+      personDisplays: deps.personDisplays,
       teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
     })

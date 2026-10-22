@@ -1,3 +1,4 @@
+import { specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
 import { Prisma, type AgentDelegation, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
 import { admitGoalResume, inheritRunContextFields } from '@nessie/team-admin'
@@ -7,7 +8,7 @@ import { isThreadRunSlotBusy } from '../thread-serialization.js'
 import { delegationBudgetState } from './budget.js'
 import {
   assertDelegationLineageReadable, createDelegationMessage, delegationActor,
-  delegationLineage, lockDelegationJob, TERMINAL_DELEGATION_STATES,
+  delegationLineage, lockDelegationJob, prepareDelegationViewer, TERMINAL_DELEGATION_STATES,
 } from './records.js'
 import { revalidateCompletedDelegationResult } from './dispatch.js'
 import { workerReceiptPlatformDetails } from '../worker-receipt-platform.js'
@@ -20,39 +21,45 @@ const readyForParent = (item: AgentDelegation): boolean =>
 /** A root lock and keyed queue write make the whole fan-in one durable claim. */
 export const returnDelegationResults = async (
   prisma: PrismaClient,
-  source: AgentDelegation,
+  source: AgentDelegation, deps: DelegationAuthorityDeps = {},
 ): Promise<void> => {
   const candidates = await prisma.agentDelegation.findMany({
     where: { parentRunId: source.parentRunId, deliveredAt: null }, orderBy: { createdAt: 'asc' },
   })
   if (!candidates.length || candidates.some((item) => !readyForParent(item))) return
   const available = new Set<string>()
+  const preparedResults = new Map<string, DelegationAuthorityDeps>()
   const destination = await prisma.thread.findUniqueOrThrow({
     where: { id: source.returnThreadId }, select: { channelId: true },
   })
   await assertDelegationLineageReadable(prisma, source, {
     basis: [{ scopeType: 'channel', scopeId: destination.channelId }], privateSources: [],
-  })
+  }, deps)
   const parentNotes = await prisma.message.findUnique({ where: { threadId_clientMessageId: {
     threadId: source.returnThreadId, clientMessageId: `delegation-result:${source.parentRunId}`,
   } }, include: { basisScopes: true, disclosureSources: true } })
   if (parentNotes) await assertDelegationLineageReadable(prisma, source, {
     basis: parentNotes.basisScopes, privateSources: parentNotes.disclosureSources,
-  })
+  }, deps)
   const original = await prisma.run.findUniqueOrThrow({ where: { id: source.parentRunId }, select: {
     goalOwnerKind: true, goalOwnerId: true, goalRevision: true, goalBudgetRootRunId: true,
     triggerMessage: { include: { basisScopes: true, disclosureSources: true } },
   } })
   if (original.triggerMessage) await assertDelegationLineageReadable(prisma, source, {
     basis: original.triggerMessage.basisScopes, privateSources: original.triggerMessage.disclosureSources,
-  })
+  }, deps)
   for (const item of candidates) {
     if (item.status !== 'completed' && !needsCapabilityResponse(item)) continue
     try {
-      await revalidateCompletedDelegationResult(prisma, item)
-      await assertDelegationLineageReadable(prisma, item, delegationLineage(item, true))
+      const prepared = await revalidateCompletedDelegationResult(prisma, item, deps)
+      const sourceActor = item.requestingUserId ? await prepareDelegationViewer({
+        actorContext: AuthorizedActionContextSchema.parse(item.actorContext),
+        humanAuthorityAdmission: deps.humanAuthority }) : undefined
+      preparedResults.set(item.id, { prepared, sourceActor })
+      await assertDelegationLineageReadable(prisma, item, delegationLineage(item, true), deps)
       available.add(item.id)
-    } catch {
+    } catch (error) {
+      if (specialistAuthorityUnavailable(error)) throw error
       // A terminal outcome still returns, but neither target labels nor revoked
       // result bytes are put back into the coordinator's context.
     }
@@ -105,6 +112,12 @@ export const returnDelegationResults = async (
       await tx.agentDelegation.update({ where: { id: item.id }, data: {
         workerResult: updated as Prisma.InputJsonValue } })
       item.workerResult = updated as Prisma.JsonValue
+    }
+    for (const item of items) {
+      if (!available.has(item.id)) continue
+      const prepared = preparedResults.get(item.id)
+      await revalidateCompletedDelegationResult(tx as PrismaClient, item, prepared)
+      await assertDelegationLineageReadable(tx as PrismaClient, item, delegationLineage(item, true), prepared)
     }
     const results = items.map((item) => {
       if (item.status !== 'completed' && !needsCapabilityResponse(item)) return `Assignment ${item.id}: ${item.status}. ${item.error ?? 'No completed result.'}`

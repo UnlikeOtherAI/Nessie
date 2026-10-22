@@ -16,6 +16,9 @@ import { RunInterruption } from './run-control.js'
 import { WorkIdleError } from '../work-idle.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import type { PrismaClient } from '@prisma/client'
+import { localFixtureAdmission } from '../local-human-authority.fixture.js'
+import { localInferenceHumanFixture } from './local-inference-human.fixture.js'
 
 // The dispatch's wait, with the database, the listener and the API replicas
 // faked: frames stream through the relay and never become rows; the attempt
@@ -48,6 +51,8 @@ const frameData = (event: object): string => Buffer.from(JSON.stringify(event)).
 
 const fixture = () => {
   const ownerUserId = randomUUID()
+  const organizationId = randomUUID(), teamId = randomUUID()
+  const human = localInferenceHumanFixture(organizationId, teamId, ownerUserId)
   const binding = {
     bindingId: randomUUID(), hostId: randomUUID(), hostEpoch: 1, revision: 1,
     manifestDigest: 'a'.repeat(64), modelName: 'fixture:local', numCtx: 8192,
@@ -66,7 +71,8 @@ const fixture = () => {
       return 1
     },
     run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
-    agentLocalInferenceBinding: { findFirst: async () => ({ ...binding, id: binding.bindingId, policyVersion: 0 }) },
+    agentLocalInferenceBinding: { findFirst: async () => ({ ...binding, id: binding.bindingId, policyVersion: 0,
+      preparedEditorUserId: ownerUserId, preparedEditorTokenVersion: 0, preparedEditorUoaIdentity: null }) },
     localInferenceHost: {
       findFirst: async () => ({
         id: binding.hostId, custodianUserId: ownerUserId, connectionEpoch: 1, inventoryObservedAt: new Date(),
@@ -76,8 +82,7 @@ const fixture = () => {
       }),
       findUnique: async () => ({ inferenceResourceId: null }),
     },
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findFirst: async () => ({ id: 'local-fixture-membership' }) },
+    ...human.delegates,
     scopedSetting: { findMany: async () => [{
       key: 'inference.localAgents.enabled', scope: 'organization', value: true, locked: false,
     }] },
@@ -105,7 +110,8 @@ const fixture = () => {
   const relay = createLocalInferenceFrameRelay()
   const context = {
     agent: { id: randomUUID(), ownerUserId, provider: 'local/ollama', localInferenceBindingId: binding.bindingId },
-    channel: { organizationId: randomUUID(), owningTeamId: randomUUID() }, run: { id: randomUUID() },
+    channel: { organizationId, owningTeamId: teamId }, run: { id: randomUUID() },
+    originalHumanActor: human.actor,
     consumedSources: createConsumedSourceSink(),
   } as unknown as RunContext
   const streamed: string[] = []
@@ -116,6 +122,7 @@ const fixture = () => {
       binding, context, idleLimitMs: options.idleLimitMs ?? WORK_IDLE_LIMIT_MS,
       ...(options.signal ? { signal: options.signal } : {}), deps: {
         atRestEncryptionKeyRing: keyRing, localInferenceFrames: relay, pgListener: listener.listener, prisma,
+        humanAuthorityAdmission: localFixtureAdmission(prisma as unknown as PrismaClient),
       } as unknown as ExecutionDependencies,
       onReasoningDelta: async (text) => { thought.push(text) },
       onTextDelta: async (text) => { streamed.push(text) },

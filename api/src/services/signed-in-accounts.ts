@@ -1,4 +1,3 @@
-import { resolveUoaPersonDisplays } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   AuthProviderResponseTypeSchema,
@@ -9,6 +8,7 @@ import {
   type SignedInAccount,
 } from '@nessie/schemas'
 
+import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
 import type { PresentedRefreshCookie } from '../lib/refresh-cookie.js'
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
 import {
@@ -44,28 +44,21 @@ const readPresented = async (
   }
   const [scope, user] = await Promise.all([
     loadSignedInScope(prisma, record, uoaDirectoryRefreshDeps),
-    prisma.user.findUnique({
+    record.providerType === 'uoa' ? null : prisma.user.findUnique({
       where: { id: record.userId },
-      select: { avatarUrl: true, displayName: true, email: true, id: true, uoaSub: true },
+      select: { avatarUrl: true, displayName: true, email: true, id: true },
     }),
   ])
   const providerType = AuthProviderResponseTypeSchema.safeParse(record.providerType)
-  if (!scope || !user || !providerType.success) return { kind: 'skipped' }
-  const profile = scope.kind === 'uoa'
-    ? (await resolveUoaPersonDisplays({ externalOrgId: scope.identity.organizationId,
-        externalTeamId: scope.identity.teamId, subjects: [scope.identity.subject],
-        identity: scope.identity })).get(scope.identity.subject)
-    : undefined
-  if (scope.kind === 'uoa' && !profile) return { kind: 'skipped' }
-
+  if (!scope || (!user && scope.kind === 'local') || !providerType.success) return { kind: 'skipped' }
+  const profile = scope.kind === 'uoa' ? await readCurrentUoaSelfProfile(scope.identity, uoaDirectoryRefreshDeps)
+    : { email: user?.email ?? null, displayName: user?.displayName ?? null, avatarUrl: user?.avatarUrl ?? undefined }
   return {
     account: {
       slot: cookie.slot,
       user: {
-        id: parseUserId(user.id),
-        email: profile ? profile.email : user.email,
-        displayName: profile ? profile.displayName : user.displayName,
-        ...((profile?.avatarUrl ?? user.avatarUrl) ? { avatarUrl: profile?.avatarUrl ?? user.avatarUrl ?? undefined } : {}),
+        id: parseUserId(record.userId),
+        ...profile,
       },
       auth: { providerId: record.providerId, providerType: providerType.data },
       context: {
@@ -88,7 +81,7 @@ const readPresented = async (
  *
  * Nothing is looked up by anything but the presented tokens, so the list is
  * exactly what the browser could already switch to on its own; the profile is
- * read from UOA for SSO sessions, as `GET /api/auth/me` reads it, and nothing is persisted.
+ * the same mirror `GET /api/auth/me` renders, and nothing is persisted.
  */
 export const readSignedInAccounts = async (
   prisma: PrismaClient,

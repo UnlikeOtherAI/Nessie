@@ -46,8 +46,11 @@ const connection = (
 })
 
 const buildPrisma = (overrides: Record<string, unknown> = {}) => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
   organizationMember: {
     findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
+    findFirst: async () => ({ id: 'member' }),
   },
   commsConnection: {
     findFirst: async () => connection(ids.slack, 'slack', 'workspace'),

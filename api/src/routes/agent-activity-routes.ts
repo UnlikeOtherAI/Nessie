@@ -56,7 +56,7 @@ export const registerAgentActivityRoutes = (
     }
 
     const { agentId } = request.params as { agentId: string }
-    const visibility = createAgentVisibilityScope(actorContext)
+    const visibility = await createAgentVisibilityScope(actorContext)
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
@@ -91,7 +91,7 @@ export const registerAgentActivityRoutes = (
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
-    return createApiResponse(await projectAgentLocalInferenceAvailability(prisma, {
+    return createApiResponse(await projectAgentLocalInferenceAvailability(prisma, { humanAuthority: deps.humanAuthority,
       agentId, organizationId: actorContext.tenant.organizationId, config: deps.config,
       callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
       selectedTeamId: selectedTeamIdOf(actorContext.tenant),
@@ -105,7 +105,7 @@ export const registerAgentActivityRoutes = (
     }
 
     const { agentId } = request.params as { agentId: string }
-    const visibility = createAgentVisibilityScope(actorContext)
+    const visibility = await createAgentVisibilityScope(actorContext)
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
@@ -127,7 +127,7 @@ export const registerAgentActivityRoutes = (
     }
 
     const { agentId } = request.params as { agentId: string }
-    const visibility = createAgentVisibilityScope(actorContext)
+    const visibility = await createAgentVisibilityScope(actorContext)
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
@@ -146,7 +146,7 @@ export const registerAgentActivityRoutes = (
     const { agentId } = request.params as { agentId: string }
     const query = parseInput(AgentMessagesQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const visibility = createAgentVisibilityScope(actorContext)
+    const visibility = await createAgentVisibilityScope(actorContext)
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
@@ -187,7 +187,7 @@ export const registerAgentActivityRoutes = (
       await loadAgentChildren(
         prisma,
         agentId,
-        createAgentVisibilityScope(actorContext),
+        await createAgentVisibilityScope(actorContext),
       ),
     )
   })
@@ -199,7 +199,7 @@ export const registerAgentActivityRoutes = (
     }
 
     const { agentId, runId } = request.params as { agentId: string; runId: string }
-    const visibility = createAgentVisibilityScope(actorContext)
+    const visibility = await createAgentVisibilityScope(actorContext)
     if (!(await isAgentAccessibleToActor(actorContext, agentId))
       && !(await canReadTemporaryDelegationRun(prisma, actorContext, agentId, runId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')

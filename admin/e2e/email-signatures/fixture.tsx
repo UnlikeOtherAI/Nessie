@@ -32,10 +32,12 @@ const Mine = () => <div className="flex h-full flex-col">
 await initializeLocalization()
 activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-reader',
   organizationId: 'fixture-org', teamId: 'fixture-team' })
+const uoa = new URL(location.href).searchParams.get('uoa') === '1'
 const me = {
-  user: { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', displayName: 'Ada Lovelace', email: 'ada@acme.example' },
+  user: { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    displayName: uoa ? null : 'Ada Lovelace', email: uoa ? null : 'ada@acme.example' },
   context: { organizationId: 'fixture-org', teamId: 'fixture-team' },
-  auth: { providerType: 'local' },
+  auth: { providerType: uoa ? 'uoa' : 'local' },
 }
 const session = { token: 'email-signatures-fixture', me } as never
 const client = createApiClient({ baseUrl: '', token: 'email-signatures-fixture' })

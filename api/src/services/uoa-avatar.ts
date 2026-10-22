@@ -1,6 +1,5 @@
-import type { UoaTeam } from './uoa-avatar-principals.js'
-export { resolveOwnUoaSubject, resolveUoaAvatarSubject, resolveUoaTeam,
-  type UoaAvatarPrisma, type UoaUserPrisma, type UoaTeamPrisma, type UoaTeam } from './uoa-avatar-principals.js'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
+import type { PrismaClient } from '@prisma/client'
 import {
   safeFetch,
   type PinnedFetch,
@@ -9,54 +8,16 @@ import {
 
 import { clientHash, isUoaConfigured, loadUoaSettings, type UoaSettings } from './uoa-auth.js'
 
-/**
- * UOA-hosted avatars, for users and for teams ("teams").
- *
- * UOA always has an avatar for a subject it knows: an image uploaded through
- * UOA, a server-side proxy of the social-provider picture (users) or the team's
- * `iconUrl` (teams), or a deterministic generated SVG. The `GET` endpoints
- * therefore return `200` + image bytes for anything visible to the authenticated
- * domain, and the standard generic `404` for anything else.
- *
- * Two upstream families are used, and which one a team call takes is not
- * cosmetic:
- *
- * - `/domain/*`, the domain-hash bearer alone. It is the only path for a call
- *   with no acting person (a user avatar read, a team the caller is not
- *   currently standing in), and it is scoped to organisations that were
- *   **created on** this product's domain. An organisation founded on another
- *   UOA-integrated domain answers the generic `404` here for every method —
- *   which is why the team avatar looked empty in settings, and why an
- *   upload could never replace the team's SSO icon, for exactly the tenants
- *   who joined Nessie from an organisation they already had.
- * - `/org/*`, the same domain hash plus a short-lived product-signed assertion
- *   of the signed-in person (`withUoaRosterSubjectAssertion`). UOA re-resolves
- *   that person's live membership and their `teams.manage` capability, and the
- *   organisation's origin domain is deliberately not a predicate — "one
- *   organisation is usable from every UOA-integrated product". This is the path
- *   for the current team, and the assertion pins it there: UOA requires the
- *   asserted team to equal the one named in the route.
- *
- * The domain hash is a server-side secret, so the browser can never call UOA
- * directly — the API relays the bytes (`routes/users.ts`,
- * `routes/team-avatar.ts`).
- *
- * It is also full system trust for the domain: the `/domain/*` mutations apply
- * no role check of their own, and UOA requires the calling product to gate
- * first. That gate lives in `routes/team-avatar.ts` and is load-bearing.
- */
-
-const AVATAR_TIMEOUT_MS = 10_000
-
-// UOA caps its own provider proxy at 5 MiB and uploads at 1 MiB; anything
-// larger is not an avatar and must not be buffered.
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024
-
-/** UOA's own upload ceiling; Nessie rejects at the same size before buffering. */
-export const MAX_AVATAR_UPLOAD_BYTES = 1024 * 1024
+/** UOA-hosted images. Human requests carry exact scoped subject assertions;
+ * domain-only image reads remain limited to the registered product domain. */
 
 // Exactly what UOA documents it can return. Allowlisting here keeps the relay
 // from ever becoming a general-purpose proxy for upstream content.
+const NESSIE_PRODUCT_SLUG = 'nessie'
+const AVATAR_TIMEOUT_MS = 10_000
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024
+export const MAX_AVATAR_UPLOAD_BYTES = 1024 * 1024
+
 const ALLOWED_AVATAR_TYPES = new Set([
   'image/jpeg',
   'image/png',
@@ -75,6 +36,12 @@ export const ALLOWED_AVATAR_UPLOAD_TYPES = new Set([
   'image/webp',
 ])
 
+export type UoaAvatarPrisma = Pick<PrismaClient, 'productAccountLink'>
+
+export type UoaUserPrisma = Pick<PrismaClient, 'user'>
+
+export type UoaTeamPrisma = Pick<PrismaClient, 'team'>
+
 export type UoaAvatarImage = {
   body: Buffer
   // Normalized (parameter-free) content type, always one of ALLOWED_AVATAR_TYPES.
@@ -83,7 +50,18 @@ export type UoaAvatarImage = {
   source: string | null
 }
 
+export type UoaTeam = {
+  // The UOA organisation id — `Team.externalOrgId`. Null for a team bound
+  // to a UOA team without one; the `/org/*` routes are unreachable without it,
+  // so such a team can only use the `/domain/*` relay.
+  externalOrgId: string | null
+  // The UOA team id — `Team.externalTeamId`.
+  externalTeamId: string
+  name: string | null
+}
+
 export type UoaAvatarDeps = {
+  assuranceResolver?: UoaAssuranceResolver
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
   /**
@@ -120,6 +98,84 @@ export class UoaAvatarRejectedError extends Error {
     super(message)
     this.name = 'UoaAvatarRejectedError'
   }
+}
+
+/**
+ * The UOA subject for a Nessie user, or null when the user has never linked.
+ * Scoped to the caller's organization: the `(organizationId, userId,
+ * productSlug)` key is what stops one tenant resolving another tenant's users.
+ */
+export const resolveUoaAvatarSubject = async (
+  prisma: UoaAvatarPrisma,
+  input: { organizationId: string; userId: string },
+): Promise<string | null> => {
+  const link = await prisma.productAccountLink.findUnique({
+    where: {
+      organizationId_userId_productSlug: {
+        organizationId: input.organizationId,
+        productSlug: NESSIE_PRODUCT_SLUG,
+        userId: input.userId,
+      },
+    },
+    select: { status: true, uoaSub: true },
+  })
+  return link?.status === 'linked' && link.uoaSub ? link.uoaSub : null
+}
+
+/**
+ * The acting user's OWN stable UOA subject, or null when this account is not a
+ * UOA principal. Read from `User.uoaSub` — the subject a UOA login is keyed by
+ * — and never from anything in the request: the `/domain/*` mutations apply no
+ * check of their own, so a caller-supplied subject would let anyone rewrite any
+ * person's picture in the whole UOA domain.
+ */
+export const resolveOwnUoaSubject = async (
+  prisma: UoaUserPrisma,
+  userId: string,
+): Promise<string | null> => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { uoaSub: true },
+  })
+  return user?.uoaSub ?? null
+}
+
+/**
+ * The UOA team behind the actor's session team, or null when there is no
+ * team in context or the team was never bound to a UOA team (a purely
+ * local team). Current-team routes scope through the actor's organization.
+ * The team picker instead supplies `userId` and requires that user's team
+ * membership, which safely covers teams in every organization the user
+ * belongs to.
+ */
+export const resolveUoaTeam = async (
+  prisma: UoaTeamPrisma,
+  input: {
+    organizationId?: string
+    teamId: string | null | undefined
+    userId?: string
+  },
+): Promise<UoaTeam | null> => {
+  if (!input.teamId || (!input.organizationId && !input.userId)) {
+    return null
+  }
+  const team = await prisma.team.findFirst({
+    where: {
+      id: input.teamId,
+      ...(input.organizationId
+        ? { project: { organizationId: input.organizationId } }
+        : {}),
+      ...(input.userId ? { members: { some: { userId: input.userId } } } : {}),
+    },
+    select: { externalOrgId: true, externalTeamId: true, name: true },
+  })
+  return team?.externalTeamId
+    ? {
+      externalOrgId: team.externalOrgId ?? null,
+      externalTeamId: team.externalTeamId,
+      name: team.name,
+    }
+    : null
 }
 
 /** Configured UOA settings, or null when this deployment has no UOA at all. */
@@ -406,15 +462,3 @@ export const deleteUoaUserAvatar = (
   uoaSub: string,
   deps: UoaAvatarDeps = {},
 ): Promise<boolean> => deleteAvatar(userAvatarPath(uoaSub), deps)
-
-/** Current selected-team avatar, including subjects that have never signed into Nessie. */
-export const fetchUoaTeamPersonAvatar = async (
-  input: { externalOrgId: string; externalTeamId: string; subject: string },
-  deps: UoaAvatarDeps,
-): Promise<UoaAvatarImage | null> => {
-  const settings = avatarSettings()
-  if (!settings || !deps.subjectAssertion) return null
-  return fetchAvatarImage(settings,
-    `/org/organisations/${encodeURIComponent(input.externalOrgId)}`
-      + `/teams/${encodeURIComponent(input.externalTeamId)}/people/${encodeURIComponent(input.subject)}/avatar`, deps)
-}

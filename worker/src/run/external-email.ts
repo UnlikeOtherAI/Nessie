@@ -20,7 +20,7 @@ export const prepareExternalEmailPrompt = async (
     organizationId: context.channel.organizationId,
     teamId: context.channel.owningTeamId ?? context.channel.teamId,
     userId: payload.actorContext.actionContext.effectiveUserId ?? context.run.principalUserId ?? null,
-    uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+    uoaIdentity: payload.actorContext.actionContext.uoaIdentity, actorContext: payload.actorContext,
     consumedSources: context.consumedSources, responseMode: 'external_draft',
   })
   if (!email) return null

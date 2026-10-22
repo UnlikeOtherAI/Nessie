@@ -1,4 +1,3 @@
-import { hydratePersonDisplays } from '../services/person-displays.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -87,7 +86,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       },
       include: {
         members: {
-          include: { user: { select: { id: true, displayName: true, email: true } } },
+
           orderBy: { createdAt: 'asc' },
         },
       },
@@ -97,14 +96,14 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    const people = await hydratePersonDisplays(prisma, { organizationId: actorContext.tenant.organizationId,
-      teamId: actorContext.tenant.teamId, uoaIdentity: actorContext.actionContext.uoaIdentity },
-    project.members.map((member) => member.user))
-    const peopleById = new Map(people.map((person) => [person.id, person]))
+    const people = await deps.personDisplays.resolve(prisma,{organizationId:actorContext.tenant.organizationId,
+      teamId:selectedTeamIdOf(actorContext.tenant),userIds:project.members.map(member=>member.userId),
+      identity:actorContext.actionContext.uoaIdentity})
+    const byId = new Map(people.map(person=>[person.userId,person]))
     return createApiResponse(ProjectMemberRecordSchema.array().parse(project.members.map((m) => ({
       userId: m.userId,
-      displayName: peopleById.get(m.userId)?.displayName ?? null,
-      email: peopleById.get(m.userId)?.email ?? null,
+      displayName: byId.get(m.userId)?.displayName ?? null,
+      email: byId.get(m.userId)?.email ?? null,
       role: m.role,
     }))))
   })
@@ -210,6 +209,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         !attachment
         || !(await isRelinkableAttachment(prisma, attachment))
         || !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
           organizationId: actorContext.tenant.organizationId,
           teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
