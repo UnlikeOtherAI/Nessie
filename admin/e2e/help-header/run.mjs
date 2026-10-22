@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin } from '../connected-mail/servers.mjs'
+import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { createCommsFixtures } from '../comms/fixtures.mjs'
 import { createEmailAddressFixtures } from '../email-addresses/fixtures.mjs'
 import { createWebsiteChatFixtures, webIds } from '../website-chat/fixtures.mjs'
@@ -16,6 +17,10 @@ const newsletter = (tab, state = '') => local('newsletter', `path=${encodeURICom
 const cases = [
   { name: 'dashboard', path: '/comms/dashboard', help: true },
   { name: 'inbox', path: '/comms/inbox', help: false },
+  { name: 'inbox-conversation', path: '/comms/conversations/11111111-1111-4111-8111-111111111111', help: false },
+  { name: 'mailbox', path: '/mail/mailbox/mailbox-1', api: 'mail', help: false },
+  { name: 'mail-reader', path: '/mail/mailbox/mailbox-1/threads/thread-1', api: 'mail', help: false },
+  { name: 'overflow-actions', path: '/e2e/help-header/index.html?assistantFixture=1', fixture: true, help: true },
   { name: 'website-chat', path: `/comms/accounts/${webIds.endpoint}`, api: 'website', help: true },
   { name: 'email-addresses', path: '/admin/email-addresses', api: 'email', help: true },
   { name: 'email-signature', path: '/admin/email-addresses?tab=signature', api: 'email', help: true },
@@ -44,7 +49,7 @@ try {
   browser = await launchBrowser()
   const frameDocument = await (await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)).text()
   for (const width of [1280, 390]) for (const screen of screens) {
-    const fixture = screen.api === 'email' ? createEmailAddressFixtures()
+    const fixture = screen.api === 'mail' ? createMailFixtures() : screen.api === 'email' ? createEmailAddressFixtures()
       : screen.api === 'website' ? createWebsiteChatFixtures('first') : createCommsFixtures()
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
       locale: 'en-GB', timezoneId: 'Europe/London' })
@@ -107,6 +112,7 @@ try {
         await shot('chat')
       }
     } else {
+      assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1, 'One owning screen title')
       const label = screen.help ? 'Help and chat' : 'Chat'
       let action = page.getByRole('button', { name: label, exact: true })
       if (!await action.count()) {
