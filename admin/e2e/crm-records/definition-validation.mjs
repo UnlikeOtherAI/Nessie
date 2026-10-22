@@ -93,7 +93,7 @@ const run = async (browser, width) => {
     assert.deepEqual(errors, [])
     console.log(`PASS DeepCRM definition validation at ${width}px: object required, JSON key and label; invalid attempts did not write`)
   } catch (error) {
-    console.error(JSON.stringify({ url: page.url(), body: await page.locator('body').innerText().catch(() => '') }))
+    console.error(JSON.stringify({ url: page.url(), body: await page.locator('body').innerText().catch(() => ''), errors }))
     throw error
   } finally {
     await context.close()
