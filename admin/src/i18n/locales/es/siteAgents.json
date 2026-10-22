@@ -38,6 +38,5 @@
   "installTitle": "Instalar en tu sitio",
   "installCode": "Script de instalación",
   "installHelp": "Añade este script a {{origin}}. Las personas inician sesión con UnlikeOtherAI desde el chat de Nessie.",
-  "installBilling": "El equipo que ha iniciado sesión paga el uso de la IA. Esta configuración no activa una suscripción ni una prueba.",
-  "invalidAddress": "Introduce una dirección web válida."
+  "installBilling": "El equipo que ha iniciado sesión paga el uso de la IA. Esta configuración no activa una suscripción ni una prueba."
 }

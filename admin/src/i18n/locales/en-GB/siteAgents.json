@@ -38,6 +38,5 @@
   "installTitle": "Install on your site",
   "installCode": "Installation script",
   "installHelp": "Add this script to {{origin}}. People sign in with UnlikeOtherAI from Nessie’s chat.",
-  "installBilling": "The signed-in team pays for AI usage. This setup does not activate a subscription or trial.",
-  "invalidAddress": "Enter a valid website address."
+  "installBilling": "The signed-in team pays for AI usage. This setup does not activate a subscription or trial."
 }
