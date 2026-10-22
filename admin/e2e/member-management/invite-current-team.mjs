@@ -20,9 +20,9 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     try {
-      for (const [scope, teamId, teamName] of [
-        ['organization', designId, 'Design'],
-        ['team&otherTeam=1', salesId, 'Sales'],
+      for (const [scope, teamId] of [
+        ['organization', designId],
+        ['team&otherTeam=1', salesId],
       ]) {
         await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?scope=${scope}`)
         await page.getByRole('button', { name: 'Invite people', exact: true }).click()
@@ -45,7 +45,8 @@ try {
         assert.ok(sent, `${scope} invitation was sent`)
         if (scope === 'organization') assert.deepEqual(sent.body.teamIds, [teamId])
         else assert.equal(sent.team, teamId)
-        await page.getByText(`${email} is invited to ${teamName}.`, { exact: true }).waitFor()
+        await page.getByRole('tab', { name: 'Pending invitations', exact: true }).click()
+        await page.getByRole('button', { name: `Open invitation for ${email}` }).waitFor()
         await page.screenshot({ path: resolve(output, `${width}-${fileScope}-sent-after.png`) })
       }
       assert.deepEqual(errors, [])
