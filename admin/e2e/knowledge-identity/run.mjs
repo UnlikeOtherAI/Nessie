@@ -83,6 +83,8 @@ try {
     page.setDefaultTimeout(10_000)
     page.setDefaultNavigationTimeout(120_000)
     const errors=[]
+    const consoleErrors=[]
+    page.on('console',message=>{if(message.type()==='error') consoleErrors.push(message.text())})
     page.on('pageerror',error=>errors.push(String(error)))
     const capture = async name=>{
       await page.bringToFront();await page.waitForTimeout(400)
@@ -90,7 +92,10 @@ try {
       console.log(`Captured ${revision} ${width} ${name}`)
     }
     const tags=page.getByTestId('spreadsheet-peer-tag')
-    const expectName=async name=>{await tags.filter({hasText:name}).waitFor()}
+    const expectName=async name=>{
+      await tags.filter({hasText:name}).waitFor()
+      await page.getByTestId('spreadsheet-presence-strip').getByTitle(name).first().waitFor()
+    }
     try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?pageId=${plainId}&view=tree`)
       await page.getByTestId('spreadsheet-pane').waitFor()
@@ -152,7 +157,7 @@ try {
     } catch(error) {
       await capture('failure').catch(()=>undefined)
       await writeFile(resolve(output,`${revision}-${width}-failure.json`),JSON.stringify({error:String(error),stack:error.stack,
-        errors,body:await page.locator('body').innerText(),reads},null,2))
+        errors,consoleErrors,body:await page.locator('body').innerText(),reads},null,2))
       throw error
     } finally {await context.close()}
   }
