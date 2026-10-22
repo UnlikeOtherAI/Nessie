@@ -23,11 +23,11 @@ const observedRefresh = async (s: Awaited<ReturnType<typeof fixture>>) => {
     }
   } } }) as unknown as PrismaClient
   const description = await s.adapter.describeContainer()
-  const pending = refreshLinearSourceSchema(observed, s.source.id, description)
+  const pending = refreshLinearSourceSchema(observed, s.source.id, description, { humanAuthority: s.humanAuthority })
   return { pending, contended }
 }
 
-dbTest('unchanged schema polling recovers from a slow managed effect without blocking unrelated project work', async t => {
+dbTest('unchanged schema polling and unrelated project work continue during a slow managed provider effect', async t => {
   const s = await fixture()
   t.after(s.cleanup)
   const entered = barrier()
@@ -36,15 +36,15 @@ dbTest('unchanged schema polling recovers from a slow managed effect without blo
   s.beforeEffect(async () => { entered.release(); await resume.promise })
   const move = s.move('started')
   await entered.promise
-  const { pending, contended } = await observedRefresh(s)
-  await contended.promise // The real PostgreSQL lock timeout has released the failed transaction.
+  const { pending } = await observedRefresh(s)
+  assert.equal(await pending, true, 'provider HTTP holds no source or project transaction lock')
   try {
     await s.prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT set_config('lock_timeout', '500ms', true)`
       await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
       await tx.project.update({ where: { id: s.project.id }, data: { name: 'Independent edit' } })
     })
-    await delay(350) // Authority is acquired after an ordinary >1 second overlap, not before the wait.
+    await delay(350)
   } finally { resume.release() }
   assert.equal('error' in await move, false)
   assert.equal(await pending, true)

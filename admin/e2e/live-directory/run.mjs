@@ -19,7 +19,7 @@ const projectEntry = (row) => ({ access: 'full', id: row.id, name: row.name, des
 const agent = { id: sidebar.agentId, name: 'Sales agent', role: 'Sales', status: 'idle', visibility: 'team',
   lastActivityAt: at, todosEnabled: false, createdAt: at, updatedAt: at, channelIds: [sidebar.dmId] }
 const agentDm = { ...baseChannels[0], id: sidebar.dmId, defaultThreadId: sidebar.dmThreadId,
-  label: 'Sales agent', slug: null, type: 'dm', visibility: 'private', projectId: null, projectName: null,
+  label: 'Sales agent', slug: null, type: 'dm', visibility: 'private',
   scope: undefined, memberRole: 'member', lastMessageAt: at }
 
 const setup = async (browser, name, state) => {
@@ -69,6 +69,8 @@ const setup = async (browser, name, state) => {
   }
   const context = await openViewportContext(browser, { name, route, token: 'live-directory-fixture' })
   const opened = await context.newPage()
+  await opened.page.addInitScript((id) => localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
+    JSON.stringify({ [id]: true })), agent.id)
   await opened.page.routeWebSocket('**/api/activity*', (socket) => {
     sockets.add(socket)
     state.sockets.add(socket)
@@ -102,7 +104,7 @@ try {
       await menu.getByRole('button', { name: 'New conversation with Sales agent', exact: true }).waitFor()
       await detail.page.goto(`${ADMIN_URL}/admin/agents/${agent.id}`, { waitUntil: 'domcontentloaded' })
       await detail.page.getByRole('heading', { name: 'Sales agent', exact: true }).waitFor()
-      await list.page.goto(`${ADMIN_URL}/admin/agents?tab=shared`, { waitUntil: 'domcontentloaded' })
+      await list.page.goto(`${ADMIN_URL}/admin/agents?scope=shared`, { waitUntil: 'domcontentloaded' })
       await list.page.getByText('Sales agent', { exact: true }).first().waitFor()
       await capture(list.page, 'agents-list-initial')
       await capture(detail.page, 'agent-detail-initial')

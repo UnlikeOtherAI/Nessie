@@ -81,21 +81,39 @@ export const createSessionIssuers = (input: {
     userAgent?: string | null
     userId: string
   }) => {
-    await assertUoaSessionAdmission(input.prisma, session, input.authorizeUoaRequest)
+    const admittedRole = await assertUoaSessionAdmission(input.prisma, session, input.authorizeUoaRequest)
     // Stamp the current revocation generation so a logout that happened between
     // this issue and the next request invalidates the token immediately.
     const user = await input.prisma.user.findUnique({
       where: { id: session.userId },
-      select: { tokenVersion: true },
+      select: { tokenVersion: true, uoaSub: true },
     })
+    if (!user || (session.providerType === 'uoa' && (!user.uoaSub
+      || user.uoaSub !== session.uoaIdentity?.subject))
+      || session.providerType !== 'uoa' && (user.uoaSub || session.uoaIdentity)) throw new UoaSessionAdmissionError('refused')
     const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
+    let ttlSeconds = input.tokenTtlSeconds
+    const custodyId = session.uoaIdentity?.assuranceCredentialId
+    if (custodyId) {
+      const custody = await input.prisma.uoaAssuranceCredential.findUnique({
+        where: { id: custodyId }, select: { expiresAt: true, revokedAt: true, subject: true,
+          organizationId: true, teamId: true, tokenVersion: true },
+      })
+      if (!session.uoaIdentity || !custody || custody.revokedAt
+        || custody.subject !== session.uoaIdentity.subject
+        || custody.organizationId !== session.uoaIdentity.organizationId
+        || custody.teamId !== session.uoaIdentity.teamId
+        || custody.tokenVersion !== session.uoaIdentity.tokenVersion) throw new UoaSessionAdmissionError('refused')
+      ttlSeconds = Math.min(ttlSeconds, Math.floor((custody.expiresAt.getTime() - Date.now()) / 1000))
+      if (ttlSeconds <= 0) throw new UoaSessionAdmissionError('refused')
+    }
     const issued = (await issueSessionToken(
       {
         sub: session.userId,
         org: session.organizationId,
         proj: session.projectId,
         team: session.teamId,
-        roles: session.roles,
+        roles: admittedRole ? [admittedRole] : session.roles,
         providerId: session.providerId,
         providerType: session.providerType,
         tv: user?.tokenVersion ?? 0,
@@ -103,7 +121,7 @@ export const createSessionIssuers = (input: {
         ...(session.uoaIdentity ? { uoaIdentity: session.uoaIdentity } : {}),
       },
       input.authSecret,
-      input.tokenTtlSeconds,
+      ttlSeconds,
       session.sessionId,
     ))
     // Same registry write as buildLocalSession — both issuance funnels record

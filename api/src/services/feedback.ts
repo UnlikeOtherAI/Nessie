@@ -6,6 +6,7 @@ import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createGithubIssue } from './github.js'
 
 export type FeedbackOwner = {
+  sourceActor?: import('@nessie/schemas').AuthorizedActionContext
   organizationId: string
   /** The submitter's selected team, which an attached file must be readable in. */
   teamId: string
@@ -80,7 +81,7 @@ export const createFeedback = async (
       && (attachment.uploaderId === null || attachment.uploaderId === owner.userId)
     const accessible =
       attachment !== null
-      && await canAccessAttachment(prisma, attachment, {
+      && await canAccessAttachment(prisma, attachment, { sourceActor: owner.sourceActor,
         organizationId: owner.organizationId,
         teamId: owner.teamId,
         userId: owner.userId,

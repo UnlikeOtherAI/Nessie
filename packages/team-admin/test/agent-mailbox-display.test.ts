@@ -16,9 +16,7 @@ const prisma = {
 
 test('PA sender follows UOA rename while its stable collision number remains', async () => {
   let currentName = 'Jane Smith'
-  const deps = { readMembers: async () => ({
-    items: [{ uoaSub: identity.subject, displayName: currentName }], meta: { hasMore: false },
-  }) }
+  const deps = { readSelf: async () => ({ email: null, displayName: currentName, avatarUrl: undefined }) }
   assert.equal(await resolveMailboxDisplayName(prisma, input, deps), 'Jane Smith.PA (2)')
   currentName = 'Žaneta Smith'
   assert.equal(await resolveMailboxDisplayName(prisma, input, deps), 'Žaneta Smith.PA (2)')
@@ -29,6 +27,6 @@ test('PA sender cannot use another principal’s assertion or an absent UOA name
     ...input, uoaIdentity: { ...identity, subject: 'another-person' },
   }), /does not match/)
   await assert.rejects(resolveMailboxDisplayName(prisma, input, {
-    readMembers: async () => ({ items: [], meta: { hasMore: false } }),
+    readSelf: async () => ({ email: null, displayName: null, avatarUrl: undefined }),
   }), /unavailable from UnlikeOtherAI/)
 })

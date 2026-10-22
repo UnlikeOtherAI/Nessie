@@ -1,3 +1,4 @@
+import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { AgentTaskActor } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -58,5 +59,6 @@ export const agentTaskActorFor = (
   isOrganizationAdmin: false,
   agentId: member.agentId,
   unattended: true,
+  ownerGrant: privateTicketOwnerGrantForActor(context.actorContext),
   origin: { kind: 'agent', agentId: member.agentId, runId: context.run.id },
 })

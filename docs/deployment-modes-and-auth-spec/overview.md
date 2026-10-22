@@ -73,6 +73,8 @@ Do not abstract prematurely:
 - [Authentication](authentication.md) — auth modes, bootstrap, session/JWT
   contract, refresh families, UOA renewal/team switching, profile mirror,
   rosters and invitations, middleware.
+- [Authentication providers](auth-providers.md) — provider descriptors,
+  self-hosted choices and the exclusive UOA identity boundary.
 - [Session token mechanics](session-tokens.md) — jose signing, claim validation,
   expired-token logout and measured admission costs.
 - [Multiple signed-in accounts](multiple-accounts.md) — one refresh-cookie slot

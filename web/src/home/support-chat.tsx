@@ -51,7 +51,7 @@ const DEMO_CONFIG: WebsiteChatPublicConfig = {
     email: 'required',
     consent: { required: true, text: 'I agree to the terms and the privacy policy.', url: 'https://nessie.works/terms' },
   },
-  responder: { teamName: 'Nessie', agent: { name: 'Support', avatarUrl: null } },
+  responder: { displayName: 'Nessie', agent: { name: 'Support', avatarUrl: null } },
   availability: 'live',
 }
 

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 type CallBannerProps = {
-  callerName: string
+  callerName: string | null
   meetingUri: string
 }
 
@@ -14,7 +14,7 @@ export const CallBanner = ({ callerName, meetingUri }: CallBannerProps) => {
         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[color:var(--success)]" />
       </span>
       <span className="truncate text-sm text-[color:var(--success-text)]">
-        {t('call.startedBy', { name: callerName })}
+        {t('call.startedBy', { name: callerName ?? t('unknownUser') })}
       </span>
       <a
         className="ml-auto rounded-full bg-[color:var(--success)] px-3 py-0.5 text-xs font-medium text-[color:var(--on-accent)] hover:bg-[color:var(--success)]"

@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { captureSavedActorAuthority, consumeActorHumanAuthority, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { enqueueQueueJob, selectedTeamIdOf, writeAuditEntryInTransaction } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
@@ -50,6 +50,7 @@ const loadConfirmation = async (
     actorContext.tenant.organizationId,
     selectedTeamIdOf(actorContext.tenant),
     actorContext.actionContext.uoaIdentity,
+    undefined, actorContext,
   )
   return reader ? message : null
 }
@@ -60,7 +61,8 @@ const currentAudienceMember = async (
   channel: NonNullable<Awaited<ReturnType<typeof loadConfirmation>>>['thread']['channel'],
 ): Promise<boolean> => {
   const userId = actorContext.actor.actorId
-  const decision = await resolveLiveEntitlementDecision(prisma, {
+  const decision = actorContext.actionContext.uoaIdentity ? await consumeActorHumanAuthority(prisma, actorContext)
+    : await resolveLiveEntitlementDecision(prisma, {
     organizationId: channel.organizationId,
     userId,
     ...(actorContext.actionContext.uoaIdentity
@@ -195,6 +197,10 @@ export const requestConfirmationReminders = async (
     channelId: message.thread.channel.id, userId: actorContext.actor.actorId,
   } }))) return 'forbidden'
   return prisma.$transaction(async (tx) => {
+    const source = await captureSavedActorAuthority(tx, { organizationId: actorContext.tenant.organizationId,
+      teamId: announcementAudienceTeam(message.thread.channel).id, userId: actorContext.actor.actorId }, actorContext)
+    if (source.decision.status === 'unavailable') throw new AnnouncementAccessUnavailableError()
+    if (source.decision.status !== 'allowed' || !source.origin) return 'forbidden'
     const claimed = await tx.announcementDelivery.updateMany({
       where: { messageId, acknowledgedAt: null, reminderClaimedAt: null },
       data: { reminderClaimedAt: new Date() },
@@ -208,7 +214,7 @@ export const requestConfirmationReminders = async (
       await enqueueQueueJob(tx, {
         topic: 'announcement.remind',
         payload: { messageId, senderUserId: actorContext.actor.actorId,
-          organizationId: actorContext.tenant.organizationId },
+          organizationId: actorContext.tenant.organizationId, sourceActorContext: source.origin },
         idempotencyKey: `announcement-remind:${messageId}:${randomUUID()}`,
         maxAttempts: 8,
       })

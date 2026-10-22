@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { consumeDeepWaterSource, type DeepWaterSourceDeps } from './deepwater-source-authority.js'
 import { publishMessageEnvelope, type DeepWaterBriefRun, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   isDelegatedSystemDmChannelType,
@@ -23,7 +24,7 @@ import {
 
 export type DeepWaterRealtime = Pick<PgRealtimeTransport, 'publishWs'>
 
-export type DeepWaterAnnounceDeps = {
+export type DeepWaterAnnounceDeps = DeepWaterSourceDeps & {
   prisma: PrismaClient
   realtime: DeepWaterRealtime
 }
@@ -223,7 +224,10 @@ export const runDeepWaterTransaction = async <T>(
   work: (tx: Prisma.TransactionClient, announce: DeepWaterAnnouncements) => Promise<T>,
 ): Promise<T> => {
   const announce = new DeepWaterAnnouncements()
-  const result = await deps.prisma.$transaction((tx) => work(tx, announce))
+  const result = await deps.prisma.$transaction(async (tx) => {
+    if (deps.sourceAuthority) await consumeDeepWaterSource(tx, deps.sourceAuthority)
+    return work(tx, announce)
+  })
   await publishDeepWaterAnnouncements(deps, announce)
   return result
 }

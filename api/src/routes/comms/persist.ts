@@ -1,3 +1,5 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { captureCommsSourceAuthority } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   computeScopeHash,
@@ -26,6 +28,7 @@ export type PersistConnectedAccountInput = {
   /** The team the flow was started in; the same account in another team is another row. */
   teamId: string
   userId: string
+  sourceActor?: AuthorizedActionContext
   provider: CommsProviderId
   connect: ConnectResult
   /**
@@ -64,6 +67,8 @@ export const persistConnectedAccount = async (
   ])
 
   return prisma.$transaction(async (tx) => {
+    const authorizationOrigin = await captureCommsSourceAuthority(tx, { organizationId: input.organizationId,
+      teamId: input.teamId, userId: input.userId }, input.sourceActor)
     const connection = await tx.commsConnection.upsert({
       where: {
         organizationId_teamId_ownerUserId_provider_externalTenantId_externalUserId: {
@@ -76,6 +81,7 @@ export const persistConnectedAccount = async (
         },
       },
       create: {
+        authorizationOrigin,
         organizationId: input.organizationId,
         teamId: input.teamId,
         ownerUserId: input.userId,
@@ -90,6 +96,7 @@ export const persistConnectedAccount = async (
           : {}),
       },
       update: {
+        authorizationOrigin,
         status: 'active',
         grantedScopes,
         requestedCapabilities,

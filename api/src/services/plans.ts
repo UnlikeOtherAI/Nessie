@@ -101,6 +101,7 @@ export const listPlans = async (
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
   input: {
+    sourceActor?: AuthorizedActionContext
     agentId?: string
     status?: PlanRecord['status']
     /** The selected team. */
@@ -120,7 +121,7 @@ export const listPlans = async (
   const readable = await Promise.all(plans.map(async (plan) => ({
     plan,
     readable: await canUserReadRunDerivedRecord(prisma, {
-      organizationId,
+      organizationId, sourceActor: input.sourceActor,
       runId: plan.runId,
       uoaIdentity,
       userId,
@@ -137,6 +138,7 @@ export const getPlan = async (
   uoaIdentity: UoaSessionIdentity | undefined,
   /** The selected team: another team's plan answers as missing. */
   teamId: string,
+  sourceActor?: AuthorizedActionContext,
 ): Promise<{ plan: PlanRecord; steps: PlanStepRecord[] } | null> => {
   const plan = await prisma.plan.findFirst({
     where: {
@@ -147,7 +149,7 @@ export const getPlan = async (
   })
   if (!plan) return null
   if (!(await canUserReadRunDerivedRecord(prisma, {
-    organizationId,
+    organizationId, sourceActor,
     runId: plan.runId,
     uoaIdentity,
     userId,

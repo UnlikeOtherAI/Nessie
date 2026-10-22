@@ -9,6 +9,7 @@ import { finalizeTaskSet } from './finalize.js'
 import { claimTaskSetFinalization, updateTaskSetFinalization } from './finalization-state.js'
 import { TaskSetBlocked, TaskSetWait } from './state.js'
 import { authorizeTaskSetMailbox } from '../control/task-set-mailbox.js'
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -134,9 +135,10 @@ dbTest('revocation, unclassified results, shared export and machine-restricted d
     organizationId_userId: { organizationId: f.org.id, userId: f.user.id },
   }, data: { deactivatedAt: new Date() } })
   await f.prisma.taskSet.update({ where: { id: f.set.id }, data: { deliveryStatus: 'pending', reason: null } })
-  await finalizeTaskSet(f.deps, f.set.id)
-  assert.equal((await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })).reason,
-    'TASK_SET_AUTHORIZATION')
+  await assert.rejects(finalizeTaskSet(f.deps, f.set.id), HumanAuthorityDeferredError)
+  const held = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
+  assert.equal(held.deliveryStatus, 'pending')
+  assert.equal(held.reason, null, 'withdrawn authority holds the receipt for reauthorization')
 })
 
 dbTest('an owner-only room implies its owner\'s team, never another team of theirs or a private room', async (t) => {

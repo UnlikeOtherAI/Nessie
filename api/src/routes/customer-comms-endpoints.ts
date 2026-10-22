@@ -4,10 +4,12 @@ import {
   COMMS_META_HISTORY_TOPIC,
   CommsEndpointEnrollInputSchema,
   CommsEndpointListResponseSchema,
+  CommsEndpointSchema,
   isAdminActor,
 } from '@nessie/schemas'
 import {
-  authorizeCommsEndpointReader,
+  authorizeCommsEndpointReader, captureCommsSourceAuthority,
+  prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
   claimCommsEndpointHealth,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
@@ -49,6 +51,8 @@ export const registerCustomerCommsEndpointRoutes = (
   // this API's embedding model and the person's origin, and their HubSpot
   // evidence is read under the team's token (contact-identities/suggestions.md §2).
   const contacts = createContactServiceDeps({
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
+    personDisplays:deps.personDisplays,
     prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
@@ -92,6 +96,19 @@ export const registerCustomerCommsEndpointRoutes = (
     }))
   })
 
+  app.get('/api/comms/endpoints/:id', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const teamIds = await visibleCommsTeamIds(prisma, actor)
+    const endpoint = await prisma.commsEndpoint.findFirst({ where: {
+      id: params.id, organizationId: actor.tenant.organizationId, teamId: { in: teamIds },
+    }, include: commsEndpointRecordInclude(actor.actor.actorId) })
+    if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
+    return createApiResponse(CommsEndpointSchema.parse(commsEndpointRecord(endpoint, { isAdmin: isAdminActor(actor) })))
+  })
+
   app.post('/api/comms/endpoints', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
@@ -131,6 +148,9 @@ export const registerCustomerCommsEndpointRoutes = (
         label: mailbox.label,
         address: mailbox.address,
         monitorUserId: actor.actor.actorId,
+        monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, {
+          organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
+        }, actor),
         // Enrollment starts with read-only history. Sending authority is a
         // separate account cutover, after its prior sender is stopped.
         status: 'read_only',
@@ -257,7 +277,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!params) return reply
     const endpoint = await manageable(actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    const users = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
+    const users = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
     return createApiResponse({ users })
   })
 
@@ -270,7 +290,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!params || !input) return reply
     const endpoint = await manageable(actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
+    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
     if (!eligible.some((user) => user.id === params.userId)) {
       return sendApiError(reply, 409, 'MEMBER_NOT_ELIGIBLE', 'Choose a current member of this team')
     }
@@ -379,12 +399,17 @@ export const registerCustomerCommsEndpointRoutes = (
     if (grant?.role !== 'manager') {
       return sendApiError(reply, 409, 'MONITOR_GRANT_REQUIRED', 'Grant this member manager access first')
     }
-    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
+    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
     if (!eligible.some((user) => user.id === input.monitorUserId)) {
       return sendApiError(reply, 409, 'MONITOR_NOT_ELIGIBLE', 'Choose a current team member')
     }
+    const targetMembership = actor.actionContext.uoaIdentity
+      ? await prepareTeamMembershipSnapshot(prisma, actor, deps.uoaAssuranceResolver) : null
     const changed = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
+      if (targetMembership && !(await consumeTeamMembershipSnapshot(tx, targetMembership, {
+        organizationId: actor.tenant.organizationId, teamId: endpoint.teamId,
+      })).some(member => member.userId === input.monitorUserId && ['owner', 'admin'].includes(member.role))) return false
       const currentGrant = await tx.commsEndpointGrant.findUnique({
         where: { endpointId_userId: {
           endpointId: endpoint.id, userId: input.monitorUserId,
@@ -395,6 +420,10 @@ export const registerCustomerCommsEndpointRoutes = (
         where: { id: endpoint.id },
         data: {
           monitorUserId: input.monitorUserId,
+          monitorAuthorityRevision: { increment: 1 },
+          monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, {
+            organizationId: actor.tenant.organizationId, teamId: endpoint.teamId, userId: actor.actor.actorId,
+          }, actor),
           syncHealthCode: 'not_synced',
           lastSyncAttemptAt: null,
           lastSyncError: null,
@@ -448,7 +477,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!monitor) {
       return sendApiError(reply, 409, 'MONITOR_GRANT_REQUIRED', 'The monitor needs response access')
     }
-    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
+    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
     if (!eligible.some((user) => user.id === endpoint.monitorUserId)) {
       return sendApiError(reply, 409, 'MONITOR_NOT_ELIGIBLE', 'The monitor no longer belongs to this team')
     }

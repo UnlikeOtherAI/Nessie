@@ -11,6 +11,7 @@ import {
 } from './knowledge.js'
 
 import { buildFakePrisma, buildPageRow, buildSpaceRow, makeContext } from './knowledge-fixture.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 
 test('clampKbSearchLimit clamps to the 1-8 range and falls back to 5', () => {
   assert.equal(clampKbSearchLimit(undefined), 5)
@@ -253,11 +254,12 @@ test('a bare kb_list catalogue leaves a following shared-channel reply unrestric
     actorContext: {
       actor: { actorId: 'user-1', actorType: 'user', roles: [] },
       actionContext: {},
-      tenant: { organizationId: 'org-1' },
+      tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
     consumedSources,
   })
 
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
   const result = await runKbListTool(context, {})
 
   assert.match(result.outputPreview, /Engineering/)
@@ -280,10 +282,11 @@ test('a delegated bare kb_list catalogue includes the acting user\'s My Docs', a
     actorContext: {
       actor: { actorId: 'agent-1', actorType: 'agent', roles: [] },
       actionContext: { effectiveUserId: 'user-1' },
-      tenant: { organizationId: 'org-1' },
+      tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
 
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
   const result = await runKbListTool(context, {})
 
   assert.match(result.outputPreview, /Engineering/)

@@ -266,6 +266,7 @@ for (const refusal of ['none', 'manager_revoked', 'target_revoked', 'new_custome
       })
       assert.equal(await clientsQuestionDelivery(f.prisma, cardId), 'sent', 'only actual SMTP settlement claims delivery')
       const readback = await f.app.inject({ method: 'GET', url: '/api/agent-cards/' + cardId })
+      assert.equal(readback.statusCode, 200, readback.body)
       assert.equal(JSON.parse(readback.body).data.clientsQuestionDelivery, 'sent')
       assert.equal(await recoverClientsQuestionAnswer(f.prisma, question.id), null)
     })

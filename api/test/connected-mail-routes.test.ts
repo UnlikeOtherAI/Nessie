@@ -270,3 +270,19 @@ test('received files require a human, current account access and a valid attachm
     assert.equal((await app.inject({ method: 'GET', url: url.slice(0, -1) + '-1' })).statusCode, 400)
   } finally { await app.close() }
 })
+
+test('a mail directory hint reads precisely the requested account under the existing owner/team predicate', async () => {
+  const { app, seen } = makeApp()
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/mail/accounts/mailbox/${ACCOUNT_ID}` })
+    // The fixture has no readable accounts. A hint cannot grant one.
+    assert.equal(response.statusCode, 404)
+    assert.equal(seen.comms.length, 0, 'a mailbox hint must not read the Google collection')
+    assert.equal(seen.mailboxes.length, 1)
+    const query = seen.mailboxes[0] as { where: Record<string, unknown> }
+    assert.equal(query.where.id, ACCOUNT_ID)
+    assert.equal(query.where.organizationId, ORGANIZATION_ID)
+    assert.ok(JSON.stringify(query.where.OR).includes(USER_ID))
+    assert.ok(JSON.stringify(query.where.OR).includes(TEAM_ID))
+  } finally { await app.close() }
+})

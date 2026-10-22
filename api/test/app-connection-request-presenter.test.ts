@@ -17,11 +17,12 @@ const agentId = '00000000-0000-4000-8000-000000000004'
 const channelId = '00000000-0000-4000-8000-000000000005'
 const requestId = '00000000-0000-4000-8000-000000000006'
 const appId = '00000000-0000-4000-8000-000000000007'
+const teamId = '00000000-0000-4000-8000-000000000009'
 
 const actorContextFor = (actorId: string): AuthorizedActionContext => ({
   actionContext: { requestId: `request-${actorId}` },
   actor: { actorId, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId },
 } as unknown as AuthorizedActionContext)
 
 const requestRow = {
@@ -69,6 +70,10 @@ const makePrisma = (row: unknown = requestRow, grants: Array<{
   state: string
   toolId: string
 }> = [], catalogAuth: 'none' | 'oauth2' = 'oauth2') => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
+  organizationMember: { findFirst: async () => ({ role: 'member' }) },
+  teamMember: { findFirst: async () => ({ id: 'team-membership' }) },
   agentAppConnectionRequest: {
     findFirst: async ({ where }: { where: { requestedByUserId: string } }) =>
       where.requestedByUserId === userId ? row : null,

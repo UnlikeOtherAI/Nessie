@@ -34,7 +34,6 @@ import {
   type UoaRosterPage,
   type UoaRosterTeam,
 } from '../services/uoa-org-roster.js'
-import { uoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import { uoaTeamMembershipDirectory } from '../services/uoa-team-memberships.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireOrganizationTeam, TeamTargetSchema } from './team-target-query.js'
@@ -140,6 +139,7 @@ export const registerTeamMembersRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { requireActorContext } = deps
 
   /**
@@ -178,7 +178,7 @@ export const registerTeamMembersRoutes = (
         team,
         body as TBody,
         actorContext,
-        withUoaRosterSubjectAssertion(
+        await withUoaRosterSubjectAssertion(
           team,
           actorContext.actionContext.uoaIdentity,
           rosterDeps,
@@ -187,7 +187,7 @@ export const registerTeamMembersRoutes = (
       // A roster write makes this process forget its short-lived display
       // projections of the organisation at once: who is in it, and which
       // team each person is in.
-      uoaIdentityDirectory.invalidateOrganization(team.externalOrgId)
+      deps.uoaIdentityDirectory.invalidateOrganization(team.externalOrgId)
       uoaTeamMembershipDirectory.invalidateOrganization(team.externalOrgId)
       if (options.audit) {
         await emitAuditEvent(deps.prisma, {
@@ -227,7 +227,7 @@ export const registerTeamMembersRoutes = (
       const result = await run(
         team,
         actorContext,
-        withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
+        await withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
       )
       return createApiResponse({ items: result.items, permissions: result.permissions }, result.meta)
     } catch (error) {

@@ -5,6 +5,7 @@ import {
   type PinnedFetch,
   type ResolveHost,
   type UoaOrgMeRequestScope,
+  type UoaAssuranceResolver,
 } from '@nessie/runtime'
 
 import { isUoaConfigured, loadUoaSettings, type UoaSettings } from './uoa-settings.js'
@@ -30,6 +31,7 @@ export class UoaRosterRejectedError extends Error {
 }
 
 export type UoaRosterDeps = {
+  assuranceResolver?: UoaAssuranceResolver
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
   uoaReadScope?: UoaOrgMeRequestScope

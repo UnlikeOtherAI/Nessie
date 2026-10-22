@@ -80,9 +80,10 @@ export const makeMcpPrisma = (
   return {
     // An organisation with no UOA binding: live entitlements are the local rows.
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: {
       findUnique: async () => ({ role: 'member', deactivatedAt: null }),
-      findFirst: async () => ({ id: 'member-1' }),
+      findFirst: async () => ({ id: 'member-1', role: 'member', deactivatedAt: null }),
     },
     teamMember: { findMany: async () => (options.accessibleTeamIds ?? ['team-1'])
       .map((teamId) => ({ teamId })) },

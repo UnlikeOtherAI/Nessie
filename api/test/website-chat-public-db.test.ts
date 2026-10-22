@@ -119,7 +119,7 @@ dbTest('config tells a stranger the look, the questions and who answers, and not
   }
   let { body, config } = await read()
   assert.equal(config.key, f.key)
-  assert.equal(config.responder.teamName, 'Acme support')
+  assert.equal(config.responder.displayName, 'Website')
   assert.equal(config.responder.agent, null)
   // Nobody with a grant has been seen: the panel takes a message for later.
   assert.equal(config.availability, 'leave_message')

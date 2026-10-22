@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 
 import {
@@ -98,6 +99,7 @@ export type ExecutorCommandDispatch = (
 ) => Promise<ExecutorCommandOutcome>
 
 export const createExecutorCommandDispatch = (input: {
+  actorContext?: AuthorizedActionContext
   agentId: string
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   prisma: PrismaClient
@@ -122,6 +124,7 @@ export const createExecutorCommandDispatch = (input: {
   input.recordIdByProviderCall.set(providerToolCallId, toolCallRecordId)
   const created = await prisma.$transaction(async (tx) => {
     const binding = await assertExecutorCommandBindingCurrent(tx, target.bindingId, {
+      actorContext: input.actorContext,
       // browser.open is the one transition that consumes its freshly
       // created pending session. Delivery still requires active, so a
       // queued command cannot reopen a stopped browser.
@@ -214,6 +217,7 @@ export const createExecutorCommandDispatch = (input: {
     const capped = options.expiresBy !== undefined && options.expiresBy < ttlExpiry
     const expiresAt = capped ? options.expiresBy! : ttlExpiry
     await createExecutorCommand(tx, {
+      actorContext: input.actorContext,
       bindingId: target.bindingId,
       commandId,
       encryptionSecret,

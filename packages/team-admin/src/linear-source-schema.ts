@@ -1,3 +1,4 @@
+import type { BoardSourceAuthorityDeps, PreparedBoardSourceAuthority } from './board-source-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { ContainerDescription } from '@nessie/board-sources'
 import { BoardColumnStateBindingsSchema, parseLinearBoardConfig, type PutLinearBoardConfigBody } from '@nessie/schemas'
@@ -11,6 +12,7 @@ import { isLinearSourceReadRetry, LINEAR_SOURCE_RETRY_LIMIT, LINEAR_SOURCE_RETRY
 /** Polling reuses the owner's exact route choices; discovery never invents a new owning project. */
 export const refreshLinearSourceSchema = async (
   prisma: PrismaClient, sourceId: string, description: ContainerDescription,
+  deps: BoardSourceAuthorityDeps & { originalAuthority?: PreparedBoardSourceAuthority | null } = {},
 ): Promise<boolean> => {
   const source = await prisma.boardSource.findUnique({ where: { id: sourceId } })
   const config = parseLinearBoardConfig(source?.linearBoardConfig)
@@ -51,6 +53,8 @@ export const refreshLinearSourceSchema = async (
         column.sourceStateRetired && column.position === mapping.length + index)
     })
   }
+  const authority = await readLinearSourceAuthority(prisma, sourceId,
+    { originalAuthority: deps.originalAuthority }, deps)
   if (await unchanged(prisma, source)) {
     const startedAt = Date.now()
     let completed = false
@@ -71,7 +75,8 @@ export const refreshLinearSourceSchema = async (
           }
           if (!await unchanged(tx, current)) return false
           // No authority survives the wait: resolve the current owner only after acquiring the fence.
-          await readLinearSourceAuthority(prisma, sourceId)
+          await readLinearSourceAuthority(tx, sourceId, { originalAuthority: authority.originalAuthority,
+            liveUserIds: new Set(authority.liveUserIds) })
           return true
         }, { timeout: 30_000 })
         if (skipped) return true
@@ -85,7 +90,6 @@ export const refreshLinearSourceSchema = async (
     if (!completed) throw new LinearSourceContentionError()
   }
 
-  const authority = await readLinearSourceAuthority(prisma, sourceId)
   const ids = [config.aggregateBoardId, config.fallback.boardId, ...config.projectRoutes.map(row => row.boardId)]
   const boards = await prisma.board.findMany({ where: { id: { in: ids }, organizationId: source.organizationId,
     managedSourceId: sourceId, archivedAt: null }, select: { id: true, projectId: true, name: true } })
@@ -100,6 +104,6 @@ export const refreshLinearSourceSchema = async (
     projectRoutes: config.projectRoutes.map(route => ({ ...destination(route.boardId),
       externalProjectId: route.externalProjectId })) }
   await putLinearBoardConfiguration(prisma, { sourceId, viewer: authority.viewer, body, description,
-    refreshConfiguration: config, refreshAuthority: () => readLinearSourceAuthority(prisma, sourceId) })
+    refreshConfiguration: config, refreshAuthority: async () => authority })
   return true
 }

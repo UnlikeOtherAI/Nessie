@@ -36,13 +36,16 @@ export type { RealtimeFanOutLogger } from './watermark.js'
 
 
 export const createRealtimeHub = async (input: {
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   canAccessChannelEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     channelId: string
     organizationId: string
     teamId?: string
     userId: string
   }) => Promise<boolean>
   canAccessDashboardEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     dashboardId: string
     organizationId: string
     teamId?: string
@@ -65,7 +68,7 @@ export const createRealtimeHub = async (input: {
     min: input.poolMin,
   })
   const transport = new PgRealtimeTransport(pool, input.databaseUrl)
-  const entitlements = createRealtimeDeliveryEntitlements(input.prisma)
+  const entitlements = createRealtimeDeliveryEntitlements(input.prisma, input.humanAuthority)
   const {
     deliverNotification,
     documentConnections,
@@ -80,7 +83,7 @@ export const createRealtimeHub = async (input: {
       // `@nessie/knowledge` — the space viewer, `canReadSpace`, and the
       // every-version-readable rule the page routes already enforce. The lane
       // memoises it for 5 s per connection.
-      canAccessKnowledgePage: (page) => canReadSpaceForDocumentLane(input.prisma, page),
+      canAccessKnowledgePage: (page) => canReadSpaceForDocumentLane(input.prisma, page, input.humanAuthority),
     },
   })
 

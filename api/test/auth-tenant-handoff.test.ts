@@ -6,7 +6,7 @@ import Fastify from 'fastify'
 import { issueSessionToken } from '../src/auth/session.js'
 import { registerAuthTenantHandoffRoute } from '../src/routes/auth-tenant-handoff.js'
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
-import { rememberUoaTeamDirectory, clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
+import { directoryDepsFor } from './support/tenant-host-live-fixture.js'
 import { verifyTenantSessionHandoff } from '../src/services/tenant-session-handoff.js'
 
 process.env.UOA_DOMAIN ??= 'api.example.test'
@@ -29,10 +29,6 @@ const TOKEN = (await issueSessionToken({
 }, SECRET, 600, SID)).token
 
 const appFor = async (input: { human?: boolean; missingCookie?: boolean; otherSession?: boolean } = {}) => {
-  clearUoaTeamDirectoryCache()
-  rememberUoaTeamDirectory(USER, {
-    entries: [{ organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', label: 'Design' }], pendingInvites: [],
-  } as never)
   const app = Fastify({ logger: false })
   await app.register(cookie)
   const record = {
@@ -65,7 +61,8 @@ const appFor = async (input: { human?: boolean; missingCookie?: boolean; otherSe
       return new Response(JSON.stringify(body), { status: 200 })
     }) as never,
     resolveHost: (async () => ['93.184.216.34']) as never,
-  }, { settings: null })
+  }, directoryDepsFor('uoa-org-acme', [{ organizationId: 'uoa-org-acme',
+    teamId: 'uoa-team-design', label: 'Design' }]))
   return app
 }
 
@@ -83,7 +80,7 @@ test('a human with the exact named-cookie sign-in gets a target-bound proof', as
     assert.equal(held?.sessionId, SID)
     assert.equal(result.headers['cache-control'], 'no-store')
     assert.equal(result.headers['set-cookie'], undefined, 'issuance does not rotate or mint a refresh family')
-  } finally { await app.close(); clearUoaTeamDirectoryCache() }
+  } finally { await app.close() }
 })
 
 test('CORS trust alone cannot hand an outsider into a sibling team', async () => {
@@ -94,7 +91,7 @@ test('CORS trust alone cannot hand an outsider into a sibling team', async () =>
       payload: { targetOrigin: 'https://private.acme.nessie.works' } })
     assert.equal(result.statusCode, 403)
     assert.equal(result.json().error.code, 'HANDOFF_TARGET_UNAVAILABLE')
-  } finally { await app.close(); clearUoaTeamDirectoryCache() }
+  } finally { await app.close() }
 })
 
 test('another refresh session, missing selected cookie, non-human or foreign origin gets no proof', async () => {
@@ -106,6 +103,6 @@ test('another refresh session, missing selected cookie, non-human or foreign ori
         payload: { targetOrigin: Object.keys(scenario).length ? 'https://app.nessie.works' : 'https://attacker.test' } })
       assert.ok(response.statusCode >= 400)
       assert.equal(response.body ? response.json().data?.proof : undefined, undefined)
-    } finally { await app.close(); clearUoaTeamDirectoryCache() }
+    } finally { await app.close() }
   }
 })

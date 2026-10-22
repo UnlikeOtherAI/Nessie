@@ -240,7 +240,14 @@ export const readUoaOrganizationHostLabel = async (
   return address?.orgSlug ?? null
 }
 
+export type CanonicalPrivateIdentifiers = {
+  members: PrivateIdentifierSources['members']; organizationName: string | null;
+  teamNames: readonly string[]; organizationHostLabel: string | null
+}
 export type PrivateIdentifierInventoryDeps = {
+  /** Original publisher proof, supplied by the owning API/worker composition. No reviewer substitution. */
+  readCanonicalIdentity?: (input: {organizationId:string;externalOrgId:string;sourceAgentId:string|null})
+    => Promise<CanonicalPrivateIdentifiers>
   readOrganizationHostLabel: (organization: { externalOrgId: string | null }) => Promise<string | null>
 }
 
@@ -256,12 +263,19 @@ export const buildPrivateIdentifierInventory = async (
     select: { externalOrgId: true, name: true },
   })
   if (!organization) throw new Error(`Organisation ${organizationId} is gone; its identifiers cannot be read`)
+  const canonical = organization.externalOrgId ? await (() => {
+    if (!deps.readCanonicalIdentity) throw new Error('UOA_PRIVATE_IDENTIFIER_IDENTITY_REQUIRED')
+    return deps.readCanonicalIdentity({organizationId,externalOrgId:organization.externalOrgId,
+      sourceAgentId:input.sourceAgentId})
+  })() : null
   const [members, teams, projects, channels, agents, mailboxes, connections, endpoints, hostLabel] = await Promise.all([
-    prisma.organizationMember.findMany({
-      where: { organizationId },
+    canonical ? Promise.resolve(canonical.members.map(user=>({user}))) : prisma.organizationMember.findMany({
+      where: { organizationId,user:{uoaSub:null} },
       select: { user: { select: { displayName: true, email: true } } },
     }),
-    prisma.team.findMany({ where: organizationTeamsWhere(organizationId), select: { name: true } }),
+    canonical ? Promise.resolve(canonical.teamNames.map(name=>({name})))
+      : prisma.team.findMany({where:{...organizationTeamsWhere(organizationId),externalTeamId:null},
+        select:{name:true}}),
     prisma.project.findMany({ where: { organizationId }, select: { name: true } }),
     prisma.channel.findMany({ where: { organizationId, type: 'standard' }, select: { label: true } }),
     prisma.agent.findMany({
@@ -275,7 +289,8 @@ export const buildPrivateIdentifierInventory = async (
     prisma.agentMailbox.findMany({ where: { organizationId }, select: { address: true } }),
     prisma.mailboxConnection.findMany({ where: { organizationId }, select: { address: true } }),
     prisma.commsEndpoint.findMany({ where: { organizationId }, select: { address: true, label: true } }),
-    deps.readOrganizationHostLabel({ externalOrgId: organization.externalOrgId }),
+    canonical ? Promise.resolve(canonical.organizationHostLabel)
+      : deps.readOrganizationHostLabel({ externalOrgId: organization.externalOrgId }),
   ])
   return privateIdentifierInventory({
     agentMailboxAddresses: mailboxes.map((mailbox) => mailbox.address),
@@ -285,9 +300,9 @@ export const buildPrivateIdentifierInventory = async (
     connectedMailboxAddresses: connections.map((connection) => connection.address),
     members: members.map((member) => member.user),
     organizationHostLabel: hostLabel,
-    organizationName: organization.name,
+    organizationName: canonical ? canonical.organizationName : organization.name,
     otherAgentNames: agents.map((agent) => agent.name),
     projectNames: projects.map((project) => project.name),
-    teamNames: teams.map((team) => team.name),
+    teamNames: teams.flatMap(team=>team.name?[team.name]:[]),
   })
 }

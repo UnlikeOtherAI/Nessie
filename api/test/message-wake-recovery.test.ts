@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 import { createThreadMessage } from '../src/services/message-create.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
@@ -38,9 +39,12 @@ const withMessages = async (t: test.TestContext, options: {
   const published: string[] = []
   const app = Fastify({ logger: false })
   registerApiErrorHandler(app)
+  const authority = createLocalHumanAuthorityFixture(prisma)
+  const requireActorContext = authority.install(app, () => actorContextFor(seed, seed.senderId))
   registerCreateThreadMessageRoute(app, {
+    ...authority,
     prisma: sendingPrisma,
-    requireActorContext: () => actorContextFor(seed, seed.senderId),
+    requireActorContext,
     buildChannelRealtimeScopes: () => [],
     messageMemoryCaptureConfig: null,
     realtimeHub: { publishWs: async (_scopes: unknown, input: { event: string }) => {

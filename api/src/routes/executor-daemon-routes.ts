@@ -127,7 +127,8 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       const body = parseInput(ExecutorDaemonCommandPollBodySchema, request.body, reply)
       if (!body) return reply
       try {
-        const control = await pollAuthorizedExecutorControl(prisma, deps.encryptionKeyRing, body)
+        const control = await pollAuthorizedExecutorControl(prisma, deps.encryptionKeyRing, body, new Date(),
+          { humanAuthority: deps.humanAuthority })
         return createApiResponse(ExecutorDaemonCommandPollSchema.parse(control))
       } catch (error) {
         if (sendExecutorError(reply, error)) return reply

@@ -29,6 +29,7 @@ export const registerTeamInvitationAcceptanceRoute = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   app.post<{ Params: { inviteId: string } }>(
     '/api/team/invitations/:inviteId/accept',
     async (request, reply) => {

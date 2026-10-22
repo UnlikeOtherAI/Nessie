@@ -73,6 +73,7 @@ const makeApp = (viewerUserId: string) => {
     },
     organizationMember: { findFirst: async () => ({ id: `membership-${viewerUserId}`, role: 'member' }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     // The viewer's team holds the target space's project.
     project: { findMany: async () => [{ id: '00000000-0000-4000-8000-000000000011' }] },
     projectMember: { findMany: async () => [] },

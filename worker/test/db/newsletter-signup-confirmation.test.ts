@@ -140,8 +140,8 @@ runDatabaseTest('a pending signup gets one confirmation email through its form\'
     const [email] = server.accepted
     assert.ok(email)
     assert.deepEqual(email.to, [signup.email])
-    assert.equal(email.fromName, 'Clients', 'from the team')
-    assert.equal(email.subject, 'Please confirm your subscription to Clients')
+    assert.equal(email.fromName, 'Monthly roast notes', 'from the product-owned form title')
+    assert.equal(email.subject, 'Please confirm your subscription to Monthly roast notes')
     assert.equal(email.messageId, `signup-${signup.id}.1@acme.test`)
     assert.equal(email.listUnsubscribe, undefined, 'one transactional email, not a list\'s')
     assert.ok(!/<img\b/i.test(email.html ?? ''), 'no open pixel')

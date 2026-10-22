@@ -50,7 +50,8 @@ export const listTeamMembers = async (
   const payload = await rosterRequest(
     requireSettings(),
     `${teamPath(team)}/members`,
-    { method: 'GET', query: queryValues(query, ['status', 'limit', 'cursor', 'direction']) },
+    { method: 'GET', query: { ...queryValues(query, ['status', 'limit', 'cursor', 'direction']),
+      ...(query.subjectIds ? { subject_ids: [...new Set(query.subjectIds)].sort().join(',') } : {}) } },
     deps,
   )
   return {
@@ -92,7 +93,8 @@ export const findTeamMemberCandidates = async (
         ...(text(row?.avatarImageUrl) ?? text(identity?.avatarImageUrl)
           ? { avatarImageUrl: text(row?.avatarImageUrl) ?? text(identity?.avatarImageUrl) }
           : {}),
-        ...(text(row?.orgRole) ? { orgRole: text(row?.orgRole) } : {}),
+        ...(row?.orgRole === null ? { orgRole: null }
+          : text(row?.orgRole) ? { orgRole: text(row?.orgRole) } : {}),
       }]
     }),
     meta: parseUoaPaginationMeta(payload),

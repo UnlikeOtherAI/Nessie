@@ -1,5 +1,6 @@
 import { CrmOptionStyleSchema } from './crm-option-style.js'
 import { z } from 'zod'
+import { CommsCustomerAuthoritiesSchema } from './comms-customers.js'
 
 import { CommsCustomerKeySchema } from './comms-customers.js'
 import { CommsEndpointSchema, CommsLatestMessageSchema } from './customer-comms.js'
@@ -67,7 +68,7 @@ export const CommsOverviewQueueRowSchema = z.object({
   latestMessage: CommsLatestMessageSchema.nullable(),
   oldestNeedsReplyAt: z.string().datetime().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
-  assignee: z.object({ userId: z.string().uuid(), label: z.string() }).strict().nullable(),
+  assignee: z.object({ userId: z.string().uuid(), label: z.string().nullable() }).strict().nullable(),
 }).strict()
 export type CommsOverviewQueueRow = z.infer<typeof CommsOverviewQueueRowSchema>
 
@@ -86,7 +87,7 @@ export const CommsOverviewTeamMemberSchema = z.object({
   userId: z.string().uuid().nullable(),
   /** The UOA subject in a bound organisation; null on an install with no IdP. */
   uoaSub: z.string().nullable(),
-  label: z.string(),
+  label: z.string().nullable(),
   openAssigned: count,
 }).strict()
 export type CommsOverviewTeamMember = z.infer<typeof CommsOverviewTeamMemberSchema>
@@ -165,3 +166,9 @@ export const CommsOverviewStagesSchema = z.discriminatedUnion('state', [
   z.object({ state: z.literal('unavailable'), provider: lifecycleProvider }).strict(),
 ])
 export type CommsOverviewStages = z.infer<typeof CommsOverviewStagesSchema>
+
+/** One selected team's stage metadata; no customer records or counts. */
+export const CommsStageDirectoryEntrySchema = z.object({
+  authority: CommsCustomerAuthoritiesSchema.shape.authorities.element.nullable(),
+  stages: CommsOverviewStagesSchema,
+})

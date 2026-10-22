@@ -12,7 +12,7 @@ import {
 import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js'
 import { clientsReplyCardContext } from '../src/run/execute/tool-approval-requests.js'
 import type { RunContext } from '../src/run/execute/types.js'
-import { encodeClientsReplyToken } from '@nessie/team-admin'
+import { encodeClientsReplyToken, CommsSourceAuthorityError } from '@nessie/team-admin'
 
 /*
  * The send gate (docs/plans/2026-09-28-comms/meta-channel-agents.md §5): a
@@ -55,11 +55,20 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
   const grants = fake.grants ?? { [GRANTOR]: 'manager' }
   const live = new Set(fake.live ?? [GRANTOR, ASSIGNEE, REQUESTER, MONITOR, MANAGER])
   return {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+    teamMember: { findUnique: async ({ where }: { where: { teamId_userId: { userId: string } } }) =>
+      live.has(where.teamId_userId.userId) ? { id: 'local-team-member' } : null },
+    agent: { findUnique: async () => ({ organizationId: ORG, teamId: TEAM, visibility: 'team',
+      agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: 'inference' }) },
+    commsEndpoint: { findUnique: async () => ({ organizationId: ORG, teamId: TEAM,
+      provider: fake.provider ?? 'facebook', status: 'active' }) },
     run: {
       findFirst: async ({ where }: { where: { id: string; agentId: string; continuationOfRunId: null } }) => {
         assert.equal(where.id, 'run-1')
         assert.equal(where.agentId, AGENT)
-        assert.equal(where.continuationOfRunId, null)
+        if ('continuationOfRunId' in where) assert.equal(where.continuationOfRunId, null)
         return null // These ordinary wakes have no server-bound Share-answer kickoff.
       },
     },
@@ -75,7 +84,8 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
       }),
     },
     commsEndpointAgentAccess: {
-      findUnique: async () => ({ mode: fake.mode ?? 'auto', grantedByUserId: GRANTOR }),
+      findUnique: async () => ({ agentId: AGENT, mode: fake.mode ?? 'auto', grantedByUserId: GRANTOR,
+        authorizationOrigin: null, questionRevision: 0 }),
     },
     channel: {
       findUnique: async () => ({ id: ROOM, projectId: null, teamId: TEAM, agentBindings: [{ agentId: AGENT }] }),
@@ -89,6 +99,9 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
         .filter(([, role]) => role === 'manager').map(([userId]) => ({ userId })),
     },
     organizationMember: {
+      findFirst: async () => ({ role: 'admin', deactivatedAt: null }),
+      findUnique: async ({ where }: { where: { organizationId_userId: { userId: string } } }) =>
+        live.has(where.organizationId_userId.userId) ? { role: 'admin', deactivatedAt: null } : null,
       count: async ({ where }: { where: { userId: string } }) => (live.has(where.userId) ? 1 : 0),
     },
     commsMessage: {
@@ -163,8 +176,8 @@ test('a role that is not auto forces approval', async () => {
 test('an auto role whose grantor no longer manages the channel forces approval', async () => {
   const demoted = await evaluate(makePrisma({ grants: { [GRANTOR]: 'responder' } }))
   assert.deepEqual([demoted.required, demoted.reason], [true, 'role_needs_approval'])
-  const departed = await evaluate(makePrisma({ live: [ASSIGNEE, MONITOR] }))
-  assert.deepEqual([departed.required, departed.reason], [true, 'role_needs_approval'])
+  await assert.rejects(evaluate(makePrisma({ live: [ASSIGNEE, MONITOR] })),
+    error => error instanceof CommsSourceAuthorityError && error.status === 'denied')
 })
 
 test('a run that is not this conversation\'s wake forces approval', async () => {
@@ -215,9 +228,9 @@ test('the approver is the first who is live: assignee, requester with a grant, m
     REQUESTER), REQUESTER)
   assert.equal(await approverOf({ grants: { [GRANTOR]: 'manager' }, assignedUserId: null }, REQUESTER), MONITOR,
     'a requester without a grant on the channel is not asked')
-  assert.equal(await approverOf({ grants: { [MANAGER]: 'manager' }, live: [MANAGER], assignedUserId: null }, null),
+  assert.equal(await approverOf({ grants: { [MANAGER]: 'manager' }, live: [GRANTOR, MANAGER], assignedUserId: null }, null),
     MANAGER, 'no live monitor: a live manager')
-  assert.equal(await approverOf({ grants: {}, live: [], assignedUserId: null }, null), null)
+  await assert.rejects(approverOf({ grants: {}, live: [], assignedUserId: null }, null), CommsSourceAuthorityError)
 })
 
 test('the card names the channel and the reason, never the customer or the draft', async () => {

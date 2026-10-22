@@ -1,3 +1,4 @@
+import { personDisplayName } from '../../lib/person-display-name'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -83,7 +84,7 @@ export const useActorNames = ({ people = true }: { people?: boolean } = {}): Res
   const { data: users } = useUsers(people)
 
   return useMemo(() => {
-    const peopleById = new Map((users ?? []).map((user) => [user.id, user.displayName]))
+    const peopleById = new Map((users ?? []).map((user) => [user.id, personDisplayName(user)]))
 
     return (actorType, actorId) => {
       const found = (name: string): ResolvedActor => ({

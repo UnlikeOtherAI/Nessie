@@ -55,7 +55,8 @@ export const runEmailAccountClientsAccessTool = async (
       : args.mode !== undefined ? EmailCommsAgentModeSchema.nullable().parse(args.mode) : current?.mode
     if (mode === undefined) throw new Error('Add this agent to Clients before configuring its question channel.')
     await setCommsEndpointAgentAccess(context.prisma, { organizationId: member.organizationId,
-      endpointId: endpoint.id, agentId, actorUserId: member.userId, mode, readerAuthority,
+      endpointId: endpoint.id, agentId, actorUserId: member.userId, sourceActor: member.actorContext,
+      mode, readerAuthority,
       ...(args.questionChannelId !== undefined ? { questionChannelId: args.questionChannelId as string | null } : {}),
       authorize: async (tx, locked) => {
         if (locked.teamId !== member.teamId) return false
@@ -67,7 +68,8 @@ export const runEmailAccountClientsAccessTool = async (
   }
   const [access, candidates] = await Promise.all([
     listCommsEndpointAgents(context.prisma, { organizationId: member.organizationId, endpointId: endpoint.id,
-      viewerUserId: member.userId }),
+      viewerUserId: member.userId }, { humanAuthority: context.humanAuthorityAdmission,
+      assuranceResolver: context.uoaAssuranceResolver }),
     listCommsEndpointAgentCandidates(context.prisma, { organizationId: member.organizationId, endpointId: endpoint.id,
       teamId: member.teamId, viewerUserId: member.userId }),
   ])

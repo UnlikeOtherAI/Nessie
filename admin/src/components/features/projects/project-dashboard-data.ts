@@ -19,7 +19,7 @@ export type DashboardChannel = {
   type: 'standard' | 'dm'
   visibility: 'public' | 'protected' | 'private'
   projectId: string | null
-  teamName: string
+  teamName: string | null
   // Optional: a record built for somebody outside the room omits it, because
   // unread is participation metadata. Sorting reads it as zero.
   unreadCount?: number

@@ -20,12 +20,14 @@ import {
   teamScope,
 } from '@nessie/team-admin'
 
-import { queueClientsReplyRun } from './clients-reply-run.js'
+import { queueClientsReplyRun, prepareClientsReplyAuthority } from './clients-reply-run.js'
 import { importCommsMetaCommentEvents } from './comms-meta-comments.js'
 
 /** What every Clients Meta job needs; `client` is null when Meta is not configured. */
 export type CommsMetaJobDeps = {
   prisma: PrismaClient
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   encryptionKeyRing: EncryptionKeyRingInput
   client: MetaGraphClient | null
   /** Stores a customer's profile picture; the one FileService. */
@@ -77,6 +79,9 @@ export const processCommsMetaWebhookJob = async (
       select: { id: true, organizationId: true, teamId: true, metaPageConnectionId: true },
     })
     if (!endpoint?.metaPageConnectionId) continue
+    const replyAuthority = await prepareClientsReplyAuthority(prisma, endpoint.id, {
+      humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver,
+    })
     const connectionId = endpoint.metaPageConnectionId
     let pageToken: string | null | undefined
     let refused = false
@@ -87,7 +92,7 @@ export const processCommsMetaWebhookJob = async (
       // In the transaction that stored the customer's message: the message and
       // its wake commit together (docs/plans/2026-09-28-comms/meta-channel-agents.md §6).
       onEligibleInbound: async (tx, arrival) => {
-        await queueClientsReplyRun(tx, arrival)
+        await queueClientsReplyRun(tx, arrival, { authority: replyAuthority })
       },
       lookupCustomer: async (customerId) => {
         pageToken ??= await openCommsMetaPageToken(prisma, { connectionId }, {

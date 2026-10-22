@@ -103,7 +103,7 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
       })
     : undefined
   // The memory service for learned recall and admission; null without NESSIE_REMEMBER_URL.
-  const learnedMemory = loadLearnedMemoryService(prisma)
+  const learnedMemory = loadLearnedMemoryService(prisma, { assuranceResolver: deps.uoaAssuranceResolver })
 subscribe(
   'call.ring-timeout',
   async (job) => {
@@ -139,6 +139,9 @@ subscribe(
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,
         personalInferenceConfig: config,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
+        uoaAssuranceResolver: deps.uoaAssuranceResolver,
         learnedMemory,
         ledgerIdentity,
         localInferenceFrames,
@@ -175,6 +178,9 @@ subscribe(
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,
         personalInferenceConfig: config,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
+        uoaAssuranceResolver: deps.uoaAssuranceResolver,
         ledgerIdentity,
         localInferenceFrames,
         mcpSecrets,
@@ -195,7 +201,8 @@ subscribe(
 subscribe(
   RUN_AUTO_CONTINUATION_TOPIC,
   async (job) => {
-    await startAutoContinuation(prisma, RunAutoContinuationJobPayloadSchema.parse(job.payload))
+    await startAutoContinuation(prisma, RunAutoContinuationJobPayloadSchema.parse(job.payload),
+      deps.humanAuthorityAdmission)
   },
   { signal: abortSignal },
 )
@@ -229,6 +236,8 @@ subscribe(
       authSecret: config.auth.secret ?? '',
       encryptionKeyRing,
       prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
       ...(webPushCreds ? { webPush: webPushCreds } : {}),
     }, payload)
   },
@@ -242,6 +251,8 @@ subscribe(
       authSecret: config.auth.secret ?? '',
       encryptionKeyRing,
       prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
       ...(webPushCreds ? { webPush: webPushCreds } : {}),
     }, payload)
   },
@@ -254,6 +265,8 @@ subscribe(
     await handleAttentionDispatch(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -270,6 +283,8 @@ subscribe(
     await handleBudgetAlertDispatch(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -285,6 +300,8 @@ subscribe(
     await handleTriggerHealthAlert(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -300,6 +317,8 @@ subscribe(
     await handleWorkflowRunFailureDispatch(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -337,7 +356,7 @@ subscribe(
   async (job) => {
     const payload = AutomaticMembershipProvisionJobPayloadSchema.parse(job.payload)
     await executeAutomaticMembershipProvisionJob(
-      { enabled: automaticMembershipEnabled, prisma },
+      { enabled: automaticMembershipEnabled, prisma, rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       payload,
     )
   },
@@ -348,7 +367,7 @@ subscribe(
   async (job) => {
     const payload = AutomaticMembershipReconcileJobPayloadSchema.parse(job.payload)
     await executeAutomaticMembershipReconcileJob(
-      { enabled: automaticMembershipEnabled, prisma },
+      { enabled: automaticMembershipEnabled, prisma, rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       payload,
     )
   },
@@ -373,6 +392,7 @@ const dashboardEgressPolicy = {
 const dashboardSecretResolver = createMcpSecretResolver(prisma, encryptionKeyRing)
 const dashboardRefreshDeps = {
   prisma,
+  humanAuthorityAdmission: deps.humanAuthorityAdmission,
   fileService,
   egressPolicy: dashboardEgressPolicy,
   resolveCredential: async (ref: string) =>
@@ -382,9 +402,11 @@ const dashboardRefreshDeps = {
 subscribe(
   DASHBOARD_REFRESH_TOPIC,
   async (job) => {
-    const payload = job.payload as { sourceId?: unknown }
+    const payload = job.payload as { sourceId?: unknown; authorityEpochId?: unknown; attemptId?: unknown }
     if (typeof payload?.sourceId !== 'string') return
-    await refreshDashboardDataSource(dashboardRefreshDeps, { sourceId: payload.sourceId })
+    await refreshDashboardDataSource(dashboardRefreshDeps, { sourceId: payload.sourceId,
+      ...(typeof payload.authorityEpochId === 'string' ? { authorityEpochId: payload.authorityEpochId } : {}),
+      ...(typeof payload.attemptId === 'string' ? { attemptId: payload.attemptId } : {}) })
   },
   { signal: abortSignal },
 )
@@ -392,7 +414,7 @@ subscribe(
   'trigger.event.dispatch',
   async (job) => {
     const payload = TriggerEventDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchEventTriggers(prisma, payload)
+    await dispatchEventTriggers(prisma, payload, {}, deps.humanAuthorityAdmission)
   },
   {
     signal: abortSignal,
@@ -405,7 +427,7 @@ subscribe(
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
   async (job) => {
     const payload = TriggerWebhookDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchWebhookTrigger(prisma, payload)
+    await dispatchWebhookTrigger(prisma, payload, deps.humanAuthorityAdmission)
   },
   {
     signal: abortSignal,
@@ -428,6 +450,8 @@ subscribe(
   async (job) => {
     const payload = WorkflowRunExecuteJobPayloadSchema.parse(job.payload)
     await executeWorkflowRun({
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      uoaAssuranceResolver: deps.uoaAssuranceResolver,
       actorContext: payload.actorContext,
       classifier: decisionClient,
       ledgerIdentity,

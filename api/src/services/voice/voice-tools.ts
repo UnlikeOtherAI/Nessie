@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import type { Prisma, PrismaClient, VoiceSession } from '@prisma/client'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 import {
   attributionFromActorContext,
   runWebSearch,
@@ -59,6 +60,7 @@ export const hashToolArguments = (args: Record<string, unknown>): string =>
   createHash('sha256').update(JSON.stringify(canonicalArguments(args))).digest('hex')
 
 export type VoiceToolContext = {
+  rosterDeps?: UoaRosterDeps
   providerCallId?: string
   actorContext: AuthorizedActionContext
   ledgerIdentity: LedgerIdentityService | null
@@ -152,6 +154,8 @@ const conversationHistoryTool: VoiceTool = {
   },
   run: async (args, context) => {
     const page = await listThreadMessages(context.prisma, context.session.threadId, {
+      sourceActor: context.actorContext, teamId: context.actorContext.tenant.teamId,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       limit: 120,
       organizationId: context.session.organizationId,
       // The caller is the viewer, so the disclosure predicate is the same one
@@ -372,6 +376,9 @@ export const runVoiceToolCall = async (
   prisma: PrismaClient,
   input: RunVoiceToolCallInput,
 ): Promise<RunVoiceToolCallResult> => {
+  input = { ...input, context: { ...input.context,
+    actorContext: await voiceSessionBillingContext(prisma, input.context.actorContext,
+      input.session, true, input.context.rosterDeps) } }
   if (!isVoiceTool(input.name)) {
     throw new VoiceSessionError('VOICE_TOOL_UNKNOWN', `Unknown tool: ${input.name}`, 400)
   }

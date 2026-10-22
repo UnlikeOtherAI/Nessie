@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerThreadReplyRoutes } from '../src/routes/thread-replies.js'
 import { loadAgentMessages } from '../src/services/agent-message-history.js'
@@ -79,7 +80,7 @@ databaseTest('internal system messages stay out of search, paginated agent histo
     actionContext: { requestId: randomUUID() },
   })
   registerThreadReplyRoutes(app, {
-    prisma, requireActorContext: () => actorContext,
+    prisma, requireActorContext: () => actorContext, personDisplays: createLivePersonDisplayResolver(),
   } as unknown as Parameters<typeof registerThreadReplyRoutes>[1])
 
   await t.test('direct reads and follows refuse system rows even to a channel member', async () => {

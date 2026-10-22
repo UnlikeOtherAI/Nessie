@@ -1,5 +1,8 @@
 # Disclosure boundaries — what an agent read decides who may read its answer
 
+UOA-bound shares, canonical recipient snapshots and original-reader admission
+follow [UOA disclosure authority](uoa-disclosure-authority.md).
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this

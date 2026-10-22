@@ -104,6 +104,7 @@ const resolveSupportAgent = (
     const name = existingSupport ? WEBSITE_SUPPORT_AGENT_NAME : SUPPORT_AGENT_NAME
     try {
       agent = await createAgentRecord(tx, {
+        sourceActor: actor,
         name,
         role: SUPPORT_AGENT_ROLE,
         systemPrompt: SUPPORT_PROMPT,
@@ -169,7 +170,7 @@ export const enableWebsiteChatSupport = async (
       endpointId,
       agentId: agent.id,
       mode: 'auto',
-      actorUserId: actor.actor.actorId,
+      actorUserId: actor.actor.actorId, sourceActor: actor,
     })
   }
   return { agentId: agent.id, name: agent.name, mode: 'auto' }

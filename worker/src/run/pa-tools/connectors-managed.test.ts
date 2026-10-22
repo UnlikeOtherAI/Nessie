@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 import { runConnectorUninstallTool } from './connectors.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
@@ -10,7 +11,7 @@ const INSTANCE_ID = '33333333-3333-4333-8333-333333333333'
 const CATALOG_ID = '44444444-4444-4444-8444-444444444444'
 const TEAM_ID = '55555555-5555-4555-8555-555555555555'
 
-const createContext = (managed: boolean) => {
+const createContext = async (managed: boolean) => {
   const mutations = {
     instanceDelete: 0,
     registryDelete: 0,
@@ -18,7 +19,9 @@ const createContext = (managed: boolean) => {
   }
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    team: { findMany: async () => [{ id: TEAM_ID }] },
+    team: { findMany: async () => [{ id: TEAM_ID }],
+      findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     project: { findMany: async () => [] },
     channel: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
@@ -77,12 +80,13 @@ const createContext = (managed: boolean) => {
       threadId: 'thread-1',
     },
   } as unknown as BuiltinToolRuntimeContext
+  context.actorContext = await prepareLocalFixtureActor(context.prisma, context.actorContext)
 
   return { context, mutations }
 }
 
 test('connector_uninstall leaves integration-managed DeepWater to its team toggle', async () => {
-  const { context, mutations } = createContext(true)
+  const { context, mutations } = await createContext(true)
 
   const result = await runConnectorUninstallTool(context, {
     instanceId: INSTANCE_ID,
@@ -97,7 +101,7 @@ test('connector_uninstall leaves integration-managed DeepWater to its team toggl
 })
 
 test('connector_uninstall still removes an ordinary connector', async () => {
-  const { context, mutations } = createContext(false)
+  const { context, mutations } = await createContext(false)
 
   const result = await runConnectorUninstallTool(context, {
     instanceId: INSTANCE_ID,
@@ -112,7 +116,7 @@ test('connector_uninstall still removes an ordinary connector', async () => {
 })
 
 test('connector_uninstall without a selected team refuses before any mutation', async () => {
-  const { context, mutations } = createContext(false)
+  const { context, mutations } = await createContext(false)
   const unselected = { ...context, actorContext: { ...context.actorContext,
     tenant: { organizationId: context.actorContext.tenant.organizationId } },
   channel: { ...context.channel, owningTeamId: null } }

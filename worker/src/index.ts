@@ -1,3 +1,5 @@
+import { createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
@@ -90,6 +92,9 @@ export const startWorker = async (
     clientsIdentityOperation?: import('./run/execute/types.js').ExecutionDependencies['clientsIdentityOperation']
   } = {},
 ): Promise<{ stop: () => Promise<void> }> => {
+  const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
+  const humanAuthorityAdmission = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
+  const personDisplays = createLivePersonDisplayResolver({ assuranceResolver: uoaAssuranceResolver })
   // Only a standalone worker process owns the OS signals. When the api embeds
   // the worker (import('@nessie/worker') + startWorker()), registering signal
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
@@ -139,15 +144,17 @@ export const startWorker = async (
   // The shared model client (orchestrator engagement, memory capture/search/
   // consolidation) bills through the same token ledger as the agentic loop when
   // a call supplies attribution.
-  const ledgerIdentity = createLedgerIdentityServiceFromEnv(prisma)
+  const ledgerIdentity = createLedgerIdentityServiceFromEnv(prisma, process.env,
+    { assuranceResolver: uoaAssuranceResolver })
   const deepSignalMcpIdentity =
-    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing })
+    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing,
+      assuranceResolver: uoaAssuranceResolver })
   await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
   // Built once per process exactly as the API builds it: the delegation cache
   // lives inside it. Null without the DeepCRM app key or a UOA signer, which
   // withholds every DeepCRM tool as "not set up on this Nessie".
   const deepCrm: DeepCrmConnection = {
-    identity: createDeepCrmMcpIdentityServiceFromEnv(process.env),
+    identity: createDeepCrmMcpIdentityServiceFromEnv(process.env, { assuranceResolver: uoaAssuranceResolver }),
     mcpUrl: config.integrations.deepCrmMcpUrl,
   }
   // A signer, when this deployment has one, signs every Ledger call below.
@@ -256,6 +263,9 @@ export const startWorker = async (
     deepCrm,
     deepSignalMcpIdentity,
     encryptionKeyRing,
+    uoaAssuranceResolver,
+    humanAuthorityAdmission,
+    personDisplays,
     fileService,
     ledgerIdentity,
     localInferenceFrames,
@@ -272,9 +282,11 @@ export const startWorker = async (
     subscriptionSecrets,
   })
   await registerWorkerIntegrationSubscriptions({
+    humanAuthorityAdmission,
     abortSignal: abortController.signal,
     config,
     encryptionKeyRing,
+    uoaAssuranceResolver,
     fileService,
     modelClient,
     ledgerIdentity,
@@ -290,6 +302,7 @@ export const startWorker = async (
     config,
     deepCrm,
     encryptionKeyRing,
+    uoaAssuranceResolver,
     fileService,
     prisma,
     realtimeTransport,
@@ -300,6 +313,7 @@ export const startWorker = async (
   })
   // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.
   registerWebsiteChatCrmCaptureSubscription({
+    humanAuthorityAdmission,
     abortSignal: abortController.signal, deepCrm, prisma, secretResolver: mcpSecrets.resolver, subscribe,
   })
   registerWorkerAgentStoreSubscriptions({
@@ -309,6 +323,7 @@ export const startWorker = async (
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
   })
   const clientsSweeps = startClientsSweeps({
+    humanAuthorityAdmission, personDisplays, uoaAssuranceResolver,
     abortSignal: abortController.signal,
     encryptionSecret: encryptionKeyRing,
     metaConfigured: clients.metaConfigured,
@@ -319,6 +334,9 @@ export const startWorker = async (
     automaticMembershipEnabled,
     cloudBrowser,
     encryptionKeyRing,
+    uoaAssuranceResolver,
+    humanAuthorityAdmission,
+    personDisplays,
     modelClient,
     pool,
     prisma,
@@ -328,11 +346,12 @@ export const startWorker = async (
   // DeepCRM's tool list, re-read as each team's sync identity every six hours;
   // what changed is announced on the organisation lane and in the owners' bell.
   const deepCrmToolsSweep = startDeepCrmToolsSweep({
-    connection: deepCrm, pool, prisma, realtime: realtimeTransport,
+    connection: deepCrm, pool, prisma, realtime: realtimeTransport, humanAuthorityAdmission,
   })
   // Catches only what a lost notification left behind; never the pace of a job.
   const queueReconcileSweep = startQueueReconcileSweep(() => queueProvider.reconcile())
   const deepWater = startDeepWaterWorker({
+    humanAuthorityAdmission,
     abortSignal: abortController.signal,
     embeddingModel: modelClient.embeddingModel ?? null,
     fileService,

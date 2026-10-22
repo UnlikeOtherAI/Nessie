@@ -10,7 +10,8 @@ import {
   type DocumentTriggerKind,
   type DocumentTriggerScopeFacts,
 } from '@nessie/schemas'
-import { canMemberEditProjectBoards } from '@nessie/team-admin'
+import { resolveTicketAuthorizerPerson, type TicketAuthorizerPeople } from './ticket-authorizer-people.js'
+import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 
 import type { DocumentChangeFacts } from './document-trigger-kickoff.js'
 import { wakingVersions } from './document-trigger-loop-guard.js'
@@ -221,6 +222,8 @@ export const countVersions = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    ownerOrigin?: ScheduledTriggerLaunchOrigin
+    ownerPeople?: TicketAuthorizerPeople
     projectId: string
     agentId: string
     config: Pick<DocumentChangedStoredConfig, 'includeAgentEdits'>
@@ -241,11 +244,11 @@ export const countVersions = async (
     versions,
   })
   const people = [...new Set(counted.filter((version) => version.authorType !== 'agent').map((version) => version.authorId))]
-  const editors = await Promise.all(people.map((userId) => canMemberEditProjectBoards(prisma, {
+  const editors = await Promise.all(people.map(async (userId) => (await resolveTicketAuthorizerPerson(prisma, {
     organizationId: input.organizationId,
     userId,
-    projectId: input.projectId,
-  })))
+    projectId: input.projectId, ownerOrigin: input.ownerOrigin, ownerPeople: input.ownerPeople,
+  })).editor))
   return { versions, counted, editorCount: editors.filter(Boolean).length }
 }
 

@@ -15,6 +15,7 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDe
     if (!query) return reply
     const { unread, ...pagination } = query
     const result = await listThreadActivity(deps.prisma, {
+      personDisplays: deps.personDisplays,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,

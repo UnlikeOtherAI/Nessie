@@ -20,7 +20,7 @@ export const clampLimit = (value: unknown, fallback: number): number => {
 
 export type ChannelScopeSource = ChannelReferenceSource & {
   team: {
-    name: string
+    name: string | null
   } | null
 }
 

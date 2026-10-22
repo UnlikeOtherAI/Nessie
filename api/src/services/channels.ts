@@ -1,3 +1,5 @@
+import type { UoaAssuranceResolver } from '@nessie/runtime'
+import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import {
@@ -29,6 +31,8 @@ import {
   resolveDmUserId,
   setChannelArchived,
   updateChannel,
+  UoaRosterIdentityError,
+  type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 
 // Channel creation, the manage check, and the writes it gates are shared with
@@ -61,7 +65,8 @@ export const listChannelsForUser = async (
    * (`isAdminActor(actorContext)`). Omitted only by callers with no request
    * role, which fall back to the `OrganizationMember` row.
    */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
+  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext;
+    personDisplays?:LivePersonDisplayResolver;uoaAssuranceResolver?:UoaAssuranceResolver } = {},
 ): Promise<ChannelRecord[]> => {
   const where: Record<string, unknown> = {
     organizationId,
@@ -247,16 +252,17 @@ export const listChannelsForUser = async (
       (channel.agentBindings ?? []).flatMap((binding) =>
         binding.principalUserId ? [binding.principalUserId] : [])),
   )]
-  const principalNames = new Map<string, string>()
-  if (principalUserIds.length > 0) {
-    const users = await prisma.user.findMany({
-      where: { id: { in: principalUserIds } },
-      select: { displayName: true, id: true },
-    })
-    for (const principal of users) {
-      principalNames.set(principal.id, principal.displayName)
-    }
+  const principalNames = new Map<string,string|null>()
+  if (principalUserIds.length) {
+    if (!viewer.personDisplays) throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
+    const people = await viewer.personDisplays.resolve(prisma,{organizationId,teamId:scope.selectedTeamId,
+      userIds:principalUserIds,identity:viewer.actorContext?.actionContext.uoaIdentity})
+    for (const person of people) principalNames.set(person.userId,person.displayName)
   }
+  const hierarchy = organization?.externalOrgId ? await readCurrentUoaTeamDirectory(
+    viewer.actorContext?.actionContext.uoaIdentity,{assuranceResolver:viewer.uoaAssuranceResolver}) : null
+  const teamNames = new Map(hierarchy?.entries.filter(entry=>entry.organizationId===organization?.externalOrgId)
+    .map(entry=>[entry.teamId,entry.label]) ?? [])
 
   return channels.map((channel) => {
     const personalAssistantPresences: PersonalAssistantPresenceParticipant[] =
@@ -294,7 +300,7 @@ export const listChannelsForUser = async (
     projectId: channel.project ? parseProjectId(channel.project.id) : null,
     projectName: channel.project?.name ?? null,
     teamId: parseTeamId(channel.teamId),
-    teamName: channel.team.name,
+    teamName: organization?.externalOrgId ? teamNames.get(channel.team.externalTeamId ?? '') ?? null : channel.team.name,
     defaultThreadId: parseThreadId(defaultThreadIdByChannel.get(channel.id)!),
     // Every thread of the room, not only General: the badge is the room's.
     unreadCount: channel.threads.reduce(

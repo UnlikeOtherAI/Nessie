@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AgentToolPolicyTarget } from '@nessie/schemas'
 import {
   setAgentToolPoliciesForRegistryEntries,
@@ -35,7 +35,7 @@ export const setAgentExplicitToolAccess = async (
  * the batch writer the owner's group switch uses.
  */
 export const setAgentExplicitToolAccessEntries = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     agentId: string
     actorUserId: string

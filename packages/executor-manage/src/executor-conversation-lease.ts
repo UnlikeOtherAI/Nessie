@@ -382,7 +382,7 @@ export const endExecutorConversationLease = async (
   }
   if (lease.actorUserId !== actorUserId) {
     const access = await resolveExecutorHumanAccess(
-      tx, actorContext.tenant.organizationId, actorUserId, lease.executor,
+      tx, actorContext.tenant.organizationId, actorUserId, lease.executor, actorContext,
     )
     if (!canManageExecutor(lease.executor, access)) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor lease not found.')

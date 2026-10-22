@@ -20,6 +20,7 @@ const unreadMessageCount = async (
     FROM "messages" m
     JOIN "threads" t ON t.id = m.thread_id
     JOIN "channels" c ON c.id = t.channel_id
+    JOIN "organizations" o ON o.id = c.organization_id AND o.external_org_id IS NULL
     LEFT JOIN "channel_members" cm
       ON cm.channel_id = c.id
       AND cm.user_id = ${input.userId}::uuid

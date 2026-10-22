@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { prepareDeepWaterSource } from '../../src/control/deepwater-source-authority.js'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
@@ -63,13 +64,15 @@ const finishedResearch = async (fixture: WatchFixture) => {
 
 /** An earlier attempt imported the page and stopped before its claim (a crash). */
 const importPageOnly = async (fixture: WatchFixture, runId: string): Promise<string> => {
+  const deps = await prepareDeepWaterSource(fixture.deps, await fixture.read(runId))
+  assert.ok(deps?.sourceAuthority)
   const report = LedgerResearchReportSchema.parse(wireReport)
   const destination = await resolveDeepWaterReportDestination(fixture.prisma, await fixture.read(runId))
   assert.ok(destination)
-  const files = await storeDeepWaterArtifacts(fixture.deps, await fixture.read(runId), {
+  const files = await storeDeepWaterArtifacts(deps, await fixture.read(runId), {
     report, title: 'Heat pumps', projectId: destination.projectId,
   })
-  const page = await ensureDeepWaterReportPage(fixture.deps, await fixture.read(runId), {
+  const page = await ensureDeepWaterReportPage(deps, await fixture.read(runId), {
     destination, reportFileId: files.reportFileId, report, title: 'Heat pumps',
   })
   assert.equal(page.kind, 'ok')
@@ -89,7 +92,8 @@ const retry = async (fixture: WatchFixture, runId: string) => {
   // What `POST …/:runId/deliver` does: clear the block, then enqueue the retry
   // with the person's live identity.
   assert.equal(
-    await fixture.prisma.$transaction((tx) => clearDeepWaterDeliveryBlock(tx, { organizationId: fixture.ids.organization, runId })),
+    await fixture.prisma.$transaction((tx) => clearDeepWaterDeliveryBlock(tx, {
+      organizationId: fixture.ids.organization, runId })),
     true,
   )
   await retryDeepWaterDelivery(fixture.deps, {
@@ -124,7 +128,8 @@ for (const [how, change] of Object.entries(pageChanges)) {
     assert.match(told[0]?.content ?? '', /Choose Retry import on the research to put the page back/)
     // The watch never undoes what was done to the page.
     const untouched = await fixture.prisma.knowledgePage.findUniqueOrThrow({ where: { id: pageId } })
-    assert.deepEqual({ status: untouched.status, marker: (untouched.metadata as Record<string, unknown>).deepWaterReport }, {
+    assert.deepEqual({ status: untouched.status,
+      marker: (untouched.metadata as Record<string, unknown>).deepWaterReport }, {
       status: how === 'deleted' ? 'archived' : 'draft',
       marker: how === 'deleted' ? { runId: run.id, reportFileId: blocked.reportFileId } : undefined,
     })

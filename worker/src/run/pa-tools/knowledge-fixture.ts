@@ -142,6 +142,8 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     project: { findMany: async () => [{ id: 'project-1' }] },
     disclosureGrant: { findMany: async () => [], findFirst: async () => null },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
     channelMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },

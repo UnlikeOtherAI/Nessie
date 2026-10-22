@@ -21,9 +21,10 @@ export const UserActiveStatusSchema = z.object({
 })
 
 export const UserRecordSchema = z.object({
+  uoaSub: z.string().min(1).optional(),
   id: UserIdSchema,
-  email: z.string().email(),
-  displayName: NonEmptyStringSchema,
+  email: z.string().email().nullable(),
+  displayName: NonEmptyStringSchema.nullable(),
   role: NonEmptyStringSchema,
   // ISO timestamp when this org membership was deactivated, or null/absent when
   // active. Deactivated members keep their row + history but lose access.

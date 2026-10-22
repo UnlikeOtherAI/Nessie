@@ -63,7 +63,7 @@ runDatabaseTest('timeout commits a missed call when its later transition realtim
     where: { thread: { channelId: channel.id }, metadata: { path: ['kind'], equals: 'call_missed' } },
   })
   assert.equal(message.role, 'assistant')
-  assert.equal(message.content, 'Missed call from Caller')
+  assert.equal(message.content, 'Missed call')
   const messagePublished = publications.find((publication) => publication.event === 'message.new')
   assert.ok(messagePublished)
   assert.deepEqual(messagePublished.scopes, [

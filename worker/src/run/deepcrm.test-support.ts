@@ -1,3 +1,4 @@
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   fingerprintMcpToolDescriptor,
@@ -103,7 +104,7 @@ export const fakeDeepCrmDb = (
   const enabledTeams = options.enabledTeams ?? [TEAM]
   const users = options.users ?? { [PERSON]: 'Ondrej', [COLLEAGUE]: 'Jana' }
   db.prisma = {
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organization: { findUnique: async () => ({ externalOrgId: UOA_ORG }) },
     organizationMember: {
       findUnique: async () => ({ role: 'member', deactivatedAt: null }),
       findFirst: async () => ({ id: 'member-1' }),
@@ -161,7 +162,7 @@ export const fakeDeepCrmDb = (
             scopeId: row.teamId ?? TEAM,
             transportConfig: { transport: 'http', url: MCP_URL },
             catalogEntry: {
-              label: 'DeepCRM', name: 'deep-crm', visibility: 'public',
+              label: 'DeepCRM', name: 'deep-crm', visibility: 'public', organizationId: null,
               integratedProducts: [{ slug: 'deep-crm' }],
               authMethod: 'bearer', authConfig: { method: 'bearer' },
               defaultTransportConfig: { transport: 'http', url: MCP_URL, statelessMcp: true },
@@ -223,6 +224,29 @@ export const actorContext = (input: {
   ...(input.approval ? { approval: input.approval } : {}),
 }) as unknown as AuthorizedActionContext
 
+/** Explicit live authority boundary for connector unit fixtures. Protocol and
+ * custody verification have their own real-database and runtime suites. */
+export const prepareDeepCrmTestActor = async (
+  input: Parameters<typeof actorContext>[0], selectedTeamId = TEAM,
+): Promise<AuthorizedActionContext> => {
+  const actor = actorContext(input)
+  actor.tenant.teamId = selectedTeamId as AuthorizedActionContext['tenant']['teamId']
+  if (input.identity === undefined && actor.actionContext.uoaIdentity) {
+    actor.actionContext.uoaIdentity.teamId = selectedTeamId === TEAM ? UOA_TEAM : `uoa-${selectedTeamId}`
+  }
+  const userId = actor.actionContext.effectiveUserId
+    ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : null)
+  if (!userId) return actor
+  const allowed = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000),
+    entitlements: { kind: 'uoa' as const, organizationId: ORG, organizationRole: 'member',
+      teamIds: [TEAM, OTHER_TEAM], teamRoles: {}, userId } }
+  const admission = Object.assign(async () => allowed, {
+    prepare: async () => ({ decision: allowed, receipt: {} as HumanAuthorityReceipt }),
+    consume: async () => allowed,
+  }) as HumanAuthorityAdmission
+  return (await prepareActorHumanAuthority(admission, actor)).actorContext ?? actor
+}
+
 export type RecordedCall = { kind: 'tool' | 'list'; call: Record<string, unknown> }
 
 /** A DeepCRM caller that records what it was asked to sign. */
@@ -261,6 +285,8 @@ export const runOptions = (input: {
   callTool?: DeepCrmToolCaller
   extra?: Partial<DeepCrmRunOptions>
 }): DeepCrmRunOptions => ({
+  readPeople: async userIds => new Map(userIds.map(id => [id,
+    id === PERSON ? 'Ondrej' : id === COLLEAGUE ? 'Jana' : null])),
   connection: { identity: input.identity, mcpUrl: MCP_URL },
   run: {
     runId: RUN, taskId: TASK, threadId: THREAD, messageId: 'message-1', interactive: true, agentName: 'Sales Assistant',

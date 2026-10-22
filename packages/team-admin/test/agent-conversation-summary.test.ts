@@ -18,7 +18,8 @@ const fixture = (visible = true) => {
   const selections: unknown[] = []
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: {
+    user: { findUnique: async () => ({ uoaSub: null }) },
+  organizationMember: {
       findFirst: async () => ({ id: id(10) }), findUnique: async () => ({ role: 'member', deactivatedAt: null }),
     },
     agent: { findFirst: async (args: { where: { systemManaged?: boolean } }) =>

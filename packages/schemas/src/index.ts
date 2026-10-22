@@ -306,5 +306,15 @@ export * from './attachments.js'
 export * from './ops-health.js'
 export * from './saved-product-reads.js'
 export * from './saved-board-cards.js'
+export * from './uoa-revocation.js'
+export * from './enterprise-sso.js'
+
+export * from './authority-reference.js'
+
+export * from './calls.js'
+
+export * from './newsletter-send-authorization.js'
 export * from './site-agent-chat.js'
 export * from './site-agent-routes.js'
+
+export * from './knowledge-directory.js'

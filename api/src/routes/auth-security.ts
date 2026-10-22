@@ -261,7 +261,7 @@ export const registerAuthSecurityRoutes = (
     return createApiResponse({
       token: session.token,
       me: MeResponseSchema.parse(
-        await buildMeResponse(prisma, user, session.claims, config),
+        await buildMeResponse(prisma, user, session.claims, config, { assuranceResolver: deps.uoaAssuranceResolver }),
       ),
     })
   })

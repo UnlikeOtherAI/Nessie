@@ -49,6 +49,9 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     const entries = await searchChannelsForViewer(
       prisma,
       {
+        personDisplays:deps.personDisplays,
+        uoaAssuranceResolver:deps.uoaAssuranceResolver,
+        actorContext,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
@@ -68,11 +71,13 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     const entry = await readChannelForViewer(
       prisma,
       {
+        personDisplays:deps.personDisplays,
+        uoaAssuranceResolver:deps.uoaAssuranceResolver,
+        actorContext,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
-        actorContext,
       },
       channelId,
     )
@@ -101,11 +106,13 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     const members = await readChannelRoster(
       prisma,
       {
+        personDisplays:deps.personDisplays,
+        uoaAssuranceResolver:deps.uoaAssuranceResolver,
+        actorContext,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
-        actorContext,
       },
       channelId,
     )

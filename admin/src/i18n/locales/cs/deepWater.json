@@ -175,13 +175,13 @@
     "requester": {
       "destination": "Stránka v Dokumentech byla před uložením výsledku smazána nebo změněna. Opakováním importu ji obnovíte.",
       "unavailable": "DeepWater teď nemohla předat zprávu. Zkuste importovat znovu.",
-      "identityChanged": "Od zadání výzkumu se změnilo vaše přihlášení. Přihlaste se znovu a zvolte Opakovat."
+      "identityChanged": "Pokračujte vytvořením nového zadání výzkumu. Oprávnění pro toto zadání už není platné."
     },
     "reportExpired": "Zprávu už nelze importovat.",
     "reportUnreadable": "Zprávu se nepodařilo přečíst.",
     "others": {
       "destination": "Výsledek se zatím nepodařilo uložit do Dokumentů. Osoba, která o něj požádala, to může zkusit znovu.",
-      "identityChanged": "Tento výzkum čeká, až se jeho žadatel znovu přihlásí."
+      "identityChanged": "Oprávnění pro tento výzkum už není platné. Žadatel musí vytvořit nové zadání."
     },
     "retry": "Opakovat",
     "retryImport": "Zkusit import znovu"

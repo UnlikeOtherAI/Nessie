@@ -1,3 +1,4 @@
+import { prepareCommsReplyAgentAuthority } from './comms-reply-agent-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { createHash } from 'node:crypto'
 import { stableStringify, enqueueQueueJob } from '@nessie/db'
@@ -7,8 +8,6 @@ import { claimCommsReply } from './comms-reply-admission.js'
 import type { CommsReplyClaimInput } from './comms-reply-admission.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
-import { findAgentChannelRole } from './comms-channel-responder.js'
-import { smsAgentGrantAuthorized } from './sms-agent-authority.js'
 import { SmsDomainError } from './sms-domain.js'
 import { SmsProviderError } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
@@ -28,7 +27,9 @@ export type CommsSmsReplyDeps = {
 }
 
 const authorStillSends = async (tx: Prisma.TransactionClient, input: CommsSmsReplyInput, endpointId: string,
-  conversation: { assignedUserId: string | null; automationPausedAt: Date | null }): Promise<boolean> => {
+  conversation: { assignedUserId: string | null; automationPausedAt: Date | null },
+  authority?: (tx: Prisma.TransactionClient) => Promise<boolean>,
+): Promise<boolean> => {
   if (input.author.kind === 'person') {
     const grant = await tx.commsEndpointGrant.findUnique({
       where: { endpointId_userId: { endpointId, userId: input.author.userId } }, select: { role: true },
@@ -36,10 +37,7 @@ const authorStillSends = async (tx: Prisma.TransactionClient, input: CommsSmsRep
     return conversation.assignedUserId === input.author.userId && grant !== null
   }
   if (conversation.assignedUserId || conversation.automationPausedAt) return false
-  const role = await findAgentChannelRole(tx, { endpointId, agentId: input.author.agentId })
-  return role !== null && await smsAgentGrantAuthorized(tx, {
-    endpointId, grantedByUserId: role.grantorUserId, organizationId: input.organizationId,
-  })
+  return authority ? authority(tx) : false
 }
 
 /** Exact same Clients claim, fences, takeover, limits and grantor freshness as other providers. */
@@ -62,6 +60,7 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
   if (!stream || !allocation || allocation.endedAt || stream.endpoint.status !== 'active') {
     throw new SmsDomainError('REPLY_UNAVAILABLE')
   }
+  const authority = await prepareCommsReplyAgentAuthority(prisma, input)
   const number = allocation.number
   if (number.status !== 'active' || !number.routingReady || !number.registrationReady || !number.serviceSid
     || number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError('REPLY_UNAVAILABLE')
@@ -143,7 +142,7 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
       || currentStream?.sendClaimId !== input.idempotencyKey
       || currentStream.sendClaimFenceRevision !== input.expectedSendFenceRevision
       || !conversation || message?.deliveryState !== 'pending' || optOut?.optedOut
-      || !await authorStillSends(tx, input, stream.endpointId, conversation)) {
+      || !await authorStillSends(tx, input, stream.endpointId, conversation, authority)) {
       await settleCommsReply(tx, { clientRequestId: input.idempotencyKey, deliveryState: 'failed' })
       return false
     }

@@ -133,4 +133,3 @@ export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & {
   currentUsage(scope: BudgetScope): Promise<{ usedBytes: bigint; limitBytes: bigint | null }>
   usageForScope(scope: StorageUsageScope): Promise<bigint>
 }
-

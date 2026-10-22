@@ -35,7 +35,7 @@ export type MessageReactionRecord = z.infer<typeof MessageReactionRecordSchema>
 // assistant/system messages (resolved via agentMap / a literal label instead).
 export const MessageAuthorSchema = z.object({
   id: z.string().uuid(),
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   avatarUrl: z.string().nullish(),
   avatarAttachmentId: z.string().uuid().nullish(),
 })

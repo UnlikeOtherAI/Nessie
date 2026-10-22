@@ -2,24 +2,12 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import type { AuthenticatedRequestState } from '../src/services/request-admission.js'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 
-/**
- * What an absent or deactivated `OrganizationMember` row means on a request,
- * through the REAL `authenticateRequest` (2026-09-05 API review, FO2-1).
- *
- * The row is the live authorization: `authenticateRequest` re-resolves
- * `actor.roles` from it. An absent row used to pass through unconditionally, so
- * a membership UOA had withdrawn — and which
- * `reconcileUoaMembershipProjection` now removes — kept authorizing requests
- * until the access token expired. Inside a UOA-bound organisation that is now a
- * refusal; inside an unbound one the pass-through survives, because a local
- * install legitimately holds sessions with no membership row (the bootstrap
- * fallback in `services/session-issuers.ts`).
- *
- * Database-backed through the real wiring, because a fake would assert the
- * lookup rather than the rows it finds.
+/** Local membership remains local; copied rows never admit a password bearer into a bound tenant.
+ * The positive bound authority/factory journey is covered by uoa-request-read.test.ts with zero mirrors.
  */
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -125,7 +113,7 @@ const seed = async (
 const authenticate = async (
   context: ReturnType<typeof createServerContext>,
   token: string,
-): Promise<{ reply: Reply; state: unknown }> => {
+): Promise<{ reply: Reply; state: AuthenticatedRequestState | null }> => {
   const request = {
     headers: { authorization: `Bearer ${token}` },
     method: 'GET',
@@ -159,7 +147,7 @@ const withContext = async (
   }
 }
 
-dbTest('a UOA-bound organisation refuses a session with no membership row', async () => {
+dbTest('a bound organisation refuses a local bearer even when no copied membership exists', async () => {
   await withContext(
     { externalOrgId: `uoa-org-auth-${randomUUID()}`, withMembership: false },
     async (context, _prisma, seeded) => {
@@ -167,12 +155,12 @@ dbTest('a UOA-bound organisation refuses a session with no membership row', asyn
 
       assert.equal(state, null)
       assert.equal(reply.statusCode, 403)
-      assert.equal(reply.body?.error?.code, 'ORGANIZATION_MEMBERSHIP_REQUIRED')
+      assert.equal(reply.body?.error?.code, 'UOA_ACCESS_REVOKED')
     },
   )
 })
 
-dbTest('a UOA-bound organisation refuses a deactivated membership', async () => {
+dbTest('copied membership state cannot admit a local bearer into a bound organisation', async () => {
   await withContext(
     { externalOrgId: `uoa-org-auth-${randomUUID()}`, withMembership: true },
     async (context, prisma, seeded) => {
@@ -188,7 +176,7 @@ dbTest('a UOA-bound organisation refuses a deactivated membership', async () => 
       const { reply, state } = await authenticate(context, seeded.token)
       assert.equal(state, null)
       assert.equal(reply.statusCode, 403)
-      assert.equal(reply.body?.error?.code, 'ACCOUNT_DEACTIVATED')
+      assert.equal(reply.body?.error?.code, 'UOA_ACCESS_REVOKED')
     },
   )
 })
@@ -203,4 +191,24 @@ dbTest('an unbound organisation still passes an absent membership through', asyn
       assert.notEqual(state, null)
     },
   )
+})
+
+dbTest('unbound local admission retains current role and deactivation checks', async () => {
+  await withContext({ externalOrgId: null, withMembership: true }, async (context, prisma, seeded) => {
+    await prisma.organizationMember.update({ where: { organizationId_userId: {
+      organizationId: seeded.organizationId, userId: seeded.userId,
+    } }, data: { role: 'member' } })
+    const admitted = await authenticate(context, seeded.token)
+    assert.deepEqual(admitted.state?.actorContext.actor.roles, ['member'])
+    if (admitted.state?.authority === 'selected-team') {
+      assert.deepEqual(admitted.state.me.user.roleIds, ['member'])
+    }
+    await prisma.organizationMember.update({ where: { organizationId_userId: {
+      organizationId: seeded.organizationId, userId: seeded.userId,
+    } }, data: { deactivatedAt: new Date() } })
+    const denied = await authenticate(context, seeded.token)
+    assert.equal(denied.state, null)
+    assert.equal(denied.reply.statusCode, 403)
+    assert.equal(denied.reply.body?.error?.code, 'ACCOUNT_DEACTIVATED')
+  })
 })

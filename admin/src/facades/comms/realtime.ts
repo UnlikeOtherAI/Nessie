@@ -4,6 +4,8 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { subscribeAgentActivity } from '../agents/activity-socket'
 import { readTeamContentContext } from '../../lib/team-content-context'
+import { commsContactListKeys } from '../comms-contact-lists/keys'
+import { connectedMailKeys } from '../mail/keys'
 import { commsContactKeys } from '../comms-contacts/keys'
 import { commsCrmKeys } from '../comms-crm/keys'
 import { customerCommsKeys } from './keys'
@@ -25,6 +27,12 @@ export const useCommsRealtime = () => {
     }, onState: () => undefined, onMessage: (message) => {
       const live = readTeamContentContext()
       if (live.key !== currentContentKey || live.generation !== currentGeneration) return
+      if (message.type === 'subscribed') {
+        // Reconnect bootstraps recover metadata hints missed while offline.
+        // Per-item hints below never invalidate either collection.
+        void cache.invalidateQueries({ queryKey: commsContactListKeys.all })
+        void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+      }
       if (message.type === 'subscribed' || (message.type === 'event' && message.event === 'comms.updated')) {
         void cache.invalidateQueries({ queryKey: customerCommsKeys.all })
       }

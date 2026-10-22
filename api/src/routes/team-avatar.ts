@@ -9,6 +9,7 @@ import {
   fetchUoaTeamAvatar,
   putUoaTeamAvatar,
   resolveUoaTeam,
+  UoaAvatarRejectedError, UoaAvatarUnavailableError,
   type UoaAvatarDeps,
   type UoaTeam,
 } from '../services/uoa-avatar.js'
@@ -76,19 +77,19 @@ const requireTeam = async (
  * here is not a refusal — it means only the `/domain/*` route is available, and
  * that route is legitimate (and is all a non-UOA deployment ever had).
  */
-export const teamAvatarRelayCredentials = (
+export const teamAvatarRelayCredentials = async (
   actorContext: AuthorizedActionContext,
   team: UoaTeam,
   deps: UoaAvatarDeps,
-): UoaAvatarDeps => {
+): Promise<UoaAvatarDeps> => {
   // UOA pins an assertion to the session's active team. A picker row for a
   // different team must stay on the membership-scoped `/domain/*` read.
   if (
     !team.externalOrgId
     || actorContext.actionContext.uoaIdentity?.teamId !== team.externalTeamId
-  ) return deps
+  ) throw new UoaAvatarRejectedError('Select this team to read its avatar.', 403)
   try {
-    return withUoaRosterSubjectAssertion(
+    return await withUoaRosterSubjectAssertion(
       {
         externalOrgId: team.externalOrgId,
         externalTeamId: team.externalTeamId,
@@ -99,10 +100,10 @@ export const teamAvatarRelayCredentials = (
   } catch (error) {
     // No assertable session, or no signing material to assert with: either way
     // `/domain/*` is what is left, and it answers 404 if it cannot see the team.
-    if (
-      error instanceof UoaRosterIdentityError
-      || error instanceof UoaRosterUnavailableError
-    ) return deps
+    if (error instanceof UoaRosterIdentityError) throw new UoaAvatarRejectedError(
+      'Sign in with UnlikeOtherAI to read this team avatar.', 403)
+    if (error instanceof UoaRosterUnavailableError) throw new UoaAvatarUnavailableError(
+      'UnlikeOtherAI could not verify this team avatar request.')
     throw error
   }
 }
@@ -135,11 +136,11 @@ const relayTeamAvatar = async (
   request: FastifyRequest,
   reply: FastifyReply,
   team: UoaTeam,
-  relayDeps: UoaAvatarDeps,
+  relayDeps: UoaAvatarDeps | Promise<UoaAvatarDeps>,
 ): Promise<FastifyReply> => {
   let image = null
   try {
-    image = await fetchUoaTeamAvatar(team, relayDeps)
+    image = await fetchUoaTeamAvatar(team, await relayDeps)
   } catch (error) {
     if (sendRelayError(request, reply, error)) return reply
     throw error
@@ -160,6 +161,7 @@ export const registerTeamAvatarRoutes = (
   deps: RouteDeps,
   avatarDeps: UoaAvatarDeps = {},
 ): void => {
+  avatarDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...avatarDeps }
   const { requireActorContext } = deps
 
   app.get('/api/team/avatar', async (request, reply) => {
@@ -218,7 +220,7 @@ export const registerTeamAvatarRoutes = (
       const written = await putUoaTeamAvatar(
         team,
         image,
-        teamAvatarRelayCredentials(actorContext, team, avatarDeps),
+        await teamAvatarRelayCredentials(actorContext, team, avatarDeps),
       )
       if (!written) {
         return sendAvatarNotFound(reply, NO_TEAM_MESSAGE)
@@ -242,7 +244,7 @@ export const registerTeamAvatarRoutes = (
     try {
       const cleared = await deleteUoaTeamAvatar(
         team,
-        teamAvatarRelayCredentials(actorContext, team, avatarDeps),
+        await teamAvatarRelayCredentials(actorContext, team, avatarDeps),
       )
       if (!cleared) {
         return sendAvatarNotFound(reply, NO_TEAM_MESSAGE)

@@ -55,10 +55,15 @@ export const deepCrmApprovalStanding = (
 
 /** Who may press, in words — also the reason a member's disabled buttons give. */
 export const deepCrmWhoMayPress = (context: DeepCrmApprovalContext): string => {
-  if (context.kind === 'confirm') return deepCrmText('approval.whoConfirm', { name: context.requesterName })
+  if (context.requesterName === null) {
+    return deepCrmText(context.kind === 'confirm' ? 'approval.whoConfirmUnnamed'
+      : context.requiredRole === 'owner' ? 'approval.whoOwnerUnnamed' : 'approval.whoAdminUnnamed')
+  }
+  const name = context.requesterName
+  if (context.kind === 'confirm') return deepCrmText('approval.whoConfirm', { name })
   return context.requiredRole === 'owner'
-    ? deepCrmText('approval.whoOwner', { name: context.requesterName })
-    : deepCrmText('approval.whoAdmin', { name: context.requesterName })
+    ? deepCrmText('approval.whoOwner', { name })
+    : deepCrmText('approval.whoAdmin', { name })
 }
 
 /** Why the buttons are disabled for this viewer; null when they may press. */
@@ -72,7 +77,7 @@ export const deepCrmStandingReason = (
     case 'requester':
       return deepCrmText('approval.youAsked')
     case 'not_signed_in':
-      return deepCrmText('approval.signIn', { team: context.teamName })
+      return deepCrmText('approval.signIn', { team: context.teamName ?? deepCrmText('team.thisTeam') })
     case 'not_person':
     case 'role':
       return deepCrmWhoMayPress(context)
@@ -92,7 +97,7 @@ export const deepCrmResolveFailure = (
   if (!(error instanceof ApiClientError)) return null
   switch (error.code) {
     case 'DEEPCRM_SIGN_IN_REQUIRED':
-      return deepCrmText('approval.signIn', { team: context.teamName })
+      return deepCrmText('approval.signIn', { team: context.teamName ?? deepCrmText('team.thisTeam') })
     case 'DEEPCRM_APPROVER_MUST_DIFFER':
       return deepCrmText('approval.youAsked')
     case 'DEEPCRM_APPROVER_ROLE_REQUIRED':
@@ -150,7 +155,7 @@ export const deepCrmResolvedCopy = (
         return { line: deepCrmText('approval.toolChanged'), note: null }
       }
       if (record.resolutionNote === 'team_off') {
-        return { line: deepCrmText('approval.teamOff', { team: context.teamName }), note: null }
+        return { line: deepCrmText('approval.teamOff', { team: context.teamName ?? deepCrmText('team.thisTeam') }), note: null }
       }
       return { line: deepCrmText('approval.expired', { duration: waited(record) }), note: null }
     default:

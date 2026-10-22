@@ -1,3 +1,4 @@
+import { localOAuthStanding } from './oauth-local-authority-fixture.js'
 import type {
   McpClientManager,
   McpConnectionId,
@@ -17,14 +18,15 @@ import type { OAuthDiscoveryOptions } from '../src/oauth-discovery.js'
 export const ORG = '00000000-0000-4000-8000-00000000000a'
 export const MEMBER = '00000000-0000-4000-8000-0000000000c1'
 export const OTHER = '00000000-0000-4000-8000-0000000000c2'
+export const TEAM = '00000000-0000-4000-8000-0000000000d2'
 export const PROJECT = '00000000-0000-4000-8000-0000000000d1'
 const ENDPOINT = 'https://93.184.216.34/mcp'
 
 export const actor = (userId: string, roles: string[] = []): AuthorizedActionContext =>
   ({
-    tenant: { organizationId: ORG },
+    tenant: { organizationId: ORG, teamId: TEAM },
     actor: { actorId: userId, actorType: 'user', roles },
-    actionContext: {},
+    actionContext: { requestId: '00000000-0000-4000-8000-0000000000e1' },
   }) as unknown as AuthorizedActionContext
 
 export const catalogEntry = (
@@ -136,7 +138,9 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
         : null,
     }
   }
+  const standing = localOAuthStanding(ORG, options.actorId ?? MEMBER, TEAM)
   const prisma = {
+    ...standing,
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     mcpCatalogEntry: {
       findFirst: async (args: { where?: { name?: unknown } }) =>
@@ -169,9 +173,10 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
         options.credentialRef ? { credentialRef: options.credentialRef } : null,
     },
     organizationMember: {
-      findUnique: async () => ({ role: options.role ?? 'member', deactivatedAt: null }),
+      findUnique: async () => ({ id: 'local-member', role: options.role ?? 'member', deactivatedAt: null }),
+      findFirst: async () => ({ id: 'local-member', role: options.role ?? 'member', deactivatedAt: null }),
     },
-    teamMember: { findMany: async () => [] },
+    teamMember: standing.teamMember,
     channelMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     mcpOAuthState: { create: async () => ({}), deleteMany: async () => ({ count: 0 }) },
@@ -182,6 +187,8 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
     },
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> =>
       fn({
+        ...standing,
+        organizationMember: prisma.organizationMember,
         $queryRaw: async () => [{ id: current?.id }],
         agent: { findFirst: async () => null },
         mcpCatalogEntry: prisma.mcpCatalogEntry,

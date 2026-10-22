@@ -18,16 +18,8 @@ import {
 import { listChannelsForUser } from '../src/services/channels.js'
 import { updateAgentRecord } from '../src/services/agent-management.js'
 
-/**
- * Agent stewardship, exercised against a real database because every guarantee
- * here is a database guarantee: a composite foreign key, a CHECK constraint,
- * and predicates that join across membership. A stubbed client would assert the
- * shape of the query rather than that the constraint bites.
- *
- * Seed-scoped throughout: each row is created under ids unique to this suite and
- * removed in the same order, because these suites share one database and run
- * concurrently (docs/standards/testing.md).
- */
+// Database guards and membership joins need real PostgreSQL coverage.
+// Seeds are suite-scoped for a shared test database (docs/standards/testing.md).
 
 const suite = 'a9e0'
 const orgId = `00000000-0000-4000-8000-${suite}00000001`
@@ -457,8 +449,8 @@ dbTest('an owner from another organization is refused', async () => {
 
 dbTest('the database refuses cross-tenant stewardship even without the service check', async () => {
   await withDb(async (prisma) => {
-    // Bypass the service entirely: the composite foreign key is the guarantee,
-    // because one writer (spawn_subtask) creates agents outside the chokepoint.
+    // Bypass the service entirely: local organizations retain a database guard
+    // after UOA-owned membership stopped living in organization_members.
     await assert.rejects(
       () =>
         prisma.agent.create({
@@ -469,8 +461,20 @@ dbTest('the database refuses cross-tenant stewardship even without the service c
             role: 'assistant',
           },
         }),
-      'the composite FK must reject an owner who is not a member of this org',
+      'the local owner guard must reject an owner who is not a member of this org',
     )
+  })
+})
+
+dbTest('a local agent owner keeps their membership until the agent is removed', async () => {
+  await withDb(async (prisma) => {
+    await prisma.agent.create({ data: {
+      name: `steward-retained-${suite}`, organizationId: orgId, ownerUserId, role: 'assistant',
+    } })
+    await assert.rejects(() => prisma.organizationMember.delete({ where: {
+      organizationId_userId: { organizationId: orgId, userId: ownerUserId },
+    } }))
+    assert.equal(await prisma.organizationMember.count({ where: { organizationId: orgId, userId: ownerUserId } }), 1)
   })
 })
 

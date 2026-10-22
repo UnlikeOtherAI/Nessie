@@ -26,7 +26,6 @@ import {
   type UoaRosterDeps,
   type UoaRosterPage,
 } from '../services/uoa-org-roster.js'
-import { uoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import { uoaTeamMembershipDirectory } from '../services/uoa-team-memberships.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import {
@@ -113,6 +112,7 @@ export const registerOrganizationMembersRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { requireActorContext } = deps
 
   const relay = async <TResult, TBody = undefined>(
@@ -139,7 +139,7 @@ export const registerOrganizationMembersRoutes = (
       const result = await run(
         orgId,
         body as TBody,
-        withUoaOrgRosterSubjectAssertion(
+        await withUoaOrgRosterSubjectAssertion(
           orgId,
           actorContext.actionContext.uoaIdentity,
           rosterDeps,
@@ -149,7 +149,7 @@ export const registerOrganizationMembersRoutes = (
       // A mutation that can change the organisation roster must make this
       // process forget its short-lived display projections immediately: the
       // people directory and who is in which team.
-      uoaIdentityDirectory.invalidateOrganization(orgId)
+      deps.uoaIdentityDirectory.invalidateOrganization(orgId)
       uoaTeamMembershipDirectory.invalidateOrganization(orgId)
       if (options.audit) {
         await emitAuditEvent(deps.prisma, {
@@ -188,7 +188,7 @@ export const registerOrganizationMembersRoutes = (
       const result = await run(
         orgId,
         actorContext,
-        withUoaOrgRosterSubjectAssertion(orgId, actorContext.actionContext.uoaIdentity, rosterDeps),
+        await withUoaOrgRosterSubjectAssertion(orgId, actorContext.actionContext.uoaIdentity, rosterDeps),
       )
       return createApiResponse({ items: result.items, permissions: result.permissions }, result.meta)
     } catch (error) {
@@ -224,11 +224,13 @@ export const registerOrganizationMembersRoutes = (
       }
     }))
 
-  app.get('/api/organization/member-invitation-targets', { config: { sessionAuthority: 'organization' } }, async (request, reply) =>
+  app.get('/api/organization/member-invitation-targets', { config: { sessionAuthority: 'organization' } },
+    async (request, reply) =>
     relayPage(request, reply, async (orgId, _actorContext, subjectDeps) =>
       listMemberInvitationTargets(orgId, RosterQuerySchema.parse(request.query), subjectDeps)))
 
-  app.get('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } }, async (request, reply) =>
+  app.get('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } },
+    async (request, reply) =>
     relayPage(request, reply, async (orgId, _actorContext, subjectDeps) =>
       listOrganisationMemberInvitations(orgId, RosterQuerySchema.parse(request.query), subjectDeps)))
 
@@ -260,7 +262,8 @@ export const registerOrganizationMembersRoutes = (
     )
   }
 
-  app.post('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } }, async (request, reply) =>
+  app.post('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } },
+    async (request, reply) =>
     relay(
       request,
       reply,

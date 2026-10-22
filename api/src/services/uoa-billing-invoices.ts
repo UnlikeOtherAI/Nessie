@@ -21,7 +21,7 @@ import {
   parseBillingCustomerInvoicesListV1,
 } from './uoa-billing-protocol.js'
 
-type BillingPrisma = Pick<PrismaClient, 'productAccountLink' | 'team'>
+type BillingPrisma = Pick<PrismaClient, 'user' | 'team'>
 type Subject = ReturnType<typeof createUoaBillingSubjectBody>
 
 const matchesSubject = (value: Record<string, string>, subject: Subject): boolean =>

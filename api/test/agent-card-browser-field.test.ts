@@ -137,7 +137,8 @@ runDatabaseTest('a page password is sealed at the press and the card keeps only 
   const { card, run } = await s.postCard(passwordCard(s.store.id))
 
   // Before the press: the person is told it goes into a page on this host.
-  const presented = await presentAgentCard(s.prisma, card, s.user.id)
+  const presented = await presentAgentCard(s.prisma, card, s.user.id,
+    async () => new Map([[s.user.id, s.user.displayName]]))
   assert.deepEqual(presented?.blocks, [{
     type: 'secret', key: 'password', label: 'Shop password', destinationLabel: 'shop.example', delivery: 'page',
   }])
@@ -186,7 +187,9 @@ runDatabaseTest('a page password is sealed at the press and the card keeps only 
 
 /** A live throwaway browser for the claim; the entry rules never ask which store it rides. */
 const openSession = async (s: Awaited<ReturnType<typeof seed>>) => {
-  const connection = await s.prisma.cloudBrowserConnection.findFirstOrThrow({ where: { organizationId: s.organization.id } })
+  const connection = await s.prisma.cloudBrowserConnection.findFirstOrThrow({
+    where: { organizationId: s.organization.id },
+  })
   const browser = await s.prisma.cloudBrowser.create({
     data: {
       organizationId: s.organization.id, connectionId: connection.id, sessionKind: 'private', status: 'active',
@@ -225,7 +228,8 @@ runDatabaseTest('a stored secret block says store, and a page password nobody us
     blocks: [{ type: 'secret', key: 'key', label: 'API key', destination: { kind: 'vault_secret', name: 'SHOP_KEY' } }],
     actions: [{ key: 'save', label: 'Save', style: 'primary', submits: true }],
   })
-  const presented = await presentAgentCard(s.prisma, vault, s.user.id)
+  const presented = await presentAgentCard(s.prisma, vault, s.user.id,
+    async () => new Map([[s.user.id, s.user.displayName]]))
   assert.deepEqual(presented?.blocks.map((block) => (block.type === 'secret' ? block.delivery : null)), ['store'])
   // One run waits in a thread at a time, and the next card's press resumes its own.
   await s.prisma.run.update({ where: { id: vaultRun.id }, data: { finishedAt: new Date(), status: 'cancelled' } })
@@ -237,7 +241,8 @@ runDatabaseTest('a stored secret block says store, and a page password nobody us
   await sweepExpiredAgentCards(s.deps as never)
   assert.equal(await s.prisma.browserSecretFill.count({ where: { cardId: card.id } }), 1, 'still within its deadline')
 
-  await s.prisma.browserSecretFill.updateMany({ where: { cardId: card.id }, data: { expiresAt: new Date(Date.now() - 1_000) } })
+  await s.prisma.browserSecretFill.updateMany({ where: { cardId: card.id },
+    data: { expiresAt: new Date(Date.now() - 1_000) } })
   await sweepExpiredAgentCards(s.deps as never)
   assert.equal(await s.prisma.browserSecretFill.count({ where: { cardId: card.id } }), 0, 'never used, gone at its deadline')
 })

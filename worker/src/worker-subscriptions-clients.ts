@@ -25,7 +25,7 @@ import { SMS_INBOUND_FINANCIAL_TOPIC, recoverSmsInboundFinancialReceipt } from '
 import { SMS_PREPAID_RETIRE_TOPIC, recoverSmsPrepaidRetirement } from '@nessie/team-admin'
 import { resolveCommsSmsRuntime } from '@nessie/team-admin'
 
-import { wakeClientsConversation, queueClientsReplyRun } from './control/clients-reply-run.js'
+import { wakeClientsConversation, queueClientsReplyRun, prepareClientsReplyAuthority } from './control/clients-reply-run.js'
 import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
 import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/comms-meta-verify.js'
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'
@@ -52,7 +52,7 @@ export const CommsMetaVerifySweepJobPayloadSchema = z.object({ bucket: z.number(
 export const registerWorkerClientsSubscriptions = (
   deps: Pick<
     WorkerIntegrationSubscriptionDeps,
-    'modelClient' | 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe' | 'realtimeTransport'
+    'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'modelClient' | 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe' | 'realtimeTransport'
   > & { deepCrm: DeepCrmConnection },
 ): { metaConfigured: boolean } => {
   const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe, realtimeTransport } = deps
@@ -63,6 +63,7 @@ export const registerWorkerClientsSubscriptions = (
     )
   }
   const jobDeps: CommsMetaJobDeps = {
+    humanAuthorityAdmission: deps.humanAuthorityAdmission, uoaAssuranceResolver: deps.uoaAssuranceResolver,
     prisma,
     realtimeTransport,
     encryptionKeyRing,
@@ -91,8 +92,13 @@ export const registerWorkerClientsSubscriptions = (
   }, { signal: abortSignal, concurrency: 1 })
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {
     const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
+    const source = await prisma.smsReceipt.findUnique({ where: { id: payload.receiptId },
+      select: { allocation: { select: { endpointId: true } } } })
+    const authority = source?.allocation ? await prepareClientsReplyAuthority(prisma, source.allocation.endpointId, {
+      humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver,
+    }) : undefined
     await processSmsReceipt(prisma, { ...payload, onEligibleInbound: async (tx, arrival) => {
-      await queueClientsReplyRun(tx, arrival)
+      await queueClientsReplyRun(tx, arrival, { authority })
     } })
     await publishSmsReceiptRealtime(prisma, realtimeTransport, payload.receiptId)
   }, { signal: abortSignal })
@@ -153,6 +159,7 @@ export const registerWorkerClientsSubscriptions = (
         prisma,
         fileService,
         source: {
+          humanAuthorityAdmission: deps.humanAuthorityAdmission, uoaAssuranceResolver: deps.uoaAssuranceResolver,
           encryptionKeyRing,
           metaClient: jobDeps.client,
           sms: sms?.provider ?? null,
@@ -168,7 +175,9 @@ export const registerWorkerClientsSubscriptions = (
   subscribe(
     COMMS_AGENT_WAKE_TOPIC,
     async (job) => {
-      await wakeClientsConversation(prisma, CommsAgentWakeJobPayloadSchema.parse(job.payload))
+      await wakeClientsConversation(prisma, CommsAgentWakeJobPayloadSchema.parse(job.payload), {
+        humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver,
+      })
     },
     { signal: abortSignal },
   )

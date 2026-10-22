@@ -46,7 +46,9 @@ const makePrisma = (published: Published = {}): PrismaClient =>
       findUnique: async () => published.customerPictureTeam
         ? { endpoint: { organizationId, teamId: published.customerPictureTeam } } : null,
     },
-    user: { count: async () => (published.userAvatar ? 1 : 0) },
+    user: { count: async () => (published.userAvatar ? 1 : 0),
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        [uploaderId, otherMemberId].includes(where.id) ? { id: where.id, uoaSub: null } : null },
     agent: {
       findFirst: async () => ({ id: '00000000-0000-4000-8000-0000000000ee', organizationId,
         visibility: 'team', ownerUserId: uploaderId, systemManaged: false, parentAgentId: null,

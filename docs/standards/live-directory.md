@@ -46,6 +46,86 @@ its own state. A project rename also replaces that project's cached channel
 breadcrumb names. Only mounted project-directory pages refetch; the whole
 project and channel catalogues do not.
 
+## Documents records
+
+Knowledge spaces, page/folder metadata, space membership and page shares publish
+`directory.updated` through transactional PostgreSQL triggers. This covers native
+HTTP writes, worker tools, provisioning, imports and cross-space transfers,
+including their direct storage writes. Notifications contain only resource ids;
+titles, bodies and access lists never cross the team notification lane. The team
+comes from the space owner's agent, or the non-root owning project, matching
+`knowledgeSpaceInTeamWhere`. A cross-team transfer notifies both owning teams.
+A rollback delivers nothing. Autosaves that only advance version pointers do
+not notify the directory.
+
+The shared team-query activity bridge coalesces listeners into one exact
+`GET /api/knowledge-base/directory/pages/:id` or `spaces/:id` metadata read.
+These presenters retain selected-team, live space/share access and retained
+version-source checks. Page responses reuse the body-free summary projection;
+space responses provide one viewer-specific Finder root row. No full tree,
+space catalogue or database reload is used.
+
+The adapter repairs loaded Finder trees, parent child ids, the project Docs
+projection, space/root rows, Get Info titles, project Recent documents and
+Latest/Shared with me captions. Standalone document windows use the same bridge
+and update their page and browser-window titles. Added rows enter
+only entitled corpora; a page share cannot insert a private page into an ordinary
+space tree. A move removes the row from its previous space and updates the new
+space. A refused or deleted resource removes the cached row. Mounted editor
+metadata changes preserve its loaded body. Late reads from a retired team
+are discarded. Space names and ancestor-folder captions in virtual rows use
+the same exact-row updates.
+
+These events use the existing non-durable team lane. An uninterrupted activity
+socket receives committed updates. Directory metadata is not replayed after a
+disconnection; ordinary fresh route reads recover the current state. External knowledge providers are covered only when their sync
+writes enter the native knowledge tables.
+
+## Clients metadata
+
+The Clients shell uses the same activity WebSocket in every route. Contact
+lists, connected mailboxes, Google mail accounts, shared endpoints (email,
+Meta, SMS and website chat), and CRM stage definitions publish `directory.updated`
+with only the changed kind and id. A mail account also names its source.
+Database metadata triggers queue these hints in the mutation transaction on
+`nessie_realtime`, the runtime's production channel. They cover HTTP routes,
+worker tools, imports and public contact forms without route-specific copies.
+Rollback emits nothing. Label/status/team/owner changes emit; provider cursors,
+leases and last-check timestamps do not. A move or transfer hints both the old
+and new audience. Stage hints use the stable team configuration key so replacing
+an authority cannot let an old refusal erase its successor. Private mailbox hints use the owner's user lane; a team-bound personal account
+requires that owner and the selected team together. Shared
+metadata uses its team's lane. No credential or name enters a hint.
+
+Recipients read only the changed contact list, endpoint, mail account or CRM
+authority's stage definitions through an authenticated presenter. The contact
+list/endpoint presenters check live membership in the selected team; mail
+accounts use the existing owner/shared-mail entitlement predicate. Stage reads
+resolve the current authority and the reader's provider credentials, without
+loading customer records. An inaccessible or deleted row is removed. Late
+responses from a retired selected-team generation are discarded, and concurrent
+subscribers coalesce. A row update waits for an already pending bootstrap
+response so an older collection snapshot cannot overwrite it. A newer event while a read is pending schedules another
+read. Names update the shared caches consumed by menu rows, list titles,
+mailbox headers, contact-list choosers and lifecycle menus/dashboard labels.
+Cached Inbox rows, the open conversation and contact field choices retain
+their stable stage keys and take their visible stage names from the changed
+definitions. No customer-record collection is reloaded for a stage rename.
+Team-bound user hints remain on the ephemeral lane: the current replay ledger
+does not store the owner/team conjunction, and must not replay them as unrestricted
+user events. A reconnect bootstraps mounted metadata collections once. Per-row
+hints never invalidate them.
+Creating or renaming a contact list also applies its returned row in the saving
+view; contact-list polling is removed.
+
+Changes made directly in HubSpot or DeepCRM require a notification from that
+provider. Nessie-owned stage edits advance the authority revision and emit the
+hint; this checkout contains no authenticated inbound HubSpot/DeepCRM schema
+change producer. The precise remaining dependency is a provider callback that
+validates the bound authority and advances that authority's metadata revision.
+The existing id-only `crm-stages` consumer then reads fresh definitions for each
+eligible viewer. Nessie does not mirror CRM records or infer changes by polling.
+
 ## Independent producers and remaining work
 
 These are separate paths, not guarantees supplied by the events above:
@@ -59,19 +139,6 @@ These are separate paths, not guarantees supplied by the events above:
   entire UOA organisation roster for each notification. Local account creation
   and SSO provisioning also need a person-directory producer; they are not
   covered by `agent.updated`.
-- Clients' mailbox/account labels, contact lists and lifecycle stages use
-  separate account, connected-mail, contacts and CRM services. The current
-  `comms.contacts.updated` notification carries no affected id and
-  `useCommsRealtime` broadly invalidates contact/CRM families. Precise Clients
-  menu updates require entity ids/revisions from those mutation owners and
-  their external provider notifications, plus targeted menu adapters.
-- Documents spaces, folders and document titles use the knowledge provider's
-  creation/version/move/delete paths. Document collaboration events concern
-  an open document; they are not a menu-wide directory producer. A knowledge
-  metadata event must be emitted after commit from every provider write path,
-  then read one entitled page/space and repair the corresponding tree branch,
-  including old and new parents for a move. The project Docs menu must reuse
-  that same Finder projection.
 - Machine-authored channel/project changes and agent creation/updates made by
   worker tools need publication from their shared mutation owners. Existing
   tool-policy and deletion `agent.updated` producers continue to work, but

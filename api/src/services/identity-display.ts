@@ -10,11 +10,9 @@ export type ExternalAuthTeam = {
 /**
  * What the identity provider asserted about a person in this exchange.
  *
- * `displayName` and `avatarUrl` are OPTIONAL and mean "the provider asserted
- * this", never "here is something to show". Nessie no longer manufactures a
- * name when the provider supplies none: the profile is the provider's to own,
- * these values remain transient. UOA-bound principals persist only their stable
- * subject; display readers resolve profiles through the UOA API.
+ * Provider profile attributes describe this exchange only. UOA-bound identities
+ * persist a stable subject reference; their labels and avatars are read live
+ * from UOA, never copied into a durable local profile.
  */
 export type ExternalAuthIdentity = {
   avatarUrl?: string
@@ -22,6 +20,7 @@ export type ExternalAuthIdentity = {
   email: string
   externalSubject?: string
   uoaTokenVersion?: number
+  assuranceCredentialId?: string
   team?: ExternalAuthTeam
 }
 

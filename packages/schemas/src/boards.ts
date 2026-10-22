@@ -178,7 +178,7 @@ export const BoardWatcherRecordSchema = z.object({
   /** The user or agent id, whichever `kind` names. */
   recipientId: z.string().uuid(),
   /** For the chip, so the list renders without a second round trip. */
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   addedByUserId: UserIdSchema,
   createdAt: TimestampSchema,
 })
