@@ -11,7 +11,7 @@ const actor = { actor: { actorType: 'user', actorId: 'viewer' },
 const prisma = (visibility: 'public' | 'private') => ({
   channel: { findFirst: async ({ select }: { select: Record<string,unknown> }) => select.projectId
     ? { projectId: 'project', teamId: 'hidden', systemChannelType: null }
-    : { organization: { externalOrgId: 'uoa-org' }, systemChannelType: null, type: 'standard', visibility,
+    : { organizationId: 'org', organization: { externalOrgId: 'uoa-org' }, systemChannelType: null, type: 'standard', visibility,
       members: [{ userId: 'member' }, { userId: 'removed-person' }] } },
   project: { findFirst: async () => ({ teamId: 'team', teams: [] }) },
   user: { findMany: async () => { throw new Error('Never read a durable SSO human profile') } },
