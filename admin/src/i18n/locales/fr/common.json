@@ -401,7 +401,8 @@
     "failure": {
       "access": "Votre accès n’a pas pu être vérifié. Reconnectez le chat.",
       "service": "L’assistant est temporairement indisponible. Essayez de renvoyer votre message.",
-      "connection": "La connexion a été interrompue. Essayez de renvoyer votre message."
+      "connection": "La connexion a été interrompue. Essayez de renvoyer votre message.",
+      "billing": "La facturation est temporairement indisponible. Réessayez dans un instant."
     }
   }
 }

@@ -104,6 +104,8 @@ try {
         json: { error: { code: 'CREDITS_EXHAUSTED', message: 'The team needs credits.' } } })
       if (scenario === 'provider') return route.fulfill({ status: 502,
         json: { error: { code: 'SITE_AGENT_MODEL_INVALID', message: 'safe' } } })
+      if (scenario === 'billing-service') return route.fulfill({ status: 503,
+        json: { error: { code: 'BILLING_PAYMENT_PROVIDER_UNAVAILABLE', message: 'Private provider detail' } } })
       if (scenario === 'access') return route.fulfill({ status: 403,
         json: { error: { code: 'SITE_AGENT_SCOPE_REQUIRED', message: 'safe' } } })
       if (scenario === 'service') return route.fulfill({ status: 503,
@@ -166,11 +168,12 @@ try {
       assert.equal(await frame.evaluate(() => window.__frameFixtureId), marker,
         'Renewing the host API client must preserve the frame and conversation')
     }
-    for (const next of ['provider', 'service']) {
+    for (const next of ['provider', 'service', 'billing-service']) {
       await send(next)
       await frame.getByRole('alert').waitFor()
       if (!before) {
         assert.equal(await frame.getByTestId('billing-recovery').count(), 0)
+        assert.equal((await frame.locator('body').innerText()).includes('Private provider detail'), false)
         assert.equal(await frame.getByRole('textbox', { name: 'Message', exact: true }).inputValue(), 'Help me prepare a draft.')
       }
       await screenshot(next)

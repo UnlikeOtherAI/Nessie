@@ -401,7 +401,8 @@
     "failure": {
       "access": "Dein Zugriff konnte nicht bestätigt werden. Verbinde den Chat erneut.",
       "service": "Der Assistent ist vorübergehend nicht verfügbar. Sende deine Nachricht erneut.",
-      "connection": "Die Verbindung wurde unterbrochen. Sende deine Nachricht erneut."
+      "connection": "Die Verbindung wurde unterbrochen. Sende deine Nachricht erneut.",
+      "billing": "Die Abrechnung ist vorübergehend nicht verfügbar. Versuche es gleich noch einmal."
     }
   }
 }

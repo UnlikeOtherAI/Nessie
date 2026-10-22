@@ -401,7 +401,8 @@
     "failure": {
       "access": "Your access could not be verified. Reconnect chat.",
       "service": "The assistant is temporarily unavailable. Try sending your message again.",
-      "connection": "The connection was interrupted. Try sending your message again."
+      "connection": "The connection was interrupted. Try sending your message again.",
+      "billing": "Billing is temporarily unavailable. Try again shortly."
     }
   }
 }

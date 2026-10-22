@@ -402,7 +402,8 @@
     "failure": {
       "access": "Váš přístup se nepodařilo ověřit. Připojte chat znovu.",
       "service": "Asistent je dočasně nedostupný. Zkuste zprávu odeslat znovu.",
-      "connection": "Připojení bylo přerušeno. Zkuste zprávu odeslat znovu."
+      "connection": "Připojení bylo přerušeno. Zkuste zprávu odeslat znovu.",
+      "billing": "Účtování je dočasně nedostupné. Zkuste to za chvíli znovu."
     }
   }
 }
