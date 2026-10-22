@@ -57,3 +57,9 @@ its notification and its idempotency key. Mixed audiences such as a private
 agent plus a team retain their existing live-only semantics; they are never
 converted into team-wide replay. SSE hydration rechecks current team entitlement
 before returning the backlog or flushing pending events.
+
+Open WebSockets also retain a directory-only cursor. After a PostgreSQL LISTEN
+gap, the hub replays only that socket's exact team's durable directory IDs,
+rechecks current original-assurance entitlement and invalidates its organisation's
+display reuse. Live events arriving during repair are buffered and merged by id.
+Private agent/channel/message streams do not acquire a new replay audience.

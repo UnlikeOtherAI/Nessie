@@ -176,3 +176,5 @@ export * from './persistent-coding-source.js'
 
 export { capturedExecutorSourcesWithdrawn } from './captured-executor-source-custody.js'
 export { reconcilePersistentCodingSourceExpiry } from './uoa-executor-coding-withdrawal.js'
+
+export * from './realtime-directory-replay.js'
