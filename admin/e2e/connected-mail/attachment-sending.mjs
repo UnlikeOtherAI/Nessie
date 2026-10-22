@@ -12,6 +12,8 @@ export const attachmentSending = async ({
         const recipient = page.getByRole('textbox', { name: 'To', exact: true })
         await page.getByRole('button', { name: 'Send email', exact: true }).click()
         assert(await recipient.getAttribute('aria-invalid') === 'true', 'an empty recipient had no inline error')
+        assert(await recipient.evaluate((element) => !element.required),
+          'recipient validation remains owned by submit-time form validation')
         await page.getByRole('alert').waitFor()
         await shot(page, `${viewport.name}-${source}-empty-recipient-validation`)
         await recipient.fill('recipient@example.test')

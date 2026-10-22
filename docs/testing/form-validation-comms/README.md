@@ -54,6 +54,20 @@ still work.
 The paired folders also include SMS and email states at the other viewport
 widths.
 
+## Connected mail compose
+
+The mailbox and Gmail composers are opened empty and submitted at both widths.
+The 30f9 base already used custom submit-time recipient validation without a
+native `required` control; this change adds `noValidate` explicitly and keeps
+the same visible inline error.
+
+| Before | After |
+| --- | --- |
+| ![Before, Gmail empty recipient, desktop 1280](screenshots/before/desktop-gmail-empty-recipient-validation.png) | ![After, Gmail empty recipient, desktop 1280](screenshots/after/desktop-gmail-empty-recipient-validation.png) |
+| ![Before, Gmail empty recipient, phone 390](screenshots/before/phone-gmail-empty-recipient-validation.png) | ![After, Gmail empty recipient, phone 390](screenshots/after/phone-gmail-empty-recipient-validation.png) |
+| ![Before, mailbox empty recipient, desktop 1280](screenshots/before/desktop-mailbox-empty-recipient-validation.png) | ![After, mailbox empty recipient, desktop 1280](screenshots/after/desktop-mailbox-empty-recipient-validation.png) |
+| ![Before, mailbox empty recipient, phone 390](screenshots/before/phone-mailbox-empty-recipient-validation.png) | ![After, mailbox empty recipient, phone 390](screenshots/after/phone-mailbox-empty-recipient-validation.png) |
+
 ## SMS application choice
 
 The short answer choice in SMS requirements now carries a field-level error on
