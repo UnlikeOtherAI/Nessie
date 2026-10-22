@@ -4,9 +4,39 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
+const before = process.argv.includes('--before')
 const output = resolve(REPO_ROOT, 'e2e/screenshots/form-validation')
 const browser = await launchBrowser()
 await mkdir(output, { recursive: true })
+
+const verifyEmail = async (page, dialog, width, scope) => {
+  const email = dialog.locator('#invite-email')
+  const send = dialog.getByRole('button', { name: 'Send invitation', exact: true })
+  const prefix = `${width}-${scope}-invite`
+  await page.screenshot({ path: resolve(output, `${prefix}-before-submit.png`) })
+
+  await send.click()
+  if (before) {
+    assert.equal(await email.evaluate((element) => element.validity.valueMissing), true)
+  } else {
+    await dialog.getByText('Enter an email address.', { exact: true }).waitFor()
+    assert.equal(await email.getAttribute('aria-invalid'), 'true')
+    assert.equal(await email.getAttribute('aria-describedby'), 'invite-email-error')
+  }
+  assert.equal(await page.evaluate(() => window.memberManagementCalls.some((call) => call.method === 'POST')), false)
+  await page.screenshot({ path: resolve(output, `${prefix}-email-required.png`) })
+
+  await email.fill('not-an-email')
+  await send.click()
+  if (before) {
+    assert.equal(await email.evaluate((element) => element.validity.typeMismatch), true)
+  } else {
+    await dialog.getByText('Enter a valid email address.', { exact: true }).waitFor()
+    assert.equal(await email.getAttribute('aria-invalid'), 'true')
+  }
+  assert.equal(await page.evaluate(() => window.memberManagementCalls.some((call) => call.method === 'POST')), false)
+  await page.screenshot({ path: resolve(output, `${prefix}-email-invalid.png`) })
+}
 
 try {
   for (const width of [1280, 390]) {
@@ -21,32 +51,15 @@ try {
     await page.getByRole('heading', { name: 'Members', exact: true }).waitFor()
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
     await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
-    const dialog = page.getByRole('dialog')
-    const email = dialog.locator('#invite-email')
-    const send = dialog.getByRole('button', { name: 'Send invitation', exact: true })
-    await page.screenshot({ path: resolve(output, `${width}-team-invite-before-submit.png`) })
-    await send.click()
-    await dialog.getByText('Enter an email address.', { exact: true }).waitFor()
-    assert.equal(await email.getAttribute('aria-invalid'), 'true')
-    assert.equal(await email.getAttribute('aria-describedby'), 'invite-email-error')
-    assert.equal(await page.evaluate(() => window.memberManagementCalls.some((call) => call.method === 'POST')), false)
-    await page.screenshot({ path: resolve(output, `${width}-team-invite-email-required.png`) })
-
-    await email.fill('not-an-email')
-    await send.click()
-    await dialog.getByText('Enter a valid email address.', { exact: true }).waitFor()
-    await page.screenshot({ path: resolve(output, `${width}-team-invite-email-invalid.png`) })
+    await verifyEmail(page, page.getByRole('dialog'), width, 'team')
 
     await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?scope=organization`)
     await page.getByRole('heading', { name: 'Members', exact: true }).waitFor()
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
-    const orgDialog = page.getByRole('dialog')
-    await orgDialog.locator('#invite-email').fill('new@example.test')
-    await orgDialog.getByRole('button', { name: 'Send invitation', exact: true }).click()
-    const teams = orgDialog.locator('fieldset')
-    await orgDialog.getByText('Choose at least one team.', { exact: true }).waitFor()
-    assert.equal(await teams.getAttribute('aria-invalid'), 'true')
-    await page.screenshot({ path: resolve(output, `${width}-organization-invite-team-required.png`) })
+    const dialog = page.getByRole('dialog')
+    await dialog.getByText('Invite someone to Design by email.', { exact: true }).waitFor()
+    assert.equal(await dialog.getByRole('checkbox').count(), 0)
+    await verifyEmail(page, dialog, width, 'organization')
     assert.deepEqual(errors, [])
     await context.close()
   }
