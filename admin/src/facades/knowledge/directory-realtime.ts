@@ -4,6 +4,8 @@ import { KnowledgeDirectoryPageSchema, KnowledgeDirectorySpaceSchema,
   type DirectoryUpdatedEvent } from '@nessie/schemas'
 import type { ApiClient } from '../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { settleDirectoryReads } from '../realtime/settle-reads'
+import { knowledgeKeys } from './keys'
 import { cacheKnowledgePage, cacheKnowledgeSpace } from './directory-cache'
 
 type KnowledgeEvent = Extract<DirectoryUpdatedEvent, { kind: 'knowledge-page' | 'knowledge-space' }>
@@ -26,6 +28,18 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
     do {
       entry.dirty = false
       try {
+        const spaceId = event.kind === 'knowledge-page' ? event.spaceId : event.id
+        await settleDirectoryReads(cache, [
+          { queryKey: knowledgeKeys.root }, { queryKey: knowledgeKeys.spaces },
+          { queryKey: knowledgeKeys.pages(spaceId) }, { queryKey: knowledgeKeys.latestAll },
+          { queryKey: knowledgeKeys.sharedWithMe }, { queryKey: knowledgeKeys.recentPagesAll },
+          ...(event.kind === 'knowledge-page' ? [
+            { queryKey: knowledgeKeys.page(event.id), exact: true },
+            { queryKey: knowledgeKeys.pageInfo(event.id), exact: true },
+            ...(event.previousSpaceId ? [{ queryKey: knowledgeKeys.pages(event.previousSpaceId) }] : []),
+          ] : []),
+        ])
+        if (!isCurrentTeamContent(content)) return
         if (event.kind === 'knowledge-page') {
           const row = await api.get(`/api/knowledge-base/directory/pages/${event.id}`, KnowledgeDirectoryPageSchema)
           if (!isCurrentTeamContent(content)) return
