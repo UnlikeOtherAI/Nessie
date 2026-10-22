@@ -470,6 +470,7 @@
     "sheet": "Foglio",
     "headerRow": "Riga di intestazione",
     "headerHelp": "La riga che dà il nome alle colonne. Le righe sopra vengono tralasciate.",
+    "headerInvalid": "Inserisci un numero intero da 1 a {{max}}.",
     "unnamedColumn": "Colonna {{number}}",
     "required": "Obbligatorio",
     "sourceRow": "Riga di origine",

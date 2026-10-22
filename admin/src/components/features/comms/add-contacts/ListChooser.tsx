@@ -12,11 +12,12 @@ const NEW = '__new__'
  * than sending them off to make the list first and come back. A name they
  * already use points them back at the dropdown instead of making a second.
  */
-export const ListChooser = ({ allowNone = true, disabled = false, lists, onChange, value }: {
+export const ListChooser = ({ allowNone = true, disabled = false, lists, nameError, onChange, value }: {
   /** Off where the question is which list, not whether: putting one person in a list. */
   allowNone?: boolean
   disabled?: boolean
   lists: readonly ContactList[]
+  nameError?: string
   onChange: (choice: ListChoice) => void
   value: ListChoice
 }) => {
@@ -40,7 +41,7 @@ export const ListChooser = ({ allowNone = true, disabled = false, lists, onChang
         </Select>
       </FormField>
       {value.kind === 'new' ? (
-        <FormField error={taken ? t('add.list.taken', { name: value.name.trim() }) : undefined} label={t('add.list.name')} required>
+        <FormField error={nameError || (taken ? t('add.list.taken', { name: value.name.trim() }) : undefined)} label={t('add.list.name')} required>
           <Input
             autoFocus
             disabled={disabled}

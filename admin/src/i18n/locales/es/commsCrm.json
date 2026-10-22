@@ -470,6 +470,7 @@
     "sheet": "Hoja",
     "headerRow": "Fila de cabecera",
     "headerHelp": "La fila que nombra las columnas. Las filas de encima se omiten.",
+    "headerInvalid": "Introduce un número entero del 1 al {{max}}.",
     "unnamedColumn": "Columna {{number}}",
     "required": "Obligatorio",
     "sourceRow": "Fila de origen",

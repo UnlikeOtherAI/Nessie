@@ -54,6 +54,7 @@ export const CrmFieldDefinitionDialog = ({
   onClose: () => void
 }) => {
   const { t } = useTranslation('commsCrm')
+  const { t: commonT } = useTranslation('common')
   const deepcrm = schema.provider === 'deepcrm'
   const keyLength = 63
   const [label, setLabel] = useState(field?.label ?? '')
@@ -72,6 +73,7 @@ export const CrmFieldDefinitionDialog = ({
     additionalProperties: false,
   })
   const [invalid, setInvalid] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const action = useCrmAction(schema, onClose)
   const availableTypes = TYPES.filter((value) =>
     deepcrm ? value !== 'textarea' && value !== 'decimal' : value !== 'reference' && value !== 'json',
@@ -98,6 +100,14 @@ export const CrmFieldDefinitionDialog = ({
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (frozen) return
+    const errors: Record<string, string> = {}
+    for (const control of Array.from(event.currentTarget.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]'))) {
+      if (!control.validity.valid) errors[control.name] = control.validity.valueMissing ? commonT('required') : t('fields.invalid')
+    }
+    if (type === 'select' && options.length === 0) errors.options = commonT('required')
+    if (type === 'reference' && !targets.length) errors.targets = commonT('required')
+    setFieldErrors(errors)
+    if (Object.keys(errors).length) { setInvalid(false); return }
     const parsed = CrmFieldDefinitionSchema.safeParse({
       key,
       label,
@@ -136,7 +146,7 @@ export const CrmFieldDefinitionDialog = ({
       open
       title={t(field ? 'fields.edit' : 'fields.add')}
     >
-      <form className="grid gap-4" onSubmit={submit}>
+    <form className="grid gap-4" noValidate onSubmit={submit}>
         <CrmMutationFeedback action={action} />
         {invalid ? (
           <Notice role="alert" tone="danger">
@@ -144,10 +154,11 @@ export const CrmFieldDefinitionDialog = ({
           </Notice>
         ) : null}
         <fieldset className="grid gap-4" disabled={frozen}>
-          <FormField label={t('fields.label')} required>
+          <FormField error={fieldErrors.label} label={t('fields.label')} required>
             <Input
               maxLength={deepcrm ? 120 : 200}
-              onChange={(event) => changeLabel(event.target.value)}
+              name="label"
+              onChange={(event) => { setFieldErrors((current) => ({ ...current, label: undefined })); changeLabel(event.target.value) }}
               required
               value={label}
             />
@@ -177,17 +188,20 @@ export const CrmFieldDefinitionDialog = ({
             />
           ) : null}
           {type === 'select' ? (
-            <div className="grid gap-2">
-              <p className="text-sm font-semibold text-[color:var(--tx)]">{t('fields.options')}</p>
+            <FormField error={fieldErrors.options} label={t('fields.options')} required>
+              <div className="grid gap-2">
               {options.map((option, index) => (
                 <div className="flex items-center gap-2" key={index}>
+                  <FormField error={fieldErrors[`option:${index}`]} label={t('fields.optionLabel', { number: index + 1 })}>
                   <Input
                     aria-label={t('fields.optionLabel', { number: index + 1 })}
                     maxLength={deepcrm ? 120 : 200}
-                    onChange={(event) => changeOptionLabel(index, event.target.value)}
+                    name={`option:${index}`}
+                    onChange={(event) => { setFieldErrors((current) => ({ ...current, [`option:${index}`]: undefined, options: undefined })); changeOptionLabel(index, event.target.value) }}
                     required
                     value={option.label}
                   />
+                  </FormField>
                   {fixedOption(option.value) ? null : (
                     <button
                       aria-label={t('fields.removeValue', { number: index + 1 })}
@@ -202,22 +216,26 @@ export const CrmFieldDefinitionDialog = ({
               ))}
               <button
                 className="admin-button admin-button-secondary justify-self-start"
-                onClick={() => setOptions([...options, { value: '', label: '' }])}
+                onClick={() => { setFieldErrors((current) => ({ ...current, options: undefined })); setOptions([...options, { value: '', label: '' }]) }}
                 type="button"
               >
                 {t('fields.addOption')}
               </button>
-            </div>
+              </div>
+            </FormField>
           ) : null}
           {type === 'reference' ? (
-            <FormField help={t('fields.targetObjectsHelp')} label={t('profiles.targetObjects')} required>
+            <FormField error={fieldErrors.targets} help={t('fields.targetObjectsHelp')} label={t('profiles.targetObjects')} required>
               <Select
                 disabled={Boolean(field)}
                 multiple
+                name="targets"
+                required
                 value={targets}
-                onChange={(event) =>
+                onChange={(event) => {
+                  setFieldErrors((current) => ({ ...current, targets: undefined }))
                   setTargets(Array.from(event.target.selectedOptions).map((option) => option.value))
-                }
+                }}
               >
                 {catalog.data?.objects.map((object) => (
                   <option key={object.id} value={object.id}>
@@ -230,6 +248,8 @@ export const CrmFieldDefinitionDialog = ({
             <CrmJsonSchemaBuilder
               value={jsonSchema}
               disabled={Boolean(field) || frozen}
+              errors={fieldErrors}
+              onErrorClear={(name) => setFieldErrors((current) => ({ ...current, [name]: undefined }))}
               onChange={(value) => setJsonSchema(value as typeof jsonSchema)}
             />
           ) : null}
@@ -245,16 +265,18 @@ export const CrmFieldDefinitionDialog = ({
             <summary className="cursor-pointer text-sm font-medium text-[color:var(--lnk)] hover:underline">
               {t('fields.technical')}
             </summary>
-            <FormField help={t(field ? 'fields.keyFixed' : 'fields.keyHelp')} label={t('fields.key')} required>
+            <FormField error={fieldErrors.key} help={t(field ? 'fields.keyFixed' : 'fields.keyHelp')} label={t('fields.key')} required>
               <Input
                 autoCapitalize="off"
                 autoComplete="off"
                 disabled={Boolean(field)}
                 maxLength={keyLength}
                 mono
+                name="key"
                 onChange={(event) => {
                   setKeyEdited(true)
                   setKey(event.target.value)
+                  setFieldErrors((current) => ({ ...current, key: undefined }))
                 }}
                 pattern="[a-z][a-z0-9_]+"
                 required
