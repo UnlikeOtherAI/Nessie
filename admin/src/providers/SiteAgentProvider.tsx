@@ -52,7 +52,6 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const rails = useRef(new Map<string, SiteAgentRail>())
   const tools = useRef<PageTools | SiteAgentPageTransport | null>(null)
   const active = useRef<AbortController | null>(null)
-  const executing = useRef(false)
   const pageSync = useRef<Promise<unknown>>(Promise.resolve())
   const inference = useRef<SiteAgentChatMessage[]>([])
   const mounted = useRef(true)
@@ -106,7 +105,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     return siteAgentPageAddress({ ...location, origin: window.location.origin })
   }, [location, transport])
   useLayoutEffect(() => {
-    if (!executing.current) stop()
+    if (!enabled) stop()
     retire()
   }, [pageAddress, enabled, retire, stop])
 
@@ -119,7 +118,6 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     tools.current = transport
     retire()
     const dispose = transport.subscribeEpoch(() => {
-      if (!executing.current) stop()
       retire()
     })
     const visibility = transport.subscribeVisibility((visible) => { if (!visible) stop() })
@@ -200,11 +198,17 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         if (controller.signal.aborted || pageEpoch !== epoch.current
           || latest.current.transport?.isVisible() === false) { result = undefined; continue }
         const context = captureSiteAgentPublicationContext({ messages: conversation, result })
-        const answer = await latest.current.api.chat(
-          { page, messages: context.messages, ...(progress.length ? { progress } : {}),
-            ...(context.result ? { result: context.result } : {}) },
-          controller.signal,
-        )
+        let answer
+        try {
+          answer = await latest.current.api.chat(
+            { page, messages: context.messages, ...(progress.length ? { progress } : {}),
+              ...(context.result ? { result: context.result } : {}) },
+            controller.signal,
+          )
+        } catch (cause) {
+          if (pageEpoch !== epoch.current) { result = undefined; continue }
+          throw cause
+        }
         if (controller.signal.aborted || !mounted.current) return
         if (answer.pageEpoch !== epoch.current || !('pageInstanceId' in answer)
           || answer.pageInstanceId !== instance.current) { result = undefined; continue }
@@ -218,25 +222,22 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         }
         inference.current = [...conversation]
         if (!answer.action) return
-        executing.current = true
-        try {
-          const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
-          if (controller.signal.aborted || active.current !== controller || !mounted.current) return
-          await pause()
-          if (controller.signal.aborted || active.current !== controller || !mounted.current) return
-          const nextTemplate = latest.current.transport?.getPage().routeTemplate
-            ?? siteAgentRouteTemplate(latest.current.location.pathname)
-          if (nextTemplate) progress = appendSiteAgentProgress(progress, {
-            fromRouteTemplate: template, toRouteTemplate: nextTemplate, action: answer.action.name,
-            status: outcome.status,
-          })
-          const toolResult = pageEpoch === epoch.current ? { name: answer.action.name, ...outcome } : undefined
-          if (toolResult?.name === 'page_screenshot') {
-            const split = splitSiteAgentScreenshotResult(toolResult)
-            result = split.result
-            if (pageEpoch === epoch.current && split.preview) setScreenshot(split.preview)
-          } else result = toolResult
-        } finally { executing.current = false }
+        const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
+        if (controller.signal.aborted || active.current !== controller || !mounted.current) return
+        await pause()
+        if (controller.signal.aborted || active.current !== controller || !mounted.current) return
+        const nextTemplate = latest.current.transport?.getPage().routeTemplate
+          ?? siteAgentRouteTemplate(latest.current.location.pathname)
+        if (nextTemplate) progress = appendSiteAgentProgress(progress, {
+          fromRouteTemplate: template, toRouteTemplate: nextTemplate, action: answer.action.name,
+          status: outcome.status,
+        })
+        const toolResult = pageEpoch === epoch.current ? { name: answer.action.name, ...outcome } : undefined
+        if (toolResult?.name === 'page_screenshot') {
+          const split = splitSiteAgentScreenshotResult(toolResult)
+          result = split.result
+          if (pageEpoch === epoch.current && split.preview) setScreenshot(split.preview)
+        } else result = toolResult
       }
       if (!controller.signal.aborted) setError(true)
     } catch {
