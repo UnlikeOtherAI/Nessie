@@ -13,7 +13,8 @@ const replace = <T extends Row>(rows: T[], id: string, row: T | null): T[] =>
 const patchFolderHome = (home: KnowledgeHome, id: string, result: KnowledgeDirectoryPage | null): KnowledgeHome => {
   const index = home.parentPath.findIndex(parent => parent.id === id)
   return result && index >= 0 ? { ...result.home,
-    parentPath: [...result.home.parentPath, { id, title: result.page.title }, ...home.parentPath.slice(index + 1)] } : home
+    parentPath: [...result.home.parentPath, { id, title: result.page.title }, ...home.parentPath.slice(index + 1)],
+  } : home
 }
 
 type VirtualPage<T> = { data: T[]; meta?: unknown }
@@ -156,9 +157,10 @@ export const loadedKnowledgePages = (cache: QueryClient, spaceId: string, ancest
   }
   for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pageAll })) {
     const data = query.state.data as KnowledgePageRecord | KnowledgeItemInfo | null | undefined
-    if (!data) continue
+    if (!data || typeof data !== 'object') continue
     if ('home' in data) {
-      if (data.home.spaceId === spaceId && (!ancestorId || data.home.parentPath.some(parent => parent.id === ancestorId))) {
+      if (data.home.spaceId === spaceId
+        && (!ancestorId || data.home.parentPath.some(parent => parent.id === ancestorId))) {
         ids.add(data.id)
       }
     } else if ('parentPageId' in data) remember(data)
@@ -176,7 +178,8 @@ export const loadedKnowledgePages = (cache: QueryClient, spaceId: string, ancest
     for (const query of cache.getQueryCache().findAll({ queryKey: family })) {
       const data = query.state.data as VirtualPages<KnowledgeVirtualRow> | undefined
       for (const batch of data?.pages ?? []) for (const row of batch.data) {
-        if (row.home.spaceId === spaceId && (!ancestorId || row.home.parentPath.some(parent => parent.id === ancestorId))) {
+        if (row.home.spaceId === spaceId
+          && (!ancestorId || row.home.parentPath.some(parent => parent.id === ancestorId))) {
           ids.add(row.id)
         }
       }
