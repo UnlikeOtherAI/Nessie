@@ -4,6 +4,7 @@ import {
   COMMS_META_HISTORY_TOPIC,
   CommsEndpointEnrollInputSchema,
   CommsEndpointListResponseSchema,
+  CommsEndpointSchema,
   isAdminActor,
 } from '@nessie/schemas'
 import {
@@ -90,6 +91,19 @@ export const registerCustomerCommsEndpointRoutes = (
         teamId: mailbox.teamId,
       })),
     }))
+  })
+
+  app.get('/api/comms/endpoints/:id', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const teamIds = await visibleCommsTeamIds(prisma, actor)
+    const endpoint = await prisma.commsEndpoint.findFirst({ where: {
+      id: params.id, organizationId: actor.tenant.organizationId, teamId: { in: teamIds },
+    }, include: commsEndpointRecordInclude(actor.actor.actorId) })
+    if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
+    return createApiResponse(CommsEndpointSchema.parse(commsEndpointRecord(endpoint, { isAdmin: isAdminActor(actor) })))
   })
 
   app.post('/api/comms/endpoints', async (request, reply) => {
