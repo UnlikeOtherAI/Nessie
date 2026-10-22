@@ -156,8 +156,8 @@ try {
     }
     await send('pending')
     await frame.getByRole('button', { name: 'Stop', exact: true }).waitFor()
-    await screenshot('working')
     while (!pending) await new Promise((resolve) => setTimeout(resolve, 20))
+    await screenshot('working')
     scenario = 'ready'; pending(); pending = undefined
     await frame.getByText('You can prepare a draft here.', { exact: true }).waitFor()
     await screenshot('answer')
@@ -234,6 +234,8 @@ try {
       await screenshot('access')
       await frame.getByRole('button', { name: 'Try again', exact: true }).click()
       await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      await frame.getByRole('alert').waitFor({ state: 'hidden' })
+      await frame.getByText('Ask me about this page or anything else.', { exact: true }).waitFor()
       await screenshot('access-reconnected')
       handoffFails = true
       await page.reload()
