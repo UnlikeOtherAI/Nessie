@@ -58,11 +58,11 @@ export const retireSiteAgentConversation = (messages: Message[], goal: Message &
   messages.splice(0, messages.length, ...human.slice(-20))
 }
 
-/** Longer bounded journeys must not evict the human request behind assistant updates. */
+/** Retain active-task human details; retire the oldest assistant prose first. */
 export const appendSiteAgentReply = (messages: Message[], reply: Message & { role: 'assistant' }): void => {
   messages.push(reply)
-  if (messages.length <= 20) return
-  const goal = [...messages].reverse().find((message) => message.role === 'user')
-  const recent = messages.slice(-19)
-  messages.splice(0, messages.length, ...(goal && !recent.includes(goal) ? [goal, ...recent] : messages.slice(-20)))
+  while (messages.length > 20) {
+    const oldestAssistant = messages.findIndex((message) => message.role === 'assistant')
+    messages.splice(oldestAssistant >= 0 ? oldestAssistant : 0, 1)
+  }
 }

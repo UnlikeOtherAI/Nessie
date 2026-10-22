@@ -128,6 +128,7 @@ export const SiteAgentChatInputSchema = z.object({
 }).success, 'Current model context must be complete bounded JSON')
 export const SiteAgentModelAnswerSchema = z.object({
   reply: z.string().max(8_000), action: SiteAgentActionSchema.optional(),
+  turnState: z.enum(['needs_input', 'complete']).optional(),
   procedureCandidate: z.string().min(1).max(4_000).optional(),
 }).strict()
 export const SiteAgentChatResponseSchema = SiteAgentModelAnswerSchema.extend({
