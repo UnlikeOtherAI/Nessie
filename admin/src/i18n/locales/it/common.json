@@ -367,7 +367,7 @@
   "siteAgent": {
     "tabs": "Guida e chat",
     "chat": "Chat",
-    "intro": "Chiedimi aiuto con questa pagina. Il tuo team paga l’utilizzo dell’IA.",
+    "intro": "Chiedimi di questa pagina o di qualsiasi altra cosa.",
     "teaching": "La modalità apprendimento è attiva. Prima di salvare le procedure, viene verificato che non contengano informazioni private.",
     "you": "Tu",
     "agent": "Nessie",
@@ -378,7 +378,7 @@
     "saveProcedure": "Salva procedura",
     "saved": "Procedura salvata.",
     "refused": "Non è stato possibile salvare questa procedura. Rimuovi i dati privati e riprova.",
-    "placeholder": "Chiedi informazioni su questa pagina…",
+    "placeholder": "Chiedimi quello che vuoi…",
     "latestMessages": "Ultimi messaggi",
     "message": "Messaggio",
     "stop": "Interrompi",
@@ -388,14 +388,20 @@
     "teamBilling": "Scegli il team che pagherà l’utilizzo dell’IA in questa chat.",
     "team": "Team",
     "continue": "Continua",
-    "signInFailed": "Accesso o connessione non riusciti. Riprova in una nuova finestra.",
+    "signInFailed": "L’accesso non è stato completato. Riprova.",
     "changeTeam": "Cambia team",
     "payingTeam": "{{team}} paga l’utilizzo dell’IA.",
-    "signInExplanation": "Accedi con UnlikeOtherAI per usare i crediti IA del tuo team. L’accesso si apre in una finestra separata.",
+    "signInExplanation": "Accedi per usare la chat.",
     "signingIn": "Accesso in corso…",
     "signIn": "Accedi",
-    "connectionRefused": "Questo sito non è autorizzato per questo agente oppure l’accesso è terminato.",
+    "connectionRefused": "La chat non è riuscita a collegarsi a questa pagina. Riprova.",
     "connecting": "Connessione a questa pagina…",
-    "procedurePublished": "Procedura dell’agente web pubblicata"
+    "procedurePublished": "Procedura dell’agente web pubblicata",
+    "retry": "Riprova",
+    "failure": {
+      "access": "Non è stato possibile verificare il tuo accesso. Ricollega la chat.",
+      "service": "L’assistente è temporaneamente non disponibile. Prova a inviare di nuovo il messaggio.",
+      "connection": "La connessione è stata interrotta. Prova a inviare di nuovo il messaggio."
+    }
   }
 }

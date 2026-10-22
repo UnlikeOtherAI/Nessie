@@ -117,10 +117,10 @@ export const useAccountSessions = ({
    * A one-off login code (docs/standards/debug-login.md) is a sign-in like the
    * others: it makes a session and a slot of its own.
    */
-  const redeemLoginCode = useCallback(async (code: string): Promise<void> => {
+  const redeemLoginCode = useCallback(async (code: string, siteAgent?: { installationId: string; hostOrigin: string }): Promise<void> => {
     importedMutationsInFlightRef.current += 1
     try {
-      await signIn(() => redeemSessionDebugCode(code))
+      await signIn(() => redeemSessionDebugCode(code, siteAgent))
     } finally {
       importedMutationsInFlightRef.current -= 1
     }

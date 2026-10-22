@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { SiteAgentFailure } from '../lib/site-agent-failure'
 import type { SiteAgentRailStore } from './site-agent-rail-store'
 
 export type SiteAgentMode = 'help' | 'chat'
@@ -18,7 +19,7 @@ export type SiteAgentContextValue = {
   messages: SiteAgentChatMessage[]
   screenshot: SiteAgentScreenshotPreview | null
   busy: boolean
-  error: boolean
+  error: SiteAgentFailure | null
   send: (message: string) => Promise<void>
   stop: () => void
   saveProcedure: (candidate: string) => Promise<void>

@@ -1,3 +1,4 @@
+import { readSiteAgentSessionRequest } from './session-handoff.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
 import {
   embedBytesFit, exactEmbedOrigin, isEmbedId, readEmbedMessage, readEmbedReady, SITE_AGENT_EMBED_PROTOCOL,
@@ -14,7 +15,11 @@ export type SiteAgentHostOptions = {
   routeTemplate?: () => string | null; roots?: () => readonly Element[]
   /** Local observation identity. Default: the complete URL. Never sent over the bridge. */
   pageAddress?: () => string
+  /** Explicit site policy; the default permits same-origin destinations only. */
+  allowNavigation?: (destination: URL) => boolean
   showHelp?: (mode: 'help' | 'chat') => void; back?: () => void
+  /** Mint an opaque installation/origin-bound grant using the host’s authenticated backend. */
+  sessionHandoff?: () => Promise<string>
   beforeInspect?: () => Promise<void>; beforeAction?: () => Promise<void>
   onState?: (state: 'loading' | 'waiting' | 'ready' | 'closed' | 'refused' | 'disposed') => void
 }
@@ -114,7 +119,9 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   const shell = createSiteAgentShell(document, { ...options, onOpen: open, onClose: close })
   const tools = createPageTools({ document, epoch: () => epoch, roots,
     showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') { open(); return true }; return false }),
-    back: options.back ?? (() => window.history.back()), beforeAction: options.beforeAction,
+    back: options.back ?? (() => false), beforeAction: options.beforeAction,
+    allowNavigation: (destination) => destination.origin === document.location.origin
+      && (options.allowNavigation?.(destination) ?? true),
     available: () => Boolean(route()),
     onCapabilitiesChanged: retire,
   })
@@ -169,6 +176,25 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
       .finally(() => { active.delete(message.requestId) })
   }
   const connect = (event: MessageEvent<unknown>) => {
+    if (!disposed && configuration && event.source === frame?.contentWindow
+      && event.origin === configuration.frameOrigin && event.ports.length === 0) {
+      const request = readSiteAgentSessionRequest(event.data)
+      if (request?.installationId === options.installationId) {
+        const target = frame.contentWindow!
+        void (options.sessionHandoff?.() ?? Promise.resolve(null)).then((token) => {
+          if (!disposed && frame?.contentWindow === target) target.postMessage({
+            protocol: SITE_AGENT_EMBED_PROTOCOL, type: 'session_handoff', installationId: options.installationId,
+            attempt: request.attempt, token,
+          }, configuration!.frameOrigin)
+        }).catch(() => {
+          if (!disposed && frame?.contentWindow === target) target.postMessage({
+            protocol: SITE_AGENT_EMBED_PROTOCOL, type: 'session_handoff', installationId: options.installationId,
+            attempt: request.attempt, token: '',
+          }, configuration!.frameOrigin)
+        })
+        return
+      }
+    }
     const hello = readEmbedReady(event.data)
     if (disposed || !configuration || event.source !== frame?.contentWindow
       || event.origin !== configuration.frameOrigin || !hello || hello.installationId !== options.installationId

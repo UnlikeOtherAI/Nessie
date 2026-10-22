@@ -1,6 +1,8 @@
 import { loadSiteAgentHost } from '@nessie/site-agent-browser'
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useApiClient } from './ApiClientProvider'
+import { useAuthSession } from './AuthSessionProvider'
 import { useSiteAgentPilot } from '../facades/site-agents/chat'
 import { getBaseUrl } from '../lib/api-client'
 import { isCurrentTeamContent } from '../lib/team-content-context'
@@ -19,6 +21,10 @@ const MODES = ['help', 'chat'] as const
 
 /** Nessie consumes the same public host SDK as a third-party application. It holds no model/chat state. */
 export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => {
+  const auth = useAuthSession()
+  const api = useApiClient()
+  const session = useRef(auth)
+  session.current = auth
   const pilot = useSiteAgentPilot()
   const content = useTeamContentContext()
   const config = pilot.data as typeof pilot.data & { installationPublicId?: string; apiOrigin?: string }
@@ -58,6 +64,15 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     mount.setAttribute('data-nessie-expected-team-scope', content.key!)
     const current = loadSiteAgentHost({ installationId: config.installationPublicId,
       apiOrigin: config.apiOrigin || getBaseUrl() || window.location.origin,
+      sessionHandoff: async () => {
+        if (!isCurrentTeamContent(content)) throw new Error('context_retired')
+        const slot = session.current.readCurrentAccountSlot()
+        const result = await api.post<{ token: string }>('/api/auth/debug-login/issue', {
+          siteAgent: { installationId: config.installationPublicId, hostOrigin: window.location.origin },
+        }, slot ? { 'x-nessie-account-slot': slot } : undefined)
+        if (!isCurrentTeamContent(content)) throw new Error('context_retired')
+        return result.token
+      },
       mount, launcher: false, open: true,
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
       pageAddress: () => siteAgentPageAddress(window.location),
@@ -78,7 +93,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     content.signal.addEventListener('abort', dispose, { once: true })
     if (content.signal.aborted) dispose()
     return () => { content.signal.removeEventListener('abort', dispose); dispose() }
-  }, [config?.apiOrigin, config?.installationPublicId, content, currentRail, enabled, mount, show])
+  }, [api, config?.apiOrigin, config?.installationPublicId, content, currentRail, enabled, mount, show])
   useLayoutEffect(() => { handle.current?.notifyRoute() }, [pageAddress])
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
     registerRail, mount, suspend: () => handle.current?.close(), globalRail: true, railStore: store }

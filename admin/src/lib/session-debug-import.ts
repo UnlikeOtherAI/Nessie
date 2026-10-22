@@ -48,7 +48,7 @@ export const parseSessionDebugImport = (raw: string, expectedUrl: string): Sessi
 }
 
 export const redeemSessionDebugCode = async (
-  token: string,
+  token: string, siteAgent?: { installationId: string; hostOrigin: string },
 ): Promise<SessionPayload> => {
   const { getBaseUrl } = await import('./api-client')
   const { mintAccountSlot } = await import('./account-slots')
@@ -56,7 +56,7 @@ export const redeemSessionDebugCode = async (
   const response = await fetch(`${getBaseUrl()}/api/auth/debug-login/redeem`, {
     method: 'POST', credentials: 'include',
     headers: { 'Content-Type': 'application/json', 'x-nessie-account-slot': accountSlot },
-    body: JSON.stringify({ token }),
+    body: JSON.stringify({ token, ...(siteAgent ? { siteAgent } : {}) }),
   })
   if (!response.ok) throw new Error('This code expired, was renewed, or was already used.')
   const body = await response.json() as { data: SessionPayload }

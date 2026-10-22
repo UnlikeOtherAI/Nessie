@@ -5,14 +5,25 @@ import { useTranslation } from 'react-i18next'
 import { SiteAgentChat } from '../components/shared/SiteAgentChat'
 import { useSiteAgentEmbedConfig } from '../facades/site-agents/embed'
 import { signInSiteAgent } from '../lib/site-agent-sign-in'
-import { teamsFromMe } from '../lib/teams'
+import { useSiteAgentEmbedSession } from '../lib/site-agent-embed-session'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { SiteAgentProvider } from '../providers/SiteAgentProvider'
 
 export const SiteAgentEmbedPage = () => {
+  const { publicId = '' } = useParams()
+  const [params] = useSearchParams()
+  const session = useSiteAgentEmbedSession(publicId, params.get('hostOrigin'))
+  const { t } = useTranslation('common')
   const content = useTeamContentContext()
+  if (session.state !== 'ready') return <main className="flex h-dvh flex-col justify-end gap-3 p-4">
+    <p role={session.state === 'failed' ? 'alert' : 'status'}>
+      {t(session.state === 'failed' ? 'siteAgent.connectionRefused' : 'siteAgent.connecting')}
+    </p>
+    {session.state === 'failed' ? <button className="admin-button admin-button-secondary min-h-11"
+      onClick={session.retry} type="button">{t('siteAgent.retry')}</button> : null}
+  </main>
   return <TeamQueryProvider key={content.generation}><SiteAgentEmbedContent /></TeamQueryProvider>
 }
 
@@ -26,7 +37,8 @@ const SiteAgentEmbedContent = () => {
   const content = useTeamContentContext()
   const config = useSiteAgentEmbedConfig(publicId, auth.sessionState === 'authenticated')
   const [transport, setTransport] = useState<SiteAgentFrameTransport | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<'signIn' | 'connection' | null>(null)
+  const [connectionAttempt, setConnectionAttempt] = useState(0)
   const [signingIn, setSigningIn] = useState(false)
   // Only the same-origin dogfood mount carries this presentation fence. Generic
   // external hosts never receive identity fields or choose the frame's payer.
@@ -46,24 +58,23 @@ const SiteAgentEmbedContent = () => {
     if (!permitted || !config.data) return
     const controller = new AbortController()
     let current: SiteAgentFrameTransport | null = null
-    setError(false)
+    setError(null)
     void connectSiteAgentFrame({ installationId: publicId, hostOrigin: config.data.hostOrigin,
       signal: controller.signal }).then((value) => {
       current = value
       if (controller.signal.aborted) value.dispose()
       else setTransport(value)
-    }).catch(() => { if (!controller.signal.aborted) setError(true) })
+    }).catch(() => { if (!controller.signal.aborted) setError('connection') })
     return () => { controller.abort(); current?.dispose(); setTransport(null) }
-  }, [config.data, permitted, publicId])
+  }, [config.data, connectionAttempt, permitted, publicId])
   const signIn = async () => {
     if (signingIn) return
     setSigningIn(true)
-    setError(false)
+    setError(null)
     try { await signInSiteAgent(publicId, auth.redeemLoginCode) }
-    catch { setError(true) }
+    catch { setError('signIn') }
     finally { setSigningIn(false) }
   }
-  const team = teamsFromMe(auth.me).find((team) => team.active || team.teamId === auth.me?.context.teamId)
   const signedIn = auth.sessionState === 'authenticated'
   return <main className="flex h-dvh min-h-0 flex-col gap-4 bg-[color:var(--panel)] p-4 text-[color:var(--tx)]"
     data-nessie-site-agent-ignore onKeyDown={(event) => {
@@ -72,13 +83,7 @@ const SiteAgentEmbedContent = () => {
       event.stopPropagation()
       transport.dismiss()
     }}>
-    <div className="flex items-center justify-between gap-3">
-      <h1 className="text-sm font-semibold">{t('siteAgent.agent')}</h1>
-      {signedIn ? <button className="admin-button admin-button-secondary min-h-11" disabled={signingIn}
-        onClick={() => { void signIn() }} type="button">{t('siteAgent.changeTeam')}</button> : null}
-    </div>
-    {signedIn && team ? <p className="text-xs text-[color:var(--tx2)]">{t('siteAgent.payingTeam', { team: team.label })}</p> : null}
-    {!signedIn ? <>
+    {auth.sessionState === 'loading' ? <p role="status">{t('siteAgent.connecting')}</p> : !signedIn ? <>
       <p className="text-sm text-[color:var(--tx2)]">{t('siteAgent.signInExplanation')}</p>
       <button className="admin-button admin-button-primary min-h-11" disabled={signingIn}
         onClick={() => { void signIn() }} type="button">
@@ -91,6 +96,13 @@ const SiteAgentEmbedContent = () => {
       <SiteAgentChat />
     </SiteAgentProvider> : <p role="status">{t(config.isError || (config.data && !permitted)
       ? 'siteAgent.connectionRefused' : 'siteAgent.connecting')}</p>}
-    {error ? <p className="text-sm text-[color:var(--danger)]" role="alert">{t('siteAgent.signInFailed')}</p> : null}
+    {error ? <div className="mt-auto grid gap-2">
+      <p className="text-sm text-[color:var(--danger)]" role="alert">
+        {t(error === 'signIn' ? 'siteAgent.signInFailed' : 'siteAgent.connectionRefused')}
+      </p>
+      {error === 'connection' ? <button className="admin-button admin-button-secondary min-h-11" type="button"
+        onClick={() => { setError(null); setConnectionAttempt((value) => value + 1); void config.refetch() }}>
+        {t('siteAgent.retry')}</button> : null}
+    </div> : null}
   </main>
 }

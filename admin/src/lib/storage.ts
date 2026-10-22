@@ -1,16 +1,19 @@
+import { isSiteAgentFrame } from './site-agent-frame-session'
 import { AccountSlotSchema } from '@nessie/schemas'
 
 const TOKEN_KEY = 'nessie.admin.token'
 const TOKEN_MODE_KEY = 'nessie.admin.token-mode'
 const ACCOUNT_SLOT_KEY = 'nessie.admin.account-slot'
 const COOKIE_PREFIX = 'nessie.admin.'
+const framePreferences = new Map<string, unknown>()
 const tokenMemory = new Map<string, string | null>()
 const readTokenHint = (key: string): string | null => {
+  if (isSiteAgentFrame()) return tokenMemory.get(key) ?? null
   if (tokenMemory.has(key)) return tokenMemory.get(key) ?? null
   try { return localStorage.getItem(key) } catch { return tokenMemory.get(key) ?? null }
 }
 const writeTokenHint = (key: string, value: string): void => {
-  if (tokenMemory.has(key)) { tokenMemory.set(key, value); return }
+  if (isSiteAgentFrame() || tokenMemory.has(key)) { tokenMemory.set(key, value); return }
   try {
     localStorage.setItem(key, value)
     if (localStorage.getItem(key) !== value) tokenMemory.set(key, value)
@@ -55,6 +58,7 @@ export const clearStoredToken = (): void => {
   for (const key of [TOKEN_KEY, TOKEN_MODE_KEY]) {
     // A denied or silently ignored removal must not revive a stale stored bearer.
     tokenMemory.set(key, null)
+    if (isSiteAgentFrame()) continue
     try {
       localStorage.removeItem(key)
       if (localStorage.getItem(key) === null) tokenMemory.delete(key)
@@ -68,6 +72,7 @@ export const clearStoredToken = (): void => {
  * page that cannot persist a preference must still render.
  */
 export const getStoredJson = (key: string): unknown => {
+  if (isSiteAgentFrame()) return framePreferences.get(key) ?? null
   try {
     const raw = localStorage.getItem(key)
     return raw ? (JSON.parse(raw) as unknown) : null
@@ -77,6 +82,7 @@ export const getStoredJson = (key: string): unknown => {
 }
 
 export const setStoredJson = (key: string, value: unknown): void => {
+  if (isSiteAgentFrame()) { framePreferences.set(key, value); return }
   try {
     localStorage.setItem(key, JSON.stringify(value))
   } catch {

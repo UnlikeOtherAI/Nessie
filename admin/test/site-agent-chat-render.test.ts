@@ -27,7 +27,7 @@ const withChat = async (run: (fixture: {
   let value: SiteAgentContextValue = {
     enabled: true, canTeach: true, procedureCandidate: null, mode: 'chat', setMode: () => undefined,
     show: () => undefined, fallbackOpen: true, closeFallback: () => undefined, registerRail: () => () => undefined,
-    messages: [], busy: false, error: false, send: async (message) => { sent.push(message) },
+    messages: [], busy: false, error: null, send: async (message) => { sent.push(message) },
     stop: () => { stopped += 1 }, saveProcedure: async (candidate) => { saved.push(candidate) },
     saving: false, saved: null,
   }
@@ -124,8 +124,8 @@ test('site chat keeps review and failure feedback reachable and exposes Stop whi
     assert.equal(button('Reviewing…').disabled, true)
     await draw({ saving: false, saved: 'saved' })
     assert.equal(button('Save procedure').disabled, true, 'an approved candidate must not trigger another paid review')
-    await draw({ saving: false, saved: 'refused', error: true })
+    await draw({ saving: false, saved: 'refused', error: 'connection' })
     assert.equal(button('Save procedure').disabled, false)
     assert.ok(dom.window.document.querySelector('[role="log"]')?.textContent?.includes('could not be saved'))
-    assert.equal(dom.window.document.querySelector('[role="alert"]')?.textContent, 'I couldn’t finish this step. Try again.')
+    assert.equal(dom.window.document.querySelector('[role="alert"]')?.textContent, 'The connection was interrupted. Try sending your message again.')
   }))
