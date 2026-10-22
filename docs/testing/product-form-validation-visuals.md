@@ -64,3 +64,13 @@ occurred, then creates a valid budget. The invalid state at 1280×900 and 390×8
 is captured in [Before](form-validation/product/credit-budgets/before/) and
 [After](form-validation/product/credit-budgets/after/). The Before state keeps
 Add budget disabled without saying which field needs attention.
+
+The Specialist teams browser fixture captures Add specialist with both required
+fields blank. Before screenshots show the old disabled button; After screenshots
+show the shared inline errors, ARIA associations, and an enabled submit that
+keeps the graph unchanged. Desktop and phone pairs are in
+[Before](form-validation/product/specialists/before/) and
+[After](form-validation/product/specialists/after/). Run
+`node admin/e2e/specialist-teams/run.mjs` for After or append `--before` from
+the `30f9d27e89` checkout for Before. Set
+`NESSIE_SPECIALIST_TEAM_SCREENSHOTS` to choose the output directory.
