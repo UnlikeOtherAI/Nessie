@@ -25,6 +25,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width === 390 })
     // The fixture has no signed-in account; a 401 is the real anonymous session result.
     await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
+    await context.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }))
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
