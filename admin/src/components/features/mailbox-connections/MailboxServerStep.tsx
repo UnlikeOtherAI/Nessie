@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 
 import type { MailboxConnectionScope } from '../../../lib/api-client'
 import { FormError } from '../../shared/FormActions'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 import { MailboxConnectionIdentityFields } from './MailboxConnectionIdentityFields'
 import { MailboxTechnicalDetails } from './MailboxTechnicalDetails'
 
@@ -60,8 +62,19 @@ export const MailboxServerStep = ({
   username,
 }: MailboxServerStepProps) => {
   const { t } = useTranslation('mailConnections')
+  const { t: commonT } = useTranslation('common')
+  const [fieldErrors, setFieldErrors] = useState<{ server?: string; password?: string }>({})
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const errors = {
+      ...(!server.trim() ? { server: commonT('required') } : {}),
+      ...(!password ? { password: commonT('required') } : {}),
+    }
+    setFieldErrors(errors)
+    if (!Object.keys(errors).length) onConnect(event)
+  }
   return (
-  <form className="grid gap-5" onSubmit={onConnect}>
+  <form className="grid gap-5" noValidate onSubmit={submit}>
     <div className="grid gap-1">
       <h3 className="text-lg font-semibold text-[color:var(--tx)]">{t('setup.whereMail')}</h3>
       <p className="text-sm text-[color:var(--tx2)]">
@@ -69,13 +82,11 @@ export const MailboxServerStep = ({
       </p>
     </div>
 
-    <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)">{t('setup.mailServer')}</span>
-      <input
+    <FormField error={fieldErrors.server} label={t('setup.mailServer')} required>
+      <Input
         autoCapitalize="none"
         autoFocus
-        className="admin-input"
-        onChange={(event) => onServerChange(event.target.value)}
+        onChange={(event) => { setFieldErrors((current) => ({ ...current, server: undefined })); onServerChange(event.target.value) }}
         placeholder="mail.company.com"
         required
         value={server}
@@ -83,19 +94,17 @@ export const MailboxServerStep = ({
       <span className="text-xs text-[color:var(--tx3)]">
         {t('setup.serverHint')}
       </span>
-    </label>
+    </FormField>
 
-    <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)">{t('setup.password')}</span>
-      <input
+    <FormField error={fieldErrors.password} label={t('setup.password')} required>
+      <Input
         autoComplete="current-password"
-        className="admin-input"
-        onChange={(event) => onPasswordChange(event.target.value)}
+        onChange={(event) => { setFieldErrors((current) => ({ ...current, password: undefined })); onPasswordChange(event.target.value) }}
         required
         type="password"
         value={password}
       />
-    </label>
+    </FormField>
 
     <label className="grid gap-1 text-sm">
       <span className="text-[color:var(--tx2)">{t('setup.username')}</span>

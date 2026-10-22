@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 
@@ -6,6 +7,8 @@ import type {
   MailboxDiscoveryResult,
 } from '../../../lib/api-client'
 import { FormError } from '../../shared/FormActions'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 import {
   commsOAuthProvider,
   connectorMethodLabel,
@@ -101,6 +104,8 @@ export const MailboxDiscoveryResolution = ({
   technicalDetails,
 }: MailboxDiscoveryResolutionProps) => {
   const { t } = useTranslation('mailConnections')
+  const { t: commonT } = useTranslation('common')
+  const [passwordError, setPasswordError] = useState('')
   if (screen === 'existing') {
     return (
       <div className="grid gap-5 text-center">
@@ -191,7 +196,12 @@ export const MailboxDiscoveryResolution = ({
    */
   const trusted = hasTrustedMailboxConfiguration(result)
   return (
-    <form className="grid gap-5" onSubmit={onConnect}>
+    <form className="grid gap-5" noValidate onSubmit={(event) => {
+      event.preventDefault()
+      const nextError = password ? '' : commonT('required')
+      setPasswordError(nextError)
+      if (!nextError) onConnect(event)
+    }}>
       <div className="grid gap-1">
         <h3 className="text-lg font-semibold text-[color:var(--tx)]">
           {appPassword
@@ -211,17 +221,15 @@ export const MailboxDiscoveryResolution = ({
         onLabelChange={onLabelChange}
         scope={scope}
       />
-      <label className="grid gap-1 text-sm">
-        <span className="text-[color:var(--tx2)]">{t('setup.password')}</span>
-        <input
+      <FormField error={passwordError} label={t('setup.password')} required>
+        <Input
           autoComplete="current-password"
-          className="admin-input"
-          onChange={(event) => onPasswordChange(event.target.value)}
+          onChange={(event) => { setPasswordError(''); onPasswordChange(event.target.value) }}
           required
           type="password"
           value={password}
         />
-      </label>
+      </FormField>
       <ResolutionError error={error} technicalDetails={technicalDetails} />
       <div className="flex flex-wrap gap-2">
         <button
