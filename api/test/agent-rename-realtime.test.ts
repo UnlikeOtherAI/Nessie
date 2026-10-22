@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import pg from 'pg'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import Fastify from 'fastify'
 import { registerAgentConfigurationRoutes } from '../src/routes/agent-configuration-routes.js'
 import { orgId, teamId, projectId, publicChannelId, stewardUserId, withDb,
@@ -52,8 +53,11 @@ dbTest('all core metadata writers publish one exact committed row hint; no-op sa
       tenant: { organizationId: orgId, projectId, teamId },
       actionContext: { requestId: 'directory-rename', teamId },
     })
+    const prepared = await prepareActorHumanAuthority(createUoaHumanAdmission(prisma, { uoaConfigured: false }), actor)
+    assert.equal(prepared.decision.status, 'allowed')
+    assert.ok(prepared.actorContext)
     registerAgentConfigurationRoutes(app, {
-      prisma, config: { model: {} }, requireActorContext: () => actor,
+      prisma, config: { model: {} }, requireActorContext: () => prepared.actorContext,
       isAgentAccessibleToActor: async () => true,
       realtimeHub: { publishWs: async () => undefined },
     } as unknown as Parameters<typeof registerAgentConfigurationRoutes>[1],
