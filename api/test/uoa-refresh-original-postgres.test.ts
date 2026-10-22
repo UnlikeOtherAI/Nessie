@@ -38,7 +38,7 @@ const setup = async (withProof = true) => {
     await db.organization.delete({ where: { id: organization.id } })
     await db.$disconnect()
   }
-  return { db, organization, user, team, project, identity, proof, issued: { ...issued, familyId }, rotate, original, cleanup }
+  return { db, organization, user, team, project, identity, proof, issued: { ...issued, familyId, sessionId: token.sessionId }, rotate, original, cleanup }
 }
 const success = (input: Parameters<NonNullable<Parameters<typeof consumeRefreshToken>[1]['refreshUoaSession']>>[0]) => ({
   accessToken: 'synthetic-access', identity: input.expectedIdentity, assurance: input.expectedAssurance,
@@ -152,4 +152,52 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
     for (const [key, value] of previous) { if (value === undefined) delete process.env[key]; else process.env[key] = value }
     await f.cleanup()
   }
+})
+
+databaseTest('a resumed interaction-required switch preserves its source; fresh target authorization creates another family', async () => {
+  const f = await setup()
+  try {
+    const targetTeamId = randomUUID()
+    const base = { rawToken: f.issued.rawToken, authSecret: encryption, encryption, ttlSeconds: 300,
+      advanceUoaSessionBinding: async () => {}, beforeUoaTeamSwitch: async () => {} }
+    await assert.rejects(consumeRefreshToken(f.db, { ...base,
+      uoaTeamSwitch: { sourceIdentity: f.identity, sourceProviderId: 'uoa', sourceSessionId: f.issued.sessionId,
+        sourceUserId: f.user.id, target: { organizationId: f.identity.organizationId, teamId: targetTeamId } },
+      refreshUoaSession: async () => { throw new Error('temporary upstream outage') },
+    }), /temporary upstream outage/)
+    assert.equal(await f.db.uoaTeamSwitchIntent.count({ where: { familyId: f.issued.familyId } }), 1)
+    await assert.rejects(consumeRefreshToken(f.db, { ...base, refreshUoaSession: async () => {
+      throw new UoaTeamSwitchError('INTERACTION_REQUIRED', 'Fresh target authorization required', true)
+    } }), error => error instanceof UoaTeamSwitchError && error.code === 'INTERACTION_REQUIRED')
+    assert.equal(await f.db.uoaTeamSwitchIntent.count({ where: { familyId: f.issued.familyId } }), 0)
+    const source = await f.db.refreshToken.findFirstOrThrow({ where: { familyId: f.issued.familyId } })
+    assert.equal(source.revokedAt, null)
+    assert.equal(source.replacedById, null)
+    assert.deepEqual(await f.db.uoaAssuranceCredential.findUnique({ where: { id: f.proof.id } }), f.original)
+    await f.db.team.create({ data: { projectId: f.project.id, externalOrgId: f.identity.organizationId,
+      externalTeamId: targetTeamId } })
+    const targetProof = { ...f.proof, id: randomUUID(), assuranceId: randomUUID(), reference: `fresh-${randomUUID()}` }
+    const target = await issueRefreshToken(f.db, { userId: f.user.id, organizationId: f.organization.id,
+      providerId: 'uoa', providerType: 'uoa', sessionId: randomUUID(), ttlSeconds: 300, encryption,
+      uoaSession: { configUrl: 'https://api.example.test/config', identity: { ...f.identity,
+        teamId: targetTeamId, assuranceCredentialId: targetProof.id }, assurance: targetProof,
+      refreshToken: `fresh-upstream-${randomUUID()}`, refreshTokenExpiresAt: targetProof.expiresAt } })
+    const published = await f.db.refreshToken.findUniqueOrThrow({ where: { tokenHash: hashRefreshToken(target.rawToken) } })
+    assert.notEqual(published.familyId, f.issued.familyId)
+    assert.equal(await f.db.uoaAssuranceCredential.count({ where: { subject: f.identity.subject } }), 2)
+    assert.deepEqual(await f.db.uoaAssuranceCredential.findUnique({ where: { id: f.proof.id } }), f.original)
+  } finally { await f.cleanup() }
+})
+
+databaseTest('a concurrent original-binding replacement cannot publish the prepared successor', async () => {
+  const f = await setup()
+  try {
+    await assert.rejects(f.rotate(async input => {
+      await f.db.uoaSessionCredential.update({ where: { familyId: f.issued.familyId },
+        data: { assuranceCredentialId: randomUUID() } })
+      return success(input)
+    }), UoaRefreshBindingError)
+    assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId } }), 1)
+    assert.equal(await f.db.uoaAssuranceCredential.count({ where: { subject: f.identity.subject } }), 1)
+  } finally { await f.cleanup() }
 })
