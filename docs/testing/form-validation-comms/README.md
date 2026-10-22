@@ -119,6 +119,30 @@ the activated state.
 | ![Before, valid handover details, desktop 1280](screenshots/before/desktop-handover-evidence.png) | ![After, valid handover details, desktop 1280](screenshots/after/desktop-handover-evidence.png) |
 | ![Before, channel activated, desktop 1280](screenshots/before/desktop-activated.png) | ![After, channel activated, desktop 1280](screenshots/after/desktop-activated.png) |
 
+## Channel decision outcomes
+
+The shared channel decision editor rejects duplicate outcome IDs. The base
+shows its red alert above the outcomes; the final version places the same
+message directly under the invalid outcome name and links the error to the
+options group. Each viewport is captured after re-entering the same invalid
+state because switching between desktop and phone remounts the editor.
+
+| Before | After |
+| --- | --- |
+| ![Before, duplicate decision outcome, desktop 1280](screenshots/before/desktop-duplicate-outcome-id.png) | ![After, duplicate outcome error beneath field, desktop 1280](screenshots/after/desktop-duplicate-outcome-id.png) |
+| ![Before, duplicate decision outcome, phone 390](screenshots/before/phone-duplicate-outcome-id.png) | ![After, duplicate outcome error beneath field, phone 390](screenshots/after/phone-duplicate-outcome-id.png) |
+
+## Feedback composer
+
+The empty feedback dialog is reached from the index fixture at desktop and
+phone widths. The 30f9 submit control is disabled; after it accepts the
+attempt, both required fields show their inline messages.
+
+| Before | After |
+| --- | --- |
+| ![Before, feedback composer empty, desktop 1280](screenshots/before/feedback-required-validation-1280.png) | ![After, feedback required errors, desktop 1280](screenshots/after/feedback-required-validation-1280.png) |
+| ![Before, feedback composer empty, phone 390](screenshots/before/feedback-required-validation-390.png) | ![After, feedback required errors, phone 390](screenshots/after/feedback-required-validation-390.png) |
+
 ## Capture commands
 
 ```sh
@@ -151,3 +175,11 @@ SMS prepaid captures use `pnpm --filter @nessie/admin test:e2e:clients-sms
 --prepaid-only`, with the SMS fixture running on the ports for that worktree.
 Set `FORM_VALIDATION_EXPECT_INLINE=0` for the 30f9 baseline, where the disabled
 button makes an empty submit unavailable.
+
+Channel decision captures use `pnpm --filter @nessie/admin exec node
+e2e/channel-decisions/validation-screenshots.mjs`; run the same capture helper
+against 30f9 for the Before images.
+
+Feedback captures use `pnpm --filter @nessie/admin exec node
+e2e/index-consistency/feedback-validation.mjs`; set
+`FORM_VALIDATION_EXPECT_INLINE=0` for the 30f9 baseline.
