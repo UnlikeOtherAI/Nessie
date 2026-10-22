@@ -161,6 +161,7 @@ try {
       await capture('project-get-info-entry')
       await page.getByRole('dialog').getByRole('button',{name:'Sharing'}).click()
       await page.getByTestId('access-readout-headline').waitFor()
+      if(!baseline) await page.getByRole('dialog').getByText('Unknown user',{exact:true}).waitFor()
       await capture('project-access-null-member')
       state.users[0]={...person,displayName:'Dana Marin'}
       state.members[0]={...state.members[0],displayName:'Dana Marin'}
