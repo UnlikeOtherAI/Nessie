@@ -116,7 +116,7 @@ export const spreadsheetActorFor = async (
       agentId: actorId,
       // `correlationId` is the run a tool call is running under; there is no
       // dedicated run field on the action context, and the run is what the
-      // "before: <agent> started editing" version keys off. It is only ever a
+      // pre-edit version keys off. It is only ever a
       // run when it is a uuid — `run_id` is a UUID column and a correlation id
       // set by something else would fail the insert rather than the check.
       ...(runIdOf(actorContext)),

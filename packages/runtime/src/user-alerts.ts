@@ -53,7 +53,7 @@ export const resolveMessageMentions = (
 // ─── mention audience ────────────────────────────────────────────────────────
 // Who an @name in a channel can address. A channel member always can. In an
 // *open* channel — public, not a DM, not a system conversation — every active
-// organisation member already reads the room, so every active member is
+// selected-team member already reads the room, so every active member is
 // addressable too. In a private or protected channel a non-member is not: the
 // author is asked to invite them before sending (the admin composer), and a
 // send without inviting must not hand them an alert, a push, or a snippet.
@@ -76,7 +76,8 @@ export const isOpenMentionChannel = (channel: MentionAudienceChannel): boolean =
 
 /**
  * The active local-install members of the selected team an open channel adds
- * to its mention candidates; UOA-owned people come from the owning app reader; nobody for any other channel, whose candidates stay its members.
+ * to its mention candidates. UOA-owned people come from the owning app reader;
+ * other channels add no candidates beyond their explicit members.
  */
 export const listOpenChannelMentionCandidates = async (
   prisma: Pick<PrismaClient, 'organizationMember'>,

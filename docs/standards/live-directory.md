@@ -200,3 +200,10 @@ that one choice beside the connected-mail row. Enrolling/removing an endpoint
 hints its mailbox too, so the choice disappears/reappears without reading all
 endpoints. Directory timestamps are stable within a transaction: PostgreSQL
 coalesces repeated hints for the same entity and audience in a bulk import.
+
+Documents space- and folder-access changes also recheck only already loaded page IDs: a direct
+page share can remain entitled when the viewer cannot read the whole space.
+Folder changes repair loaded Get Info locations as well as Finder captions.
+
+Automatic spreadsheet snapshot comments describe the operation without capturing
+an actor's profile label; version authors resolve from their stable principal IDs.
