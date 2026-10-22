@@ -6,17 +6,20 @@ export const openChatDoorway = async (page, { hasHelp, mode = 'Chat' }) => {
   const direct = page.getByRole('button', { name: label, exact: true }).filter({ visible: true })
   let focusLabel = label
   if (await direct.count()) {
-    await direct.first().click()
+    assert.equal(await direct.count(), 1, 'Exactly one visible assistant doorway')
+    await direct.click()
   } else {
     focusLabel = 'More page actions'
     await page.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).first().click()
-    await page.getByRole('menuitem', { name: label, exact: true }).click()
+    const item = page.getByRole('menuitem', { name: label, exact: true })
+    assert.equal(await item.count(), 1, 'Exactly one assistant entry in More')
+    await item.click()
   }
 
   const tabs = page.getByRole('tablist', { name: 'Help and chat', exact: true })
   if (hasHelp) {
     await tabs.waitFor({ state: 'visible' })
-    await page.getByRole('tab', { name: mode, exact: true }).click()
+    if (mode !== null) await page.getByRole('tab', { name: mode, exact: true }).click()
   } else {
     assert.equal(await tabs.count(), 0, 'A page without written guidance opens Chat directly and has no tabs')
   }
