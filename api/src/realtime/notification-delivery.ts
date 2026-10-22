@@ -2,7 +2,6 @@ import {
   parseLastRealtimeEventId,
   type RealtimeNotificationPayload,
   type RealtimeReplayEvent,
-  type WsEventMessage,
 } from '@nessie/runtime'
 import { DirectoryUpdatedEventSchema, ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import {
@@ -16,7 +15,7 @@ import {
   type RealtimeFanOutLogger,
 } from './watermark.js'
 
-import type { ThreadSseConnection, UserSseConnection, SseConnection, WsConnection } from './connection-types.js'
+import type { ThreadSseConnection, UserSseConnection, WsConnection } from './connection-types.js'
 import { writeThreadSseEvent, formatLiveUserSseEvent, formatUserSseEvent } from './sse-frames.js'
 import { shouldDeliverWsNotification } from './notification-scopes.js'
 export type { ThreadSseConnection, AddThreadSseConnectionInput, UserSseConnection, SseConnection,
