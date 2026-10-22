@@ -123,7 +123,7 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'directory.updated') {
-      void refreshDirectoryRecord(queryClient, apiClient, message.data, message.ts).catch(() => undefined)
+      void refreshDirectoryRecord(queryClient, apiClient, message.data).catch(() => undefined)
       return
     }
 
@@ -183,7 +183,10 @@ export const useAgentRealtime = (input: {
     // stale doorway on another signed-in person's screen.
     if (message.event === 'agent.updated') {
       void queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all })
-      void refreshAgentRecord(queryClient, apiClient, message.data.agentId, message.ts).catch(() => {
+      void queryClient.invalidateQueries({ queryKey: agentKeys.all,
+        predicate: (query) => query.queryKey[1] === message.data.agentId && query.queryKey[2] !== 'detail',
+      })
+      void refreshAgentRecord(queryClient, apiClient, message.data.agentId, message.data).catch(() => {
         // A failed read stays stale; the ordinary detail retry/reconnect owns recovery.
       })
       return

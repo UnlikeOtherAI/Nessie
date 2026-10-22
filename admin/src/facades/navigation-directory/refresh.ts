@@ -39,11 +39,11 @@ export const cacheDirectoryProject = (cache: QueryClient, id: string, row: Proje
   void cache.invalidateQueries({ queryKey: projectKeys.directory })
 }
 
-const pending = new WeakMap<QueryClient, Map<string, { ts: string; dirty: boolean; promise: Promise<void> }>>()
+const pending = new WeakMap<QueryClient, Map<string, { event: object; dirty: boolean; promise: Promise<void> }>>()
 
 /** Read precisely the changed row, through the existing viewer-specific endpoint. */
 export const refreshDirectoryRecord = (
-  cache: QueryClient, api: ApiClient, event: DirectoryUpdatedEvent, ts: string,
+  cache: QueryClient, api: ApiClient, event: DirectoryUpdatedEvent,
 ): Promise<void> => {
   const content = readTeamContentContext()
   if (!content.key) return Promise.resolve()
@@ -52,10 +52,10 @@ export const refreshDirectoryRecord = (
   const key = `${content.generation}:${event.kind}:${event.id}`
   const current = reads.get(key)
   if (current) {
-    if (current.ts !== ts) { current.ts = ts; current.dirty = true }
+    if (current.event !== event) { current.event = event; current.dirty = true }
     return current.promise
   }
-  const entry = { ts, dirty: false, promise: Promise.resolve() }
+  const entry = { event, dirty: false, promise: Promise.resolve() }
   entry.promise = (async () => {
     do {
       entry.dirty = false

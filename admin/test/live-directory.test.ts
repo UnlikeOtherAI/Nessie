@@ -13,6 +13,7 @@ import { cacheDirectoryChannel, cacheDirectoryProject,
   refreshDirectoryRecord } from '../src/facades/navigation-directory/refresh.js'
 
 const id = (n: number) => `83000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const event = {}
 const timestamp = '2026-10-22T12:00:00.000Z'
 const agent = AgentRecordSchema.parse({ id: id(1), name: 'Sales agent', role: 'Sales', status: 'idle',
   visibility: 'team', todosEnabled: false, channelIds: [], lastActivityAt: timestamp,
@@ -21,6 +22,7 @@ const channel = ChannelRecordSchema.parse({ id: id(2), label: 'Planning', type: 
   organizationId: id(3), teamId: id(4), projectId: id(5), projectName: 'Delivery', teamName: 'Team',
   defaultThreadId: id(6), viewerIsMember: false, viewerCanManage: true, viewerCanManageAgents: true, createdAt: timestamp, updatedAt: timestamp })
 const project = ProjectRecordSchema.parse({ id: id(5), name: 'Delivery', organizationId: id(3),
+  avatarEmoji: null, avatarAttachmentId: null,
   memberCount: 1, channelCount: 1, teamCount: 1, createdAt: timestamp })
 const admitted = (teamId = id(4)) => activateTeamContent({ apiOrigin: 'http://localhost',
   userId: id(7), organizationId: id(3), teamId })
@@ -45,7 +47,7 @@ test('an entitled rename replaces one agent in both catalogues and the open deta
       paths.push(url)
       return response({ ...agent, name: 'The Sales Guy' })
     })
-    await refreshAgentRecord(cache, api, agent.id, timestamp)
+    await refreshAgentRecord(cache, api, agent.id, event)
     assert.deepEqual(paths, [`http://localhost/api/agents/${agent.id}`])
     for (const key of [agentKeys.all, agentKeys.allScopes]) {
       const rows = cache.getQueryData<typeof agent[]>(key)!
@@ -74,7 +76,7 @@ test('an inaccessible or deleted agent is removed without disclosing a name', ()
   mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({
     error: { code: 'AGENT_NOT_FOUND', message: 'Agent not found' },
   }), { status: 404 }))
-  await refreshAgentRecord(cache, api, agent.id, timestamp)
+  await refreshAgentRecord(cache, api, agent.id, event)
   assert.deepEqual(cache.getQueryData(agentKeys.all), [])
   assert.deepEqual(cache.getQueryData(agentKeys.allScopes), [])
 }))
@@ -83,7 +85,7 @@ test('a late one-row read cannot enter the cache after switching team', () => wi
   const held = Promise.withResolvers<Response>()
   mock.method(globalThis, 'fetch', () => held.promise)
   cache.setQueryData(agentKeys.all, [agent])
-  const refresh = refreshAgentRecord(cache, api, agent.id, timestamp)
+  const refresh = refreshAgentRecord(cache, api, agent.id, event)
   admitted(id(9))
   held.resolve(response({ ...agent, name: 'Wrong team' }))
   await refresh
@@ -98,10 +100,10 @@ test('subscribers coalesce one event while a subsequent edit during the read is 
     return reads === 1 ? held.promise : response({ ...agent, name: 'Latest name' })
   })
   cache.setQueryData(agentKeys.all, [agent])
-  const first = refreshAgentRecord(cache, api, agent.id, timestamp)
-  const duplicate = refreshAgentRecord(cache, api, agent.id, timestamp)
+  const first = refreshAgentRecord(cache, api, agent.id, event)
+  const duplicate = refreshAgentRecord(cache, api, agent.id, event)
   assert.equal(reads, 1)
-  const next = refreshAgentRecord(cache, api, agent.id, '2026-10-22T12:00:01.000Z')
+  const next = refreshAgentRecord(cache, api, agent.id, {})
   held.resolve(response({ ...agent, name: 'Earlier name' }))
   await Promise.all([first, duplicate, next])
   assert.equal(reads, 2)
@@ -118,7 +120,7 @@ test('channel row changes add, rename and remove without replacing another room 
       paths.push(url)
       return response({ access: 'full', channel: { ...channel, label: 'New planning' }, viewerIsMember: false })
     })
-    await refreshDirectoryRecord(cache, api, { kind: 'channel', id: channel.id }, timestamp)
+    await refreshDirectoryRecord(cache, api, { kind: 'channel', id: channel.id })
     assert.deepEqual(paths, [`http://localhost/api/channels/${channel.id}`])
     assert.equal(cache.getQueryData<typeof channel[]>(channelKeys.all)?.[1].label, 'New planning')
     cacheDirectoryChannel(cache, channel.id, { ...channel, archivedAt: timestamp })

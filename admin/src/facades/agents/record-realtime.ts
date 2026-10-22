@@ -8,10 +8,10 @@ import { cacheAgentRecord } from './record-cache'
 // The shell and an open conversation share a socket and QueryClient. One
 // in-flight read per id coalesces their handlers; a later event schedules one
 // more authoritative read, so an edit during the first read cannot be lost.
-const pending = new WeakMap<QueryClient, Map<string, { ts: string; dirty: boolean; promise: Promise<void> }>>()
+const pending = new WeakMap<QueryClient, Map<string, { event: object; dirty: boolean; promise: Promise<void> }>>()
 
 export const refreshAgentRecord = (
-  client: QueryClient, api: ApiClient, agentId: string, ts: string,
+  client: QueryClient, api: ApiClient, agentId: string, event: object,
 ): Promise<void> => {
   const content = readTeamContentContext()
   if (!content.key) return Promise.resolve()
@@ -20,10 +20,10 @@ export const refreshAgentRecord = (
   const key = `${content.generation}:${agentId}`
   const current = reads.get(key)
   if (current) {
-    if (current.ts !== ts) { current.ts = ts; current.dirty = true }
+    if (current.event !== event) { current.event = event; current.dirty = true }
     return current.promise
   }
-  const entry = { ts, dirty: false, promise: Promise.resolve() }
+  const entry = { event, dirty: false, promise: Promise.resolve() }
   entry.promise = (async () => {
     do {
       entry.dirty = false
