@@ -33,7 +33,12 @@ const statement: BillingStatementV2 = {
     },
   },
   actions: billingStatementV2ConformanceFixture.actions.map((action) => action.id === 'upgrade'
-    ? { ...action, enabled: true, disabled_reason: null }
+    ? {
+      ...action,
+      description: 'Change to an available plan.',
+      enabled: true,
+      disabled_reason: null,
+    }
     : action),
 }
 const billingActionCalls: string[] = []
