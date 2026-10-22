@@ -19,6 +19,7 @@ import {
 import {
   identityFromCredential,
   loadBoundUoaCredential,
+  lockUoaRotationOriginal,
   prepareUoaRefresh,
   UoaRefreshBindingError,
   validateUoaRefresh,
@@ -400,6 +401,7 @@ export const consumeRefreshToken = async (
       await revokeRefreshFamilyRows(tx, presented.familyId, commitTime)
       return { ok: false, reason: 'expired' }
     }
+    await lockUoaRotationOriginal(tx, rotatedUoa)
     if (
       presented.replayProtectedUntil
       && presented.replayProtectedUntil.getTime() > commitTime.getTime()

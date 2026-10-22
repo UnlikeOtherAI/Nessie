@@ -260,6 +260,14 @@ export const uoaRotationAlreadyPersisted = (
   && current.tokenVersion === rotated.identity.tokenVersion
   && (current.assuranceCredentialId ?? undefined) === rotated.identity.assuranceCredentialId
 
+/** Revocation takes custody before token rows; successor publication follows that order. */
+export const lockUoaRotationOriginal = async (
+  transaction: Prisma.TransactionClient, rotated: RotatedUoaCredential | null,
+): Promise<void> => {
+  const id = rotated?.credential.assuranceCredentialId
+  if (id) await transaction.$queryRaw`SELECT id FROM uoa_assurance_credentials WHERE id=${id}::uuid FOR UPDATE`
+}
+
 export const persistUoaRotation = async (
   transaction: Prisma.TransactionClient,
   input: {
