@@ -70,7 +70,7 @@ export const FormField = ({
   const generatedId = useId()
   const id = pinnedId ?? generatedId
   const helpId = `${id}-help`
-  const describedBy = [help ? helpId : null, error ? fieldErrorId(id) : null]
+  const describedBy = [error ? fieldErrorId(id) : null, help ? helpId : null]
     .filter(Boolean)
     .join(' ')
 
@@ -86,13 +86,14 @@ export const FormField = ({
         {children}
       </FormFieldContext.Provider>
 
+      {renderFieldError(id, error)}
+
       {help ? (
         <div className="form-field-help text-xs text-[color:var(--tx3)]" id={helpId}>
           {help}
         </div>
       ) : null}
 
-      {renderFieldError(id, error)}
     </div>
   )
 }
