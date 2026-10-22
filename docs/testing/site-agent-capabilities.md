@@ -62,8 +62,12 @@ bubbles, multiline entry, pending and error states, manual history scrolling,
 recovery, composer reachability and persistent drawer preferences. Its list and
 editor journey mounts the real Site agents pages, facades, shared DataTable and
 navigation controller: open a row, change its name, submit once, observe the
-save result and return through Back to the updated list. It checks that only
-the latest human goal and structural route/action receipts cross navigation.
+save result and return through Back to the updated list. It checks that
+human-supplied context and structural route/action receipts cross navigation,
+while old assistant prose, tool results and refs do not. The same frame journey
+keeps Chat visible on desktop and phone through Projects, Admin and the actual
+People roster, opens Invite people, switches to the email form, accepts a later
+address in the same conversation and submits one fixture invitation.
 The same fixture opens the actual New message composer at both widths, opens
 Help from its header, operates the Chat tab above the composer, and verifies the
 draft remains intact. The wide rail must leave focus free to return to the

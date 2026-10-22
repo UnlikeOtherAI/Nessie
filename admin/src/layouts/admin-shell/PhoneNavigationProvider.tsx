@@ -20,7 +20,7 @@ import {
 } from '../../navigation/phone-navigation-ledger'
 import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
 import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
-import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
+import { useLocalBackRegistry, useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
 import { menuRootState, menuSelectionHistory, readMenuReturnTo } from '../../navigation/menu-return'
@@ -48,6 +48,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   const location = useLocation()
   const navigationType = useNavigationType()
   const localBack = useLocalBackSnapshot()
+  const backRegistry = useLocalBackRegistry()
   const nativeLargePhoneLandscape = useNativeLargePhoneLandscapeApp()
   const { t } = useTranslation('shell')
   useTrackLocationKey()
@@ -161,6 +162,15 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
         const action = resolveBackAction()
         if (action) performBackAction(action)
       },
+      performBackExcludingOwner: (id) => {
+        const action = resolveBack({
+          ledger: currentLedger(),
+          owners: backRegistry?.getSnapshotExcluding(id) ?? null,
+          pathname: stateRef.current.location.pathname,
+          state: stateRef.current.location.state,
+        })
+        if (action) performBackAction(action)
+      },
       performRouteBack: () => {
         const action = resolveBack({
           ledger: currentLedger(),
@@ -236,7 +246,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
         else select()
       },
     }
-  }, [ledger, localBack, location.pathname, location.state, open, redirect, t])
+  }, [backRegistry, ledger, localBack, location.pathname, location.state, open, redirect, t])
 
   return (
     <PhoneNavigationContext.Provider value={value}>

@@ -87,6 +87,11 @@ export const createLocalBackRegistry = () => {
 
   return {
     getSnapshot: () => snapshot,
+    getSnapshotExcluding: (id: string): LocalBackSnapshot => {
+      const active = [...registrations.values()].filter((registration) => registration.active && registration.id !== id)
+      return { active: [...active].sort((left, right) => byPriority(right) - byPriority(left))[0] ?? null,
+        activeIds: active.map((registration) => registration.id) }
+    },
     register,
     subscribe,
   }

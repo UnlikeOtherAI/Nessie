@@ -34,6 +34,8 @@ export type SiteAgentDrawerContextValue = Pick<SiteAgentContextValue,
   'enabled' | 'mode' | 'setMode' | 'show' | 'fallbackOpen' | 'closeFallback' | 'registerRail'> & {
     mount?: HTMLElement | null
     suspend?: () => void
+    chatOpen?: boolean
+    actionHidden?: boolean
     globalRail?: boolean
     railStore?: SiteAgentRailStore
   }
