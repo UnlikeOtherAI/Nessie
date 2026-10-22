@@ -291,5 +291,9 @@ export type ConversationUpdatedEvent = z.infer<typeof ConversationUpdatedEventSc
 export const DirectoryUpdatedEventSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('channel'), id: ChannelIdSchema }),
   z.object({ kind: z.literal('project'), id: ProjectIdSchema }),
+  z.object({ kind: z.literal('contact-list'), id: z.string().uuid() }),
+  z.object({ kind: z.literal('comms-endpoint'), id: z.string().uuid() }),
+  z.object({ kind: z.literal('connected-mail-account'), id: z.string().uuid(), source: z.enum(['mailbox', 'gmail']) }),
+  z.object({ kind: z.literal('crm-stages'), id: z.string().uuid() }),
 ])
 export type DirectoryUpdatedEvent = z.infer<typeof DirectoryUpdatedEventSchema>
