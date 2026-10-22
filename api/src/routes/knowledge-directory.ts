@@ -63,7 +63,8 @@ export const registerKnowledgeDirectoryRoutes = (
     paths.get(page.id) ?? [])
     const virtual = { id: page.id, title: page.title, kind: page.kind, status: page.status,
       mime: page.mime ?? null, sizeBytes: page.sizeBytes ?? null, createdBy: page.createdBy,
-      createdAt: page.createdAt, updatedAt: page.updatedAt, indexing: page.indexing ?? { state: 'not_applicable' }, home }
+      createdAt: page.createdAt, updatedAt: page.updatedAt,
+      indexing: page.indexing ?? { state: 'not_applicable' }, home }
     return createApiResponse(KnowledgeDirectoryPageSchema.parse({ page: attachPageEnvelope(page, decision), home,
       listInSpace: canReadSpace(space, viewer),
       shared: share ? { ...virtual, access: share.access, sharedAt: share.createdAt.toISOString(),

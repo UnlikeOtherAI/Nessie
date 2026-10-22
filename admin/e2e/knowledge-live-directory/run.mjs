@@ -74,10 +74,12 @@ try {
       publish('knowledge-page',folderId,{spaceId})
       if (!baseline) await row(observer,folderId).getByText('Operations renamed elsewhere', { exact: true }).waitFor()
       else await observer.waitForTimeout(350)
-      assert.equal((await row(project,folderId).innerText()).includes(baseline ? 'Hotel operations' : 'Operations renamed elsewhere'),true)
+      const expectedFolder = baseline ? 'Hotel operations' : 'Operations renamed elsewhere'
+      assert.equal((await row(project,folderId).innerText()).includes(expectedFolder),true)
       await capture(observer,'documents-tree-renamed')
       await capture(project,'project-docs-tree-renamed')
-      const added = { ...state.listedPages[0], id: '84000000-0000-4000-8000-000000000099', title: 'Added on another device' }
+      const added = { ...state.listedPages[0], id: '84000000-0000-4000-8000-000000000099',
+        title: 'Added on another device' }
       state.listedPages.push(added)
       publish('knowledge-page',added.id,{spaceId})
       if (!baseline) await row(observer,added.id).waitFor()
@@ -101,7 +103,9 @@ try {
       await current(observer).getByText('Shared Documents', { exact: true }).first().waitFor()
       state.otherSpace.name = 'Shared folder renamed elsewhere'
       publish('knowledge-space',otherSpaceId)
-      if (!baseline) await current(observer).getByText('Shared folder renamed elsewhere', { exact: true }).first().waitFor()
+      if (!baseline) {
+        await current(observer).getByText('Shared folder renamed elsewhere', { exact: true }).first().waitFor()
+      }
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-renamed')
       assert.equal(errors.length,0,errors.join('\n'))

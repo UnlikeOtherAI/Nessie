@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
-import { KnowledgeDirectoryPageSchema, KnowledgeDirectorySpaceSchema, type DirectoryUpdatedEvent } from '@nessie/schemas'
+import { KnowledgeDirectoryPageSchema, KnowledgeDirectorySpaceSchema,
+  type DirectoryUpdatedEvent } from '@nessie/schemas'
 import type { ApiClient } from '../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { cacheKnowledgePage, cacheKnowledgeSpace } from './directory-cache'

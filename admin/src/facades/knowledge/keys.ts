@@ -4,6 +4,8 @@
 // test/query-key-invariants.test.ts.
 
 export const knowledgeKeys = {
+  pagesAll: ['knowledge-pages'] as const,
+  latestAll: ['knowledge-latest'] as const,
   annotations: (pageId?: string) =>
     ['knowledge-annotations', pageId ?? 'none'] as const,
   annotationsByKind: (pageId?: string, kind?: string) =>
