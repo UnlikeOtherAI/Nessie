@@ -259,3 +259,13 @@ A delayed HTTP result contributes only resource IDs, so it cannot restore an
 older title over a newer event. Display-read failures keep the committed write
 successful. Body/version writes refresh only that document's content queries;
 upload quota counters and explicit transfer progress retain their own reads.
+
+Stationary spreadsheet cursor tags also remeasure when their resolved actor name,
+kind or color changes. Directory updates therefore repair both the presence strip
+and the existing canvas tag without waiting for a cursor frame or a grid resize.
+
+A project document’s Get Info → Sharing readout keeps project membership as the
+access boundary while resolving each member’s current display label. Null profile
+names render the shared unknown-person label, including the viewer’s own entry;
+a person directory event repairs a loaded member label without changing that
+member’s product grant or reloading the project membership list.

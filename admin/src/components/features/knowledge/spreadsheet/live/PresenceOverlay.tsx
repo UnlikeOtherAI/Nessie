@@ -79,7 +79,7 @@ export const PresenceOverlay = ({
   const key = onSheet
     .map((peer) =>
       [
-        peer.clientId,
+        peer.clientId, peer.actor.type, peer.actor.displayName, peer.actor.color,
         peer.selection.r0, peer.selection.c0, peer.selection.r1, peer.selection.c1,
         peer.cursor?.r, peer.cursor?.c,
         peer.draft?.r, peer.draft?.c, peer.draft?.text,
@@ -160,7 +160,7 @@ export const PresenceOverlay = ({
       observer.disconnect()
     }
     // `onSheet` is rebuilt every render; `key` is its content, which is what
-    // actually decides whether anything moved.
+    // decides whether geometry or its current identity presentation changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bounds, container, key, model, revision, sheet])
 
