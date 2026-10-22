@@ -10,7 +10,7 @@ const currentControl = (input, name) => {
 }
 
 /** The production roster and invite dialog, reached by ordinary observed navigation. */
-export const verifyInviteJourney = async ({ page, frame, send, requests, directory, width }) => {
+export const verifyInviteJourney = async ({ page, frame, send, queue, requests, directory, width }) => {
   const first = requests.length
   const goal = 'Invite a colleague by email. I will give you the address when the form is open.'
   await send(goal, [
@@ -42,6 +42,10 @@ export const verifyInviteJourney = async ({ page, frame, send, requests, directo
     },
   ])
   await frame.getByText('The email form is open. What address should I use?', { exact: true }).waitFor()
+    .catch((error) => { throw new Error(JSON.stringify({ route: new URL(page.url()).pathname,
+      rounds: requests.slice(first).map((request) => ({ route: request.page.routeTemplate,
+        result: request.result?.name, status: request.result?.status, error: request.result?.error })),
+      queued: queue.length }), { cause: error }) })
   assert.equal(requests.length - first, 6)
   assert.equal(await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible(), true)
   assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'true')
