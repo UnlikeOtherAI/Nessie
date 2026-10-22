@@ -867,7 +867,9 @@ worker and API packages through their normal Turbo prerequisites.
 `DATABASE_URL` exported, covers one-row agent cache replacement, entitlement
 refusal, late results after a team switch, coalesced subscribers, edits during
 an in-flight read, and team-scoped post-commit rename publication. It also checks
-targeted channel and project menu updates. The headless
+targeted channel and project menu updates. Realtime scope, revocation, single
+publication and SSE framing regressions cover the shared delivery boundary,
+including JSON key reordering after PostgreSQL storage. The headless
 `@nessie/admin test:e2e:live-directory` journey drives the real admin against
 controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
 its evidence directory must live outside the worktree. No native build is needed.

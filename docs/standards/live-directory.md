@@ -1,7 +1,9 @@
 # Live directory rows
 
 The admin shell subscribes to the tab's existing authenticated `/api/activity`
-WebSocket. An agent display name is the agent's `name`, not a conversation's
+WebSocket. Delivery matches structural scope ids independently of JSON object
+key order, including scopes decoded from PostgreSQL jsonb. Current entitlement
+is still checked before delivery. An agent display name is the agent's `name`, not a conversation's
 independent `title`. Renaming an agent never renames its conversations.
 
 ## Agent records
