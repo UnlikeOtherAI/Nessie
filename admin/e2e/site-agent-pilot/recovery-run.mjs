@@ -159,6 +159,13 @@ try {
     scenario = 'ready'; pending(); pending = undefined
     await frame.getByText('You can prepare a draft here.', { exact: true }).waitFor()
     await screenshot('answer')
+    if (!before) {
+      const marker = await frame.evaluate(() => window.__frameFixtureId)
+      await page.evaluate(() => window.__siteAgentGlobalFixture.renewSession())
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      assert.equal(await frame.evaluate(() => window.__frameFixtureId), marker,
+        'Renewing the host API client must preserve the frame and conversation')
+    }
     for (const next of ['provider', 'service']) {
       await send(next)
       await frame.getByRole('alert').waitFor()
