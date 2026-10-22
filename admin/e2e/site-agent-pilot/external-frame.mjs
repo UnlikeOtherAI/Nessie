@@ -42,13 +42,16 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
   await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: {
     signedIn, teamId: '78000000-0000-4000-8000-000000000003',
   } }))
+  await context.route('**/api/auth/site-agent/end', (route) => route.fulfill({ json: { data: { ended: true } } }))
   await context.route('**/api/auth/debug-login/*', (route) => {
     if (route.request().url().endsWith('/issue')) return route.fulfill({ json: { data: {
-      url: origin, token: 'b'.repeat(43),
+      url: origin, token: route.request().postDataJSON().siteAgent
+        ? 'nessie-site-session-v1.external-fixture' : 'b'.repeat(43),
     } } })
-    assert.equal(route.request().postDataJSON().token, 'b'.repeat(43))
+    assert.ok(['b'.repeat(43), 'nessie-site-session-v1.external-fixture']
+      .includes(route.request().postDataJSON().token))
     signedIn = true
-    return route.fulfill({ json: { data: { token: 'fixture-external-redeemed-token' } } })
+    return route.fulfill({ json: { data: { token: 'fixture-external-redeemed-token', frameRefreshToken: 'f'.repeat(43) } } })
   })
   await context.route('**/api/site-agent/**', async (route) => {
     const request = route.request()

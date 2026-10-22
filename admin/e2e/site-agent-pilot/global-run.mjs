@@ -85,6 +85,7 @@ try {
       { providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'UnlikeOtherAI' },
     ] } }))
     await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: { teamId, signedIn } }))
+    await context.route('**/api/auth/site-agent/end', (route) => route.fulfill({ json: { data: { ended: true } } }))
     await context.route('**/api/auth/debug-login/*', (route) => {
       if (route.request().url().endsWith('/issue')) {
         assert.equal(route.request().headers().authorization, 'Bearer fixture-grant-source-token')
@@ -94,7 +95,7 @@ try {
       assert.ok(['a'.repeat(43), 'nessie-site-session-v1.fixture'].includes(route.request().postDataJSON().token))
       redeemed += 1
       signedIn = true
-      return route.fulfill({ json: { data: { token: 'fixture-redeemed-token' } } })
+      return route.fulfill({ json: { data: { token: 'fixture-redeemed-token', frameRefreshToken: 'f'.repeat(43) } } })
     })
     await context.route('**/site-agent/embed/*', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
     await context.route('**/site-agent/sign-in/*', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))

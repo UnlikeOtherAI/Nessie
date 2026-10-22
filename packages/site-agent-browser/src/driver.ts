@@ -47,7 +47,7 @@ export const executeSiteCommand = async (
       return { status: 'unsupported', error: 'file_input' }
     }
     const link = element.closest('a[href],area[href]')
-    if (link && allowNavigation && !allowNavigation(new URL(link.getAttribute('href')!, document.location.href))) {
+    if (link && allowNavigation && !allowNavigation(new URL(link.getAttribute('href')!, document.baseURI))) {
       return { status: 'unsupported', error: 'navigation_forbidden' }
     }
     const failure = prepareSiteAgentTarget(element, document)
@@ -74,6 +74,9 @@ export const executeSiteCommand = async (
       element.focus({ preventScroll: true })
       if (signal?.aborted || !current() || prepareSiteAgentTarget(element, document) || !pointAvailable()) {
         return { status: 'failed', error: 'stale_target' }
+      }
+      if (link && allowNavigation && !allowNavigation(new URL(link.getAttribute('href')!, document.baseURI))) {
+        return { status: 'unsupported', error: 'navigation_forbidden' }
       }
       if (gesture === 'context') dispatch('contextmenu', 0)
       else {

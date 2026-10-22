@@ -174,8 +174,9 @@ purpose-specific grant, never a bearer, refresh credential or profile. No grant
 is placed in a URL. The API verifies registration and envelope expiry, redeems
 the UOA one-use code, then checks its exact subject, organisation and team before
 creating a frame session. UOA rechecks live membership, epoch and source-family
-revocation and prevents replay. The resulting session and cookie slot stay in
-frame memory, so they cannot overwrite another tab's selected team. A reload
+revocation and prevents replay. The resulting bearer and rotating opaque refresh handle stay in frame memory;
+no refresh cookie or account-menu slot is created, so they cannot overwrite
+another tab’s selected team. A reload
 requests a fresh handoff. Host team retirement disposes the frame and cancels
 pending commands before a replacement can be admitted.
 
@@ -201,3 +202,16 @@ retire page references and continue the current goal with fresh observations.
 Full document navigation starts a fresh widget and conversation; cross-document
 resume is not implemented. Registered site callbacks remain trusted application
 code and must enforce their own navigation and authorization policy.
+
+Frame renewal uses the existing UOA refresh coordinator through
+`POST /api/auth/site-agent/refresh`, with a rotating opaque handle kept only
+in frame memory. The independent local family expires after at most 30 minutes
+without renewal. Handoff replacement and document disposal call the exact-family
+`/api/auth/site-agent/end`; this retires its local session and upstream UOA family,
+without touching the host family. No frame refresh cookie or account-menu slot
+is created. If document disposal cannot reach the server, the bounded local
+expiry still prevents an abandoned usable session from remaining indefinitely.
+Normal renewal retains the same admitted content and conversation. Only a real
+page or entitlement change retires model history; retrying a failed page sync
+preserves follow-up context. Relative link checks resolve against `document.baseURI`
+and are repeated after focus handlers, immediately before dispatch.

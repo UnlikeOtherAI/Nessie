@@ -3,6 +3,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from '
 import { useLocation } from 'react-router-dom'
 import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
+import { issueSiteAgentSessionHandoff } from '../facades/site-agents/embed'
 import { useSiteAgentPilot } from '../facades/site-agents/chat'
 import { getBaseUrl } from '../lib/api-client'
 import { isCurrentTeamContent } from '../lib/team-content-context'
@@ -67,11 +68,11 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       sessionHandoff: async () => {
         if (!isCurrentTeamContent(content)) throw new Error('context_retired')
         const slot = session.current.readCurrentAccountSlot()
-        const result = await api.post<{ token: string }>('/api/auth/debug-login/issue', {
-          siteAgent: { installationId: config.installationPublicId, hostOrigin: window.location.origin },
-        }, slot ? { 'x-nessie-account-slot': slot } : undefined)
+        const token = await issueSiteAgentSessionHandoff(api, {
+          installationId: config.installationPublicId!, hostOrigin: window.location.origin,
+        }, slot)
         if (!isCurrentTeamContent(content)) throw new Error('context_retired')
-        return result.token
+        return token
       },
       mount, launcher: false, open: true,
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
