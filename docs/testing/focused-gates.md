@@ -417,6 +417,19 @@ viewport and swipes the catalogue; it needs no API or database.
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
 
+### AI model customer prices
+
+Run `test:model-pricing` through Turbo on `@nessie/api` and `@nessie/admin`
+with `DATABASE_URL` exported. It checks backend-only Ledger cards, exact UOA
+subject/model/unit/expiry binding, lifecycle credential and exact endpoint audience,
+region transport regressions, catalogue authorization regressions and exact
+credit formatting. Run the local headless `@nessie/admin test:e2e:model-pricing`
+with `NESSIE_MODELS_HOME_E2E_FIXTURE=1` and a durable
+`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers desktop
+and phone collapsed/expanded rows, keyboard controls, independent switches,
+standard/cached/time-band rates, missing/nonstandard/invalid pricing and loading.
+Synthetic rates do not verify a live UOA tariff or provider settlement.
+
 ## Admin architecture boundaries
 
 Run `test:admin-architecture` through Turbo for `@nessie/admin` and `@nessie/api`, with
