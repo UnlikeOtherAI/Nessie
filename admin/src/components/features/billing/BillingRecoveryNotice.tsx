@@ -43,7 +43,7 @@ const EmbeddedFunding = () => {
   if (!data || !isManagerCredits(data)) return null
   return <>
     {data.capabilities.can_top_up ? <button className="admin-button admin-button-primary min-h-11" type="button"
-      onClick={() => setOpen(true)}>{t('recovery.addCredits')}</button> : <p>{t('recovery.unavailable')}</p>}
+      onClick={() => setOpen(true)}>{t('recovery.addCredits')}</button> : <p>{t('buy.noAvailableOffers')}</p>}
     <UoaBillingBuyCreditsDialog credits={data} onClose={() => setOpen(false)} open={open} checkoutWindow={checkout} />
   </>
 }

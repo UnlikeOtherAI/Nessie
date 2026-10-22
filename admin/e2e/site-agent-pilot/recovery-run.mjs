@@ -235,7 +235,7 @@ try {
     await send('credits')
     await frame.getByRole('alert').waitFor()
     if (!before) {
-      await frame.getByText('We can’t check billing access right now.', { exact: true }).waitFor()
+      await frame.getByText('No available offers', { exact: true }).waitFor()
       assert.equal(await frame.getByRole('button', { name: 'Add credits', exact: true }).count(), 0)
     }
     await screenshot('manager-no-topup')
