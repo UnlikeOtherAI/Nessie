@@ -42,7 +42,8 @@ export const quoteModelCustomerPrices = async (input: {
     || result.models.some((price, index) => pairKey(price) !== pairKey(requested[index]!))) {
     return invalidUoaBillingResponse('mismatched or expired model prices')
   }
-  return { expiresAt: result.expires_at, paymentCollectionEnabled: result.payment_collection_enabled, models: result.models }
+  return { expiresAt: result.expires_at,
+    paymentCollectionEnabled: result.payment_collection_enabled, models: result.models }
 }
 
 export const readModelCustomerPrices = async (

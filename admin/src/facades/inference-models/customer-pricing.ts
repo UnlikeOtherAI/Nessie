@@ -11,7 +11,8 @@ export const useModelCustomerPrices = (models: { provider: string; model: string
   const query = useQuery({
     enabled: pairs.length > 0,
     queryKey: inferenceModelKeys.customerPrices(JSON.stringify(pairs)),
-    queryFn: async () => ModelCustomerPricesSchema.parse(await api.post('/api/inference/model-prices', { models: pairs })),
+    queryFn: async () => ModelCustomerPricesSchema.parse(
+      await api.post('/api/inference/model-prices', { models: pairs })),
     placeholderData: undefined,
     retry: false,
     staleTime: 0,
@@ -24,5 +25,6 @@ export const useModelCustomerPrices = (models: { provider: string; model: string
     const timer = window.setTimeout(() => setClock(Date.now()), Math.max(0, Date.parse(expiresAt) - Date.now()) + 1)
     return () => window.clearTimeout(timer)
   }, [expiresAt])
-  return { ...query, data: query.data && Date.parse(query.data.expiresAt) > Math.max(clock, Date.now()) ? query.data : undefined }
+  const fresh = query.data && Date.parse(query.data.expiresAt) > Math.max(clock, Date.now())
+  return { ...query, data: fresh ? query.data : undefined }
 }

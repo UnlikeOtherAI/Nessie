@@ -25,5 +25,7 @@ export const ModelCustomerPricesRequestSchema = z.object({
 }).strict()
 
 export const ModelCustomerPricesSchema = z.object({
-  expiresAt: z.string().datetime(), paymentCollectionEnabled: z.boolean(), models: z.array(ModelCustomerPriceSchema).max(100),
+  expiresAt: z.string().datetime(),
+  paymentCollectionEnabled: z.boolean(),
+  models: z.array(ModelCustomerPriceSchema).max(100),
 }).strict()

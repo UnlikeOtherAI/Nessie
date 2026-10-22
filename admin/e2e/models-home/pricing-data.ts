@@ -12,7 +12,8 @@ export const pricedRow = (row: CatalogueRow, state: string | null): CatalogueRow
     input: reason ? null : '65', output: reason ? null : '520', cached_input: reason ? null : '6.5',
     updated_at: '2026-10-22T12:00:00.000Z', dimensions: [] }
   if (state === 'peak') {
-    pricing.dimensions = (['offpeak', 'peak'] as const).flatMap((band) => (['input', 'output'] as const).map((direction) => ({
+    pricing.dimensions = (['offpeak', 'peak'] as const).flatMap((band) =>
+      (['input', 'output'] as const).map((direction) => ({
       label: `${band} ${direction}`, direction, unit: 'tokens',
       credits: direction === 'input' ? band === 'peak' ? '130' : '65' : band === 'peak' ? '1040' : '520',
       time_band: band, endpoint: null, service_tier: null, region: null, context_min: null, context_max: null,

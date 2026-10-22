@@ -402,7 +402,8 @@ export const ModelsHome = ({
                   else next.add(rowId(row))
                   return next
                 })}
-                rowActionLabel={(row) => t(expandedRows.has(rowId(row)) ? 'pricing.collapse' : 'pricing.expand', { model: row.model })}
+                rowActionLabel={(row) => t(expandedRows.has(rowId(row)) ? 'pricing.collapse' : 'pricing.expand',
+                  { model: row.model })}
                 isRowExpanded={(row) => expandedRows.has(rowId(row))}
                 renderRowDetails={(row) => <ModelPriceDetails row={row} />}
                 rowKey={rowId}

@@ -146,7 +146,8 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
   const records = new Map(catalog.items.map((record) => [rowId(record), record]))
   const rows: CatalogueRow[] = catalog.items.map((record) => {
     const test = tests[rowId(record)]
-    const pricing = prices.data?.models.find((price) => price.provider === record.provider && price.model === record.model)
+    const pricing = prices.data?.models.find((price) =>
+      price.provider === record.provider && price.model === record.model)
     return {
       agentCount: record.agentCount,
       blockedByRegion: record.blockedByRegion,
