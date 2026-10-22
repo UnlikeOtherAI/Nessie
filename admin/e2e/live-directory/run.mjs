@@ -43,7 +43,7 @@ const setup = async (browser, name, state) => {
       if (method === 'PUT') {
         state.agents[0] = { ...state.agents[0], ...request.postDataJSON() }
         await json(state.agents[0])
-        publish('agent.updated', { agentId: agent.id })
+        if (!before) publish('agent.updated', { agentId: agent.id })
         return
       }
       return json(state.agents[0])
@@ -94,6 +94,7 @@ try {
       sockets: new Set() }
     const observer = await setup(browser, name, state)
     const detail = await setup(browser, name, state)
+    const list = await setup(browser, name, state)
     const menu = observer.page
     const capture = (page, screen) => page.screenshot({ path: resolve(output, `${revision}-${name}-${screen}.png`) })
     try {
@@ -101,6 +102,9 @@ try {
       await menu.getByRole('button', { name: 'New conversation with Sales agent', exact: true }).waitFor()
       await detail.page.goto(`${ADMIN_URL}/admin/agents/${agent.id}`, { waitUntil: 'domcontentloaded' })
       await detail.page.getByRole('heading', { name: 'Sales agent', exact: true }).waitFor()
+      await list.page.goto(`${ADMIN_URL}/admin/agents?tab=shared`, { waitUntil: 'domcontentloaded' })
+      await list.page.getByText('Sales agent', { exact: true }).first().waitFor()
+      await capture(list.page, 'agents-list-initial')
       await capture(detail.page, 'agent-detail-initial')
       await capture(menu, 'channels-initial')
       const collectionReads = observer.reads.filter(({ path }) => path === '/api/agents').length
@@ -119,10 +123,14 @@ try {
       assert.equal(observer.reads.filter(({ path }) => path === '/api/agents').length, collectionReads)
       await capture(menu, 'channels-renamed')
       await capture(detail.page, 'agent-detail-renamed')
+      await list.page.getByText(expectedName, { exact: true }).first().waitFor()
+      await capture(list.page, 'agents-list-renamed')
       if (!before) {
         assert.equal(observer.reads.filter(({ path }) => path === `/api/agents/${agent.id}`).length, 1)
         state.agents.push({ ...agent, id: newAgentId, name: 'New colleague', channelIds: [] })
         observer.publish('agent.updated', { agentId: newAgentId })
+        await list.page.getByText('New colleague', { exact: true }).first().waitFor()
+        await capture(list.page, 'agents-list-added')
       }
       await menu.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
       await menu.getByText('I can help with this customer.', { exact: true }).waitFor()
@@ -154,7 +162,7 @@ try {
     } catch (error) {
       await capture(menu, 'failure').catch(() => {})
       throw error
-    } finally { await observer.close(); await detail.close() }
+    } finally { await observer.close(); await detail.close(); await list.close() }
   }
   await writeFile(resolve(output, `${revision}-results.json`), JSON.stringify(results, null, 2))
 } finally { await browser.close(); await stopProcess(admin) }
