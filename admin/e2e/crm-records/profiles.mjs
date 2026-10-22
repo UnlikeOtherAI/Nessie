@@ -236,7 +236,15 @@ const walk = async (browser, provider, width) => {
     await page.getByRole('button', { name: 'Add social profile', exact: true }).click()
     dialog = page.getByRole('dialog')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Company LinkedIn')
-    await dialog.getByLabel(/^URL\s*\*?$/).fill('https://www.linkedin.com/company/harbour-example')
+    const socialUrl = dialog.getByLabel(/^URL\s*\*?$/)
+    await socialUrl.fill('not a URL')
+    await dialog.getByRole('button', { name: /Add social profile|Create social profile|Create record/ }).click()
+    if (expectInlineValidation) {
+      assert.equal(await socialUrl.getAttribute('aria-invalid'), 'true', 'An invalid URL had no inline error')
+      await dialog.getByRole('alert').waitFor()
+    }
+    await shot(page, `${provider}-${width}-social-profile-invalid-url.png`)
+    await socialUrl.fill('https://www.linkedin.com/company/harbour-example')
     await submit(page, 'Company LinkedIn')
 
     if (provider === 'hubspot' && width === 1280) {

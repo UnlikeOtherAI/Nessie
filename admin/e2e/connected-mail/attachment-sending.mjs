@@ -9,7 +9,12 @@ export const attachmentSending = async ({
       try {
         await page.goto(`${adminUrl}/mail/${source}/${source}-1/compose`)
         await page.getByRole('heading', { name: 'Compose email' }).waitFor()
-        await page.getByRole('textbox', { name: 'To', exact: true }).fill('recipient@example.test')
+        const recipient = page.getByRole('textbox', { name: 'To', exact: true })
+        await page.getByRole('button', { name: 'Send email', exact: true }).click()
+        assert(await recipient.getAttribute('aria-invalid') === 'true', 'an empty recipient had no inline error')
+        await page.getByRole('alert').waitFor()
+        await shot(page, `${viewport.name}-${source}-empty-recipient-validation`)
+        await recipient.fill('recipient@example.test')
         await page.getByRole('textbox', { name: 'Subject', exact: true }).fill('File export')
         await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Files attached.')
         await page.getByTestId('mail-compose-file-input').setInputFiles([

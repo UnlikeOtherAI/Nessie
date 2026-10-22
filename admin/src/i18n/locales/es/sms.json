@@ -331,6 +331,7 @@
     "reserved": "Créditos reservados: {{credits}}",
     "additionalCredits": "Créditos adicionales para mensajes entrantes",
     "reserveHelp": "Reserva créditos existentes del equipo para mensajes entrantes en este número.",
+    "amountGreaterThanZero": "Introduce un número mayor que cero.",
     "reserve": "Reservar créditos",
     "saved": "Se han reservado los créditos.",
     "agentActive": "El agente responsable está autorizado a usar créditos prepago para mensajes salientes.",

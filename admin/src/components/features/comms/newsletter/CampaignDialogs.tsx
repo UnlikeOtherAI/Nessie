@@ -39,10 +39,12 @@ export const DuplicateCampaignDialog = ({ campaign, onClose, onDuplicated }: {
   onDuplicated: (id: string) => void
 }) => {
   const { t } = useTranslation('commsNewsletter')
+  const { t: commonT } = useTranslation('common')
   const refusal = useNewsletterRefusal()
   const duplicate = useDuplicateNewsletterCampaign()
   const [name, setName] = useState('')
   const [error, setError] = useState('')
+  const [attempted, setAttempted] = useState(false)
   // Keyed on which campaign, not on its object: the list is re-read under an open dialog.
   const sourceId = campaign?.id ?? null
   const sourceName = campaign?.name ?? ''
@@ -50,9 +52,11 @@ export const DuplicateCampaignDialog = ({ campaign, onClose, onDuplicated }: {
     if (!sourceId) return
     setName(t('duplicate.defaultName', { name: sourceName }).slice(0, NEWSLETTER_LIMITS.nameCharacters))
     setError('')
+    setAttempted(false)
   }, [sourceId, sourceName, t])
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    setAttempted(true)
     if (!campaign || !name.trim()) return
     setError('')
     duplicate.mutateAsync({ id: campaign.id, name: name.trim() })
@@ -62,13 +66,14 @@ export const DuplicateCampaignDialog = ({ campaign, onClose, onDuplicated }: {
   return (
     <Dialog description={t('duplicate.lead')} dismissDisabled={duplicate.isPending} onClose={onClose}
       open={campaign !== null} title={t('duplicate.title')}>
-      <form className="grid gap-4 pt-3" onSubmit={submit}>
-        <FormField label={t('new.name')} required>
+      <form className="grid gap-4 pt-3" noValidate onSubmit={submit}>
+        <FormField error={attempted && !name.trim() ? commonT('required') : undefined}
+          label={t('new.name')} required>
           <Input autoFocus maxLength={NEWSLETTER_LIMITS.nameCharacters}
             onChange={(event) => setName(event.target.value)} value={name} />
         </FormField>
         <FormError>{error}</FormError>
-        <DialogButtons disabled={!name.trim()} label={t('duplicate.confirm')} onClose={onClose} pending={duplicate.isPending} />
+        <DialogButtons label={t('duplicate.confirm')} onClose={onClose} pending={duplicate.isPending} />
       </form>
     </Dialog>
   )
@@ -81,6 +86,7 @@ export const DeleteCampaignDialog = ({ campaign, onClose, onDeleted }: {
   onDeleted: () => void
 }) => {
   const { t } = useTranslation('commsNewsletter')
+  const { t: commonT } = useTranslation('common')
   const refusal = useNewsletterRefusal()
   const remove = useDeleteNewsletterCampaign()
   const [error, setError] = useState('')
@@ -155,10 +161,12 @@ export const SaveTemplateDialog = ({ content, onClose, open }: {
   const save = useSaveNewsletterTemplate()
   const [name, setName] = useState('')
   const [error, setError] = useState('')
+  const [attempted, setAttempted] = useState(false)
   const wanted = name.trim().toLocaleLowerCase()
   const taken = (templates.data ?? []).some((existing) => existing.name.trim().toLocaleLowerCase() === wanted)
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    setAttempted(true)
     if (!name.trim() || taken) return
     setError('')
     save.mutateAsync({ content, name: name.trim() })
@@ -168,13 +176,14 @@ export const SaveTemplateDialog = ({ content, onClose, open }: {
   return (
     <Dialog description={t('template.lead')} dismissDisabled={save.isPending} onClose={onClose} open={open}
       title={t('template.title')}>
-      <form className="grid gap-4 pt-3" onSubmit={submit}>
-        <FormField error={taken ? t('template.taken', { name: name.trim() }) : undefined} label={t('template.name')} required>
+      <form className="grid gap-4 pt-3" noValidate onSubmit={submit}>
+        <FormField error={taken ? t('template.taken', { name: name.trim() })
+          : attempted && !name.trim() ? commonT('required') : undefined} label={t('template.name')} required>
           <Input autoFocus maxLength={NEWSLETTER_LIMITS.templateNameCharacters}
             onChange={(event) => setName(event.target.value)} placeholder={t('template.placeholder')} value={name} />
         </FormField>
         <FormError>{error}</FormError>
-        <DialogButtons disabled={!name.trim() || taken} label={t('template.save')} onClose={onClose}
+        <DialogButtons disabled={taken} label={t('template.save')} onClose={onClose}
           pending={save.isPending} />
       </form>
     </Dialog>

@@ -14,6 +14,7 @@ export const FeedbackComposer = ({ onClose, onSubmitted, open }: {
   onClose: () => void; onSubmitted: () => void; open: boolean
 }) => {
   const { t } = useTranslation('feedback')
+  const { t: commonT } = useTranslation('common')
   const { token } = useAuthSession()
   const createFeedback = useCreateFeedback()
   const { screenshot, setScreenshot } = useShakeFeedback()
@@ -26,7 +27,7 @@ export const FeedbackComposer = ({ onClose, onSubmitted, open }: {
   const [formErrors, setFormErrors] = useState<FormErrors>(EMPTY_FORM_ERRORS)
 
   const busy = submitting || createFeedback.isPending
-  const canSubmit = title.trim().length > 0 && body.trim().length > 0 && !busy
+  const canSubmit = !busy
 
   // A device shake delivers a screenshot via the native shell bridge; pick it up
   // as the attachment and clear it from the shared context.
@@ -57,6 +58,13 @@ export const FeedbackComposer = ({ onClose, onSubmitted, open }: {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     if (!canSubmit) return
+    const requiredErrors: Record<string, string> = {}
+    if (!title.trim()) requiredErrors.title = commonT('required')
+    if (!body.trim()) requiredErrors.body = commonT('required')
+    if (Object.keys(requiredErrors).length > 0) {
+      setFormErrors({ fieldErrors: requiredErrors, formError: undefined })
+      return
+    }
     setSubmitting(true)
     setFormErrors(EMPTY_FORM_ERRORS)
     try {
@@ -79,7 +87,7 @@ export const FeedbackComposer = ({ onClose, onSubmitted, open }: {
 
   return (
     <Dialog dismissDisabled={busy} onClose={onClose} open={open} size="lg" title={t('compose.heading')}>
-      <form onSubmit={handleSubmit}>
+      <form noValidate onSubmit={handleSubmit}>
         <div className="mt-2 text-sm text-[color:var(--tx2)]">
           {t('compose.description')}
         </div>
@@ -87,7 +95,11 @@ export const FeedbackComposer = ({ onClose, onSubmitted, open }: {
         <FormField className="mt-4" error={formErrors.fieldErrors.title} label={t('compose.title')} required>
           <Input
             maxLength={200}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value
+              setTitle(value)
+              if (value.trim()) setFormErrors((current) => ({ ...current, fieldErrors: { ...current.fieldErrors, title: '' } }))
+            }}
             placeholder={t('compose.titlePlaceholder')}
             type="text"
             value={title}
@@ -98,7 +110,11 @@ export const FeedbackComposer = ({ onClose, onSubmitted, open }: {
           <Textarea
             className="min-h-[120px]"
             maxLength={20000}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value
+              setBody(value)
+              if (value.trim()) setFormErrors((current) => ({ ...current, fieldErrors: { ...current.fieldErrors, body: '' } }))
+            }}
             placeholder={t('compose.detailsPlaceholder')}
             value={body}
           />

@@ -13,12 +13,14 @@ import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 
 export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
   const { t } = useTranslation('sms')
+  const { t: commonT } = useTranslation('common')
   const status = useSmsPrepaid(number.teamId!, number.id)
   const action = useSmsAction()
   const check = useSmsAction()
   const busy = action.isPending || check.isPending
   const [credits, setCredits] = useState('')
   const [attempt, setAttempt] = useState<{ signature: string; key: string }>()
+  const [attempted, setAttempted] = useState(false)
   const [saved, setSaved] = useState(false)
   const valid = /^(?:[1-9]\d*(?:\.\d+)?|0\.\d*[1-9]\d*)$/.test(credits) && credits.length <= 80
   return <Section title={t('prepaid.title')} description={t('prepaid.explanation', { team: number.teamName })}>
@@ -35,8 +37,9 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
       <SmsError error={billingActionErrorMessage(check.error) ?? undefined} />
       {number.agentId && <p>{t(status.data?.outgoing === 'active'
         ? 'prepaid.agentActive' : 'prepaid.agentUnavailable')}</p>}
-      {status.data?.incoming !== 'retired' && <form className="grid gap-4" onSubmit={(event) => {
+      {status.data?.incoming !== 'retired' && <form className="grid gap-4" noValidate onSubmit={(event) => {
         event.preventDefault()
+        setAttempted(true)
         if (!valid || busy) return
         const signature = JSON.stringify({ credits, revision: number.revision, agentId: number.agentId })
         const key = attempt?.signature === signature ? attempt.key : crypto.randomUUID()
@@ -45,10 +48,12 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
         action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id + '/prepaid',
           body: { revision: number.revision, idempotencyKey: key, reserveCredits: credits,
             authorizeAgent: false } }, { onSuccess: () => {
-          setCredits(''); setAttempt(undefined); setSaved(true)
+          setCredits(''); setAttempt(undefined); setAttempted(false); setSaved(true)
         } })
       }}>
-        <FormField label={t('prepaid.additionalCredits')} help={t('prepaid.reserveHelp')} required>
+        <FormField error={attempted ? credits.trim() ? (valid ? undefined : t('prepaid.amountGreaterThanZero'))
+          : commonT('required') : undefined}
+          label={t('prepaid.additionalCredits')} help={t('prepaid.reserveHelp')} required>
           <Input inputMode="decimal" value={credits} maxLength={80} disabled={busy}
             onChange={(event) => { setCredits(event.target.value); setSaved(false) }} />
         </FormField>
@@ -56,7 +61,7 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
           : <SmsError error={billingActionErrorMessage(action.error) ?? undefined} />}
         {saved && <p role="status">{t('prepaid.saved')}</p>}
         <div><button type="submit" className="admin-button admin-button-primary"
-          disabled={!valid || busy}>{t('prepaid.reserve')}</button></div>
+          disabled={busy}>{t('prepaid.reserve')}</button></div>
       </form>}
     </>}</SmsQuery>
   </Section>
