@@ -889,12 +889,16 @@ production delivery are outside this gate.
 `test:live-directory` includes `admin/test/clients-directory.test.ts` and
 `api/test/clients-directory-db.test.ts`: exact-row cache replacement, insertion,
 removal, coalescing, selected-team fences, stage names, transactional rollback
-and the contact-list presenter boundary. Export `DATABASE_URL` and run through
-Turbo, with the Clients directory migration applied.
+and the exact contact-list/endpoint/mail/stage presenter boundaries. Include
+`@nessie/runtime` for the owner/team non-durable replay regression. Export
+`DATABASE_URL` and run through Turbo, with the Clients directory migrations applied.
 `@nessie/admin test:e2e:clients-directory` drives the real admin shell at 1280
 and 390 px against controlled HTTP/WebSocket boundaries. Evidence belongs in
 `CLIENTS_DIRECTORY_EVIDENCE_DIR` outside the worktree;
-`CLIENTS_DIRECTORY_BASELINE=1` captures the base revision's stale states.
+`CLIENTS_DIRECTORY_BASELINE=1` captures the base revision's stale states. It
+covers the Clients menu, contact-list title, mailbox listing and header, Channels
+list, Add channel catalogue and live mailbox selector, lifecycle dashboard and
+Inbox stage chips. It checks metadata hints cause no collection reads.
 UOA reference-only webhook authentication/team mapping and the profile-authority
 migration use the API `test:live-directory` gate, including
 `uoa-directory-webhook.test.ts` and `uoa-profile-mirror.test.ts`, with an exported
