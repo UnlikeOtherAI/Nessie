@@ -46,6 +46,41 @@ its own state. A project rename also replaces that project's cached channel
 breadcrumb names. Only mounted project-directory pages refetch; the whole
 project and channel catalogues do not.
 
+## Documents records
+
+Knowledge spaces, page/folder metadata, space membership and page shares publish
+`directory.updated` through transactional PostgreSQL triggers. This covers native
+HTTP writes, worker tools, provisioning, imports and cross-space transfers,
+including their direct storage writes. Notifications contain only resource ids;
+titles, bodies and access lists never cross the team notification lane. The team
+comes from the space owner's agent, or the non-root owning project, matching
+`knowledgeSpaceInTeamWhere`. A cross-team transfer notifies both owning teams.
+A rollback delivers nothing. Autosaves that only advance version pointers do
+not notify the directory.
+
+The shared team-query activity bridge coalesces listeners into one exact
+`GET /api/knowledge-base/directory/pages/:id` or `spaces/:id` metadata read.
+These presenters retain selected-team, live space/share access and retained
+version-source checks. Page responses reuse the body-free summary projection;
+space responses provide one viewer-specific Finder root row. No full tree,
+space catalogue or database reload is used.
+
+The adapter repairs loaded Finder trees, parent child ids, the project Docs
+projection, space/root rows, Get Info titles, project Recent documents and
+Latest/Shared with me captions. Standalone document windows use the same bridge
+and update their page and browser-window titles. Added rows enter
+only entitled corpora; a page share cannot insert a private page into an ordinary
+space tree. A move removes the row from its previous space and updates the new
+space. A refused or deleted resource removes the cached row. Mounted editor
+metadata changes preserve its loaded body. Late reads from a retired team
+are discarded. Space names and ancestor-folder captions in virtual rows use
+the same exact-row updates.
+
+These events use the existing non-durable team lane. An uninterrupted activity
+socket receives committed updates. Directory metadata is not replayed after a
+disconnection; ordinary fresh route reads recover the current state. External knowledge providers are covered only when their sync
+writes enter the native knowledge tables.
+
 ## Clients metadata
 
 The Clients shell uses the same activity WebSocket in every route. Contact
@@ -104,13 +139,6 @@ These are separate paths, not guarantees supplied by the events above:
   entire UOA organisation roster for each notification. Local account creation
   and SSO provisioning also need a person-directory producer; they are not
   covered by `agent.updated`.
-- Documents spaces, folders and document titles use the knowledge provider's
-  creation/version/move/delete paths. Document collaboration events concern
-  an open document; they are not a menu-wide directory producer. A knowledge
-  metadata event must be emitted after commit from every provider write path,
-  then read one entitled page/space and repair the corresponding tree branch,
-  including old and new parents for a move. The project Docs menu must reuse
-  that same Finder projection.
 - Machine-authored channel/project changes and agent creation/updates made by
   worker tools need publication from their shared mutation owners. Existing
   tool-policy and deletion `agent.updated` producers continue to work, but

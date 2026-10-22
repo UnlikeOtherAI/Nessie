@@ -1,0 +1,49 @@
+import type { QueryClient } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
+import { KnowledgeDirectoryPageSchema, KnowledgeDirectorySpaceSchema,
+  type DirectoryUpdatedEvent } from '@nessie/schemas'
+import type { ApiClient } from '../../lib/api-client'
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { cacheKnowledgePage, cacheKnowledgeSpace } from './directory-cache'
+
+type KnowledgeEvent = Extract<DirectoryUpdatedEvent, { kind: 'knowledge-page' | 'knowledge-space' }>
+const pending = new WeakMap<QueryClient, Map<string, { event: object; dirty: boolean; promise: Promise<void> }>>()
+
+/** Every subscriber shares a single read; later writes during that read schedule one more. */
+export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, event: KnowledgeEvent): Promise<void> => {
+  const content = readTeamContentContext()
+  if (!content.key) return Promise.resolve()
+  let reads = pending.get(cache)
+  if (!reads) { reads = new Map(); pending.set(cache, reads) }
+  const key = `${content.generation}:${event.kind}:${event.id}`
+  const current = reads.get(key)
+  if (current) {
+    if (current.event !== event) { current.event = event; current.dirty = true }
+    return current.promise
+  }
+  const entry = { event, dirty: false, promise: Promise.resolve() }
+  entry.promise = (async () => {
+    do {
+      entry.dirty = false
+      try {
+        if (event.kind === 'knowledge-page') {
+          const row = await api.get(`/api/knowledge-base/directory/pages/${event.id}`, KnowledgeDirectoryPageSchema)
+          if (!isCurrentTeamContent(content)) return
+          cacheKnowledgePage(cache, event.id, row)
+        } else {
+          const row = await api.get(`/api/knowledge-base/directory/spaces/${event.id}`, KnowledgeDirectorySpaceSchema)
+          if (!isCurrentTeamContent(content)) return
+          cacheKnowledgeSpace(cache, event.id, row)
+        }
+      } catch (error) {
+        if (!isCurrentTeamContent(content)) return
+        if (error instanceof ApiClientError && [403,404].includes(error.status)) {
+          if (event.kind === 'knowledge-page') cacheKnowledgePage(cache, event.id, null)
+          else cacheKnowledgeSpace(cache, event.id, null)
+        } else throw error
+      }
+    } while (entry.dirty && isCurrentTeamContent(content))
+  })().finally(() => reads.delete(key))
+  reads.set(key, entry)
+  return entry.promise
+}
