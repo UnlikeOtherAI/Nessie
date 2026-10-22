@@ -411,3 +411,29 @@ in [design-system.md](design-system.md) → "The help rail".
 Organization decisions continue to use `inference_providers` and
 `inference_models`. Team decisions are persisted by the immutable
 `20260920120000_team_inference_model_availability` migration.
+
+## Customer price disclosure
+
+Admin → AI models uses the Ledger model alias as the collapsed row label. Each
+row has a keyboard-accessible disclosure button; clicking the row also opens it.
+Test and availability controls remain independent. Details show the published
+model name, provider identity and UOA-rated credits per million input/output
+tokens, cached input when supplied, and labelled conditional price dimensions.
+
+`POST /api/inference/model-prices` accepts at most 100 provider/model pairs from
+the current org administrator. It loads fresh authenticated Ledger service cards
+for the allowed chat catalogue and sends those backend cards to UOA's
+`POST /billing/v1/model-prices` with the selected team's exact subject. UOA alone
+selects current monthly contract/tariff terms and converts USD cost to credits.
+Nessie verifies product/org/team/user, ordered model pairs, credit units and the
+five-minute expiry. Raw costs and private terms never reach the browser.
+Organisation availability scope does not imply an organisation-wide price: the
+page explicitly says prices use the selected team's current terms.
+
+A missing side stays unknown. Non-token, unsupported currency, dynamic and
+invalid prices are unavailable, never zero. Structured peak/off-peak rates
+retain their provider conditions; no schedule is inferred from a label. Expired
+conditional evidence is withheld. Prices refresh each minute and on focus;
+expired UOA quotes are not displayed. These advisory rates do not reserve
+credits or freeze a future charge. Actual settlement remains UOA-owned and
+uses independent Ledger receipt evidence.
