@@ -11,6 +11,7 @@ import {
   type WsEventMessage,
 } from '@nessie/runtime'
 import type { DocumentSseEventName, SseEvent, UoaSessionIdentity, WsScope } from '@nessie/schemas'
+import { initializeWsDirectoryCursor } from './ws-directory-registration.js'
 import { createWsDirectoryRecovery } from './ws-directory-recovery.js'
 import { createConnectionHydration } from './connection-hydration.js'
 import { createRealtimeDeliveryEntitlements } from './delivery-entitlements.js'
@@ -331,7 +332,7 @@ export const createRealtimeHub = async (input: {
         ts?: string
       },
     ): Promise<WsEventMessage> => transport.publishWs(scopes, input),
-    registerWsConnection: async (
+    registerWsConnection: (
       input: {
         close: (code: number, reason: string) => void
         organizationId: string
@@ -340,7 +341,7 @@ export const createRealtimeHub = async (input: {
         uoaIdentity?: UoaSessionIdentity
         userId: string
       },
-    ): Promise<WsConnection> => {
+    ): WsConnection => {
       const connection: WsConnection = {
         close: input.close,
         organizationId: input.organizationId,
@@ -350,9 +351,8 @@ export const createRealtimeHub = async (input: {
         uoaIdentity: input.uoaIdentity,
         userId: input.userId,
       }
-      if (connection.teamId) connection.directoryEventId = await readTeamDirectoryCursor(pool,
-        { organizationId: connection.organizationId, teamId: connection.teamId })
       wsConnections.add(connection)
+      initializeWsDirectoryCursor(connection, wsConnections, scope => readTeamDirectoryCursor(pool, scope))
       return connection
     },
     removeWsConnection: (connection: WsConnection): void => {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createWsNotificationDelivery } from '../src/realtime/notification-delivery.js'
 import { createWsDirectoryRecovery } from '../src/realtime/ws-directory-recovery.js'
 import type { WsConnection } from '../src/realtime/notification-delivery.js'
 import type { RealtimeReplayEvent, WsEventMessage } from '@nessie/runtime'
@@ -59,6 +60,50 @@ test('replay failure closes the socket for recovery instead of advancing past th
   await createWsDirectoryRecovery({ connections: state.connections, canReadTeam: async () => true,
     invalidateDisplays: async () => {}, readAfter: async () => { throw new Error('database unavailable') } }).recoverAll()
   assert.equal(state.connection.directoryEventId, 1n)
+  assert.deepEqual(state.closed, [1012])
+  assert.equal(state.connections.size, 0)
+})
+
+test('registration retains an initializing change and does not resurrect a closed socket', async () => {
+  const { initializeWsDirectoryCursor } = await import('../src/realtime/ws-directory-registration.js')
+  const state = fixture()
+  let release!: (cursor: bigint) => void
+  initializeWsDirectoryCursor(state.connection, state.connections, () => new Promise(resolve => { release = resolve }))
+  await Promise.resolve()
+  assert.equal(state.connection.directoryInitializing, true)
+  const delivery = createWsNotificationDelivery({})
+  delivery.wsConnections.add(state.connection)
+  state.connection.scopes = []
+  await delivery.deliverNotification({ kind: 'ws', eventId: '2', message: message('person-2'),
+    scopes: [{ kind: 'team', organizationId: 'org', teamId: 'team' }] })
+  assert.deepEqual(state.sent, [])
+  assert.equal(state.connection.directoryPending?.length, 1)
+  state.connection.scopes = [{ kind: 'team', organizationId: 'org', teamId: 'team' }]
+  release(2n)
+  await state.connection.directoryReady
+  assert.equal(state.connection.directoryEventId, 1n)
+  await createWsDirectoryRecovery({ connections: state.connections, canReadTeam: async () => true,
+    invalidateDisplays: async () => {}, readAfter: async input => {
+      assert.equal(input.afterEventId, 1n)
+      return { events: [row(2n)], truncated: false }
+    } }).recover(state.connection)
+  assert.deepEqual(state.sent, [message('person-2')])
+
+  const closed = fixture()
+  initializeWsDirectoryCursor(closed.connection, closed.connections, () => new Promise(resolve => { release = resolve }))
+  await Promise.resolve()
+  closed.connections.delete(closed.connection)
+  release(9n)
+  await closed.connection.directoryReady
+  assert.equal(closed.connections.size, 0)
+  assert.equal(closed.connection.directoryEventId, 1n)
+})
+
+test('a failed cursor query is handled for synchronous registration callers', async () => {
+  const { initializeWsDirectoryCursor } = await import('../src/realtime/ws-directory-registration.js')
+  const state = fixture()
+  initializeWsDirectoryCursor(state.connection, state.connections, async () => { throw new Error('offline') })
+  await state.connection.directoryReady
   assert.deepEqual(state.closed, [1012])
   assert.equal(state.connections.size, 0)
 })

@@ -13,7 +13,9 @@ export const createWsDirectoryRecovery = (input: {
   const subscribed = (connection: WsConnection) => connection.scopes.some(scope => scope.kind === 'team'
     && scope.organizationId === connection.organizationId && scope.teamId === connection.teamId)
   const recover = async (connection: WsConnection): Promise<void> => {
-    if (!connection.teamId || connection.directoryRecovering || !subscribed(connection)) return
+    await connection.directoryReady
+    if (!input.connections.has(connection) || !connection.teamId
+      || connection.directoryRecovering || !subscribed(connection)) return
     connection.directoryRecovering = true
     connection.directoryPending = []
     try {
