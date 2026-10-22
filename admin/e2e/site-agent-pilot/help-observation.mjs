@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { inspectedControl } from './observation-turn.mjs'
+import { openChatDoorway } from './header-doorway.mjs'
 
-/** Hidden Chat stays busy until its final answer; Help/Chat presentation never changes its host page. */
+/** Without page guidance, a Help request keeps the direct Chat surface available on the same host page. */
 export const verifyHelpObservation = async ({ page, frame, send, requests, until, directory, width }) => {
   const first = requests.length
   let release, continued = false
@@ -14,34 +15,31 @@ export const verifyHelpObservation = async ({ page, frame, send, requests, until
       assert.deepEqual(input.result, { name: 'help_show', status: 'dispatched' })
       continued = true
       await completion
-      return { reply: 'The page help is open.' }
+      return { reply: 'Chat is ready.' }
     },
   ])
   try {
-    const help = page.getByRole('tab', { name: 'Help', exact: true })
-    await page.waitForFunction(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Help')
-    assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'false')
-    assert.equal(await help.evaluate((tab) => tab === document.activeElement), true)
-    await page.getByText('Copy the installation script to the registered site.', { exact: true }).waitFor()
+    assert.equal(await page.getByRole('tablist', { name: 'Help and chat', exact: true }).count(), 0,
+      'A page without written guidance has no Help/Chat tabs')
+    await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
     await until(() => continued, 'The help action did not continue with its original page outcome')
-    assert.equal(await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible(), false)
-    await frame.getByRole('button', { name: 'Stop', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
-    await page.screenshot({ path: resolve(directory, `global-help-${width}.png`), animations: 'disabled' })
+    assert.equal(await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible(), true,
+      'Chat stays visible when no page help exists')
+    await frame.getByRole('button', { name: 'Stop', exact: true }).waitFor()
+    await page.screenshot({ path: resolve(directory, `global-chat-only-${width}.png`), animations: 'disabled' })
     release()
-    // Include hidden nodes and use attachment, never geometry/RAF polling in a hidden iframe.
-    await frame.getByText('The page help is open.', { exact: true }).waitFor({ state: 'attached' })
+    // Wait for the original model turn to finish on the same host page.
+    await frame.getByText('Chat is ready.', { exact: true }).waitFor({ state: 'attached' })
     await frame.getByRole('button', { name: 'Send', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
     await frame.getByRole('button', { name: 'Stop', exact: true, includeHidden: true }).waitFor({ state: 'detached' })
     assert.equal(await frame.getByRole('alert', { includeHidden: true }).count(), 0)
-    assert.equal(await help.getAttribute('aria-selected'), 'true')
-    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     await frame.getByRole('button', { name: 'Send', exact: true }).waitFor()
-    await frame.getByText('The page help is open.', { exact: true }).waitFor()
+    await frame.getByText('Chat is ready.', { exact: true }).waitFor()
     await send('Continue in Chat.', [(input) => {
       assert.equal(input.page.epoch, requests[first].page.epoch, 'Returning to Chat must retain the admitted host page')
-      return { reply: 'Chat is ready.' }
+      return { reply: 'I can help with the current page.' }
     }])
-    await frame.getByText('Chat is ready.', { exact: true }).waitFor()
+    await frame.getByText('I can help with the current page.', { exact: true }).waitFor()
     assert.equal(requests.length - first, 3)
     assert.equal(await frame.getByRole('alert').count(), 0)
   } finally { release() }
@@ -74,8 +72,7 @@ export const verifyContentQueryObservation = async ({ page, frame, send, request
   await page.getByTestId('global-queue').filter({ hasText: 'later' }).waitFor()
   await frame.getByText('The new queue is open and its old control was refused.', { exact: true }).waitFor({ state: 'attached' })
   if (!await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible()) {
-    await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
-    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await openChatDoorway(page, { hasHelp: false })
   }
   await frame.getByRole('button', { name: 'Send', exact: true }).waitFor()
   assert.equal(requests.length - first, 4)
