@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AgentIdSchema, ChannelIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema, UserIdSchema, ProjectIdSchema } from './ids.js'
+import { AgentIdSchema, ChannelIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema, UserIdSchema, ProjectIdSchema, KnowledgePageIdSchema, KnowledgeSpaceIdSchema } from './ids.js'
 import { AgentStatusSchema, RunStatusSchema, TaskStatusSchema } from './lifecycle.js'
 import { MessageRoleSchema } from './messaging.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
@@ -290,6 +290,6 @@ export type ConversationUpdatedEvent = z.infer<typeof ConversationUpdatedEventSc
 /** Menu metadata changed. The recipient reads one resource through its own entitlement. */
 export const DirectoryUpdatedEventSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('channel'), id: ChannelIdSchema }),
-  z.object({ kind: z.literal('project'), id: ProjectIdSchema }),
+  z.object({ kind: z.literal('project'), id: ProjectIdSchema, KnowledgePageIdSchema, KnowledgeSpaceIdSchema }),
 ])
 export type DirectoryUpdatedEvent = z.infer<typeof DirectoryUpdatedEventSchema>
