@@ -119,7 +119,7 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
   Object.assign(process.env, settings)
   let substitute = false, interaction = false
   const claims = { active: { orgId: f.identity.organizationId, teamId: f.identity.teamId },
-    sub: f.identity.subject, tv: f.identity.tokenVersion, domain: settings.UOA_DOMAIN,
+    sub: f.identity.subject, email: 'synthetic@example.test', tv: f.identity.tokenVersion, domain: settings.UOA_DOMAIN,
     client_id: createHash('sha256').update(settings.UOA_DOMAIN + settings.UOA_CLIENT_SECRET).digest('hex'),
     assurance_id: f.proof.assuranceId, assurance_connection_id: f.proof.connectionId,
     org: { org_id: f.identity.organizationId, org_role: 'member', teams: [f.identity.teamId],

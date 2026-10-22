@@ -78,14 +78,9 @@ export const confirmUoaTeamSwitchAccess = async (
 }
 
 /**
- * Idempotently materialize the local org/project/team for the team UOA
- * itself proved in an authenticated response, so the session binding can then
- * resolve it. Two callers, one implementation: an explicit switch (through
- * `materializeUoaTeamSwitch`, which first pins the response to the
- * requested target) and an ordinary refresh whose successor carries a drifted
- * team — adopting that drift has to land somewhere real or fail closed,
- * exactly as a switch does. This deliberately runs after UOA returns so role
- * mapping uses the authoritative claims rather than fabricated source data.
+ * Materialize only the exact team UOA proved through an explicit supported
+ * switch or a new authorized team/invitation flow. Ordinary refresh cannot
+ * adopt scope drift; proof-bearing target changes require fresh authorization.
  */
 export type MaterializeUoaTeamInput = {
   identity: UoaSessionExchange['identity']

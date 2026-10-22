@@ -106,7 +106,7 @@ test('UOA locale write requires the namespace response to confirm the stored cho
   })
 })
 
-test('refreshUoaSession sends the exact refresh contract and accepts a monotonic epoch', async () => {
+test('refreshUoaSession sends the exact refresh contract and retains its exact epoch', async () => {
   await withUoaEnv(async () => {
     const urls: string[] = []
     const refreshed = await refreshUoaSession({
@@ -245,7 +245,7 @@ test('refreshUoaSession sends the explicit team-switch grant and requires the ex
               team_roles: { 'team-target': 'member' },
               teams: ['team-target'],
             },
-            tv: 8,
+            tv: 7,
           }),
           expires_in: 1_800,
           refresh_token: 'uoa-refresh-2',
@@ -369,7 +369,7 @@ test('refreshUoaSession refuses ordinary refresh scope drift', async () => {
   })
 })
 
-test('refreshUoaSession rejects changed subjects and regressed epochs definitively', async () => {
+test('refreshUoaSession rejects changed subjects and epochs definitively', async () => {
   await withUoaEnv(async () => {
     for (const claims of [
       { sub: 'different-user' },
