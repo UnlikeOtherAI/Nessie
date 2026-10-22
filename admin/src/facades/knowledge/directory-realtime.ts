@@ -56,15 +56,17 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
       } catch (error) {
         if (!isCurrentTeamContent(content)) return
         if (error instanceof ApiClientError && [403,404].includes(error.status)) {
+          const pages = loadedKnowledgePages(cache, event.kind === 'knowledge-page' ? event.spaceId : event.id,
+            event.kind === 'knowledge-page' ? event.id : undefined)
           if (event.kind === 'knowledge-page') cacheKnowledgePage(cache, event.id, null)
-          else {
-            const pages = loadedKnowledgePages(cache, event.id)
-            cacheKnowledgeSpace(cache, event.id, null)
-            // A page grant can survive loss of whole-space access. Recheck only loaded rows.
-            for (const id of pages) {
-              await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id, spaceId: event.id })
-              if (!isCurrentTeamContent(content)) return
-            }
+          else cacheKnowledgeSpace(cache, event.id, null)
+          // Descendants may have separate grants. Retire stale metadata, then recheck only loaded rows.
+          for (const id of pages) cacheKnowledgePage(cache, id, null)
+          for (const id of pages) {
+            await refreshKnowledgeDirectory(cache, api, {
+              kind: 'knowledge-page', id, spaceId: event.kind === 'knowledge-page' ? event.spaceId : event.id,
+            })
+            if (!isCurrentTeamContent(content)) return
           }
         } else throw error
       }
