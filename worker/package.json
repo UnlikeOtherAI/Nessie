@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:live-directory": "node --test --test-concurrency=1 --import tsx src/run/mention-people.test.ts",
     "test:calls": "node --test --test-concurrency=1 --import tsx test/call-ring-dispatch.test.ts test/db/call-lifecycle.test.ts test/db/call-agent-tools.test.ts",
     "test:board-source-authority": "node --test --test-concurrency=1 --import tsx test/board-source-attempt-state-db.test.ts test/board-source-sync-activity.test.ts test/board-source-managed-schema.test.ts test/board-source-contention.test.ts test/board-source-webhook-secrets.test.ts test/db/board-source-worker-lifecycle.test.ts test/db/board-source-scheduling.test.ts",
     "test:run-authority": "node --test --test-concurrency=1 --import tsx test/human-authority.test.ts",
