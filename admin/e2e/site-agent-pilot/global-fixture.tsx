@@ -30,7 +30,7 @@ const record: SiteAgentInstallation = { id: '78000000-0000-4000-8000-00000000002
   agentId: '78000000-0000-4000-8000-000000000022', publicId, name: 'Journey product',
   frontendOrigin: 'https://journey.example.test', instructions: '', state: 'draft', createdAt: '2026-10-21T00:00:00Z' }
 const writes: string[] = []
-Object.assign(window, { __siteAgentJourneyFixture: { record, writes, events: [] } })
+Object.assign(window, { __siteAgentJourneyFixture: { record, writes } })
 const invited: { email: string; name?: string }[] = []
 Object.assign(window, { __siteAgentInviteFixture: { invited } })
 const page = (items: unknown[], permissions: unknown) => ({ data: { items, permissions },

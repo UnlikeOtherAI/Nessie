@@ -70,7 +70,6 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
         .evaluate((element) => ({ hidden: element.hidden,
           display: getComputedStyle(element).display })).catch(() => null),
       writes: await page.evaluate(() => window.__siteAgentJourneyFixture.writes).catch(() => []),
-      events: await page.evaluate(() => window.__siteAgentJourneyFixture.events).catch(() => []),
     }), { cause: error }) })
   await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor({ state: 'visible' })
   assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'true')
