@@ -51,7 +51,7 @@ navigation or overlay mechanics.
   `features/channels/panels/ChannelFilesPanel.tsx:22,58`,
   `ChannelAgentPanel.tsx:60`, `ChannelPersonalAssistantPresences.tsx:50`, and
   `features/browser-cloud/{AgentBrowserPanel.tsx:62,CloudBrowserPanel.tsx:102,MyBrowserLoginsPanel.tsx:23}`.
-  These are candidates for contextual-frame review, not confirmed defects.
+  Their final ownership decisions appear below; raw classes alone do not establish a defect.
 - ChannelFilesPanel nests three bordered facts inside a framed aside
   (`:61` onward). That conflicts with the documented no-box-inside-box rule,
   The scope aside now uses Card and KeyValueList, removing nested frames while
@@ -82,29 +82,46 @@ admin-wrapper migration is proposed there. Desktop/mobile embed hosted admin
 and share screen-bar contracts; native wrapper work is not justified by this
 audit. Native builds and release actions are out of scope.
 
-## Proposed implementation and screenshot gate
+## Verified changed surfaces
 
-Raw card candidates remain only candidates: contextual framing must have an
-observable benefit before consolidation. The table consolidation below owns
-the compact variant through DataTable. Channel Files is reachable through
-ChannelTabBar and ConversationDetails; its facts now use KeyValueList inside
-Card. Baseline/final browser verification remains pending.
+Actual base and final routes were captured headlessly at 1280×900 and 390×900,
+with the Nebula theme, en-GB locale and matching deterministic API fixtures.
+The shared rendered owners and real navigation hosts run in the normal SPA;
+these are not isolated primitive demonstrations.
 
-Before any product edit, capture actual base and final routes at 1280px and
-390px, same theme and fixture data. Required candidate coverage:
-
-| Group | Journey and materially different states | Existing starting point |
+| Group | Actual hosts and states | Matching evidence |
 | --- | --- | --- |
-| Channel Files | Channel/conversation entry → Files; channel and private-assistant scope; narrow stacked layout | Actual channel route; inspect reachability before adding fixtures |
-| Browser cards | Settings browser home → personal/team sessions → saved logins; empty/loading/connected/error and logins visible | `admin/e2e/browser-cloud/run.mjs`, browser-cloud-validation fixture |
-| Agent/channel panels | Open conversation → agent panel; available/unavailable and personal assistant presence | `admin/e2e/channel-agent-controls/run.mjs` |
-| Embedded tables | Project dashboard, channel workspace, message and Documents reader → table → expand dialog; empty/limited rows and overflow | `admin/e2e/dashboard-designer/run.mjs` |
-| Ops health (candidate) | Authorized Admin entry → health; populated/empty/problem groups | Actual authorized route; no coverage asserted |
+| Embedded tables | Project dashboard, channel workspace, message embed and Documents reader; populated/empty, inline/expanded, populated scrolled | 40 images per revision; 80 total |
+| Channel Files | Shared channel and private assistant; desktop/phone overview plus complete phone Scope after scrolling | 6 images per revision; 12 total |
 
-Screenshots must show complete changed journeys and states directly in the
-final PR description. Primitive demos are insufficient. Read the testing
-standard and focused gates before running focused checks. No heavy process,
-dev server, test suite, or build was started for this audit.
+All 40 table pairs have matching dimensions. 23 pairs are pixel-identical;
+the remaining pairs differ by 1–81 pixels. Both Documents populated inline
+pairs are pixel-identical after preserving the original collapsed-border
+geometry. Host typography, including the Documents reader's inherited prose
+styles, remains in charge. Files changes deliberately remove nested fact
+frames; the paired phone Scope images show every old box and the complete
+replacement facts and explanation above the bottom navigation.
+
+The comparison manifests record SHA-256 hashes, dimensions, changed pixels and
+maximum channel differences. Failed startup diagnostics are excluded from
+passing evidence. Browser/session prerequisites and all assertions completed;
+no native app, provider, database or production behavior is inferred from
+these controlled browser journeys.
+
+Verification ran on Windows Maxis: 25/25 local content-kit rendering tests;
+scoped ESLint over changed product, test and harness files with zero warnings;
+full admin source/e2e/Vite TypeScript checking with a 5 GiB heap; and translation
+lint across en-GB, en-US, cs, de, fr, it and es. Schemas, client-core, billing
+protocol and spreadsheet development dependencies were built for the normal
+SPA, without a production admin bundle or unrelated native build.
+
+Product baseline files were read from `c004348f7c26cf22320839e6be87bbb18ed1874b`.
+Final captures used the integrated validation tree rooted at `da13088fae`
+(root `bc3287bef1` plus surface work), with final product correction
+`1c71309ed3` and the settled, read-only harness through `1e4d7eb679`.
+Files scrolling coverage comes from `c74f93d3a4`; source line wrapping changes
+no capture behavior. All remaining raw-shell decisions below are source
+reviews of unmodified surfaces, not claims of additional browser runs.
 
 ## Implemented table ownership
 
@@ -114,7 +131,11 @@ spacing, truncation and row separators. Column `title(row)` supplies the full
 formatted value; `viewportClassName` supplies owning flex geometry. Ordinary
 record presentation remains the default. TableWidgetView delegates columns,
 rows and expansion to this owner while retaining dataset sorting, formatting,
-row limits and the extra-row notice. Browser verification is pending.
+row limits and the extra-row notice. Embedded tables use an accessible table
+label rather than a hidden caption: live DOM measurement showed the caption
+added a 1px gap before the first body row under Documents' collapsed-border
+prose styles. Removing it restored the original geometry without changing
+record-table captions or adding a compensating style.
 
 ## Raw-shell decisions
 
