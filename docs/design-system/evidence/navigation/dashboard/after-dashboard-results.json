@@ -1,0 +1,16 @@
+[
+  {
+    "width": 1280,
+    "phase": "after",
+    "backToOverview": true,
+    "noExtraHistory": true,
+    "stalePhoneRectangle": false
+  },
+  {
+    "width": 390,
+    "phase": "after",
+    "backToOverview": true,
+    "noExtraHistory": true,
+    "stalePhoneRectangle": false
+  }
+]

@@ -24,7 +24,14 @@ import { ModelChoicesEditor } from '../../src/pages/admin/ModelChoicesPage'
 import { SiteAgentsPage } from '../../src/pages/admin/SiteAgentsPage'
 import { AGENT_ID } from './fixture-data'
 import { client, installSession } from './fixture-server'
+import { NewAgentPage } from '../../src/pages/AgentDetailPage'
+import { ChannelsPage } from '../../src/pages/ChannelsPage'
+import { NavigationAgentDestination } from '../support/NavigationAgentDestination'
+import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
+import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
+import { withModelAccountAnswers } from '../support/model-account-client'
 import '../../src/styles.css'
+import '../../src/providers/notifications.css'
 
 /**
  * Simple and Advanced agent setup in the real components over a stubbed API
@@ -48,7 +55,9 @@ import '../../src/styles.css'
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'new'
 
-installSession()
+const navigationJourney = params.get('navigation') === '1'
+const basename = params.get('basename') ?? '/'
+installSession({ preserveStorage: navigationJourney })
 
 const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   funding?: ReturnType<typeof useAgentModelFunding>['data'] }) => {
@@ -83,13 +92,12 @@ const SettingsScenario = () => {
     ? <SettingsForm agent={agent.data} funding={funding.data} /> : null
 }
 
-const framed = (body: ReactNode) => (
-  <LocalBackProvider>
-    <ToastProvider>
-      <div data-ready="true" style={{ background: 'var(--main)', color: 'var(--tx)', minHeight: '100vh' }}>{body}</div>
-    </ToastProvider>
-  </LocalBackProvider>
-)
+const framed = (body: ReactNode) => {
+  const content = <ToastProvider>
+    <div data-ready="true" style={{ background: 'var(--main)', color: 'var(--tx)', minHeight: '100vh' }}>{body}</div>
+  </ToastProvider>
+  return navigationJourney ? content : <LocalBackProvider>{content}</LocalBackProvider>
+}
 
 const entry = (() => {
   switch (scenario) {
@@ -101,18 +109,22 @@ const entry = (() => {
   }
 })()
 
-const router = createMemoryRouter([
+const routeDefinitions = [
+  { element: framed(<div className="h-screen"><ChannelsPage /></div>), path: '/channels/:channelId' },
+  { element: framed(<ConnectionsPage />), path: '/settings/accounts' },
   { element: framed(<div className="h-screen"><AgentsList /></div>), path: '/admin/agents' },
   { element: framed(<div className="h-screen"><SiteAgentsPage /></div>), path: '/admin/site-agents' },
   {
     element: framed(
       <div className="h-screen">
-        <NewAgentFlow onBack={() => undefined} onCreated={() => undefined} />
+        {navigationJourney ? <NewAgentPage />
+          : <NewAgentFlow onBack={() => undefined} onCreated={() => undefined} />}
       </div>,
     ),
     path: '/admin/agents/new',
   },
-  { element: framed(<SettingsScenario />), path: '/admin/agents/:agentId' },
+  { element: framed(navigationJourney ? <NavigationAgentDestination /> : <SettingsScenario />),
+    path: '/admin/agents/:agentId' },
   { element: framed(<div className="h-screen"><ModelLevelsPage /></div>), path: '/admin/advanced/model-levels' },
   // The organisation's Simple choices, as the AI models page mounts them, over the fixture's stubbed settings.
   {
@@ -125,7 +137,10 @@ const router = createMemoryRouter([
   },
   // A doorway followed out of the screen under test lands here, and says where it went.
   { element: framed(<p data-testid="left-to">left</p>), path: '*' },
-], { initialEntries: [entry] })
+]
+const router = createMemoryRouter(navigationJourney
+  ? [{ element: <NavigationFixtureFrame />, children: routeDefinitions }] : routeDefinitions,
+{ basename, initialEntries: [`${basename === '/' ? '' : basename}${params.get('at') ?? entry}`] })
 Object.assign(window, { __agentSetupRouter: router })
 
 // The fixture exposes the real page tools to its runner without registering a
@@ -219,7 +234,7 @@ await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
-      <ApiClientProvider client={client}>
+      <ApiClientProvider client={navigationJourney ? withModelAccountAnswers(client) : client}>
         <SignedIn>
           <AgentIdentityProvider>
             <RouterProvider router={router} />

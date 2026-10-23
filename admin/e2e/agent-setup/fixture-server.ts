@@ -68,6 +68,7 @@ const state = {
 }
 Object.assign(window, { __agentSetupFixture: state })
 
+const navigationReader = params.get('navigation') === '1' && params.get('readonly') === '1'
 const me = () => ({
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
   context: { bootstrapMode: false, organizationId: ORG, projectId: PROJECT, teamId: TEAM },
@@ -75,10 +76,10 @@ const me = () => ({
   user: {
     displayName: 'Ondrej Rafaj',
     email: 'ondrej@example.test',
-    id: USER,
+    id: navigationReader ? '71000000-0000-4000-8000-000000000099' : USER,
     preferences: state.preferences,
-    roleIds: ['owner'],
-    superAdmin,
+    roleIds: navigationReader ? ['member'] : ['owner'],
+    superAdmin: navigationReader ? false : superAdmin,
   },
 })
 
@@ -269,9 +270,9 @@ const designerStream = (signal: AbortSignal | null | undefined): ReadableStream<
 })
 
 /** The session read and the Designer's stream, which the app fetches without the API client. */
-export const installSession = () => {
+export const installSession = ({ preserveStorage = false }: { preserveStorage?: boolean } = {}) => {
   try {
-    window.localStorage.clear()
+    if (!preserveStorage) window.localStorage.clear()
     window.localStorage.setItem('nessie.admin.token', 'agent-setup-e2e')
   } catch {
     // A fixture without storage still renders.
@@ -287,7 +288,11 @@ export const installSession = () => {
       state.preferences = { ...state.preferences, ...body }
       return Response.json({ data: me() })
     }
-    if (path === '/api/events/stream') {
+    if (params.get('navigation') === '1' && path.startsWith('/api/threads/') && path.endsWith('/thinking')) {
+      return Response.json({ data: { runs: [] } })
+    }
+    if (path === '/api/events/stream' || (params.get('navigation') === '1'
+      && path.startsWith('/api/threads/') && path.endsWith('/stream'))) {
       return new Response(new ReadableStream<Uint8Array>(), { headers: { 'content-type': 'text/event-stream' } })
     }
     if (path === '/api/designer/chat') {

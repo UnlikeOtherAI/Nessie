@@ -1,0 +1,84 @@
+{
+  "selection": {
+    "family": "task-set",
+    "state": "draft",
+    "source": false
+  },
+  "path": "/admin/automations/batch-jobs/77000000-0000-4000-8000-000000000001",
+  "setup": "Open the page and wait for Delivery research and the two item rows.",
+  "generation": 9,
+  "descriptor": {
+    "layer": "admin:2:admin:task-set",
+    "bar": {
+      "title": "Delivery research",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to Automations"
+      },
+      "items": [
+        {
+          "id": "start",
+          "label": "Start processing",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "cancel",
+          "label": "Cancel task set",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 70,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "add-item",
+          "label": "Add item",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 80,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "refresh",
+          "label": "Refresh",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 30,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "path": "/admin/automations/batch-jobs/77000000-0000-4000-8000-000000000001"
+  }
+}

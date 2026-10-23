@@ -1,0 +1,150 @@
+{
+  "selection": {
+    "family": "board",
+    "types": false
+  },
+  "path": "/projects/11111111-1111-4111-8111-000000000002/board?board=11111111-1111-4111-8111-000000000005",
+  "setup": null,
+  "generation": 1,
+  "descriptor": {
+    "layer": "projects:1:projects:project",
+    "bar": {
+      "title": "Delivery board",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to Projects"
+      },
+      "items": [
+        {
+          "id": "board-configure",
+          "label": "Configure",
+          "accessibilityLabel": "Configure this board",
+          "icon": null,
+          "priority": 60,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "menu",
+          "entries": [
+            {
+              "kind": "item",
+              "id": "view-cards",
+              "label": "Cards",
+              "icon": "dashboard",
+              "checked": true,
+              "checkbox": false,
+              "disabled": false,
+              "detail": null,
+              "href": null,
+              "external": false
+            },
+            {
+              "kind": "item",
+              "id": "view-lines",
+              "label": "Lines",
+              "icon": "rows",
+              "checked": false,
+              "checkbox": false,
+              "disabled": false,
+              "detail": null,
+              "href": null,
+              "external": false
+            },
+            {
+              "kind": "item",
+              "id": "view-list",
+              "label": "List",
+              "icon": "listTree",
+              "checked": false,
+              "checkbox": false,
+              "disabled": false,
+              "detail": null,
+              "href": null,
+              "external": false
+            },
+            {
+              "id": "view-separator",
+              "kind": "separator"
+            },
+            {
+              "kind": "item",
+              "id": "show-archived",
+              "label": "Show archived",
+              "icon": "archive",
+              "checked": false,
+              "checkbox": true,
+              "disabled": false,
+              "detail": null,
+              "href": null,
+              "external": false
+            },
+            {
+              "id": "archive-separator",
+              "kind": "separator"
+            },
+            {
+              "kind": "item",
+              "id": "project-members",
+              "label": "Members (1)",
+              "icon": "users",
+              "checked": null,
+              "checkbox": false,
+              "disabled": false,
+              "detail": null,
+              "href": null,
+              "external": false
+            },
+            {
+              "kind": "item",
+              "id": "edit-columns",
+              "label": "Board settings\u2026",
+              "icon": "settings",
+              "checked": null,
+              "checkbox": false,
+              "disabled": false,
+              "detail": null,
+              "href": null,
+              "external": false
+            },
+            {
+              "id": "board-admin-separator",
+              "kind": "separator"
+            },
+            {
+              "kind": "item",
+              "id": "new-board",
+              "label": "New board\u2026",
+              "icon": "plus",
+              "checked": null,
+              "checkbox": false,
+              "disabled": false,
+              "detail": null,
+              "href": null,
+              "external": false
+            }
+          ]
+        },
+        {
+          "id": "new-task",
+          "label": "New task",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "path": "/projects/11111111-1111-4111-8111-000000000002/board"
+  }
+}

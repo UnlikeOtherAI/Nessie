@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useRedirect } from '../../navigation/redirect'
 /**
  * `/projects/:projectId/dashboards/:dashboardId` — one dashboard, full screen.
  *
@@ -70,6 +71,7 @@ export const ProjectDashboardPage = () => {
   const { projectId, dashboardId } = useParams<{ projectId: string; dashboardId: string }>()
   const location = useLocation()
   const navigate = useOpenRoute()
+  const redirect = useRedirect()
   const navigation = usePhoneNavigation()
   const dashboardPath = `/projects/${projectId}/dashboards/${dashboardId}`
   const designerOpen = location.pathname.startsWith(`${dashboardPath}/designer`)
@@ -84,9 +86,19 @@ export const ProjectDashboardPage = () => {
   // the "second way to move a screen" the navigation rulebook forbids.
   // `useLayoutEffect` so the first painted frame is already the small pose —
   // in a passive effect the page flashes at full size first.
-  const shouldExpand = navigationLayout === 'split' && expandFrom !== null
   useLayoutEffect(() => {
-    if (!shouldExpand || !expandFrom) return undefined
+    if (!expandFrom) return undefined
+    const consumeRectangle = () => {
+      const nextState = { ...location.state }
+      delete nextState.expandFrom
+      redirect(`${location.pathname}${location.search}${location.hash}`, { state: nextState })
+    }
+    if (navigationLayout !== 'split') {
+      // The stack owns phone motion. Spend the unused tile rectangle after
+      // settlement so reload or rotation cannot replay it as a desktop zoom.
+      consumeRectangle()
+      return undefined
+    }
     const run = runExpandTransition({
       element: surfaceRef.current,
       from: expandFrom,
@@ -101,7 +113,7 @@ export const ProjectDashboardPage = () => {
     // after starting it.
     let alive = true
     void run.finished.then(() => {
-      if (alive) navigate(`${location.pathname}${location.search}`, { replace: true })
+      if (alive) consumeRectangle()
     })
     return () => {
       alive = false
