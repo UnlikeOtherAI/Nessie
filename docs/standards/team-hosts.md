@@ -30,6 +30,14 @@ the complete original URL through canonical-origin sign-in and handoff.
 Unknown refusals, network failures, `429` and `5xx` remain retryable; a failed
 explicit team switch continues to retain its source session.
 
+A known tenant keeps Sign in available while “Opening your team…” is waiting
+for session restoration or admission. After 30 seconds, the branded timeout
+retains that action alongside Try again. Automatic restoration continues,
+including `Retry-After`; displaying the action does not clear a session or
+start authorization. Choosing it uses the same canonical-origin sign-in and
+original-URL return as a signed-out visit. No previous team content mounts
+while admission is pending.
+
 Two labels, in that order, and the order is not cosmetic. **The organisation
 label is the tenant key; the team label is only meaningful relative to it.**
 UOA's Tenant Subdomain Contract (`Docs/brief.md`) states it directly: the
