@@ -56,6 +56,14 @@ the complete original URL through shared sign-in and handoff. Unknown refusals,
 network failures, `429` and `5xx` remain retryable; a failed explicit team switch
 retains its source session.
 
+A known tenant keeps Sign in available while “Opening your team…” is waiting
+for session restoration or admission. After 30 seconds, the branded timeout
+retains that action alongside Try again. Automatic restoration continues,
+including `Retry-After`; displaying the action does not clear a session or
+start authorization. Choosing it uses the same shared sign-in and original-URL
+return as a signed-out visit. No previous team content mounts while admission
+is pending.
+
 `GET /api/hosts/team?host=acme.nessie.works&team=design` is authenticated and
 returns IDs only for a team the exact caller currently holds. Missing and
 unheld teams are indistinguishable. Without `team`, the read identifies the
