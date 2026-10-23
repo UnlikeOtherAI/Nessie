@@ -80,7 +80,8 @@ try {
           if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
           else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
         }
-        const freshName = isNew ? page.locator('#agent-name') : page.getByTestId('install-listing-form').getByLabel('Name')
+        const freshName = isNew ? page.locator('#agent-name')
+          : page.getByTestId('install-listing-form').getByLabel('Name')
         assert.equal(await freshName.inputValue(), isNew ? '' : 'Refund Desk', 'success clears the saved draft')
         await shot(page, 'fresh-form')
       }
