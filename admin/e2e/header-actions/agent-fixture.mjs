@@ -2,12 +2,13 @@ import { AgentRecordSchema } from '@nessie/schemas'
 import { createPlatformHeaderFixture } from './platform-fixture.mjs'
 
 /** Actual Agents list/detail with the existing schema-valid Skills fixture agent. */
-export const createAgentHeaderFixture = async ({ detail = false, editable = true } = {}) => {
+export const createAgentHeaderFixture = async ({ detail = false, editable = true, privateAgent = false } = {}) => {
   const fixture = await createPlatformHeaderFixture()
   const { state } = fixture
   state.superAdmin = false
   state.role = editable ? 'owner' : 'member'
   state.agent = AgentRecordSchema.parse({ ...state.agent,
+    visibility: privateAgent ? 'private' : state.agent.visibility,
     ownerUserId: editable ? state.agent.ownerUserId : '71000000-0000-4000-8000-000000000999' })
   const base = `/api/agents/${state.agent.id}`
   return {
