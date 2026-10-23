@@ -211,13 +211,15 @@ const run = async (browser, scenario, width) => {
   })
   const page = await context.newPage()
   await page.routeWebSocket('**/*', (socket) => socket.onMessage(() => {}))
+  page.on('pageerror', (error) => console.error(`Fixture page error: ${error.message}`))
   page.setDefaultTimeout(30_000)
   page.setDefaultNavigationTimeout(120_000)
   try {
     if (renewalCode) {
-      const rejected = page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 403)
+      const rejected = page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 403, { timeout: 120_000 }).catch((error) => error)
       await page.goto(`${TENANT}${recoveryPath}`)
-      await rejected
+      const rejection = await rejected
+      if (rejection instanceof Error) throw rejection
       if (before) {
         await page.getByText('Opening your team…', { exact: true }).waitFor()
         await page.screenshot({ path: resolve(SHOTS, `${scenario}-waiting-${width}.png`) })
@@ -323,6 +325,10 @@ const run = async (browser, scenario, width) => {
     assert.equal(await page.locator('.admin-shell').count(), scenario === 'invalid' ? 0 : 1)
     await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
     await page.screenshot({ path: resolve(SHOTS, `${scenario}-${width}.png`), fullPage: true })
+  } catch (error) {
+    await page.screenshot({ path: resolve(SHOTS, `${scenario}-failed-${width}.png`) }).catch(() => undefined)
+    console.error((await page.locator('body').innerText().catch(() => '')).slice(0, 2000))
+    throw error
   } finally {
     closing = true
     await context.unrouteAll({ behavior: 'ignoreErrors' })
