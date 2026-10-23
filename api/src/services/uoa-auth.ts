@@ -223,11 +223,12 @@ export const UOA_SIGN_IN_THEMES = {
 const resolveUoaSignInTheme = (theme?: SsoTheme): { colors: UoaSignInThemeColors } =>
   UOA_SIGN_IN_THEMES[theme ?? DEFAULT_SSO_THEME]
 
-export const themedConfigUrl = (settings: UoaSettings, theme?: SsoTheme): string => {
+export const themedConfigUrl = (settings: UoaSettings, theme?: SsoTheme, organizationId?: string): string => {
   const configUrl = new URL(settings.configUrl)
   if (theme) {
     configUrl.searchParams.set('theme', theme)
   }
+  if (organizationId) configUrl.searchParams.set('organizationId', organizationId)
   return configUrl.toString()
 }
 
@@ -264,7 +265,7 @@ export const ensureAllowedRedirectUrl = (settings: UoaSettings, redirectUri: str
  * `contact_email` are always included so the first call against a new domain
  * triggers UOA auto-discovery / onboarding.
  */
-export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme): string => {
+export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme, organizationId?: string): string => {
   const header = base64UrlJson({ alg: 'RS256', kid: settings.kid, typ: 'JWT' })
   const payload = base64UrlJson({
     domain: settings.domain,
@@ -300,6 +301,7 @@ export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme): string 
     login_flow: {
       email_code_enabled: true,
       team_selection: 'auto',
+      ...(organizationId ? { organization_id: organizationId } : {}),
     },
     jwks_url: settings.jwksUrl,
     contact_email: settings.contactEmail,
@@ -334,6 +336,7 @@ export const buildUoaAuthorizeUrl = (input: {
   // buttons forward it so Google shows its account chooser.
   prompt?: 'select_account'
   redirectUri: string
+  organizationId?: string
   teamHint?: string
   theme?: SsoTheme
 }): string => {
@@ -346,7 +349,7 @@ export const buildUoaAuthorizeUrl = (input: {
 
   const url = new URL(`${settings.baseUrl}/auth`)
   // Enterprise intents pin the registered config exactly; presentation options cannot change it.
-  url.searchParams.set('config_url', input.ssoIntent ? settings.configUrl : themedConfigUrl(settings, input.theme))
+  url.searchParams.set('config_url', input.ssoIntent ? settings.configUrl : themedConfigUrl(settings, input.theme, input.organizationId))
   url.searchParams.set('redirect_url', input.redirectUri)
   url.searchParams.set('code_challenge', input.codeChallenge)
   url.searchParams.set('code_challenge_method', 'S256')

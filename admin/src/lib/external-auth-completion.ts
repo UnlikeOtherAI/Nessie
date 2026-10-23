@@ -29,6 +29,7 @@ export type ExternalAuthRecoveryExchange = (
     codeVerifier: string
     providerId: string
     redirectUri: string
+    organizationId?: string
     theme?: string
   },
   expectedTeam: { organizationId: string; teamId: string },
@@ -44,7 +45,8 @@ type ExternalAuthExchange = (input: {
   codeVerifier: string
   providerId: string
   redirectUri: string
-  theme?: string
+  organizationId?: string
+    theme?: string
 }) => Promise<void>
 
 export const completeExternalAuthCallback = async (input: {
@@ -111,6 +113,7 @@ export const completeExternalAuthCallback = async (input: {
     codeVerifier: pending.codeVerifier,
     providerId: pending.providerId,
     redirectUri,
+    ...(pending.organizationId ? { organizationId: pending.organizationId } : {}),
     ...(pending.theme && !pending.ssoIntent ? { theme: pending.theme } : {}),
   }
 

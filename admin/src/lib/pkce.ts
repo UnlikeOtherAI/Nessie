@@ -44,6 +44,7 @@ export const beginExternalAuth = (input: {
   redirectUri: string
   returnPath?: string
   targetTeam?: PendingExternalAuthTarget
+  organizationId?: string
   teamHint?: string
   ssoIntent?: string
   theme: SignInTheme
@@ -61,6 +62,7 @@ export const beginExternalAuth = (input: {
     storage,
     ...(input.targetTeam ? { targetTeam: input.targetTeam } : {}),
     ...(input.teamHint ? { teamHint: input.teamHint } : {}),
+    ...(input.organizationId ? { organizationId: input.organizationId } : {}),
     ...(input.ssoIntent ? { ssoIntent: input.ssoIntent } : {}),
     theme: input.theme,
   })
