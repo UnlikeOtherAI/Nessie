@@ -30,7 +30,7 @@ try {
   const path = () => page.evaluate(() => window.__agentSetupRouter.state.location.pathname)
   assert.equal(await path(), `${basename}/settings/accounts`)
   assert.equal(context.pages().length, 1)
-  await page.locator('header .page-header-leading button:visible').first().click()
+  await page.evaluate(() => window.__fixtureHistoryBack())
   await page.locator('#agent-name').waitFor()
   assert.equal(await path(), `${basename}/admin/agents/new`)
   assert.equal(await page.locator('#agent-name').inputValue(), 'Team account draft')

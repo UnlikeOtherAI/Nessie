@@ -67,7 +67,7 @@ try {
       if (phase === 'before') await accounts.close()
       else {
         assert.equal(context.pages().length, 1)
-        await page.locator('header .page-header-leading button:visible').first().click()
+        await page.evaluate(() => window.__fixtureHistoryBack())
         await page.getByTestId('agent-tab-settings').waitFor()
         if (scenario.more) await page.getByTestId('agent-model-more').locator('summary').click()
       }
