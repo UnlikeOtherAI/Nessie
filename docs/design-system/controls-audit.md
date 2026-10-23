@@ -60,13 +60,13 @@ No current raw checkbox appears in `NotificationPreferencesForm.tsx`; lines 233/
 
 ## Priority and implementation status
 
-1. **Consolidated, source review:** the two matching reply-broadcast options now share `AlsoSendToChannel`; the ChannelConversationSurface checkbox is correctly classified as posting confirmation and excluded. Browser behavior and screenshot verification remain pending.
+1. **Consolidated, source review:** the two matching reply-broadcast options now share `AlsoSendToChannel`; the ChannelConversationSurface checkbox is correctly classified as posting confirmation and excluded. The real-consumer headless fixture passed on Maxis for both placements at 1280 and 390 px, including send routing, disabled gates and retry. Matching captures cover all five states.
 2. **Inspected, retained:** the named pending/error examples keep their distinct protocol and field behavior. This pass found no missing error association that warrants a product edit in those examples.
 3. **P3, no action:** semantic badge families and specialized domain controls have clear, separate jobs; no concrete duplicated implementation was established in this pass.
 
-## Screenshot scope if a later change is approved
+## Reply-broadcast screenshot scope
 
-For the reply-broadcast consolidation, the affected placements are Threads → Thread Inbox reply composer and channel thread-panel reply composer. The ChannelConversationSurface confirmation is not affected. Before/after coverage must match screens, states, theme and viewport at desktop 1280 and mobile 390; include disabled/selected/error states when reachable. No UI change or screenshot is claimed by this audit.
+For the reply-broadcast consolidation, the affected placements are Threads → Thread Inbox reply composer and channel thread-panel reply composer. The ChannelConversationSurface confirmation is not affected. Before/after coverage must match screens, states, theme and viewport at desktop 1280 and mobile 390; include disabled/selected/error states when reachable. The paired fixture captures cover both actual consumers, rather than an isolated copy of the label.
 
 ## Durable reply consumer verification
 
@@ -81,3 +81,5 @@ For the reply-broadcast consolidation, the affected placements are Threads → T
 | Inspected and intentionally retained | Ten native-radio source sites outside canonical ChoiceGroup | Rich cards, destructive/authority choices and category-specific grouped selection remain feature-owned; exact contracts are listed above. |
 | Existing reuse | Buttons, fields, validation, notices and semantic badge families | Shared CSS/component composition is already reuse. Three named pending/error flows were inspected; no new generic abstraction is justified. |
 | Outside this controls pass | Every visual state of every retained feature-specific control | Catalog presence is source evidence, not a browser pass or a claim that all historical inconsistencies have been repaired. A later concrete inconsistency needs its own matching consumer verification. |
+
+The recorded consumer verification and reproducible command are in [reply broadcast verification](../testing/reply-broadcast.md).
