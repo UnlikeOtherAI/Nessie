@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const phase = process.env.MODEL_NAV_PHASE ?? 'after'
 const directory = process.env.MODEL_NAV_EVIDENCE_DIR
-assert.ok(directory)
+assert.ok(directory && isAbsolute(directory))
+const inside = relative(REPO_ROOT, resolve(directory))
+assert.ok(isAbsolute(inside) || inside === '..' || inside.startsWith(`..${sep}`))
 const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
@@ -54,6 +56,11 @@ try {
   assert.deepEqual(errors, [])
   await mkdir(directory, { recursive: true })
   await writeFile(resolve(directory, `${phase}-retained-scroll.json`), JSON.stringify({ phase, trace, errors }, null, 2))
+} catch (error) {
+  for (const page of browser?.contexts().flatMap(context => context.pages()) ?? []) {
+    console.error(await page.locator('body').innerText().catch(() => 'Page unavailable'))
+  }
+  throw error
 } finally {
   await browser?.close()
   await stopProcess(server)
