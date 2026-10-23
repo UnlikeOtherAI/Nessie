@@ -63,7 +63,7 @@ export type DataTableColumn<T> = {
 
 type DataTableProps<T> = {
   columns: DataTableColumn<T>[]
-  /** Compact, sticky table inside a bounded dashboard widget. */
+  /** Compact sticky cells inside a bounded content surface; records remain the default. */
   presentation?: 'records' | 'embedded'
   /** Layout of the shared viewport within its owning surface. */
   viewportClassName?: string
@@ -273,9 +273,12 @@ export const DataTable = <T,>({
             <tr key={`skeleton-${rowIndex}`}>
               {columns.map((column) => (
                 <td
-                  className={[embedded
-                        ? 'max-w-[240px] truncate px-2 py-1.5 tabular-nums text-[color:var(--tx2)]'
-                        : column.compact ? compactCellClass : cellClass, hiddenClass(column)]
+                  className={[
+                    embedded
+                      ? 'max-w-[240px] truncate px-2 py-1.5 tabular-nums text-[color:var(--tx2)]'
+                      : column.compact ? compactCellClass : cellClass,
+                    hiddenClass(column),
+                  ]
                     .filter(Boolean)
                     .join(' ')}
                   key={column.key}
