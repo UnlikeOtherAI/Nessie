@@ -77,7 +77,11 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     // `me` is needed to know which team the session is already on. A shell
     // leaving this host keeps the team it has rather than switching onto this one.
-    if (recoveryHref || !token || !team || !me) return
+    // Cross-tab recovery withholds the previous session before adopting its
+    // replacement. Forget the old admission even if focus arrived before the
+    // asynchronous replacement: it must not block entering this tab's team.
+    if (!token || !me) { switched.current = null; return }
+    if (recoveryHref || !team) return
     if (tenantTeamSwitchNeeded(me, team) && (document.visibilityState !== 'visible' || !document.hasFocus())) return
     const key = `${team.externalOrgId}:${team.externalTeamId}`
     // Once per team per page load: a failed switch must leave the person where
