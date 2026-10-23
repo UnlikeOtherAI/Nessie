@@ -199,6 +199,12 @@ try {
     }
   }
   await writeFile(resolve(directory, `${phase}-model-results.json`), `${JSON.stringify(results, null, 2)}\n`)
+} catch (error) {
+  for (const [index, page] of (browser?.contexts().flatMap(context => context.pages()) ?? []).entries()) {
+    await page.screenshot({ path: resolve(directory, `failure-${phase}-${index}.png`) }).catch(() => undefined)
+    console.error(await page.locator('body').innerText().catch(() => 'Page unavailable'))
+  }
+  throw error
 } finally {
   await browser?.close()
   await stopProcess(server)
