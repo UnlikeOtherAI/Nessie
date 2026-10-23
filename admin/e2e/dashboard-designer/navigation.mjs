@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { isAbsolute, relative, resolve } from 'node:path'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -9,13 +9,16 @@ import { createDashboardFixture, dashboardPath, ids } from './fixtures.mjs'
 
 const directory = process.env.NAV_CONSISTENCY_EVIDENCE_DIR
 assert.ok(directory && isAbsolute(directory), 'Set an absolute external NAV_CONSISTENCY_EVIDENCE_DIR')
-assert.ok(relative(REPO_ROOT, resolve(directory)).startsWith('..'), 'Evidence must survive checkout removal')
+const inside = relative(REPO_ROOT, resolve(directory))
+assert.ok(isAbsolute(inside) || inside === '..' || inside.startsWith(`..${sep}`),
+  'Evidence must survive checkout removal')
 const phase = process.env.NAV_CONSISTENCY_PHASE ?? 'after'
 assert.ok(['before', 'after'].includes(phase))
 const server = await startAdmin({ reuseExisting: false })
-const browser = await launchBrowser()
+let browser
 const results = []
 try {
+  browser = await launchBrowser()
   await mkdir(directory, { recursive: true })
   for (const width of [1280, 390]) {
     const fixture = createDashboardFixture()
@@ -88,6 +91,6 @@ try {
   await writeFile(resolve(directory, `${phase}-dashboard-results.json`), `${JSON.stringify(results, null, 2)}\n`)
   console.log(`Dashboard navigation ${phase}: tile doorway, Back origin, replacement and reload characterized.`)
 } finally {
-  await browser.close()
+  await browser?.close()
   await stopProcess(server)
 }
