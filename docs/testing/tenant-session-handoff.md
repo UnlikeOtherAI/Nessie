@@ -31,8 +31,8 @@ an available pair. It starts the actual Vite admin, verifies readiness and
 stops its own server afterward. Synthetic HTTPS origins serve that actual
 admin through intercepted requests; the API boundary supplies fixtures. Two
 modern HttpOnly cookies exist only at the synthetic API origin. Initial
-bearer/slot storage is injected only at the canonical source origin, so the
-destination cannot inherit fixture authentication accidentally.
+bearer/slot storage is injected only at the canonical source origin except for
+the explicit stale-session and wrong-account cases at the destination.
 
 At desktop and phone widths the fourteen scenarios prove: a team-picker switch
 reaches the verified tenant; a signed-out tenant's Sign in action returns via
@@ -42,7 +42,8 @@ reload. A throttled return honors `Retry-After`, then revisits the canonical
 origin for a fresh proof instead of retrying the expired 60-second proof.
 Interactive reauthorization uses the canonical callback and verifies the target
 before issuing any handoff. Cancelling keeps the source session and clears the
-return without restarting sign-in. The scenarios assert the exact selected slot, one redemption under StrictMode,
+return without restarting sign-in. A stale destination session follows that
+same canonical recovery before receiving the selected account. The scenarios assert the exact selected slot, one redemption under StrictMode,
 and fragment cleanup before screenshots. No proof is written to screenshots
 or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.
