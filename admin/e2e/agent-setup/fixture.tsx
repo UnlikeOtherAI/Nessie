@@ -119,7 +119,8 @@ const routeDefinitions = [
   {
     element: framed(
       <div className="h-screen">
-        {navigationJourney ? <NavigationNewAgent /> : <NewAgentFlow onBack={() => undefined} onCreated={() => undefined} />}
+        {navigationJourney ? <NavigationNewAgent />
+          : <NewAgentFlow onBack={() => undefined} onCreated={() => undefined} />}
       </div>,
     ),
     path: '/admin/agents/new',

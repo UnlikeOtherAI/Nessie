@@ -67,6 +67,8 @@ try {
         await form.getByLabel('What it learned (6)').uncheck()
       }
       const name = consumer === 'new-agent' ? page.locator('#agent-name') : form.getByLabel('Name')
+      await name.scrollIntoViewIfNeeded()
+      await shot(page, 'draft-form')
       await form.getByRole('combobox').first().click()
       await shot(page, 'model-menu')
       if (phase === 'after') {
@@ -84,7 +86,7 @@ try {
           assert.equal(await page.locator('#agent-system-prompt').inputValue(),
             'Keep these instructions while I connect my model account.')
         } else {
-          assert.equal(await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).isChecked(), true)
+          assert.equal(await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).getAttribute('aria-checked'), 'true')
           assert.equal(await form.getByLabel('What it learned (6)').isChecked(), false)
         }
         await shot(page, 'back-restored-draft')
@@ -115,7 +117,8 @@ try {
         const routerName = consumer === 'new-agent' ? '__agentSetupRouter' : '__agentStoreRouter'
         const freshPath = consumer === 'new-agent' ? '/admin/agents/new?mode=configure'
           : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
-        await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath), { routerName, freshPath })
+        await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath),
+          { routerName, freshPath })
         if (consumer !== 'new-agent') {
           if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
           else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
@@ -173,7 +176,8 @@ try {
       const routerName = consumer === 'new-agent' ? '__agentSetupRouter' : '__agentStoreRouter'
       const freshPath = consumer === 'new-agent' ? '/admin/agents/new?mode=configure'
         : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
-      await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath), { routerName, freshPath })
+      await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath),
+          { routerName, freshPath })
       if (consumer !== 'new-agent') {
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
         else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
