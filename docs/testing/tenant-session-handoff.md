@@ -52,9 +52,8 @@ The two renewal-refusal cases begin with a stale bearer on both origins and
 an API `403 UOA_SESSION_REQUIRED` or `SSO_TEAM_REAUTH_REQUIRED`. Each origin
 tries renewal once, then offers sign-in. The journey continues through the
 canonical login, organization-scoped provider, callback and one handoff back
-to the original project board. `NESSIE_TENANT_BROWSER=webkit` selects headless
-WebKit; the default remains Chromium. Use `NESSIE_TENANT_HANDOFF_SCENARIOS`
-to select cases. `NESSIE_TENANT_RECOVERY_BEFORE=1` captures the old curtain and
+to the original project board. Use `NESSIE_TENANT_HANDOFF_SCENARIOS` to select
+cases in the headless Chromium runner. `NESSIE_TENANT_RECOVERY_BEFORE=1` captures the old curtain and
 30-second failure state against the base client implementation.
 
 Screenshots default to `tmp/tenant-handoff-ui`. Set
