@@ -46,12 +46,24 @@ that entry to desktop consumed it through the split-layout expansion path.
 The corrected single-layout arrival consumes the unused rectangle after stack
 settlement without running tile motion. Final browser verification passed.
 
-Actual baseline model-account journeys at both widths confirmed that the
-subscription popup preserved input, while the adjacent in-app link demanded
-Discard in New Agent and lost the Store install dialog on Back. The correction
-uses in-app navigation after removing only the durable New Agent draft's leave
-guard and giving installation shared draft persistence plus route-owned modal
-state. Existing-agent guards remain. Final account-return verification is pending.
+Actual retained single/split model-account journeys confirm that ordinary
+Accounts/Back already preserves the Store dialog and its scroll on both revisions.
+The baseline subscription chooser opens a popup; New Agent's adjacent in-app link
+requires discarding a durable draft. Store Cancel/reopen resets editable choices,
+and a full document restart loses the baseline dialog because its route does not
+own it. The correction uses the shared in-app account doorway, removes only the
+durable New Agent leave guard, and gives installation shared draft persistence and
+route-owned modal state. Existing-agent edit guards remain.
+
+Final account verification passed on Maxis headless Chrome: ten creation/install
+and eight existing-agent Settings cases per revision at 1280×900 and 390×900 touch,
+plus final team-prefix navigation. The actual production viewport retains route
+layers. The full document restart preserves the current production route through
+the fixture address and browser storage; it is not a provider OAuth test. The
+[268-frame ledger](evidence/navigation/accounts/README.md) records full exact-base
+source, final source, synthetic transport limits, completion and fresh-form states.
+The earlier simplified-frame ordinary-Back loss observation was a fixture artifact
+and is excluded from the final evidence.
 
 Before screenshots use PR base `c004348f7c26cf22320839e6be87bbb18ed1874b`;
 the extension implementation base is `8ebd915d2b753bc1fe1712bcd22b0bfaa49db856`.

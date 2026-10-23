@@ -1,0 +1,58 @@
+[
+  {
+    "phase": "before",
+    "width": 1280,
+    "scenario": "owned-direct",
+    "modelPreserved": true,
+    "namePreserved": true
+  },
+  {
+    "phase": "before",
+    "width": 1280,
+    "scenario": "owned-more",
+    "modelPreserved": true,
+    "namePreserved": true
+  },
+  {
+    "phase": "before",
+    "width": 1280,
+    "scenario": "reader-model-only",
+    "modelPreserved": true,
+    "namePreserved": true
+  },
+  {
+    "phase": "before",
+    "width": 1280,
+    "scenario": "built-in-model-only",
+    "modelPreserved": true,
+    "namePreserved": true
+  },
+  {
+    "phase": "before",
+    "width": 390,
+    "scenario": "owned-direct",
+    "modelPreserved": true,
+    "namePreserved": true
+  },
+  {
+    "phase": "before",
+    "width": 390,
+    "scenario": "owned-more",
+    "modelPreserved": true,
+    "namePreserved": true
+  },
+  {
+    "phase": "before",
+    "width": 390,
+    "scenario": "reader-model-only",
+    "modelPreserved": true,
+    "namePreserved": true
+  },
+  {
+    "phase": "before",
+    "width": 390,
+    "scenario": "built-in-model-only",
+    "modelPreserved": true,
+    "namePreserved": true
+  }
+]
