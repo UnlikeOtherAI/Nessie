@@ -82,6 +82,7 @@ export const useTeamSessionRecovery = ({
           expectedTeam,
           providerId: 'uoa',
           redirectUri: input.redirectUri,
+          ...(input.organizationId ? { organizationId: input.organizationId } : {}),
           ...(input.theme === undefined ? {} : { theme: input.theme }),
         }
         return authApi.recoverTeamSession(currentToken, recoveryInput)

@@ -25,6 +25,7 @@ afterEach(() => {
 
 const seedPending = async (input: {
   addAccount?: boolean
+  organizationId?: string
   returnPath?: string
   targetTeam?: { organizationId: string; teamId: string }
 }): Promise<string> => {
@@ -400,3 +401,18 @@ for (const [code, messageKey] of [
     assert.equal(readPendingExternalAuth(), null)
   })
 }
+
+
+test('callback preserves the organization bound into the authorize config URL', async () => {
+  const state = await seedPending({ organizationId: 'org-acme' })
+  let exchanged: unknown
+  const result = await completeExternalAuthCallback({
+    addAccount: async () => undefined,
+    envelope: envelope('code', state),
+    login: async (input) => { exchanged = input },
+    recoveryExchange: async () => payload(),
+    waitForSessionReady: async () => 'authenticated',
+  })
+  assert.equal(result.outcome, 'completed')
+  assert.equal((exchanged as { organizationId: string }).organizationId, 'org-acme')
+})

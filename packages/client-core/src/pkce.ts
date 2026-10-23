@@ -368,7 +368,7 @@ const isUsablePending = (value: unknown): value is PendingExternalAuth => {
   }
   if (pending.organizationId !== undefined
     && (typeof pending.organizationId !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(pending.organizationId))) {
-    return null
+    return false
   }
   if (pending.teamHint !== undefined && !isBoundedId(pending.teamHint)) {
     return false
