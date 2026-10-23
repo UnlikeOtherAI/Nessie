@@ -158,9 +158,13 @@ export const registerAuthLoginRoute = (
           codeVerifier: body.codeVerifier,
           redirectUri: body.redirectUri,
           theme: body.theme,
+          organizationId: body.organizationId,
         })
         const { identity } = exchange
         const uoaSession = provider.type === 'uoa' ? exchange.uoaSession : undefined
+        if (body.organizationId && resolveExternalTeamSelection(uoaSession?.identity.team).organizationId !== body.organizationId) {
+          throw new Error('UnlikeOtherAI returned a different organization.')
+        }
         if (uoaSession) await persistUoaExchangeAssurance(prisma, uoaSession, deps.encryptionKeyRing)
         let uoaLocale: UserPreferences['language']
         let localeWriteFailed = false
