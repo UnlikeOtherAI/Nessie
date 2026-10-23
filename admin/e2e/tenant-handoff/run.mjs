@@ -38,6 +38,8 @@ const run = async (browser, scenario, width) => {
   let serverTeam = scenario === 'switch' || reauthorizing ? 'source' : 'target'
   let authorizations = 0
   let exchanges = 0
+  let releaseExchange
+  const exchangeGate = new Promise((resolve) => { releaseExchange = resolve })
   let heldMe
   let handoffs = 0
   let redemptions = 0
@@ -137,6 +139,7 @@ const run = async (browser, scenario, width) => {
       }
       if (path === '/api/auth/session' && reauthorizing) {
         exchanges += 1
+        await exchangeGate
         assert.deepEqual(request.postDataJSON().expectedTeam,
           { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
         serverTeam = 'target'
@@ -231,7 +234,15 @@ const run = async (browser, scenario, width) => {
         await page.waitForURL((url) => url.origin === PROVIDER)
         assert.equal(handoffs, 0, 'the source completes target authorization before handoff')
         await page.screenshot({ path: resolve(SHOTS, `${scenario}-provider-${width}.png`) })
+        const exchangeStarted = scenario === 'reauthorize'
+          ? page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')
+          : null
         await page.getByRole('link', { name: 'Continue', exact: true }).click()
+        if (exchangeStarted) {
+          await exchangeStarted
+          await page.screenshot({ path: resolve(SHOTS, `callback-${width}.png`) })
+          releaseExchange()
+        }
         if (scenario === 'cancel') {
           await page.waitForURL((url) => url.origin === APP && url.pathname === '/channels')
           await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()

@@ -104,9 +104,8 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
       teamId: team.externalTeamId,
     }).then(
       () => setSwitchState('idle'),
-      // Not a member, a session that needs re-authorising, a rotation
-      // conflict: whichever it was, this address cannot be opened on this
-      // session and saying so beats serving another team's screen under it.
+      // Interactive authorization belongs on the registered canonical origin.
+      // Other refusals keep this host closed to the previous team's content.
       (error) => {
         if (data?.kind && data.signInOrigin && classifyTeamSwitchFailure(error) === 'reauthorize') {
           startTenantSignIn(data.signInOrigin)
