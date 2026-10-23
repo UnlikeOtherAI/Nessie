@@ -34,11 +34,12 @@ modern HttpOnly cookies exist only at the synthetic API origin. Initial
 bearer/slot storage is injected only at the canonical source origin, so the
 destination cannot inherit fixture authentication accidentally.
 
-At desktop and phone widths the six scenarios prove: a team-picker switch
+At desktop and phone widths the eight scenarios prove: a team-picker switch
 reaches the verified tenant; a signed-out tenant's Sign in action returns via
 the already authenticated canonical origin; and an invalid incoming proof
 never restores an unrelated account saved at the destination, including after
-reload. They assert the exact selected slot, one redemption under StrictMode,
+reload. A throttled return honors `Retry-After`, then revisits the canonical
+origin for a fresh proof instead of retrying the expired 60-second proof. They assert the exact selected slot, one redemption under StrictMode,
 and fragment cleanup before screenshots. No proof is written to screenshots
 or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.

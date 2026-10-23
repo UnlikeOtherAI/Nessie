@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { createApiClient } from '@nessie/client-core'
+import { getBaseUrl } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   forgetTenantReturn,
@@ -35,7 +36,6 @@ import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handof
  * because this is a different origin.
  */
 export const TenantReturnHandoff = () => {
-  const apiClient = useApiClient()
   const { readCurrentToken, sessionState } = useAuthSession()
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
   const leaving = useRef(false)
@@ -48,7 +48,7 @@ export const TenantReturnHandoff = () => {
     if (!candidate) return undefined
 
     let abandoned = false
-    void apiClient
+    void createApiClient({ baseUrl: getBaseUrl(), token: null })
       .get<{ kind: string | null }>(
         `/api/hosts/resolve?host=${encodeURIComponent(candidate.hostname)}`,
       )
@@ -64,7 +64,7 @@ export const TenantReturnHandoff = () => {
     return () => {
       abandoned = true
     }
-  }, [apiClient])
+  }, [])
 
   useEffect(() => {
     if (sessionState !== 'authenticated') return
