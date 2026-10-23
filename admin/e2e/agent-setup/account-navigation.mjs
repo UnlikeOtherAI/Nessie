@@ -119,11 +119,14 @@ try {
         await page.getByTestId('navigation-created-agent').waitFor()
         await page.getByTestId('agent-tab-about').waitFor()
         await shot(page, 'completed-agent')
-        const routerName = isNew ? '__agentSetupRouter' : '__agentStoreRouter'
-        const freshPath = isNew ? '/admin/agents/new?mode=configure'
-          : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
-        await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath),
-          { routerName, freshPath })
+        await page.locator('header .page-header-leading button:visible').first().click()
+        if (!isNew) {
+          await page.getByTestId(consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk')
+            .waitFor()
+          assert.equal(await page.getByTestId('install-listing-form').count(), 0,
+            'Back from completed agent must not reopen the finished install')
+          await shot(page, 'completed-back-closed')
+        }
         if (!isNew) {
           if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
           else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
