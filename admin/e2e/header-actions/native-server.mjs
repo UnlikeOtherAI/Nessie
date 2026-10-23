@@ -14,7 +14,7 @@ assert.ok(process.env.NESSIE_API_PORT && process.env.NESSIE_ADMIN_PORT,
   'Native fixture requires an explicitly reserved API/admin pair')
 let selection = { family: 'dashboard' }
 let fixture = await createHeaderFixture(selection)
-let generation = 0
+let generation = Date.now()
 let descriptor = null
 const control = () => ({ selection, path: fixture.path, setup: fixture.setup ?? null, generation, descriptor })
 const api = createHttpServer((request, response) => {
