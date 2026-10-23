@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer as createHttpServer } from 'node:http'
 import { resolve } from 'node:path'
 import { createServer as createViteServer } from 'vite'
-import { WebSocketServer } from 'ws'
+import WebSocket from 'ws'
 import { createDashboardFixture, dashboardPath } from '../dashboard-designer/fixtures.mjs'
 import { fixtureHttpHandler, attachFixtureSocket, seedFixtureHtml } from '../support/fixture-http-adapter.mjs'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
@@ -18,7 +18,7 @@ const api = createHttpServer((request, response) => {
   if (request.url === '/health') { response.end('native-header-fixture'); return }
   void respond(request, response)
 })
-const sockets = new WebSocketServer({ server: api })
+const sockets = new WebSocket.Server({ server: api })
 sockets.on('connection', socket => attachFixtureSocket(fixture, socket))
 await new Promise((done, reject) => {
   api.once('error', reject)
