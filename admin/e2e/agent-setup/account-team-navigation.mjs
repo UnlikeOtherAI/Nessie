@@ -23,16 +23,22 @@ try {
   const basename = '/support-team'
   const query = 'navigation=1&unlinked=1&scenario=new&mode=configure&levels=none&basename=/support-team'
   await page.goto(`${ADMIN_URL}/e2e/agent-setup/index.html?${query}`)
+  await page.addScriptTag({ type: 'module', content: `
+    import { configureTeamPath } from '/src/lib/team-path.ts'
+    configureTeamPath('/support-team')
+  ` })
   await page.locator('#agent-name').fill('Team account draft')
   await page.locator('#agent-model').click()
   await page.getByRole('option', { name: 'Link a personal subscription…', exact: true }).click()
   await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
   const path = () => page.evaluate(() => window.__agentSetupRouter.state.location.pathname)
   assert.equal(await path(), `${basename}/settings/accounts`)
+  assert.equal(await page.evaluate(() => window.__agentSetupRouter.state.location.search), '?tab=ai')
   assert.equal(context.pages().length, 1)
   await page.evaluate(() => window.__fixtureHistoryBack())
   await page.locator('#agent-name').waitFor()
   assert.equal(await path(), `${basename}/admin/agents/new`)
+  assert.equal(await page.evaluate(() => window.__agentSetupRouter.state.location.search), '?mode=configure')
   assert.equal(await page.locator('#agent-name').inputValue(), 'Team account draft')
   assert.deepEqual(errors, [])
   console.log('Team basename account navigation: one prefix at Accounts and restored draft origin')
