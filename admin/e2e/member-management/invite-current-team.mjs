@@ -7,7 +7,8 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
 const designId = '10000000-0000-4000-8000-000000000017'
 const salesId = '10000000-0000-4000-8000-000000000019'
-const output = resolve(REPO_ROOT, 'e2e/screenshots/member-management')
+const output = resolve(process.env.NESSIE_INVITE_EVIDENCE ?? resolve(REPO_ROOT, 'e2e/screenshots/member-management'))
+const expectMissingTeam = process.env.INVITE_EXPECT_MISSING_TEAM === '1'
 const browser = await launchBrowser()
 await mkdir(output, { recursive: true })
 const settled = (page) => page.evaluate(() => Promise.all(document.getAnimations()
@@ -23,23 +24,38 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     try {
-      for (const [scope, teamId] of [
-        ['organization', designId],
-        ['team&otherTeam=1', salesId],
+      for (const [scope, teamId, fileScope] of [
+        ['organization&uoaActive=1', 'uoa-design-team', 'organization-uoa'],
+        ['organization', designId, 'organization'],
+        ['team&otherTeam=1', salesId, 'other-team'],
       ]) {
         await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?scope=${scope}`)
         await page.getByRole('button', { name: 'Invite people', exact: true }).click()
         const dialog = page.getByRole('dialog')
-        if (scope === 'organization') {
+        if (scope.startsWith('organization')) {
+          if (expectMissingTeam && fileScope === 'organization-uoa') {
+            await dialog.getByText('Invite someone to by email.', { exact: true }).waitFor()
+            assert.equal(await dialog.getByRole('button', { name: 'Send invitation' }).isDisabled(), true)
+            await settled(page)
+            await page.screenshot({ path: resolve(output, `${width}-${fileScope}-invite-before.png`) })
+            continue
+          }
           await dialog.getByText('Invite someone to Design by email.', { exact: true }).waitFor()
           assert.equal(await dialog.getByRole('checkbox').count(), 0)
           assert.equal(await dialog.getByText('Items per page', { exact: true }).count(), 0)
         } else {
           await dialog.getByRole('tab', { name: 'Invite by email', exact: true }).click()
         }
-        const fileScope = scope === 'organization' ? 'organization' : 'other-team'
         await settled(page)
         await page.screenshot({ path: resolve(output, `${width}-${fileScope}-invite-after.png`) })
+        if (fileScope === 'organization-uoa') {
+          await dialog.getByRole('button', { name: 'Send invitation', exact: true }).click()
+          await dialog.getByText('Enter an email address.', { exact: true }).waitFor()
+          assert.equal(await page.evaluate(() => window.memberManagementCalls
+            .some((call) => call.method === 'POST')), false)
+          await settled(page)
+          await page.screenshot({ path: resolve(output, `${width}-${fileScope}-empty-after.png`) })
+        }
         const email = `${fileScope}-${width}@example.test`
         await dialog.locator('#invite-email').fill(email)
         await dialog.getByRole('button', { name: 'Send invitation', exact: true }).click()
@@ -47,7 +63,7 @@ try {
         const calls = await page.evaluate(() => window.memberManagementCalls)
         const sent = calls.find((call) => call.method === 'POST' && call.body?.email === email)
         assert.ok(sent, `${scope} invitation was sent`)
-        if (scope === 'organization') assert.deepEqual(sent.body.teamIds, [teamId])
+        if (scope.startsWith('organization')) assert.deepEqual(sent.body.teamIds, [teamId])
         else assert.equal(sent.team, teamId)
         await page.getByRole('tab', { name: 'Pending invitations', exact: true }).click()
         await page.getByRole('button', { name: `Open invitation for ${email}` }).waitFor()

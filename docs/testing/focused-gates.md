@@ -70,8 +70,9 @@ has an empty-submit screenshot state to add. These are local-only journeys.
 
 Run local headless `@nessie/admin test:e2e:invite-current-team` for the People
 invitation dialog. It checks the organisation form has no team picker or paging,
-the request names the current team, and a roster for another team still sends
-to that named team at desktop and phone widths. See
+the request names the current team even when UOA's active team ID differs from
+the local session context, and a roster for another team still sends to that
+named team at desktop and phone widths. See
 [member management](member-management-e2e.md).
 
 ## Native build and release scope
