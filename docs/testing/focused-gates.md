@@ -816,3 +816,15 @@ admin dev server with `NESSIE_UI_CATALOG_E2E_FIXTURE=1`, then run
 and an external `UI_CATALOG_SCREENSHOTS` directory. This headless browser
 check stays local, never in CI. It covers family previews at 1280/390 pixels,
 field validation, interactive selection, and dialog/menu states.
+
+## Shared embedded tables
+
+Run `node e2e/dashboard-designer/tables.mjs` from `admin/` locally and headless
+for embedded DataTable presentation changes. The actual project dashboard and
+channel dashboard workspace use the same deterministic dataset at 1280px and
+390px: populated/empty, long text, dates, numeric sorting, row limit notice,
+inline and expanded dialog. Set `NESSIE_TABLE_EVIDENCE_DIR` outside the checkout
+for durable screenshots. Compare the same fixture against the base product
+revision and final product revision. Existing default record rendering is
+covered by local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts`.
+Neither command runs in CI.
