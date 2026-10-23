@@ -2,7 +2,7 @@
 
 Source audit at `c004348f`, 23 October 2026. This records source ownership,
 not a claim that every route or state has been exercised in a browser.
-No product changes or visual verification accompany this audit.
+Product consolidation is recorded below; visual verification status is stated explicitly.
 
 ## Catalog
 
@@ -32,12 +32,12 @@ navigation or overlay mechanics.
 
 ## Evidence and decisions
 
-- `shared/DataTable.tsx:194` owns the ordinary HTML record table. The only
-  other authored table found by searching all admin TSX is
+- `shared/DataTable.tsx:194` owns the ordinary HTML record table. The remaining
+  authored table found by searching all admin TSX was
   `features/dashboards/WidgetPanels.tsx:134`. It uses sticky headings and
   compact 12px content with 6px vertical padding. DataTable uses 14px cells
   with 12px padding. Consolidation would require an explicit density contract;
-  replacing it directly would change the dashboard. Defer.
+  the implemented embedded presentation preserves that contract.
 - `features/deep-water/ResearchReportReader.tsx:81` and
   `features/channels/MessageMarkdown.tsx:163` render Markdown tables. Their
   content semantics justify separate table markup.
@@ -83,12 +83,11 @@ audit. Native builds and release actions are out of scope.
 
 ## Proposed implementation and screenshot gate
 
-First inspect the raw card candidates for shared children whose framing is
-incorrect because context is absent. Consolidate only demonstrated cases,
-keeping classes, semantic element, order and spacing unchanged. If none has
-an observable ownership benefit, retain their token-backed shells and record
-the exception. Separately investigate the Channel Files nested facts as a
-clear visual inconsistency; do not combine it with unrelated navigation work.
+Raw card candidates remain only candidates: contextual framing must have an
+observable benefit before consolidation. The table consolidation below owns
+the compact variant through DataTable. Channel Files is reachable through
+ChannelTabBar and ConversationDetails; its nested facts are the next visual
+inconsistency to verify and consolidate with shared facts.
 
 Before any product edit, capture actual base and final routes at 1280px and
 390px, same theme and fixture data. Required candidate coverage:
