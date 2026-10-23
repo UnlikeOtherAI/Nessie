@@ -833,3 +833,11 @@ Channel Files scope facts use `node e2e/dashboard-designer/files.mjs` from
 `admin/`: shared channel and private-assistant routes at both widths. Set
 `NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
 records base markup without expecting the final semantic definition list.
+
+## Reply broadcast control
+
+The local-only `@nessie/admin test:e2e:reply-broadcast` journey verifies the
+actual ThreadInboxCard and ThreadReplyPanel: broadcast routing, keyboard toggle,
+pending and unknown-result freezing, and idempotent retry at 1280/390 pixels.
+See [reply broadcast verification](reply-broadcast.md) for fixture flags and
+matching base/final evidence. It never runs in CI.
