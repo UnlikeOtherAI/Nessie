@@ -17,6 +17,8 @@ try {
   for (const width of [1280, 390]) {
     for (const host of ['project', 'channel']) {
       for (const tableState of ['populated', 'empty']) {
+        const caseName = `${width}-${host}-${tableState}`
+        if (process.env.NESSIE_TABLE_CASES && !process.env.NESSIE_TABLE_CASES.split(',').includes(caseName)) continue
         const fixture = createDashboardFixture({ tableState, workspaceChannel: host === 'channel' })
         const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
         await context.addInitScript(() => {
@@ -50,6 +52,11 @@ try {
         }
         const name = `${width}-${host}-${tableState}`
         await page.screenshot({ path: resolve(output, `${name}-inline.png`) })
+        if (tableState === 'populated') {
+          await table.locator('..').evaluate((viewport) => viewport.scrollTo({ top: viewport.scrollHeight, left: viewport.scrollWidth }))
+          await page.screenshot({ path: resolve(output, `${name}-scrolled.png`) })
+          await table.locator('..').evaluate((viewport) => viewport.scrollTo({ top: 0, left: 0 }))
+        }
         await page.getByRole('button', { name: 'Expand Delivery evidence', exact: true }).last().click()
         const dialog = page.getByRole('dialog', { name: 'Delivery evidence', exact: true })
         await dialog.waitFor()
