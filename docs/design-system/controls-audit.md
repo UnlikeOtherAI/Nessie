@@ -61,7 +61,7 @@ No current raw checkbox appears in `NotificationPreferencesForm.tsx`; lines 233/
 ## Priority and implementation status
 
 1. **Consolidated, source review:** the two matching reply-broadcast options now share `AlsoSendToChannel`; the ChannelConversationSurface checkbox is correctly classified as posting confirmation and excluded. Browser behavior and screenshot verification remain pending.
-2. **P3, verify before edit:** inspect buttons/fields in a representative multi-step form for missing disabled/error association; use existing primitives where missing. Current evidence from the named examples supports keeping their distinct behavior.
+2. **Inspected, retained:** the named pending/error examples keep their distinct protocol and field behavior. This pass found no missing error association that warrants a product edit in those examples.
 3. **P3, no action:** semantic badge families and specialized domain controls have clear, separate jobs; no concrete duplicated implementation was established in this pass.
 
 ## Screenshot scope if a later change is approved
@@ -71,3 +71,13 @@ For the reply-broadcast consolidation, the affected placements are Threads → T
 ## Durable reply consumer verification
 
 `admin/e2e/reply-broadcast` renders the actual `ThreadInboxCard` and `ThreadReplyPanel`, their feeds, composers and draft hooks with controlled API responses. The headless runner captures unchecked, checked, pending, unresolved-response and completed-send states at 1280 and 390 px. It asserts keyboard toggling, true/false broadcast send extras, reply-root routing, disabled choices during pending/unknown results, and idempotent retry. Set `REPLY_BROADCAST_EVIDENCE_DIR` outside the checkout and `REPLY_BROADCAST_PHASE=before` for baseline captures; run the identical fixture against the base product files and final product files. This fixture does not establish live server delivery.
+
+## Delivery ledger
+
+| Result | Scope | Evidence and remaining limit |
+|---|---|---|
+| Consolidated | Two matching reply-broadcast labels → `AlsoSendToChannel` | Source preserves each translation namespace and disabled expression; panel retains flex-shrink. The real-consumer browser fixture owns runtime/screenshot proof. |
+| Inspected and intentionally retained | Eleven other native-checkbox consumer sites, including three distinct PublishTravelGroup inputs | Every row above has an explicit purpose and decision. There are no open checkbox migration candidates in this report. This does not claim every retained control has matching visual geometry. |
+| Inspected and intentionally retained | Ten native-radio source sites outside canonical ChoiceGroup | Rich cards, destructive/authority choices and category-specific grouped selection remain feature-owned; exact contracts are listed above. |
+| Existing reuse | Buttons, fields, validation, notices and semantic badge families | Shared CSS/component composition is already reuse. Three named pending/error flows were inspected; no new generic abstraction is justified. |
+| Outside this controls pass | Every visual state of every retained feature-specific control | Catalog presence is source evidence, not a browser pass or a claim that all historical inconsistencies have been repaired. A later concrete inconsistency needs its own matching consumer verification. |
