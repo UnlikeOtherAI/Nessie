@@ -83,3 +83,7 @@ For the reply-broadcast consolidation, the affected placements are Threads → T
 | Outside this controls pass | Every visual state of every retained feature-specific control | Catalog presence is source evidence, not a browser pass or a claim that all historical inconsistencies have been repaired. A later concrete inconsistency needs its own matching consumer verification. |
 
 The recorded consumer verification and reproducible command are in [reply broadcast verification](../testing/reply-broadcast.md).
+
+## Model chooser label association
+
+The account-doorway journey exposed two simultaneous `agent-model` IDs: the capability-card fieldset and its expanded More options input. A model label could therefore resolve to the non-labelable fieldset instead of its input. The capability group keeps the Design Assistant's stable `agent-model` reveal anchor. Only the coexisting custom chooser now uses `agent-custom-model` for its label, input, listbox and error references. Direct and model-only input anchors remain unchanged. This changes association rather than appearance or selection behavior; matching final account-journey captures and DOM assertions verify the affected new-agent and existing-agent More placements. Error references are checked when present; the journey does not induce an API error.

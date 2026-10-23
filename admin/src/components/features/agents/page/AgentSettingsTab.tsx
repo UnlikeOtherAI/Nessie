@@ -148,6 +148,7 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
                     agentId={agent.id}
                     form={form}
                     includeModel={!capabilityIsModelField(form)}
+                    modelFieldId="agent-custom-model"
                     readOnly={readOnly}
                   />
                 </Disclosure>
