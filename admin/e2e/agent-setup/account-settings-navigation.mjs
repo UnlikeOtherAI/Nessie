@@ -36,7 +36,7 @@ try {
       })
       const errors = []
       context.on('page', page => page.on('pageerror', error => errors.push(String(error))))
-      const url = `${ADMIN_URL}/e2e/agent-setup/index.html?navigation=1&unlinked=1&scenario=settings&${scenario.query}`
+      const url = `${ADMIN_URL}/e2e/agent-setup/index.html?navigation=1&unlinked=1&retained=${width === 390 ? '1' : 'split'}&scenario=settings&${scenario.query}`
       await context.route('**/settings/accounts?tab=ai', async route => {
         const destination = new URL(url)
         destination.searchParams.set('at', '/settings/accounts?tab=ai')

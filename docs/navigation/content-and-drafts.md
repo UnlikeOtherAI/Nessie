@@ -247,16 +247,15 @@ and listing. It stores only editable choices: name, visibility, inclusion flags,
 tool/app identifiers and model identity. Restored choices are resolved against
 the current install plan and model options. Closing keeps the draft; a successful
 install clears it. The listing page and catalogue card share `?install=<slug>`
-as the dialog owner, so an in-app Connections detour and Back reopen the form.
+as the dialog owner, so a document restart can reopen the persisted form. Ordinary
+Accounts/Back navigation already retains the live dialog through the shared stack.
 The legacy `?add=true` instruction is consumed before opening that route state.
 
-Nothing in the admin asks a person "discard changes?" about their own draft. The one
-exception is New agent (and an agent's Skills tab), where `AgentLeaveGuard`
-asks (Stay / Discard changes) before a person leaves with unsaved changes, by
-product decision on 2026-10-10; the draft is still persisted underneath. An
-existing agent's Instructions and Settings save as they change
-(docs/standards/design-system.md → "Settings save as they change") and keep no
-draft.
+New agent leaves without a discard confirmation because its form and conversation
+are durable drafts. The agent's Skills tab retains its existing `AgentLeaveGuard`
+for unsaved changes. An existing agent's Instructions and Settings save as they
+change (docs/standards/design-system.md → "Settings save as they change") and
+retain their existing edit/save contract.
 Leaving a screen is safe because the draft is already persisted. One
 primitive, `admin/src/navigation/useDraft.ts`, is the only way a surface holds
 unsent state.
@@ -287,6 +286,7 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   | new-task dialog (an open ticket saves as it changes) | `draft:task:<new \| new-ticket \| new-in:epicId>` |
   | a ticket checklist's first title and next step | `draft:task-checklist:<taskId>` |
   | New agent (an existing agent saves as it changes) | `draft:agent-designer:new` |
+  | Agent Store installation choices | `draft:agent-store-install:<listingSlug>` (team-scoped) |
   | Agent Designer conversation and unsent prompt | `draft:agent-designer-chat:<agentId \| new>` |
   | knowledge page editor | `draft:kb-page:<pageId \| new>` |
   | trigger editor | `draft:trigger:<triggerId \| new>`, or its doorway's own (`agent:<id>`, `workflow:<id>`, `board:<id>:<column>`, `document:<pageId>`) |
