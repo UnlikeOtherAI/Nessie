@@ -1,8 +1,8 @@
 # Header actions and ordering
 
 Extension source baseline: `8ebd915d2b`; final PR comparison baseline: `c004348f`.
-This is a source audit. No new header product change or native rendered proof
-has been completed yet.
+The native partition now preserves authored order after ranked selection.
+Focused checks and actual native rendered verification are in progress.
 
 ## Existing contract
 
@@ -141,3 +141,10 @@ from 2026-09-03. An existing current-bundle artifact therefore could not supply
 the missing configuration. Native implementation remains unapplied until a
 matching authorized local client file is available, so no unverified native
 UI change is included.
+
+
+The current client configuration was subsequently found in an existing local
+native project. Its bundle and Firebase project were checked internally and
+match the current app. An ignored copy in the assigned worktree allowed Expo
+prebuild and CocoaPods installation to pass. A bounded, unsigned Debug
+simulator build is in progress; no cloud build or release was requested.
