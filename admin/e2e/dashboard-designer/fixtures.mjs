@@ -9,7 +9,9 @@ export const dashboardPath = `/projects/${ids.project}/dashboards/${ids.dashboar
 const timestamp = '2026-10-02T09:00:00.000Z'
 
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
-export const createDashboardFixture = ({ tableState, workspaceChannel = false, personalAssistant = false, embedTable = false } = {}) => {
+export const createDashboardFixture = ({
+  tableState, workspaceChannel = false, personalAssistant = false, embedTable = false,
+} = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
   const messages = [
@@ -20,7 +22,8 @@ export const createDashboardFixture = ({ tableState, workspaceChannel = false, p
       ...(embedTable ? { metadata: { dashboardEmbeds: [{ embedId: uuid(90) }] } } : {}),
       reactions: [], rootMessageId: null },
   ]
-  const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread, dashboardId: workspaceChannel ? null : ids.dashboard,
+  const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread,
+    dashboardId: workspaceChannel ? null : ids.dashboard,
     label: personalAssistant ? 'Personal Assistant' : 'Delivery dashboard',
     ...(personalAssistant ? { type: 'dm', visibility: 'private', systemChannelType: 'personal_assistant', dmUserId: null } : {}),
     viewerCanManage: false, viewerCanManageAgents: false, viewerCanPost: true }
