@@ -373,13 +373,13 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 [ColorField](../../admin/src/components/features/comms/newsletter/builder/fields/ColorField.tsx), [FontField](../../admin/src/components/features/comms/newsletter/builder/fields/FontField.tsx), [PictureField](../../admin/src/components/features/comms/newsletter/builder/fields/PictureField.tsx)
 
-**admin/src/components/features/comms/newsletter/email**
-
-[EmailHtmlFrame](../../admin/src/components/features/comms/newsletter/email/EmailHtmlFrame.tsx), [EmailPreviewDialog](../../admin/src/components/features/comms/newsletter/email/EmailPreviewDialog.tsx), [EmailThumbnail](../../admin/src/components/features/comms/newsletter/email/EmailThumbnail.tsx), [EmailWireframe](../../admin/src/components/features/comms/newsletter/email/EmailWireframe.tsx)
-
 **admin/src/components/features/comms/newsletter/email-builder**
 
 [MockNewsletterDesignerChat](../../admin/src/components/features/comms/newsletter/email-builder/MockNewsletterDesignerChat.tsx), [NewsletterDesignerChat](../../admin/src/components/features/comms/newsletter/email-builder/NewsletterDesignerChat.tsx)
+
+**admin/src/components/features/comms/newsletter/email**
+
+[EmailHtmlFrame](../../admin/src/components/features/comms/newsletter/email/EmailHtmlFrame.tsx), [EmailPreviewDialog](../../admin/src/components/features/comms/newsletter/email/EmailPreviewDialog.tsx), [EmailThumbnail](../../admin/src/components/features/comms/newsletter/email/EmailThumbnail.tsx), [EmailWireframe](../../admin/src/components/features/comms/newsletter/email/EmailWireframe.tsx)
 
 **admin/src/components/features/comms/newsletter/public**
 
@@ -497,13 +497,13 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 [AgentPersonalPlanUsage](../../admin/src/components/features/local-inference/AgentPersonalPlanUsage.tsx), [LocalInferenceEnablement](../../admin/src/components/features/local-inference/LocalInferenceEnablement.tsx), [LocalInferenceHostStatus](../../admin/src/components/features/local-inference/LocalInferenceHostStatus.tsx), [LocalModelNotice](../../admin/src/components/features/local-inference/LocalModelNotice.tsx), [LocalOllamaSection](../../admin/src/components/features/local-inference/LocalOllamaSection.tsx), [PersonalChatgptSection](../../admin/src/components/features/local-inference/PersonalChatgptSection.tsx), [PersonalPlanUsage](../../admin/src/components/features/local-inference/PersonalPlanUsage.tsx)
 
-**admin/src/components/features/mailbox**
-
-[EmailHtmlFrame](../../admin/src/components/features/mailbox/EmailHtmlFrame.tsx), [EmailMessageAttachments](../../admin/src/components/features/mailbox/EmailMessageAttachments.tsx), [EmailMessageBody](../../admin/src/components/features/mailbox/EmailMessageBody.tsx), [MailConversation](../../admin/src/components/features/mailbox/MailConversation.tsx), [MailProviderMark](../../admin/src/components/features/mailbox/MailProviderMark.tsx), [MailboxWorkspace](../../admin/src/components/features/mailbox/MailboxWorkspace.tsx)
-
 **admin/src/components/features/mailbox-connections**
 
 [MailboxAccountControls](../../admin/src/components/features/mailbox-connections/MailboxAccountControls.tsx), [MailboxAddressStart](../../admin/src/components/features/mailbox-connections/MailboxAddressStart.tsx), [MailboxConnectionForm](../../admin/src/components/features/mailbox-connections/MailboxConnectionForm.tsx), [MailboxConnectionIdentityFields](../../admin/src/components/features/mailbox-connections/MailboxConnectionIdentityFields.tsx), [MailboxDiscoveryResolution](../../admin/src/components/features/mailbox-connections/MailboxDiscoveryResolution.tsx), [MailboxLegStep](../../admin/src/components/features/mailbox-connections/MailboxLegStep.tsx), [MailboxManualSettings](../../admin/src/components/features/mailbox-connections/MailboxManualSettings.tsx), [MailboxServerStep](../../admin/src/components/features/mailbox-connections/MailboxServerStep.tsx), [MailboxTechnicalDetails](../../admin/src/components/features/mailbox-connections/MailboxTechnicalDetails.tsx), [PrivateMailboxTransfer](../../admin/src/components/features/mailbox-connections/PrivateMailboxTransfer.tsx)
+
+**admin/src/components/features/mailbox**
+
+[EmailHtmlFrame](../../admin/src/components/features/mailbox/EmailHtmlFrame.tsx), [EmailMessageAttachments](../../admin/src/components/features/mailbox/EmailMessageAttachments.tsx), [EmailMessageBody](../../admin/src/components/features/mailbox/EmailMessageBody.tsx), [MailConversation](../../admin/src/components/features/mailbox/MailConversation.tsx), [MailProviderMark](../../admin/src/components/features/mailbox/MailProviderMark.tsx), [MailboxWorkspace](../../admin/src/components/features/mailbox/MailboxWorkspace.tsx)
 
 **admin/src/components/features/members**
 
@@ -803,21 +803,21 @@ Native source files are indexed separately. This is not a count of native screen
 
 - [desktop/src-tauri/src/direct_updater.rs](../../desktop/src-tauri/src/direct_updater.rs)
 - [desktop/src-tauri/src/document_window.rs](../../desktop/src-tauri/src/document_window.rs)
+- [desktop/src-tauri/src/executor_companion.rs](../../desktop/src-tauri/src/executor_companion.rs)
 - [desktop/src-tauri/src/executor_companion/code_pairing.rs](../../desktop/src-tauri/src/executor_companion/code_pairing.rs)
+- [desktop/src-tauri/src/executor_companion/runtime.rs](../../desktop/src-tauri/src/executor_companion/runtime.rs)
 - [desktop/src-tauri/src/executor_companion/runtime/availability.rs](../../desktop/src-tauri/src/executor_companion/runtime/availability.rs)
-- [desktop/src-tauri/src/executor_companion/runtime/integrity/provenance.rs](../../desktop/src-tauri/src/executor_companion/runtime/integrity/provenance.rs)
 - [desktop/src-tauri/src/executor_companion/runtime/integrity.rs](../../desktop/src-tauri/src/executor_companion/runtime/integrity.rs)
+- [desktop/src-tauri/src/executor_companion/runtime/integrity/provenance.rs](../../desktop/src-tauri/src/executor_companion/runtime/integrity/provenance.rs)
 - [desktop/src-tauri/src/executor_companion/runtime/local_pairing.rs](../../desktop/src-tauri/src/executor_companion/runtime/local_pairing.rs)
 - [desktop/src-tauri/src/executor_companion/runtime/managed_launch.rs](../../desktop/src-tauri/src/executor_companion/runtime/managed_launch.rs)
 - [desktop/src-tauri/src/executor_companion/runtime/menu_bar.rs](../../desktop/src-tauri/src/executor_companion/runtime/menu_bar.rs)
 - [desktop/src-tauri/src/executor_companion/runtime/windows_process.rs](../../desktop/src-tauri/src/executor_companion/runtime/windows_process.rs)
-- [desktop/src-tauri/src/executor_companion/runtime.rs](../../desktop/src-tauri/src/executor_companion/runtime.rs)
-- [desktop/src-tauri/src/executor_companion.rs](../../desktop/src-tauri/src/executor_companion.rs)
 - [desktop/src-tauri/src/lib.rs](../../desktop/src-tauri/src/lib.rs)
+- [desktop/src-tauri/src/local_inference.rs](../../desktop/src-tauri/src/local_inference.rs)
 - [desktop/src-tauri/src/local_inference/direct_host.rs](../../desktop/src-tauri/src/local_inference/direct_host.rs)
 - [desktop/src-tauri/src/local_inference/identity.rs](../../desktop/src-tauri/src/local_inference/identity.rs)
 - [desktop/src-tauri/src/local_inference/origins.rs](../../desktop/src-tauri/src/local_inference/origins.rs)
-- [desktop/src-tauri/src/local_inference.rs](../../desktop/src-tauri/src/local_inference.rs)
 - [desktop/src-tauri/src/main.rs](../../desktop/src-tauri/src/main.rs)
 - [desktop/src-tauri/src/native_i18n.rs](../../desktop/src-tauri/src/native_i18n.rs)
 - [desktop/src-tauri/src/shell.rs](../../desktop/src-tauri/src/shell.rs)

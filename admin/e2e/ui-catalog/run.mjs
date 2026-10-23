@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
-import { chromium } from 'playwright'
+import { chromium } from 'playwright-core'
 
 const base = process.env.UI_CATALOG_BASE_URL
 const directory = process.env.UI_CATALOG_SCREENSHOTS

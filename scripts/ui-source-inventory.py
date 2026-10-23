@@ -6,10 +6,14 @@ hint, not a substitute for following route composition and query parameters.
 """
 import re
 import sys
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / 'docs/design-system/app-map.md'
+SOURCES = sorted(set(subprocess.check_output(
+    ['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    cwd=ROOT).decode('utf-8').rstrip('\0').split('\0')))
 
 
 def generate():
@@ -19,7 +23,7 @@ def generate():
               'are children of `/channels`; route aliases and query-selected tabs reuse owning screens. '
               'This map establishes inspection coverage, not visual verification.', '', '## Route declarations', '']
     for name in ['admin/src/router.tsx', 'admin/src/router-clients-routes.tsx', 'web/src/pages/registry.ts']:
-        source = (ROOT / name).read_text()
+        source = (ROOT / name).read_text(encoding='utf-8')
         rows = []
         for match in re.finditer(r"\bpath:\s*'([^']+)'", source):
             line = source.count('\n', 0, match.start()) + 1
@@ -38,7 +42,7 @@ def generate():
                'can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust '
                'surfaces are separate renderer implementations; see the catalog boundary section.', '']
     for base in ['admin/src', 'web/src', 'mobile/src', 'packages']:
-        files = sorted((ROOT / base).rglob('*.tsx'))
+        files = [ROOT / file for file in SOURCES if file.startswith(base + '/') and file.endswith('.tsx')]
         output += [f'### {base}: {len(files)} TSX files', '']
         groups = {}
         for file in files:
@@ -51,22 +55,21 @@ def generate():
                'many files implement services, bridge code or tests rather than UI.', '']
     for base, suffixes in [('macos', {'.swift'}), ('desktop/src-tauri/src', {'.rs'}),
                            ('mobile/ios', {'.swift', '.m', '.mm'}), ('mobile/android', {'.kt', '.java'})]:
-        files = sorted(file.relative_to(ROOT) for file in (ROOT / base).rglob('*')
-                       if file.suffix in suffixes)
+        files = [Path(file) for file in SOURCES if file.startswith(base + '/') and Path(file).suffix in suffixes]
         output += [f'### {base}: {len(files)} native source files', '']
         output += [f'- [{file.as_posix()}](../../{file.as_posix()})' for file in files]
         output += ['']
-    return '\n'.join(output) + '\n' 
+    return '\n'.join(output) + '\n'
 
 
 content = generate()
 for source in re.findall(r'`((?:shared|primitives|features|overlays)/[^`]+)`',
-                         (ROOT / 'docs/design-system/catalog.md').read_text()):
+                         (ROOT / 'docs/design-system/catalog.md').read_text(encoding='utf-8')):
     if not (ROOT / 'admin/src/components' / source).exists():
         sys.exit(f'Catalog source missing: {source}')
 if '--check' in sys.argv:
-    if OUTPUT.read_text() != content:
+    if OUTPUT.read_text(encoding='utf-8') != content:
         sys.exit('UI source map is stale: run python3 scripts/ui-source-inventory.py')
     print('UI source map and catalog source paths are current')
 else:
-    OUTPUT.write_text(content)
+    OUTPUT.write_text(content, encoding='utf-8')
