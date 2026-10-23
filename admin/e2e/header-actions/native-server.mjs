@@ -58,6 +58,10 @@ const vite = await createViteServer({
   optimizeDeps: { entries: [resolve(root, 'admin/index.html')] },
   plugins: [{ name: 'native-header-fixture-session', transformIndexHtml(html) {
       return seedFixtureHtml(html).replace('<head>', `<head><script>
+// Keep the local fixture's recent-menu data independent of earlier capture cases.
+for(const key of Object.keys(localStorage)){
+if(key.startsWith('nessie.recentChannels'))localStorage.removeItem(key);
+}
 window.addEventListener('error',e=>fetch('/api/__header-fixture/diagnostics',{
 method:'POST',body:JSON.stringify({kind:'error',message:e.message,file:e.filename,line:e.lineno})}));
 window.addEventListener('unhandledrejection',e=>fetch('/api/__header-fixture/diagnostics',{
