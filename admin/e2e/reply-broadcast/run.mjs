@@ -14,8 +14,9 @@ const errors = []
 try {
   await mkdir(evidence, { recursive: true })
   for (const width of [1280, 390]) for (const surface of ['inbox', 'panel']) {
-    const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: width === 390 ? 844 : 900 }, hasTouch: width === 390 })
     const page = await context.newPage()
+    await page.clock.setFixedTime(new Date('2026-10-23T10:00:00Z'))
     page.on('pageerror', error => errors.push(String(error)))
     await page.goto(`${ADMIN_URL}/e2e/reply-broadcast/index.html?surface=${surface}`, {
       waitUntil: 'domcontentloaded', timeout: 120_000,
@@ -25,7 +26,7 @@ try {
     assert.equal(await checkbox.isChecked(), false)
     assert.equal(await checkbox.isEnabled(), true)
     const shot = async state => page.screenshot({
-      path: resolve(evidence, `${phase}-${surface}-${width}-${state}.png`), fullPage: true,
+      path: resolve(evidence, `${phase}-${surface}-${width}-${state}.png`), fullPage: true, animations: 'disabled', caret: 'hide',
     })
     await shot('unchecked')
     await checkbox.focus()
