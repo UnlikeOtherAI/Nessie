@@ -104,7 +104,7 @@ try {
         await back()
         assert.equal(await name.inputValue(), 'Immediate account draft', 'unmount flushes the last edit')
         await shot(page, 'immediate-back-restored')
-        if (consumer !== 'new-agent') {
+        if (!isNew) {
           await form.getByRole('button', { name: 'Cancel', exact: true }).click()
           assert.equal(await page.getByTestId('install-listing-form').count(), 0)
           await shot(page, 'closed')
@@ -124,7 +124,7 @@ try {
           : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
         await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath),
           { routerName, freshPath })
-        if (consumer !== 'new-agent') {
+        if (!isNew) {
           if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
           else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
         }
@@ -183,7 +183,7 @@ try {
         : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath),
           { routerName, freshPath })
-      if (consumer !== 'new-agent') {
+      if (!isNew) {
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
         else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
       }
