@@ -849,3 +849,7 @@ Local-only `pnpm --filter @nessie/admin test:e2e:legacy-trigger-context` checks
 the real SPA's legacy trigger redirect, state preservation through reload,
 replacement history and browser Back at 1280 and 390. Setup and evidence scope:
 [navigation audit](../design-system/navigation-audit.md). No CI browser gate.
+
+### Dashboard tile navigation
+
+Run `pnpm --filter @nessie/admin test:e2e:dashboard-navigation` locally and headless when changing project dashboard tile entry, automatic expansion cleanup, or its Back behavior. Set `NAV_CONSISTENCY_EVIDENCE_DIR` to an absolute external artifact directory and `NAV_CONSISTENCY_PHASE=before|after`. The actual SPA journey covers 1280×900 and 390×900 touch: overview tile → dashboard → Back → reopen/reload → phone resize/reload. It asserts transition rectangle consumption and history length; unrelated state/hash preservation is covered separately by navigation unit gates. It does not run in CI. See [captured journeys](../design-system/evidence/navigation/README.md).
