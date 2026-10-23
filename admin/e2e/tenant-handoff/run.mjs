@@ -254,7 +254,7 @@ const run = async (browser, scenario, width) => {
       await page.screenshot({ path: resolve(SHOTS, `${scenario}-callback-${width}.png`) })
       releaseExchange()
       await page.waitForURL(`${TENANT}${recoveryPath}`)
-      await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
+      await page.locator('.admin-shell').waitFor()
       await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
       await page.getByText('To do', { exact: true }).waitFor()
       assert.equal(authorizations, 1)
