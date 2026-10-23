@@ -24,7 +24,7 @@ export type CardVariant = 'row' | 'section'
 export type CardTone = 'attention' | 'default'
 
 type CardProps = {
-  as?: 'article' | 'div' | 'section'
+  as?: 'article' | 'aside' | 'div' | 'section'
   children: ReactNode
   /** Spacing and layout only. Border, radius and fill belong to the variant. */
   className?: string
