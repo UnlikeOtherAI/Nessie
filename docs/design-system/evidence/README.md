@@ -39,11 +39,16 @@ identity, containers, lists, feedback, navigation, overlays) plus open Dialog
 and open Menu, each at desktop 1280×900 and touch-enabled phone 390×900.
 This developer fixture has no previous customer screen or Before equivalent.
 
-Source `8eb8043b30` passed headlessly on Windows Maxis using Google Chrome,
+Primary final product revision is integrated `3830a2070b`. The final catalog
+recapture used `aca91d38800af8186d4b35e02326590af10ee2d2`, which includes that
+revision, and passed headlessly on Windows Maxis using Google Chrome,
 Nebula/Classic light theme and reduced motion. All 22 captures were individually
 visually reviewed. Field error association, checkbox selection, Escape dismissal
-and absence of uncaught page errors passed. The later `9b5f3ced6f` changes only
-the nonempty source-tuple type. The previews use production components with
+and absence of uncaught page errors passed. Compared with the initial capture,
+21 of 22 final previews are byte-identical; the desktop containers preview
+differs by 28 pixels with maximum channel delta 1 and no observed geometry or
+content change. `catalog/comparison.json` records the hashes. These are final
+source previews with no customer-facing Before equivalent. They use production components with
 local demonstration data; feature-specific business logic stays in its own
 consumer journeys. The fixture is absent from ordinary production builds and
 product navigation.
