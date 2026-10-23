@@ -150,6 +150,7 @@ export const createServerContext = () => {
   })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
   const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
+  const uoaReadDeps = { assuranceResolver: uoaAssuranceResolver }
   const humanAuthority = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
   const authorizeUoa = (org: string, identity: Parameters<typeof authorizeUoaRequest>[1],
     deps: Parameters<typeof authorizeUoaRequest>[2] = {}) => authorizeUoaRequest(org, identity,
@@ -348,7 +349,7 @@ export const createServerContext = () => {
     getAuthorizationToken,
     isSessionRevokedById,
     authorizeUoaRequest: authorizeUoa,
-    uoaDirectoryRefreshDeps: { assuranceResolver: uoaAssuranceResolver },
+    uoaDirectoryRefreshDeps: uoaReadDeps,
     humanAuthority,
     prisma,
   })
@@ -399,6 +400,7 @@ export const createServerContext = () => {
     authSecret,
     encryptionKeyRing,
     uoaAssuranceResolver,
+    uoaReadDeps,
     humanAuthority,
     allowedCorsOrigins,
     landingOrigins,

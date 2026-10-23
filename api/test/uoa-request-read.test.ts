@@ -14,6 +14,7 @@ import { createRequestAdmission, getAuthorizationToken } from '../src/services/r
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
 import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
 import { registerAuthMeRoute } from '../src/routes/auth-me.js'
+import { registerAgentConversationRoutes } from '../src/routes/agent-conversations.js'
 import { admitsUoaSelectedTeam } from '../src/services/uoa-selected-team-admission.js'
 
 const id = randomUUID()
@@ -65,7 +66,11 @@ databaseTest('HTTP read reuse retires after response while independent admission
   await prisma.team.create({ data: { id, projectId: id, externalOrgId: identity.organizationId,
     externalTeamId: identity.teamId } })
   await prisma.user.create({ data: { id, uoaSub: identity.subject } })
+  const agent = await prisma.agent.create({ data: {
+    name: 'Scoped conversation reader', organizationId: id, projectId: id, teamId: id,
+  } })
   t.after(async () => {
+    await prisma.agent.delete({ where: { id: agent.id } })
     await prisma.organization.delete({ where: { id } })
     await prisma.user.delete({ where: { id } })
     await prisma.uoaAssuranceCredential.deleteMany({
@@ -132,6 +137,10 @@ databaseTest('HTTP read reuse retires after response while independent admission
     rateLimiter: { guard: async () => ({ allowed: true }) } as never })
   registerAuthMeRoute(app, { authenticateRequest: admit, getAuthorizationToken,
     resolveBootstrapState: async () => null, prisma, config })
+  registerAgentConversationRoutes(app, { prisma, uoaReadDeps: upstream,
+    requireActorContext: (request: { actorContext?: unknown }) => request.actorContext,
+    requireUserActor: () => true,
+  } as never)
   app.get('/api/organization/current', { config: { sessionAuthority: 'organization', reuseUoaRead: true } },
     async (request) => {
       assert.ok(request.actorContext)
@@ -241,6 +250,10 @@ databaseTest('HTTP read reuse retires after response while independent admission
   assert.equal(me.json().error.code, 'REFRESH_REAUTH_REQUIRED')
   assert.equal(me.json().data, undefined, 'a refused selected context cannot activate saved content through Me')
   assert.equal(resourceReads, beforeRemoval + 1, 'recovery reads do not execute resource handlers')
+  teamMember = true
+  const conversations = await app.inject({ url: `/api/agents/${agent.id}/conversation-summaries`, headers })
+  assert.equal(conversations.statusCode, 200, conversations.body)
+  assert.deepEqual(conversations.json().data, [])
   await prisma.uoaAssuranceCredential.update({ where: { id: identity.assuranceCredentialId },
     data: { revokedAt: new Date() } })
   assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 403)
