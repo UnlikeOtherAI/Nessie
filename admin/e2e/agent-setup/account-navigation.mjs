@@ -10,6 +10,8 @@ assert.ok(directory && isAbsolute(directory), 'Set absolute external MODEL_NAV_E
 const inside = relative(REPO_ROOT, resolve(directory))
 assert.ok(isAbsolute(inside) || inside === '..' || inside.startsWith(`..${sep}`),
   'Evidence must survive checkout removal')
+const phase = process.env.MODEL_NAV_PHASE ?? 'before'
+assert.ok(['before', 'after'].includes(phase))
 const server = await startAdmin({ reuseExisting: false })
 let browser
 const results = []
@@ -47,7 +49,7 @@ try {
       page.setDefaultNavigationTimeout(180_000)
       const shot = async (target, state) => {
         await target.evaluate(() => document.fonts.ready)
-        await target.screenshot({ path: resolve(directory, `before-model-${width}-${consumer}-${state}.png`),
+        await target.screenshot({ path: resolve(directory, `${phase}-model-${width}-${consumer}-${state}.png`),
           animations: 'disabled', caret: 'hide' })
       }
       await page.goto(base)
@@ -67,6 +69,66 @@ try {
       const name = consumer === 'new-agent' ? page.locator('#agent-name') : form.getByLabel('Name')
       await form.getByRole('combobox').first().click()
       await shot(page, 'model-menu')
+      if (phase === 'after') {
+        await page.getByRole('option', { name: 'Link a personal subscription…', exact: true }).click()
+        await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
+        assert.equal(context.pages().length, 1, 'repair stays in the original browser tab')
+        await shot(page, 'accounts-same-tab')
+        const back = async () => {
+          await page.locator('header .page-header-leading button:visible').first().click()
+          await name.waitFor()
+        }
+        await back()
+        assert.equal(await name.inputValue(), 'Account setup draft')
+        if (consumer === 'new-agent') {
+          assert.equal(await page.locator('#agent-system-prompt').inputValue(),
+            'Keep these instructions while I connect my model account.')
+        } else {
+          assert.equal(await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).isChecked(), true)
+          assert.equal(await form.getByLabel('What it learned (6)').isChecked(), false)
+        }
+        await shot(page, 'back-restored-draft')
+        // No debounce wait: departure immediately follows the last edit.
+        await name.fill('Immediate account draft')
+        const helper = form.getByRole('link', { name: 'Connected accounts', exact: true })
+        await helper.focus()
+        await helper.press('Enter')
+        await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
+        await back()
+        assert.equal(await name.inputValue(), 'Immediate account draft', 'unmount flushes the last edit')
+        await shot(page, 'immediate-back-restored')
+        if (consumer !== 'new-agent') {
+          await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+          assert.equal(await page.getByTestId('install-listing-form').count(), 0)
+          await shot(page, 'closed')
+          if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
+          else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+          assert.equal(await name.inputValue(), 'Immediate account draft', 'normal close preserves the draft')
+          await shot(page, 'reopened-draft')
+          await form.getByTestId('install-submit').click()
+        } else {
+          await page.getByRole('button', { name: 'Create agent', exact: true }).click()
+        }
+        await page.getByTestId('navigation-created-agent').waitFor()
+        await page.getByTestId('agent-tab-about').waitFor()
+        await shot(page, 'completed-agent')
+        const routerName = consumer === 'new-agent' ? '__agentSetupRouter' : '__agentStoreRouter'
+        const freshPath = consumer === 'new-agent' ? '/admin/agents/new?mode=configure'
+          : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
+        await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath), { routerName, freshPath })
+        if (consumer !== 'new-agent') {
+          if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
+          else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+        }
+        assert.equal(await name.inputValue(), consumer === 'new-agent' ? '' : 'Refund Desk', 'success clears the saved draft')
+        await shot(page, 'fresh-form')
+        assert.deepEqual(errors, [], 'no uncaught browser errors')
+        results.push({ width, consumer, sameTab: true, backRestoresDraft: true,
+          immediateDeparturePreservesDraft: true, actualCompletionDestination: true, successClearsDraft: true })
+        console.log(`After account repair ${consumer} ${width}: Back, draft, completion and clearing passed`)
+        await context.close()
+        continue
+      }
       const popupPromise = context.waitForEvent('page')
       await page.getByRole('option', { name: 'Link a personal subscription…', exact: true }).click()
       const popup = await popupPromise
@@ -103,7 +165,7 @@ try {
       await context.close()
     }
   }
-  await writeFile(resolve(directory, 'before-model-results.json'), `${JSON.stringify(results, null, 2)}\n`)
+  await writeFile(resolve(directory, `${phase}-model-results.json`), `${JSON.stringify(results, null, 2)}\n`)
 } finally {
   await browser?.close()
   await stopProcess(server)
