@@ -67,9 +67,19 @@ databaseTest('HTTP read reuse retires after response while independent admission
     externalTeamId: identity.teamId } })
   await prisma.user.create({ data: { id, uoaSub: identity.subject } })
   const agent = await prisma.agent.create({ data: {
-    name: 'Scoped conversation reader', organizationId: id, projectId: id, teamId: id,
+    agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user',
+    name: 'Scoped conversation reader', organizationId: id, projectId: id,
+    surfacePolicy: 'dm_only', systemManaged: true, teamId: id,
   } })
+  const home = await prisma.channel.create({ data: {
+    dmKey: `pa:${id}:${id}`, label: 'Personal Assistant', organizationId: id,
+    projectId: id, systemChannelType: 'personal_assistant', teamId: id,
+    type: 'dm', visibility: 'private', members: { create: [{ userId: id }] },
+  } })
+  await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: home.id } })
   t.after(async () => {
+    await prisma.agentBinding.deleteMany({ where: { agentId: agent.id } })
+    await prisma.channel.delete({ where: { id: home.id } })
     await prisma.agent.delete({ where: { id: agent.id } })
     await prisma.organization.delete({ where: { id } })
     await prisma.user.delete({ where: { id } })
