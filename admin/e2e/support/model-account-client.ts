@@ -28,7 +28,9 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         if (['status', 'mailbox', 'availability'].some(suffix => url.pathname === `${root}/${suffix}`)) return null as T
         if (url.pathname === `${root}/triggers`) return [] as T
         if (url.pathname === '/api/agents') return [completed] as T
-        if (['/api/tools', '/api/mcp/tools', '/api/inference/routing-profiles/offered'].includes(url.pathname)) return [] as T
+        if (['/api/tools', '/api/mcp/tools', '/api/inference/routing-profiles/offered'].includes(url.pathname)) {
+          return [] as T
+        }
         if (url.pathname === '/api/integrations/products/deep-crm/agent-tools') return { teams: [] } as T
         if (url.pathname === '/api/channels' || url.pathname === '/api/projects') return [] as T
       }
