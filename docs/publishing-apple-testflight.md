@@ -17,13 +17,17 @@ not credentials:
 
 | Platform | Product | Bundle identifier | Version source |
 | --- | --- | --- | --- |
-| iOS | `mobile/` Expo app | `com.km.nessie` | `mobile/app.json` (`version`, `ios.buildNumber`) |
-| macOS | `desktop/` Store override | `com.km.nessie` | `desktop/src-tauri/tauri.appstore.conf.json` (`version`, `bundle.macOS.bundleVersion`) |
+| iOS | `mobile/` Expo app | `com.unlikeotherai.nessie` | `mobile/app.json` (`version`, `ios.buildNumber`) |
+| macOS | `desktop/` Store override | `com.unlikeotherai.nessie` | `desktop/src-tauri/tauri.appstore.conf.json` (`version`, `bundle.macOS.bundleVersion`) |
 
-The Apple team is `59S95D279D`. Apple signing certificates, provisioning
-profiles, API keys, and their private keys stay in the operator's Apple account
-or Keychain; never commit them. This guide intentionally contains no such
-material.
+The Apple team is `23B7GTLBN7`. Keep certificates, provisioning profiles,
+API keys, and private keys in protected local storage or the protected release
+environment; never commit them.
+
+The UnlikeOtherAI App Store Connect record is `6826169435`, named **Nessie
+Works**. The installed app displays **Nessie**. The earlier `com.km.nessie`
+TestFlight app belongs to a different Apple team; its installs do not update
+into this app and must be installed again.
 
 ## What ships to TestFlight
 
@@ -60,7 +64,7 @@ Developer-ID and file-access design is not App Sandbox-compatible yet.
    ```
 
    Resolve unexpected Expo dependency or schema failures before publishing. The
-   resolved iOS config must show `com.km.nessie`, team `59S95D279D`, the planned
+   resolved iOS config must show `com.unlikeotherai.nessie`, team `23B7GTLBN7`, the planned
    version/build number, and production as the WebView target.
 
    The team intentionally pins React and its types to the one hoisted
@@ -77,23 +81,22 @@ Developer-ID and file-access design is not App Sandbox-compatible yet.
 
 ### One-time EAS setup
 
-EAS is optional: Xcode can archive and upload iOS locally. If EAS is used,
-link the existing Expo project once, then commit the non-secret configuration:
+EAS is optional: Xcode can archive and upload iOS locally. The Expo project is
+already linked in `mobile/app.json`. Sign in to the `unlikeotherai` Expo account
+before using EAS:
 
 ```sh
 cd mobile
 pnpm dlx eas-cli@latest login
-pnpm dlx eas-cli@latest init
 ```
 
-This fills `expo.owner` and `extra.eas.projectId` in `mobile/app.json`. Replace
-the three `submit.production.ios` placeholders in `mobile/eas.json` with the
-App Store Connect Apple ID, app record ID, and Apple team ID. Those identifiers
-are safe to commit, but EAS and Apple authentication tokens are not. Confirm
-the profile describes `com.km.nessie` before the first production build. For
-the Actions release, add an Expo personal access token as the `EXPO_TOKEN`
-secret in the protected `app-store-production` environment. The iOS job refuses
-to start EAS when that secret is absent.
+The Expo project and `submit.production.ios` identifiers are already configured
+in `mobile/app.json` and `mobile/eas.json`. Confirm that the EAS signing profile
+describes `com.unlikeotherai.nessie` on team `23B7GTLBN7` before its first
+production build. EAS and Apple authentication tokens are secrets, not source
+configuration. For the Actions release, add an Expo personal access token as
+the `EXPO_TOKEN` secret in the protected `app-store-production` environment.
+The iOS job refuses to start EAS when that secret is absent.
 
 ### Build and upload with EAS
 
@@ -143,7 +146,7 @@ pnpm exec expo prebuild --platform ios --clean
 open ios/Nessie.xcworkspace
 ```
 
-In Xcode, select team `59S95D279D`, choose a generic iOS device destination,
+In Xcode, select team `23B7GTLBN7`, choose a generic iOS device destination,
 then use **Product → Archive**. In Organizer, select the archive and choose
 **Distribute App → App Store Connect → Upload**. Validate it first when
 possible. The archive must use an Apple Distribution signing identity, have
@@ -155,8 +158,8 @@ possible. The archive must use an Apple Distribution signing identity, have
 ### One-time Apple setup
 
 The Nessie App Store Connect record must have both iOS and macOS platforms. In
-the Apple Developer portal, its App ID must be `com.km.nessie` on team
-`59S95D279D`.
+the Apple Developer portal, its App ID must be `com.unlikeotherai.nessie` on team
+`23B7GTLBN7`.
 
 Install these two Mac App Store identities in the login Keychain. Xcode may
 display their historical names as `3rd Party Mac Developer Application` and
@@ -166,9 +169,9 @@ display their historical names as `3rd Party Mac Developer Application` and
 security find-identity -v -p codesigning
 ```
 
-Create a **Mac App Store Connect** provisioning profile for `com.km.nessie`.
-The profile must report platform `OSX`, team `59S95D279D`, and application
-identifier `59S95D279D.com.km.nessie`. A distribution profile may omit
+Create a **Mac App Store Connect** provisioning profile for `com.unlikeotherai.nessie`.
+The profile must report platform `OSX`, team `23B7GTLBN7`, and application
+identifier `23B7GTLBN7.com.unlikeotherai.nessie`. A distribution profile may omit
 `get-task-allow`; Nessie's preparation script treats that as the required
 `false` value.
 
@@ -179,8 +182,8 @@ Set the profile location and the exact application identity that
 
 ```sh
 export NESSIE_DESKTOP_APPSTORE_PROFILE=/absolute/path/to/Nessie.provisionprofile
-export NESSIE_DESKTOP_SIGNING_TEAM_ID=59S95D279D
-export APPLE_SIGNING_IDENTITY='3rd Party Mac Developer Application: <legal name> (59S95D279D)'
+export NESSIE_DESKTOP_SIGNING_TEAM_ID=23B7GTLBN7
+export APPLE_SIGNING_IDENTITY='3rd Party Mac Developer Application: <legal name> (23B7GTLBN7)'
 
 pnpm --dir desktop run tauri:build:appstore
 ```
@@ -201,7 +204,7 @@ plutil -p "$APP/Contents/Info.plist"
 test ! -e "$APP/Contents/Resources/executor-runtime"
 ```
 
-The signature must identify `com.km.nessie` and team `59S95D279D`. Its
+The signature must identify `com.unlikeotherai.nessie` and team `23B7GTLBN7`. Its
 entitlements must include App Sandbox and outbound-network access, and it must
 not contain the executor runtime.
 
@@ -225,7 +228,7 @@ Organizer can open:
 APP=desktop/src-tauri/target/release/bundle/macos/Nessie.app
 DSYM="$APP.dSYM"
 ARCHIVE="$HOME/Library/Developer/Xcode/Archives/$(date +%F)/Nessie $(date +%F), $(date +%H.%M).xcarchive"
-VERSION='0.1.2' # Match tauri.appstore.conf.json.
+VERSION='0.1.3' # Match tauri.appstore.conf.json.
 BUILD_NUMBER='2' # Match tauri.appstore.conf.json.
 mkdir -p "$ARCHIVE/Products/Applications" "$ARCHIVE/dSYMs"
 ditto "$APP" "$ARCHIVE/Products/Applications/Nessie.app"
@@ -236,11 +239,11 @@ plutil -create xml1 "$ARCHIVE/Info.plist"
   -c 'Add :ApplicationProperties:ApplicationPath string Applications/Nessie.app' \
   -c 'Add :ApplicationProperties:Architectures array' \
   -c 'Add :ApplicationProperties:Architectures:0 string arm64' \
-  -c 'Add :ApplicationProperties:CFBundleIdentifier string com.km.nessie' \
+  -c 'Add :ApplicationProperties:CFBundleIdentifier string com.unlikeotherai.nessie' \
   -c "Add :ApplicationProperties:CFBundleShortVersionString string $VERSION" \
   -c "Add :ApplicationProperties:CFBundleVersion string $BUILD_NUMBER" \
   -c "Add :ApplicationProperties:SigningIdentity string $APPLE_SIGNING_IDENTITY" \
-  -c 'Add :ApplicationProperties:Team string 59S95D279D' \
+  -c 'Add :ApplicationProperties:Team string 23B7GTLBN7' \
   -c 'Add :ArchiveVersion integer 2' \
   -c 'Add :Name string Nessie' \
   -c 'Add :SchemeName string Nessie' \
@@ -253,7 +256,7 @@ Set `VERSION` and `BUILD_NUMBER` to the values in
 validated signature and embedded provisioning profile.
 
 Open the archive with **Xcode → Window → Organizer → Archives → File → Open**.
-It must display as a macOS App Archive for `com.km.nessie`. Select **Validate
+It must display as a macOS App Archive for `com.unlikeotherai.nessie`. Select **Validate
 App**, then **Distribute App → App Store Connect**. Do not select Direct
 Distribution. Xcode uses the Mac Installer Distribution identity as part of the
 Store upload flow.
@@ -269,9 +272,9 @@ following on **TestFlight → iOS** or **TestFlight → macOS**:
 3. An internal tester can install it. External testing additionally requires
    the usual TestFlight beta review and completed test information.
 
-The most recent verified release was iOS `0.1.1 (3)` and macOS `0.1.1 (1)`.
-Those numbers are historical only; the next release must use higher build
-numbers.
+The last verified KiloMayo-team uploads were iOS `0.1.1 (3)` and macOS
+`0.1.1 (1)`. They are historical; check the new organization's TestFlight pages
+for the current release and use a fresh build number for every new upload.
 
 ## GitHub Actions automation
 
@@ -300,7 +303,7 @@ Add these environment **secrets**:
 | `MACOS_APP_CERTIFICATE_PASSWORD` | Password for that `.p12` |
 | `MACOS_INSTALLER_CERTIFICATE_P12_BASE64` | Base64 of the Mac Installer Distribution `.p12`, including its private key |
 | `MACOS_INSTALLER_CERTIFICATE_PASSWORD` | Password for that `.p12` |
-| `MACOS_PROVISIONING_PROFILE_BASE64` | Base64 of the macOS `com.km.nessie` distribution profile |
+| `MACOS_PROVISIONING_PROFILE_BASE64` | Base64 of the macOS `com.unlikeotherai.nessie` distribution profile |
 | `APP_STORE_CONNECT_API_KEY_P8_BASE64` | Base64 of a least-privilege App Store Connect API key `.p8` |
 
 Add these environment **variables**:
