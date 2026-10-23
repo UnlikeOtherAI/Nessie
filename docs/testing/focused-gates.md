@@ -853,3 +853,11 @@ replacement history and browser Back at 1280 and 390. Setup and evidence scope:
 ### Dashboard tile navigation
 
 Run `pnpm --filter @nessie/admin test:e2e:dashboard-navigation` locally and headless when changing project dashboard tile entry, automatic expansion cleanup, or its Back behavior. Set `NAV_CONSISTENCY_EVIDENCE_DIR` to an absolute external artifact directory and `NAV_CONSISTENCY_PHASE=before|after`. The actual SPA journey covers 1280×900 and 390×900 touch: overview tile → dashboard → Back → reopen/reload → phone resize/reload. It asserts transition rectangle consumption and history length; this journey does not assert unrelated state/hash fields, whose preservation at the dashboard call site is source-reviewed. It does not run in CI. See [captured journeys](../design-system/evidence/navigation/README.md).
+
+### Agent Store install drafts
+
+`pnpm exec turbo run test:agent-install-draft --filter=@nessie/admin` checks
+serialized editable choices against current install plans and model availability.
+Its only built runtime dependency is schemas; these are unit tests without a
+database. Actual account-setup return, modal reopening, close and successful
+creation/install clearing belong to the local account-return browser journey.
