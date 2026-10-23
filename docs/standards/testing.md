@@ -25,8 +25,9 @@ Root JavaScript checks run with `node --test`; the Turbo requirement below
 applies to package tests and their workspace dependencies.
 
 The Site Agent route catalog and chat contract in
-`packages/schemas/src/site-agent-{routes,chat}.ts` belong to the API and admin.
-Their changes skip native packaging and edge publication. The native-input
+`packages/schemas/src/site-agent-{routes,chat}.ts` belong to the API and admin;
+`packages/schemas/src/landing-teams.ts` belongs to the API and public website.
+These browser-only contracts skip native packaging and edge publication. The native-input
 regression gate checks that no desktop or executor source consumes these
 contracts; adding such a consumer requires removing its exclusion.
 
