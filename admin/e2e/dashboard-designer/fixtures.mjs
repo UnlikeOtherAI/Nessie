@@ -9,7 +9,7 @@ export const dashboardPath = `/projects/${ids.project}/dashboards/${ids.dashboar
 const timestamp = '2026-10-02T09:00:00.000Z'
 
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
-export const createDashboardFixture = ({ tableState } = {}) => {
+export const createDashboardFixture = ({ tableState, workspaceChannel = false } = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
   const messages = [
@@ -19,7 +19,7 @@ export const createDashboardFixture = ({ tableState } = {}) => {
       content: 'The delivery overview is ready. We can update it together here.', createdAt: timestamp,
       reactions: [], rootMessageId: null },
   ]
-  const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread, dashboardId: ids.dashboard,
+  const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread, dashboardId: workspaceChannel ? null : ids.dashboard,
     label: 'Delivery dashboard', viewerCanManage: false, viewerCanManageAgents: false, viewerCanPost: true }
   const agent = AgentRecordSchema.parse({ id: ids.agent, name: 'Dashboard Designer', role: 'Dashboard authoring', status: 'idle',
     visibility: 'team', systemManaged: true, systemSlug: 'dashboard-designer', agentKind: 'shared',
