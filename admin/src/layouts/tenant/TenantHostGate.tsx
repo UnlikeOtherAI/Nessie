@@ -231,7 +231,9 @@ const TeamHostCurtain = ({ children, organisation, settling, signInOrigin }: {
   return (
     <>
       {settling ? null : children}
-      {revealed ? null : <TeamSwitchCurtain fading={!settling} organisation={organisation} signInOrigin={signInOrigin} />}
+      {revealed ? null : (
+        <TeamSwitchCurtain fading={!settling} organisation={organisation} signInOrigin={signInOrigin} />
+      )}
     </>
   )
 }
