@@ -59,6 +59,7 @@ try {
         if (isNew && consumer !== 'new-agent-fallback') {
           const preview = page.getByTestId('agent-preview-banner')
           await preview.waitFor()
+          await page.getByTestId('agent-session-home').waitFor()
           await shot(page, 'completed-preview')
           await preview.getByRole('button', { name: 'Edit agent', exact: true }).click()
         }
