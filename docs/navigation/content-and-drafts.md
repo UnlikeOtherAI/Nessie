@@ -237,6 +237,11 @@ scope and local headless journey are documented in
 
 ## 15. Drafts — **built** (step 12)
 
+New agent keeps its form and design conversation in the shared draft store.
+Leaving to connect an account preserves both without a discard confirmation;
+Start over and successful creation still clear them. Existing-agent edit guards
+retain their own save contract.
+
 Nothing in the admin asks a person "discard changes?" about their own draft. The one
 exception is New agent (and an agent's Skills tab), where `AgentLeaveGuard`
 asks (Stay / Discard changes) before a person leaves with unsaved changes, by
