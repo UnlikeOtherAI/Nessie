@@ -3,7 +3,7 @@ import { createDashboardFixture, ids } from '../dashboard-designer/fixtures.mjs'
 import { channels } from '../read-cache/fixtures.mjs'
 
 /** Existing chat workspace data with explicit membership and conversation kinds. */
-export const createChannelHeaderFixture = ({ state = 'joined' } = {}) => {
+export const createChannelHeaderFixture = ({ state = 'joined', browser = true } = {}) => {
   if (!['joined', 'joinable', 'room-agent', 'agent', 'assistant', 'self'].includes(state)) {
     throw new Error('Unknown channel state')
   }
@@ -20,7 +20,7 @@ export const createChannelHeaderFixture = ({ state = 'joined' } = {}) => {
   const agent = AgentRecordSchema.parse({ id: ids.agent, name: 'Delivery assistant', role: 'Delivery updates', status: 'idle',
     visibility: assistant ? 'private' : 'team', ownerUserId: assistant ? ids.user : null,
     agentKind: assistant ? 'personal_assistant' : 'shared', surfacePolicy: assistant ? 'dm_only' : 'shared',
-    browserEnabled: true, channelIds: [ids.channel], homeChannelId: ids.channel, systemManaged: assistant,
+    browserEnabled: browser, channelIds: [ids.channel], homeChannelId: ids.channel, systemManaged: assistant,
     todosEnabled: false, createdAt: channel.createdAt, updatedAt: channel.updatedAt,
     lastActivityAt: channel.createdAt })
   const fallback = createDashboardFixture({ workspaceChannel: true, personalAssistant: assistant })
