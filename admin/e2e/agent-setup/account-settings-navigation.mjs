@@ -53,7 +53,7 @@ try {
       await page.getByTestId('agent-tab-settings').waitFor()
       await shot(page, 'settings')
       if (scenario.more) await page.getByTestId('agent-model-more').locator('summary').click()
-      const model = page.locator('#agent-model')
+      const model = page.locator('input#agent-model')
       await model.waitFor()
       const selection = await model.inputValue()
       const name = await page.locator('#agent-name').inputValue()
@@ -72,7 +72,7 @@ try {
         if (scenario.more) await page.getByTestId('agent-model-more').locator('summary').click()
       }
       assert.equal(await page.locator('#agent-name').inputValue(), name)
-      assert.equal(await page.locator('#agent-model').inputValue(), selection)
+      assert.equal(await page.locator('input#agent-model').inputValue(), selection)
       await shot(page, 'returned-settings')
       assert.deepEqual(errors, [])
       results.push({ phase, width, scenario: scenario.name, modelPreserved: true, namePreserved: true })
