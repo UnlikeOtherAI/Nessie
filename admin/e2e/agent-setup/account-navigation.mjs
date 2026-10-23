@@ -61,7 +61,7 @@ try {
         await page.locator('#agent-system-prompt').fill('Keep these instructions while I connect my model account.')
         form = page
         if (consumer === 'new-agent-levels') {
-          await page.getByTestId('agent-model-more').getByRole('button').click()
+          await page.getByTestId('agent-model-more').locator('summary').click()
         }
       } else {
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
@@ -89,6 +89,10 @@ try {
         const back = async () => {
           await page.locator('header .page-header-leading button:visible').first().click()
           await name.waitFor()
+          if (consumer === 'new-agent-levels') {
+            const more = page.getByTestId('agent-model-more')
+            if (!await more.evaluate(element => element.open)) await more.locator('summary').click()
+          }
         }
         await back()
         assert.equal(await name.inputValue(), 'Account setup draft')
@@ -96,12 +100,15 @@ try {
           assert.equal(await page.locator('#agent-system-prompt').inputValue(),
             'Keep these instructions while I connect my model account.')
         } else {
-          assert.equal(await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).getAttribute('aria-checked'), 'true')
+          assert.equal(await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' })
+            .getAttribute('aria-checked'), 'true')
           assert.equal(await form.getByLabel('What it learned (6)').isChecked(), false)
           assert.equal(await form.getByRole('combobox').first().inputValue(), 'Deep work')
           assert.equal(await form.getByTestId('install-app-stripe').getByRole('switch')
             .getAttribute('aria-checked'), 'false')
-          await form.getByTestId('install-choose-tools').click()
+          if (!await form.getByTestId('install-tools').isVisible()) {
+            await form.getByTestId('install-choose-tools').click()
+          }
           assert.equal(await form.getByTestId('install-tools').getByLabel('Web search').isChecked(), false)
         }
         await shot(page, 'back-restored-draft')
@@ -133,8 +140,8 @@ try {
         await shot(page, 'completed-agent')
         await page.locator('header .page-header-leading button:visible').first().click()
         if (!isNew) {
-          await page.getByTestId(consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk')
-            .waitFor()
+          const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
+          await page.getByTestId(doorway).waitFor()
           assert.equal(await page.getByTestId('install-listing-form').count(), 0,
             'Back from completed agent must not reopen the finished install')
           await shot(page, 'completed-back-closed')
@@ -177,8 +184,10 @@ try {
         await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
         await shot(page, 'same-tab-accounts')
         await page.evaluate(() => window.__agentStoreRouter.navigate(-1))
-        await page.getByTestId(consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk').waitFor()
-        assert.equal(await page.getByTestId('install-listing-form').count(), 0, 'Back does not restore local install modal')
+        const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
+        await page.getByTestId(doorway).waitFor()
+        assert.equal(await page.getByTestId('install-listing-form').count(), 0,
+          'Back does not restore local install modal')
         await shot(page, 'back-modal-lost')
         sameTab = 'Back loses install modal and local draft'
       }

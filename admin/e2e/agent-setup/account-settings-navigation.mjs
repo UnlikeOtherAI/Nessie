@@ -52,7 +52,7 @@ try {
       await page.goto(url)
       await page.getByTestId('agent-tab-settings').waitFor()
       await shot(page, 'settings')
-      if (scenario.more) await page.getByTestId('agent-model-more').getByRole('button').click()
+      if (scenario.more) await page.getByTestId('agent-model-more').locator('summary').click()
       const model = page.locator('#agent-model')
       await model.waitFor()
       const selection = await model.inputValue()
@@ -69,7 +69,7 @@ try {
         assert.equal(context.pages().length, 1)
         await page.locator('header .page-header-leading button:visible').first().click()
         await page.getByTestId('agent-tab-settings').waitFor()
-        if (scenario.more) await page.getByTestId('agent-model-more').getByRole('button').click()
+        if (scenario.more) await page.getByTestId('agent-model-more').locator('summary').click()
       }
       assert.equal(await page.locator('#agent-name').inputValue(), name)
       assert.equal(await page.locator('#agent-model').inputValue(), selection)
