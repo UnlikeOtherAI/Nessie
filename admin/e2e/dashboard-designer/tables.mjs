@@ -35,7 +35,11 @@ try {
           : `/channels/${ids.channel}/threads/${ids.thread}/dashboards/${ids.dashboard}`
         await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
         const table = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Tickets', exact: true }) }).last()
-        await table.waitFor()
+        await table.waitFor().catch(async (error) => {
+          await page.screenshot({ path: resolve(output, `${width}-${host}-${tableState}-failure.png`) })
+          console.error(await page.locator('body').innerText(), errors, fixture.requests)
+          throw error
+        })
         await waitForStackSettled(page)
         assert.equal(await table.locator('tbody tr').count(), tableState === 'empty' ? 0 : 8)
         if (tableState === 'populated') {
