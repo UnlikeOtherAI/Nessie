@@ -526,6 +526,7 @@ export const createSidebarMenuFixtures = ({
     failNextPatch: () => { failNextPatch = true },
     patches,
     preferences: () => ({ ...preferences }),
+    me: currentMe,
     respond,
     unanswered: () => [...unanswered].sort(),
   }

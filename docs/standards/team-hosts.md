@@ -22,7 +22,13 @@ else, so no tenant address ever carries an `/api`.
 
 The initial public `/api/hosts/resolve` read uses an anonymous client. A stale
 bearer or rate-limited refresh must not hide the organisation's sign-in page;
-session renewal and authenticated `/api/hosts/team` admission remain separate.
+session renewal and authenticated `/api/hosts/team` admission remain separate. A delivered
+`403 UOA_SESSION_REQUIRED` or `SSO_TEAM_REAUTH_REQUIRED` during session
+restoration requires interactive sign-in. The client settles as signed out
+instead of retrying that cookie as an outage. The tenant Sign in doorway keeps
+the complete original URL through canonical-origin sign-in and handoff.
+Unknown refusals, network failures, `429` and `5xx` remain retryable; a failed
+explicit team switch continues to retain its source session.
 
 Two labels, in that order, and the order is not cosmetic. **The organisation
 label is the tenant key; the team label is only meaningful relative to it.**

@@ -28,6 +28,11 @@ export class AuthSessionApiError extends Error {
   }
 }
 
+// These delivered refusals require a new interactive UOA proof. Retrying the
+// same cookie cannot supply it; only outages and unknown failures are retryable.
+const requiresInteractiveSession = (error: AuthSessionApiError): boolean =>
+  error.status === 403 && (error.code === 'UOA_SESSION_REQUIRED' || error.code === 'SSO_TEAM_REAUTH_REQUIRED')
+
 // Result of fetching the current session: either an authenticated user, the
 // bootstrap flow, unauthenticated, or a bearer request admission refused
 // (request-admission.ts) — which no retry with that bearer will change.
@@ -178,6 +183,7 @@ export const createAuthSessionApi = (
 
     if (!response.ok) {
       const error = await parseApiError(response)
+      if (requiresInteractiveSession(error)) return { kind: 'unauthenticated', code: error.code }
       if (isAdmissionRefusal(response.status, error.code)) return { kind: 'refused', code: error.code }
       throw error
     }
@@ -327,7 +333,9 @@ export const createAuthSessionApi = (
         return null
       }
       if (!response.ok) {
-        throw await parseRefreshError(response, slot)
+        const error = await parseRefreshError(response, slot)
+        if (requiresInteractiveSession(error)) return null
+        throw error
       }
       return withSlot(await parseResponse<SessionPayload>(response), slot)
     },
