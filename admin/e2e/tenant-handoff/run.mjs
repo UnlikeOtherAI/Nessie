@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { webkit } from 'playwright-core'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -28,13 +29,17 @@ const SHOTS = resolve(process.env.NESSIE_TENANT_HANDOFF_EVIDENCE ?? resolve(REPO
 process.env.VITE_API_BASE_URL = API
 
 const run = async (browser, scenario, width) => {
+  const renewalCode = { 'renewal-proof': 'UOA_SESSION_REQUIRED', 'renewal-team': 'SSO_TEAM_REAUTH_REQUIRED' }[scenario]
+  const recoveryPath = `/projects/${ids.delivery}/board`
+  const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
+  let ordinaryRefreshes = 0
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
   const fixture = createSidebarMenuFixtures({ session: (me) => ({
     ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
     context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
     uoaTeams: [{ ...SOURCE, active: serverTeam === 'source' }, { ...TARGET, active: serverTeam === 'target' }],
   }) })
-  const reauthorizing = ['reauthorize', 'cancel', 'stale'].includes(scenario)
+  const reauthorizing = ['reauthorize', 'cancel', 'stale', 'renewal-proof', 'renewal-team'].includes(scenario)
   let serverTeam = scenario === 'switch' || reauthorizing ? 'source' : 'target'
   let authorizations = 0
   let exchanges = 0
@@ -69,13 +74,15 @@ const run = async (browser, scenario, width) => {
     domain: 'api.nessie.test', path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None',
   })))
   await context.addInitScript(({ app, tenant, a, b, slotA, slotB, bad, stale }) => {
+    if (sessionStorage.getItem("fixture-seeded")) return
+    sessionStorage.setItem("fixture-seeded", "1")
     const initial = location.origin === app ? { token: a, slot: slotA }
       : location.origin === tenant && (bad || stale) ? { token: bad ? b : a, slot: bad ? slotB : slotA } : null
     if (!initial) return
     localStorage.setItem('nessie.admin.token', initial.token)
     localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token: initial.token }))
     localStorage.setItem('nessie.admin.account-slot', JSON.stringify(initial))
-  }, { app: APP, tenant: TENANT, a: TOKEN_A, b: TOKEN_B, slotA: SLOT_A, slotB: SLOT_B, bad: scenario === 'invalid', stale: scenario === 'stale' })
+  }, { app: APP, tenant: TENANT, a: TOKEN_A, b: TOKEN_B, slotA: SLOT_A, slotB: SLOT_B, bad: scenario === 'invalid', stale: scenario === 'stale' || Boolean(renewalCode) })
   await context.route('**/*', async (route) => {
     const request = route.request()
     const url = new URL(request.url())
@@ -85,7 +92,7 @@ const run = async (browser, scenario, width) => {
       const headers = await request.allHeaders()
       if (path === '/api/auth/me') {
         if (headers.authorization === `Bearer ${TOKEN_B}`) unrelatedReads += 1
-        if (!headers.authorization) return error(route)
+        if (!headers.authorization || (renewalCode && !exchanges)) return error(route)
         const capture = createSidebarMenuFixtures({ session: (me) => {
           heldMe = { ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
             context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
@@ -103,9 +110,16 @@ const run = async (browser, scenario, width) => {
         handoffs += 1
         return json(route, { proof: `synthetic-target-account-a-proof-${handoffs}` })
       }
+      if (path === '/api/auth/providers' && renewalCode) return json(route, [
+        { providerId: 'uoa', type: 'uoa', label: 'Continue with UOA', enabled: true, autoRedirect: false },
+      ])
       if (path === '/api/auth/refresh') {
         const body = request.postDataJSON()
         if (!body?.handoff) {
+          ordinaryRefreshes += 1
+          if (renewalCode && !exchanges) return route.fulfill({ status: 403,
+            json: { error: { code: renewalCode, message: 'Sign in again and select this team to continue.' } },
+            headers: cors(request) })
           if (headers.origin === TENANT) ordinaryDestinationRefreshes += 1
           return error(route)
         }
@@ -135,16 +149,17 @@ const run = async (browser, scenario, width) => {
       if (path === '/api/auth/providers/uoa/authorize') {
         authorizations += 1
         assert.equal(url.searchParams.get('redirectUri'), `${APP}/login`)
-        assert.equal(url.searchParams.get('teamHint'), TARGET.teamId)
+        assert.equal(url.searchParams.get('teamHint'), renewalCode ? null : TARGET.teamId)
         assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
         return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
       }
-      if (path === '/api/auth/session' && reauthorizing) {
+      if (path === '/api/auth/session' && (reauthorizing || renewalCode)) {
         exchanges += 1
         assert.equal(request.postDataJSON().organizationId, TARGET.organizationId)
         await exchangeGate
         assert.deepEqual(request.postDataJSON().expectedTeam,
-          { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+          renewalCode ? undefined : { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        if (renewalCode) heldMe = fixture.me()
         serverTeam = 'target'
         heldMe = { ...heldMe, context: { ...heldMe.context, teamId: TARGET_TEAM },
           uoaTeams: [{ ...SOURCE, active: false }, { ...TARGET, active: true }] }
@@ -199,6 +214,43 @@ const run = async (browser, scenario, width) => {
   page.setDefaultTimeout(30_000)
   page.setDefaultNavigationTimeout(120_000)
   try {
+    if (renewalCode) {
+      const rejected = page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 403)
+      await page.goto(`${TENANT}${recoveryPath}`)
+      await rejected
+      if (before) {
+        await page.getByText('Opening your team…', { exact: true }).waitFor()
+        await page.screenshot({ path: resolve(SHOTS, `${scenario}-waiting-${width}.png`) })
+        await page.getByText('Your access could not be checked right now.', { exact: false }).waitFor({ timeout: 45_000 })
+        assert.ok(ordinaryRefreshes > 2, 'base revision retries the definitive refusal')
+        await page.screenshot({ path: resolve(SHOTS, `${scenario}-error-${width}.png`) })
+        return
+      }
+      await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-entry-${width}.png`) })
+      assert.equal(ordinaryRefreshes, 1, 'the tenant settles after one refused renewal')
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+      await page.getByRole('button', { name: 'Continue with UOA', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-login-${width}.png`) })
+      assert.equal(ordinaryRefreshes, 2, 'canonical restoration also settles after one refusal')
+      await page.getByRole('button', { name: 'Continue with UOA', exact: true }).click()
+      await page.waitForURL((url) => url.origin === PROVIDER)
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-provider-${width}.png`) })
+      const exchanging = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')
+      await page.getByRole('link', { name: 'Continue', exact: true }).click()
+      await exchanging
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-callback-${width}.png`) })
+      releaseExchange()
+      await page.waitForURL(`${TENANT}${recoveryPath}`)
+      await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
+      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      assert.equal(authorizations, 1)
+      assert.equal(exchanges, 1)
+      assert.equal(handoffs, 1)
+      assert.equal(redemptions, 1)
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-board-${width}.png`), fullPage: true })
+      return
+    }
     if (scenario === 'invalid') {
       await page.goto(`${TENANT}/channels#nessie-handoff=synthetic-refused-proof`)
       await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
@@ -280,10 +332,11 @@ const run = async (browser, scenario, width) => {
 
 await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
-const browser = await launchBrowser()
+const browser = process.env.NESSIE_TENANT_BROWSER === 'webkit'
+  ? await webkit.launch({ headless: true }) : await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
-    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale']
+    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'renewal-proof', 'renewal-team']
   for (const width of [1280, 390]) for (const scenario of scenarios) {
     await run(browser, scenario, width)
     console.log(`Tenant handoff: ${scenario} at ${width}px passed.`)
