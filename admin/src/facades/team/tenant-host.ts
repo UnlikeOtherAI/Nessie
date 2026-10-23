@@ -1,10 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ApiClientError, createApiClient } from '@nessie/client-core'
-import type { OrganizationTheme } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
 
 import { tenantHostKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { getBaseUrl } from '../../lib/api-client'
+import { resolveTenantHost, type TenantTeam } from '../../lib/tenant-host'
+export type { TenantHost, TenantOrganisation, TenantTeam } from '../../lib/tenant-host'
 
 /**
  * Resolving the hostname the browser is on to the tenant it means.
@@ -25,44 +25,6 @@ import { getBaseUrl } from '../../lib/api-client'
  * switch. Resolving is still not authorization: the switch that follows
  * re-checks live membership.
  */
-
-export type TenantOrganisation = {
-  externalOrgId: string
-  name: string
-  slug: string
-  iconUrl: string | null
-  /**
-   * The organisation's own palette, so a tenant address paints in their
-   * colours before anybody signs in.
-   *
-   * The deliberate exception to "the sign-in screen is instance state, not
-   * tenant state" (docs/done/2026-09-05-organisation-custom-theme.md §4.3):
-   * that rule holds because the shared login cannot know whose visitor it has,
-   * and one tenant must not choose it for the rest. A tenant hostname knows,
-   * and reaches only itself.
-   */
-  theme: OrganizationTheme | null
-}
-
-export type TenantTeam = {
-  externalOrgId: string
-  externalTeamId: string
-}
-
-export type TenantHost =
-  | { kind: null }
-  | {
-      /** `organisation` is a tenant's portal; `team` is a team inside one. */
-      kind: 'organisation' | 'team'
-      organisation: TenantOrganisation
-      /**
-       * The product's canonical origin, where sign-in happens. A tenant host is
-       * never a registered OAuth redirect target — UOA matches redirect URLs
-       * byte-for-byte and tenant hostnames are made at runtime — so a
-       * signed-out visitor is handed off there and returned here.
-       */
-      signInOrigin: string | null
-    }
 
 /**
  * A hostname that could not possibly be a tenant host.
@@ -98,8 +60,7 @@ export const useTenantHost = () => {
     queryFn: () =>
       // This is a public hostname lookup. A stale bearer must not turn its
       // answer into a session refresh or hide the tenant's sign-in doorway.
-      createApiClient({ baseUrl: getBaseUrl(), token: null })
-        .get<TenantHost>(`/api/hosts/resolve?host=${encodeURIComponent(hostname)}`),
+      resolveTenantHost(hostname),
   })
 }
 
