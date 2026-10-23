@@ -22,6 +22,7 @@ import { useTeamContentContext } from '../../src/providers/useTeamContentContext
 import { requestUrl } from '../support/request-url'
 import { AGENT_NEW } from './fixture-data'
 import { fixtureClient } from './fixture-server'
+import { NavigationAgentDestination } from '../support/NavigationAgentDestination'
 import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
@@ -95,6 +96,7 @@ const WhenSignedIn = ({ children }: { children: ReactNode }) =>
 const entry = params.get('at') ?? (scenario === 'apps' ? '/apps-fixture' : '/admin/agent-store')
 
 const routeDefinitions = [
+  ...(navigationJourney ? [{ element: framed(<NavigationAgentDestination />), path: '/admin/agents/:agentId' }] : []),
   { element: framed(<ConnectionsPage />), path: '/settings/accounts' },
   { element: framed(<AppDetailPage />), path: '/admin/apps/:slug' },
   {
