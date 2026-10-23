@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { isAbsolute, relative, resolve } from 'node:path'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const directory = process.env.MODEL_NAV_EVIDENCE_DIR
 assert.ok(directory && isAbsolute(directory), 'Set absolute external MODEL_NAV_EVIDENCE_DIR')
-assert.ok(relative(REPO_ROOT, resolve(directory)).startsWith('..'), 'Evidence must survive checkout removal')
+const inside = relative(REPO_ROOT, resolve(directory))
+assert.ok(isAbsolute(inside) || inside === '..' || inside.startsWith(`..${sep}`),
+  'Evidence must survive checkout removal')
 const server = await startAdmin({ reuseExisting: false })
-const browser = await launchBrowser()
+let browser
 const results = []
 try {
+  browser = await launchBrowser()
   await mkdir(directory, { recursive: true })
   for (const width of [1280, 390]) {
     for (const consumer of ['new-agent', 'install']) {
@@ -70,7 +73,9 @@ try {
       assert.equal(await name.inputValue(), 'Account setup draft', 'original form stays intact while popup is open')
       await shot(page, 'original-draft')
       await popup.close()
-      await form.getByRole('link', { name: 'Connected accounts', exact: true }).click()
+      const connectedAccounts = form.getByRole('link', { name: 'Connected accounts', exact: true })
+      await connectedAccounts.focus()
+      await connectedAccounts.press('Enter')
       let sameTab
       if (consumer === 'new-agent') {
         const guard = page.getByRole('dialog', { name: 'Discard your changes?' })
@@ -95,6 +100,6 @@ try {
   }
   await writeFile(resolve(directory, 'before-model-results.json'), `${JSON.stringify(results, null, 2)}\n`)
 } finally {
-  await browser.close()
+  await browser?.close()
   await stopProcess(server)
 }
