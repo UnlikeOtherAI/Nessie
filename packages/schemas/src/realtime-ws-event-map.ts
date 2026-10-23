@@ -1,3 +1,4 @@
+import type { DirectoryUpdatedEvent } from './realtime-ws-payloads.js'
 import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
 import { type ExecutorStatusChanged } from './executor-realtime.js'
 import { type AgentId, type ChannelId, type RunId, type TaskId, type ThreadId, type UserId } from './ids.js'
@@ -48,6 +49,7 @@ export type WsEventMap = {
    * incidental refetch.
    */
   'agent.updated': { agentId: AgentId }
+  'directory.updated': DirectoryUpdatedEvent
   /** Id-only cache invalidation: to-do content is always fetched through ACL. */
   'agent.todo.updated': { agentId: AgentId; todoId: string }
   'run.updated': { runId: RunId; agentId: AgentId; status: RunStatus }
@@ -172,15 +174,7 @@ export type WsEventMap = {
     channelId?: ChannelId
     readAt: string
   }
-  'call.incoming': {
-    callId: string
-    channelId: ChannelId
-    channelName: string
-    caller: { id: UserId; displayName: string; avatarUrl: string | null }
-    meetingUri: string
-    expiresAt: string
-    revision: number
-  }
+  'call.incoming': { callId: string; channelId: ChannelId; revision: number }
   'call.invite.updated': {
     callId: string
     userId: UserId
@@ -191,7 +185,6 @@ export type WsEventMap = {
     callId: string
     channelId: ChannelId
     status: 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled'
-    meetingUri: string | null
     revision: number
   }
   /** Content-free revision invalidation; the entitled REST read remains authoritative. */

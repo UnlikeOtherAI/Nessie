@@ -16,6 +16,7 @@ import {
   type WorkingTicket,
 } from './ticket-work-machines-fixture.js'
 import { dispatchTicketWorkSession } from '../../src/control/ticket-work-session-wake.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { ticketWorkCodingObserver, type TicketWorkCodingScope } from '../../src/run/ticket-work-coding-sessions.js'
 import { runDatabaseTest } from './support.js'
 
@@ -129,7 +130,7 @@ runDatabaseTest('an interruption wakes however far the agent read, and a session
     // A report that raced the close still finds it the agent's own.
     await dispatchTicketWorkSession(prisma, {
       organizationId: world.organizationId, sessionId: ticket.sessionId, status: 'closed', turn: 5, workId: ticket.workId,
-    })
+    }, { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     const raced = await prisma.agentTriggerDelivery.findFirstOrThrow({
       where: { dedupeKey: `session:${ticket.sessionId}:5:closed`, triggerId: world.triggerId },
     })

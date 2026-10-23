@@ -36,12 +36,15 @@ runDatabaseTest('mailbox delivery while the thread is busy pends instead of spaw
     data: { agentId: seed.toAgentId, threadId: seed.threadId, status: 'running' },
   })
 
-  const mail = await queueMail(prisma, seed, 'subtask result payload one', 1, [], [], undefined, peerIdentity('requester-one'))
-  const mailTwo = await queueMail(prisma, seed, 'subtask result payload two', 1, [], [], seed.secondRequesterId, peerIdentity('requester-two'))
-  const mailThree = await queueMail(prisma, seed, 'subtask result payload three', 1, [], [], undefined, peerIdentity('requester-one'))
-  await dispatchSeededMail(prisma, mail)
-  await dispatchSeededMail(prisma, mailTwo)
-  await dispatchSeededMail(prisma, mailThree)
+  const mail = await queueMail(prisma, seed, 'subtask result payload one', 1, [], [], undefined,
+    peerIdentity(seed, 'requester-one'))
+  const mailTwo = await queueMail(prisma, seed, 'subtask result payload two', 1, [], [],
+    seed.secondRequesterId, peerIdentity(seed, 'requester-two'))
+  const mailThree = await queueMail(prisma, seed, 'subtask result payload three', 1, [], [], undefined,
+    peerIdentity(seed, 'requester-one'))
+  await dispatchSeededMail(prisma, mail, seed)
+  await dispatchSeededMail(prisma, mailTwo, seed)
+  await dispatchSeededMail(prisma, mailThree, seed)
 
   // No concurrent run: the delivery is a durable pending marker instead.
   const runs = await prisma.run.findMany({
@@ -74,9 +77,9 @@ runDatabaseTest('mailbox delivery while the thread is busy pends instead of spaw
   let predecessorId = activeRun.id
   const successorIds: string[] = []
   for (const [expectedUserId, expectedIdentity] of [
-    [seed.requesterId, peerIdentity('requester-one')],
-    [seed.secondRequesterId, peerIdentity('requester-two')],
-    [seed.requesterId, peerIdentity('requester-one')],
+    [seed.requesterId, peerIdentity(seed, 'requester-one')],
+    [seed.secondRequesterId, peerIdentity(seed, 'requester-two')],
+    [seed.requesterId, peerIdentity(seed, 'requester-one')],
   ] as const) {
     await prisma.run.update({
       where: { id: predecessorId },
@@ -149,8 +152,9 @@ runDatabaseTest('a later scheduled marker cannot replace a selected peer brief',
     data: { agentId: seed.toAgentId, threadId: seed.threadId, status: 'running' },
   })
   const basis = [{ scopeId: seed.requesterId, scopeType: 'user' }]
-  const peerMail = await queueMail(prisma, seed, 'restricted peer brief', 1, basis)
-  await dispatchSeededMail(prisma, peerMail)
+  const peerMail = await queueMail(prisma, seed, 'restricted peer brief', 1, basis, [], undefined,
+    peerIdentity(seed, 'requester-one'))
+  await dispatchSeededMail(prisma, peerMail, seed)
   const peerPending = await prisma.runThreadPendingMessage.findFirstOrThrow({
     where: { agentId: seed.toAgentId, threadId: seed.threadId },
   })
@@ -242,7 +246,7 @@ runDatabaseTest('mailbox delivery on a free thread claims the slot and enqueues 
   })
 
   const mail = await queueMail(prisma, seed, 'do the subtask')
-  await dispatchSeededMail(prisma, mail)
+  await dispatchSeededMail(prisma, mail, seed)
 
   const runs = await prisma.run.findMany({
     where: { agentId: seed.toAgentId, threadId: seed.threadId },

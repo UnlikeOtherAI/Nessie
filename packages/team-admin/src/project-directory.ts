@@ -2,9 +2,13 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, parseProjectId, parseUserId,
   type PaginationParams, type ProjectDirectoryEntry } from '@nessie/schemas'
+import { UoaRosterIdentityError } from './uoa-org-roster.js'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { LivePersonDisplayResolver } from './live-person-display.js'
 import { mapProjectRecord, projectCountsInclude, type ProjectViewer } from './project-structure.js'
 
-type DirectoryOptions = { includeProtectedMatches?: boolean; limit?: number; query?: string }
+type DirectoryDisplay = { personDisplays?: LivePersonDisplayResolver; uoaIdentity?: UoaSessionIdentity }
+type DirectoryOptions = { includeProtectedMatches?: boolean; limit?: number; query?: string } & DirectoryDisplay
 
 const directoryWhere = (viewer: ProjectViewer, options: DirectoryOptions): Prisma.ProjectWhereInput => {
   const query = options.query?.trim()
@@ -68,7 +72,7 @@ const readDirectory = async (
           select: {
             role: true,
             userId: true,
-            user: { select: { avatarAttachmentId: true, avatarUrl: true, displayName: true } },
+
           },
           orderBy: { createdAt: 'asc' },
         },
@@ -76,19 +80,18 @@ const readDirectory = async (
       orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
       ...(options.limit ? { take: options.limit } : {}),
     }),
-    prisma.organizationMember.findMany({
-      where: { organizationId: viewer.organizationId, deactivatedAt: null },
-      select: { userId: true },
-    }),
+    prisma.organization.findUnique({where:{id:viewer.organizationId},select:{externalOrgId:true}}),
   ])
-  const active = new Set(activeMembers.map((member) => member.userId))
+  const active = activeMembers?.externalOrgId ? null : new Set((await prisma.organizationMember.findMany({
+    where:{organizationId:viewer.organizationId,deactivatedAt:null},select:{userId:true},
+  })).map(member => member.userId))
   const data = projects.map((project): ProjectDirectoryEntry => {
     const members = project.members
-      .filter((member) => active.has(member.userId))
+      .filter((member) => !active || active.has(member.userId))
       .map((member) => ({
-        avatarAttachmentId: member.user.avatarAttachmentId,
-        avatarUrl: member.user.avatarUrl,
-        displayName: member.user.displayName,
+        avatarAttachmentId: null,
+        avatarUrl: null,
+        displayName: null,
         userId: parseUserId(member.userId),
       }))
     const viewerIsMember = project.members.some((member) => member.userId === viewer.userId)
@@ -107,12 +110,29 @@ const readDirectory = async (
   return { rows: projects, data }
 }
 
+const hydrateDirectory = async (
+  prisma: PrismaClient, viewer: ProjectViewer, entries: ProjectDirectoryEntry[], display: DirectoryDisplay,
+): Promise<ProjectDirectoryEntry[]> => {
+  const userIds = [...new Set(entries.flatMap(entry => entry.members.map(member => member.userId)))]
+  if (!userIds.length) return entries
+  if (!display.personDisplays) throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
+  const people = await display.personDisplays.resolve(prisma,{organizationId:viewer.organizationId,
+    teamId:viewer.teamId,userIds,identity:display.uoaIdentity})
+  const byId = new Map(people.map(person => [person.userId,person]))
+  return entries.map(entry => ({...entry,members:entry.members.map(member => ({...member,
+    displayName:byId.get(member.userId)?.displayName ?? null,
+    avatarUrl:byId.get(member.userId)?.avatarUrl ?? null,
+    avatarAttachmentId:byId.get(member.userId)?.avatarAttachmentId ?? null,
+  }))}))
+}
+
 export const listProjectDirectory = async (
   prisma: PrismaClient, viewer: ProjectViewer, options: DirectoryOptions = {},
-): Promise<ProjectDirectoryEntry[]> => (await readDirectory(prisma, viewer, options)).data
+): Promise<ProjectDirectoryEntry[]> => hydrateDirectory(prisma,viewer,(await readDirectory(prisma,viewer,
+  options)).data,options)
 
 export const listProjectDirectoryPage = async (
-  prisma: PrismaClient, viewer: ProjectViewer, query: PaginationParams = {},
+  prisma: PrismaClient, viewer: ProjectViewer, query: PaginationParams = {}, display: DirectoryDisplay = {},
 ) => {
   const limit = resolvePageLimit(query.limit)
   const [total, result] = await prisma.$transaction((tx) => Promise.all([
@@ -122,5 +142,6 @@ export const listProjectDirectoryPage = async (
   const page = buildPage({ rows: result.rows, total, limit,
     direction: query.direction, hasCursor: Boolean(query.cursor) })
   const byId = new Map(result.data.map((entry) => [entry.id as string, entry]))
-  return { meta: page.meta, data: page.data.map((row) => byId.get(row.id)!) }
+  const data = page.data.flatMap(row => {const entry=byId.get(row.id);return entry?[entry]:[]})
+  return {meta:page.meta,data:await hydrateDirectory(prisma,viewer,data,display)}
 }

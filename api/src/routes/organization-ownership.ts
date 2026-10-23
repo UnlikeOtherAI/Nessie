@@ -8,7 +8,6 @@ import {
   withUoaOrgRosterSubjectAssertion,
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
-import { uoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import { uoaTeamMembershipDirectory } from '../services/uoa-team-memberships.js'
 import { sendLocalMembershipError } from './local-membership-errors.js'
 import { sendMemberManagementError } from './member-management-errors.js'
@@ -23,7 +22,9 @@ export const registerOrganizationOwnershipRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
-  app.post('/api/organization/ownership-transfer', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
+  app.post('/api/organization/ownership-transfer', { config: { sessionAuthority: 'organization' } },
+    async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(BodySchema, request.body, reply)
@@ -41,10 +42,10 @@ export const registerOrganizationOwnershipRoutes = (
         const orgId = organization.externalOrgId
         if (!await requireOrganizationAdministrator(actorContext, orgId, reply, rosterDeps)) return reply
         // The provider rechecks canonical ownership and ACTIVE standing inside its transaction.
-        await transferOrganisationOwnership(orgId, body.memberId, withUoaOrgRosterSubjectAssertion(
+        await transferOrganisationOwnership(orgId, body.memberId, await withUoaOrgRosterSubjectAssertion(
           orgId, actorContext.actionContext.uoaIdentity, rosterDeps,
         ))
-        uoaIdentityDirectory.invalidateOrganization(orgId)
+        deps.uoaIdentityDirectory.invalidateOrganization(orgId)
         uoaTeamMembershipDirectory.invalidateOrganization(orgId)
         await emitAuditEvent(deps.prisma, {
           actorContext, action: 'organization.ownership_transferred', outcome: 'success',

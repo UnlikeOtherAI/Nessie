@@ -1,3 +1,4 @@
+import { prepareDeepWaterSource } from './deepwater-source-authority.js'
 import { randomUUID } from 'node:crypto'
 
 import type { Prisma } from '@prisma/client'
@@ -126,7 +127,7 @@ const deliverFailure = async (
         kind: 'failed',
         turnId: null,
         content: failedKickoff({ topic, failureCode }),
-      })
+      }, deps.sourceAuthority?.prepared)
       if (wake.kind !== 'unreachable') {
         await recordMessage(tx, run, { wakeMessageId: wake.kickoffId })
         return 'delivered'
@@ -164,6 +165,9 @@ export const deliverDeepWaterResearch = async (
   // Launcher runs (no captured identity) are delivered by their own handoff.
   if (!run?.uoaIdentity || !run.externalRunId || run.deliveredAt || run.deliveryBlockedReason
     || run.status === 'cancelled') return 'already'
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped) return 'retry'
+  deps = scoped
   if (input.terminal.status !== 'complete') return deliverFailure(deps, run, input.terminal)
   if (!run.connectorId) {
     // A brief is bound to its connector at creation and a disable waits for
@@ -209,7 +213,7 @@ export const deliverDeepWaterResearch = async (
 
   // The title the run shows once delivered: the claim keeps Ledger's when it has one.
   const title = report.title ?? run.title ?? run.input?.topic ?? run.queryPreview
-  const destination = await resolveDeepWaterReportDestination(deps.prisma, run)
+  const destination = await resolveDeepWaterReportDestination(deps.prisma, run, deps)
   if (!destination) return blockDeepWaterDeliveryAttempt(deps, run, 'knowledge_destination_unavailable')
   const files = await storeDeepWaterArtifacts(deps, run, { report, projectId: destination.projectId })
   const page = await ensureDeepWaterReportPage(deps, run, {
@@ -258,7 +262,7 @@ export const deliverDeepWaterResearch = async (
         kind: 'completed',
         turnId: null,
         content: completedKickoff({ sourceCount, pageId: page.pageId, reportKind: report.reportKind }),
-      })
+      }, deps.sourceAuthority?.prepared)
       if (wake.kind !== 'unreachable') {
         await recordMessage(tx, run, { wakeMessageId: wake.kickoffId })
         return 'delivered'

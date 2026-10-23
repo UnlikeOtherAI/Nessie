@@ -1,6 +1,7 @@
+import { specialistHumanEntitlements } from './specialist-human-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { type LiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext, type CreateOutcomeJobBody } from '@nessie/schemas'
 import { buildAccessibleChannelWhere } from './agent-record.js'
 import { isProjectAccessibleToUser } from './project-structure.js'
@@ -14,17 +15,14 @@ export class OutcomeJobError extends Error {
 
 export type OutcomeJobDb = PrismaClient | Prisma.TransactionClient
 
-const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionContext) => {
+const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionContext,
+  liveEntitlements?: LiveEntitlements) => {
   if (context.actor.actorType !== 'user') {
     throw new OutcomeJobError('OUTCOME_JOB_USER_REQUIRED', 'An authorized person is required.')
   }
   const organizationId = context.tenant.organizationId
   const userId = context.actor.actorId
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId,
-    userId,
-    ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
-  })
+  const entitlements = await specialistHumanEntitlements(prisma, context, liveEntitlements)
   if (entitlements.kind === 'denied') {
     throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DENIED', 'Your organization access is unavailable.')
   }
@@ -39,16 +37,16 @@ const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionCont
     }
     role = member.role
   }
-  return { organizationId, userId, uoaMembershipVerified: entitlements.kind === 'uoa',
+  return { organizationId, userId, entitlements, sourceActor: context, uoaMembershipVerified: entitlements.kind === 'uoa',
     isOrganizationAdmin: Boolean(role && isAdminRole(role)), teamId: selectedTeamIdOf(context.tenant) }
 }
 
 export const requireOutcomeJob = async (
   prisma: OutcomeJobDb,
   context: AuthorizedActionContext,
-  outcomeJobId: string,
+  outcomeJobId: string, liveEntitlements?: LiveEntitlements,
 ) => {
-  const viewer = await liveRequester(prisma, context)
+  const viewer = await liveRequester(prisma, context, liveEntitlements)
   const job = await prisma.outcomeJob.findFirst({
     where: { id: outcomeJobId, organizationId: viewer.organizationId, requesterUserId: viewer.userId },
   })

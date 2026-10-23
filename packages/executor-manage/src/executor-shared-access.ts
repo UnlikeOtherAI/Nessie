@@ -1,23 +1,37 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { isAdminRole } from '@nessie/schemas'
+import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 
 type Client = PrismaClient | Prisma.TransactionClient
 
 /** Live membership governs sharing, including every command and presence read. */
 export const resolveExecutorSharedAccess = async (
   prisma: Client, executorId: string, userId: string, projectId?: string | null,
+  actorContext?: AuthorizedActionContext,
 ): Promise<{ use: boolean; admin: boolean }> => {
   const sharing = await prisma.executorTeamAccess.findUnique({
     where: { executorId },
     include: {
-      team: { select: { members: { where: { userId }, select: { role: true } } } },
+      team: { select: { id: true, externalOrgId: true, externalTeamId: true,
+        members: { where: { userId }, select: { role: true } } } },
       executor: { select: { projectAccess: { select: {
         projectId: true, project: { select: { members: { where: { userId }, select: { userId: true } } } },
       } } } },
     },
   })
   if (!sharing) return { use: false, admin: false }
-  const membership = sharing.team.members[0]
+  let membership = sharing.team.members[0]
+  if (sharing.team.externalOrgId || sharing.team.externalTeamId) {
+    const humanId = actorContext?.actor.actorType === 'user'
+      ? actorContext.actor.actorId : actorContext?.actionContext.effectiveUserId
+    if (!actorContext || humanId !== userId
+      || actorContext.tenant.teamId !== sharing.team.id) return { use: false, admin: false }
+    const decision = await consumeActorHumanAuthority(prisma, actorContext)
+    if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
+      || !decision.entitlements.teamIds.includes(sharing.team.id)) return { use: false, admin: false }
+    const role = sharing.team.externalTeamId ? decision.entitlements.teamRoles[sharing.team.externalTeamId] : undefined
+    membership = { role: role === 'owner' || role === 'admin' ? role : 'member' }
+  }
   const projects = sharing.executor.projectAccess
   const admin = Boolean(membership && isAdminRole(membership.role) && (sharing.everyone || projects.length > 0))
   return {
@@ -28,7 +42,16 @@ export const resolveExecutorSharedAccess = async (
 }
 
 /** A read filter, not a session-team filter: every explicit entitlement remains visible. */
-export const executorSharingVisibility = (userId: string): Prisma.ExecutorWhereInput => ({
+export const executorSharingVisibility = (
+  userId: string, canonical?: { teamId: string; canManageTeam: boolean },
+): Prisma.ExecutorWhereInput => canonical ? ({
+  OR: [
+    { teamAccess: { teamId: canonical.teamId, everyone: true } },
+    { projectAccess: { some: { project: { members: { some: { userId } } } } } },
+    ...(canonical.canManageTeam ? [{ teamAccess: { teamId: canonical.teamId,
+      OR: [{ everyone: true }, { executor: { projectAccess: { some: {} } } }] } }] : []),
+  ],
+}) : ({
   OR: [
     { teamAccess: { everyone: true, team: { members: { some: { userId } } } } },
     { projectAccess: { some: { project: { members: { some: { userId } } } } } },

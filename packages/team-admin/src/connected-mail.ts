@@ -160,10 +160,12 @@ export const gmailCredential = async (
 export const listConnectedMailAccounts = async (
   prisma: PrismaClient,
   actor: Actor,
+  changed?: { id: string; source: ConnectedMailSource },
 ): Promise<ConnectedMailAccountRecord[]> => {
   const [gmail, mailboxes] = await Promise.all([
-    prisma.commsConnection.findMany({
+    changed?.source === 'mailbox' ? Promise.resolve([]) : prisma.commsConnection.findMany({
       where: {
+        ...(changed ? { id: changed.id } : {}),
         organizationId: actor.organizationId,
         ownerUserId: actor.userId,
         teamId: actor.teamId,
@@ -178,8 +180,9 @@ export const listConnectedMailAccounts = async (
         status: true,
       },
     }),
-    prisma.mailboxConnection.findMany({
+    changed?.source === 'gmail' ? Promise.resolve([]) : prisma.mailboxConnection.findMany({
       where: {
+        ...(changed ? { id: changed.id } : {}),
         organizationId: actor.organizationId,
         OR: [
           { ownerUserId: actor.userId },

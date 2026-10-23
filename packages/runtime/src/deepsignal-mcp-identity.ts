@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import crypto from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -192,6 +193,7 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
   prisma: DeepSignalIdentityPrisma,
   env: NodeJS.ProcessEnv = process.env,
   options: {
+    assuranceResolver?: UoaAssuranceResolver
     encryptionKeyRing?: EncryptionKeyRingInput
     fetchImpl?: typeof fetch
     now?: () => number
@@ -217,7 +219,7 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
   } = options
   const delegated = createUoaDelegatedIdentityService({
     prisma,
-    settings,
+    settings: { ...settings, assuranceResolver: options.assuranceResolver },
     ...delegatedOptions,
   })
   return {

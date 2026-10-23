@@ -1,3 +1,6 @@
+import type { TicketAuthorizerPeople } from './ticket-authorizer-people.js'
+import type { PrivateTicketOwnerGrant } from '@nessie/runtime'
+import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import type {
   TicketChangedStoredConfig,
@@ -23,6 +26,10 @@ import type {
  * back, and the dispatcher records a failed, retryable delivery.
  */
 export type TicketWorkTrigger = {
+  ownerOrigin?: ScheduledTriggerLaunchOrigin
+  ownerPeople?: TicketAuthorizerPeople
+  ownerGrant?: PrivateTicketOwnerGrant
+  ownerPreparationError?: unknown
   id: string
   agentId: string
   organizationId: string
@@ -105,6 +112,7 @@ export type TicketWorkSeamOutcome =
   | { outcome: 'refused'; reason: TicketTriggerSkipReason }
 
 export type TicketWorkSeam = {
+  prepare?: (input: { trigger: TicketWorkTrigger; workId?: string }) => Promise<TicketWorkTrigger>
   startTicketWork: (
     tx: Prisma.TransactionClient,
     input: TicketWorkStartInput,

@@ -43,6 +43,7 @@ test('agent_create refuses a Ledger pair disabled for the active team', async ()
     channel: { id: '55555555-5555-4555-8555-555555555555', organizationId, owningTeamId: teamId, teamId },
     ledgerIdentity: null,
     prisma: {
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
       inferenceModel: { findMany: async () => [] },
       organizationMember: {
         findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),

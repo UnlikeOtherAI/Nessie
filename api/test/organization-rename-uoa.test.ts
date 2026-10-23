@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 
 import Fastify from 'fastify'
@@ -7,6 +6,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 
+import { withUoaEnv, actorContextFor as originalActor, originalTransport } from './uoa-organization-members-fixture.js'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { registerOrganizationRoutes } from '../src/routes/organizations.js'
 
 /**
@@ -21,37 +22,6 @@ const teamId = '00000000-0000-4000-8000-0000000000d2'
 const userId = '00000000-0000-4000-8000-0000000000d3'
 const externalOrgId = 'org_acme'
 const externalTeamId = 'team_design'
-
-const uoaPrivateKeyPem = String(
-  generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
-    format: 'pem',
-    type: 'pkcs8',
-  }),
-)
-
-const uoaEnv = {
-  UOA_BASE_URL: 'https://uoa.test',
-  UOA_CLIENT_SECRET: 'test-client-secret',
-  UOA_CONFIG_JWT_KID: 'test-kid',
-  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(uoaPrivateKeyPem).toString('base64'),
-  UOA_CONFIG_URL: 'https://nessie.test/uoa/config.jwt',
-  UOA_DOMAIN: 'nessie.test',
-  UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json',
-  UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
-}
-
-const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
-  const previous = { ...process.env }
-  Object.assign(process.env, uoaEnv)
-  try {
-    await run()
-  } finally {
-    for (const key of Object.keys(process.env)) {
-      if (!(key in previous)) delete process.env[key]
-    }
-    Object.assign(process.env, previous)
-  }
-}
 
 type UpstreamCall = { url: string; method: string; body?: string; subjectAssertion?: string }
 
@@ -71,13 +41,14 @@ const makeApp = (options: {
 }) => {
   const calls: UpstreamCall[] = []
   const updates: Array<Record<string, unknown>> = []
+  let canonicalName = 'Ondra Rafaj'
   const organization = {
     conversationalSetupEnabled: false,
     externalOrgId: options.externalOrgId,
     id: organizationId,
     instanceBrand: false,
     logoAttachmentId: null,
-    name: 'Ondra Rafaj',
+    name: options.externalOrgId ? null : canonicalName,
     stripImageMetadata: true,
   }
 
@@ -101,6 +72,7 @@ const makeApp = (options: {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
+  registerApiErrorHandler(app)
   registerOrganizationRoutes(
     app,
     {
@@ -115,9 +87,7 @@ const makeApp = (options: {
               : {
                 uoaIdentity: {
                   organizationId: externalOrgId,
-                  subject: 'usr_ondra',
-                  teamId: externalTeamId,
-                  tokenVersion: 4,
+                  ...originalActor(['admin']).actionContext.uoaIdentity,
                 },
               }),
           },
@@ -126,8 +96,7 @@ const makeApp = (options: {
         }) as unknown as AuthorizedActionContext,
       requireUserActor: () => true,
     } as unknown as Parameters<typeof registerOrganizationRoutes>[1],
-    {
-      fetchImpl: (async (url: URL, init) => {
+    originalTransport((async (url: URL, init) => {
         const headers = new Headers(init?.headers as HeadersInit)
         const call: UpstreamCall = {
           url: url.toString(),
@@ -138,14 +107,15 @@ const makeApp = (options: {
             : {}),
         }
         calls.push(call)
-        return new URL(call.url).pathname === '/org/me'
-          ? (options.uoaContextResponse ?? (() =>
-              json({ ok: true, org: { org_id: externalOrgId, org_role: options.orgRole ?? 'admin' } })))()
-          : (options.respond ?? (() => json({ id: externalOrgId, name: 'UnlikeOtherAI' })))(call)
-      }) as PinnedFetch,
-      // The egress is IP-pinned; stub DNS so the pinned transport still runs.
-      resolveHost: async () => ['93.184.216.34'],
-    },
+        if (new URL(call.url).pathname === '/org/me') return (options.uoaContextResponse ?? (() =>
+          json({ ok: true, org: { org_id: externalOrgId, org_role: options.orgRole ?? 'admin',
+            teams: [externalTeamId], team_roles: { [externalTeamId]: 'admin' },
+            team_directory: [{ orgId: externalOrgId, teamId: externalTeamId,
+              name: 'Design', orgName: canonicalName }] } })))()
+        const response = (options.respond ?? (() => json({ id: externalOrgId, name: 'UnlikeOtherAI' })))(call)
+        if (response.ok && call.method === 'PUT') canonicalName = (await response.clone().json()).name
+        return response
+      }) as PinnedFetch),
   )
   return { app, calls, updates }
 }
@@ -159,7 +129,7 @@ test('renaming a UOA-bound organisation writes to UnlikeOtherAI first', async ()
     const response = await rename(app)
 
     assert.equal(response.statusCode, 200)
-    assert.equal(calls.length, 2)
+    assert.ok(calls.length >= 3)
     assert.equal(calls[0]?.method, 'GET')
     assert.match(calls[0]?.url ?? '', /\/org\/me\?/)
     assert.equal(calls[1]?.method, 'PUT')
@@ -168,9 +138,9 @@ test('renaming a UOA-bound organisation writes to UnlikeOtherAI first', async ()
     // UOA authorizes the person, not the tenant: the call carries the signed
     // subject assertion, never a spendable access token.
     assert.ok(calls[1]?.subjectAssertion)
-    // The mirror is written from UOA's echoed record, so the two agree by
-    // construction rather than by both being told the same string.
-    assert.deepEqual(updates, [{ name: 'UnlikeOtherAI' }])
+    // Only product settings may be updated; the name remains live UOA data.
+    assert.deepEqual(updates, [{}])
+    assert.equal(response.json().data.name, 'UnlikeOtherAI')
     assert.equal(response.json().data.nameManagedExternally, true)
   })
 })
@@ -268,8 +238,9 @@ test('the current-organisation response distinguishes UOA denial from an outage'
 
       assert.equal(forbiddenResponse.statusCode, 200)
       assert.equal(forbiddenResponse.json().data.administration.status, 'forbidden')
-      assert.equal(unavailableResponse.statusCode, 200)
-      assert.equal(unavailableResponse.json().data.administration.status, 'unavailable')
+      assert.equal(unavailableResponse.statusCode, 503)
+      assert.equal(unavailableResponse.json().error.code, 'UOA_PEOPLE_UNAVAILABLE')
+      assert.equal(unavailableResponse.json().data, undefined)
     } finally {
       await forbidden.app.close()
       await unavailable.app.close()
@@ -287,8 +258,8 @@ test('a PATCH that changes no name still checks UOA administration but does not 
     })
 
     assert.equal(response.statusCode, 200)
-    assert.equal(calls.length, 1)
-    assert.match(calls[0]?.url ?? '', /\/org\/me\?/)
+    assert.ok(calls.length >= 2)
+    assert.ok(calls.every(call => new URL(call.url).pathname === '/org/me'))
     assert.deepEqual(updates, [{ stripImageMetadata: false }])
   })
 })

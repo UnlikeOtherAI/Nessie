@@ -20,15 +20,18 @@ export const isCommsResponderMode = (mode: CommsAgentMode | null | undefined): b
   mode === 'draft' || mode === 'auto'
 
 /** An agent's role on one channel, and the person whose decision it stands on. */
-export type CommsChannelRole = { agentId: string; mode: CommsAgentMode; grantorUserId: string }
+export type CommsChannelRole = { accessId?: string; agentId: string; mode: CommsAgentMode; grantorUserId: string;
+  authorizationOrigin?: Prisma.JsonValue | null; questionRevision?: number }
 
 /** The channel's responder — its one agent in `draft` or `auto` — or null. */
 export const findChannelResponder = async (client: Reader, endpointId: string): Promise<CommsChannelRole | null> => {
   const row = await client.commsEndpointAgentAccess.findFirst({
     where: { endpointId, mode: { in: [...COMMS_RESPONDER_MODES] } },
-    select: { agentId: true, mode: true, grantedByUserId: true },
+    select: { id: true, agentId: true, mode: true, grantedByUserId: true,
+      authorizationOrigin: true, questionRevision: true },
   })
-  return row ? { agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId } : null
+  return row ? { accessId: row.id, agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId,
+    authorizationOrigin: row.authorizationOrigin, questionRevision: row.questionRevision } : null
 }
 
 /** This agent's role on this channel, or null when it was not added to it. */
@@ -38,9 +41,11 @@ export const findAgentChannelRole = async (
 ): Promise<CommsChannelRole | null> => {
   const row = await client.commsEndpointAgentAccess.findUnique({
     where: { endpointId_agentId: { endpointId: input.endpointId, agentId: input.agentId } },
-    select: { agentId: true, mode: true, grantedByUserId: true },
+    select: { id: true, agentId: true, mode: true, grantedByUserId: true,
+      authorizationOrigin: true, questionRevision: true },
   })
-  return row ? { agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId } : null
+  return row ? { accessId: row.id, agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId,
+    authorizationOrigin: row.authorizationOrigin, questionRevision: row.questionRevision } : null
 }
 
 /** How many of these channels have a responder — only this agent's, when one is named. */
@@ -63,11 +68,14 @@ export const listChannelResponders = async (
   if (endpointIds.length === 0) return []
   const rows = await client.commsEndpointAgentAccess.findMany({
     where: { endpointId: { in: [...new Set(endpointIds)] }, mode: { in: [...COMMS_RESPONDER_MODES] } },
-    select: { endpointId: true, agentId: true, mode: true, grantedByUserId: true, agent: { select: { name: true } } },
+    select: { id: true, endpointId: true, agentId: true, mode: true, grantedByUserId: true,
+      authorizationOrigin: true, questionRevision: true,
+      agent: { select: { name: true } } },
   })
   return rows.map((row) => ({
-    endpointId: row.endpointId, agentId: row.agentId, mode: row.mode,
-    grantorUserId: row.grantedByUserId, agentName: row.agent.name,
+    accessId: row.id, endpointId: row.endpointId, agentId: row.agentId, mode: row.mode,
+    grantorUserId: row.grantedByUserId,
+    authorizationOrigin: row.authorizationOrigin, questionRevision: row.questionRevision, agentName: row.agent.name,
   }))
 }
 
@@ -127,6 +135,7 @@ export const listAgentClientChannels = async (
     orderBy: [{ createdAt: 'asc' }, { endpointId: 'asc' }],
     select: {
       mode: true, grantedByUserId: true,
+      authorizationOrigin: true, questionRevision: true,
       endpoint: { select: {
         id: true, organizationId: true, teamId: true, provider: true, label: true, status: true,
         roomChannelId: true, monitorUserId: true,

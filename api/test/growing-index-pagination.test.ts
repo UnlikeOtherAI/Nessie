@@ -29,6 +29,7 @@ dbTest('growing indexes bound their rows and keep complete catalogues and existi
       { id: teamId, name: 'Selected', projectId: anchor.id },
       { id: foreignTeamId, name: 'Foreign', projectId: foreign.id },
     ] })
+    await prisma.teamMember.create({ data: { teamId, userId, role: 'owner' } })
     await prisma.project.update({ where: { id: anchor.id }, data: { teamId } })
     await prisma.project.update({ where: { id: foreign.id }, data: { teamId: foreignTeamId } })
     const projectIds = Array.from({ length: 23 }, () => randomUUID()).sort().reverse()
@@ -90,6 +91,7 @@ dbTest('growing indexes bound their rows and keep complete catalogues and existi
     })) })
     const actor = {
       actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
+      actionContext: { requestId: 'growing-index-pagination' },
     } as unknown as AuthorizedActionContext
     const computers = await listExecutorIndex(prisma, actor, { limit: 10, ownership: 'mine' })
     assert.equal(computers.meta.total, 12)

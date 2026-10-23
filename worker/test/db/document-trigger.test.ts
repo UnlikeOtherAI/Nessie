@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { captureScheduledLaunchOrigin } from '@nessie/team-admin'
 import {
   AuthorizedActionContextSchema,
   DocumentTriggerThreadMetadataSchema,
@@ -296,10 +297,13 @@ runDatabaseTest('with includeAgentEdits another agent\'s save wakes it, but neve
   // or space would pause itself first — and a paused trigger's agent is no
   // longer a reviewer.
   await prisma.agentBinding.create({ data: { agentId: helper.id, channelId: s.channelId } })
+  const capture = captureScheduledLaunchOrigin({ actorContext: s.actorContext, ledgerSigningConfigured: false })
+  if (capture.kind !== 'captured') throw new Error('The reviewer needs its original authorizer')
   const fellow = await prisma.agentTrigger.create({
     data: {
       agentId: helper.id, type: 'document_changed', targetChannelId: s.channelId, scopeProjectId: s.projectId,
-      config: { spaceId: d.spaceId, includeAgentEdits: true, instructions: { general: 'Review too.' } },
+      config: { spaceId: d.spaceId, includeAgentEdits: true, instructions: { general: 'Review too.' },
+        authorizerOrigin: capture.launchOrigin },
     },
   })
   await d.provider.updatePage(page.id, { ...agentScope(s, d, helper.id), body: '<p>Spec, tidied again.</p>' })

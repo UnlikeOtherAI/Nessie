@@ -44,7 +44,7 @@ runDatabaseTest('a campaign goes out a batch a job, each recipient once, and end
       const row = rows.get(email.to[0] ?? '')
       assert.ok(row?.sentAt)
       assert.equal(row.state, 'sent')
-      assert.equal(row.messageId, newsletterMessageId(row.id, fixture.address))
+      assert.equal(row.messageId, newsletterMessageId(row.activeSendAttemptId!, fixture.address))
       assert.equal(email.messageId, row.messageId)
     }
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { runKbDraftWriteTool, runKbFileTool, runKbPublishRequestTool } from './knowledge-write.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 
 const now = new Date('2026-01-01T00:00:00Z')
 
@@ -291,6 +292,8 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // entitlement: an unbound local organisation with an active membership.
     channelMember: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
     projectMember: {
@@ -332,7 +335,8 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // Wikilink title-resolution (resolveLinksToPage) issues a raw UPDATE on
     // title changes; these fixtures carry no pending links.
     $executeRaw: async () => 0,
-    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>): Promise<unknown> =>
+      fn(Object.fromEntries(Object.entries(prisma).filter(([key]) => key !== '$transaction'))),
   }
   return {
     prisma: prisma as unknown as BuiltinToolRuntimeContext['prisma'],
@@ -421,6 +425,7 @@ test('kb_file preserves its authorship limit when a PA is delegated to a user', 
       tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
 
   await assert.rejects(
     () => runKbFileTool(context, { pageId: 'page-1', parentPageId: 'folder-1', title: 'Takeover' }),
@@ -569,6 +574,7 @@ test('a delegating personal assistant writes with user access but agent authorsh
       tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
 
   await runKbDraftWriteTool(context, {
     spaceId: 'space-1',

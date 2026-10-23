@@ -23,8 +23,28 @@ import type { dispatchTool } from './tool-dispatch.js'
 const ORG = '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b01'
 const CONNECTOR = '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b02'
 const identity = { subject: 'uoa|r', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 2 }
+const sourceRun = {
+  id: '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b03',
+  organizationId: ORG,
+  teamId: '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b04',
+  requestedByUserId: 'user-1',
+  connectorId: CONNECTOR,
+  channelId: null,
+  threadId: null,
+  authorityActorContext: { actor: { actorType: 'user', actorId: 'user-1' } },
+}
+const sourceAuthority = {
+  runId: sourceRun.id,
+  binding: JSON.stringify([sourceRun.organizationId, sourceRun.teamId, sourceRun.requestedByUserId,
+    sourceRun.connectorId, sourceRun.channelId, sourceRun.threadId]),
+  prepared: { consume: async () => ({ status: 'allowed' }) },
+} as never
 
 const prisma = (catalog: { name: string; visibility: string; slug: string } | null) => ({
+  $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
+    $queryRaw: async () => [{ id: sourceRun.id }],
+    productIntegrationRun: { findUnique: async () => sourceRun },
+  }),
   mcpServerInstance: {
     findFirst: async () => catalog && {
       credentialRef: 'LEDGER_PROXY_TOKEN',
@@ -65,6 +85,7 @@ const call = (
   return callDeepWaterLedgerTool(
     {
       prisma: prisma(deps.catalog === undefined ? managed : deps.catalog),
+      sourceAuthority,
       ledgerIdentity: deps.ledgerIdentity ?? signer(),
       dispatchMcpTool: deps.dispatch,
     },
@@ -187,7 +208,12 @@ test('system calls act for the requester as the component\'s stable agent on the
     threadId: null,
     originAgentId: '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b13',
     originRunId: '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b14',
-  } as DeepWaterBriefRun
+    authorityActorContext: {
+      actor: { actorType: 'user', actorId: '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b12' },
+      tenant: { organizationId: ORG, teamId: '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b11' },
+      actionContext: { requestId: '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b15', uoaIdentity: identity },
+    },
+  } as unknown as DeepWaterBriefRun
   const watch = deepWaterSystemAttribution(run, { systemComponent: 'deep-water.delivery', identity })
   const again = deepWaterSystemAttribution(run, { systemComponent: 'deep-water.delivery', identity })
   assert.equal(watch.runId, run.id)

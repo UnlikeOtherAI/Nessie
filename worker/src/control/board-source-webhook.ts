@@ -1,3 +1,5 @@
+import { QueueRetryAfterError } from '@nessie/runtime'
+import { boardSourceResultAuthorityFor } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   AdapterNotRegisteredError,
@@ -39,6 +41,7 @@ import { notifyBoardWatchers } from './board-watch-notify.js'
  */
 
 export type BoardSourceWebhookJob = {
+  sourceEpochs?: Record<string, string>
   provider: BoardSourceProvider
   headers: Record<string, string>
   rawBody: string
@@ -80,9 +83,13 @@ export const processBoardSourceWebhook = async (
     const context = await loadBoardSourceConnectionContext(
       prisma,
       source.connectionId,
-      deps.encryptionSecret,
-    )
-    if (isBoardSourceCredentialError(context)) continue
+      deps.encryptionSecret, { humanAuthority: deps.humanAuthority, projectId: source.projectId,
+        expectedEpochId: job.sourceEpochs?.[source.id] ?? 'missing-original-epoch' })
+    if (isBoardSourceCredentialError(context)) {
+      if (context.error === 'AUTHORITY_UNAVAILABLE') throw new QueueRetryAfterError(
+        'Current source authorization is unavailable. This delivery will retry.', 30_000)
+      continue
+    }
 
     const container = source.container as Record<string, unknown>
 
@@ -102,7 +109,7 @@ export const processBoardSourceWebhook = async (
     // A deletion is only ever said here; polling cannot see an absence.
     const touched = await removeInboundComments(
       prisma,
-      source,
+      { ...source, sourceAuthority: boardSourceResultAuthorityFor(context) },
       delivery.removedCommentExternalIds ?? [],
     )
 
@@ -117,7 +124,8 @@ export const processBoardSourceWebhook = async (
     // restored live item wins over an older remove delivery. Failed reads
     // never reach mutation, and absence without explicit removal does nothing.
     const present = new Set(items.map((item) => item.externalId))
-    const removed = await removeInboundItems(prisma, source,
+    const removed = await removeInboundItems(prisma, { ...source,
+      sourceAuthority: boardSourceResultAuthorityFor(context) },
       (delivery.removedItemExternalIds ?? []).filter((id) => !present.has(id)))
     applied += removed.size
     for (const taskId of removed) touched.add(taskId)
@@ -144,7 +152,8 @@ export const processBoardSourceWebhook = async (
       provider: source.provider,
       stateMapping: parseStateMapping(source.stateMapping),
       fieldMappings: parseFieldMappings(source.fieldMappings),
-      identityByExternalUserId: await loadIdentityLinks(prisma, tenant),
+      sourceAuthority: boardSourceResultAuthorityFor(context),
+    identityByExternalUserId: await loadIdentityLinks(prisma, tenant),
     }
     // The same rule as a sync page: a reassignment upstream to somebody we can
     // recognise by email resolves on the delivery that carried it.

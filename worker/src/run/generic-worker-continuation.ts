@@ -4,7 +4,7 @@ import { resumeSuspendedRun } from '@nessie/team-admin'
 import { assertGenericWorkerParent } from './generic-worker-assignment.js'
 import { effectiveUserIdOfActor } from './pa-tools/access.js'
 import { revalidateSpecialist } from './delegation/dispatch.js'
-import { delegationLineage, assertDelegationLineageReadable, lockDelegationJob } from './delegation/records.js'
+import { delegationLineage, assertDelegationLineageReadable, lockDelegationJob, prepareDelegationViewer } from './delegation/records.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 /** Extend the same parked assignment; one checkpoint claim owns its browser and queue continuation. */
@@ -12,6 +12,14 @@ export const extendGenericWorkerAssignment = async (
   context: BuiltinToolRuntimeContext, input: { assignmentId: unknown; capabilityIds?: unknown },
 ): Promise<ToolExecutionResult> => {
   if (typeof input.assignmentId !== 'string') throw new Error('assignmentId must name an existing worker assignment.')
+  const source = await context.prisma.agentDelegation.findUniqueOrThrow({ where: { id: input.assignmentId } })
+  const prepared = await revalidateSpecialist(context.prisma, source,
+    { humanAuthority: context.humanAuthorityAdmission })
+  const sourceActor = source.requestingUserId ? await prepareDelegationViewer({
+    actorContext: AuthorizedActionContextSchema.parse(source.actorContext),
+    humanAuthorityAdmission: context.humanAuthorityAdmission }) : undefined
+  await assertDelegationLineageReadable(context.prisma, source, delegationLineage(source),
+    { humanAuthority: context.humanAuthorityAdmission })
   const resumed = await context.prisma.$transaction(async (tx) => {
     const parent = await assertGenericWorkerParent(tx, context.run.id)
     if (parent.cancelRequestedAt || parent.status === 'cancelled') throw new Error('The coordinator was cancelled.')
@@ -43,8 +51,9 @@ export const extendGenericWorkerAssignment = async (
       eventPayload: { workerAssignmentId: record.id, capabilityIds: extended.capabilityIds,
         ...(record.workerResult === null ? {} : { previousWorkerReceipt: record.workerResult }) },
       entitledToClaim: async () => {
-        await revalidateSpecialist(tx as unknown as PrismaClient, record)
-        await assertDelegationLineageReadable(tx as unknown as PrismaClient, record, delegationLineage(record))
+        await revalidateSpecialist(tx as unknown as PrismaClient, record, { prepared })
+        await assertDelegationLineageReadable(tx as unknown as PrismaClient, record, delegationLineage(record),
+          { sourceActor })
         return true
       },
     })

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { loadAgentActivity, loadAgentStatus } from '../src/services/agent-read-model.js'
 import { listPlans, getPlan } from '../src/services/plans.js'
@@ -180,10 +181,11 @@ runDatabaseTest('run-derived task and plan records require source-channel access
 
   const ownerTasks = await listTasks(prisma, s.organizationId, {}, undefined, ownerId, undefined)
   assert.deepEqual(ownerTasks.map((task) => task.id).sort(), [humanTask.id, publicChildTask.id, publicSearchTask.id, publicTask.id].sort())
-  assert.equal(await getTask(prisma, privateTask.id, s.organizationId, undefined, ownerId, undefined), null)
-  assert.equal(await getTask(prisma, restrictedPublicTask.id, s.organizationId, undefined, ownerId, undefined), null)
-  assert.equal(await getTask(prisma, activeRestrictedTask.id, s.organizationId, undefined, ownerId, undefined), null)
-  assert.equal((await getTask(prisma, publicTask.id, s.organizationId, undefined, ownerId, undefined))?.purpose, 'public task')
+  const personDisplays = createLivePersonDisplayResolver()
+  assert.equal(await getTask(prisma, privateTask.id, s.organizationId, undefined, ownerId, undefined, personDisplays), null)
+  assert.equal(await getTask(prisma, restrictedPublicTask.id, s.organizationId, undefined, ownerId, undefined, personDisplays), null)
+  assert.equal(await getTask(prisma, activeRestrictedTask.id, s.organizationId, undefined, ownerId, undefined, personDisplays), null)
+  assert.equal((await getTask(prisma, publicTask.id, s.organizationId, undefined, ownerId, undefined, personDisplays))?.purpose, 'public task')
   const search = await searchTasksForUser(
     prisma,
     s.organizationId,

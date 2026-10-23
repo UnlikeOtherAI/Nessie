@@ -30,12 +30,15 @@ export const sweepKelpieGateway = async (prisma: PrismaClient, ring: EncryptionK
     ) UPDATE kelpie_jobs j SET last_recovery_attempt_at = clock_timestamp()
       FROM candidates WHERE j.id = candidates.id RETURNING j.id`), { timeout: 5_000 })
   for (const waiter of waiters) {
-    try { await prisma.$transaction(async tx => {
-      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${waiter.id}`}, 0))`)
-      const rows = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`SELECT * FROM kelpie_jobs
-        WHERE id = ${waiter.id}::uuid AND resumed_run_id IS NULL FOR UPDATE`)
-      if (rows[0]) await onTerminal(tx, rows[0])
-    }, { timeout: 30_000 }) } catch { failed = true }
+    try {
+      const hook = onTerminal.prepare ? await onTerminal.prepare(waiter.id) : onTerminal
+      await prisma.$transaction(async tx => {
+        await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${waiter.id}`}, 0))`)
+        const rows = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`SELECT * FROM kelpie_jobs
+          WHERE id = ${waiter.id}::uuid AND resumed_run_id IS NULL FOR UPDATE`)
+        if (rows[0]) await hook(tx, rows[0])
+      }, { timeout: 30_000 })
+    } catch { failed = true }
   }
   if (failed) throw new Error('A Kelpie recovery record was unavailable.')
 }

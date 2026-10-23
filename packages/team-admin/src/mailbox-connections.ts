@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { captureCommsSourceAuthority } from './comms-source-authority.js'
 import {
   ImapError,
   MailDialError,
@@ -14,6 +15,7 @@ import {
 // `@nessie/schemas` and are imported here rather than restated — the API
 // response and this presenter are one type by construction.
 import type {
+  AuthorizedActionContext,
   MailboxConnectionDiagnosis,
   MailboxConnectionRecord,
   MailboxConnectionScope,
@@ -267,7 +269,7 @@ const MANAGER_ROLES = new Set(['owner', 'admin'])
  * mailbox is reached only from that team, for an owner or admin too
  * (docs/standards/team-model.md).
  */
-export type ActingMember = { userId: string; role: string; teamId: string }
+export type ActingMember = { userId: string; role: string; teamId: string; sourceActor?: AuthorizedActionContext }
 
 /**
  * A team-scope connection needs a team inside the acting organisation. Teams
@@ -379,6 +381,8 @@ export const createMailboxConnection = async (
       const connection = await tx.mailboxConnection.create({
         data: {
           address,
+          authorizationOrigin: await captureCommsSourceAuthority(tx, { organizationId: input.organizationId,
+            teamId: input.actor.teamId, userId: input.actor.userId }, input.actor.sourceActor),
           createdByUserId: input.actor.userId,
           imapHost: imap.host,
           imapPort: imap.port,

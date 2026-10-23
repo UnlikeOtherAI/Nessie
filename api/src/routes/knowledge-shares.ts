@@ -15,6 +15,8 @@ import {
   type SpaceViewer,
 } from '@nessie/knowledge'
 import { resolveDisclosureViewer } from '@nessie/runtime'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
+  resolveTeamMemberDisclosureViewer } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -310,10 +312,17 @@ export const registerKnowledgeShareRoutes = (
       return reply
     }
     const { organizationId } = actorContext.tenant
-    const membership = await prisma.organizationMember.findFirst({
-      where: { organizationId, userId: body.granteeUserId, deactivatedAt: null },
-      select: { user: { select: { displayName: true } } },
-    })
+    const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+      select: { externalOrgId: true } })
+    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    const audience = organization?.externalOrgId
+      ? await prepareTeamMembershipSnapshot(prisma, actorContext, deps.humanAuthority.assuranceResolver) : null
+    const membership = audience && teamId
+      ? (await consumeTeamMembershipSnapshot(prisma, audience, { organizationId, teamId }))
+        .find(member => member.userId === body.granteeUserId)
+      : organization?.externalOrgId ? null : await prisma.organizationMember.findFirst({
+        where: { organizationId, userId: body.granteeUserId, deactivatedAt: null }, select: { id: true },
+      })
     if (!membership) {
       sendApiError(reply, 404, 'USER_NOT_FOUND', 'That person is not a member of this organisation')
       return reply
@@ -323,27 +332,24 @@ export const registerKnowledgeShareRoutes = (
     // recipient could not be shown would otherwise sit behind a grant that looks
     // complete (docs/standards/disclosure-boundaries.md).
     // Judged in the sharer's selected team: the page is that team's.
-    const granteeDisclosure = await resolveViewer(prisma, organizationId, body.granteeUserId, {
-      allowStoredUoaIdentity: true,
-      teamId: actorContext.tenant.teamId ?? null,
-    })
+    const granteeDisclosure = audience && teamId
+      ? await resolveTeamMemberDisclosureViewer(prisma, audience,
+        { organizationId, teamId, userId: body.granteeUserId })
+      : await resolveViewer(prisma, organizationId, body.granteeUserId, { teamId: teamId ?? null })
     if (!(await canReadPageVersionsWithViewer(target.page, granteeDisclosure))) {
       sendApiError(
         reply,
         403,
         'SHARE_SOURCE_RESTRICTED',
-        `This document contains material ${membership.user.displayName} cannot be shown`,
+        'This document contains material the recipient cannot be shown',
       )
       return reply
     }
     const access = body.access ?? 'view'
-    const result = await upsertPageShare(prisma, {
-      organizationId,
-      pageId,
-      spaceId: target.spaceId,
-      granteeUserId: body.granteeUserId,
-      grantedByUserId: actorContext.actor.actorId,
-      access,
+    const result = await prisma.$transaction(async tx => {
+      if (audience && teamId) await consumeTeamMembershipSnapshot(tx, audience, { organizationId, teamId })
+      return upsertPageShare(tx, { organizationId, pageId, spaceId: target.spaceId,
+        granteeUserId: body.granteeUserId, grantedByUserId: actorContext.actor.actorId, access })
     })
     if (result.created) {
       await emitAuditEvent(prisma, {

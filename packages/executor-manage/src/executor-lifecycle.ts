@@ -1,3 +1,4 @@
+import { executorHumanOrganizationRole } from './executor-human-authority.js'
 import { isAdminRole } from '@nessie/schemas'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { ExecutorCapabilityDescriptorSchema, type AuthorizedActionContext } from '@nessie/schemas'
@@ -121,16 +122,8 @@ export const transitionExecutorLifecycleInTransaction = async (
     throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
   }
   if (breakGlassRevoke) {
-    const membership = await tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: executor.organizationId,
-          userId: actorUserId,
-        },
-      },
-      select: { deactivatedAt: true, role: true },
-    })
-    if (!membership || membership.deactivatedAt || !isAdminRole(membership.role)) {
+    const role = await executorHumanOrganizationRole(tx, executor.organizationId, actorUserId, actorContext)
+    if (!isAdminRole(role)) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
         'Only an active organization owner or admin may break-glass revoke an executor.',
@@ -142,6 +135,7 @@ export const transitionExecutorLifecycleInTransaction = async (
       executor.organizationId,
       actorUserId,
       executor,
+    actorContext,
     )
     if (!canManageExecutor(executor, access)) {
       throw new ExecutorError(

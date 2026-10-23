@@ -202,6 +202,7 @@ export const registerAgentConversationRoutes = (
         deps: {
           buildChannelRealtimeScopes,
           messageMemoryCaptureConfig,
+          uoaIdentityDirectory:deps.uoaIdentityDirectory,
           prisma,
           realtimeHub,
         },
@@ -402,7 +403,7 @@ export const registerAgentConversationRoutes = (
 const postOpeningMessage = async (input: {
   actorContext: Parameters<typeof deliverCreatedMessage>[1]['actorContext']
   body: { clientMessageId?: string | undefined; message: string }
-  deps: Parameters<typeof deliverCreatedMessage>[0]
+  deps: Parameters<typeof deliverCreatedMessage>[0] & Pick<RouteDeps,'uoaIdentityDirectory'>
   log: Parameters<typeof deliverCreatedMessage>[1]['log']
   threadId: string
 }): Promise<ReturnType<typeof mapMessageRecord> | null> => {
@@ -414,10 +415,13 @@ const postOpeningMessage = async (input: {
     actorContext.tenant.organizationId,
     selectedTeamIdOf(actorContext.tenant),
     actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
   )
   if (!thread) return null
 
   const result = await createThreadMessage(deps.prisma, {
+    identityDirectory:deps.uoaIdentityDirectory,
     // The opening line is typed into the "New conversation" composer.
     authorship: PERSON_MESSAGE_AUTHORSHIP,
     actorContext,

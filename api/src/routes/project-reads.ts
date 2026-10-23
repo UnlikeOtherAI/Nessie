@@ -75,7 +75,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
-    }, query)
+    }, query, {personDisplays:deps.personDisplays,uoaIdentity:actorContext.actionContext.uoaIdentity})
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(page.data), page.meta)
   })
 
@@ -100,6 +100,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         includeProtectedMatches: true,
         limit: query.limit ?? 20,
         query: query.query,
+        personDisplays:deps.personDisplays,uoaIdentity:actorContext.actionContext.uoaIdentity,
       },
     )
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries))
@@ -147,7 +148,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
           select: {
             role: true,
             userId: true,
-            user: { select: { avatarAttachmentId: true, avatarUrl: true, displayName: true } },
+
           },
           orderBy: { createdAt: 'asc' },
         },
@@ -158,22 +159,13 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    // Deactivated people are dropped: a `ProjectMember` row outlives the
-    // person's access, and a name on a list is a disclosure of its own.
-    const active = new Set(
-      (await prisma.organizationMember.findMany({
-        where: { organizationId: actorContext.tenant.organizationId, deactivatedAt: null },
-        select: { userId: true },
-      })).map((member) => member.userId),
-    )
-    const members = project.members
-      .filter((member) => active.has(member.userId))
-      .map((member) => ({
-        avatarAttachmentId: member.user.avatarAttachmentId,
-        avatarUrl: member.user.avatarUrl,
-        displayName: member.user.displayName,
-        userId: parseUserId(member.userId),
-      }))
+    const people = await deps.personDisplays.resolve(prisma,{organizationId:actorContext.tenant.organizationId,
+      teamId:selectedTeamIdOf(actorContext.tenant),userIds:project.members.map(member=>member.userId),
+      identity:actorContext.actionContext.uoaIdentity})
+    const byId = new Map(people.map(person=>[person.userId,person]))
+    const members = project.members.map(member=>({userId:parseUserId(member.userId),
+      displayName:byId.get(member.userId)?.displayName ?? null,
+      avatarUrl:byId.get(member.userId)?.avatarUrl ?? null,avatarAttachmentId:null}))
     const base = {
       description: project.description,
       id: parseProjectId(project.id),

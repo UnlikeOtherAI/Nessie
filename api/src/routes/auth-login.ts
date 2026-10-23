@@ -1,3 +1,4 @@
+import { persistUoaExchangeAssurance } from '../services/uoa-assurance.js'
 import type { FastifyInstance } from 'fastify'
 import { MeResponseSchema, UserPreferencesSchema, type UoaSessionIdentity, type UserPreferences } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
@@ -160,6 +161,7 @@ export const registerAuthLoginRoute = (
         })
         const { identity } = exchange
         const uoaSession = provider.type === 'uoa' ? exchange.uoaSession : undefined
+        if (uoaSession) await persistUoaExchangeAssurance(prisma, uoaSession, deps.encryptionKeyRing)
         let uoaLocale: UserPreferences['language']
         let localeWriteFailed = false
         if (provider.type === 'uoa' && !uoaSession) {
@@ -254,8 +256,9 @@ export const registerAuthLoginRoute = (
             organizationId: verifiedUoaTeam.organizationId,
             teamId: verifiedUoaTeam.teamId,
             tokenVersion: uoaSession.identity.uoaTokenVersion,
+            assuranceCredentialId: uoaSession.identity.assuranceCredentialId,
             userId: uoaSession.identity.externalSubject,
-          })
+          }, { assuranceResolver: deps.uoaAssuranceResolver })
         }
 
         let context
@@ -370,6 +373,7 @@ export const registerAuthLoginRoute = (
             subject: uoaIdentity.externalSubject,
             teamId: verifiedUoaTeam.teamId,
             tokenVersion: uoaIdentity.uoaTokenVersion,
+            assuranceCredentialId: uoaIdentity.assuranceCredentialId,
           }
         }
 
@@ -414,7 +418,8 @@ export const registerAuthLoginRoute = (
             : {}),
         })
         const me = MeResponseSchema.parse(
-          await buildMeResponse(prisma, sessionUser, session.claims, config),
+          await buildMeResponse(prisma, sessionUser, session.claims, config,
+            { assuranceResolver: deps.uoaAssuranceResolver }),
         )
         if (uoaSession) {
           // Save the pre-login choice only after the identity and team have

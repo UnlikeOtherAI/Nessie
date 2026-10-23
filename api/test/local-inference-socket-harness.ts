@@ -1,3 +1,5 @@
+import type { NessieConfig } from '@nessie/config'
+import type { HumanAuthorityAdmission, EncryptionKeyRingInput } from '@nessie/runtime'
 import { generateKeyPairSync } from 'node:crypto'
 import type { TestContext } from 'node:test'
 
@@ -40,7 +42,8 @@ export const manualListener = (): PgListener & { emit: (channel: string, payload
 }
 
 export const socketApp = async (t: TestContext, input: {
-  prisma: unknown; listener?: PgListener; workerSecret?: string | null
+  prisma: unknown; listener?: PgListener; workerSecret?: string | null; config?: NessieConfig;
+  humanAuthority?: HumanAuthorityAdmission; encryptionKeyRing?: EncryptionKeyRingInput
 }) => {
   const app = Fastify()
   await app.register(websocket)
@@ -49,7 +52,8 @@ export const socketApp = async (t: TestContext, input: {
     workerSecret: input.workerSecret === undefined ? WORKER_SECRET : input.workerSecret,
   })
   registerLocalInferenceAttemptRoutes(app, {
-    encryptionKeyRing: KEY_RING, localInferenceRelay: hub, prisma: input.prisma,
+    encryptionKeyRing: input.encryptionKeyRing ?? KEY_RING, localInferenceRelay: hub, prisma: input.prisma,
+    config: input.config, humanAuthority: input.humanAuthority,
   } as never)
   await app.ready()
   t.after(async () => { await hub.close(); await app.close() })
@@ -89,7 +93,8 @@ const inbox = (socket: Socket) => {
 
 /** A host on the socket: the handshake, then signed requests and frames for this connection. */
 export const connectHost = async (app: Awaited<ReturnType<typeof socketApp>>['app'], identity: {
-  challenge: string; hostId: string; organizationId: string; privateKey: string; connectionEpoch?: string
+  challenge: string; hostId: string; organizationId: string; privateKey: string;
+  connectionEpoch?: string; executorConnectionEpoch?: string
 }) => {
   const socket = await app.injectWS(LOCAL_INFERENCE_SOCKET_PATH)
   const box = inbox(socket)
@@ -101,6 +106,7 @@ export const connectHost = async (app: Awaited<ReturnType<typeof socketApp>>['ap
       body: connectionId === null ? body : localInferenceSocketSignedBody(connectionId, body),
       machinePrivateKey: identity.privateKey,
       header: {
+        ...(identity.executorConnectionEpoch ? { executorConnectionEpoch: identity.executorConnectionEpoch } : {}),
         connectionEpoch: identity.connectionEpoch ?? '1', hostId: identity.hostId,
         organizationId: identity.organizationId, protocolVersion: 1, purpose: purpose as never,
         sentAt: new Date().toISOString(), sequence: next,

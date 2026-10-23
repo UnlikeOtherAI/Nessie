@@ -1,3 +1,5 @@
+import { pushEndpointCandidateIds } from './push-source-authority.js'
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { BudgetAlertDispatchJobPayload, UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -34,7 +36,7 @@ import {
 export type BudgetAlertDispatchPrisma = PushDeliveryPrisma &
   Pick<PrismaClient, 'budgetAlert' | 'organizationMember' | 'user' | 'userAlert'>
 
-export type BudgetAlertDispatchDeps = {
+export type BudgetAlertDispatchDeps = PushAuthorityDeps & {
   prisma: BudgetAlertDispatchPrisma
   /** Independently rotated key ring for stored APNs/FCM credentials. */
   encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
@@ -58,6 +60,10 @@ const resolveRecipientUserIds = async (
   prisma: BudgetAlertDispatchPrisma,
   payload: BudgetAlertDispatchJobPayload,
 ): Promise<string[]> => {
+  const organization = await prisma.organization.findUnique({ where: { id: payload.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return []
+  if (organization.externalOrgId) return pushEndpointCandidateIds(prisma, payload.organizationId)
   const orgMembers = await prisma.organizationMember.findMany({
     where: {
       organizationId: payload.organizationId,
@@ -178,6 +184,8 @@ export const handleBudgetAlertDispatch = async (
   }
 
   const delivered = await deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,
@@ -202,7 +210,10 @@ export const handleBudgetAlertDispatch = async (
       payload.kind,
       payload.periodStart ?? `period:${payload.period}`,
     ].join(':'),
+    authorityTarget: { kind: 'budget', scopeType: payload.scopeType, scopeId: payload.scopeId },
     surface: { kind: 'ops_usage' },
+    payloadForRecipient: async (recipient, current, locale) => recipient.entitlements.kind === 'uoa'
+      ? buildBudgetAlertPayload({ ...payload, scopeName: '' }, locale) : current,
     now: deps.now ?? (() => new Date()),
   })
   summary.sent += delivered.sent

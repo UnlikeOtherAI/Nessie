@@ -39,7 +39,7 @@ const SAME_OPEN_MS = 60_000
 export const NEWSLETTER_FOLLOW_UP_DELAY_MS = 10 * 60_000
 
 const campaignFacts = {
-  agentId: true, id: true, listId: true, organizationId: true, sendContext: true, teamId: true,
+  agentId: true, fromName: true, id: true, listId: true, organizationId: true, sendContext: true, teamId: true,
 } satisfies Prisma.NewsletterCampaignSelect
 
 const holdRecipient = async (tx: Prisma.TransactionClient, recipientId: string) => {
@@ -178,8 +178,7 @@ const standing = async (db: NewsletterDb, recipient: Held): Promise<NewsletterUn
 
 const publicView = async (db: NewsletterDb, recipient: Held): Promise<NewsletterPublicUnsubscribe> => {
   const said = newsletterCampaignSendContext(recipient.campaign)?.teamName
-  const team = said ? null : await db.team.findUnique({ where: { id: recipient.teamId }, select: { name: true } })
-  return { email: recipient.email, scope: await standing(db, recipient), teamName: said ?? team?.name ?? '' }
+  return { email: recipient.email, scope: await standing(db, recipient), teamName: said ?? recipient.campaign.fromName }
 }
 
 /** What the unsubscribe page shows for a recipient, or nothing when the recipient is gone. */

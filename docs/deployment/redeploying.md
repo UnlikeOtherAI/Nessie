@@ -2,6 +2,13 @@
 
 Chapter of [deployment.md](../deployment.md). Images build on GitHub and the host only pulls; the swap is a health-gated blue-green rollout, gated again on the public endpoints.
 
+UOA authority cutover requires protected capability floor `2`, the full holder
+stop proof and verified capability-two source/images. Supported manual promotion
+uses `/var/lib/nessie-deployment/promote-compatible-v2.sh`; older protected
+launchers remain installed and refuse floor two. Follow
+[credential-authority cutover](server-codex-retirement.md) before reviewed identity
+cleanup. The floor never substitutes for the reviewed migration digest.
+
 ## Redeploying a new version
 
 **Automatic (default):** a push to `main` or a completed `CI` run for `main`

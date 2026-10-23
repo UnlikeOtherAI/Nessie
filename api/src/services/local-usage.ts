@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { UoaRosterIdentityError, type TicketPersonNames } from '@nessie/team-admin'
 import { budgetPeriodStart, type BudgetPeriod } from '@nessie/runtime'
 import type {
   LocalUsageBy,
@@ -72,16 +73,22 @@ const ZERO: Totals = {
   cacheReadTokens: 0, estimatedCost: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, unpricedTokens: 0,
 }
 
-type Named = { name: string } | { privateAgent: true } | null
+type Named = { name: string | null } | { privateAgent: true } | null
 
 /** Names every id the page may show, by the rules of what it names. */
 const resolveNames = async (
   prisma: PrismaClient,
-  input: { by: LocalUsageBy; ids: string[]; organizationId: string; viewerUserId: string },
+  input: { by: LocalUsageBy; ids: string[]; organizationId: string; viewerUserId: string; bound: boolean;
+    teamNames?: ReadonlyMap<string, string>; personNames?: TicketPersonNames },
 ): Promise<Map<string, Named>> => {
   const names = new Map<string, Named>()
   if (input.ids.length === 0) return names
   if (input.by === 'team') {
+    if (input.bound) {
+      if (!input.teamNames) throw new UoaRosterIdentityError('The current team names are unavailable.')
+      for (const id of input.ids) names.set(id, { name: input.teamNames.get(id) ?? null })
+      return names
+    }
     const teams = await prisma.team.findMany({
       where: { id: { in: input.ids }, project: { organizationId: input.organizationId } },
       select: { id: true, name: true },
@@ -90,6 +97,12 @@ const resolveNames = async (
     return names
   }
   if (input.by === 'person') {
+    if (input.bound) {
+      if (!input.personNames) throw new UoaRosterIdentityError('The current people reader is unavailable.')
+      const current = await input.personNames(input.ids)
+      for (const id of input.ids) names.set(id, { name: current.get(id) ?? null })
+      return names
+    }
     const people = await prisma.user.findMany({
       where: {
         id: { in: input.ids },
@@ -123,8 +136,15 @@ export const getLocalUsage = async (
     organizationId: string
     period: LocalUsagePeriod
     viewerUserId: string
+    teamId?: string
+    personNames?: TicketPersonNames
+    teamNames?: ReadonlyMap<string, string>
   },
 ): Promise<LocalUsageResponse> => {
+  const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  const bound = Boolean(organization?.externalOrgId)
+  if (bound && !input.teamId) throw new UoaRosterIdentityError('Choose a team to read its usage.')
   const to = input.now ?? new Date()
   const from = budgetPeriodStart(PERIOD_OF[input.period], to)
   const column = GROUP_COLUMN[input.by]
@@ -146,6 +166,7 @@ export const getLocalUsage = async (
       END), 0) AS unpriced_tokens
     FROM token_ledger_events
     WHERE organization_id = ${input.organizationId}::uuid
+      AND (${input.teamId ?? null}::uuid IS NULL OR team_id = ${input.teamId ?? null}::uuid)
       AND occurred_at >= ${from}
       AND occurred_at <= ${to}
     GROUP BY ${column}
@@ -157,7 +178,7 @@ export const getLocalUsage = async (
     by: input.by,
     ids,
     organizationId: input.organizationId,
-    viewerUserId: input.viewerUserId,
+    viewerUserId: input.viewerUserId, bound, teamNames: input.teamNames, personNames: input.personNames,
   })
 
   const rows: LocalUsageRow[] = []

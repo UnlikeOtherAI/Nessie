@@ -17,7 +17,7 @@ const form = NewsletterSignupFormPublicSchema.parse({
   language: 'en-GB',
   style: 'classic',
   successMessage: '',
-  teamName: 'Nessie',
+  brandName: 'Nessie',
   title: 'The Nessie letter',
 })
 const code = renderNewsletterSignupEmbedCode(form, ORIGINS)

@@ -49,7 +49,7 @@ export const canReadMailboxMessage = async (
     channelId: message.thread.channelId,
     disclosureSources: sources.data,
     messageId: null,
-    organizationId: actor.tenant.organizationId,
+    organizationId: actor.tenant.organizationId, sourceActor: actor,
     uoaIdentity: actor.actionContext.uoaIdentity,
     userId: actor.actor.actorId,
   })

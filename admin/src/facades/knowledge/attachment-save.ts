@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { SavedChatAttachmentDocumentSchema, type SaveChatAttachmentToDocsBody } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
-import { knowledgeKeys } from './keys'
+import { refreshWrittenKnowledgePage } from './written-directory'
 import { readStored, removeStored, writeStored } from '../../lib/draft-storage'
 import { scopedContentStorageKey } from '../../lib/team-content-context'
 
@@ -33,9 +33,7 @@ export const useSaveChatAttachmentToDocs = (attachmentId: string, onError: () =>
     },
     onSuccess: (saved, target) => {
       removeStored(recoveryStorageKey(attachmentId, target))
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(saved.spaceId) })
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pageSummaries(saved.spaceId) })
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.latest() })
+      void refreshWrittenKnowledgePage(queryClient, apiClient, { id: saved.pageId, spaceId: saved.spaceId })
     },
   })
 }

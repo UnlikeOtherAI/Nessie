@@ -55,7 +55,7 @@ export const ContactConversations = ({ contactId }: { contactId: string }) => {
   )
 }
 
-type HistoryEntry = { at: string; key: string; text: string; actor: { userId: string; label: string } | null }
+type HistoryEntry = { at: string; key: string; text: string; actor: { userId: string; label: string | null } | null }
 
 /**
  * What has been decided about this contact, newest first: the merges into it

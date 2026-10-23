@@ -13,6 +13,7 @@ import {
   orgPath,
   requireSettings,
   rosterRequest,
+  toRosterError,
   type UoaRosterDeps,
 } from './uoa-org-request.js'
 import {
@@ -67,20 +68,20 @@ export type UoaMemberTeamAccess = {
  * operation. The exact team, where one is selected, is authorized by UOA's
  * target route — the subject assertion binds the caller only to this org.
  */
-export const withUoaOrgRosterSubjectAssertion = (
+export const withUoaOrgRosterSubjectAssertion = async (
   orgId: string,
   identity: UoaSessionIdentity | undefined,
   deps: UoaRosterDeps = {},
-): UoaRosterDeps => {
+): Promise<UoaRosterDeps> => {
   const assertionIdentity = requireOrgSessionIdentity(orgId, identity)
-  const settings = delegatedSettings()
+  const settings = delegatedSettings(deps.assuranceResolver)
   return {
     ...deps,
-    subjectAssertion: createUoaSubjectAssertion(
+    subjectAssertion: await createUoaSubjectAssertion(
       settings,
       assertionIdentity,
       `${settings.authBaseUrl}/org`,
-    ),
+    ).catch(error => { throw toRosterError(error) }),
   }
 }
 

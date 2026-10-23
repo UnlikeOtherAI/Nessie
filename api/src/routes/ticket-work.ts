@@ -9,7 +9,7 @@ import {
   TicketWorkThreadGateSchema,
 } from '@nessie/schemas'
 import {
-  canMemberEditProjectBoards,
+  canActorEditProjectBoards,
   cancelTicketWorkReminder,
   findBoard,
   isUuid,
@@ -56,6 +56,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       await taskVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     )
     if (!task) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
@@ -66,8 +67,10 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
-      personNames: organizationPersonNames(prisma, { organizationId: actorContext.tenant.organizationId,
-        uoaIdentity: actorContext.actionContext.uoaIdentity }),
+      personNames: organizationPersonNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity }, deps.personDisplays),
       // The cancel route below asks the same rule with this request's role.
       isOrganizationAdmin: isAdminActor(actorContext),
     })))
@@ -92,17 +95,13 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       await taskVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     )
     if (!task) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
       return reply
     }
-    const editor = task.projectId !== null && await canMemberEditProjectBoards(prisma, {
-      organizationId,
-      userId: actorContext.actor.actorId,
-      projectId: task.projectId,
-      isOrganizationAdmin: isAdminActor(actorContext),
-    })
+    const editor = task.projectId !== null && await canActorEditProjectBoards(prisma, actorContext, task.projectId)
     if (!editor) {
       sendApiError(reply, 403, 'TICKET_WORK_REMINDER_READ_ONLY', TICKET_WORK_REMINDER_READ_ONLY_SENTENCE)
       return reply
@@ -149,8 +148,10 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       teamId: selectedTeamIdOf(actorContext.tenant),
       organizationId: actorContext.tenant.organizationId,
       viewerUserId: actorContext.actor.actorId,
-      personNames: organizationPersonNames(prisma, { organizationId: actorContext.tenant.organizationId,
-        uoaIdentity: actorContext.actionContext.uoaIdentity }),
+      personNames: organizationPersonNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity }, deps.personDisplays),
       // The Triggers routes' own gate (`requireOrgAdmin`), asked here so the
       // doorway is offered only to people the create would not refuse.
       viewerCanCreateTriggers: isAdminActor(actorContext),

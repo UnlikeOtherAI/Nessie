@@ -50,10 +50,12 @@ const reviveNewBrief = (stored: unknown): NewBriefDraft | null => {
 }
 
 export const ResearchBriefNewForm = ({
+  freshForRunId,
   initialTopic,
   onCreated,
   origin,
 }: {
+  freshForRunId?: string
   initialTopic: string
   onCreated: (runId: string) => void
   origin: DeepWaterBriefOriginRequest
@@ -63,6 +65,9 @@ export const ResearchBriefNewForm = ({
   const scope = useDeepWaterViewerScope()
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const [error, setError] = useState<string | null>(null)
+  // A withdrawn source starts a separate creation intent. Preserve ordinary
+  // unsent work, but never replay its possibly successful old creation key.
+  const placeKey = `${originKey(origin)}${freshForRunId ? `:after:${freshForRunId}` : ''}`
   const [topicError, setTopicError] = useState<string | undefined>()
   const [contextError, setContextError] = useState<string | undefined>()
   // A doorway's question (the composer's text, "Start again") is the form's
@@ -71,7 +76,7 @@ export const ResearchBriefNewForm = ({
   const { draft, setDraft, clear, flush } = useDraft<NewBriefDraft>(
     draftKey(
       'research-brief-new',
-      scope ? `${scope.userId}:${scope.organizationId}:${originKey(origin)}` : null,
+      scope ? `${scope.userId}:${scope.organizationId}:${placeKey}` : null,
     ),
     {
       initial: { context: '', held: null, topic: initialTopic },

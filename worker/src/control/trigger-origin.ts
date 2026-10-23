@@ -3,7 +3,7 @@ import { projectInTeamWhere } from '@nessie/db'
 import {
   extractTriggerEffectiveUserId,
   extractTriggerLaunchOrigin,
-  isJsonRecord,
+  isJsonRecord, type LiveEntitlements,
 } from '@nessie/runtime'
 import type { AgentTriggerType, UoaSessionIdentity } from '@nessie/schemas'
 
@@ -173,11 +173,20 @@ export const resolveTriggerExecutionOrigin = (input: {
 }
 
 export const assertTriggerExecutionOriginTenant = async (
-  prisma: Pick<PrismaClient, 'organizationMember' | 'team' | 'project'>,
+  prisma: Pick<PrismaClient, 'organization' | 'organizationMember' | 'team' | 'project'>,
   origin: TriggerExecutionOrigin,
+  liveEntitlements?: LiveEntitlements,
 ): Promise<void> => {
+  const organization = await prisma.organization.findUnique({ where: { id: origin.organizationId },
+    select: { externalOrgId: true } })
+  const bound = Boolean(organization?.externalOrgId)
+  if (bound && (!origin.userId || liveEntitlements?.kind !== 'uoa'
+    || liveEntitlements.userId !== origin.userId || liveEntitlements.organizationId !== origin.organizationId
+    || !origin.teamId || !liveEntitlements.teamIds.includes(origin.teamId))) {
+    throw new TriggerLaunchOriginError('uoa_identity_unverifiable', 'its original authorization is no longer valid')
+  }
   const [organizationMember, team, project] = await Promise.all([
-    origin.userId
+    origin.userId && !bound
       ? prisma.organizationMember.findFirst({
           where: {
             deactivatedAt: null,
@@ -191,7 +200,7 @@ export const assertTriggerExecutionOriginTenant = async (
       ? prisma.team.findFirst({
           where: {
             id: origin.teamId,
-            ...(origin.userId
+            ...(origin.userId && !bound
               ? { members: { some: { userId: origin.userId } } }
               : {}),
             project: { organizationId: origin.organizationId },
@@ -207,7 +216,7 @@ export const assertTriggerExecutionOriginTenant = async (
       : Promise.resolve(null),
   ])
 
-  if (origin.userId && !organizationMember) {
+  if (origin.userId && !bound && !organizationMember) {
     throw new TriggerLaunchOriginError(
       'member_inactive',
       'its saved user is no longer an active member of its saved organization',

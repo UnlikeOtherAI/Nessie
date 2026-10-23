@@ -1,6 +1,9 @@
 import test from 'node:test'
 
+import assert from 'node:assert/strict'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 
 // Shared support for the worker's Postgres-backed suites.
 //
@@ -37,6 +40,17 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 // Suites are skipped, not failed, when no database is configured: the worker's
 // unit suites must stay runnable without Postgres.
 export const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+
+/** Attach a real, current local authority receipt to a seeded human fixture. */
+export const admitLocalActor = async (
+  prisma: PrismaClient, source: AuthorizedActionContext,
+): Promise<AuthorizedActionContext> => {
+  const admission = createUoaHumanAdmission(prisma, { uoaConfigured: false })
+  const prepared = await prepareActorHumanAuthority(admission, source, { fresh: true })
+  assert.equal(prepared.decision.status, 'allowed')
+  assert.ok(prepared.actorContext)
+  return prepared.actorContext
+}
 
 const countOf = (rows: { count: bigint }[]): number => Number(rows[0]?.count ?? 0)
 

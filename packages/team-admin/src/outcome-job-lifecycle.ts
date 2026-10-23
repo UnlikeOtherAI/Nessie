@@ -18,6 +18,7 @@ export const finishOutcomeJob = async (
     throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not ready to finish.', 409)
   }
   return prisma.$transaction(async (tx) => {
+    await requireOutcomeJob(tx, context, job.id)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:outcome_job:${job.id}`}, 0))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
@@ -66,6 +67,7 @@ export const stopOutcomeJob = async (
     throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'Completed work cannot be stopped.', 409)
   }
   return prisma.$transaction(async (tx) => {
+    await requireOutcomeJob(tx, context, job.id)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:outcome_job:${job.id}`}, 0))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })

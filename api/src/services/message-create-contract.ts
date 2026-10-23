@@ -57,6 +57,7 @@ export type CreateThreadMessageResult =
     }
 
 export type CreateThreadMessageInput = {
+  identityDirectory?: import('./uoa-identity-directory.js').UoaIdentityDirectory
   /** Validated by the Clients request route; never accepted as arbitrary chat metadata. */
   clientsEmailRequest?: import('@nessie/schemas').ClientsEmailRequest
 

@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import { deepCrmToolArguments, resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { isAdminRole } from '@nessie/schemas'
+import { deepCrmToolArguments, resolveLiveEntitlementDecision, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
+import { isAdminRole, UoaSessionIdentitySchema } from '@nessie/schemas'
 import type { DeepCrmCustomerCall } from '@nessie/team-admin'
 
 import {
@@ -52,23 +52,33 @@ export class CrmCaptureStandingUnavailable extends Error {
 }
 
 /** The person, and the subject and credential epoch UOA is asked about. */
-export type CrmCapturePerson = { userId: string; subject: string | null; tokenVersion: number | null }
+export type CrmCapturePerson = { userId: string; subject: string | null; tokenVersion: number | null;
+  assuranceCredentialId?: string; assertCurrent?: () => Promise<void>; consume?: (tx: PrismaClient) => Promise<void> }
 
 /**
  * The CRM identity's standing in the widget's team, read live: UOA's
- * `/org/me` through the stored identity (the admission every unattended grant
+ * `/org/me` through the original captured identity (the admission every unattended grant
  * recheck uses), the team among their live teams; in an organisation with no
  * UOA binding, an active member who is in the team or is an organisation
  * owner or admin.
  */
 export const requireCrmCapturePerson = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string; uoaIdentity?: unknown },
   resolveEntitlements: typeof resolveLiveEntitlementDecision = resolveLiveEntitlementDecision,
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<CrmCapturePerson> => {
-  const decision = await resolveEntitlements(prisma, {
-    organizationId: input.organizationId, userId: input.userId, allowStoredIdentity: true,
-  })
+  const proof = UoaSessionIdentitySchema.safeParse(input.uoaIdentity)
+  const scope = { ...input, uoaIdentity: proof.success ? proof.data : undefined }
+  let receipt: HumanAuthorityReceipt | undefined
+  const read = async () => {
+    if (!humanAuthorityAdmission) return resolveEntitlements(prisma, {
+      organizationId: input.organizationId, userId: input.userId, uoaIdentity: scope.uoaIdentity })
+    const prepared = await humanAuthorityAdmission.prepare(scope)
+    receipt = prepared.receipt
+    return prepared.decision
+  }
+  const decision = await read()
   if (decision.status === 'unavailable') {
     throw new CrmCaptureStandingUnavailable('UnlikeOtherAI could not confirm the CRM identity\'s standing.')
   }
@@ -85,17 +95,26 @@ export const requireCrmCapturePerson = async (
     ])
     if (!organization || (!member && !isAdminRole(organization.role))) throw new CrmCaptureRefusal('identity_lost')
   }
-  const link = await prisma.productAccountLink.findUnique({
-    where: { organizationId_userId_productSlug: {
-      organizationId: input.organizationId, userId: input.userId, productSlug: 'nessie',
-    } },
-    select: { status: true, uoaSub: true, uoaTokenVersion: true },
-  })
-  const linked = link?.status === 'linked'
+  if (live.kind === 'uoa' && (!proof.success || !proof.data.assuranceCredentialId)) {
+    throw new CrmCaptureRefusal('identity_lost')
+  }
   return {
     userId: input.userId,
-    subject: linked ? link.uoaSub : null,
-    tokenVersion: linked ? link.uoaTokenVersion : null,
+    subject: proof.success ? proof.data.subject : null,
+    tokenVersion: proof.success ? proof.data.tokenVersion : null,
+    ...(proof.success ? { assuranceCredentialId: proof.data.assuranceCredentialId } : {}),
+    consume: async (tx) => {
+      if (!humanAuthorityAdmission) return
+      if (!receipt) throw new CrmCaptureRefusal('identity_lost')
+      const current = await humanAuthorityAdmission.consume(tx, scope, receipt)
+      if (current.status === 'unavailable') throw new CrmCaptureStandingUnavailable('Current identity authority is unavailable.')
+      if (current.status !== 'allowed') throw new CrmCaptureRefusal('identity_lost')
+    },
+    assertCurrent: async () => {
+      const current = await read()
+      if (current.status === 'unavailable') throw new CrmCaptureStandingUnavailable('Current identity authority is unavailable.')
+      if (current.status !== 'allowed') throw new CrmCaptureRefusal('identity_lost')
+    },
   }
 }
 
@@ -122,9 +141,11 @@ export const crmCaptureDeepCrmCall = (input: {
   const callTool = input.callTool ?? callDeepCrmTool
   const { mcpUrl } = input.connection
   return async (tool, rawArgs) => {
+    await input.person.assertCurrent?.()
     const args = deepCrmToolArguments(rawArgs)
     const headers = await signer.humanToolCallHeaders({
-      identity: { subject, tokenVersion }, team: input.team, audience: mcpUrl, tool, args,
+      identity: { subject, tokenVersion, assuranceCredentialId: input.person.assuranceCredentialId },
+      team: input.team, audience: mcpUrl, tool, args,
       requestId: `${input.requestPrefix}:${randomUUID()}`,
     })
     const result = await callTool({

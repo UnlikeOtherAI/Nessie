@@ -1,3 +1,4 @@
+import { executorHumanOrganizationRole, executorHumanSharingScope } from './executor-human-authority.js'
 import { randomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -134,23 +135,21 @@ export const resolveExecutorAvailabilityCandidates = async (
     )
   }
   const organizationId = actorContext.tenant.organizationId
-  const [membership, agent] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId: actorUserId } },
-      select: { deactivatedAt: true },
-    }),
+  const [role, agent] = await Promise.all([
+    executorHumanOrganizationRole(prisma, organizationId, actorUserId, actorContext),
     prisma.agent.findFirst({
       where: { id: input.agentId, organizationId },
       select: { id: true, toolPolicy: true },
     }),
   ])
-  if (!membership || membership.deactivatedAt || !agent) {
+  if (!role || !agent) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'The requested executor availability target is not available.',
     )
   }
 
+  const canonical = await executorHumanSharingScope(prisma, actorContext)
   const [context, logicalTools] = await Promise.all([
     resolveContext(prisma, actorUserId, actorContext.tenant, input),
     ensureExecutorLogicalTools(prisma, organizationId),
@@ -162,7 +161,7 @@ export const resolveExecutorAvailabilityCandidates = async (
       AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)],
       ...(input.executorId ? { id: input.executorId } : {}),
       OR: [
-        executorSharingVisibility(actorUserId),
+        executorSharingVisibility(actorUserId, canonical),
         { scopeKind: 'organization' },
         ...(context.projectId ? [{ projectId: context.projectId, scopeKind: 'project' as const }] : []),
         {
@@ -204,7 +203,8 @@ export const resolveExecutorAvailabilityCandidates = async (
   }> = []
 
   for (const executor of executors) {
-    const sharedUse = (await resolveExecutorSharedAccess(prisma, executor.id, actorUserId, context.projectId)).use
+    const sharedUse = (await resolveExecutorSharedAccess(
+      prisma, executor.id, actorUserId, context.projectId, actorContext)).use
     const latest = executor.capabilityRevisions[0]
     const descriptor = latest
       ? ExecutorCapabilityDescriptorSchema.safeParse(latest.descriptor)

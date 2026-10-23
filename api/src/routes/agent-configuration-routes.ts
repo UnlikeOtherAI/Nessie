@@ -1,7 +1,5 @@
-import { agentRealtimeScopes } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, UpdateAgentBodySchema } from '../contracts/agents.js'
-import { parseAgentId } from '@nessie/schemas'
 import { writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -26,7 +24,7 @@ import type { createKnowledgeAccess } from './knowledge-base-access.js'
 export const registerAgentConfigurationRoutes = (
   app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
 ): void => {
-  const { prisma, realtimeHub, requireActorContext, isAgentAccessibleToActor } = deps
+  const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
   app.put('/api/agents/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -82,6 +80,7 @@ export const registerAgentConfigurationRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },
@@ -177,6 +176,7 @@ export const registerAgentConfigurationRoutes = (
           {
             actor: {
               organizationId: actorContext.tenant.organizationId,
+              sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
               uoaIdentity: actorContext.actionContext.uoaIdentity,
               userId: actorContext.actor.actorId,
             },
@@ -201,6 +201,7 @@ export const registerAgentConfigurationRoutes = (
         agentId,
         {
           organizationId: actorContext.tenant.organizationId,
+          sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },
@@ -209,7 +210,7 @@ export const registerAgentConfigurationRoutes = (
           ...(modelSubscriptionId === undefined ? {} : { modelSubscriptionId }),
           organizationId: actorContext.tenant.organizationId,
         },
-        deps.config,
+        deps.config, { humanAuthority: deps.humanAuthority },
       )
     } catch (error) {
       if (sendAgentEditAuthorityError(reply, error)) return reply
@@ -240,10 +241,6 @@ export const registerAgentConfigurationRoutes = (
         resourceId: agentId,
         resourceType: 'agent',
       })
-      await realtimeHub.publishWs(
-        await agentRealtimeScopes(prisma, { agentId, organizationId: actorContext.tenant.organizationId }),
-        { data: { agentId: parseAgentId(agentId) }, event: 'agent.updated' },
-      )
     }
 
     return createApiResponse(AgentRecordSchema.parse({

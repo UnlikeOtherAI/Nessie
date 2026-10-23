@@ -1,3 +1,5 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { WorkerPersonReader } from '../person-displays.js'
 import { ClientsEmailRequestSchema } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
@@ -64,6 +66,7 @@ const roomSharedTurns = async (
   prisma: PrismaClient,
   organizationId: string,
   viewer: DisclosureViewer,
+  sourceActor: AuthorizedActionContext | undefined,
   turns: ReadonlyArray<{
     agentId: string | null
     basisScopes: ReadonlyArray<{ scopeId: string; scopeType: string }>
@@ -79,7 +82,7 @@ const roomSharedTurns = async (
   const member = viewer.scopes.some((scope) => scope.scopeType === 'channel' && scope.scopeId === channel.id)
   if (!openRoom && !member) return new Map()
   return resolveRoomSharedMessages(prisma, {
-    channelId: channel.id,
+    channelId: channel.id, sourceActor,
     messages: restricted.map((turn) => ({
       agentId: turn.agentId,
       basis: turn.basisScopes,
@@ -109,6 +112,8 @@ export type ConversationScope = {
  * pass the same disclosure, lineage and rendering (`admitConversationTurns`).
  */
 export type ConversationAdmission = {
+  sourceActor?: AuthorizedActionContext
+  readPeople?: WorkerPersonReader
   organizationId: string
   // The one FileService chokepoint, so a turn's images can be inlined for a
   // vision-capable model. Omit it and turns still name their attachments.
@@ -177,7 +182,7 @@ export const admitConversationTurns = async (
   // person's own turn: a run no person is live in keeps withholding it below,
   // so a scheduled post never carries a shared post's source anywhere.
   const roomShared = input.addedRestriction === undefined
-    ? await roomSharedTurns(prisma, input.organizationId, input.viewer, ordered)
+    ? await roomSharedTurns(prisma, input.organizationId, input.viewer, input.sourceActor, ordered)
     : new Map<string, string>()
   const sharedIntoRoom = (message: (typeof ordered)[number]): boolean => roomShared.has(message.id)
   const visible = [...partitioned.visible, ...partitioned.withheld.filter(sharedIntoRoom)]
@@ -233,6 +238,7 @@ export const admitConversationTurns = async (
     ...(input.files ? { files: input.files } : {}),
     messageIds: readable.map((message) => message.id),
     organizationId: input.organizationId,
+    readPeople: input.readPeople,
   })
 
   return ordered.map((message) => {
@@ -350,10 +356,10 @@ const readConversationWindows = async (
  */
 const loadTurnNotes = async (
   prisma: PrismaClient,
-  input: { files?: FileService; messageIds: string[]; organizationId: string },
+  input: { files?: FileService; messageIds: string[]; organizationId: string; readPeople?: WorkerPersonReader },
 ): Promise<(messageId: string) => Pick<StoredConversationMessage, 'attachmentNote' | 'cardNote' | 'images'>> => {
   const attachments = await loadMessageAttachments(prisma, input.organizationId, input.messageIds)
-  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds)
+  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds, input.readPeople)
   const images = input.files
     ? await loadInlineImages(input.files, input.organizationId, input.messageIds, attachments)
     : new Map<string, ProviderImage[]>()
@@ -379,6 +385,7 @@ export const renderSteeringTurns = async (
   prisma: PrismaClient,
   input: {
     files: FileService
+    readPeople?: WorkerPersonReader
     messages: ReadonlyArray<{ content: string; id: string; metadata?: unknown }>
     organizationId: string
   },
@@ -387,6 +394,7 @@ export const renderSteeringTurns = async (
     files: input.files,
     messageIds: input.messages.map((message) => message.id),
     organizationId: input.organizationId,
+    readPeople: input.readPeople,
   })
   return new Map(input.messages.map((message): [string, ProviderMessage] => [
     message.id,

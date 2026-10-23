@@ -1,3 +1,6 @@
+import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
+import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
+import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
 import { registerGoalRoutes } from './routes/goals.js'
 import { registerSiteAgentPilotRoutes } from './routes/site-agent-pilot.js'
 import { registerSiteAgentEmbedRoutes } from './routes/site-agent-embed.js'
@@ -9,7 +12,7 @@ import { registerAppCurationRoutes } from './routes/apps-curation.js'
 import { registerSystemToolFeedbackRoutes } from './routes/system-tool-feedback.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
 import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
-import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
+import { createKelpieResumeHook } from '@nessie/team-admin/kelpie'
 import { kelpieToolPolicyAllows, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 import { registerAgentModelFundingRoutes } from './routes/agent-model-funding.js'
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
@@ -40,6 +43,7 @@ import { registerAgentCardRoutes } from './routes/agent-cards.js'
 import { registerApprovalRoutes } from './routes/approvals.js'
 import { registerAuditLogRoutes } from './routes/audit-log.js'
 import { registerAuthRoutes } from './routes/auth.js'
+import { registerUoaRevocationRoutes } from './routes/uoa-revocations.js'
 import { registerBillingRoutes } from './routes/billing.js'
 import { registerBoardRoutes } from './routes/boards.js'
 import { registerBoardWatcherRoutes } from './routes/board-watchers.js'
@@ -328,7 +332,7 @@ export const registerApiRoutes = (
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
   registerEmailSignatureRoutes(app, deps)
-  const resumeKelpie: KelpieTerminalHook = (tx, job) => resumeKelpieJobInTransaction(tx, job.id)
+  const resumeKelpie: KelpieTerminalHook = createKelpieResumeHook(deps.prisma, { humanAuthority: deps.humanAuthority })
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
   registerKelpieHousekeeping(app, deps, resumeKelpie)
   registerAccessCheckRoutes(app, deps)
@@ -352,6 +356,9 @@ export const registerApiRoutes = (
   registerOrganizationRoutes(app, deps)
   registerOrganizationMembersRoutes(app, deps)
   registerOrganizationOwnershipRoutes(app, deps)
+  registerUoaDirectoryWebhook(app, deps)
+  registerUserBySubjectRoute(app, deps)
+  registerLocalUserDirectoryRoute(app, deps)
   registerPeopleRoutes(app, deps)
   registerAdminOverviewRoutes(app, deps)
   registerAutomaticMembershipRoutes(app, deps)
@@ -434,6 +441,7 @@ export const registerApiRoutes = (
   registerTaskChecklistRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
   registerBillingRoutes(app, deps)
+  registerUoaRevocationRoutes(app, deps)
   registerLedgerRoutes(app, deps)
   registerVoiceRoutes(app, deps)
 }

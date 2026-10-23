@@ -68,6 +68,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       // sp-channels: archived channels are excluded unless explicitly requested
       query.includeArchived === 'true',
       {
+        personDisplays:deps.personDisplays,uoaAssuranceResolver:deps.uoaAssuranceResolver,
         isOrganizationAdmin: isAdminActor(actorContext),
         actorContext,
       },
@@ -392,6 +393,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const channel = await findOrCreateDmChannel(prisma, {
+      actorContext,identityDirectory:deps.uoaIdentityDirectory,
       organizationId: actorContext.tenant.organizationId,
       teamId,
       currentUserId: actorContext.actor.actorId,
@@ -467,6 +469,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const channel = await findOrCreatePrivateConversationChannel(prisma, {
+      actorContext,identityDirectory:deps.uoaIdentityDirectory,
       agentIds,
       currentUserId: actorContext.actor.actorId,
       organizationId: actorContext.tenant.organizationId,

@@ -1,4 +1,5 @@
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
+import { executorHumanOrganizationRole } from './executor-human-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -25,12 +26,11 @@ export const resolveExecutorHumanAccess = async (
   organizationId: string,
   userId: string,
   executor: ExecutorAccessRow,
+  actorContext?: AuthorizedActionContext,
 ): Promise<ExecutorHumanAccess> => {
-  const [membership, privateAssignment, projectMembership] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { deactivatedAt: true, role: true },
-    }),
+  const role = await executorHumanOrganizationRole(prisma, organizationId, userId, actorContext)
+  if (!role) return { organizationRole: null, privateAssignment: 'none', projectRole: null }
+  const [privateAssignment, projectMembership] = await Promise.all([
     executor.scopeKind === 'private'
       ? prisma.executorPrivateAssignment.findFirst({
           where: {
@@ -48,9 +48,9 @@ export const resolveExecutorHumanAccess = async (
         })
       : null,
   ])
-  const shared = await resolveExecutorSharedAccess(prisma, executor.id, userId)
+  const shared = await resolveExecutorSharedAccess(prisma, executor.id, userId, undefined, actorContext)
   return {
-    organizationRole: membership && !membership.deactivatedAt ? membership.role : null,
+    organizationRole: role,
     privateAssignment: shared.admin ? 'admin' : privateAssignment?.role ?? (shared.use ? 'use' : 'none'),
     projectRole: projectMembership?.role ?? null,
   }

@@ -97,7 +97,8 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
 const subjectOf = (userId: string): string => `uoa-subject-${userId}`
 
 const identity = (s: Seed, userId: string, team: Team) => ({
-  organizationId: s.uoaOrgId, subject: subjectOf(userId), teamId: team.uoaTeamId, tokenVersion: 1,
+  assuranceCredentialId: userId, organizationId: s.uoaOrgId, subject: subjectOf(userId),
+  teamId: team.uoaTeamId, tokenVersion: 1,
 })
 
 const actorContext = (s: Seed, userId: string, team: Team, sessionTeam = team) => ({

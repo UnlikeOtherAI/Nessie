@@ -7,6 +7,9 @@ const organizationMembersKey = ['organization', 'members'] as const
 
 export const organizationKeys = {
   current: ['organization', 'current'] as const,
+  sso: (organizationId?: string, userId?: string, sessionId?: string) =>
+    ['organization', 'current', 'sso', organizationId, userId, sessionId] as const,
+  invitationTargets: [...organizationMembersKey, 'invitation-targets'] as const,
   memberRoster: (resource: 'members' | 'invitations') =>
     [...organizationMembersKey, resource] as const,
   members: organizationMembersKey,

@@ -105,6 +105,8 @@ const makeApp = (options: {
 } = {}) => {
   const calls: ProviderCall[] = []
   const prisma = {
+    user: { findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === userId ? { id: userId, uoaSub: null } : null },
     $queryRaw: async () => [policyRow],
     projectMember: {
       findMany: async () =>

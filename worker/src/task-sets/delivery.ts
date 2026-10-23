@@ -1,9 +1,10 @@
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { Prisma, type PrismaClient, type TaskSet } from '@prisma/client'
 import {
   AuthorizedActionContextSchema, TaskSetReceiverSchema, TaskSetSourceSchema,
   type AuthorizedActionContext, type TaskSetDisclosure,
 } from '@nessie/schemas'
-import { resolveSoleReaderScopes, subtractImpliedScopes } from '@nessie/runtime'
+import { resolveSoleReaderScopes, subtractImpliedScopes, consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { assertTaskSetDisclosure, authorizeTaskSetSource, lockTaskSet, validateTaskSetReceiver } from '@nessie/team-admin'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { computeReplyBasis } from '../run/execute/disclosure-basis.js'
@@ -36,13 +37,14 @@ export const assertTaskSetDeliveryDestination = async (
   // projects they belong to narrow nobody's audience: a set built from a team
   // document may be handed to their own assistant. The receiver's reply is
   // stamped against its own room as ever.
+  const authority = ownerOnly ? await consumeActorHumanAuthority(prisma, actor) : null
   const basis = ownerOnly
     ? subtractImpliedScopes(disclosure.basisScopes, [
       { scopeId: set.ownerUserId, scopeType: 'user' },
       ...await resolveSoleReaderScopes(prisma, set.organizationId, set.ownerUserId,
         await resolveChannelOwningTeamId(prisma, {
           channelId: channel.id, organizationId: set.organizationId,
-        })),
+        }), authority?.status === 'allowed' ? authority.entitlements : undefined),
     ])
     : disclosure.basisScopes
   if (computeReplyBasis(basis, {
@@ -55,11 +57,16 @@ export const assertTaskSetDeliveryDestination = async (
 
 export const queueTaskSetDelivery = async (
   prisma: PrismaClient, set: TaskSet, disclosure: TaskSetDisclosure,
-  options: { retryFailed: boolean; outputPageId: string | null; leaseToken: string },
+  options: { retryFailed: boolean; outputPageId: string | null; leaseToken: string;
+    humanAuthorityAdmission?: HumanAuthorityAdmission },
 ): Promise<'pending' | 'delivered' | 'blocked'> => {
   const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
+  await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission: options.humanAuthorityAdmission }, actor)()
   const receiver = await assertTaskSetDeliveryDestination(prisma, set, actor, disclosure)
   return prisma.$transaction(async (tx) => {
+    const authority = await consumeActorHumanAuthority(tx as PrismaClient, actor)
+    if (authority.status !== 'allowed') throw new HumanAuthorityDeferredError(
+      authority.status === 'unavailable' ? 'unavailable' : 'denied')
     await lockTaskSet(tx, set.id)
     const current = await tx.taskSet.findUniqueOrThrow({ where: { id: set.id } })
     const state = current.outputState as { lease?: { token?: string } } | null

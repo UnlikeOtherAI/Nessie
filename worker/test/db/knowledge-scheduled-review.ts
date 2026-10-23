@@ -9,6 +9,7 @@ import { loadRunContext } from '../../src/run/execute/run-context.js'
 import { prepareRunExecution } from '../../src/run/execute/run-setup.js'
 import { admitRunSkills } from '../../src/run/execute/run-skill-admission.js'
 import { createBuiltinToolExecutor } from '../../src/run/execute/builtin-runtime-context.js'
+import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
 import type { DeepWaterHandoffGuard } from '../../src/run/deepwater-handoff-guard.js'
 import type { SeededRun, SeedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 
@@ -86,6 +87,7 @@ export const prepareScheduledKnowledgeReview = async (
   const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
     payload: { path: ['runId'], equals: launched.id } } })
   const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+  await createWorkerHumanAuthority(pipeline.deps, payload.actorContext)()
   assert.equal(payload.interactive, false)
   assert.equal(payload.actorContext.actionContext.effectiveUserId, scope.userId)
   const context = await loadRunContext(prisma, payload)

@@ -1,3 +1,7 @@
+import { prepareTicketWorkOwner } from './ticket-work-owner.js'
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
+import { TriggerLaunchOriginError } from './trigger-origin.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY,
@@ -22,7 +26,7 @@ import {
   pageNameableInChannel,
   scopeFactsOf,
 } from './document-trigger-facts.js'
-import { routeDocumentChange } from './document-trigger-route.js'
+import { routeDocumentChange, prepareDocumentChangeRoute } from './document-trigger-route.js'
 import {
   openNextWindowIfMoved,
   releaseWindow,
@@ -66,6 +70,7 @@ import type { TicketWorkSeam } from './ticket-work-seam.js'
  */
 
 export type DocumentDispatchOptions = {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   seam?: TicketWorkSeam
   /** A retry of one failed delivery, reusing its row. */
   retry?: RetryContext
@@ -118,7 +123,16 @@ const decideWindow = async (
       retry = undefined
     }
   }
+  const authorizer = await prepareTicketWorkOwner(prisma, { trigger: { ...trigger, agentId,
+    organizationId: job.organizationId } }, options.humanAuthorityAdmission).catch(async error => {
+    if (error instanceof TriggerLaunchOriginError) {
+      await recordTriggerHealthFailure(prisma, { triggerId: trigger.id, error })
+      throw new HumanAuthorityDeferredError('denied')
+    }
+    throw error
+  })
   const counts = await countVersions(prisma, {
+    ownerOrigin: authorizer.ownerOrigin, ownerPeople: authorizer.ownerPeople,
     organizationId: job.organizationId,
     projectId: page.projectId,
     agentId,
@@ -195,19 +209,17 @@ const decideWindow = async (
 
   const facts = changeFactsOf({ page, nameable: pageNameableInChannel(page, to), fireOn, from, to, counts })
   const payload: DocumentTriggerDeliveryPayload = { ...base, authorKinds: [...facts.authorKinds], outcome: 'page_thread' }
+  const routeInput = {
+    seam: options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission),
+    trigger: { id: trigger.id, agentId, organizationId: job.organizationId, targetChannelId: trigger.targetChannelId },
+    config, page, facts, counts, at: to.createdAt,
+  }
+  const preparedRoute = await prepareDocumentChangeRoute(prisma, routeInput)
   await settleDocumentDelivery(prisma, {
     ...common,
     payload,
     act: (tx, deliveryId) => routeDocumentChange(prisma, tx, {
-      seam: options.seam ?? createTicketWorkSeam(prisma),
-      trigger: {
-        id: trigger.id, agentId, organizationId: job.organizationId, targetChannelId: trigger.targetChannelId,
-      },
-      config,
-      page,
-      facts,
-      counts,
-      at: to.createdAt,
+      ...routeInput, preparedRoute,
       deliveryId,
     }),
   })
@@ -237,7 +249,7 @@ export const reattemptDocumentTriggerDelivery = async (
     reuseDeliveryId: string
     triggerId: string
   },
-  options: Pick<DocumentDispatchOptions, 'seam'> = {},
+  options: Pick<DocumentDispatchOptions, 'seam' | 'humanAuthorityAdmission'> = {},
 ): Promise<void> => {
   const parsed = DocumentTriggerDeliveryPayloadSchema.safeParse(input.payload)
   if (!parsed.success || !input.organizationId) {

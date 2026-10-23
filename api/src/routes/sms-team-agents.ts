@@ -84,7 +84,7 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
         throw new SmsDomainError('PERSONAL_OWNER_UNAVAILABLE')
       }
       const authorizeOwner = async (subject: string): Promise<boolean> => {
-        const access = withUoaRosterSubjectAssertion(team,
+        const access = await withUoaRosterSubjectAssertion(team,
           selected.actor.actionContext.uoaIdentity, {})
         const cursors = new Set<string>()
         let cursor: string | undefined
@@ -121,7 +121,7 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
     const body = parseInput(SmsPrepaidConsentSchema, request.body, reply)
     if (!selected || !body) return reply
     return operation(reply, () => setSmsPrepaidConsent(deps.prisma, selected.actor, selected.params.id,
-      selected.params.teamId, body))
+      selected.params.teamId, body, { assuranceResolver: deps.uoaAssuranceResolver }))
   })
   app.get('/api/sms/teams/:teamId/numbers/:id/prepaid', async (request, reply) => {
     const selected = await managed(request, reply)
@@ -134,7 +134,8 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       if (!acquisition || !machine) return { incoming: 'unavailable', outgoing: 'unavailable', reservedCredits: null }
       const hold = await machine.standingStatus(acquisition.id, selected.allocation.id).catch(() => null)
       const incomingOperations = await deps.prisma.smsOperation.findMany({ where: {
-        numberId: selected.params.id, kind: 'inbound_receipt', state: { in: ['pending', 'reconciliation', 'uncollected'] },
+        numberId: selected.params.id, kind: 'inbound_receipt', state: { in: ['pending', 'reconciliation',
+          'uncollected'] },
         input: { path: ['allocationId'], equals: selected.allocation.id },
       }, select: { state: true } })
       const incomingRecovery = incomingOperations.some((item) => item.state === 'uncollected') ? 'uncollected'
@@ -178,7 +179,8 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
     if (!requireMailMutationRequest(request, reply, deps)) return reply
     const selected = await managed(request, reply)
     const body = parseInput(z.object({ revision: z.number().int().nonnegative(), agentId: z.string().uuid().nullable(),
-      mode: z.enum(['on_request', 'draft', 'auto']), prepaidConsent: z.boolean().optional() }).strict(), request.body, reply)
+      mode: z.enum(['on_request', 'draft', 'auto']), prepaidConsent: z.boolean().optional() }).strict(),
+        request.body, reply)
     if (!selected || !body) return reply
     return operation(reply, async () => {
       const { actor, allocation, params } = selected
@@ -192,7 +194,8 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       if (agentId && body.prepaidConsent) {
         const machine = createUoaSmsRuntime()
         if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
-        prepaid = { machine, billing: createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor),
+        prepaid = { machine, billing: createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor,
+          { assuranceResolver: deps.uoaAssuranceResolver }),
           actor.tenant.organizationId) }
       }
       const authorize: NonNullable<Parameters<typeof setCommsEndpointAgentAccess>[1]['authorize']> = async (tx) => {
@@ -215,7 +218,7 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       await setCommsEndpointAgentAccess(deps.prisma, {
         organizationId: actor.tenant.organizationId, endpointId: allocation.endpointId,
         agentId: agentId ?? actor.actor.actorId, mode: agentId ? body.mode : null,
-        actorUserId: actor.actor.actorId, authorize, replaceResponder: true,
+        actorUserId: actor.actor.actorId, sourceActor: actor, authorize, replaceResponder: true,
         beforeEndpointLock: async (tx) => { await lockSmsNumber(tx, params.id) },
       })
       if (prepaid) {

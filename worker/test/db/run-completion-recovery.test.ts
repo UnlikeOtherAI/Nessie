@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
+import { captureRunAuthorityOrigin } from '@nessie/db'
 import { PgRealtimeTransport, QueueRetryAfterError } from '@nessie/runtime'
 import { startWorkflowRunForActor } from '@nessie/team-admin'
 import {
@@ -86,6 +87,12 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
       email: `completion-mentioned-${randomUUID()}@example.test`,
     },
   })
+  await prisma.organizationMember.create({
+    data: { organizationId: organization.id, userId: mentionedUser.id, role: 'member' },
+  })
+  await prisma.teamMember.createMany({
+    data: [actorUser.id, mentionedUser.id].map(userId => ({ teamId: team.id, userId, role: 'member' })),
+  })
   await prisma.channelMember.create({
     data: { channelId: channel.id, userId: mentionedUser.id },
   })
@@ -138,6 +145,7 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
     },
     tenant: { organizationId: organization.id, teamId: team.id },
   })
+  await captureRunAuthorityOrigin(prisma, run.id, actorContext)
   const workflowTemplate = await prisma.workflowTemplate.create({
     data: {
       createdByActorId: ids.user,

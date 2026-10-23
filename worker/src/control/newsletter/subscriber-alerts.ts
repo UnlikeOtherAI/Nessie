@@ -1,11 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { MailDialError, normalizeOutboundAddress, SmtpError } from '@nessie/agent-mail'
+import { MailDialError, SmtpError } from '@nessie/agent-mail'
 import { buildVisibleAgentWhere } from '@nessie/db'
-import { resolveLiveEntitlementDecision, type EncryptionKeyRingInput } from '@nessie/runtime'
-import { ensurePersonalAssistantHomeInTransaction, isLiveCommsTeamMember,
-  listTeamMembers, resolveAgentConversation } from '@nessie/team-admin'
+import { type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { ensurePersonalAssistantHomeInTransaction, resolveAgentConversation, type LivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { persistScheduledAgentMessage } from '../scheduled-message.js'
+import { prepareSubscriberAlertAuthority, consumeSubscriberAlertAuthority, subscriberRecipientAddress }
+  from './subscriber-authority.js'
 
 import { deliverFromMailbox, mailboxDomainOf, readMailboxFailure,
   type MailboxMessageDeliver } from './mailbox-send.js'
@@ -17,7 +18,7 @@ type Channel = 'notification' | 'email'
 type Cadence = 'immediate' | 'daily' | 'weekly'
 const BATCH = 20
 const preferenceSelect = {
-  agentId: true, cadence: true, channel: true, digestThrough: true, id: true, nextDigestAt: true,
+  actorContext: true, agentId: true, cadence: true, channel: true, digestThrough: true, id: true, nextDigestAt: true,
   organizationId: true, startedAt: true, teamId: true, timezone: true, userId: true,
 } satisfies Prisma.NewsletterSubscriberAlertPreferenceSelect
 type Preference = Prisma.NewsletterSubscriberAlertPreferenceGetPayload<{ select: typeof preferenceSelect }>
@@ -128,44 +129,6 @@ type Delivery = Prisma.NewsletterSubscriberAlertDeliveryGetPayload<{
     preference: { select: typeof preferenceSelect }
   }
 }>
-
-/** Fresh member standing, including UOA's authoritative team verdict. */
-const memberStanding = async (prisma: PrismaClient, preference: Preference): Promise<'member' | 'gone' | 'unknown'> => {
-  const verdict = await resolveLiveEntitlementDecision(prisma, {
-    allowStoredIdentity: true, organizationId: preference.organizationId, userId: preference.userId,
-  })
-  if (verdict.status === 'unavailable') return 'unknown'
-  if (verdict.status === 'denied') return 'gone'
-  return await isLiveCommsTeamMember(prisma, {
-    organizationId: preference.organizationId, teamId: preference.teamId, userId: preference.userId,
-    uoaTeamRoles: verdict.entitlements.kind === 'uoa' ? { ...verdict.entitlements.teamRoles } : undefined,
-  }) ? 'member' : 'gone'
-}
-
-const recipientAddress = async (prisma: PrismaClient, preference: Preference): Promise<string | null> => {
-  const [user, team] = await Promise.all([
-    prisma.user.findUnique({ where: { id: preference.userId }, select: { email: true, uoaSub: true } }),
-    prisma.team.findUnique({ where: { id: preference.teamId },
-      select: { externalOrgId: true, externalTeamId: true,
-        project: { select: { organization: { select: { externalOrgId: true } } } } } }),
-  ])
-  if (!user || !team) return null
-  if (!team.project.organization.externalOrgId) return normalizeOutboundAddress(user.email)
-  if (!team.externalOrgId || !team.externalTeamId || !user.uoaSub) return null
-  // Backend service read: the recipient explicitly opted in. UOA is the
-  // source of their current email and team membership; no profile is stored.
-  let cursor: string | undefined
-  for (let page = 0; page < 50; page += 1) {
-    const roster = await listTeamMembers({
-      externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId,
-    }, { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) })
-    const member = roster.items.find((item) => item.uoaSub === user.uoaSub && item.status !== 'DEACTIVATED')
-    if (member) return member.email ? normalizeOutboundAddress(member.email) : null
-    if (!roster.meta.hasMore || !roster.meta.nextCursor) return null
-    cursor = roster.meta.nextCursor
-  }
-  return null
-}
 
 const latestSource = async (prisma: PrismaClient, delivery: Delivery) => {
   const event = await prisma.newsletterSubscriberEvent.findUnique({
@@ -302,6 +265,8 @@ const retryAt = (delivery: Delivery, now = new Date()): Date => delivery.channel
     delivery.id, delivery.cadence as Cadence)
 
 export type SubscriberAlertDispatchDeps = {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
+  personDisplays?: LivePersonDisplayResolver
   prisma: PrismaClient
   encryptionSecret: EncryptionKeyRingInput
   deliver?: MailboxMessageDeliver
@@ -336,13 +301,13 @@ export const dispatchSubscriberAlerts = async (
       await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
       continue
     }
-    let standing: Awaited<ReturnType<typeof memberStanding>>
-    try { standing = await memberStanding(prisma, preference) } catch {
+    let authority: Awaited<ReturnType<typeof prepareSubscriberAlertAuthority>>
+    try { authority = await prepareSubscriberAlertAuthority(prisma, preference, deps.humanAuthorityAdmission) } catch {
       await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
       continue
     }
-    if (standing === 'gone') { await settle(prisma, delivery.id, 'skipped'); continue }
-    if (standing === 'unknown') {
+    if (authority.decision.status === 'denied') { await settle(prisma, delivery.id, 'skipped'); continue }
+    if (authority.decision.status !== 'allowed') {
       await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
       continue
     }
@@ -371,6 +336,7 @@ export const dispatchSubscriberAlerts = async (
             where: { id: delivery.id, state: 'sending' }, select: { id: true },
           })
           if (!receipt) return 'missing'
+          if (!await consumeSubscriberAlertAuthority(tx, preference, authority)) return 'unavailable'
           const target = await subscriberMessageTarget(tx, preference)
           if (!target) return 'unavailable'
           const team = await tx.team.findUnique({ where: { id: preference.teamId }, select: { name: true } })
@@ -395,7 +361,7 @@ export const dispatchSubscriberAlerts = async (
       continue
     }
     let to: string | null
-    try { to = await recipientAddress(prisma, preference) } catch {
+    try { to = await subscriberRecipientAddress(prisma, preference, authority, deps.personDisplays) } catch {
       await settle(prisma, delivery.id, 'pending', retryAt(delivery))
       continue
     }
@@ -427,6 +393,10 @@ export const dispatchSubscriberAlerts = async (
     const text = delivery.count === 1
       ? `${source.email} joined your subscriber list through ${source.title}.\n\nOpen Clients → Newsletter in Nessie to view the subscriber.`
       : `${delivery.count} people joined your subscriber lists.\n\nOpen Clients → Newsletter in Nessie to view them.`
+    if (!await prisma.$transaction(tx => consumeSubscriberAlertAuthority(tx, preference, authority))) {
+      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+      continue
+    }
     try {
       await (deps.deliver ?? deliverFromMailbox)(sender, {
         fromName: teamName,

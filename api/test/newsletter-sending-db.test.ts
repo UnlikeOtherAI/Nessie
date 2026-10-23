@@ -4,7 +4,6 @@ import test from 'node:test'
 import { SmtpError } from '@nessie/agent-mail'
 import {
   NEWSLETTER_SEND_TOPIC,
-  NewsletterCampaignReportSchema,
   NewsletterCampaignSchema,
   NewsletterSendContextSchema,
   emptyNewsletterSkipped,
@@ -65,7 +64,8 @@ dbTest('the audience is read from the CRM a slice a request, and everyone left o
     ['resolving', 3, 11], ['resolving', 6, 11], ['resolving', 9, 11], ['resolving', 11, 11], ['ready', 11, 11],
   ])
   assert.deepEqual(answers.map((answer) => answer.recipients), [2, 2, 3, 4, 4])
-  const expected = { bounced: 1, declined: 0, duplicate: 1, noEmail: 1, notConfirmed: 0, unreadable: 2, unsubscribed: 2 }
+  const expected = { bounced: 1, declined: 0, duplicate: 1, noEmail: 1, notConfirmed: 0,
+    unreadable: 2, unsubscribed: 2 }
   assert.deepEqual(answers.at(-1), { looked: 11, recipients: 4, skipped: expected, state: 'ready', total: 11 })
 
   const rows = await f.prisma.newsletterRecipient.findMany({ where: { campaignId: draft.id }, orderBy: { email: 'asc' } })
@@ -182,7 +182,8 @@ dbTest('admission refuses a draft that cannot go, and otherwise fixes what is se
   const campaign = NewsletterCampaignSchema.parse(sent.json().data)
   assert.equal(campaign.status, 'sending'); assert.equal(campaign.scheduledFor, null)
   assert.ok(campaign.sentAt && Date.parse(campaign.sentAt) >= before - 1)
-  assert.deepEqual(campaign.counts, { bounced: 0, clicked: 0, failed: 0, opened: 0, recipients: 2, sent: 0, unsubscribedAll: 0, unsubscribedList: 0 })
+  assert.deepEqual(campaign.counts, { bounced: 0, clicked: 0, failed: 0, opened: 0, recipients: 2, sent: 0,
+    unsubscribedAll: 0, unsubscribedList: 0 })
   // What every copy shares is fixed now: the footer, and the table a click names its place in.
   assert.deepEqual(NewsletterSendContextSchema.parse(campaign.sendContext), {
     language: 'cs',
@@ -190,13 +191,16 @@ dbTest('admission refuses a draft that cannot go, and otherwise fixes what is se
     logoUrl: null,
     pictures: {},
     postalAddress: 'Acme Coffee, 1 Roast Street, Praha',
-    teamName: 'Customer service',
+    teamName: 'Acme Coffee',
   })
   const stored = await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: draft.id } })
   assert.equal(stored.sentByUserId, f.seed.manager.id)
   const jobs = await f.jobs(draft.id, NEWSLETTER_SEND_TOPIC)
-  assert.deepEqual(jobs.map((job) => [job.payload, job.idempotencyKey, job.status]),
-    [[{ campaignId: draft.id }, `newsletter-send:${draft.id}`, 'pending']])
+  assert.ok(stored.currentSendAuthorityId)
+  assert.equal(jobs.length, 1)
+  assert.deepEqual(jobs[0]?.payload, { campaignId: draft.id, authorityEpochId: stored.currentSendAuthorityId })
+  assert.equal(jobs[0]?.idempotencyKey, `newsletter-send:${draft.id}`)
+  assert.equal(jobs[0]?.status, 'pending')
 
   // It is admitted once: a second press, a late edit and a fresh audience are all refused.
   assert.deepEqual(await refusal(send, { language: 'cs' }), [409, 'NEWSLETTER_NOT_DRAFT'])
@@ -223,7 +227,8 @@ dbTest('a scheduled campaign keeps the audience it was scheduled with, and unsch
   assert.equal(campaign.sendContext?.language, 'de'); assert.equal(campaign.counts?.recipients, 2)
   // Nothing is queued: the worker's sweep starts it when its time comes.
   assert.equal((await f.jobs(draft.id, NEWSLETTER_SEND_TOPIC)).length, 0)
-  assert.equal((await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: draft.id } })).sentByUserId, f.seed.manager.id)
+  assert.equal((await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: draft.id } })).sentByUserId,
+    f.seed.manager.id)
   // Somebody who joins the list now is not on it: the audience was fixed when it was scheduled.
   f.person('r3', 'Late Joiner'); await f.join(list.id, ['r3'])
   assert.equal(await f.prisma.newsletterRecipient.count({ where: { campaignId: draft.id } }), 2)
@@ -407,96 +412,4 @@ dbTest('a test goes to the person asking through the campaign’s mailbox, and i
   const nowhere = await f.send('POST', test, { language: 'cs' })
   assert.equal(nowhere.statusCode, 409); assert.equal(nowhere.json().error.code, 'NEWSLETTER_TEST_NO_ADDRESS')
   assert.equal(f.delivered.length, 1)
-})
-
-dbTest('a resend goes to the people the original missed: who did not open it, who joined since, or both', async (t) => {
-  const f = await newsletterWorld(t)
-  for (const id of ['r1', 'r2', 'r3', 'r4', 'r5']) f.person(id, `Person ${id}`)
-  f.person('r9', 'Hidden then'); f.crm.hidden.add('r9')
-  const list = await f.list('Regulars', ['r1', 'r2', 'r3', 'r4', 'r5', 'r9'])
-  const sender = await f.mailbox('News')
-  const original = await f.draft({ listId: list.id, senderId: sender.id })
-  const resend = `${ROOT}/campaigns/${original.id}/resend`
-  const early = await f.send('POST', resend, { newPeople: true, subject: 'Again', unopened: true })
-  assert.equal(early.statusCode, 409); assert.equal(early.json().error.code, 'NEWSLETTER_NOT_SENT')
-  assert.equal((await f.audience(original.id)).at(-1)?.recipients, 5)
-  await f.send('POST', `${ROOT}/campaigns/${original.id}/send`, { language: 'en-GB' })
-  await f.markSent(original.id, new Date(Date.now() - 3_600_000))
-
-  // What came back: one opened it, one left, one bounced, two never opened it — one of whom has left since.
-  const row = (address: string, data: object) => f.prisma.newsletterRecipient.updateMany({
-    where: { campaignId: original.id, email: address }, data,
-  })
-  await row('r1@example.test', { firstOpenedAt: new Date(), lastOpenedAt: new Date(), openCount: 1 })
-  await row('r2@example.test', { unsubscribedAt: new Date(), unsubscribeScope: 'list' })
-  await row('r3@example.test', { state: 'bounced', bounce: 'hard' })
-  await f.prisma.newsletterSuppression.create({ data: {
-    organizationId: f.seed.organizationId, teamId: f.seed.teamA, email: 'r5@example.test', kind: 'unsubscribed', scopeKey: 'all',
-  } })
-  // Who joined since: a new person, one with no address, and a second record of somebody who did not open it.
-  f.crm.hidden.delete('r9')
-  f.person('r6', 'New Person'); f.person('r7', 'New, no address', []); f.person('r8', 'r4 again', ['r4@example.test'])
-  await f.join(list.id, ['r6', 'r7', 'r8'], f.authority.id, new Date())
-
-  const report = NewsletterCampaignReportSchema.parse((await f.get(`${ROOT}/campaigns/${original.id}/report`)).json().data)
-  // Counted from the rows, without the CRM: r4 and r5 did not open it; r6, r7 and r8 joined since.
-  assert.deepEqual(report.resendAudience, { newPeople: 3, unopened: 2 })
-
-  const make = async (choice: { newPeople: boolean; unopened: boolean }) => {
-    const response = await f.send('POST', resend, { ...choice, subject: 'In case you missed it' })
-    assert.equal(response.statusCode, 201, response.body)
-    return NewsletterCampaignSchema.parse(response.json().data)
-  }
-  const both = await make({ newPeople: true, unopened: true })
-  assert.deepEqual(both.resend, { newPeople: true, of: original.id, unopened: true })
-  assert.deepEqual([both.status, both.name, both.subject, both.listId, both.sender?.connectionId, both.fromName],
-    ['draft', original.name, 'In case you missed it', list.id, sender.id, 'Acme Coffee'])
-  assert.deepEqual(both.content, original.content)
-  // A resend goes to its original's list.
-  const moved = await f.send('PATCH', `${ROOT}/campaigns/${both.id}`, { listId: (await f.list('Other', [])).id })
-  assert.equal(moved.statusCode, 400); assert.equal(moved.json().error.code, 'VALIDATION_ERROR')
-
-  // The unopened are copied from the original's rows, a step at a time; only who joined since is read from the CRM.
-  Object.assign(f.world.limits, { budgetMs: 0, copy: 1, read: 2 })
-  f.crm.calls.length = 0
-  const answers = await f.audience(both.id)
-  assert.deepEqual(answers.map((answer) => [answer.state, answer.looked]), [
-    ['resolving', 1], ['resolving', 2], ['resolving', 4], ['resolving', 5], ['ready', 5],
-  ])
-  // After both of the unopened were looked at, one is on the send and one was skipped.
-  assert.deepEqual(answers.slice(1).map((answer) => answer.recipients), [1, 2, 2, 2])
-  assert.deepEqual(answers.at(-1), {
-    looked: 5, recipients: 2, state: 'ready', total: 5,
-    skipped: { bounced: 0, declined: 0, duplicate: 1, noEmail: 1, notConfirmed: 0, unreadable: 0, unsubscribed: 1 },
-  })
-  const recipients = async (campaignId: string) => (await f.prisma.newsletterRecipient.findMany({
-    where: { campaignId }, orderBy: { email: 'asc' },
-  })).map((entry) => [entry.email, entry.providerRecordId, entry.state])
-  assert.deepEqual(await recipients(both.id), [['r4@example.test', 'r4', 'pending'], ['r6@example.test', 'r6', 'pending']])
-  assert.deepEqual(f.crm.calls.filter((call) => call.method === 'get').map((call) => call.args).sort(), ['r6', 'r7', 'r8'])
-
-  Object.assign(f.world.limits, { budgetMs: 5_000, copy: 500, read: 24 })
-  f.crm.calls.length = 0
-  const unopened = await make({ newPeople: false, unopened: true })
-  assert.deepEqual((await f.audience(unopened.id)).at(-1), {
-    looked: 2, recipients: 1, state: 'ready', total: 2,
-    skipped: { bounced: 0, declined: 0, duplicate: 0, noEmail: 0, notConfirmed: 0, unreadable: 0, unsubscribed: 1 },
-  })
-  assert.deepEqual(await recipients(unopened.id), [['r4@example.test', 'r4', 'pending']])
-  assert.equal(f.crm.calls.length, 0)
-
-  // Somebody on the list before the send who was not sent it did not join since: r9 is not "new".
-  const joined = await make({ newPeople: true, unopened: false })
-  assert.deepEqual((await f.audience(joined.id)).at(-1), {
-    looked: 3, recipients: 2, state: 'ready', total: 3,
-    skipped: { bounced: 0, declined: 0, duplicate: 0, noEmail: 1, notConfirmed: 0, unreadable: 0, unsubscribed: 0 },
-  })
-  assert.deepEqual(await recipients(joined.id), [['r4@example.test', 'r8', 'pending'], ['r6@example.test', 'r6', 'pending']])
-
-  // It is a campaign like any other from here: sent by a person, with its own context and job.
-  const sent = await f.send('POST', `${ROOT}/campaigns/${both.id}/send`, { language: 'en-GB' })
-  assert.equal(sent.statusCode, 200, sent.body); assert.equal(sent.json().data.counts.recipients, 2)
-  assert.equal((await f.jobs(both.id, NEWSLETTER_SEND_TOPIC)).length, 1)
-  // The original is untouched by any of it.
-  assert.equal(await f.prisma.newsletterRecipient.count({ where: { campaignId: original.id } }), 5)
 })

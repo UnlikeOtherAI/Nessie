@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -76,6 +77,9 @@ const seed = async (prisma: PrismaClient) => {
   })
   await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
+  await prisma.project.update({ where: { id: projectId }, data: { teamId } })
+  await prisma.teamMember.createMany({ data: [authorId,memberId,outsiderId,deactivatedId]
+    .map(userId => ({ teamId,userId })) })
   const channelBase = { organizationId: orgId, projectId, teamId }
   await prisma.channel.create({
     data: { ...channelBase, id: privateChannelId, label: `priv-${suite}`, slug: `priv-${suite}`, visibility: 'private' },
@@ -120,6 +124,7 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.thread.deleteMany({ where: { channel: { organizationId: orgId } } })
   await prisma.channelMember.deleteMany({ where: { channel: { organizationId: orgId } } })
   await prisma.channel.deleteMany({ where: { organizationId: orgId } })
+  await prisma.project.updateMany({ where: { id: projectId }, data: { teamId: null } })
   await prisma.team.deleteMany({ where: { id: teamId } })
   await prisma.project.deleteMany({ where: { id: projectId } })
   await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
@@ -127,12 +132,17 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.organization.deleteMany({ where: { id: orgId } })
 }
 
-const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
+const withDb = async (run: (prisma: PrismaClient, actor: AuthorizedActionContext) => Promise<void>) => {
   const prisma = new PrismaClient()
   try {
     await cleanup(prisma)
     await seed(prisma)
-    await run(prisma)
+    const prepared = await prepareActorHumanAuthority(
+      createUoaHumanAdmission(prisma, { uoaConfigured: false }), actorFor(authorId),
+    )
+    assert.equal(prepared.decision.status, 'allowed')
+    assert.ok(prepared.actorContext)
+    await run(prisma, prepared.actorContext)
   } finally {
     await cleanup(prisma)
     await prisma.$disconnect()
@@ -146,8 +156,9 @@ const visibleAlerts = async (prisma: PrismaClient, userId: string) =>
   (await listUserAlerts(prisma, { organizationId: orgId, userId })).data
 
 dbTest('a private channel non-member mentioned without an invite receives nothing', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (prisma, actor) => {
     const result = await createThreadMessage(prisma, {
+      actorContext: actor,
       content: '@Otto Outsider and @Mia Member, the salary numbers are in',
       threadId: privateThreadId,
       userId: authorId,
@@ -190,8 +201,8 @@ dbTest('a stray mention alert in a private channel never surfaces to a non-membe
 })
 
 dbTest('inviting the outsider first makes the same send a real mention', async () => {
-  await withDb(async (prisma) => {
-    const audience = await resolveChannelMentionAudience(prisma, actorFor(authorId), {
+  await withDb(async (prisma, actor) => {
+    const audience = await resolveChannelMentionAudience(prisma, actor, {
       channelId: privateChannelId,
       userIds: [outsiderId, memberId, deactivatedId, strangerId, authorId],
     })
@@ -203,13 +214,14 @@ dbTest('inviting the outsider first makes the same send a real mention', async (
     })
 
     assert.deepEqual(
-      await addMemberToChannel(prisma, actorFor(authorId), {
+      await addMemberToChannel(prisma, actor, {
         channelId: privateChannelId,
         userId: outsiderId,
       }),
       { kind: 'changed' },
     )
     const result = await createThreadMessage(prisma, {
+      actorContext: actor,
       content: '@Otto Outsider welcome in',
       threadId: privateThreadId,
       userId: authorId,
@@ -221,9 +233,9 @@ dbTest('inviting the outsider first makes the same send a real mention', async (
   })
 })
 
-dbTest('anyone active in the organisation is addressable in a public channel', async () => {
-  await withDb(async (prisma) => {
-    const audience = await resolveChannelMentionAudience(prisma, actorFor(authorId), {
+dbTest('active selected-team people are addressable in a public channel', async () => {
+  await withDb(async (prisma, actor) => {
+    const audience = await resolveChannelMentionAudience(prisma, actor, {
       channelId: publicChannelId,
       userIds: [outsiderId],
     })
@@ -233,6 +245,7 @@ dbTest('anyone active in the organisation is addressable in a public channel', a
     })
 
     const result = await createThreadMessage(prisma, {
+      actorContext: actor,
       content: '@Otto Outsider @Dora Gone @Sam Stranger have a look',
       threadId: publicThreadId,
       userId: authorId,
@@ -248,9 +261,9 @@ dbTest('anyone active in the organisation is addressable in a public channel', a
 })
 
 dbTest('a DM prompts nobody and a reader outside a private channel learns nothing', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (prisma, actor) => {
     assert.deepEqual(
-      await resolveChannelMentionAudience(prisma, actorFor(authorId), {
+      await resolveChannelMentionAudience(prisma, actor, {
         channelId: dmChannelId,
         userIds: [outsiderId],
       }),

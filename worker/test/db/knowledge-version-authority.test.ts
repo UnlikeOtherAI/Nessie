@@ -7,6 +7,7 @@ import { createNativeKnowledgeProvider, ensureAgentDocsSpace } from '@nessie/kno
 import type { FileService } from '@nessie/runtime'
 
 import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
+import { HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { runKbListTool, runKbPageReadTool } from '../../src/run/pa-tools/knowledge.js'
@@ -192,7 +193,8 @@ runDatabaseTest('a requested private document read keeps its human principal at 
       await prisma.organizationMember.update({ where: {
         organizationId_userId: { organizationId: scope.organizationId, userId: scope.userId },
       }, data: { deactivatedAt: new Date() } })
-      await assert.rejects(authorize(), /revoked|access|identity|authority/i)
+      await assert.rejects(authorize(), (error: unknown) => error instanceof HumanAuthorityDeferredError
+      && error.authorityStatus === 'denied')
       await prisma.organizationMember.update({ where: {
         organizationId_userId: { organizationId: scope.organizationId, userId: scope.userId },
       }, data: { deactivatedAt: null } })

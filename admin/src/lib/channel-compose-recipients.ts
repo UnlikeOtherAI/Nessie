@@ -1,3 +1,4 @@
+import { userDisplayLabel } from './user-display-label'
 import type { AgentVisibility } from '@nessie/schemas'
 
 import type { AgentRecord, UserRecord } from './api-client'
@@ -34,7 +35,7 @@ export type Recipient = {
 export type RecipientOption = Recipient & {
   agentVisibility?: AgentVisibility
   category: 'person' | 'private agent' | 'shared agent'
-  detail: string
+  detail?: string
   label: string
   user?: RecipientUser
 }
@@ -50,7 +51,7 @@ export const matchesRecipientQuery = (
   if (!term) {
     return true
   }
-  return `${option.label} ${option.detail} ${option.category}`.toLowerCase().includes(term)
+  return `${option.label} ${option.detail ?? ''} ${option.category}`.toLowerCase().includes(term)
 }
 
 /**
@@ -90,10 +91,10 @@ export const buildRecipientOptions = (input: {
 }): RecipientOption[] => {
   const userOptions: RecipientOption[] = input.users.map((user) => ({
     category: 'person',
-    detail: user.email ?? '',
+    detail: user.email ?? undefined,
     id: user.id,
     kind: 'user',
-    label: input.self?.userId === user.id ? input.self.label : user.displayName,
+    label: input.self?.userId === user.id ? input.self.label : userDisplayLabel(user.displayName),
     user,
   }))
   const agentOptions: RecipientOption[] = input.agents.map((agent) => ({

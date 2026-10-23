@@ -1,3 +1,4 @@
+import { consumeDeepWaterSource, deepWaterSourceIdentity, type DeepWaterSourceDeps } from '../control/deepwater-source-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   McpNotConnectedError,
@@ -14,7 +15,9 @@ import {
   type LedgerIdentityService,
 } from '@nessie/runtime'
 import {
+  AuthorizedActionContextSchema,
   LedgerToolErrorSchema,
+  type AuthorizedActionContext,
   type DeepWaterRequesterIdentity,
   type LedgerToolError,
 } from '@nessie/schemas'
@@ -82,6 +85,7 @@ export const deepWaterSystemAttribution = (
   input: {
     systemComponent: DeepWaterSystemComponent
     identity: DeepWaterRequesterIdentity
+    sourceActor?: AuthorizedActionContext
     /** The acting person when it is not the requester (an owner's cancel). */
     userId?: string
   },
@@ -101,7 +105,9 @@ export const deepWaterSystemAttribution = (
     systemComponent: input.systemComponent,
     actorId: userId,
     actorType: 'system',
-    uoaIdentity: input.identity,
+    uoaIdentity: input.systemComponent === 'deep-water.owner-cancel'
+      ? AuthorizedActionContextSchema.parse(input.sourceActor).actionContext.uoaIdentity
+      : deepWaterSourceIdentity(run),
   })
 }
 
@@ -129,11 +135,11 @@ export const deepWaterAgentOriginAttribution = (
     threadId: run.threadId,
     actorId: run.originAgentId,
     actorType: 'agent',
-    uoaIdentity: input.identity,
+    uoaIdentity: deepWaterSourceIdentity(run),
   }
 }
 
-export type DeepWaterLedgerCallDeps = {
+export type DeepWaterLedgerCallDeps = DeepWaterSourceDeps & {
   prisma: PrismaClient
   ledgerIdentity: LedgerIdentityService | null
   /** Test seam for the one transport call. */
@@ -163,6 +169,8 @@ export const callDeepWaterLedgerTool = async (
     timeoutMs?: number
   },
 ): Promise<DeepWaterLedgerOutcome> => {
+  if (!deps.sourceAuthority) return { outcome: 'identity', reason: 'original research authority unavailable' }
+  await deps.prisma.$transaction(tx => consumeDeepWaterSource(tx, deps.sourceAuthority!, true))
   const transport = await loadDeepWaterConnectorTransport(deps.prisma, input)
   if (!transport) return { outcome: 'connector_missing' }
 

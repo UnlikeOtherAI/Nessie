@@ -41,14 +41,14 @@ type RunInferenceGraphInput = {
   modelConfig: ModelConfig
   maxOutputTokensOverride?: number
   admittedOutputCapacity?: InferenceOutputCapacity
-  onInferenceAttempt?: (attempt: { invocationId: string }) => void
+  onInferenceAttempt?: (attempt: { invocationId: string }) => void | Promise<void>
   onToolCallDelta?: (event: {
     id: string
     index: number
     invocationId: string
     text: string
     toolName: string
-  }) => void
+  }) => void | Promise<void>
   onVisibleReasoningDelta?: (delta: string) => Promise<void>
   onVisibleTextDelta?: (delta: string) => Promise<void>
   signal?: AbortSignal
@@ -136,14 +136,14 @@ const executeSingleMode = async (
     modelConfig: ModelConfig
     maxOutputTokensOverride?: number
     admittedOutputCapacity?: InferenceOutputCapacity
-    onInferenceAttempt?: (attempt: { invocationId: string }) => void
+    onInferenceAttempt?: (attempt: { invocationId: string }) => void | Promise<void>
     onToolCallDelta?: (event: {
       id: string
       index: number
       invocationId: string
       text: string
       toolName: string
-    }) => void
+    }) => void | Promise<void>
     onVisibleReasoningDelta?: (delta: string) => Promise<void>
     onVisibleTextDelta?: (delta: string) => Promise<void>
     signal?: AbortSignal

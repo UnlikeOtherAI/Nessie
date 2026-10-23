@@ -103,6 +103,7 @@ export const loadAutomaticGrantRule = async (
       authorizedByUoaSub: true,
       authorizedTeamId: true,
       authorizedTokenVersion: true,
+      authorizedAssuranceCredentialId: true,
       domain: { select: { domain: true } },
       id: true,
       team: { select: { externalOrgId: true, externalTeamId: true, id: true, name: true } },
@@ -117,10 +118,11 @@ export const loadAutomaticGrantRule = async (
     authorizedByUoaSub: rule.authorizedByUoaSub,
     authorizedTeamId: rule.authorizedTeamId,
     authorizedTokenVersion: rule.authorizedTokenVersion,
+    authorizedAssuranceCredentialId: rule.authorizedAssuranceCredentialId,
     externalOrgId: rule.team.externalOrgId,
     externalTeamId: rule.team.externalTeamId,
     id: rule.id,
     teamId: rule.team.id,
-    teamName: rule.team.name,
+    teamName: null,
   }
 }

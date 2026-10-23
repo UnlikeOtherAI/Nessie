@@ -30,18 +30,22 @@ export const retireUoaOrgMeRequestScope = (scope: UoaOrgMeRequestScope): void =>
 
 export class UoaOrgMeRequestScopeError extends Error {}
 
-const productionReads: InFlightReads = new Map()
-// Injected transports (tests) each get their own table, so two fakes asked
-// about the same subject never answer for each other.
-const injectedReads = new WeakMap<object, InFlightReads>()
+type ReadTables = { production: InFlightReads; injected: WeakMap<object, InFlightReads> }
+const legacyReads: ReadTables = { production: new Map(), injected: new WeakMap() }
+const resolverReads = new WeakMap<object, ReadTables>()
 
 const readsFor = (deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'>): InFlightReads => {
+  let tables = deps.assuranceResolver ? resolverReads.get(deps.assuranceResolver) : legacyReads
+  if (!tables) {
+    tables = { production: new Map(), injected: new WeakMap() }
+    resolverReads.set(deps.assuranceResolver!, tables)
+  }
   const transport = deps.fetchImpl ?? deps.resolveHost
-  if (!transport) return productionReads
-  let reads = injectedReads.get(transport)
+  if (!transport) return tables.production
+  let reads = tables.injected.get(transport)
   if (!reads) {
     reads = new Map()
-    injectedReads.set(transport, reads)
+    tables.injected.set(transport, reads)
   }
   return reads
 }
@@ -68,6 +72,7 @@ export const readUoaOrgMe = (
   deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'> = {},
   scope?: UoaOrgMeRequestScope,
 ): Promise<unknown> => {
+  deps = { ...deps, assuranceResolver: deps.assuranceResolver ?? settings.assuranceResolver }
   const reads = readsFor(deps)
   const key = JSON.stringify([
     settings.authBaseUrl,
@@ -77,13 +82,15 @@ export const readUoaOrgMe = (
     identity.organizationId,
     identity.teamId,
     identity.tokenVersion,
+    identity.assuranceCredentialId,
   ])
   const scoped = scope ? requestReads.get(scope) : undefined
   if (scope && !scoped) throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SCOPE_RETIRED')
   if (scoped?.value) {
     const previous = scoped.value
     if (previous.key !== key || previous.transport.fetchImpl !== deps.fetchImpl
-      || previous.transport.resolveHost !== deps.resolveHost) {
+      || previous.transport.resolveHost !== deps.resolveHost
+      || previous.transport.assuranceResolver !== deps.assuranceResolver) {
       throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SCOPE_IDENTITY_MISMATCH')
     }
     return previous.read
@@ -94,10 +101,11 @@ export const readUoaOrgMe = (
     return inFlight
   }
 
-  const read = requestUoaOrganization(settings, '/org/me', { method: 'GET' }, {
-    ...deps,
-    subjectAssertion: createUoaSubjectAssertion(settings, identity, `${settings.authBaseUrl}/org`),
-  }).finally(() => {
+  const read = createUoaSubjectAssertion({ ...settings,
+    assuranceResolver: deps.assuranceResolver ?? settings.assuranceResolver }, identity, `${settings.authBaseUrl}/org`)
+    .then(subjectAssertion => requestUoaOrganization(settings, '/org/me', { method: 'GET' }, {
+      ...deps, subjectAssertion,
+    })).finally(() => {
     reads.delete(key)
   })
   reads.set(key, read)

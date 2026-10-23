@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { createFileService, getStorage } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
@@ -110,6 +111,7 @@ const contextFor = (
   published: Published[],
   userId = s.userId,
 ): McpToolContext => ({
+  personDisplays: createLivePersonDisplayResolver(),
   actorContext: AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
@@ -123,7 +125,8 @@ const contextFor = (
     maxUploadBytes: 25 * 1024 * 1024,
   }),
   getTask: async (taskId) =>
-    getTask(prisma, taskId, s.organizationId, undefined, userId, undefined) as never,
+    getTask(prisma, taskId, s.organizationId, undefined, userId, undefined,
+      createLivePersonDisplayResolver()) as never,
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,

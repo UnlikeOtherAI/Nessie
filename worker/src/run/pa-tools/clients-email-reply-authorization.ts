@@ -23,12 +23,13 @@ export const clientsEmailReplyAuthorizer = (
     const decision = await evaluateClientsSendGate(context.prisma, {
       agent: { id: context.agentId }, channel: context.channel, run: context.run,
       commsConversationId: conversationId ?? undefined, consumedSources: context.consumedSources,
-    }, { args, purpose })
+    }, { args, purpose }, { humanAuthority: context.humanAuthorityAdmission,
+      assuranceResolver: context.uoaAssuranceResolver })
     if (decision.required) return false
     questionAuthority = await prepareCommsQuestionReplyAuthority(context.prisma, {
       organizationId: context.channel.organizationId, agentId: context.agentId, runId: context.run.id,
       conversationId: conversationId ?? undefined, purpose, receipt,
-    })
+    }, { humanAuthority: context.humanAuthorityAdmission, assuranceResolver: context.uoaAssuranceResolver })
     return questionAuthority !== null && questionAuthority(context.prisma)
   }
 }

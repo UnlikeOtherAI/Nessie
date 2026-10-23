@@ -165,3 +165,8 @@ The focused local headless `test:e2e:agent-triggers -- --email-membership-only`
 journey verifies the Create/Edit Join refusal and canonical channel doorway at
 390 and 1280 pixels; the real database setup/queued-launch cases remain in
 `test:mail-product` through Turbo with `DATABASE_URL` exported.
+
+Email setup prepares the exact carried human source through its existing application admission
+factory before opening a transaction. Every locked write consumes that same receipt and checks its
+original custody row, expiry and selected-team scope. A healthy later login cannot replace revoked
+setup authority.

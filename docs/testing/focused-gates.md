@@ -8,6 +8,15 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Protected credential-authority promotion
+
+Run `node --test scripts/credential-authority-cutover.test.mjs` on a Linux host
+for deployment guard, launcher or cutover-stage changes. The isolated Docker and
+process fixtures cover UOA floor-one upgrades, rejected legacy mirror images,
+failed holder-stop retry, partial migration retry and inherited deployment locks.
+They never stop a real runtime or mutate a real database. Windows Git Bash skips
+the Linux `flock` cases, so it cannot establish the complete gate. See
+[credential-authority cutover](../deployment/server-codex-retirement.md).
 ## Admin form validation
 
 For shared field errors and invitation validation, run `node
@@ -258,6 +267,65 @@ When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
 
+The embedded host-session and recovery flow adds cryptographic scope/expiry cases
+and auth-grant wire cases to API `test:site-agents`, and typed refusal cases to
+the admin gate. The local `test:e2e:site-agent-frame` journey verifies the shared
+host callback; `test:e2e:site-agent-recovery` covers the 402 manager/member,
+provider/service failure and handoff reconnect states with desktop/phone evidence.
+
+Classic (`nebula`) palette changes use `test:custom-themes` on `@nessie/admin`
+through Turbo and the local headless `test:e2e:classic-theme` journey.
+`CLASSIC_THEME_PHASE=before` captures the base revision before palette edits;
+the default `after` checks text, selected-row and navigation Retry contrast.
+`CLASSIC_THEME_ONLY` selects named states for a focused rerun.
+`CLASSIC_THEME_EVIDENCE_DIR` keeps matching reference-size, desktop and phone
+captures outside the checkout. The journey uses synthetic API data and changes
+no account preferences.
+
+
+## SSO CI contracts
+
+`test:remember-protocol` on `@nessie/api` and `@nessie/memory`, with normal
+Turbo prerequisites and `DATABASE_URL`, checks signed memory transport and
+callbacks against exact encrypted original custody. Its real PostgreSQL
+fixtures retain stable UOA references without local profile or membership copies;
+a healthy later sign-in cannot replace a withdrawn callback or learning origin.
+
+The API's `test:sso-action-unit` and `test:sso-action-postgres` gates cover
+provider connections, recovery, triggers, retained run readers, voice and
+effect consumers against their original-authorizer contracts. Run them through
+Turbo with `DATABASE_URL` exported; the PostgreSQL gate uses real scoped rows.
+Saved actions and runs must capture their actual original source, and bound
+fixtures use encrypted custody and canonical UOA membership without local copies.
+
+Run `test:run-authority` and `typecheck` on `@nessie/schemas`, and `test`,
+`build`, and `typecheck` on `@nessie/cli` through Turbo for branded original
+authority captures and nullable stable account labels. `@nessie/worker`
+`test:deepcrm-display` checks structural receipt denials against real PostgreSQL.
+The full `test:smoke:multi` harness requires its own freshly migrated database
+and S3 bucket; its UOA fixture commits encrypted original assurance custody,
+removes copied memberships/profiles, and validates exact signed subject, scope,
+client authentication and opaque assurance reference before returning canonical
+roles and scoped roster records. Seeded runs use the production
+`enqueueRunExecution` original-authorizer capture. Failed scenario rows remain
+for diagnosis; only passing runs receive fixture cleanup. Build the API and
+worker prerequisites before starting that harness.
+
+API original-authority fixture regressions use `test:sso-admission-fixtures` for
+the local-principal/canonical-display boundary and current channel roster, plus
+`test:sso-local-contracts` and
+`test:sso-uoa-contracts` through Turbo on `@nessie/api`, with an exclusive
+migrated `*_test` database. Local fixtures identify actual unbound principals
+explicitly; bound positive proofs use encrypted original custody and current
+signed canonical responses rather than copied identity or role-only receipts.
+The UOA contract gate includes account and landing cookies, invitation/ownership
+relays, canonical hierarchy changes, exact-team avatars and stable-subject recovery;
+its real database recovery/materialization cases retain no local UOA memberships.
+The current channel roster queries canonical ACTIVE membership in batches of
+at most 100 referenced subjects and rechecks the original authority after
+remote reads. Profile availability never determines membership; local rosters
+require an active unbound principal in the selected team. The gate covers
+removal, sibling-team refusal, null profiles and withdrawal during a read.
 ## Native attachment downloads
 
 The bounded authenticated file-export bridge uses `test:file-download` on
@@ -311,6 +379,22 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+App-owned person display uses `test:enterprise-sso` on `@nessie/team-admin`;
+see [live person display](../standards/uoa-live-person-display.md). It checks
+exact-team hydration and cache isolation without copying UOA profile data.
+
+Enterprise SSO status, UOA management handoff and bounded organisation intent
+plumbing use `test:enterprise-sso` through Turbo on admin/client-core with
+`DATABASE_URL` exported. The local-only headless
+`@nessie/admin test:e2e:enterprise-sso` journey covers owner/admin boundaries,
+outages and 390px/1280px entry flows; see [the UI contract](enterprise-sso-ui.md).
+
+Provider authority and principal resolution use `test:auth-provider-authority`
+through Turbo on `@nessie/api` with an exported migrated `DATABASE_URL`, plus
+`test` on `@nessie/config`. The gate covers UOA subject isolation, unbound
+principal behavior, team and role continuity, and PostgreSQL refusal before
+profile or membership writes; see [authentication](../deployment-modes-and-auth-spec/authentication.md).
+
 Menu loading, request-scoped UOA read reuse, sidebar conversation summaries,
 safe Documents list projections and paginated saved reads use `test:menu-loading`
 through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
@@ -342,6 +426,13 @@ Browser team-entry handoffs preserve the selected named-cookie sign-in across or
 Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
 follow the [mail verification checklist](../standards/testing.md#mail-verification),
 which retains their focused Turbo gates and local headless journeys.
+Original hosted-mail authority is covered by `test:agent-email-processing` and
+`test:agent-email-external` on the worker, `test:agent-email-identity` on team-admin,
+and `test:agent-email` on the API. Runtime `test:enterprise-sso` also verifies the
+canonical self-profile boundary. Export a migrated isolated `DATABASE_URL` for
+all Turbo runs; the processing gate includes pending-work retention when the
+original UOA credential is unavailable.
+
 Customer-answer recovery and ordinary restart context fences share the API/worker
 `test:clients-questions` gate in [support verification](clients-questions.md).
 Saved replies have a standalone local headless gate,
@@ -459,11 +550,6 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 - Project visibility, remote Markdown images, board binding bursts, patch rollback, announcement embed CSP and newsletter edit/undo use the focused [Admin mutation delivery gates](admin-mutations-delivery.md); live `/me` retirement, unchanged-permission refresh and StrictMode restored reads use [live entitlement delivery gates](live-entitlements-delivery.md).
 
 ## Apps and catalogues
-
-The shared `HelpRailLayout` and AI models catalogue's phone scrolling use the
-local headless `@nessie/admin` `test:e2e:models-scroll` gate. Its fixture enables
-the installed site agent's global rail, constrains the page to a 390 × 844
-viewport and swipes the catalogue; it needs no API or database.
 
 - Persisted connector descriptor names, fingerprints and grant compatibility use
   `test:registry-descriptor` on MCP-manage/API/worker through Turbo; scope and
@@ -599,21 +685,100 @@ Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
 
-The embedded host-session and recovery flow adds cryptographic scope/expiry cases
-and auth-grant wire cases to API `test:site-agents`, and typed refusal cases to
-the admin gate. The local `test:e2e:site-agent-frame` journey verifies the shared
-host callback; `test:e2e:site-agent-recovery` covers the 402 manager/member,
-provider/service failure and handoff reconnect states with desktop/phone evidence.
 
-Classic (`nebula`) palette changes use `test:custom-themes` on `@nessie/admin`
-through Turbo and the local headless `test:e2e:classic-theme` journey.
-`CLASSIC_THEME_PHASE=before` captures the base revision before palette edits;
-the default `after` checks text, selected-row and navigation Retry contrast.
-`CLASSIC_THEME_ONLY` selects named states for a focused rerun.
-`CLASSIC_THEME_EVIDENCE_DIR` keeps matching reference-size, desktop and phone
-captures outside the checkout. The journey uses synthetic API data and changes
-no account preferences.
+## Enterprise sign-in assurance
 
+The [UOA authority gates](uoa-authority-gates.md#enterprise-sign-in-assurance)
+cover original proof, reviewed cleanup, canonical readers and refresh custody.
+
+## Live identity reader projection
+
+Canonical person readers and saved-action gates are listed in
+[UOA authority gates](uoa-authority-gates.md#live-identity-reader-projection).
+
+## Board-source original credential authority
+
+The [original-source gates](uoa-authority-gates.md#board-source-original-credential-authority)
+cover Board, Dashboard, Clients, native withdrawal and worker continuations.
+
+## Live directory rows
+
+`test:live-directory` through Turbo on `@nessie/admin` and `@nessie/api`, with
+`DATABASE_URL` exported, covers one-row agent cache replacement, entitlement
+refusal, late results after a team switch, coalesced subscribers, edits during
+an in-flight read, and team-scoped post-commit rename publication. It also checks
+targeted channel and project menu updates. `task-identity-directory.test.ts`
+verifies live board/detail/epic labels, preserved assignments and delegated
+private-worker identities, and exclusion of profile fields from saved cards. Realtime scope, revocation, single
+publication and SSE framing regressions cover the shared delivery boundary,
+including JSON key reordering after PostgreSQL storage and channel-only replay with no team audience. Canonical person selectors and HTTP rosters retain their stable UOA subject while reading profile fields only from the live directory. The headless
+`@nessie/admin test:e2e:live-directory` journey drives the real admin against
+controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
+its evidence directory must live outside the worktree. No native build is needed.
+
+### Documents live directory
+
+`test:live-directory` on API and admin includes knowledge metadata rollback,
+PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
+regressions. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
+`@nessie/worker` covers injected spreadsheet human labels and selected-team
+mention candidates. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
+The API leg also covers private-room invite previews against the current team
+roster, retaining the original identity and refusing local-mirror fallback on
+an upstream outage.
+`@nessie/admin test:e2e:knowledge-live-directory` is a local headless journey
+with controlled HTTP and WebSocket boundaries. Set `KNOWLEDGE_LIVE_EVIDENCE_DIR`
+outside the checkout. It captures Documents and project Docs rename, addition,
+move, deletion, Get Info access loss, standalone document, Latest, Shared and
+root-name states at 1280 and 390 px. Each deletion journey starts with its victim
+loaded on both revisions; no remount follows the deletion event. For matching base-revision
+captures set `KNOWLEDGE_LIVE_BASELINE=1`. This proves rendered cache behavior;
+PostgreSQL and real entitlement proof belong to the API leg. Native apps and
+production delivery are outside this gate.
+`@nessie/admin test:e2e:knowledge-identity` drives the real spreadsheet and project
+access readout at 1280 and 390 px with controlled HTTP, activity WebSocket and an
+open document SSE stream. Two initial peer frames are followed only by directory
+events: person/agent rename, null person name and removed identities must update
+both stationary cursor tags and presence tiles. It also covers nullable and
+renamed project members in the access readout. Set
+`KNOWLEDGE_IDENTITY_EVIDENCE_DIR` outside the checkout; use
+`KNOWLEDGE_IDENTITY_BASELINE=1` for base-revision stale states. This is rendered
+client proof, not an upstream provider or real producer proof.
+
+The worker gate also covers durable completion-followup mention recovery with explicit local organisation/team membership.
+
+The API live-directory gate also runs the spreadsheet route, sharing, I/O and summary-advisory regressions. Their local-install fixture supplies the same application-owned live person-display resolver and explicit selected-team memberships; private space and page-share grants remain independently tested.
+
+### Clients metadata directory
+
+`test:live-directory` includes `admin/test/clients-directory.test.ts` and
+`api/test/clients-directory-db.test.ts`: exact-row cache replacement, insertion,
+removal, coalescing, selected-team fences, stage names, transactional rollback
+and the exact contact-list/endpoint/mail/stage presenter boundaries. Include
+`@nessie/runtime` for the owner/team non-durable replay regression. Export
+`DATABASE_URL` and run through Turbo, with the Clients directory migrations applied.
+`@nessie/admin test:e2e:clients-directory` drives the real admin shell at 1280
+and 390 px against controlled HTTP/WebSocket boundaries. Evidence belongs in
+`CLIENTS_DIRECTORY_EVIDENCE_DIR` outside the worktree;
+`CLIENTS_DIRECTORY_BASELINE=1` captures the base revision's stale states. It
+covers the Clients menu, contact-list title, mailbox listing and header, Channels
+list, Add channel catalogue and live mailbox selector, lifecycle dashboard and
+Inbox stage chips. It checks metadata hints cause no collection reads.
+UOA reference-only webhook authentication/team mapping and exact-person reads
+use the API `test:live-directory` gate, including
+`uoa-directory-webhook.test.ts` and `uoa-directory-person.test.ts`, with an exported
+`DATABASE_URL`. Reviewed profile/hierarchy cleanup uses the separate API
+`test:authority-cutover` gate, which verifies digest binding, conflicts, local
+account preservation and unchanged product grants. The provider contract and rollout order are in
+[UOA directory events](../standards/uoa-directory-events.md).
+
+`test:refresh-original` on `@nessie/api` runs the refresh-family unit and PostgreSQL
+race suites plus the confidential original-proof wire fixtures. Export
+`DATABASE_URL` and `TZ=UTC`, then run `pnpm exec turbo run test:refresh-original
+--filter=@nessie/api --concurrency=1`. It covers reference/deadline/client/connection
+substitution, original revocation during I/O, legacy no-proof refusal to upgrade,
+exact ordinary selected scope/version, stable custody IDs and interaction-required
+source-family preservation. Provider HTTP is synthetic; no live sign-in is issued.
 ## Page Help and chat
 
 The local-only `@nessie/admin test:e2e:help-header` journey audits Dashboard,

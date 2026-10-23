@@ -19,6 +19,7 @@ const ALERT_ID = '00000000-0000-4000-8000-000000000006'
 test('assigned-work attention stays private when no push provider is configured', async () => {
   let membershipProjectId: string | null = null
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findFirst: async () => ({ id: 'member-1' }),
     },
@@ -34,7 +35,7 @@ test('assigned-work attention stays private when no push provider is configured'
     userAlert: {
       count: async () => 1,
       findFirst: async () => ({
-        actorUser: { displayName: 'Ada' },
+        actorUserId: ACTOR_ID,
         createdAt: new Date('2026-08-12T10:00:00.000Z'),
         id: ALERT_ID,
         kind: 'task_assigned',
@@ -69,13 +70,14 @@ test('assigned-work attention stays private when no push provider is configured'
 
 test('assigned-work attention with no current project membership is not delivered', async () => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
     projectMember: { findFirst: async () => null },
     pushCredential: { findMany: async () => [] },
     userAlert: {
       count: async () => 1,
       findFirst: async () => ({
-        actorUser: { displayName: 'Ada' },
+        actorUserId: ACTOR_ID,
         createdAt: new Date('2026-08-12T10:00:00.000Z'),
         id: ALERT_ID,
         kind: 'task_assigned',

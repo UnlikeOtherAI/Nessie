@@ -1,4 +1,4 @@
-import { AuthProviderResponseTypeSchema, UserPreferencesSchema } from '@nessie/schemas'
+import { AuthProviderResponseTypeSchema, SsoIntentSchema, UserPreferencesSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { NonEmptyStringSchema } from './shared.js'
@@ -30,6 +30,7 @@ export const AuthProviderDescriptorSchema = z.object({
 export type AuthProviderDescriptor = z.infer<typeof AuthProviderDescriptorSchema>
 
 export const AuthProviderAuthorizeQuerySchema = z.object({
+  ssoIntent: SsoIntentSchema.optional(),
   codeChallenge: NonEmptyStringSchema,
   redirectUri: z.string().url(),
   state: NonEmptyStringSchema,

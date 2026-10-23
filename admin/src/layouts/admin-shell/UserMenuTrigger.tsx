@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useRef, useState } from 'react'
 
@@ -133,13 +134,13 @@ export const UserMenuTrigger = ({
         ].join(' ')}
         onClick={toggle}
         ref={avatarButtonRef}
-        title={me.user.displayName}
+        title={userDisplayLabel(me.user.displayName)}
         type="button"
       >
         <UserAvatar
           avatarAttachmentId={me.user.avatarAttachmentId}
           avatarUrl={me.user.avatarUrl}
-          displayName={me.user.displayName}
+          displayName={userDisplayLabel(me.user.displayName)}
           focusPresence={focusModeEnabled}
           revision={avatarRevision}
           ringColor={ringColor}

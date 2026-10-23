@@ -4,6 +4,10 @@
 // test/query-key-invariants.test.ts.
 
 export const knowledgeKeys = {
+  pageAll: ['knowledge-page'] as const,
+  pagesAll: ['knowledge-pages'] as const,
+  latestAll: ['knowledge-latest'] as const,
+  recentPagesAll: ['knowledge-recent-pages'] as const,
   annotations: (pageId?: string) =>
     ['knowledge-annotations', pageId ?? 'none'] as const,
   annotationsByKind: (pageId?: string, kind?: string) =>
@@ -27,6 +31,7 @@ export const knowledgeKeys = {
   // Get Info and the share list are views of one page, so they nest under it:
   // a rename or a share invalidates the page and reaches both.
   pageInfo: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'info'] as const,
+  pageDirectory: (pageId: string) => ['knowledge-page', pageId, 'directory'] as const,
   pageShares: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'shares'] as const,
   pages: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none'] as const,
   pageSummaries: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none', 'summaries'] as const,

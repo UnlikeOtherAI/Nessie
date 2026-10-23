@@ -175,13 +175,13 @@
     "requester": {
       "destination": "Sa page dans Documents a été supprimée ou modifiée avant l’enregistrement du résultat. Relancez l’importation pour la rétablir.",
       "unavailable": "DeepWater n’a pas pu transmettre le rapport pour le moment. Réessayez l’importation.",
-      "identityChanged": "Votre compte a changé depuis la demande de recherche. Reconnectez-vous, puis choisissez Réessayer."
+      "identityChanged": "Créez une nouvelle demande de recherche pour continuer. L’autorisation de celle-ci n’est plus valide."
     },
     "reportExpired": "Le rapport n’est plus disponible à l’importation.",
     "reportUnreadable": "Impossible de lire le rapport.",
     "others": {
       "destination": "Le résultat n’a pas encore pu être enregistré dans Documents. La personne qui l’a demandé peut réessayer.",
-      "identityChanged": "Cette recherche attend que la personne qui l’a demandée se reconnecte."
+      "identityChanged": "L’autorisation de cette recherche n’est plus valide. La personne qui l’a demandée doit créer une nouvelle demande."
     },
     "retry": "Réessayer",
     "retryImport": "Réessayer l’importation"
