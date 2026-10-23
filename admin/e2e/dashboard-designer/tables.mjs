@@ -74,16 +74,11 @@ try {
           const measure = () => [...element.querySelectorAll('caption, th, td')].map((cell) => {
             const rect = cell.getBoundingClientRect()
             const style = getComputedStyle(cell)
-            return { tag: cell.tagName, text: cell.textContent, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+            return { tag: cell.tagName, text: cell.textContent,
+              x: rect.x, y: rect.y, width: rect.width, height: rect.height,
               font: style.font, lineHeight: style.lineHeight, padding: style.padding, border: style.border }
           })
-          const cells = measure()
-          const caption = element.querySelector('caption')
-          const previousDisplay = caption?.style.display
-          if (caption) caption.style.display = 'none'
-          const withoutCaption = measure()
-          if (caption) caption.style.display = previousDisplay
-          return { cells, withoutCaption }
+          return { cells: measure() }
         }), null, 2))
         if (tableState === 'populated') {
           await table.locator('..').evaluate((viewport) => viewport.scrollTo({ top: viewport.scrollHeight, left: viewport.scrollWidth }))
@@ -94,7 +89,8 @@ try {
         const dialog = page.getByRole('dialog', { name: 'Delivery evidence', exact: true })
         await dialog.waitFor()
         await dialog.evaluate(async (element) => {
-          await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)))
+          await Promise.all(element.getAnimations({ subtree: true })
+            .map((animation) => animation.finished.catch(() => undefined)))
         })
         await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-expanded.png`) })
         await page.keyboard.press('Escape')
