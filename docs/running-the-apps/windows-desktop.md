@@ -212,6 +212,9 @@ protocol peer: enrollment, fresh challenge and claim, descriptor, heartbeat,
 poll, receipts, an allowed selected-folder read, a refused traversal, a COW
 write, and a draft review. The test uses the packaged Windows DACL helper and
 asserts that neither the selected host root nor an outside folder was changed.
+It launches managed children from the packaged `nessie-executor.cjs` with no
+Node loader arguments, as an installed executor does. Source-mode runs retain
+the TypeScript entry and loader.
 
 Every branch also reports the **Windows Native** check, from the Desktop CI
 workflow (`.github/workflows/desktop-ci.yml`, beside Linux Desktop Bundle, so a
