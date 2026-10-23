@@ -9,7 +9,7 @@ export const createBoardHeaderFixture = ({ types = true, managed = false } = {})
     boardId: board.id, name: 'Delivery', systemNameKey: null, role: 'standard',
     color: '#7c3aed', icon: 'task', position: 0, taskCount: 1 })
   return {
-    path: `/projects/${ids.project}/boards/${ids.board}`,
+    path: `/projects/${ids.project}/board?board=${ids.board}`,
     respond: async (route, request = route.request()) => {
       const path = new URL(request.url()).pathname
       const json = data => route.fulfill({ json: { data } })
