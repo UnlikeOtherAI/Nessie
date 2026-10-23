@@ -1,0 +1,44 @@
+# Organisation subdomains and team paths
+
+The [address contract](../standards/team-hosts.md) is
+`https://<organisation>.nessie.works/<team>/<screen>`. Shared browser login is
+`https://nessie.works/login`; all requests still use `https://api.nessie.works`.
+
+Export `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring described in
+[testing](../standards/testing.md), then run:
+
+```sh
+pnpm exec turbo run test:tenant-paths --filter=@nessie/api --filter=@nessie/admin --concurrency=2
+pnpm exec turbo run typecheck --filter=@nessie/admin --filter=@nessie/web --concurrency=2
+```
+
+The gate covers basename conversion, copied paths, same-organisation team
+switches, notification/call links, exact-person membership, inaccessible teams,
+sole-team stability, homepage links and signed cross-origin handoffs. It uses
+scoped fixtures; it does not authorize a native build or a full database test.
+
+Run the actual browser locally and headless on this worktree's fixed port pair:
+
+```sh
+pnpm --filter @nessie/admin test:e2e:tenant-org-address
+pnpm --filter @nessie/admin test:e2e:tenant-handoff
+```
+
+The organisation journey covers signed-out entry, root-to-team entry, deep
+links, a multi-team directory, same-origin switching, foreground tab recovery,
+resolver outages and timeouts, retries, and missing addresses. The handoff
+journey covers cross-origin account selection, reauthorization, cancellation,
+stale destination sessions, rejected proofs and throttled recovery. Shared entry
+also verifies that a failed address read can retry and preserve the requested
+profile screen at the tenant destination. API/provider replies are fixtures;
+these suites make no live identity-provider calls.
+
+Both journeys capture desktop and phone states. Set
+`NESSIE_TENANT_PATH_EVIDENCE` and `NESSIE_TENANT_HANDOFF_EVIDENCE` to output
+directories. Preserve before/after evidence outside disposable worktrees before
+cleanup. Browser and component-rendering suites remain local-only.
+
+For hosting changes, compare all top-level React Router routes with the apex
+nginx proxy list, verify separate `/assets/` and `/admin-assets/` namespaces,
+and run the production-image CI checks. A public deployment check must verify
+the homepage, `/login`, an organisation/team deep link and the unchanged API.

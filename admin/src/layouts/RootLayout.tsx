@@ -14,9 +14,10 @@ export const RootLayout = () => (
     <IncomingCallProvider>
       <NativeShellBridge />
       <ExternalAuthRouterBridge />
-      <TenantReturnHandoff />
-      <DirectDesktopUpdatePrompt />
-      <Outlet />
+      <TenantReturnHandoff>
+        <DirectDesktopUpdatePrompt />
+        <Outlet />
+      </TenantReturnHandoff>
     </IncomingCallProvider>
   </ShakeFeedbackProvider>
 );

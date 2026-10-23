@@ -28,8 +28,8 @@ export const LandingTeamSchema = z.object({
   avatarImageUrl: HttpsOrHttpUrlSchema.optional(),
   /** The team the person's session is on right now. */
   active: z.boolean(),
-  /** Where pressing the entry goes: the team's own address, or the app. */
-  href: HttpsOrHttpUrlSchema,
+  /** The verified team address; null keeps an unaddressable membership visible without a false link. */
+  href: HttpsOrHttpUrlSchema.nullable(),
 })
 export type LandingTeam = z.infer<typeof LandingTeamSchema>
 

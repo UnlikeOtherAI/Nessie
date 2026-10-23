@@ -1,46 +1,12 @@
 import { isDesktopApp } from './desktop'
 import { isReactNativeWebView } from './native-shell'
+import { teamAddressPath } from './team-path'
 
 /**
- * Where the page goes after something moves the session between tenants: a
- * team switch from the rail, a team picked on an organisation portal, or the
- * sign-in round trip returning somebody to the tenant address they started on
- * (docs/standards/team-hosts.md, "The address bar follows the switch — in a
- * browser only").
- *
- * One policy for every entry point, because each of them used to decide on its
- * own and they disagreed:
- *
- * - **A browser follows the tenant's address**, so the URL names the team the
- *   session is on.
- * - **A native shell never loads a tenant hostname as its top-level document.**
- *   The desktop (Tauri) shell grants IPC — deep links, notifications, the title
- *   bar — only to the canonical origin
- *   (`desktop/src-tauri/capabilities/default.json`), so on a tenant host the
- *   external-auth listener is refused and reports "The external sign-in could
- *   not be completed.". The React Native WebView is pinned to the canonical
- *   origin the same way. The switch has already committed on the server, so
- *   staying on the current origin and navigating in-app is complete.
- * - **An organisation portal cannot navigate in-app.** While `TenantHostGate`
- *   is rendering the portal it does so whatever the path, so `/channels` on
- *   the same host reloads the portal. It goes to the team's address, or
- *   failing that to the canonical origin. (For somebody with one team there
- *   the gate never renders the portal: that hostname is their team's address,
- *   and it serves the app like any other.)
- * - **No tenant host ever keeps a team that is not its own.** A team address
- *   serves the app, so staying there used to look like the cheap option — but
- *   the URL then names one team while the session is on another, a copied link
- *   sends a colleague to the wrong place, and the next load of that address
- *   switches the session back. Not every team has an address to go to instead:
- *   the lookups behind one are scoped to this product's UOA client domain, so
- *   an organisation founded on another product's domain has none, and its
- *   hostname does not even complete a TLS handshake. Those switches leave for
- *   the canonical origin, which serves every team. Every caller here has
- *   already awaited the switch, so the session is on the target team before
- *   the document moves and the canonical origin simply opens on it — there is
- *   nothing to carry in the URL, and an id in a URL that triggers a session
- *   change would be a forced-switch primitive for anybody who could get the
- *   person to follow a link.
+ * Browser teams live at verified organisation/team addresses. Changing either
+ * the origin or team prefix replaces the document so the router's basename
+ * stays fixed. Native shells and local installs keep their existing routes.
+ * A hosted team without an address cannot render under another team's URL.
  */
 
 export const TEAM_LANDING_PATH = '/channels'
@@ -71,6 +37,7 @@ export const teamSwitchDestination = ({
   currentHostIsTenant,
   currentHostServesApp,
   currentPath,
+  currentTeamPrefix = '',
   inNativeShell,
   landingPath = TEAM_LANDING_PATH,
   teamUrl,
@@ -88,6 +55,7 @@ export const teamSwitchDestination = ({
   currentHostServesApp: boolean
   /** Preserve a cold link only on the validated same-host team address. */
   currentPath?: string
+  currentTeamPrefix?: string
   inNativeShell: boolean
   /** Where in the team to land; the team landing unless the caller has somewhere it must go. */
   landingPath?: string
@@ -96,8 +64,9 @@ export const teamSwitchDestination = ({
 }): TeamSwitchDestination => {
   const team = inNativeShell ? null : parseHost(teamUrl)
   if (team) {
-    if (team.host !== currentHost) {
-      return { kind: 'document', href: new URL(landingPath, team.origin).href }
+    const destination = new URL(teamAddressPath(team, landingPath), team.origin).href
+    if (team.host !== currentHost || team.pathname.replace(/\/$/, '') !== currentTeamPrefix) {
+      return { kind: 'document', href: destination }
     }
     // Already at the team's own address: the URL is right, so routing is.
     if (currentHostServesApp) return { kind: 'in-app', path: landingPath }
@@ -108,9 +77,8 @@ export const teamSwitchDestination = ({
     return { kind: 'document', href: resumed.origin === team.origin
       ? resumed.href : new URL(landingPath, team.origin).href }
   }
-  // The product's own origin serves every team, including the ones with no
-  // address, so there is nothing to leave for.
-  if (currentHostServesApp && !currentHostIsTenant) {
+  // Native shells and installs without tenant addressing route locally.
+  if (currentHostServesApp && (inNativeShell || (!currentHostIsTenant && !canonicalOrigin))) {
     return { kind: 'in-app', path: landingPath }
   }
 
@@ -121,12 +89,10 @@ export const teamSwitchDestination = ({
   if (!currentHostServesApp && !inNativeShell) return { kind: 'none' }
 
   const canonical = parseHost(canonicalOrigin)
-  if (canonical && canonical.host !== currentHost) {
-    return { kind: 'document', href: new URL(landingPath, canonical.origin).href }
+  if (canonical) {
+    return { kind: 'document', href: new URL(inNativeShell ? landingPath : '/', canonical.origin).href }
   }
-  // A tenant host with nowhere better to go. Staying is wrong, but a blank
-  // screen is worse than a stale address bar, so the app still opens.
-  if (currentHostServesApp) return { kind: 'in-app', path: landingPath }
+  // Without a verified destination, keep the tenant closed.
   return { kind: 'none' }
 }
 
@@ -144,6 +110,7 @@ export const resolveTeamSwitchDestination = async ({
   currentHostIsTenant: boolean
   currentHostServesApp: boolean
   currentPath?: string
+  currentTeamPrefix?: string
   fetchTeamUrl: () => Promise<string | null>
   inNativeShell: boolean
   landingPath?: string
@@ -185,9 +152,10 @@ export const nativeShellRecoveryHref = ({
   const canonical = parseHost(canonicalOrigin)
   const current = parseHost(currentUrl)
   if (!canonical || !current || canonical.host === current.host) return null
-  const path = hostKind === 'team' || current.pathname !== '/'
-    ? `${current.pathname}${current.search}${current.hash}`
-    : TEAM_LANDING_PATH
+  const pathname = hostKind === 'organisation'
+    ? `/${current.pathname.split('/').slice(2).join('/')}` : current.pathname
+  const path = pathname !== '/'
+    ? `${pathname}${current.search}${current.hash}` : TEAM_LANDING_PATH
   return new URL(path, canonical.origin).href
 }
 

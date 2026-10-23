@@ -29,16 +29,17 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
 const HOST = 'acme.localhost'
 const ORIGIN = `http://${HOST}:${ADMIN_PORT}`
-const OUTPUT = resolve(REPO_ROOT, 'e2e', 'screenshots', 'tenant-org-address')
+const OUTPUT = resolve(process.env.NESSIE_TENANT_PATH_EVIDENCE ?? resolve(REPO_ROOT, 'tmp', 'tenant-path-ui'))
 
 const ORGANISATION = {
   externalOrgId: 'uoa-org-acme', name: 'Acme', slug: 'acme', iconUrl: null, theme: null,
 }
-const GENERAL = { organizationId: ORGANISATION.externalOrgId, teamId: 'uoa-team-general', label: 'General', orgName: 'Acme' }
+const GENERAL = { organizationId: ORGANISATION.externalOrgId, teamId: 'uoa-team-general', label: 'General', orgName: 'Acme',
+  orgSlug: 'acme', teamSlug: 'general' }
 const DESIGN = { organizationId: ORGANISATION.externalOrgId, teamId: 'uoa-team-design', label: 'Design', orgName: 'Acme' }
 const ELSEWHERE = { organizationId: 'uoa-org-other', teamId: 'uoa-team-elsewhere', label: 'Elsewhere', orgName: 'Other' }
 const GENERAL_IDS = { externalOrgId: GENERAL.organizationId, externalTeamId: GENERAL.teamId }
-const DESIGN_ORIGIN = `http://design.${HOST}:${ADMIN_PORT}`
+const DESIGN_ORIGIN = `${ORIGIN}/design`
 // The local team a switch lands the session in. It differs from the fixture's
 // own, as it does for any real switch between teams.
 const SWITCHED_LOCAL_TEAM = '6f0f3c1e-5b7a-4c2d-9e1f-2a4b6c8d0e12'
@@ -78,13 +79,14 @@ const SCENARIOS = [
     check: async ({ page, world }) => {
       await page.locator(SHELL).waitFor()
       assert.equal(new URL(page.url()).host, `${HOST}:${ADMIN_PORT}`, 'the address stays the organisation\'s')
-      assert.deepEqual(world.teamAsks, [HOST])
+      assert.deepEqual(world.teamAsks, [HOST, HOST], 'the root and named team both verify membership')
+      assert.equal(new URL(page.url()).pathname, '/general/channels')
       assert.deepEqual(world.switches, [], 'already on that team: a second switch races the refresh')
       assert.equal(await signIn(page).count(), 0)
     },
   },
   {
-    name: 'stale-bearer-public-host', path: '/channels',
+    name: 'stale-bearer-public-host', path: '/general/channels',
     teams: [{ ...GENERAL, active: true }], hostTeam: GENERAL_IDS,
     rejectAuthenticatedHostResolve: true,
     check: async ({ page }) => {
@@ -94,14 +96,14 @@ const SCENARIOS = [
   },
   {
     name: 'one-team-deep-link',
-    path: `/channels/${ids.announcements}`,
+    path: `/general/channels/${ids.announcements}`,
     teams: [{ ...GENERAL, active: true }],
     hostTeam: GENERAL_IDS,
     check: async ({ page }) => {
       await page.locator(SHELL).waitFor()
       const url = new URL(page.url())
       assert.equal(url.host, `${HOST}:${ADMIN_PORT}`)
-      assert.equal(url.pathname, `/channels/${ids.announcements}`, 'a link on the organisation\'s address opens what it names')
+      assert.equal(url.pathname, `/general/channels/${ids.announcements}`, 'a link on the organisation\'s address opens what it names')
     },
   },
   {
@@ -132,7 +134,7 @@ const SCENARIOS = [
       await tile(page, 'Design').click()
       // Wherever the pick leaves for, it leaves at once: name the place it
       // went rather than wait out a navigation that is not coming.
-      await page.waitForURL((url) => url.host !== `${HOST}:${ADMIN_PORT}` && !url.hash, { timeout: 30_000 })
+      await page.waitForURL((url) => url.pathname === '/design/channels' && !url.hash, { timeout: 30_000 })
       assert.equal(
         page.url(),
         `${DESIGN_ORIGIN}/channels`,
@@ -141,8 +143,6 @@ const SCENARIOS = [
       assert.deepEqual(world.switches, [{ organizationId: DESIGN.organizationId, teamId: DESIGN.teamId }])
       assert.deepEqual(world.addressAsks, [DESIGN.teamId], 'the address of that team is asked for, once')
     },
-    // The page it leaves for is another document; nothing to photograph here.
-    leaves: true,
   },
   {
     // The session arrives on a team in another organisation: the app may not
@@ -167,7 +167,42 @@ const SCENARIOS = [
 
 SCENARIOS.push(
   {
-    name: 'public-host-wait-recovery', path: `/channels/${ids.announcements}?task=fixture-ticket`,
+    name: 'team-profile',
+    path: `${process.env.NESSIE_TENANT_PATH_REVISION === 'before' ? '' : '/general'}/admin/teams/${ids.team}`,
+    teams: [{ ...GENERAL, active: true }], hostTeam: GENERAL_IDS,
+    check: async ({ page }) => {
+      const address = process.env.NESSIE_TENANT_PATH_REVISION === 'before'
+        ? 'general.acme.acme.localhost' : 'acme.localhost/general'
+      await page.getByText(address, { exact: false }).waitFor()
+    },
+  },
+  {
+    name: 'same-org-tabs', path: '/general/channels',
+    teams: [{ ...GENERAL, active: true }, DESIGN], hostTeam: null,
+    check: async ({ page, world }) => {
+      world.stage = 'first team'
+      await page.locator(SHELL).waitFor()
+      const other = await page.context().newPage()
+      await other.bringToFront()
+      await other.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+      world.stage = 'second team'
+      await other.goto(`${ORIGIN}/design/channels`)
+      await other.locator(SHELL).waitFor()
+      assert.equal(world.switches.length, 1)
+      world.stage = 'return to first team'
+      await page.bringToFront()
+      world.focus = await page.evaluate(() => ({ visible: document.visibilityState, focused: document.hasFocus() }))
+      world.otherFocus = await other.evaluate(() => ({ visible: document.visibilityState, focused: document.hasFocus() }))
+      await page.locator(SHELL).waitFor()
+      assert.deepEqual(world.switches.map((entry) => entry.teamId), [DESIGN.teamId, GENERAL.teamId])
+      await page.waitForTimeout(1_000)
+      assert.equal(world.switches.length, 2, 'a background tab cannot fight the foreground team')
+      assert.equal(new URL(page.url()).pathname, '/general/channels')
+      await other.close()
+    },
+  },
+  {
+    name: 'public-host-wait-recovery', path: `/general/channels/${ids.announcements}?task=fixture-ticket`,
     teams: [{ ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS, publicHostHang: true,
     check: async ({ page, world }) => {
       await page.getByText('Loading team…', { exact: true }).waitFor()
@@ -180,7 +215,7 @@ SCENARIOS.push(
     },
   },
   {
-    name: 'public-host-outage', path: `/channels/${ids.announcements}?task=fixture-ticket`,
+    name: 'public-host-outage', path: `/general/channels/${ids.announcements}?task=fixture-ticket`,
     teams: [{ ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS, publicHostFailure: true,
     check: async ({ page, world }) => {
       await page.getByRole('alert').getByText('Your access could not be checked right now. Try again in a moment.').waitFor()
@@ -191,16 +226,16 @@ SCENARIOS.push(
     },
   },
   {
-    name: 'one-team-lookup-recovery', path: `/channels/${ids.announcements}?task=fixture-ticket`,
+    name: 'one-team-lookup-recovery', path: `/general/channels/${ids.announcements}?task=fixture-ticket`,
     teams: [GENERAL, { ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS,
-    hostTeamFailure: true, addresses: { [GENERAL.teamId]: ORIGIN },
+    hostTeamFailure: true, addresses: { [GENERAL.teamId]: ORIGIN + '/general' },
     check: async ({ page, world }) => {
-      await tile(page, 'General').click()
-      await page.waitForURL(`${ORIGIN}/channels/${ids.announcements}?task=fixture-ticket`)
+      await page.getByRole('button', { name: 'Try again' }).click()
+      await page.waitForURL(`${ORIGIN}/general/channels/${ids.announcements}?task=fixture-ticket`)
       await page.locator(SHELL).waitFor()
       assert.equal(new URL(page.url()).host, `${HOST}:${ADMIN_PORT}`)
       assert.equal(world.switches.length, 1)
-      assert.deepEqual(world.addressAsks, [GENERAL.teamId])
+      assert.deepEqual(world.addressAsks, [])
     },
   },
   {
@@ -217,7 +252,7 @@ SCENARIOS.push(
       await tile(page, 'Design').click()
       await page.waitForURL(`${DESIGN_ORIGIN}/channels`)
       assert.equal(world.switches.length, 2)
-    }, leaves: true,
+    },
   },
   {
     name: 'portal-address-failure-retry', path: '/',
@@ -233,30 +268,19 @@ SCENARIOS.push(
       await page.waitForURL(`${DESIGN_ORIGIN}/channels`)
       assert.equal(world.switches.length, 1, 'an address retry must not rotate an already-switched session')
       assert.deepEqual(world.addressAsks, [DESIGN.teamId, DESIGN.teamId])
-    }, leaves: true,
+    },
   },
   {
     name: 'portal-no-address', path: '/',
     teams: [{ ...GENERAL, active: true }, DESIGN], hostTeam: null,
-    check: async ({ page, world }) => {
+    check: async ({ page }) => {
       await tile(page, 'Design').click()
-      await page.getByRole('alert').getByText('Sign in to open this team in Nessie.').waitFor()
-      assert.equal(page.url(), `${ORIGIN}/`)
+      await page.getByRole('alert').waitFor()
+      assert.equal(page.url(), ORIGIN + '/')
       assert.equal(await page.locator(SHELL).count(), 0)
       assert.equal(await tile(page, 'Design').isEnabled(), true)
-      await page.screenshot({ path: resolve(OUTPUT, `no-address-${page.viewportSize().width}.png`) })
-      await signIn(page).click()
-      await page.waitForURL(`${ADMIN_URL}/login?intent=add-account`)
-      assert.equal(new URL(page.url()).searchParams.has('return'), false,
-        'an unhosted team must not loop back to the portal after sign-in')
-      await page.getByRole('heading', { name: 'Add another account', exact: true }).waitFor()
-      await page.getByRole('button', { name: 'UnlikeOtherAI', exact: true }).waitFor()
-      assert.equal(await page.locator(SHELL).count(), 0,
-        'canonical stored session cannot silently open a different team')
-      assert.ok(world.canonicalTeamIds.length > 0, 'the canonical origin restored its own stored session')
-      assert.ok(world.canonicalTeamIds.every((id) => id !== SWITCHED_LOCAL_TEAM))
-      await page.screenshot({ path: resolve(OUTPUT, `canonical-sign-in-${page.viewportSize().width}.png`) })
-    }, leaves: true,
+      assert.equal(await signIn(page).count(), 0, 'signing in cannot create a missing domain address')
+    },
   },
 )
 
@@ -311,20 +335,31 @@ const openWorld = (scenario) => {
       if (scenario.publicHostFailure) return route.fulfill({ status: 503,
         json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
       return json(route, url.searchParams.get('host') === HOST
-        ? { kind: 'organisation', organisation: ORGANISATION, signInOrigin: ADMIN_URL }
+        ? { kind: 'organisation', organisation: ORGANISATION, signInOrigin: ADMIN_URL, teamHostBaseDomain: 'localhost' }
         : { kind: null })
     }
     if (path === '/api/hosts/team') {
       world.teamAsks.push(url.searchParams.get('host'))
       if (scenario.hostTeamFailure && world.teamAsks.length <= 2) return route.fulfill({ status: 503,
         json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
-      return json(route, { team: scenario.hostTeam })
+      const slug = url.searchParams.get('team')
+      const picked = slug === 'general' ? GENERAL : slug === 'design' ? DESIGN : null
+      return json(route, { team: slug
+        ? picked && teams.some((team) => team.teamId === picked.teamId)
+          ? { externalOrgId: picked.organizationId, externalTeamId: picked.teamId } : null
+        : scenario.hostTeam })
     }
+    if (scenario.name === 'team-profile' && path === '/api/teams') return json(route, [{
+      id: ids.team, name: 'General', projectId: ids.delivery, callProvider: 'jitsi', memberCount: 3,
+      externallyManaged: true, createdAt: '2026-10-01T00:00:00.000Z',
+      callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
+    }])
     if (path === '/api/hosts/address') {
       const teamId = url.searchParams.get('teamId')
       world.addressAsks.push(teamId)
       if (scenario.addressFailure && world.addressAsks.length === 1) return route.fulfill({ status: 503, json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
-      return json(route, { url: scenario.addresses?.[teamId] ?? null })
+      return json(route, { url: scenario.name === 'portal-no-address' ? null
+        : scenario.addresses?.[teamId] ?? (teamId === GENERAL.teamId ? ORIGIN + '/general' : null) })
     }
     if (scenario.teams === null && path.startsWith('/api/auth/')) {
       return route.fulfill({
@@ -340,7 +375,7 @@ const openWorld = (scenario) => {
       if (scenario.holdSwitch) await released
       for (const team of teams) team.active = team.teamId === body.teamId
       switched = true
-      return json(route, { me: signedIn(account), token: 'tenant-org-address-switched' })
+      return json(route, { me: signedIn(account), token: `tenant-org-address-switched-${world.switches.length}` })
     }
     return fixture.respond(route)
   }
@@ -358,11 +393,14 @@ const run = async (browser, viewportName, scenario) => {
   })
   if (scenario.teams !== null) {
     await context.addInitScript(() => {
-      window.localStorage.setItem('nessie.admin.token', 'tenant-org-address-fixture')
+      if (!window.localStorage.getItem('nessie.admin.token')) {
+        window.localStorage.setItem('nessie.admin.token', 'tenant-org-address-fixture')
+      }
     })
   }
   await context.route('**/api/**', world.respond)
   const page = await context.newPage()
+  await page.bringToFront()
   if (scenario.publicHostHang) await page.clock.install()
   page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(300_000)
@@ -393,8 +431,9 @@ const run = async (browser, viewportName, scenario) => {
     // A page that threw usually explains a control that never arrived.
     const threw = errors.length ? ` — the page threw: ${errors.slice(0, 3).join(' | ')}` : ''
     const logged = said.length ? ` — its console said: ${said.slice(0, 3).join(' | ')}` : ''
+    const stage = scenario.name === 'same-org-tabs' ? ` — ${JSON.stringify(world)}` : ''
     throw new Error(
-      `${viewportName} · ${scenario.name}: ${error instanceof Error ? error.message : String(error)}${threw}${logged}`,
+      `${viewportName} · ${scenario.name}: ${error instanceof Error ? error.message : String(error)}${threw}${logged}${stage}`,
     )
   } finally {
     await context.close()

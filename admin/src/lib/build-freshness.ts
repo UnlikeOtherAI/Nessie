@@ -89,7 +89,7 @@ const assetSignatureFromDocument = (documentRoot: Document, baseUrl: string): st
 }
 
 const fetchLatestAssetSignature = async (): Promise<string | null> => {
-  const response = await fetch('/', {
+  const response = await fetch(window.location.pathname, {
     cache: 'no-store',
     headers: { Accept: 'text/html' },
   })

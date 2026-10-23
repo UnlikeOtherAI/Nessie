@@ -48,6 +48,7 @@
     "test:e2e:project-docs": "node e2e/project-docs/run.mjs",
     "test:e2e:owned-catalog": "node e2e/agent-store/run-owned-catalog.mjs",
     "test:e2e:clients-activity": "node e2e/comms/clients-activity.mjs",
+    "test:tenant-paths": "node scripts/run-tests.mjs unit test/team-path.test.ts test/tenant-navigation.test.ts test/tenant-host-render.test.ts test/tenant-team-switch.test.ts test/tenant-session-handoff.test.ts test/service-worker-call-push.test.ts",
     "test:tenant-handoff": "node scripts/run-tests.mjs unit test/tenant-session-handoff.test.ts test/tenant-navigation.test.ts test/session-startup.test.ts",
     "test:e2e:tenant-handoff": "node e2e/tenant-handoff/run.mjs",
     "test:linear-managed": "node scripts/run-tests.mjs unit test/linear-board-draft.test.ts test/managed-board-moves.test.ts test/create-menu-ticket.test.ts",
