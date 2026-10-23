@@ -34,3 +34,22 @@ full starting viewport, the last card's pointer state, and its keyboard focus.
 The mock destination only verifies the exact link URL; its UI is not part of
 this change. `results.json` records every blocked point and the intercepting
 element's class.
+
+## Recorded evidence
+
+The checked-in `before/` and `after/` captures use the same synthetic directory,
+browser, fonts, viewport and screenshot sequence. Product source before is
+`d2eedca7ec`; the baseline harness revision is `0ba5cbda1b`. The fixed source
+is `0db47bced8`. The checks ran on Maxis with headless Microsoft Edge.
+
+| Viewport | Blocked points before | Blocked points after |
+| --- | ---: | ---: |
+| 1280×900 | 0 | 0 |
+| 1440×1600 | 45 | 0 |
+| 2560×2160 | 54 | 0 |
+| 900×1200 | 0 | 0 |
+| 390×844 | 0 | 0 |
+
+Every after case passed all six pointer destinations and the keyboard path.
+Web lint and type checking passed through Turbo; translation lint passed for
+all supported locales. No native, API or database behavior changed.
