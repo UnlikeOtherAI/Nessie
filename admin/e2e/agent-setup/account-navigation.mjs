@@ -55,16 +55,22 @@ try {
         await target.screenshot({ path: resolve(directory, `${phase}-model-${width}-${consumer}-${state}.png`),
           animations: 'disabled', caret: 'hide' })
       }
+      const ready = async testId => {
+        await page.waitForFunction(id => document.querySelector(`[data-testid="${id}"]`)
+          || document.body.innerText.startsWith('Unexpected Application Error!'), testId)
+        if (!await page.getByTestId(testId).count()) throw new Error(await page.locator('body').innerText())
+        await page.getByTestId(testId).waitFor()
+      }
       const finish = async () => {
         if (isNew && consumer !== 'new-agent-fallback') {
           const preview = page.getByTestId('agent-preview-banner')
-          await preview.waitFor()
-          await page.getByTestId('agent-session-home').waitFor()
+          await ready('agent-preview-banner')
+          await ready('agent-session-home')
           await shot(page, 'completed-preview')
           await preview.getByRole('button', { name: 'Edit agent', exact: true }).click()
         }
-        await page.getByTestId('navigation-created-agent').waitFor()
-        await page.getByTestId('agent-tab-about').waitFor()
+        await ready('navigation-created-agent')
+        await ready('agent-tab-about')
         await shot(page, 'completed-agent')
         if (isNew) {
           // Route Back goes to Agents; the normal preview replaced the creation flow.
