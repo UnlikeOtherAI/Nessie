@@ -5,11 +5,11 @@ const id = '44444444-4444-4444-8444-444444444444'
 const now = '2026-10-01T09:00:00.000Z'
 
 /** Real TriggerDetailPage states, with authored actions and empty delivery history. */
-export const createTriggerHeaderFixture = ({ state = 'active' } = {}) => {
-  if (!['active', 'paused', 'reauthorize'].includes(state)) throw new Error(`Unknown trigger state: ${state}`)
+export const createTriggerHeaderFixture = ({ state = 'active', runEligible = true } = {}) => {
+  if (!['active', 'paused', 'error', 'reauthorize'].includes(state)) throw new Error(`Unknown trigger state: ${state}`)
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const trigger = AgentTriggerRecordSchema.parse({
-    id, name: 'Delivery review', description: 'Review completed deliveries.', type: 'manual',
+    id, name: 'Delivery review', description: 'Review completed deliveries.', type: runEligible ? 'manual' : 'ticket_changed',
     status: state === 'reauthorize' ? 'needs_reauthorization' : state,
     enabled: state !== 'paused', config: {}, createdAt: now, updatedAt: now,
   })
