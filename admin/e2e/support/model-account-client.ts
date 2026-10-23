@@ -17,6 +17,11 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
       }
       if (/^\/api\/agents\/[^/]+\/docs$/.test(url.pathname)) return { space: null, coreDocuments: [] } as T
       if (url.pathname === '/api/settings/scoped') return { settings: [] } as T
+      if (/^\/api\/channels\/[^/]+\/call$/.test(url.pathname)) return null as T
+      if (/^\/api\/threads\/[^/]+\/reminders$/.test(url.pathname)) {
+        return { reminders: [], nextCursor: null } as T
+      }
+      if (url.pathname === '/api/executor-leases') return [] as T
       if (url.pathname === '/api/accounts') return { accounts: [] } as T
       if (url.pathname === '/api/local-inference/hosts') return { hosts: [], meta: { total: 0 } } as T
       if (url.pathname === '/api/model-subscriptions/providers') return { available: true, providers: [] } as T

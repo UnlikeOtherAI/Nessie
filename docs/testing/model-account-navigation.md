@@ -16,4 +16,4 @@ Before captures must use actual product sources from PR base `c004348f7c26cf2232
 
 The final-only bounded team-prefix journey mounts the actual consumer under React Router basename `/support-team`, then asserts Accounts and Back each retain exactly one prefix. Historical popup captures remain on the original base contract; this check does not claim to retest team admission or SSO.
 
-Cross-section returns use the production shared history API against the memory router. They are history POP assertions, not claims that the route header Back returns to the origin; route Back keeps its documented semantic-parent behavior.
+Cross-section returns use the production shared history API against the memory router. They are history POP assertions, not claims that the route header Back returns to the origin; the normal preview → Edit agent → header Back returns to the preview context. The fallback header Back reaches Agents. Fresh-form reset then uses explicitly labelled test navigation through `useOpenRoute`, rather than claiming a shell doorway in this fixture.

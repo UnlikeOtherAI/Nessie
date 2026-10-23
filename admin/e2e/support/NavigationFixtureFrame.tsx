@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useOpenRoute } from '../../src/navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../src/navigation/PhoneNavigationContext'
 import { Outlet } from 'react-router-dom'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
@@ -15,10 +16,15 @@ const shell: ShellState = {
 
 const FixtureHistory = () => {
   const navigation = usePhoneNavigation()
+  const openRoute = useOpenRoute()
   useEffect(() => {
-    Object.assign(window, { __fixtureHistoryBack: () => navigation?.history.goBack() })
-    return () => { Reflect.deleteProperty(window, '__fixtureHistoryBack') }
-  }, [navigation])
+    Object.assign(window, { __fixtureHistoryBack: () => navigation?.history.goBack(),
+      __fixtureOpenRoute: (path: string) => openRoute(path) })
+    return () => {
+      Reflect.deleteProperty(window, '__fixtureHistoryBack')
+      Reflect.deleteProperty(window, '__fixtureOpenRoute')
+    }
+  }, [navigation, openRoute])
   return null
 }
 
