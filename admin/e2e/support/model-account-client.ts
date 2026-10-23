@@ -1,7 +1,7 @@
 import { AgentRecordSchema, ChannelRecordSchema } from '@nessie/schemas'
 import type { ApiClient, AgentModelOption } from '@nessie/client-core'
 import type { AgentRecord } from '../../src/lib/api-client'
-import { agent as fixtureAgent, ORG } from '../agent-setup/fixture-data'
+import { agent as fixtureAgent, ORG, PROJECT } from '../agent-setup/fixture-data'
 
 /** Account setup and completed-agent transport around existing consumer APIs. */
 export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
@@ -52,7 +52,7 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         preview = ChannelRecordSchema.parse({ id: '71000000-0000-4000-8000-000000000090',
           defaultThreadId: '71000000-0000-4000-8000-000000000091', label: completed.name,
           type: 'dm', visibility: 'private', organizationId: ORG,
-          projectId: null, projectName: null, teamId: completed.teamId, teamName: 'Fixture team',
+          projectId: PROJECT, projectName: 'Fixture project', teamId: completed.teamId, teamName: 'Fixture team',
           viewerCanPost: true, viewerIsMember: true,
           viewerCanManage: true, viewerCanManageAgents: true,
           createdAt: '2026-10-23T09:00:00Z', updatedAt: '2026-10-23T09:00:00Z' })
