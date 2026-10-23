@@ -68,3 +68,47 @@ retain the two-slot text-primary exception. Skills/folder supplies a grouped
 More-order case. Match before/final real native screens and record the exact
 installed app and hosted source revisions. Tooling and a usable simulator/dev
 client must be established before claiming this correction is verified.
+
+## Complete source candidate triage
+
+The syntax inventory (`admin/e2e/header-actions/inventory.mjs`) scans every
+admin TS/TSX file and compares array declaration order with native ranking.
+It identifies conditional candidates rather than claiming mutually exclusive
+branches coexist. Manual review of push/splice-built actions and generated
+chat-tool actions closes its explicit gaps.
+
+| Native publisher group | Material states requiring matched native proof |
+| --- | --- |
+| Agents list | Wide inline and phone More with Store/Automations/Site Agents/New agent. |
+| Agent detail | Editable shared agent with Publish/Open conversation; read-only shared agent with Copy/Open conversation; private/built-in branches remain conditional. |
+| Channel header | Joinable channel with Favorite/Join; joined channel; agent and private-assistant conversations with generated tool actions; self-conversation Browser where offered. User-to-user DM without tools already follows rank order. |
+| CRM directory | Business/location directories with Fields and Add; read-only/no-Add branches have no reordered pair. |
+| Workflow designer | New workflow (Test/Create); version conflict (Test/Take theirs/Keep mine). Saved nonconflicting workflow has only Test. |
+| Platform skills | Skill root/folder with Details/Check/Publish; published state adds Unpublish; folder state adds folder Details/Archive. Skill home already follows priority. |
+| Connected mailbox | Compose-capable mailbox Refresh/New email inline and overflow; no-compose or open single-phone thread lacks that pair. |
+| Project dashboard | Normal and editing, with/without Delete entitlement, inline and More. |
+| Project board | New ticket with filters/configuration, including no-type-filter and managed-board branches. The custom assignee picker stays web-only. |
+| Trigger detail | Active/paused/error/needs-reauthorization, Run now eligible/ineligible, editable/read-only. Read-only empty actions do not reorder. |
+| Task set detail | Draft without imported source: Start/Cancel/Add item/Refresh; other status branches already follow their rank order. This array is built with push calls and is manually reviewed. |
+| Tablet shell | Full/compact native row with Back/Forward/Recents/Search/Help/Alerts and optional Focus/Account. The published source places Recents before Search/Help; native ranking moves it after them. |
+
+Three syntax candidates are excluded from native impact: FileNodeViewer,
+PagePreview and PageEditor pass `bottomActions` to KnowledgePane. Those render
+through the web-only ResponsivePageHeader action bar; only KnowledgePane's
+separate `actions` property is published by ScreenHeader. They do not require
+native recapture for a partition-helper-only change. Knowledge's draft Save
+splice and all generated chat-tool entries were explicitly reviewed.
+
+## Native prerequisite status
+
+The existing iPhone 17 Pro simulator is booted on iOS 26.5. Xcode and CocoaPods
+are available; an offline mobile dependency install completed. No Nessie app
+is installed and no reusable documented debug artifact or Metro server exists.
+The authorized debug-client preparation stopped at Expo iOS prebuild:
+`GoogleService-Info.plist` is absent from both this worktree and the primary
+checkout, and no `NESSIE_IOS_GOOGLE_SERVICES_PLIST` file path is configured.
+The Firebase plugin reports ENOENT copying that client file into the generated
+project. Existing Nessie DerivedData and documented temporary artifact roots
+also yielded no client file. No configuration was fabricated and no Firebase
+plugin was removed. Native product changes and native proof remain blocked on
+an authorized existing Apple client-configuration file path.
