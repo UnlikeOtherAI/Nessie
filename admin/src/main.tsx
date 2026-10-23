@@ -5,7 +5,6 @@ import { initializeLocalization } from './i18n/i18n'
 import { installBuildFreshnessCheck } from './lib/build-freshness'
 import { disableWebviewZoom } from './lib/disable-zoom'
 import { installReloadShortcut } from './lib/reload-shortcut'
-import { serviceWorkerUrl } from './lib/web-push'
 import { installErrorReporting } from './lib/error-reporting'
 import '@fontsource-variable/source-serif-4/wght.css'
 import './styles.css'
@@ -21,11 +20,6 @@ installBuildFreshnessCheck()
 const reportError = installErrorReporting(import.meta.env.VITE_SENTRY_DSN)
 // Register the service worker (web push + notification clicks). Guarded for
 // browsers / webviews without service-worker support; failures are non-fatal.
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register(serviceWorkerUrl()).catch(() => undefined)
-  })
-}
 
 // The navigation stack owns scroll: retained layers keep their position and
 // a fresh push starts at 0 (docs/navigation/overview.md §12). The browser's own

@@ -5,7 +5,7 @@ const STALE_CHUNK_RELOAD_WINDOW_MS = 60 * 1000
 
 /**
  * What each engine says when a lazily loaded screen's file is gone. A deploy
- * serves only the new build's `/assets/`, so a tab still running the previous
+ * serves only the new build's `/admin-assets/`, so a tab still running the previous
  * build gets a 404 page back for the first screen it has not opened yet —
  * before the interval or focus check below has noticed the new build. Safari
  * showed React Router's developer error page for it.
@@ -89,7 +89,7 @@ const assetSignatureFromDocument = (documentRoot: Document, baseUrl: string): st
 }
 
 const fetchLatestAssetSignature = async (): Promise<string | null> => {
-  const response = await fetch('/', {
+  const response = await fetch(window.location.pathname, {
     cache: 'no-store',
     headers: { Accept: 'text/html' },
   })

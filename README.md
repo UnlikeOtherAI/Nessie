@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://app.nessie.works">Open Nessie</a> &middot;
+  <a href="https://nessie.works/login">Open Nessie</a> &middot;
   <a href="https://nessie.works">Website</a> &middot;
   <a href="docs/deployment.md">Self-host</a> &middot;
   <a href="https://github.com/UnlikeOtherAI/Nessie/releases">Downloads</a>
@@ -93,7 +93,7 @@ Use **hosted Nessie** or **self-host on your own infrastructure**. Start with on
 
 ## Start with something you want done
 
-1. **[Open Nessie](https://app.nessie.works)** and meet your Personal Assistant.
+1. **[Open Nessie](https://nessie.works/login)** and meet your Personal Assistant.
 2. **Create a project** and bring in your people, documents, and tickets.
 3. **Ask Agent Designer for help** building the specialist you need.
 4. **Connect your tools** — a mailbox, CRM, or computer — and get to work.

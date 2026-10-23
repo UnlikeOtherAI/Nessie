@@ -8,7 +8,7 @@
  *
  * While this is empty the section is not drawn at all: a form that does not
  * exist yet is worse than no form. The form itself lives in Nessie
- * (app.nessie.works, the Nessie team's own list), so its title, fields and
+ * (nessie.works, the Nessie team's own list), so its title, fields and
  * words are edited there and the next paste brings them here.
  */
 export const newsletterSignupEmbed = `<!-- Begin Nessie signup form -->

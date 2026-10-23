@@ -12,6 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { getBaseUrl } from '../../../../../lib/api-client'
+import { sharedBrowserOrigin } from '../../../../../lib/team-path'
 import type { PillTone } from '../../../../primitives/Pill'
 
 /**
@@ -36,7 +37,7 @@ export const signupFormForListPath = (listId: string): string =>
  * same-origin proxy (local dev, the hosted app) resolves both to this origin.
  */
 export const signupOrigins = (): NewsletterSignupOrigins => {
-  const admin = window.location.origin
+  const admin = sharedBrowserOrigin() ?? window.location.origin
   const api = new URL(getBaseUrl() || '/', admin).origin
   return { admin, api }
 }
