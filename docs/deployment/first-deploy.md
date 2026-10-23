@@ -96,7 +96,7 @@ Requires SSH access to the host and the Cloudflare full-token env var.
    ```sh
    docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api 2>&1 | grep bootstrap
    ```
-   Open `https://app.nessie.works/bootstrap?token=<token>` and create the
+   Open `https://nessie.works/bootstrap?token=<token>` and create the
    owner account. The token has a 15-minute TTL; restart the `api` service to
    mint a fresh one.
 

@@ -26,7 +26,7 @@ try {
     await page.getByText('Nessie does not store a transcript or run history', { exact: false }).waitFor()
     await page.getByText('copy its installation script. Add that one script', { exact: false }).waitFor()
     const setup = page.getByRole('link', { name: 'Set up a site agent', exact: true })
-    assert.equal(await setup.getAttribute('href'), 'https://app.nessie.works/admin/site-agents')
+    assert.equal(await setup.getAttribute('href'), 'https://nessie.works/admin/site-agents')
     const target = await setup.boundingBox()
     assert.ok(target && target.height >= 44 && target.width >= 44, 'setup doorway needs a 44px target')
     const label = await setup.evaluate((element) => {

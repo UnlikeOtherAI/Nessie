@@ -185,7 +185,9 @@ cannot complete session bootstrap.
 
 - `https://api.nessie.works` is the API and returns JSON for
   `/api/auth/providers`.
-- `https://app.nessie.works` is the hosted admin web app. Do **not**
+- `https://nessie.works/login` is the shared browser entry; teams open at
+  `https://<organisation>.nessie.works/<team>/`. Installed native shells retain
+  `https://app.nessie.works`. Do **not**
   use it as `VITE_API_BASE_URL`; `/api/auth/providers` will return the admin
   HTML shell and the desktop login page will sit at "Loading providers...".
 

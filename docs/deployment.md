@@ -19,7 +19,8 @@ Cloudflare (DNS-only / grey-cloud, matching the other apps on the host).
 | Component | URL | Container / DNS alias | Network(s) |
 |-----------|-----|-----------------------|------------|
 | Public holding page | `https://nessie.works` | `nessie-web` (nginx; alias, blue-green) | `edge` |
-| Admin SPA | `https://app.nessie.works` | `nessie-admin` (nginx; alias, blue-green) | `edge` |
+| Browser admin SPA | `https://<organisation>.nessie.works/<team>/…` | `nessie-admin` (nginx; alias, blue-green) | `edge` |
+| Shared browser sign-in | `https://nessie.works/login` | `nessie-web` → `nessie-admin` | `edge` |
 | API (REST + WS) | `https://api.nessie.works` | `nessie-api` (Fastify, 5554; alias, blue-green) | `edge`, `db` |
 | Push relay (optional) | `https://push.unlikeotherai.com` | `nessie-gateway` (Fastify, 5556) | `edge` |
 | Worker | — (no ingress) | `nessie-worker` | `db` |

@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { appRoutePath } from '../../../lib/team-path'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
@@ -34,7 +35,7 @@ export const NewsNotificationBridge = () => {
         title: t('notificationTitle'),
         body: newest?.title ?? t('notificationFallback'),
         onOpen: () => navigate('/news', {
-          state: { returnTo: `${window.location.pathname}${window.location.search}${window.location.hash}` },
+          state: { returnTo: appRoutePath(`${window.location.pathname}${window.location.search}${window.location.hash}`) },
         }),
       })
     }

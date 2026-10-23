@@ -1,5 +1,6 @@
 import type { ScreenBar, ScreenBarItem, ScreenBarMenuEntry } from '@nessie/screen-bar'
 import { openExternalUrl } from '../../lib/open-external-url'
+import { appDocumentPath } from '../../lib/team-path'
 import type { PublishedBar } from '../../navigation/screen-bar'
 import type { PageHeaderAction, PageHeaderMenuItem } from './page-header-action-types'
 
@@ -26,7 +27,7 @@ type Navigate = (href: string) => void
 const followLink = (href: string, target: string | undefined, navigate: Navigate): void => {
   if (!externalHref(href, target)) { navigate(href); return }
   void openExternalUrl(href).then((dispatch) => {
-    if (dispatch === 'browser') window.open(href, target ?? '_self', 'noopener')
+    if (dispatch === 'browser') window.open(appDocumentPath(href), target ?? '_self', 'noopener')
   })
 }
 
