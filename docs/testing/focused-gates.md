@@ -427,6 +427,8 @@ see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh
 
 The team switcher's avatar sources — the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL — use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
 
+Session renewal refusal classification is covered by the `@nessie/client-core` Turbo `test` gate, with `DATABASE_URL` exported; the local tenant-handoff journey also runs its renewal cases in headless WebKit.
+
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 
 ## Mail and Clients
