@@ -200,7 +200,8 @@ test('TenantHostGate sends a native shell off a tenant host through the shared p
   assert.match(gate, /nativeShellRecoveryHref\(\{/)
   assert.match(gate, /inNativeShell: isNativeShell\(\)/)
   assert.match(gate, /if \(recoveryHref\) window\.location\.replace\(recoveryHref\)/)
-  assert.match(gate, /if \(recoveryHref \|\| !token/)
+  assert.match(gate, /if \(!token \|\| !me\) \{ switched\.current = null; return \}/)
+  assert.match(gate, /if \(recoveryHref \|\| !team\) return/)
 })
 
 // The components must route through the shared decision. Each test below fails
