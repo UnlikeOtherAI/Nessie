@@ -67,6 +67,8 @@ export default defineConfig(({ command, mode }) => {
   const includeFinanceCardsFixture = env.NESSIE_FINANCE_CARDS_E2E_FIXTURE === '1'
   const includeTicketPublicationFixture = env.NESSIE_TICKET_PUBLICATION_E2E_FIXTURE === '1'
   const includeAgentStoreFixture = env.NESSIE_AGENT_STORE_E2E_FIXTURE === '1'
+  const includeReplyBroadcastFixture = env.NESSIE_REPLY_BROADCAST_E2E_FIXTURE === '1'
+  const includeUiCatalogFixture = env.NESSIE_UI_CATALOG_E2E_FIXTURE === '1'
   const includeToolFeedbackFixture = env.NESSIE_TOOL_FEEDBACK_E2E_FIXTURE === '1'
   const includeWorkflowDesignerFixture = env.NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE === '1'
   const includeAgentEmailFixture = env.NESSIE_AGENT_EMAIL_E2E_FIXTURE === '1'
@@ -88,6 +90,12 @@ export default defineConfig(({ command, mode }) => {
   build: { assetsDir: 'admin-assets' },
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
+  ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
+  ...(includeReplyBroadcastFixture ? { optimizeDeps: { entries: ['e2e/reply-broadcast/index.html'] } } : {}),
+  ...(includeAgentSetupFixture || includeAgentStoreFixture ? { optimizeDeps: { entries: [
+    ...(includeAgentSetupFixture ? ['e2e/agent-setup/index.html'] : []),
+    ...(includeAgentStoreFixture ? ['e2e/agent-store/index.html'] : []),
+  ] } } : {}),
   ...(includeAttachmentViewerFixture ? { optimizeDeps: { entries: ['e2e/attachment-viewer/index.html'] } } : {}),
   // CI-only browser fixtures must be explicit preview inputs. Their flags keep
   // them out of ordinary production bundles.
@@ -109,6 +117,9 @@ export default defineConfig(({ command, mode }) => {
     || includeFinanceCardsFixture
     || includeTicketPublicationFixture
     || includeAgentStoreFixture
+    || includeAgentSetupFixture
+    || includeReplyBroadcastFixture
+    || includeUiCatalogFixture
     || includeToolFeedbackFixture
     || includeWorkflowDesignerFixture
     || includePlatformSkillsFixture
@@ -191,6 +202,12 @@ export default defineConfig(({ command, mode }) => {
           ...(includeAgentStoreFixture ? {
             agentStore: resolve(__dirname, 'e2e/agent-store/index.html'),
           } : {}),
+          ...(includeReplyBroadcastFixture ? {
+            replyBroadcast: resolve(__dirname, 'e2e/reply-broadcast/index.html'),
+          } : {}),
+          ...(includeUiCatalogFixture ? {
+            uiCatalog: resolve(__dirname, 'e2e/ui-catalog/index.html'),
+          } : {}),
           ...(includeToolFeedbackFixture ? {
             toolFeedback: resolve(__dirname, 'e2e/tool-feedback/index.html'),
             toolFeedbackRouted: resolve(__dirname, 'e2e/tool-feedback/routed.html'),
@@ -244,7 +261,9 @@ export default defineConfig(({ command, mode }) => {
   } : {}),
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
-    ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture ? { alias: {
+    ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
+      || includeUiCatalogFixture || includeReplyBroadcastFixture
+      || includeAgentSetupFixture || includeAgentStoreFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
       '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),

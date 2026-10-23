@@ -1,0 +1,74 @@
+[
+  {
+    "name": "1280-back-to-origin.png",
+    "beforeSha256": "0f958de895d1ceef691238ba8d09b80dfb8d4e527d08ef759514002b7819e48f",
+    "afterSha256": "0f958de895d1ceef691238ba8d09b80dfb8d4e527d08ef759514002b7819e48f",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-canonical-detail.png",
+    "beforeSha256": "bcd74586bcad1f87652e91f92138c61c934f4aaefad90c267b1003eeb9d26bef",
+    "afterSha256": "bcd74586bcad1f87652e91f92138c61c934f4aaefad90c267b1003eeb9d26bef",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-origin.png",
+    "beforeSha256": "0f958de895d1ceef691238ba8d09b80dfb8d4e527d08ef759514002b7819e48f",
+    "afterSha256": "0f958de895d1ceef691238ba8d09b80dfb8d4e527d08ef759514002b7819e48f",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-reloaded-detail.png",
+    "beforeSha256": "bcd74586bcad1f87652e91f92138c61c934f4aaefad90c267b1003eeb9d26bef",
+    "afterSha256": "bcd74586bcad1f87652e91f92138c61c934f4aaefad90c267b1003eeb9d26bef",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-back-to-origin.png",
+    "beforeSha256": "3c23d8d68dc383d5f36695defcc92b109f8e736aa94be5fd4cd4ccbebeb5ca90",
+    "afterSha256": "3c23d8d68dc383d5f36695defcc92b109f8e736aa94be5fd4cd4ccbebeb5ca90",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-canonical-detail.png",
+    "beforeSha256": "3e3811b774ba5e16143564a4ea513602238e5d14468fd02bab17a5c069e90dff",
+    "afterSha256": "77cbb255046644c5708278bcec1f83f742221f77883d2c820e092320468f10b2",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 40,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-origin.png",
+    "beforeSha256": "3c23d8d68dc383d5f36695defcc92b109f8e736aa94be5fd4cd4ccbebeb5ca90",
+    "afterSha256": "3c23d8d68dc383d5f36695defcc92b109f8e736aa94be5fd4cd4ccbebeb5ca90",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-reloaded-detail.png",
+    "beforeSha256": "77cbb255046644c5708278bcec1f83f742221f77883d2c820e092320468f10b2",
+    "afterSha256": "77cbb255046644c5708278bcec1f83f742221f77883d2c820e092320468f10b2",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  }
+]

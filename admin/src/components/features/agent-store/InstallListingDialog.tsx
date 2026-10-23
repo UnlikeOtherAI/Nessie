@@ -21,23 +21,22 @@ import { AgentVisibilityPicker } from '../agents/AgentVisibilityPicker'
 import { AgentModelField } from '../agents/designer/AgentModelField'
 import { modelOptionSource } from '../agents/designer/model-options'
 import { choosableModelOptions } from '../agents/designer/model-picker-rows'
+import { useInstallDraft } from './useInstallDraft'
 import { agentStoreErrorMessage } from './agent-store-errors'
 import {
-  initialInstallState,
   installBody,
   installGroups,
   toggled,
-  type InstallFormState,
 } from './install-view'
 
 type InstallListingDialogProps = {
   listing: Pick<AgentListingSummary, 'name' | 'slug'>
-  onClose: () => void
+  onClose: () => void | Promise<void>
   open: boolean
 }
 
 type InstallFormProps = {
-  onClose: () => void
+  onClose: () => void | Promise<void>
   options: AgentModelOption[]
   optionsLoading: boolean
   plan: AgentInstallPlan
@@ -57,15 +56,14 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
   const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const install = useInstallAgentListing(slug)
-  const [state, setState] = useState<InstallFormState>(() => initialInstallState(plan, options))
+  const { state, patch, clear, saveError } = useInstallDraft(slug, plan, options)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [nameError, setNameError] = useState<string | undefined>()
   const [modelError, setModelError] = useState(false)
   const groups = installGroups(plan.counts)
-  const patch = (next: Partial<InstallFormState>) => setState((current) => ({ ...current, ...next }))
-  const setInclude = (key: keyof InstallFormState['include'], on: boolean) =>
-    setState((current) => ({ ...current, include: { ...current.include, [key]: on } }))
+  const setInclude = (key: keyof typeof state.include, on: boolean) =>
+    patch({ include: { ...state.include, [key]: on } })
   const grantNames = plan.grants.map((grant) => t(`grant.${grant}`))
 
   const submit = () => {
@@ -79,9 +77,10 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
     setError(null)
     install.mutate(body, {
       onError: (cause) => setError(agentStoreErrorMessage(cause, t, t('install.error'))),
-      onSuccess: (result) => {
+      onSuccess: async (result) => {
+        clear()
         pushToast({ body: t('install.added', { name: result.name }), title: result.name })
-        onClose()
+        await onClose()
         void navigate(`/admin/agents/${result.agentId}`)
       },
     })
@@ -236,7 +235,7 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
         </div>
       ) : null}
 
-      <FormError>{error}</FormError>
+      <FormError>{error ?? saveError}</FormError>
       <FormActions>
         <button
           className="admin-button admin-button-secondary"

@@ -118,3 +118,23 @@ test('toggling returns a new set and leaves the one it was given alone', () => {
   assert.deepEqual([...after], ['a', 'b'])
   assert.deepEqual([...toggled(after, 'a', false)], ['b'])
 })
+
+
+test('install drafts retain choices while current plan and model availability remain authoritative', async () => {
+  const { installChoices, installChoicesSchema, resolveInstallChoices } = await import(
+    '../src/components/features/agent-store/install-draft.js'
+  )
+  const state = { ...initialInstallState(plan(), OPTIONS), name: '', model: OPTIONS[0] ?? null,
+    visibility: 'private' as const }
+  const stored = JSON.parse(JSON.stringify(installChoices(state))) as unknown
+  const parsed = installChoicesSchema.parse(stored)
+  assert.equal(parsed.name, '', 'an unfinished empty name is still a restorable choice')
+  assert.equal('model' in parsed, false, 'model availability records are not persisted')
+  const restored = resolveInstallChoices(parsed, plan({ apps: [], tools: [] }), OPTIONS.slice(1))
+  assert.equal(restored.visibility, 'private')
+  assert.equal(restored.model, null, 'a missing personal subscription must not select a shared model')
+  assert.deepEqual([...restored.apps], [])
+  assert.deepEqual([...restored.tools], [])
+  assert.equal(installBody(restored, plan()), null)
+  assert.equal(installChoicesSchema.safeParse({ ...parsed, visibility: 'owner' }).success, false)
+})

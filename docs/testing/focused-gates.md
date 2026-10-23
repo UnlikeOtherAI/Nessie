@@ -334,6 +334,24 @@ at most 100 referenced subjects and rechecks the original authority after
 remote reads. Profile availability never determines membership; local rosters
 require an active unbound principal in the selected team. The gate covers
 removal, sibling-team refusal, null profiles and withdrawal during a read.
+## Native screen-bar ordering
+
+Run `@nessie/mobile` tests through Turbo with `DATABASE_URL` exported, plus
+mobile TypeScript and scoped ESLint after changing the native partition helper.
+The pure tests check retention separately from authored output order across
+slot budgets 1–4 and infinite width, disabled actions, all descriptor kinds,
+text-primary overflow and pinned Focus/Account.
+
+For rendered changes, use `admin/e2e/header-actions/native-server.mjs` locally
+with a dedicated resolved API/admin port pair and `NESSIE_HEADER_SOURCE_ROOT`
+pointing to the exact base archive or final source root. It serves the actual
+SPA and page publishers with controlled HTTP/WebSocket data. A source-matched
+iOS dev client and Metro load the native renderer; the control endpoint only
+selects fixture data and observes actual published descriptors. Capture the
+changed inline/More states on matching simulator sizes. This native UI gate
+runs locally only, never in CI. The exact exercised matrix and exclusions live
+in [header actions](../design-system/header-actions-audit.md).
+
 ## Native attachment downloads
 
 The bounded authenticated file-export bridge uses `test:file-download` on
@@ -811,3 +829,63 @@ for `@nessie/api`, `@nessie/admin` and `@nessie/client-core`, with `DATABASE_URL
 exported. It covers host validation, signed config/code-exchange continuity, PKCE
 binding and stored refresh URL validation. Browser verification uses the tenant
 handoff journey and UOA's organisation chooser journey on desktop and phone.
+
+## UI source catalog
+
+Developer-only component examples live in `admin/e2e/ui-catalog`. Set
+`NESSIE_UI_CATALOG_E2E_FIXTURE=1` and run
+`pnpm --filter @nessie/admin test:e2e:ui-catalog` with `NESSIE_ADMIN_PORT`
+and an external `UI_CATALOG_SCREENSHOTS` directory. This headless browser
+check starts its own dev server and stays local, never in CI. It covers family previews at 1280/390 pixels,
+field validation, interactive selection, and dialog/menu states.
+
+## Shared embedded tables
+
+Run `node e2e/dashboard-designer/tables.mjs` from `admin/` locally and headless
+for embedded DataTable presentation changes. The actual project dashboard,
+channel dashboard workspace, message embed and Documents reader use the same
+deterministic dataset at 1280px and
+390px: populated/empty, long text, dates, numeric sorting, row limit notice,
+inline and expanded dialog. Set `NESSIE_TABLE_EVIDENCE_DIR` outside the checkout
+for durable screenshots. Compare the same fixture against the base product
+revision and final product revision. Existing default record rendering is
+covered by local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts`.
+Neither command runs in CI.
+
+Channel Files scope facts use `node e2e/dashboard-designer/files.mjs` from
+`admin/`: shared channel and private-assistant routes at both widths. Set
+`NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
+records base markup without expecting the final semantic definition list.
+
+## Reply broadcast control
+
+The local-only `@nessie/admin test:e2e:reply-broadcast` journey verifies the
+actual ThreadInboxCard and ThreadReplyPanel: broadcast routing, keyboard toggle,
+pending and unknown-result freezing, and idempotent retry at 1280/390 pixels.
+See [reply broadcast verification](reply-broadcast.md) for fixture flags and
+matching base/final evidence. It never runs in CI.
+
+### Legacy trigger navigation context
+
+Local-only `pnpm --filter @nessie/admin test:e2e:legacy-trigger-context` checks
+the real SPA's legacy trigger redirect, state preservation through reload,
+replacement history and browser Back at 1280 and 390. Setup and evidence scope:
+[navigation audit](../design-system/navigation-audit.md). No CI browser gate.
+
+### Dashboard tile navigation
+
+Run `pnpm --filter @nessie/admin test:e2e:dashboard-navigation` locally and headless when changing project dashboard tile entry, automatic expansion cleanup, or its Back behavior. Set `NAV_CONSISTENCY_EVIDENCE_DIR` to an absolute external artifact directory and `NAV_CONSISTENCY_PHASE=before|after`. The actual SPA journey covers 1280×900 and 390×900 touch: overview tile → dashboard → Back → reopen/reload → phone resize/reload. It asserts transition rectangle consumption and history length; this journey does not assert unrelated state/hash fields, whose preservation at the dashboard call site is source-reviewed. It does not run in CI. See [captured journeys](../design-system/evidence/navigation/README.md).
+
+### Agent Store install drafts
+
+`pnpm exec turbo run test:agent-install-draft --filter=@nessie/admin` checks
+serialized editable choices against current install plans and model availability.
+Its only built runtime dependency is schemas; these are unit tests without a
+database. Actual account-setup return, modal reopening, close and successful
+creation/install clearing belong to the local account-return browser journey.
+
+### Agent model account navigation
+
+Local-only `pnpm --filter @nessie/admin test:e2e:model-account-navigation` exercises the shared model account doorway in actual new-agent, existing-agent, and store install consumers. It covers desktop/phone, direct/More options placements, model-only views, draft return, completion and clearing. Set `MODEL_NAV_EVIDENCE_DIR` to an absolute external path; `MODEL_NAV_PHASE=before` characterizes the PR base, while the default `after` asserts the repaired journey. See [fixture scope](model-account-navigation.md). Never add this browser suite to CI.
+
+`pnpm exec turbo run test:navigation-motion --filter=@nessie/admin` is the pure source/motion gate for stack and dashboard transitions. It verifies single-layout rectangle cleanup returns before expansion, split-layout completion spends the rectangle, cancellation stops a departed entry, and the existing layout-effect timing. It makes no database calls and does not replace the actual dashboard browser journey.

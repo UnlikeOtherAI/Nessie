@@ -1,0 +1,55 @@
+{
+  "selection": {
+    "family": "crm",
+    "directory": "businesses"
+  },
+  "path": "/comms/businesses",
+  "setup": null,
+  "generation": 1792784902341,
+  "descriptor": {
+    "layer": "comms:1:comms:comms-businesses",
+    "bar": {
+      "title": "Businesses",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to Clients"
+      },
+      "items": [
+        {
+          "id": "record-fields",
+          "label": "Fields",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 60,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "link",
+          "href": "/comms/fields/businesses",
+          "external": false
+        },
+        {
+          "id": "add-record",
+          "label": "Add business",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "shell": null,
+    "path": "/comms/businesses"
+  }
+}

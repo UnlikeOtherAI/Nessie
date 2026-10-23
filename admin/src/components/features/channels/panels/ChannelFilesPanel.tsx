@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { ChannelRecord } from '../../../../lib/api-client'
+import { Card } from '../../../shared/Card'
+import { KeyValueList } from '../../../shared/KeyValueList'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 
 /**
@@ -55,28 +57,25 @@ export const ChannelFilesPanel = ({
       </div>
     </section>
 
-    <aside className="admin-card p-4">
+    <Card as="aside">
       <SectionLabel>{t('files.scope')}</SectionLabel>
-      <div className="mt-4 grid gap-3 text-sm">
-        <div className="rounded-lg border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-3">
-          <div className="text-[color:var(--tx3)]">{t('files.surface')}</div>
-          <div className="mt-1 font-semibold text-[var(--tx)]">
-            {isConversationSurface ? t('files.conversation') : t('files.channel')}
-          </div>
-        </div>
-        <div className="rounded-lg border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-3">
-          <div className="text-[color:var(--tx3)]">{t('files.owner')}</div>
-          <div className="mt-1 font-semibold text-[var(--tx)]">
-            {isPersonalAssistantConversation
+      <KeyValueList
+        className="mt-4"
+        items={[
+          {
+            label: t('files.surface'),
+            value: isConversationSurface ? t('files.conversation') : t('files.channel'),
+          },
+          {
+            label: t('files.owner'),
+            value: isPersonalAssistantConversation
               ? t('files.personalAssistantDm')
-              : activeChannel?.label ?? t('files.currentChannel')}
-          </div>
-        </div>
-        <div className="rounded-lg border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-3 text-[color:var(--tx2)]">
-          {t('files.scopeDescription')}
-        </div>
-      </div>
-    </aside>
+              : activeChannel?.label ?? t('files.currentChannel'),
+          },
+        ]}
+      />
+      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('files.scopeDescription')}</p>
+    </Card>
   </div>
   )
 }

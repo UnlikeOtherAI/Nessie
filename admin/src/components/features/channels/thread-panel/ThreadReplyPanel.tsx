@@ -19,6 +19,7 @@ import type { MentionEntity } from '../../../shared/MentionInput'
 import type { AvatarSources } from '../../../shared/UserAvatar'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { useMessageJump } from '../useMessageJump'
+import { AlsoSendToChannel } from '../AlsoSendToChannel'
 import { ChannelComposer } from '../ChannelComposer'
 import { ChannelMessageFeed } from '../ChannelMessageFeed'
 import { buildFeedItems } from '../channel-feed'
@@ -361,16 +362,13 @@ export const ThreadReplyPanel = ({
               </div>
             ) : (
               <>
-                <label className="flex flex-shrink-0 items-center gap-2 px-5 pb-1 text-xs text-[color:var(--tx2)]">
-                  <input
-                    checked={alsoSendToChannel}
-                    disabled={isSendPending || hasUnresolvedAttempt}
-                    className="accent-[var(--accent)]"
-                    onChange={(event) => setAlsoSendToChannel(event.target.checked)}
-                    type="checkbox"
-                  />
-                  {t('thread.alsoSendTo', { channel: channelLabel(activeChannel) })}
-                </label>
+                <AlsoSendToChannel
+                  checked={alsoSendToChannel}
+                  disabled={isSendPending || hasUnresolvedAttempt}
+                  label={t('thread.alsoSendTo', { channel: channelLabel(activeChannel) })}
+                  className="flex-shrink-0"
+                  onChange={setAlsoSendToChannel}
+                />
                 <ChannelComposer
                   attachments={attachments}
                   executorLeaseIndicator={executorLeaseIndicator}

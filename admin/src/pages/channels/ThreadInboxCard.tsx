@@ -15,6 +15,7 @@ import {
 import type { ThreadActivity } from '../../facades/threads/activity-hooks'
 import { replyComposerDraftKey } from '../../components/features/channels/composer-draft'
 import { useChannelComposer } from '../../components/features/channels/useChannelComposer'
+import { AlsoSendToChannel } from '../../components/features/channels/AlsoSendToChannel'
 import { ChannelComposer } from '../../components/features/channels/ChannelComposer'
 import { ChannelMessageFeed } from '../../components/features/channels/ChannelMessageFeed'
 import { buildFeedItems } from '../../components/features/channels/channel-feed'
@@ -259,16 +260,12 @@ export const ThreadInboxCard = ({
             onStartEdit={messageActions.startEdit}
             onSubmitEdit={(messageId) => void messageActions.submitEdit(messageId)}
           />
-          <label className="flex items-center gap-2 px-5 pb-1 text-xs text-[color:var(--tx2)]">
-            <input
-              checked={alsoSendToChannel}
-              className="accent-[var(--accent)]"
-              disabled={composer.isSendPending || composer.hasUnresolvedAttempt}
-              onChange={(event) => setAlsoSendToChannel(event.target.checked)}
-              type="checkbox"
-            />
-            {t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
-          </label>
+          <AlsoSendToChannel
+            checked={alsoSendToChannel}
+            disabled={composer.isSendPending || composer.hasUnresolvedAttempt}
+            label={t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
+            onChange={setAlsoSendToChannel}
+          />
           <ChannelComposer
             attachments={composer.attachments}
             inviteErrors={composer.inviteErrors}

@@ -1,0 +1,114 @@
+{
+  "selection": {
+    "family": "skills",
+    "published": false,
+    "folder": false
+  },
+  "path": "/admin/advanced/skills/71000000-0000-4000-8000-000000000001",
+  "setup": null,
+  "generation": 1,
+  "descriptor": {
+    "layer": "admin:2:admin:platform-skill",
+    "bar": {
+      "title": "Browser automation",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Skills"
+      },
+      "items": [
+        {
+          "id": "new-document",
+          "label": "New document",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "new-folder",
+          "label": "New folder",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 70,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "details",
+          "label": "Skill details",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 60,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "check",
+          "label": "Check content",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 85,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "publish",
+          "label": "Publish skill",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 80,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "site-agent-help",
+          "label": "Show help",
+          "accessibilityLabel": null,
+          "icon": "circleHelp",
+          "priority": 0,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "path": "/admin/advanced/skills/71000000-0000-4000-8000-000000000001"
+  }
+}

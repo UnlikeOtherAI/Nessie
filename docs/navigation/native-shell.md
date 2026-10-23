@@ -124,7 +124,11 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   carry Recents and Alerts; account and Focus appear on the Channels menu alone.
   Tablet shell rows also carry history, search and help. Phones allocate
   trailing slots from width and leading kind, reserve More whenever items
-  overflow, and pin account/Focus when present. Native buttons open the shared
+  overflow, and pin account/Focus when present. Primary, collapse and priority
+  select which page actions fit; retained actions and More entries keep their
+  descriptor declaration order. Account/Focus retain their fixed trailing
+  placement. A text primary still consumes two slots and may overflow in the
+  smallest detail row. Native buttons open the shared
   React page-header menu below the native band,
   aligned to the WebView right edge on phones and tablets. There are no native
   action sheets for header menus or the iPhone More tab. More carries only the
