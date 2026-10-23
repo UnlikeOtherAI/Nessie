@@ -73,6 +73,15 @@ try {
     }
     await page.locator('#control').scrollIntoViewIfNeeded()
     await page.screenshot({ path: resolve(output, `control-${width}.png`) })
+    await page.goto(`${origin}/site-agents`)
+    const setup = page.getByRole('link', { name: 'Set up a site agent', exact: true })
+    await setup.waitFor()
+    assert.equal(await setup.getAttribute('href'),
+      `https://${before ? 'app.' : ''}nessie.works/admin/site-agents`)
+    await page.evaluate(() => document.fonts.ready)
+    const rejectCookies = page.getByRole('button', { name: /reject non-essential/i })
+    if (await rejectCookies.isVisible()) await rejectCookies.click()
+    await page.screenshot({ path: resolve(output, `site-agents-${width}.png`), fullPage: true })
     assert.deepEqual(errors, [])
     await context.close()
     console.log(`Homepage entry ${before ? 'before' : 'after'}: ${width}px passed.`)
