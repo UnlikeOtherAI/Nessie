@@ -98,7 +98,7 @@ Before any product edit, capture actual base and final routes at 1280px and
 | Channel Files | Channel/conversation entry → Files; channel and private-assistant scope; narrow stacked layout | Actual channel route; inspect reachability before adding fixtures |
 | Browser cards | Settings browser home → personal/team sessions → saved logins; empty/loading/connected/error and logins visible | `admin/e2e/browser-cloud/run.mjs`, browser-cloud-validation fixture |
 | Agent/channel panels | Open conversation → agent panel; available/unavailable and personal assistant presence | `admin/e2e/channel-agent-controls/run.mjs` |
-| Dashboard table (deferred) | Project → dashboard → populated table → expand dialog; empty/limited rows and overflow | `admin/e2e/dashboard-designer/run.mjs` |
+| Embedded tables | Project dashboard, channel workspace, message and Documents reader → table → expand dialog; empty/limited rows and overflow | `admin/e2e/dashboard-designer/run.mjs` |
 | Ops health (candidate) | Authorized Admin entry → health; populated/empty/problem groups | Actual authorized route; no coverage asserted |
 
 Screenshots must show complete changed journeys and states directly in the

@@ -23,6 +23,8 @@ type StatWidget = z.infer<typeof StatWidgetSchema>
 type TableWidget = z.infer<typeof TableWidgetSchema>
 type StatusWidget = z.infer<typeof StatusWidgetSchema>
 
+type IndexedDashboardRow = { values: DashboardDataset['rows'][number]; index: number }
+
 /** The newest row is the current value; a stat reads the tail of a series. */
 const latestRow = (dataset: DashboardDataset) => dataset.rows[dataset.rows.length - 1]
 
@@ -126,7 +128,7 @@ export const TableWidgetView = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <DataTable
+      <DataTable<IndexedDashboardRow>
         columns={binding.columns.map((column) => ({
           key: column.key,
           header: column.label,
