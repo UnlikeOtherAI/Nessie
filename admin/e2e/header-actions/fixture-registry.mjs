@@ -1,5 +1,6 @@
-import { createDashboardFixture, dashboardPath } from '../dashboard-designer/fixtures.mjs'
-import { createReadCacheFixtures, ids } from '../read-cache/fixtures.mjs'
+import { createDashboardHeaderFixture } from './dashboard-fixture.mjs'
+import { createBoardHeaderFixture } from './board-fixture.mjs'
+import { createReadCacheFixtures } from '../read-cache/fixtures.mjs'
 import { createMailCrmHeaderFixture } from './mail-crm-fixture.mjs'
 import { createPlatformHeaderFixture } from './platform-fixture.mjs'
 import { createAgentHeaderFixture } from './agent-fixture.mjs'
@@ -11,10 +12,9 @@ import { createTriggerHeaderFixture } from './trigger-detail-fixture.mjs'
 /** Each case renders its owning SPA page, never an authored descriptor imitation. */
 export const createHeaderFixture = async (selection = { family: 'dashboard' }) => {
   switch (selection.family) {
-    case 'dashboard': return { ...createDashboardFixture(), path: dashboardPath }
+    case 'dashboard': return createDashboardHeaderFixture(selection)
     case 'channel': return createChannelHeaderFixture(selection)
-    case 'board': return { ...createReadCacheFixtures({ navigationStyle: 'classic' }),
-      path: `/projects/${ids.project}/boards/${ids.board}` }
+    case 'board': return createBoardHeaderFixture(selection)
     case 'shell': return { ...createReadCacheFixtures({ navigationStyle: 'classic' }), path: '/channels' }
     case 'mail': case 'crm': return createMailCrmHeaderFixture(selection)
     case 'skills': return createPlatformHeaderFixture(selection)
