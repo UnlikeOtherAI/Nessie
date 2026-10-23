@@ -17,7 +17,8 @@ export const createChannelHeaderFixture = ({ state = 'joined' } = {}) => {
     visibility: assistant ? 'private' : 'team', ownerUserId: assistant ? ids.user : null,
     agentKind: assistant ? 'personal_assistant' : 'shared', surfacePolicy: assistant ? 'dm_only' : 'shared',
     browserEnabled: true, channelIds: [ids.channel], homeChannelId: ids.channel, systemManaged: assistant,
-    todosEnabled: false, createdAt: channel.createdAt, updatedAt: channel.updatedAt, lastActivityAt: channel.createdAt })
+    todosEnabled: false, createdAt: channel.createdAt, updatedAt: channel.updatedAt,
+    lastActivityAt: channel.createdAt })
   const fallback = createDashboardFixture({ workspaceChannel: true, personalAssistant: assistant })
   return {
     ...fallback, path: `/channels/${ids.channel}/threads/${ids.thread}`, channel, agent,
