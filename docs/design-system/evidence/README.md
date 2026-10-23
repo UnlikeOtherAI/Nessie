@@ -75,7 +75,7 @@ Files at desktop 1280×900 and phone 390×900, plus a scrolled Scope view on eac
 phone host. The extra phone views show the entire old description box and final
 unboxed explanation above the bottom navigation. The initial views retain the
 full page context. Before/After use the same base and integrated product sources
-as the table captures; the final Files harness is `c74ef2e7c2`.
+as the table captures, with the final runner's additional scrolled-Scope captures.
 
 All six states in each phase passed headlessly on Maxis using Chrome, Nebula and
 en-GB. The expected visual change removes nested fact boxes and uses the shared
