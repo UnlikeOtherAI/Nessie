@@ -34,13 +34,16 @@ state field had a demonstrated user-visible consumer.
 
 ## Pending consumer verification
 
-The independent browser owner is checking actual trigger selection and dashboard
-arrival at 1280 and 390 pixels, including history, state and fragment preservation.
+The actual dashboard arrival journey passed at 1280 and 390 pixels on PR base
+and final source, including origin Back, rectangle cleanup, phone reload and
+rotation. Its [evidence ledger](evidence/navigation/README.md) records source
+provenance and limitations. The legacy trigger journey's navigation assertions
+also passed both widths; settled-history screenshots are being refreshed after
+correcting the synthetic pagination envelope.
 The actual PR-base phone journey retained `expandFrom` through reload. Rotating
 that entry to desktop consumed it through the split-layout expansion path.
 The corrected single-layout arrival consumes the unused rectangle after stack
-settlement without running tile motion. Matching final browser verification
-is pending.
+settlement without running tile motion. Final browser verification passed.
 
 Actual baseline model-account journeys at both widths confirmed that the
 subscription popup preserved input, while the adjacent in-app link demanded
@@ -51,9 +54,11 @@ state. Existing-agent guards remain. Final account-return verification is pendin
 
 Before screenshots use PR base `c004348f7c26cf22320839e6be87bbb18ed1874b`;
 the extension implementation base is `8ebd915d2b753bc1fe1712bcd22b0bfaa49db856`.
-Maxis scoped ESLint passed for both corrected pages. The navigation totality
-gate passed: 195 router paths, 138 surface rows, 11 seeded shadows and no dead
-rows. No new navigation browser results are claimed by this source ledger.
+Maxis scoped ESLint passed for the modified product sources and trigger runner.
+The navigation totality gate passed: 195 router paths, 138 surface rows,
+11 seeded shadows and no dead rows. Admin TypeScript, including the e2e fixture
+sources, passed. The focused Turbo install-draft gate passed all eight unit
+tests with no skips; it checks current model/plan authority, not a database.
 
 The local-only `pnpm --filter @nessie/admin test:e2e:legacy-trigger-context`
 runner uses the actual SPA with controlled HTTP responses. Set
