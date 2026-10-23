@@ -46,7 +46,7 @@ type ExternalAuthExchange = (input: {
   providerId: string
   redirectUri: string
   organizationId?: string
-    theme?: string
+  theme?: string
 }) => Promise<void>
 
 export const completeExternalAuthCallback = async (input: {

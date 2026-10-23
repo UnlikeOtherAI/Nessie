@@ -136,10 +136,12 @@ const run = async (browser, scenario, width) => {
         authorizations += 1
         assert.equal(url.searchParams.get('redirectUri'), `${APP}/login`)
         assert.equal(url.searchParams.get('teamHint'), TARGET.teamId)
+        assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
         return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
       }
       if (path === '/api/auth/session' && reauthorizing) {
         exchanges += 1
+        assert.equal(request.postDataJSON().organizationId, TARGET.organizationId)
         await exchangeGate
         assert.deepEqual(request.postDataJSON().expectedTeam,
           { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
