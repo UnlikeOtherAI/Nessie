@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { isAbsolute, relative, resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const directory = process.env.MODEL_NAV_EVIDENCE_DIR
+assert.ok(directory && isAbsolute(directory), 'Set absolute external MODEL_NAV_EVIDENCE_DIR')
+assert.ok(relative(REPO_ROOT, resolve(directory)).startsWith('..'), 'Evidence must survive checkout removal')
+const server = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+const results = []
+try {
+  await mkdir(directory, { recursive: true })
+  for (const width of [1280, 390]) {
+    for (const consumer of ['new-agent', 'install']) {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
+        locale: 'en-GB', reducedMotion: 'reduce' })
+      await context.addInitScript(() => {
+        localStorage.setItem('nessie.theme.choice', 'nebula')
+        localStorage.setItem('nessie.theme.applied', 'nebula')
+      })
+      const errors = []
+      context.on('page', page => page.on('pageerror', error => errors.push(String(error))))
+      const fixture = consumer === 'new-agent' ? 'agent-setup' : 'agent-store'
+      const query = consumer === 'new-agent' ? 'scenario=new&mode=configure&levels=none' : 'at=/admin/agent-store'
+      const base = `${ADMIN_URL}/e2e/${fixture}/index.html?navigation=1&unlinked=1&${query}`
+      // Preserve the real popup and its requested URL; serve the same actual ConnectionsPage
+      // through the local-only fixture instead of requiring a running authenticated API.
+      const popupRequests = []
+      await context.route('**/settings/accounts?tab=ai', async route => {
+        if (!route.request().isNavigationRequest()) return route.continue()
+        popupRequests.push(route.request().url())
+        await route.fulfill({ status: 302, headers: { location: `${base}&at=${encodeURIComponent('/settings/accounts?tab=ai')}` } })
+      })
+      const page = await context.newPage()
+      page.setDefaultTimeout(60_000)
+      page.setDefaultNavigationTimeout(180_000)
+      const shot = async (target, state) => {
+        await target.evaluate(() => document.fonts.ready)
+        await target.screenshot({ path: resolve(directory, `before-model-${width}-${consumer}-${state}.png`),
+          animations: 'disabled', caret: 'hide' })
+      }
+      await page.goto(base)
+      let form
+      if (consumer === 'new-agent') {
+        await page.locator('#agent-name').fill('Account setup draft')
+        await page.locator('#agent-system-prompt').fill('Keep these instructions while I connect my model account.')
+        form = page
+      } else {
+        await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+        form = page.getByTestId('install-listing-form')
+        await form.getByLabel('Name').fill('Account setup draft')
+        await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).click()
+        await form.getByLabel('What it learned (6)').uncheck()
+      }
+      const name = consumer === 'new-agent' ? page.locator('#agent-name') : form.getByLabel('Name')
+      await form.getByRole('combobox').first().click()
+      await shot(page, 'model-menu')
+      const popupPromise = context.waitForEvent('page')
+      await page.getByRole('option', { name: 'Link a personal subscription…', exact: true }).click()
+      const popup = await popupPromise
+      await popup.waitForLoadState('domcontentloaded')
+      await popup.getByText('No personal subscriptions linked', { exact: true }).waitFor()
+      assert.equal(popupRequests.length, 1, 'combobox opens a real new document at the canonical accounts URL')
+      await shot(popup, 'accounts-new-tab')
+      assert.equal(await name.inputValue(), 'Account setup draft', 'original form stays intact while popup is open')
+      await shot(page, 'original-draft')
+      await popup.close()
+      await form.getByRole('link', { name: 'Connected accounts', exact: true }).click()
+      let sameTab
+      if (consumer === 'new-agent') {
+        const guard = page.getByRole('dialog', { name: 'Discard your changes?' })
+        await guard.waitFor()
+        await shot(page, 'same-tab-leave-guard')
+        await guard.getByRole('button', { name: 'Stay', exact: true }).click()
+        assert.equal(await name.inputValue(), 'Account setup draft')
+        sameTab = 'guard requires discard to leave'
+      } else {
+        await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
+        await shot(page, 'same-tab-accounts')
+        await page.evaluate(() => window.__agentStoreRouter.navigate(-1))
+        await page.getByTestId('agent-listing-card-refund-desk').waitFor()
+        assert.equal(await page.getByTestId('install-listing-form').count(), 0, 'Back does not restore local install modal')
+        await shot(page, 'back-modal-lost')
+        sameTab = 'Back loses install modal and local draft'
+      }
+      assert.deepEqual(errors, [], 'no uncaught browser errors')
+      results.push({ width, consumer, popupPreservesDraft: true, popupUrl: popupRequests[0], sameTab })
+      await context.close()
+    }
+  }
+  await writeFile(resolve(directory, 'before-model-results.json'), `${JSON.stringify(results, null, 2)}\n`)
+} finally {
+  await browser.close()
+  await stopProcess(server)
+}
