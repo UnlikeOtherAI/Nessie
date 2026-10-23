@@ -89,6 +89,8 @@ export default defineConfig(({ command, mode }) => {
   plugins: [react(), tailwindcss()],
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
+  ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
+  ...(includeReplyBroadcastFixture ? { optimizeDeps: { entries: ['e2e/reply-broadcast/index.html'] } } : {}),
   ...(includeAttachmentViewerFixture ? { optimizeDeps: { entries: ['e2e/attachment-viewer/index.html'] } } : {}),
   // CI-only browser fixtures must be explicit preview inputs. Their flags keep
   // them out of ordinary production bundles.
