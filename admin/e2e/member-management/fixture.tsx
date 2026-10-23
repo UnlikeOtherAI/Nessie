@@ -37,9 +37,10 @@ const SALES_RULE_ID = '10000000-0000-4000-8000-000000000020'
 // that needs a session: an instance with automatic team access switched on,
 // which is what offers the Automatic team access tab at all.
 const TOKEN_KEY = 'nessie.admin.token'
-if (params.has('signedIn')) {
+if (params.has('signedIn') || params.has('uoaActive')) {
   const me = {
-    auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'local-bootstrap' as const },
+    auth: { autoRedirectToSso: false, providerId: 'uoa',
+      providerType: params.has('uoaActive') ? 'uoa' as const : 'local-bootstrap' as const },
     context: {
       bootstrapMode: false,
       organizationId: '10000000-0000-4000-8000-000000000021',
@@ -47,6 +48,9 @@ if (params.has('signedIn')) {
       teamId: DESIGN_ID,
     },
     features: { automaticMembership: true },
+    ...(params.has('uoaActive') ? { uoaTeams: [{ active: true,
+      label: 'Design', organizationId: '10000000-0000-4000-8000-000000000021',
+      teamId: 'uoa-design-team' }] } : {}),
     session: { issuedAt: '2026-09-12T10:00:00.000Z', sessionId: 'member-management-e2e' },
     user: {
       displayName: 'Ada Admin', email: 'ada@example.test', id: '10000000-0000-4000-8000-000000000023',
@@ -248,7 +252,7 @@ createRoot(root).render(
       <SessionReady><ToastProvider>
         <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           <div className="flex justify-end p-3"><AlertsBell /></div>
-          <MembersRosterPanel scope={scope} team={team} />
+          <MembersRosterPanel scope={scope} team={params.has('uoaActive') ? undefined : team} />
         </main>
       </ToastProvider></SessionReady>
     </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>

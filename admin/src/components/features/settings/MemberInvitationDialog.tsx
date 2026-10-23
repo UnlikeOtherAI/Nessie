@@ -20,7 +20,7 @@ import {
 } from '../../../facades/users/member-roster'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
-import { activeTeam, teamsFromMe } from '../../../lib/teams'
+import { activeTeam } from '../../../lib/teams'
 import { invitationSentToast, memberAddedToast } from './member-roster-feedback'
 
 type InviteMode = 'existing' | 'workspace'
@@ -58,7 +58,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   // closes; a URL parameter would outlive the dialog and collide with the page.
   const [mode, setMode] = useState<InviteMode>('existing')
   const emailRef = useRef<HTMLInputElement | null>(null)
-  const currentTeam = teamsFromMe(me).find((candidate) => candidate.teamId === me?.context.teamId)
+  const currentTeam = activeTeam(me)
   const invitationTeam = team ?? (currentTeam ? { id: currentTeam.teamId, name: currentTeam.label } : undefined)
   const candidates = useTeamMemberCandidates(
     debouncedCandidateQuery,
