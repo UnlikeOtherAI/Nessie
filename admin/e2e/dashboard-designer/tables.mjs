@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -70,6 +70,13 @@ try {
         }
         const name = `${width}-${host}-${tableState}`
         await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-inline.png`) })
+        await writeFile(resolve(output, `${name}-geometry.json`), JSON.stringify(await table.evaluate((element) =>
+          [...element.querySelectorAll('th, td')].map((cell) => {
+            const rect = cell.getBoundingClientRect()
+            const style = getComputedStyle(cell)
+            return { text: cell.textContent, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+              font: style.font, lineHeight: style.lineHeight, padding: style.padding, border: style.border }
+          })), null, 2))
         if (tableState === 'populated') {
           await table.locator('..').evaluate((viewport) => viewport.scrollTo({ top: viewport.scrollHeight, left: viewport.scrollWidth }))
           await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-scrolled.png`) })
@@ -78,6 +85,9 @@ try {
         await page.getByRole('button', { name: 'Expand Delivery evidence', exact: true }).last().click()
         const dialog = page.getByRole('dialog', { name: 'Delivery evidence', exact: true })
         await dialog.waitFor()
+        await dialog.evaluate(async (element) => {
+          await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)))
+        })
         await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-expanded.png`) })
         await page.keyboard.press('Escape')
         await dialog.waitFor({ state: 'hidden' })
