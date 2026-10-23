@@ -131,7 +131,8 @@ images remains required: a screenshot file is not proof its layout is correct.
 
 The [surfaces audit](surfaces-audit.md) records table, list, container and layout
 findings and their delivery status. The [controls audit](controls-audit.md)
-records form, selection and feedback findings. Those ledgers distinguish a
+records form, selection and feedback findings. The [navigation audit](navigation-audit.md)
+tracks route actions, Back, tabs and arrival state. Those ledgers distinguish a
 confirmed duplication from a candidate that still needs behavior and visual
 comparison.
 
