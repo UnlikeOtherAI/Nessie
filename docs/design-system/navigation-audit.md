@@ -1,0 +1,52 @@
+# Navigation consistency audit
+
+This source audit follows the [navigation contract](../navigation/overview.md).
+The [app map](app-map.md) inventories route declarations and source families;
+it does not establish rendered coverage. Header slots and action ordering belong
+to the separate header audit. Native applications were not built or exercised.
+
+## Owners and boundaries
+
+| Concern | Canonical source | Review result |
+| --- | --- | --- |
+| Route entrypoints and classification | `admin/src/router.tsx`, `router-clients-routes.tsx`, `navigation/surfaces.ts` and family registries | Composition and declared surface coverage are checked by `lint:navigation-surfaces`. |
+| Person actions | `admin/src/navigation/useOpenRoute.ts:8` | Direct `useNavigate` calls remain in this framework adapter, `redirect.ts` and `PhoneNavigationProvider.tsx`; similarly named DM hooks are domain doorways, not router bypasses. |
+| Automatic replacements | `admin/src/navigation/redirect.ts:17` | Waits for settlement and rejects a stale location/team. Two consumers corrected below. |
+| Back | `admin/src/components/shared/ScreenHeader.tsx:161` | The effective Back resolves through the framework; a page supplying a fallback callback alone is not evidence that it bypasses the resolver. Flow/panel ownership is deliberate. |
+| In-page tabs | `admin/src/navigation/useTabParam.ts:40` | URL-backed replacement retains entry state. `TabBar` owns presentation; it does not own route history. |
+| Document breadcrumbs and column browsing | `admin/src/components/features/knowledge/KnowledgeDocumentPane.tsx:130` | Breadcrumbs call the owning `browseTo`/`openPagePath` APIs. Columns and pushed screens are distinct layout contracts. |
+| Dashboard tile navigation | `admin/src/components/features/projects/ProjectNavigationTiles.tsx:85` | The tile uses `useOpenRoute` and includes its rectangle on both phone and desktop. Arrival cleanup requires an actual phone/reload/rotation check. |
+| External document navigation | OAuth, tenant handoff and billing entrypoints | Full-document redirects are legitimate where authentication or another origin owns the next step. A raw location call is not sufficient evidence of an internal navigation defect. |
+
+## Confirmed corrections
+
+1. `admin/src/pages/TriggersPage.tsx:43`: legacy `?trigger=` selection was
+   an effect calling the person-action dispatcher. It now uses `useRedirect`
+   and forwards incoming location state to the canonical detail address.
+2. `admin/src/pages/project/ProjectDashboardPage.tsx:105`: completed tile
+   expansion used the person-action dispatcher and discarded all route state
+   and the URL fragment. Cleanup now uses `useRedirect`, keeps pathname/query/
+   fragment and removes only `expandFrom` from a copied state object.
+
+Both corrections preserve the existing screen appearance. They implement the
+standing automatic-navigation contract; no assertion is made that every lost
+state field had a demonstrated user-visible consumer.
+
+## Pending consumer verification
+
+The independent browser owner is checking actual trigger selection and dashboard
+arrival at 1280 and 390 pixels, including history, state and fragment preservation.
+The phone tile attaches `expandFrom`, while its dashboard skips the expansion;
+source inspection establishes retention but does not yet establish a stale
+animation after reload/rotation. Any correction depends on that reproduction.
+
+The model chooser's subscription action in
+`admin/src/components/features/agents/designer/AgentModelField.tsx:100` opens a
+new browser tab, while its adjacent Connections link uses internal navigation.
+The real agent setup journey must establish draft restoration and destination
+behavior before this candidate is changed. Its install-dialog consumer also
+needs consideration because leaving a modal can discard unfinished input.
+
+Before screenshots use PR base `c004348f7c26cf22320839e6be87bbb18ed1874b`;
+the extension implementation base is `8ebd915d2b753bc1fe1712bcd22b0bfaa49db856`.
+No new navigation browser results are claimed by this source ledger.
