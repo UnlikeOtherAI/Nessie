@@ -162,7 +162,8 @@ export const registerAuthLoginRoute = (
         })
         const { identity } = exchange
         const uoaSession = provider.type === 'uoa' ? exchange.uoaSession : undefined
-        if (body.organizationId && resolveExternalTeamSelection(uoaSession?.identity.team).organizationId !== body.organizationId) {
+        if (body.organizationId
+          && resolveExternalTeamSelection(uoaSession?.identity.team).organizationId !== body.organizationId) {
           throw new Error('UnlikeOtherAI returned a different organization.')
         }
         if (uoaSession) await persistUoaExchangeAssurance(prisma, uoaSession, deps.encryptionKeyRing)
