@@ -126,3 +126,20 @@ matching base/final captures from their feature journeys.
 The screenshot runner also asserts field error association, checkbox selection,
 Escape dismissal, and absence of page exceptions. Reviewing the generated
 images remains required: a screenshot file is not proof its layout is correct.
+
+## Audit and delivery status
+
+The [surfaces audit](surfaces-audit.md) records table, list, container and layout
+findings and their delivery status. The [controls audit](controls-audit.md)
+records form, selection and feedback findings. Those ledgers distinguish a
+confirmed duplication from a candidate that still needs behavior and visual
+comparison.
+
+The app map covers source declarations across admin, public web, reusable
+packages and native boundaries. It is not a claim that every screen has been
+visually exercised. The catalog preview was rendered headlessly on Windows
+Maxis at desktop 1280 and touch-enabled phone 390 pixels with the Classic
+palette: all 22 family/overlay captures were inspected. Field error association,
+checkbox selection and overlay dismissal passed without page exceptions.
+Product before/after verification belongs to the actual-consumer journeys in
+the audit ledgers; native application behavior was not tested by this preview.
