@@ -18,8 +18,13 @@ export const createHeaderFixture = async (selection = { family: 'dashboard' }) =
     case 'shell': {
       const fixture = createReadCacheFixtures({ navigationStyle: 'classic' })
       return { ...fixture, path: '/channels', respond: async (route, request = route.request()) => {
+        const path = new URL(request.url()).pathname
+        // No fixture avatar: 404 takes the real initials fallback; 204 creates an empty image blob.
+        if (path.startsWith('/api/users/') && path.endsWith('/avatar')) {
+          return route.fulfill({ status: 404, body: '' })
+        }
         // A team with no rooms stays on Channels, whose native shell includes Account.
-        if (selection.empty && new URL(request.url()).pathname === '/api/channels') {
+        if (selection.empty && path === '/api/channels') {
           return route.fulfill({ json: { data: [] } })
         }
         return fixture.respond(route, request)
