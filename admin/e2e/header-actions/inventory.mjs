@@ -19,14 +19,16 @@ for (const path of files) {
   const field = (node, name) => node.properties.find((property) =>
     ts.isPropertyAssignment(property) && property.name.getText(source).replaceAll(/["']/g, '') === name)?.initializer
   const literal = (node) => node && (ts.isStringLiteral(node) || ts.isNumericLiteral(node)
-    || node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) ? node.getText(source) : undefined
+    || node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword)
+    ? node.getText(source) : undefined
   const action = (node) => {
     if (!ts.isObjectLiteralExpression(node)) return []
     const id = literal(field(node, 'id'))
     const priority = literal(field(node, 'priority'))
     if (!id || priority === undefined) return []
     return [{ id, priority: Number(priority), primary: literal(field(node, 'primary')) === 'true',
-      collapse: literal(field(node, 'collapse')), line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1 }]
+      collapse: literal(field(node, 'collapse')),
+      line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1 }]
   }
   const flatten = (node) => {
     if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap(flatten)
@@ -48,7 +50,8 @@ for (const path of files) {
         const sorted = actions.slice().sort((a, b) => Number(b.primary) - Number(a.primary)
           || Number(b.collapse === "'never'") - Number(a.collapse === "'never'") || b.priority - a.priority)
         if (!nested && sorted.some((row, index) => row !== actions[index])) {
-          groups.push({ path: path.slice(root.length + 1), line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+          groups.push({ path: path.slice(root.length + 1).replaceAll('\\', '/'),
+            line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1,
             actions, ranked: sorted.map((row) => row.id) })
         }
       }
