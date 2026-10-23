@@ -44,6 +44,7 @@ import '../../src/styles.css'
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'store'
 const navigationJourney = params.get('navigation') === '1'
+const basename = params.get('basename') ?? '/'
 const superAdmin = params.get('superAdmin') === '1'
 const role = params.get('role') ?? 'member'
 
@@ -127,7 +128,7 @@ const routeDefinitions = [
 ]
 const router = createMemoryRouter(navigationJourney
   ? [{ element: <NavigationFixtureFrame />, children: routeDefinitions }] : routeDefinitions,
-{ initialEntries: [entry] })
+{ basename, initialEntries: [`${basename === '/' ? '' : basename}${entry}`] })
 Object.assign(window, { __agentStoreRouter: router })
 
 const root = document.querySelector('#root')
