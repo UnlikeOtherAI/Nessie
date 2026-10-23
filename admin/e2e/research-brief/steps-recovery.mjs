@@ -102,13 +102,22 @@ export const walkEndedResearchAuthority = async (page, snap, name) => {
     call.method === 'POST' && call.path.endsWith('/deliver')))
   assert.equal(deliveries.length, 0)
   await snap(page, `${name}-new-blank.png`)
+  await form.getByRole('textbox', { name: 'What do you want to research?' }).fill('Keep my unsent research question.')
+  await form.getByRole('button', { name: 'Plan with DeepWater', exact: true }).click()
+  await page.getByTestId('research-brief-replying').waitFor()
+  const created = await posts(page, RUNS)
+  assert.equal(created.length, 1, 'repair creates one separate brief')
+  assert.match(created[0].body.actionId, /^[0-9a-f-]{36}$/)
+  assert.equal((await posts(page, `${RUNS}/${AGENT_DRAFT}/deliver`)).length, 0)
+  await snap(page, `${name}-new-created.png`)
+  return created[0].body
 }
 
 export const walkAgentBriefSignIn = async (page, snap, name = '11b-agent-authority') => {
   const card = page.locator(`[data-card="${AGENT_DRAFT}"]`)
   await card.getByText('Start a new research brief to continue.', { exact: false }).waitFor()
   await card.getByRole('button', { name: 'View brief' }).click()
-  await walkEndedResearchAuthority(page, snap, name)
+  return walkEndedResearchAuthority(page, snap, name)
 }
 
 /**

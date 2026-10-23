@@ -225,7 +225,10 @@ the screen it goes to that conversation, which opens the brief itself.
   Markdown document preserves its source format.
 
 The scoped local headless check is `RESEARCH_AUTHORITY_ONLY=1` with the existing
-research-brief runner. It exercises person and agent briefs at 390 and 1280
-pixels, opens the existing new-brief form, checks the question is empty, and
-asserts no delivery retry was posted. `RESEARCH_SHOTS_DIR` may preserve its
-pictures outside the worktree. This browser check stays out of CI.
+research-brief runner at 390 and 1280 pixels. It stages a lost ordinary creation,
+then creates separate briefs from withdrawn person and agent runs. The same
+question and origin get fresh creation keys; returning to the ordinary draft
+retains its own pending key. No old-run delivery is posted. The captures include
+the empty repair form, the accepted creation and the restored ordinary draft.
+`RESEARCH_SHOTS_DIR` preserves pictures outside the worktree. This controlled
+browser check stays out of CI; original-proof admission has its API/database gates.
