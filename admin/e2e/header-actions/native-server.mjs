@@ -76,8 +76,17 @@ if(seen!==null){ location.assign(state.path); return }
 const bars=await import('/src/navigation/screen-bar.ts');
 const layer=bars.currentScreenLayerKey(); const published=bars.screenBarFor(layer);
 const shell=bars.screenBarFor('shell');
+const grid=[...document.querySelectorAll('.react-grid-item')].map(item=>({
+className:item.className,style:item.getAttribute('style'),
+handles:[...item.querySelectorAll('.react-resizable-handle')].map(handle=>({
+className:handle.className,display:getComputedStyle(handle).display,
+visibility:getComputedStyle(handle).visibility,opacity:getComputedStyle(handle).opacity,
+after:getComputedStyle(handle,'::after').borderRightWidth,
+})),
+}));
+const geometry={width:innerWidth,height:innerHeight,pointerFine:matchMedia('(pointer:fine)').matches,grid};
 if(published||shell)fetch('/api/__header-fixture/descriptor',{
-method:'POST',body:JSON.stringify({layer,bar:published?.bar??null,shell:shell?.bar??null,path:location.pathname})});
+method:'POST',body:JSON.stringify({layer,bar:published?.bar??null,shell:shell?.bar??null,path:location.pathname,geometry})});
 },1000);
 </script>`)
     },
