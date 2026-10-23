@@ -18,15 +18,15 @@ These are all current `type="checkbox"` hits under `admin/src` (excluding canoni
 
 | Current location | Actual purpose | Status |
 |---|---|---|
-| `pages/channels/ThreadInboxCard.tsx:263-271` | “also send to channel” optional send behavior | Candidate: binary optional behavior; compare Switch or Checkbox copy/layout, but preserving inline composer checkbox may be clearest. |
+| `pages/channels/ThreadInboxCard.tsx:263-271` | “also send to channel” optional reply broadcast | Consolidated with ThreadReplyPanel in `components/features/channels/AlsoSendToChannel.tsx`; same checked state callback, label, accent and disabled gates. |
 | `pages/comms/CommsCrmSettingsPage.tsx:300-302` | Confirm dedicated integration scope before configuration | Keep checkbox: explicit acknowledgement/confirmation, not a persistent setting. |
 | `pages/project/settings/LinearBoardSetupSection.tsx:98` | Select project scope in a setup flow | Candidate Checkbox; verify label and disabled behavior. |
 | `components/features/workflow-tools/ToolsTable.tsx:41` | Table row selection | Keep: table selection control and bulk-selection contract. |
 | `components/features/projects/kanban/TaskChecklistStep.tsx:43` | Mark checklist step complete | Keep: task completion control. |
 | `components/features/hubspot-sync/SyncConnection.tsx:133` | Select sync/configuration option | Candidate; inspect before altering. |
-| `components/features/channels/workspace/ChannelConversationSurface.tsx:428` | Conversation selection in custom surface | Keep: custom selection behavior. |
+| `components/features/channels/workspace/ChannelConversationSurface.tsx:428` | Require confirmation before public admin-only posting | Keep: different authorization confirmation, not reply broadcast. |
 | `components/features/channels/AgentCardBlocks.tsx:407` | Toggle/choose agent card block option | Candidate only if ordinary multi-choice; preserve if editor protocol requires native input. |
-| `components/features/channels/thread-panel/ThreadReplyPanel.tsx:370` | Reply composer option | Candidate/likely keep depending on adjacent send controls; inspect. |
+| `components/features/channels/thread-panel/ThreadReplyPanel.tsx:366-372` | “also send to channel” optional reply broadcast | Consolidated with ThreadInboxCard in `components/features/channels/AlsoSendToChannel.tsx`; retains its flex-shrink styling. |
 | `components/features/comms/contacts/MergeReviewDialog.tsx:169` | Choose contacts in merge review | Candidate Checkbox, multi-select semantics. |
 | `components/features/platform-skills/SkillImportDialog.tsx:51` | Include skill during import | Candidate Checkbox. |
 | `components/features/comms/CommsSenderReader.tsx:116` | Table/list row selection | Keep: custom bulk selection. |
@@ -43,10 +43,10 @@ No current raw checkbox appears in `NotificationPreferencesForm.tsx`; lines 233/
 
 ## Priority and implementation status
 
-1. **P2, candidate:** audit the candidate raw checkbox rows above, beginning with Linear project scope, HubSpot sync option, contact merge, skill import and publish group. Replace only when behavior and form integration match Checkbox. No known appearance defect established from source alone.
+1. **Done, source review:** the two matching reply-broadcast options now share `AlsoSendToChannel`; the ChannelConversationSurface checkbox is correctly classified as posting confirmation and excluded. Browser behavior and screenshot verification remain pending.
 2. **P3, verify before edit:** inspect buttons/fields in a representative multi-step form for missing disabled/error association; use existing primitives where missing. Current evidence from the named examples supports keeping their distinct behavior.
 3. **P3, no action:** semantic badge families and specialized domain controls have clear, separate jobs; no concrete duplicated implementation was established in this pass.
 
 ## Screenshot scope if a later change is approved
 
-If candidate checkbox consolidation changes UI, affected screens are Linear board setup, HubSpot sync, contact merge, skill import, and agent-store publish travel group, plus whichever raw checkbox audit finds an actual defect. Before/after coverage must match screens, states, theme and viewport at desktop 1280 and mobile 390; include disabled/selected/error states when reachable. No UI change or screenshot is claimed by this audit.
+For the reply-broadcast consolidation, the affected placements are Threads → Thread Inbox reply composer and channel thread-panel reply composer. The ChannelConversationSurface confirmation is not affected. Before/after coverage must match screens, states, theme and viewport at desktop 1280 and mobile 390; include disabled/selected/error states when reachable. No UI change or screenshot is claimed by this audit.
