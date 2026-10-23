@@ -17,6 +17,7 @@ import { useAutosave } from '../../../hooks/useAutosave'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import type { MeResponse } from '@nessie/schemas'
 import type { TeamRecord } from '../../../lib/api-client'
+import { useTenantHost } from '../../../facades/team/tenant-host'
 
 /**
  * The team's address as it is today, from the session's UOA directory.
@@ -59,6 +60,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
   const { t } = useTranslation('settings')
   const rename = useRenameTeam()
   const { me, reconcileSession } = useAuthSession()
+  const { data: tenantHost } = useTenantHost()
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -132,7 +134,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
     setError(null)
     autosave.save({ slug: slug.trim() })
   }
-  const baseDomain = window.location.hostname.split('.').slice(-2).join('.')
+  const baseDomain = tenantHost?.teamHostBaseDomain
 
   return (
     <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('profile.title')}>
@@ -160,10 +162,10 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
               <FormField
                 className="[&>label]:sr-only"
                 help={
-                  t('team.addressHelp', {
+                  baseDomain ? t('team.addressHelp', {
                     slug: slug.trim() || '…',
                     domain: `${address.orgSlug}.${baseDomain}`,
-                  })
+                  }) : undefined
                 }
                 label={t('team.address')}
               >

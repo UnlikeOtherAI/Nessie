@@ -20,9 +20,9 @@ import type { DemoId } from './ai-demos'
 // Anything flagged `placeholder` is hidden from the public site: no metric,
 // rating or customer story ships until it is real and approved.
 
-export const signInUrl = 'https://app.nessie.works/login?launch=sso'
+export const signInUrl = 'https://nessie.works/login?launch=sso'
 /** Where the top bar sends someone who is already signed in. */
-export const accountUrl = 'https://app.nessie.works/settings/profile'
+export const accountUrl = 'https://nessie.works/settings/profile'
 export const androidDownloadUrl = downloadUrl(APP_DOWNLOADS.android)
 /** The address people write to; the Contact us page offers it beside the form. */
 export const contactEmail = 'hello@nessie.works'

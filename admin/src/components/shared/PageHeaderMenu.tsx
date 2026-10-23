@@ -1,5 +1,6 @@
 import type { HeaderRenderItem } from './page-header-render-types'
 import { Icon } from '../primitives/icons'
+import { appDocumentPath } from '../../lib/team-path'
 
 type PageHeaderMenuProps = {
   action: HeaderRenderItem
@@ -41,7 +42,7 @@ export const PageHeaderMenu = ({ action, onSelect }: PageHeaderMenuProps) => {
       const select = () => { if (!disabled) onSelect(action.id, action.kind === 'menu' ? item.id : undefined) }
       const role = item.checked === null ? 'menuitem' : item.checkbox ? 'menuitemcheckbox' : 'menuitemradio'
       if (item.href !== null) return <a aria-disabled={disabled} aria-checked={item.checked ?? undefined}
-        className={className} href={item.href} key={item.id}
+        className={className} href={appDocumentPath(item.href)} key={item.id}
         onClick={(event) => {
           if (disabled || (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)) {
             event.preventDefault()

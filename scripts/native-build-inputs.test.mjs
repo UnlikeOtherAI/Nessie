@@ -5,10 +5,11 @@ import test from 'node:test';
 
 import { filterNativeInputs, nativeConfigurationChanged, nativeLockfileChanged } from './native-build-inputs.mjs';
 
-test('server/admin Site Agent contracts never select native packaging or releases', () => {
+test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
     assert.deepEqual(filterNativeInputs(['packages/schemas/src/site-agent-routes.ts',
       'packages/schemas/src/site-agent-chat.ts',
+      'packages/schemas/src/landing-teams.ts',
       'packages/schemas/src/executor.ts'], () => null, () => null, platform, release),
     ['packages/schemas/src/executor.ts']);
   }
@@ -18,8 +19,8 @@ test('server/admin Site Agent contracts never select native packaging or release
     .split(/\r?\n/).filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
       && !/(?:^|\/)(?:test|tests|e2e)\/|\.test\./.test(file));
   for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'),
-    /\b(?:SITE_AGENT_[A-Z_]+|[A-Za-z]*SiteAgent[A-Za-z]*)\b|['"][^'"]*site-agent-(?:routes|chat)(?:\.[jt]s)?['"]/,
-    `${file}: a native consumer requires removing the Site Agent contract scope exclusion`);
+    /\b(?:SITE_AGENT_[A-Z_]+|[A-Za-z]*SiteAgent[A-Za-z]*|LandingTeams?[A-Za-z]*)\b|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams)(?:\.[jt]s)?['"]/,
+    `${file}: a native consumer requires removing the browser contract scope exclusion`);
 });
 
 const lock = `lockfileVersion: '9.0'
@@ -136,6 +137,18 @@ test('workspace and Turbo changes select only build-affecting configuration', ()
     JSON.stringify({ tasks: { build: { dependsOn: ['^build'] }, 'test:new': {} } })), false);
   assert.equal(nativeConfigurationChanged('turbo.json', before,
     JSON.stringify({ tasks: { build: { dependsOn: [] } } })), true);
+});
+
+test('the real commented Turbo config ignores new tests while retaining build changes', () => {
+  const before = readFileSync(new URL('../turbo.json', import.meta.url), 'utf8');
+  const after = before.replace('"tasks": {', '"tasks": {\n    "test:new-browser-case": {},');
+  assert.equal(nativeConfigurationChanged('turbo.json', before, after), false);
+  const commented = '{"$schema":"https://turbo.build/schema.json", /* build */ "tasks": {"build": {},},}';
+  assert.equal(nativeConfigurationChanged('turbo.json', commented,
+    commented.replace('"build": {}', '"build": {}, "test:browser": {} // no native input\n')), false);
+  assert.equal(nativeConfigurationChanged('turbo.json', commented,
+    commented.replace('"build": {}', '"build": {"dependsOn":["^build"]}')), true);
+  assert.equal(nativeConfigurationChanged('turbo.json', before, '{ invalid'), true);
 });
 
 test('adding a focused package test does not rebuild its native consumers', () => {

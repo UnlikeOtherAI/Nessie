@@ -5,6 +5,7 @@
  */
 
 import { getBaseUrl, type ApiClient } from './api-client'
+import { currentTeamPath } from './team-path'
 
 const SERVICE_WORKER_URL = '/sw.js'
 let webPushOwnerGeneration = 0
@@ -15,10 +16,15 @@ let webPushOwnerGeneration = 0
  */
 export const serviceWorkerUrl = (): string => {
   const apiBaseUrl = getBaseUrl()
-  return apiBaseUrl
+  const script = apiBaseUrl
     ? `${SERVICE_WORKER_URL}?apiBase=${encodeURIComponent(apiBaseUrl)}`
     : SERVICE_WORKER_URL
+  const prefix = currentTeamPath()
+  return prefix ? `${script}${apiBaseUrl ? '&' : '?'}teamPath=${encodeURIComponent(prefix)}` : script
 }
+
+export const registerServiceWorker = (): Promise<ServiceWorkerRegistration> =>
+  navigator.serviceWorker.register(serviceWorkerUrl(), { scope: `${currentTeamPath()}/` })
 
 /** True when this browser exposes the full service-worker + push + permission stack. */
 export const isWebPushSupported = (): boolean =>
@@ -47,7 +53,7 @@ export const getRegistration = (): Promise<ServiceWorkerRegistration | undefined
 
 /** Resolve to a ready registration, registering the worker first if needed. */
 export const ensureRegistered = async (): Promise<ServiceWorkerRegistration> => {
-  await navigator.serviceWorker.register(serviceWorkerUrl())
+  await registerServiceWorker()
   return navigator.serviceWorker.ready
 }
 
@@ -80,6 +86,12 @@ export const setActiveWebPushUser = (userId: string | null): void => {
   void navigator.serviceWorker.ready.then((registration) => {
     if (generation !== webPushOwnerGeneration) return
     registration.active?.postMessage(message)
+  }).catch(() => undefined)
+  // All team registrations share the browser account selection. Logout or
+  // an account change must also fence workers owned by background team tabs.
+  void navigator.serviceWorker.getRegistrations?.().then((registrations) => {
+    if (generation !== webPushOwnerGeneration) return
+    for (const registration of registrations) registration.active?.postMessage(message)
   }).catch(() => undefined)
 }
 

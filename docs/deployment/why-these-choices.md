@@ -23,7 +23,7 @@ Chapter of [deployment.md](../deployment.md). The dedicated pgvector Postgres, o
 - **Admin is built static, and the two origins are not interchangeable.**
   `Dockerfile.admin` bakes `VITE_API_BASE_URL=https://api.nessie.works` into the
   Vite bundle and serves it with nginx, so the admin calls the API
-  cross-origin and `NESSIE_CORS_ORIGINS` allowlists `https://app.nessie.works`
+  cross-origin and `NESSIE_CORS_ORIGINS` allowlists the shared browser entry `https://nessie.works` and the installed-shell origin `https://app.nessie.works`
   plus the legacy admin alias. Every built admin artifact — including the Tauri
   desktop app when it embeds `admin/dist` — must use the **api** origin:
   building with `https://app.nessie.works` makes `/api/auth/providers` resolve

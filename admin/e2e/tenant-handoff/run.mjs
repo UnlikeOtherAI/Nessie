@@ -9,8 +9,8 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 // Real admin, isolated HTTPS origins, source-only storage and two HttpOnly
 // API cookies. The API boundary answers synthetic fixtures; proof security
 // and family authority are exercised by the focused server regression gate.
-const APP = 'https://app.nessie.test'
-const TEAM_TENANT = 'https://design.acme.nessie.test'
+const APP = 'https://nessie.test'
+const TENANT = 'https://acme.nessie.test'
 const API = 'https://api.nessie.test'
 const PROVIDER = 'https://identity.nessie.test'
 const SLOT_A = '0123456789abcdef'
@@ -29,8 +29,7 @@ process.env.VITE_API_BASE_URL = API
 
 const run = async (browser, scenario, width) => {
   const renewalCode = { 'renewal-proof': 'UOA_SESSION_REQUIRED', 'renewal-team': 'SSO_TEAM_REAUTH_REQUIRED' }[scenario]
-  const TENANT = scenario === 'renewal-proof' ? 'https://acme.nessie.test' : TEAM_TENANT
-  const recoveryPath = `/projects/${ids.delivery}/board`
+  const recoveryPath = `/design/projects/${ids.delivery}/board`
   const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
   let ordinaryRefreshes = 0
   let selectedSlot = SLOT_A
@@ -54,6 +53,11 @@ const run = async (browser, scenario, width) => {
   let ordinaryDestinationRefreshes = 0
   let emptyDestinationAtRedemption = false
   let closing = false
+  let addressAttempts = 0
+  let releaseValidation
+  const validationGate = new Promise((resolve) => { releaseValidation = resolve })
+  let validationStarted
+  const validationRequested = new Promise((resolve) => { validationStarted = resolve })
   // Proxying HTTPS fixture origins into warm Vite can fan thousands of
   // locale/module requests into loopback at once. Bound this fixture's proxy
   // rather than exhaust the Windows listener's connection backlog.
@@ -182,12 +186,23 @@ const run = async (browser, scenario, width) => {
           uoaTeams: [{ ...SOURCE, active: false }, { ...TARGET, active: true }] }
         return json(route, { me: heldMe, token: TOKEN_TARGET })
       }
-      if (path === '/api/hosts/resolve') return json(route, url.searchParams.get('host') === 'app.nessie.test'
-        ? { kind: null } : { kind: scenario === 'renewal-proof' ? 'organisation' : 'team', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
-          signInOrigin: APP })
+      if (path === '/api/hosts/resolve') {
+        if (scenario === 'return-validation' && url.searchParams.get('host') === 'acme.nessie.test'
+          && headers.origin === APP) { validationStarted(); await validationGate }
+        return json(route, url.searchParams.get('host') === 'nessie.test'
+          ? { kind: null, ...(['shared-entry', 'return-validation', 'renewal-proof', 'renewal-team'].includes(scenario)
+            ? { teamHostBaseDomain: 'nessie.test', signInOrigin: APP } : {}) }
+          : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
+            signInOrigin: APP })
+      }
       if (path === '/api/hosts/team') return json(route, { team: { externalOrgId: TARGET.organizationId,
         externalTeamId: TARGET.teamId } })
-      if (path === '/api/hosts/address') return json(route, { url: TENANT })
+      if (path === '/api/hosts/address') {
+        assert.equal(url.searchParams.get('shape'), 'path')
+        addressAttempts += 1
+        if (scenario === 'shared-entry' && addressAttempts === 1) return json(route, { url: null })
+        return json(route, { url: TENANT + '/design' })
+      }
       // The fixture's ordinary product reads retain CORS even though they are
       // served on another synthetic origin.
       const responseRoute = { request: () => request, fulfill: (options) => route.fulfill({
@@ -222,7 +237,7 @@ const run = async (browser, scenario, width) => {
   page.on('pageerror', (error) => console.error(`Fixture page error: ${error.message}`))
   page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
   page.on('requestfailed', (request) => console.error(`Fixture request failed: ${request.url()} ${request.failure()?.errorText}`))
-  page.setDefaultTimeout(30_000)
+  page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(120_000)
   try {
     if (renewalCode) {
@@ -265,7 +280,7 @@ const run = async (browser, scenario, width) => {
       return
     }
     if (scenario === 'invalid') {
-      await page.goto(`${TENANT}/channels#nessie-handoff=synthetic-refused-proof`)
+      await page.goto(`${TENANT}/design/channels#nessie-handoff=synthetic-refused-proof`)
       await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
       assert.equal(new URL(page.url()).hash, '')
       assert.equal(unrelatedReads, 0, 'a saved account is never tried after a refused incoming handoff')
@@ -274,6 +289,34 @@ const run = async (browser, scenario, width) => {
       await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
       assert.equal(unrelatedReads, 0)
       assert.equal(ordinaryDestinationRefreshes, 0, 'the terminal fence survives a reload')
+    } else if (scenario === 'return-validation') {
+      const target = `${TENANT}/design/settings/profile`
+      await page.goto(`${APP}/settings/profile?return=${encodeURIComponent(target)}`)
+      await validationRequested
+      await page.getByRole('status').waitFor()
+      assert.equal(await page.locator('.admin-shell').count(), 0, 'shared entry waits for return validation')
+      assert.equal(addressAttempts, 0, 'the active team cannot replace the requested destination')
+      await page.screenshot({ path: resolve(SHOTS, `return-validation-waiting-${width}.png`) })
+      releaseValidation()
+      await page.waitForURL(target)
+      await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
+      assert.equal(addressAttempts, 0)
+      assert.equal(handoffs, 1)
+      assert.equal(redemptions, 1)
+    } else if (scenario === 'shared-entry') {
+      await page.goto(`${APP}/settings/profile`)
+      await page.getByRole('alert').waitFor()
+      await page.screenshot({ path: resolve(SHOTS, `shared-unavailable-${width}.png`) })
+      assert.equal(await page.locator('.admin-shell').count(), 0,
+        `shared entry must wait: origin=${new URL(page.url()).origin}, address reads=${addressAttempts}`)
+      assert.equal(addressAttempts, 1, 'effect replay cannot silently retry an unavailable address')
+      await page.getByRole('button', { name: 'Try again' }).click()
+      await page.waitForURL(`${TENANT}/design/settings/profile`)
+      await page.locator('.admin-shell').waitFor()
+      await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
+      assert.equal(handoffs, 1)
+      assert.equal(redemptions, 1)
+      assert.equal(addressAttempts, 2)
     } else {
       await page.goto(`${APP}/channels`)
       await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
@@ -284,7 +327,7 @@ const run = async (browser, scenario, width) => {
         await page.getByRole('button', { name: 'Switch team', exact: true }).click()
         await page.getByRole('menu').getByRole('button', { name: 'KiloMayo', exact: true }).click()
       } else {
-        await page.goto(`${TENANT}/channels`)
+        await page.goto(`${TENANT}/design/channels`)
         if (scenario !== 'stale') {
           await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
           if (scenario === 'throttled' || reauthorizing) {
@@ -342,6 +385,7 @@ const run = async (browser, scenario, width) => {
     throw error
   } finally {
     closing = true
+    releaseValidation()
     await context.unrouteAll({ behavior: 'ignoreErrors' })
     await context.close()
   }
@@ -352,10 +396,11 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
-    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'renewal-proof', 'renewal-team']
-  for (const width of [1280, 390]) for (const scenario of scenarios) {
+    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation', 'renewal-proof', 'renewal-team']
+  const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
+  for (const width of widths) for (const scenario of scenarios) {
     await run(browser, scenario, width)
     console.log(`Tenant handoff: ${scenario} at ${width}px passed.`)
   }
-  console.log(`Tenant handoff: ${scenarios.length * 2} tenant-session browser scenarios passed.`)
+  console.log(`Tenant handoff: ${scenarios.length * widths.length} tenant-session browser scenarios passed.`)
 } finally { await browser.close(); await stopProcess(admin) }

@@ -60,15 +60,18 @@ export const SignedInTeamsSection = ({ teams }: { teams: readonly LandingTeam[] 
             <a
               aria-current={team.active ? 'true' : undefined}
               className={team.active ? 'n-teams-entry n-teams-entry-active' : 'n-teams-entry'}
-              href={team.href}
+              href={team.href ?? undefined}
+              aria-disabled={team.href === null || undefined}
+              title={team.href === null ? 'This team does not have a Nessie address yet.' : undefined}
             >
               <TeamAvatar team={team} />
               <span className="n-teams-text">
                 <span className="n-teams-label">{team.label}</span>
                 {team.orgName ? <span className="n-teams-org">{team.orgName}</span> : null}
+                {team.href === null ? <span className="n-teams-org">Address unavailable</span> : null}
               </span>
               {team.active ? <span className="n-teams-current">Current</span> : null}
-              <FontAwesomeIcon aria-hidden="true" className="n-teams-chevron" icon={faChevronRight} />
+              {team.href ? <FontAwesomeIcon aria-hidden="true" className="n-teams-chevron" icon={faChevronRight} /> : null}
             </a>
           </li>
         ))}

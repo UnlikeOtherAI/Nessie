@@ -1,3 +1,4 @@
+import { appDocumentPath } from '../../../../lib/team-path'
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type {
   KnowledgePageRecord,
@@ -68,7 +69,7 @@ export const spaceAccessSummary = (
  */
 export const pageLink = (spaceId: string, pageId: string, folder: boolean): string => {
   const origin = typeof window === 'undefined' ? '' : window.location.origin
-  const base = `${origin}/knowledge-base/spaces/${encodeURIComponent(spaceId)}`
+  const base = `${origin}${appDocumentPath(`/knowledge-base/spaces/${encodeURIComponent(spaceId)}`)}`
   return `${base}?${folder ? 'folder' : 'pageId'}=${encodeURIComponent(pageId)}`
 }
 
