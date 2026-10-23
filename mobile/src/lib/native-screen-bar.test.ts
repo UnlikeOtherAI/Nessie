@@ -36,7 +36,7 @@ test('a root with page tools reserves More and keeps the avatar trailing', () =>
     item('recents', { priority: 5 }), item('alerts', { priority: 4 }), account,
     item('sort', { priority: 80 }), item('new', { primary: true, priority: 100 }),
   ], 4)
-  assert.deepEqual(result.visible.map((entry) => entry.id), ['new', 'sort', 'account'])
+  assert.deepEqual(result.visible.map((entry) => entry.id), ['sort', 'new', 'account'])
   assert.deepEqual(result.overflow.map((entry) => entry.id), ['recents', 'alerts'])
 })
 
@@ -48,13 +48,13 @@ test('identity slots follow item kinds while ids remain opaque dispatch keys', (
   assert.deepEqual(result.overflow.map((entry) => entry.id), ['account', 'focus'])
 })
 
-test('primary and collapse ordering stay inside the budget with guaranteed overflow', () => {
+test('primary and collapse retention preserve authored inline and overflow order', () => {
   const result = partitionNativeScreenBarItems([
     item('low', { priority: 1 }), item('pinned', { collapse: 'never', priority: 2 }),
     item('high', { priority: 100 }), item('primary', { primary: true, priority: 0 }),
   ], 3)
-  assert.deepEqual(result.visible.map((entry) => entry.id), ['primary', 'pinned'])
-  assert.deepEqual(result.overflow.map((entry) => entry.id), ['high', 'low'])
+  assert.deepEqual(result.visible.map((entry) => entry.id), ['pinned', 'primary'])
+  assert.deepEqual(result.overflow.map((entry) => entry.id), ['low', 'high'])
   assert.equal(result.visible.reduce((count, entry) => count + nativeScreenBarItemSlots(entry), 1), 3)
 })
 
@@ -102,4 +102,16 @@ test('team name belongs only to the Channels menu page', () => {
   for (const path of [null, '/channels/room', '/projects', '/comms', '/knowledge', '/admin']) {
     assert.equal(nativeTeamNameVisible(path), false)
   }
+})
+
+test('all-fit and tied candidates retain declaration order without changing item identity', () => {
+  const items = [item('secondary', { priority: 1 }), item('primary', { primary: true }),
+    item('tie-first'), item('tie-second'), focus, account]
+  const full = partitionNativeScreenBarItems(items, Number.POSITIVE_INFINITY)
+  assert.deepEqual(full.visible, items)
+  assert.deepEqual(full.overflow, [])
+  assert.equal(full.visible[0], items[0])
+  const narrow = partitionNativeScreenBarItems(items, 4)
+  assert.deepEqual(narrow.visible, [items[1], focus, account])
+  assert.deepEqual(narrow.overflow, [items[0], items[2], items[3]])
 })
