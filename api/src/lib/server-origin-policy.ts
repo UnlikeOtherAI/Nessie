@@ -122,6 +122,7 @@ export const createApiCorsOptions = (input: {
   teamHostBaseDomain?: string | undefined
 }): FastifyCorsOptions => ({
   credentials: true,
+  exposedHeaders: ['Retry-After'],
   // @fastify/cors v11 defaults `methods` to the CORS-safelist (GET,HEAD,POST),
   // which silently 405s every cross-origin PATCH/PUT/DELETE preflight. Pin the
   // full verb set the API actually serves.

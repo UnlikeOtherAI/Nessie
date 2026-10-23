@@ -116,7 +116,7 @@ export const registerAuthRefreshRoute = (
         rateLimitFor(config, 'refreshAccount'),
         request,
         reply,
-        { accountIdentity: tokenHint.userId },
+        { accountOnly: true, accountIdentity: tokenHint.userId },
       ))
     ) {
       return reply

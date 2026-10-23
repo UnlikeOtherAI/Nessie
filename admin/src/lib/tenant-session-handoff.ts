@@ -1,7 +1,8 @@
-import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
+import { AuthSessionApiError, createApiClient as createPublicClient, type SessionPayload } from '@nessie/client-core'
 import { createApiClient, getBaseUrl } from './api-client'
 import { loadStoredAccountSlot } from './storage'
 import { isNativeShell } from './tenant-navigation'
+import { TENANT_RETURN_PARAM } from './tenant-return'
 
 const FRAGMENT_KEY = 'nessie-handoff'
 
@@ -41,8 +42,24 @@ export const redeemTenantHandoff = async (proof: string): Promise<SessionPayload
     body: JSON.stringify({ handoff: proof }), credentials: 'include',
   })
   if (!response.ok) {
-    throw new AuthSessionApiError('The team address could not restore this sign-in.', 'HANDOFF_FAILED', response.status)
+    const retryAfter = Number(response.headers.get('retry-after'))
+    throw new AuthSessionApiError('The team address could not restore this sign-in.', 'HANDOFF_FAILED', response.status,
+      response.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined)
   }
   const payload = await response.json() as { data: SessionPayload }
   return payload.data
+}
+
+/** A throttled proof expires before the cooldown ends. Obtain a fresh one at its source. */
+export const renewTenantHandoff = async (cleanPath: string): Promise<void> => {
+  const { signInOrigin } = await createPublicClient({ baseUrl: getBaseUrl(), token: null })
+    .get<{ signInOrigin: string | null }>(
+      `/api/hosts/resolve?host=${encodeURIComponent(window.location.hostname)}`,
+    )
+  if (!signInOrigin || new URL(signInOrigin).origin === window.location.origin) {
+    throw new Error('The sign-in origin could not be resolved.')
+  }
+  const target = new URL('/login', signInOrigin)
+  target.searchParams.set(TENANT_RETURN_PARAM, new URL(cleanPath, window.location.origin).href)
+  window.location.assign(target.href)
 }

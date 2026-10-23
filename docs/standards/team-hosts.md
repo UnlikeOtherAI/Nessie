@@ -598,7 +598,12 @@ handed to the product's canonical origin carrying a `return`, and returned
 afterwards. Because that address arrives in a URL, it is checked twice before
 it is ever stored — its shape (https, no credentials, not this origin), and
 then `/api/hosts/resolve`, which answers only for hostnames that really are
-tenants of this deployment. Never trust the parameter alone.
+tenants of this deployment. Never trust the parameter alone. Return-address validation uses an anonymous
+client, just like initial hostname resolution. When handoff redemption is
+throttled, restoration waits for `Retry-After` and returns to the canonical
+sign-in origin for a new proof; the original 60-second proof is never reused
+after that cooldown. The canonical origin must still hold a valid session
+before it can issue another proof.
 
 ## The landing lists the teams you are signed into
 
