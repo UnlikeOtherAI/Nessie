@@ -154,8 +154,8 @@ const run = async (browser, scenario, width) => {
         assert.equal(body.handoff, `synthetic-target-account-a-proof-${handoffs}`)
         assert.equal(new URL(request.frame().url()).hash, '', 'framework removes the proof before redemption')
         emptyDestinationAtRedemption = await request.frame().evaluate(() => localStorage.getItem('nessie.admin.token')) === null
-        assert.equal(emptyDestinationAtRedemption, scenario !== 'stale',
-          'only the stale-session case starts with a destination bearer')
+        assert.equal(emptyDestinationAtRedemption, scenario !== 'stale' && !entryFailure,
+          'pending restoration keeps its destination bearer until explicit sign-in applies')
         return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: selectedSlot })
       }
       if (path === '/api/auth/providers/uoa/authorize') {
