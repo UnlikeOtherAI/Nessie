@@ -115,3 +115,20 @@ formatted value; `viewportClassName` supplies owning flex geometry. Ordinary
 record presentation remains the default. TableWidgetView delegates columns,
 rows and expansion to this owner while retaining dataset sorting, formatting,
 row limits and the extra-row notice. Browser verification is pending.
+
+## Raw-shell decisions
+
+These shells already use the canonical `.admin-card` styling. Inspection found
+no shared framed children relying on Card context in the following cases, so
+wrapping them would add no behavioral ownership and is deliberately omitted.
+
+| Candidate | Decision and inspected content |
+| --- | --- |
+| OpsHealthPage dead jobs, messages and limiter buckets | Keep token-backed shells. Children are topic/attempt text, diagnostic preformatted error text and Pills; metrics use sibling StatTiles outside these shells. No nested record/fact renderer reads their context. |
+| ProjectInsightsTab velocity and burndown | Keep chart containers. Children are inline SVG chart functions, a legend or empty text; these are bounded chart surfaces, not duplicate record-list implementations. |
+| ChannelAgentPanel identity section | Keep token-backed shell. Children are identity, actions and descriptive text. AgentAvailableTools is explicitly a sibling unframed section because its tool cards must not nest. |
+| ChannelPersonalAssistantPresences | Keep shared domain roster. It already composes CurrentPersonalAssistantRow from channel-members and add/remove controls; those rows use shared domain row styling, not Card-context frames. It is reused in Agent and Agents panels. |
+| AgentBrowserPanel | Keep one domain state panel. Children are loading/error/empty text, session facts, plain login list, actions and portalled dialogs. No nested generic framed child needs context. The legacy-login danger notice conveys an error state rather than defining another object-card style. |
+| CloudBrowserPanel | Keep one browser-connection state panel inside unframed Section. It owns connect/disconnect states and separates controls with rules; no nested shared framed child is present. |
+| MyBrowserLoginsPanel | Keep shell. Its plain list aligns service/session/date with bottom rules; no nested generic frame or divergent card token is present. Merging the list with agent-scoped logins would require changing distinct columns and scope, without demonstrated benefit. |
+| ChannelFilesPanel scope | Consolidate. The previous three framed boxes represented only two facts and an explanation. Card supplies context to the reused semantic KeyValueList, which now renders dividers without another frame; the explanation remains plain text. |

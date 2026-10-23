@@ -17,7 +17,8 @@ import { ExpandableTable } from './ExpandableTable'
  * skeleton can be derived rather than hand-kept in sync. Sorting is a server
  * round-trip by design — `onSortChange` reports the intent and the caller
  * re-queries; a table that re-sorts the page it happens to be holding lies
- * about the rows it is not holding.
+ * about the rows it is not holding. Authored dashboard bindings sort their
+ * complete bounded dataset before supplying rows; this renderer does not sort.
  *
  * Record presentation owns its frame and is never placed inside a `Card`.
  * Embedded presentation leaves the frame to its bounded host and uses compact,
