@@ -37,7 +37,7 @@ try {
       const query = isNew ? `scenario=new&mode=configure&levels=${consumer === 'new-agent-levels' ? 'three' : 'none'}`
           + (consumer === 'new-agent-fallback' ? '&preview=fail' : '')
         : `at=/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
-      const base = `${ADMIN_URL}/e2e/${fixture}/index.html?navigation=1&unlinked=1&${query}`
+      const base = `${ADMIN_URL}/e2e/${fixture}/index.html?navigation=1&unlinked=1&retained=${width === 390 ? '1' : 'split'}&${query}`
       // Preserve the real popup and its requested URL; serve the same actual ConnectionsPage
       // through the local-only fixture instead of requiring a running authenticated API.
       const popupRequests = []
@@ -127,6 +127,43 @@ try {
         const stripe = form.getByTestId('install-app-stripe').getByRole('switch')
         if (await stripe.getAttribute('aria-checked') === 'true') await stripe.click()
       }
+      const restartInstallDocument = async () => {
+        await name.scrollIntoViewIfNeeded()
+        await shot(page, 'before-reload')
+        if (phase === 'after') await page.waitForFunction(() => Object.keys(localStorage)
+          .filter(key => key.includes('agent-store-install'))
+          .some(key => localStorage.getItem(key)?.includes('Immediate account draft')))
+        const at = await page.evaluate(() => {
+          const location = window.__agentStoreRouter.state.location
+          return `${location.pathname}${location.search}${location.hash}`
+        })
+        const restarted = new URL(base)
+        restarted.searchParams.set('at', at)
+        // Full document restart, preserving the current production route and browser storage.
+        await page.goto(restarted.href)
+        if (phase === 'before') {
+          await page.getByTestId(consumer === 'install-listing' ? 'agent-listing-add'
+            : 'agent-listing-card-refund-desk').waitFor()
+          assert.equal(await form.count(), 0, 'baseline route does not own the modal after document restart')
+          await shot(page, 'reload-modal-lost')
+          if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
+          else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+          await editInstall('Immediate account draft')
+        } else {
+          await form.waitFor()
+          assert.equal(await name.inputValue(), 'Immediate account draft')
+          assert.equal(await form.getByRole('combobox').first().inputValue(), 'Deep work')
+          assert.equal(await form.getByLabel('What it learned (6)').isChecked(), false)
+          assert.equal(await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' })
+            .getAttribute('aria-checked'), 'true')
+          assert.equal(await form.getByTestId('install-app-stripe').getByRole('switch')
+            .getAttribute('aria-checked'), 'false')
+          await form.getByTestId('install-choose-tools').click()
+          assert.equal(await form.getByTestId('install-tools').getByLabel('Web search').isChecked(), false)
+          await name.scrollIntoViewIfNeeded()
+          await shot(page, 'reload-restored-draft')
+        }
+      }
       if (isNew) {
         await page.locator('#agent-name').fill('Account setup draft')
         await page.locator('#agent-system-prompt').fill('Keep these instructions while I connect my model account.')
@@ -192,9 +229,10 @@ try {
         assert.ok(departureMs < 300, `immediate departure took ${departureMs} ms; debounce case was not exercised`)
         await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
         await back()
-        assert.equal(await name.inputValue(), 'Immediate account draft', 'unmount flushes the last edit')
+        assert.equal(await name.inputValue(), 'Immediate account draft', 'the retained form keeps the last edit')
         await shot(page, 'immediate-back-restored')
         if (!isNew) {
+          await restartInstallDocument()
           await form.getByRole('button', { name: 'Cancel', exact: true }).click()
           await form.waitFor({ state: 'detached' })
           assert.equal(await page.getByTestId('install-listing-form').count(), 0)
@@ -240,20 +278,18 @@ try {
         await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
         await shot(page, 'same-tab-accounts')
         await page.evaluate(() => window.__fixtureHistoryBack())
-        const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
-        await page.getByTestId(doorway).waitFor()
-        assert.equal(await page.getByTestId('install-listing-form').count(), 0,
-          'Back does not restore local install modal')
-        await shot(page, 'back-modal-lost')
-        sameTab = 'Back loses install modal and local draft'
+        await form.waitFor()
+        assert.equal(await name.inputValue(), 'Account setup draft')
+        await shot(page, 'back-restored-draft')
+        sameTab = 'retained viewport keeps the original modal and local draft'
+
       }
       if (isNew) {
         await name.fill('Immediate account draft')
         await page.getByRole('button', { name: 'Create agent', exact: true }).click()
       } else {
-        if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
-        else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
         await editInstall('Immediate account draft')
+        await restartInstallDocument()
         await form.getByRole('button', { name: 'Cancel', exact: true }).click()
         await form.waitFor({ state: 'detached' })
         assert.equal(await page.getByTestId('install-listing-form').count(), 0)

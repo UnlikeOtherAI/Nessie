@@ -21,7 +21,7 @@ try {
   const errors = []
   page.on('pageerror', error => errors.push(String(error)))
   const basename = '/support-team'
-  const query = 'navigation=1&unlinked=1&scenario=new&mode=configure&levels=none&basename=/support-team'
+  const query = 'navigation=1&unlinked=1&retained=1&scenario=new&mode=configure&levels=none&basename=/support-team'
   await page.goto(`${ADMIN_URL}/e2e/agent-setup/index.html?${query}`)
   await page.addScriptTag({ type: 'module', content: `
     import { configureTeamPath } from '/src/lib/team-path.ts'
