@@ -271,7 +271,7 @@ const run = async (browser, scenario, width) => {
         await page.getByRole('button', { name: 'Sign in', exact: true }).click()
         await page.getByRole('button', { name: 'Continue with UOA', exact: true }).waitFor()
         assert.equal(new URL(page.url()).searchParams.get('return'), waitingUrl)
-        await openWaitingEntry(recoveryPath)
+        await openWaitingEntry(new URL(waitingUrl).pathname)
       }
       const waitingRefreshes = entryTenantRefreshes
       await page.getByText('Your access could not be checked right now.', { exact: false }).waitFor({ timeout: 45_000 })
