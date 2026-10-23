@@ -68,6 +68,7 @@ const state = {
 }
 Object.assign(window, { __agentSetupFixture: state })
 
+const navigationReader = params.get('navigation') === '1' && params.get('readonly') === '1'
 const me = () => ({
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
   context: { bootstrapMode: false, organizationId: ORG, projectId: PROJECT, teamId: TEAM },
@@ -75,10 +76,10 @@ const me = () => ({
   user: {
     displayName: 'Ondrej Rafaj',
     email: 'ondrej@example.test',
-    id: USER,
+    id: navigationReader ? '71000000-0000-4000-8000-000000000099' : USER,
     preferences: state.preferences,
-    roleIds: ['owner'],
-    superAdmin,
+    roleIds: navigationReader ? ['member'] : ['owner'],
+    superAdmin: navigationReader ? false : superAdmin,
   },
 })
 
