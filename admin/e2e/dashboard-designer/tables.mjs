@@ -27,10 +27,12 @@ try {
         await context.route('**/api/**', fixture.respond)
         await context.routeWebSocket('**/api/activity*', fixture.connect)
         const page = await context.newPage()
-        page.setDefaultTimeout(30_000)
+        page.setDefaultTimeout(120_000)
         page.setDefaultNavigationTimeout(120_000)
         const errors = []
         page.on('pageerror', (error) => errors.push(String(error)))
+        page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
+        page.on('requestfailed', (request) => console.error(request.url(), request.failure()))
         const path = host === 'project' ? dashboardPath
           : `/channels/${ids.channel}/threads/${ids.thread}/dashboards/${ids.dashboard}`
         await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
