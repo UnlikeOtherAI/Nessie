@@ -183,7 +183,7 @@ try {
       } else {
         await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
         await shot(page, 'same-tab-accounts')
-        await page.evaluate(() => window.__agentStoreRouter.navigate(-1))
+        await page.locator('header .page-header-leading button:visible').first().click()
         const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
         await page.getByTestId(doorway).waitFor()
         assert.equal(await page.getByTestId('install-listing-form').count(), 0,
@@ -202,11 +202,13 @@ try {
       await page.getByTestId('navigation-created-agent').waitFor()
       await page.getByTestId('agent-tab-about').waitFor()
       await shot(page, 'completed-agent')
-      const routerName = isNew ? '__agentSetupRouter' : '__agentStoreRouter'
-      const freshPath = isNew ? '/admin/agents/new?mode=configure'
-        : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
-      await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath),
-          { routerName, freshPath })
+      await page.locator('header .page-header-leading button:visible').first().click()
+      if (!isNew) {
+        const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
+        await page.getByTestId(doorway).waitFor()
+        assert.equal(await page.getByTestId('install-listing-form').count(), 0)
+        await shot(page, 'completed-back-closed')
+      }
       if (!isNew) {
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
         else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
