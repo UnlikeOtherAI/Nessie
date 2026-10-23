@@ -20,7 +20,7 @@ for (const path of files) {
     ts.isPropertyAssignment(property) && property.name.getText(source).replaceAll(/["']/g, '') === name)?.initializer
   const literal = (node) => node && (ts.isStringLiteral(node) || ts.isNumericLiteral(node)
     || node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword)
-    ? node.getText(source) : undefined
+    ? (ts.isStringLiteral(node) ? node.text : node.getText(source)) : undefined
   const action = (node) => {
     if (!ts.isObjectLiteralExpression(node)) return []
     const id = literal(field(node, 'id'))
@@ -48,7 +48,7 @@ for (const path of files) {
           parent = parent.parent
         }
         const sorted = actions.slice().sort((a, b) => Number(b.primary) - Number(a.primary)
-          || Number(b.collapse === "'never'") - Number(a.collapse === "'never'") || b.priority - a.priority)
+          || Number(b.collapse === 'never') - Number(a.collapse === 'never') || b.priority - a.priority)
         if (!nested && sorted.some((row, index) => row !== actions[index])) {
           groups.push({ path: path.slice(root.length + 1).replaceAll('\\', '/'),
             line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1,

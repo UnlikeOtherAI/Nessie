@@ -75,7 +75,7 @@ The syntax inventory (`admin/e2e/header-actions/inventory.mjs`) scans every
 admin TS/TSX file and compares array declaration order with native ranking.
 It identifies conditional candidates rather than claiming mutually exclusive
 branches coexist. Manual review of push/splice-built actions and generated
-chat-tool actions closes its explicit gaps.
+chat-tool actions covers those named gaps. The walker does not evaluate dynamic priority/primary expressions or arrays composed through variables. Shell controls appended to page arrays must also be reviewed even when the page declares only one action; the tablet shell is listed separately below. This is a candidate inventory, not proof of complete runtime state coverage.
 
 | Native publisher group | Material states requiring matched native proof |
 | --- | --- |
