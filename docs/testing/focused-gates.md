@@ -842,3 +842,10 @@ actual ThreadInboxCard and ThreadReplyPanel: broadcast routing, keyboard toggle,
 pending and unknown-result freezing, and idempotent retry at 1280/390 pixels.
 See [reply broadcast verification](reply-broadcast.md) for fixture flags and
 matching base/final evidence. It never runs in CI.
+
+### Legacy trigger navigation context
+
+Local-only `pnpm --filter @nessie/admin test:e2e:legacy-trigger-context` checks
+the real SPA's legacy trigger redirect, state preservation through reload,
+replacement history and browser Back at 1280 and 390. Setup and evidence scope:
+[navigation audit](../design-system/navigation-audit.md). No CI browser gate.

@@ -52,3 +52,13 @@ the extension implementation base is `8ebd915d2b753bc1fe1712bcd22b0bfaa49db856`.
 Maxis scoped ESLint passed for both corrected pages. The navigation totality
 gate passed: 195 router paths, 138 surface rows, 11 seeded shadows and no dead
 rows. No new navigation browser results are claimed by this source ledger.
+
+The local-only `pnpm --filter @nessie/admin test:e2e:legacy-trigger-context`
+runner uses the actual SPA with controlled HTTP responses. Set
+`NESSIE_TRIGGER_EVIDENCE_DIR` to an absolute directory outside the checkout;
+`NESSIE_TRIGGER_MODE=before` records the old state loss on the PR base. It
+checks canonical detail arrival, replacement history length, reload context
+and browser Back to Projects at 1280 and touch-enabled 390. Each viewport
+captures origin, canonical detail, reloaded detail and return. This fixture
+uses incoming marker state to pin preservation; it does not claim that the
+trigger page consumes that marker. Browser execution is pending.
