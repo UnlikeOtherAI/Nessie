@@ -31,12 +31,12 @@ import {
 
 type InstallListingDialogProps = {
   listing: Pick<AgentListingSummary, 'name' | 'slug'>
-  onClose: () => void
+  onClose: () => void | Promise<void>
   open: boolean
 }
 
 type InstallFormProps = {
-  onClose: () => void
+  onClose: () => void | Promise<void>
   options: AgentModelOption[]
   optionsLoading: boolean
   plan: AgentInstallPlan
@@ -77,10 +77,10 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
     setError(null)
     install.mutate(body, {
       onError: (cause) => setError(agentStoreErrorMessage(cause, t, t('install.error'))),
-      onSuccess: (result) => {
+      onSuccess: async (result) => {
         clear()
         pushToast({ body: t('install.added', { name: result.name }), title: result.name })
-        onClose()
+        await onClose()
         void navigate(`/admin/agents/${result.agentId}`)
       },
     })
