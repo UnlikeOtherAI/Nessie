@@ -29,7 +29,7 @@ Back and identity remain in the leading lane; they are not page actions.
 noncollapsibility and descending priority for retention, then returns that
 sorted order for both inline actions and More. This changes the publisher's
 reading order even where every action fits. Web retains the original order.
-The proposed narrow correction keeps native slot budgets, candidate selection,
+The implemented correction keeps native slot budgets, candidate selection,
 pinned Account/Focus and overflow reachability, then returns selected and
 unselected page actions in their original descriptor order. No descriptor
 schema or broad web restyling is required.
@@ -111,40 +111,28 @@ separate `actions` property is published by ScreenHeader. They do not require
 native recapture for a partition-helper-only change. Knowledge's draft Save
 splice and all generated chat-tool entries were explicitly reviewed.
 
-## Native prerequisite status
+## Native prerequisite and check status
 
-The existing iPhone 17 Pro simulator is booted on iOS 26.5. Xcode and CocoaPods
-are available; an offline mobile dependency install completed. No Nessie app
-is installed and no reusable documented debug artifact or Metro server exists.
-The authorized debug-client preparation stopped at Expo iOS prebuild:
-`GoogleService-Info.plist` is absent from both this worktree and the primary
-checkout, and no `NESSIE_IOS_GOOGLE_SERVICES_PLIST` file path is configured.
-The Firebase plugin reports ENOENT copying that client file into the generated
-project. Existing Nessie DerivedData and documented temporary artifact roots
-also yielded no current client file. The two subsequently located Downloads
-configs and both historical simulator apps use the retired `com.km.nessie`
-bundle. The current app is `com.unlikeotherai.nessie`; the Apple publishing
-guide documents that migration, and mobile.md explicitly requires a matching
-Firebase registration. These historical files are not substituted for the
-current configuration. No configuration was fabricated and no Firebase
-plugin was removed. Native product changes and native proof remain blocked on
-an authorized existing Apple client-configuration file path.
+A matching authorized Firebase Apple client file was recovered from an existing
+local native project and validated against the current bundle and Firebase
+project without printing its contents. An ignored copy in the assigned worktree
+allowed Expo prebuild, CocoaPods and a two-job unsigned Debug simulator build
+to pass. The current bundle was installed and launched on the booted iPhone
+17 Pro. No cloud build or release was performed.
 
+On Windows Maxis, the mobile Turbo suite passed 219 tests with zero skips;
+full mobile TypeScript checking and scoped helper/test ESLint also passed.
+The helper tests cover budgets 1–4 and infinite width, retention separately
+from authored order, text-primary overflow, equal priorities, opaque IDs,
+disabled items, all descriptor kinds and pinned Focus/Account.
 
-Authenticated EAS inspection found `NESSIE_IOS_GOOGLE_SERVICES_PLIST` in both
-preview and production, type file, visibility SECRET. The supported CLI
-`env:pull` deliberately skips SECRET values and `env:get` rejects them;
-no environment values were printed or visibility changed. The completed iOS
-build query filtered to `com.unlikeotherai.nessie` returned no builds. The
-latest ten completed iOS builds all belong to `com.km.nessie`, with the newest
-from 2026-09-03. An existing current-bundle artifact therefore could not supply
-the missing configuration. Native implementation remains unapplied until a
-matching authorized local client file is available, so no unverified native
-UI change is included.
+The first actual native dashboard render succeeded after using a loopback SSH
+tunnel to the same Maxis admin port. HTTP LAN origins do not expose
+`crypto.randomUUID` in WebKit; localhost provides the normal secure context.
+No crypto polyfill or product workaround was added. The controlled native
+fixture uses the real SPA, HTTP and WebSocket transports, page publishers and
+native shell. Exhaustive matched baseline/final captures remain in progress;
+the initial smoke image is diagnostic and is not paired visual proof.
 
-
-The current client configuration was subsequently found in an existing local
-native project. Its bundle and Firebase project were checked internally and
-match the current app. An ignored copy in the assigned worktree allowed Expo
-prebuild and CocoaPods installation to pass. A bounded, unsigned Debug
-simulator build is in progress; no cloud build or release was requested.
+Verification is iOS simulator only. No Android build, installed-device behavior,
+real-provider activity, push notification or production result is inferred.
