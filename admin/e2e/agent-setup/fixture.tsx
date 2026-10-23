@@ -24,6 +24,8 @@ import { ModelChoicesEditor } from '../../src/pages/admin/ModelChoicesPage'
 import { SiteAgentsPage } from '../../src/pages/admin/SiteAgentsPage'
 import { AGENT_ID } from './fixture-data'
 import { client, installSession } from './fixture-server'
+import { useOpenRoute } from '../../src/navigation/useOpenRoute'
+import { NavigationAgentDestination } from '../support/NavigationAgentDestination'
 import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
@@ -87,6 +89,12 @@ const SettingsScenario = () => {
     ? <SettingsForm agent={agent.data} funding={funding.data} /> : null
 }
 
+const NavigationNewAgent = () => {
+  const open = useOpenRoute()
+  return <NewAgentFlow onBack={() => { void open('/admin/agents') }}
+    onCreated={(agent) => { void open(`/admin/agents/${agent.id}`) }} />
+}
+
 const framed = (body: ReactNode) => {
   const content = <ToastProvider>
     <div data-ready="true" style={{ background: 'var(--main)', color: 'var(--tx)', minHeight: '100vh' }}>{body}</div>
@@ -111,12 +119,12 @@ const routeDefinitions = [
   {
     element: framed(
       <div className="h-screen">
-        <NewAgentFlow onBack={() => undefined} onCreated={() => undefined} />
+        {navigationJourney ? <NavigationNewAgent /> : <NewAgentFlow onBack={() => undefined} onCreated={() => undefined} />}
       </div>,
     ),
     path: '/admin/agents/new',
   },
-  { element: framed(<SettingsScenario />), path: '/admin/agents/:agentId' },
+  { element: framed(navigationJourney ? <NavigationAgentDestination /> : <SettingsScenario />), path: '/admin/agents/:agentId' },
   { element: framed(<div className="h-screen"><ModelLevelsPage /></div>), path: '/admin/advanced/model-levels' },
   // The organisation's Simple choices, as the AI models page mounts them, over the fixture's stubbed settings.
   {
