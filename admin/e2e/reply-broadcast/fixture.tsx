@@ -36,7 +36,9 @@ const reply = { ...root, id: id(8), rootMessageId: root.id,
   content: 'I will check both the inbox and the channel thread.', createdAt: '2026-10-23T09:01:00Z' }
 const activity: ThreadActivity = {
   rootMessageId: root.id, threadId: id(2), threadTitle: null, threadAgentId: null,
-  channelId: channel.id, channelLabel: channel.label, root, latestReply: reply, replyCount: 1, unread: false,
+  channelId: channel.id, channelLabel: channel.label,
+  root: { id: root.id, content: root.content, createdAt: root.createdAt },
+  latestReply: { id: reply.id, content: reply.content, createdAt: reply.createdAt }, replyCount: 1, unread: false,
 }
 const requests: Array<Record<string, unknown>> = []
 let release: (() => void) | undefined
