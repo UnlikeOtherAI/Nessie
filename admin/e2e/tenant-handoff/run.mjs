@@ -215,7 +215,9 @@ const run = async (browser, scenario, width) => {
       } else {
         await page.goto(`${TENANT}/channels`)
         await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
-        if (scenario === 'throttled') await page.screenshot({ path: resolve(SHOTS, `entry-${width}.png`) })
+        if (scenario === 'throttled' || reauthorizing) {
+          await page.screenshot({ path: resolve(SHOTS, `${scenario}-entry-${width}.png`) })
+        }
         const paused = scenario === 'throttled'
           ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 429)
           : null
@@ -228,6 +230,7 @@ const run = async (browser, scenario, width) => {
       if (reauthorizing) {
         await page.waitForURL((url) => url.origin === PROVIDER)
         assert.equal(handoffs, 0, 'the source completes target authorization before handoff')
+        await page.screenshot({ path: resolve(SHOTS, `${scenario}-provider-${width}.png`) })
         await page.getByRole('link', { name: 'Continue', exact: true }).click()
         if (scenario === 'cancel') {
           await page.waitForURL((url) => url.origin === APP && url.pathname === '/channels')
