@@ -19,6 +19,8 @@ const cases = [
   { name: 'reader-model-only', query: 'levels=none&readonly=1' },
   { name: 'built-in-model-only', query: 'levels=none&builtin=1' },
 ]
+process.env.NESSIE_AGENT_SETUP_E2E_FIXTURE = '1'
+process.env.NESSIE_AGENT_STORE_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false })
 let browser
 const results = []
