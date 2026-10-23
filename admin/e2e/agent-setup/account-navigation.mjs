@@ -190,6 +190,7 @@ try {
         await shot(page, 'immediate-back-restored')
         if (!isNew) {
           await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+          await form.waitFor({ state: 'detached' })
           assert.equal(await page.getByTestId('install-listing-form').count(), 0)
           await shot(page, 'closed')
           if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
@@ -248,6 +249,7 @@ try {
         else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
         await editInstall('Immediate account draft')
         await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+        await form.waitFor({ state: 'detached' })
         assert.equal(await page.getByTestId('install-listing-form').count(), 0)
         await shot(page, 'closed')
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
