@@ -1,10 +1,11 @@
 {
   "base": "d2eedca7ecc0365038ba3323f467811ff6509340",
-  "implementation": "40480c75f30da8248eb42f02dc34be6c6e467431",
+  "implementation": "7e7a3fc1441f2f293225438793c1aab58599c891",
   "captureRevisions": {
-    "organisationAndWebsite": "b18c2f1e321c0d4f10681345849040aaae3365c8",
-    "desktopHandoff": "b18c2f1e321c0d4f10681345849040aaae3365c8",
-    "phoneHandoffAndSharedEntry": "40480c75f30da8248eb42f02dc34be6c6e467431"
+    "organisationAndWebsite": "b18c2f1e32",
+    "switchInvalidThrottledDesktop": "b18c2f1e32",
+    "switchInvalidThrottledPhone": "40480c75f3",
+    "otherHandoffsAndSharedEntry": "7e7a3fc144"
   },
   "host": "Maxis",
   "headless": true,
@@ -331,6 +332,22 @@
       "after": "after/sign-in/shared-entry-desktop.png"
     },
     {
+      "journey": "sign-in",
+      "title": "return-validation-waiting",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/return-validation-waiting-desktop.png",
+      "after": "after/sign-in/return-validation-waiting-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "return-validation",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/return-validation-desktop.png",
+      "after": "after/sign-in/return-validation-desktop.png"
+    },
+    {
       "journey": "website",
       "title": "signed-out",
       "device": "phone",
@@ -649,6 +666,22 @@
       "note": "",
       "before": "before/sign-in/shared-entry-phone.png",
       "after": "after/sign-in/shared-entry-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "return-validation-waiting",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/return-validation-waiting-phone.png",
+      "after": "after/sign-in/return-validation-waiting-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "return-validation",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/return-validation-phone.png",
+      "after": "after/sign-in/return-validation-phone.png"
     }
   ]
 }

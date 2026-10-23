@@ -1,9 +1,10 @@
 # Organisation and team address evidence
 
-Actual UI from base `d2eedca7ec` and final implementation `40480c75f3`, captured headlessly on Maxis.
-Organisation, website and the seven original desktop handoff cases were captured at `b18c2f1e32`.
-The later implementation change only deduplicates shared-entry attempts; its desktop and phone captures
-and all phone handoff cases use `40480c75f3`. Product source for the earlier captures is unchanged.
+Actual UI from base `d2eedca7ec` and final implementation `7e7a3fc144`, captured headlessly on Maxis.
+Organisation and website captures use `b18c2f1e32`. Switch, invalid-proof and throttling captures
+use that revision on desktop and `40480c75f3` on phone. Other handoff and shared-entry captures
+use `7e7a3fc144`. Later changes deduplicate shared entry and hold it during incoming-return validation;
+those states were recaptured. Earlier screenshots retain the original capture provenance.
 API and identity-provider replies are fixtures. Provider screenshots show the fixture, not live UOA.
 Each pair uses matching viewport, theme and state. The website and organisation suites use
 1280×800 desktop / 390×844 phone; the sign-in suite uses 1280×900 / 390×844.
@@ -19,9 +20,9 @@ The base product source is unchanged; extra fixture cases only capture its exist
 ## Checks
 
 - Focused Turbo gates: 19 API tests, 77 admin tests and 26 web tests passed.
-- Headless Chromium: 30 organisation cases and 16 handoff cases passed across desktop and phone.
+- Headless Chromium: 30 organisation cases and 18 handoff cases passed across desktop and phone.
 - Homepage and Site Agents link checks passed on both viewports, before and after.
-- Affected lint and typechecks passed on Maxis. No native build or live UOA sign-in was run.
+- Affected lint and typechecks passed on Maxis. No local native build or live UOA sign-in was run.
 - Local API tests use scoped fakes, not a full database migration exercise.
 
 ## Screens and states
@@ -70,6 +71,8 @@ The manifest enumerates every captured state. Embed these pairs directly in the 
 | sign-in / stale | desktop | [Before](before/sign-in/stale-desktop.png) | [After](after/sign-in/stale-desktop.png) |
 | sign-in / shared-unavailable | desktop | New recovery state: the shared browser origin waits for a verified team address. | [After](after/sign-in/shared-unavailable-desktop.png) |
 | sign-in / shared-entry | desktop | [Before](before/sign-in/shared-entry-desktop.png) | [After](after/sign-in/shared-entry-desktop.png) |
+| sign-in / return-validation-waiting | desktop | [Before](before/sign-in/return-validation-waiting-desktop.png) | [After](after/sign-in/return-validation-waiting-desktop.png) |
+| sign-in / return-validation | desktop | [Before](before/sign-in/return-validation-desktop.png) | [After](after/sign-in/return-validation-desktop.png) |
 | website / signed-out | phone | [Before](before/website/signed-out-phone.png) | [After](after/website/signed-out-phone.png) |
 | website / signed-in | phone | [Before](before/website/signed-in-phone.png) | [After](after/website/signed-in-phone.png) |
 | website / address-unavailable | phone | [Before](before/website/address-unavailable-phone.png) | [After](after/website/address-unavailable-phone.png) |
@@ -110,3 +113,5 @@ The manifest enumerates every captured state. Embed these pairs directly in the 
 | sign-in / stale | phone | [Before](before/sign-in/stale-phone.png) | [After](after/sign-in/stale-phone.png) |
 | sign-in / shared-unavailable | phone | New recovery state: the shared browser origin waits for a verified team address. | [After](after/sign-in/shared-unavailable-phone.png) |
 | sign-in / shared-entry | phone | [Before](before/sign-in/shared-entry-phone.png) | [After](after/sign-in/shared-entry-phone.png) |
+| sign-in / return-validation-waiting | phone | [Before](before/sign-in/return-validation-waiting-phone.png) | [After](after/sign-in/return-validation-waiting-phone.png) |
+| sign-in / return-validation | phone | [Before](before/sign-in/return-validation-phone.png) | [After](after/sign-in/return-validation-phone.png) |
