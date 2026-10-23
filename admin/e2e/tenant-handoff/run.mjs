@@ -64,7 +64,8 @@ const run = async (browser, scenario, width) => {
     error: { code: 'HANDOFF_INVALID', message: 'This sign-in could not be restored.' },
   }, headers: cors(route.request()) })
   const cors = (request) => ({
-    'access-control-allow-origin': request.headers().origin ?? APP,
+    // WebKit interception can omit Origin; the request frame still owns it.
+    'access-control-allow-origin': request.headers().origin ?? new URL(request.frame().url()).origin,
     'access-control-allow-credentials': 'true',
     'access-control-expose-headers': 'Retry-After',
     'access-control-allow-headers': 'authorization,content-type,x-nessie-account-slot',
