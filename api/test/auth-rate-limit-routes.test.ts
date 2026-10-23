@@ -285,3 +285,32 @@ test('/api/health carries no rate limit', async () => {
   assert.equal(rateLimiter.snapshot().checks, 0)
   await app.close()
 })
+
+
+test('refresh account guard follows the account across IPs and separates neighbours', async () => {
+  const { guardAuthRequest } = await import('../src/routes/auth-rate-limit.js')
+  const { createApiCorsOptions } = await import('../src/lib/server-origin-policy.js')
+  const { default: cors } = await import('@fastify/cors')
+  const store = new FakeRateLimitStore()
+  const limiter = new RateLimiter(store.prisma as never, noopLogger, 0)
+  const app = Fastify()
+  await app.register(cors, createApiCorsOptions({
+    allowedOrigins: new Set(['https://app.example.test']), mode: 'selfHosted',
+  }))
+  app.post('/refresh-guard', async (request, reply) => {
+    if (!await guardAuthRequest(limiter,
+      { bucket: 'auth.refresh.account', rule: { max: 1, windowMs: 600_000 } }, request, reply,
+      { accountOnly: true, accountIdentity: String(request.headers['x-test-account']) })) return reply
+    return { ok: true }
+  })
+  const hit = (account: string, ip: string) => app.inject({ method: 'POST', url: '/refresh-guard',
+    remoteAddress: ip, headers: { 'x-test-account': account, origin: 'https://app.example.test' } })
+  try {
+    assert.equal((await hit('alice', '198.51.100.1')).statusCode, 200)
+    assert.equal((await hit('bob', '198.51.100.1')).statusCode, 200)
+    const denied = await hit('alice', '198.51.100.2')
+    assert.equal(denied.statusCode, 429)
+    assert.equal(denied.headers['retry-after'], '1')
+    assert.equal(denied.headers['access-control-expose-headers'], 'Retry-After')
+  } finally { await app.close() }
+})

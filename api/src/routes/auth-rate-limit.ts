@@ -120,6 +120,8 @@ export const guardAuthRequest = async (
   request: FastifyRequest,
   reply: FastifyReply,
   options: {
+    /** The IP was already counted before resolving the presented cookie. */
+    accountOnly?: boolean
     account?: { bucket: string; rule: RateLimitRule }
     accountIdentity?: string | null
     auditContext?: AuthorizedActionContext | null
@@ -128,7 +130,7 @@ export const guardAuthRequest = async (
 ): Promise<boolean> => {
   const result = await rateLimiter.guard({
     rules: {
-      ip,
+      ...(options.accountOnly ? { account: ip } : { ip }),
       ...(options.account ? { account: options.account } : {}),
     },
     ip: request.ip,

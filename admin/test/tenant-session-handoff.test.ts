@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { tenantHandoffUrl, readTenantHandoff, prepareTenantDocumentNavigation } from '../src/lib/tenant-session-handoff.js'
+import { tenantHandoffUrl, readTenantHandoff, prepareTenantDocumentNavigation, redeemTenantHandoff } from '../src/lib/tenant-session-handoff.js'
 
 test('the proof travels only in the fragment and original route/query/anchor survive cleanup', () => {
   const target = 'https://design.acme.nessie.works/channels/one?thread=two#message-three'
@@ -27,4 +27,12 @@ test('native shells preserve their established session navigation without a brow
     if (previous) Object.defineProperty(globalThis, 'window', previous)
     else Reflect.deleteProperty(globalThis, 'window')
   }
+})
+
+
+test('handoff redemption preserves the server cooldown for restoration', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('{}', {
+    status: 429, headers: { 'retry-after': '137' },
+  }))
+  await assert.rejects(redeemTenantHandoff('synthetic-proof'), { status: 429, retryAfterSeconds: 137 })
 })

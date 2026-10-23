@@ -256,3 +256,11 @@ nothing else may claim it.
 `worker/test/db/automatic-membership-rate-limit.test.ts` drives two clients
 against one database to hold all of that, including one client whose wall clock
 is deliberately wrong.
+
+
+Refresh and UOA team exchange count the source IP before looking up the cookie,
+then count the resolved user in a separate account-only guard. The account
+bucket must use `account:<userId>`, never another `ip:` key. Accounts sharing an
+IP retain independent account budgets; changing IP does not reset an account
+budget. API CORS exposes `Retry-After` so tenant and canonical browsers can
+observe the actual cooldown.
