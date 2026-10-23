@@ -34,6 +34,23 @@ The table records every native checkbox consumer under `admin/src` at the audit 
 
 No current raw checkbox appears in `NotificationPreferencesForm.tsx`; lines 233/245 are time inputs. Historical comments in `Checkbox.tsx` mention earlier raw-control issues but are not evidence that those consumers still exist. Current consumers use shared `Switch`/`Checkbox` in the notification page.
 
+## Native radio exceptions
+
+`ChoiceGroup` is the canonical ordinary single-choice group. The remaining native radio sites below are retained in this change; this is a source inventory, not a claim that their visual states have been compared. No repeated interaction implementation is removed without consumer coverage.
+
+| Source under `admin/src` | Current role and retained contract |
+|---|---|
+| `pages/comms/CommsCrmSettingsPage.tsx` | Provider choice with a description and command-disabled state; grouped by `crm-provider`. |
+| `pages/settings/connections/AddSendAuthorization.tsx` | Judged versus always send authority; each choice explains its boundary and judged mode reveals the boundary editor. |
+| `pages/project/settings/SourceMappingPanel.tsx` | One default external state per mapped category; unavailable for unmapped/archived categories and while saving. |
+| `pages/project/settings/TypesSettingsSection.tsx` | New task type role, standard or epic, inside a labelled fieldset. |
+| `components/features/comms/contacts/MergeReviewParts.tsx` | Survivor contact and conflicting CRM record selection, in distinct named groups and rich record cards. |
+| `components/features/comms/newsletter/StartingPoints.tsx` | Hidden radio retains native selection behind a template thumbnail card; saved-template Delete is a separate sibling action. |
+| `components/features/comms/newsletter/public/UnsubscribePage.tsx` | Public unauthenticated unsubscribe scope/reason choices with explanatory cards; separate from the admin shell. |
+| `components/features/agents/setup/CapabilityChoice.tsx` | Hidden radio selects a model tier card with cost meter, suggestion and provider/model metadata. |
+| `components/features/billing/UoaBillingCancellationDialog.tsx` | UOA-issued cancellation choices displayed as explanatory cards; selection submits the provider's choice id. |
+| `components/features/executors/ExecutorRunLauncherDialog.tsx` | Select one short-lived eligible computer candidate by opaque handle; availability and launch lifecycle remain feature-owned. |
+
 ## Repeated behavior evidence and proposal
 
 - **Pending button state is currently composed per feature, not one missing primitive.** `SiteAgentSignInPage.tsx:28-48,70` uses local `busy` and an error boolean while issuing a cross-window session; its button is disabled on invalid/busy/context state. This is a protocol action, so retain local error recovery and avoid generalized submit abstraction.
