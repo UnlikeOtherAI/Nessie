@@ -139,6 +139,18 @@ test('workspace and Turbo changes select only build-affecting configuration', ()
     JSON.stringify({ tasks: { build: { dependsOn: [] } } })), true);
 });
 
+test('the real commented Turbo config ignores new tests while retaining build changes', () => {
+  const before = readFileSync(new URL('../turbo.json', import.meta.url), 'utf8');
+  const after = before.replace('"tasks": {', '"tasks": {\n    "test:new-browser-case": {},');
+  assert.equal(nativeConfigurationChanged('turbo.json', before, after), false);
+  const commented = '{"$schema":"https://turbo.build/schema.json", /* build */ "tasks": {"build": {},},}';
+  assert.equal(nativeConfigurationChanged('turbo.json', commented,
+    commented.replace('"build": {}', '"build": {}, "test:browser": {} // no native input\n')), false);
+  assert.equal(nativeConfigurationChanged('turbo.json', commented,
+    commented.replace('"build": {}', '"build": {"dependsOn":["^build"]}')), true);
+  assert.equal(nativeConfigurationChanged('turbo.json', before, '{ invalid'), true);
+});
+
 test('adding a focused package test does not rebuild its native consumers', () => {
   const before = JSON.stringify({ name: '@nessie/runtime', scripts: { build: 'tsc', test: 'old' } });
   const after = JSON.stringify({ name: '@nessie/runtime', scripts: { build: 'tsc', test: 'new', 'test:budget': 'new' } });
