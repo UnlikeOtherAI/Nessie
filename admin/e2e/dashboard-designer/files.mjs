@@ -33,12 +33,13 @@ try {
       const scope = page.locator('aside').filter({ hasText: 'Scope' }).last()
       await scope.waitFor()
       await waitForStackSettled(page)
+        await page.evaluate(() => document.fonts.ready)
       assert.ok(await scope.innerText())
       if (process.env.NESSIE_FILES_MODE !== 'before') {
         assert.equal(await scope.locator('dl dt').count(), 2)
         assert.equal(await scope.locator('.record-list-frame').count(), 0)
       }
-      await page.screenshot({ path: resolve(output, `${width}-${personalAssistant ? 'private-assistant' : 'channel'}-files.png`) })
+      await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${width}-${personalAssistant ? 'private-assistant' : 'channel'}-files.png`) })
       assert.deepEqual(errors, [])
       await context.close()
     }
