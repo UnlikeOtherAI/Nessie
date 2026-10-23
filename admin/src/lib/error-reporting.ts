@@ -15,7 +15,7 @@ const ERROR_NAMES = new Set([
   'URIError', 'EvalError', 'AggregateError', 'DOMException',
 ])
 const ERROR_KINDS = new Set<ErrorKind>(['javascript', 'promise', 'react'])
-const ASSET_PATH = /^\/assets\/[A-Za-z0-9_.-]+\.js$/
+const ASSET_PATH = /^\/admin-assets\/[A-Za-z0-9_.-]+\.js$/
 const MAX_REPORTS_PER_PAGE = 10
 
 const safeName = (error: unknown): string => {

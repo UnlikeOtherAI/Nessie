@@ -431,6 +431,10 @@ Session renewal refusal classification is covered by the `@nessie/client-core` T
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 
+Organisation subdomains, team paths, homepage entry and foreground-tab recovery use
+`test:tenant-paths` on API and admin through Turbo; the local browser journeys and
+frontend hosting checks follow [tenant paths](tenant-paths.md).
+
 ## Mail and Clients
 
 Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery

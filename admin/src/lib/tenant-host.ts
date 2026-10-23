@@ -26,11 +26,13 @@ export type TenantTeam = {
 }
 
 export type TenantHost =
-  | { kind: null }
+  | { kind: null; teamHostBaseDomain?: string; signInOrigin?: string | null }
   | {
       /** `organisation` is a tenant's portal; `team` is a team inside one. */
       kind: 'organisation' | 'team'
+      teamHostBaseDomain?: string
       organisation: TenantOrganisation
+      nativeShellOrigin?: string | null
       /**
        * The product's canonical origin, where sign-in happens. A tenant host is
        * never a registered OAuth redirect target — UOA matches redirect URLs

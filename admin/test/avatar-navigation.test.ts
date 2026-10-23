@@ -135,13 +135,15 @@ test('team-switch errors make the retained team explicit', () => {
 
 test('session ownership wraps the app inside the shared tenant query cache', () => {
   const appProvider = readFileSync(`${sourceRoot}/providers/AppProvider.tsx`, 'utf8')
+  assert.match(appProvider, /<QueryProvider>\s*<TenantRouterBootstrap \/>\s*<\/QueryProvider>/)
+  assert.match(appProvider, /return <RoutedProviders basename=/)
   assert.match(
     appProvider,
-    new RegExp('<QueryProvider>\\s*<AuthSessionProvider onHandoffConsumed=\\{consumeTenantHandoff\\}>'
+    new RegExp('<AuthSessionProvider onHandoffConsumed=\\{consumeTenantHandoff\\}>'
       + '\\s*<ExternalAuthProvider>\\s*<ApiClientProvider>'),
   )
   const authProvider = readFileSync(`${sourceRoot}/providers/AuthSessionProvider.tsx`, 'utf8')
-  // The shared reset owner preserves only public provider discovery. Its
+  // The shared reset owner preserves only public provider and host discovery. Its
   // deferred-query regression exercises private query and mutation retirement.
   assert.match(authProvider, /retireTeamContent\(\)[\s\S]*?await clearPrivateSessionQueries\(queryClient\)/)
 })

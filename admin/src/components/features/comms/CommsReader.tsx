@@ -1,3 +1,4 @@
+import { appDocumentPath } from '../../../lib/team-path'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { Ellipsis, Languages, UserRound } from 'lucide-react'
@@ -144,7 +145,7 @@ export const CommsReader = ({ id }: { id: string }) => {
                   items={[{
                     kind: 'item', id: 'copy-link', label: t('reader.copyLink'),
                     onSelect: () => {
-                      void navigator.clipboard?.writeText(`${window.location.origin}${conversationPath}`)
+                      void navigator.clipboard?.writeText(`${window.location.origin}${appDocumentPath(conversationPath)}`)
                       pushToast({ body: '', title: t('reader.linkCopied') })
                     },
                   }]}

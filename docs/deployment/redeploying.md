@@ -320,7 +320,7 @@ Consequences worth knowing:
   healthy, `rollout()` removes it, the old container keeps serving, and the
   script (and the Deploy workflow) fails red with the new container's logs.
 - The script ends with a **public-endpoint gate** — it curls
-  `https://api.nessie.works/api/health`, `https://app.nessie.works/`, and
+  `https://api.nessie.works/api/health`, `https://nessie.works/login`, and
   `https://nessie.works/` through Caddy. Each endpoint has up to five attempts
   (with a 15-second response timeout and three seconds between attempts) to
   allow Caddy's upstream discovery to converge after the swap; a persistent
