@@ -334,6 +334,24 @@ at most 100 referenced subjects and rechecks the original authority after
 remote reads. Profile availability never determines membership; local rosters
 require an active unbound principal in the selected team. The gate covers
 removal, sibling-team refusal, null profiles and withdrawal during a read.
+## Native screen-bar ordering
+
+Run `@nessie/mobile` tests through Turbo with `DATABASE_URL` exported, plus
+mobile TypeScript and scoped ESLint after changing the native partition helper.
+The pure tests check retention separately from authored output order across
+slot budgets 1–4 and infinite width, disabled actions, all descriptor kinds,
+text-primary overflow and pinned Focus/Account.
+
+For rendered changes, use `admin/e2e/header-actions/native-server.mjs` locally
+with a dedicated resolved API/admin port pair and `NESSIE_HEADER_SOURCE_ROOT`
+pointing to the exact base archive or final source root. It serves the actual
+SPA and page publishers with controlled HTTP/WebSocket data. A source-matched
+iOS dev client and Metro load the native renderer; the control endpoint only
+selects fixture data and observes actual published descriptors. Capture the
+changed inline/More states on matching simulator sizes. This native UI gate
+runs locally only, never in CI. The exact exercised matrix and exclusions live
+in [header actions](../design-system/header-actions-audit.md).
+
 ## Native attachment downloads
 
 The bounded authenticated file-export bridge uses `test:file-download` on
