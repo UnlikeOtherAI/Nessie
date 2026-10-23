@@ -3,7 +3,7 @@
   "pairs": 67,
   "images": 134,
   "review": "Independent full-frame visual review of every locked Before/After pair; no actionable header-control or content-layout regression found.",
-  "manifestSha256": "19b399e3384072fa19538bdb9b858d1b0ae1cc7de71fbfe014513efe2a6127f7",
+  "manifestSha256": "9d426b4fd94ba692f0934ed9f5964e0146f4c2de51dfb008085b552f49cc4dfd",
   "provenanceSha256": "902e13c9e8752b0ad055f58e0598d31b3802d893b1a4bdc50511173842ac4127",
   "checks": [
     "All 134 PNG SHA-256 hashes and IHDR dimensions independently recomputed and matched the locked manifest.",
@@ -1016,5 +1016,12 @@
         "height": 2868
       }
     }
-  ]
+  ],
+  "reviewedExternalManifestSha256": "19b399e3384072fa19538bdb9b858d1b0ae1cc7de71fbfe014513efe2a6127f7",
+  "manifestPath": "docs/design-system/evidence/native-headers/native-comparison.json",
+  "manifestPackagingVerification": {
+    "sourceRevision": "923c1de39e",
+    "relocatedPaths": 135,
+    "result": "Only 134 image paths and one provenance path relocated from external absolute paths to repository paths. All 67 pair states, metadata, dimensions and 134 image hashes unchanged; committed image bytes independently checked."
+  }
 }
