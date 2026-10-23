@@ -60,7 +60,13 @@ try {
       const selection = await model.inputValue()
       const name = await page.locator('#agent-name').inputValue()
       await model.click()
+      await page.getByRole('option', { name: 'Link a personal subscription…', exact: true })
+        .scrollIntoViewIfNeeded()
       await shot(page, 'model-menu')
+      if (process.env.MODEL_NAV_MENU_ONLY === '1') {
+        await context.close()
+        continue
+      }
       const popupPromise = phase === 'before' ? context.waitForEvent('page') : null
       await page.getByRole('option', { name: 'Link a personal subscription…', exact: true }).click()
       const accounts = popupPromise ? await popupPromise : page
@@ -82,7 +88,7 @@ try {
       await context.close()
     }
   }
-  await writeFile(resolve(directory, `${phase}-settings-results.json`), `${JSON.stringify(results, null, 2)}\n`)
+  if (process.env.MODEL_NAV_MENU_ONLY !== '1') await writeFile(resolve(directory, `${phase}-settings-results.json`), `${JSON.stringify(results, null, 2)}\n`)
 } finally {
   await browser?.close()
   await stopProcess(server)
