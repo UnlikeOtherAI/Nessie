@@ -128,7 +128,8 @@ const run = async (browser, scenario, width) => {
         assert.equal(body.handoff, `synthetic-target-account-a-proof-${handoffs}`)
         assert.equal(new URL(request.frame().url()).hash, '', 'framework removes the proof before redemption')
         emptyDestinationAtRedemption = await request.frame().evaluate(() => localStorage.getItem('nessie.admin.token')) === null
-        assert.equal(emptyDestinationAtRedemption, true, 'destination storage has no inherited bearer')
+        assert.equal(emptyDestinationAtRedemption, scenario !== 'stale',
+          'only the stale-session case starts with a destination bearer')
         return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: SLOT_A })
       }
       if (path === '/api/auth/providers/uoa/authorize') {
@@ -261,7 +262,7 @@ const run = async (browser, scenario, width) => {
       await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
       assert.equal(handoffs, scenario === 'throttled' ? 2 : 1)
       assert.equal(redemptions, scenario === 'throttled' ? 2 : 1, 'each proof is redeemed once')
-      assert.equal(emptyDestinationAtRedemption, true)
+      assert.equal(emptyDestinationAtRedemption, scenario !== 'stale')
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('nessie.admin.account-slot')).slot), SLOT_A)
       assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
     }
