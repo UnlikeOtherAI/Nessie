@@ -199,7 +199,8 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                     onOpenChange={setModelOptionsOpen}
                     open={modelOptionsOpen}
                   >
-                    <AgentModelFields form={form} includeModel={!capabilityIsModelField(form)} readOnly={false} />
+                    <AgentModelFields form={form} includeModel={!capabilityIsModelField(form)}
+                      modelFieldId="agent-custom-model" readOnly={false} />
                   </Disclosure>
                 </div>
               </SettingsGroup>

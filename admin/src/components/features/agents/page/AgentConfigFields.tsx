@@ -130,10 +130,11 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 
 // Reasoning effort maps only to the provider's reasoning effort — how hard the
 // model thinks per turn. It never implies a spend ceiling.
-export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly }: FieldsProps & {
+export const AgentModelFields = ({ agentId, form, includeModel = true, modelFieldId, readOnly }: FieldsProps & {
   agentId?: string
   /** False where the capability section already is the model field (`capabilityIsModelField`). */
   includeModel?: boolean
+  modelFieldId?: string
 }) => {
   const { t } = useTranslation('agentPage')
   const personalPlan = form.state.provider === 'executor/chatgpt'
@@ -150,6 +151,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
   <div className="grid gap-5">
     {includeModel ? <AgentModelField
       agentId={agentId}
+      id={modelFieldId}
       disabled={readOnly && !form.modelOnly}
       error={form.modelOptionsError}
       loading={form.modelsLoading}

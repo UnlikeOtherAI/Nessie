@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { assertModelFieldDom } from '../support/model-field-dom.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -141,6 +142,7 @@ try {
       }
       const name = isNew ? page.locator('#agent-name') : form.getByLabel('Name')
       await name.scrollIntoViewIfNeeded()
+      if (phase === 'after') await assertModelFieldDom(page)
       await shot(page, 'draft-form')
       await form.getByRole('combobox').first().click()
       await shot(page, 'model-menu')
