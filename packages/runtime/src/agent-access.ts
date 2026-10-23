@@ -5,7 +5,8 @@ import {
 } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { resolveLiveEntitlementDecision, type LiveEntitlements } from './uoa-live-entitlements.js'
+import { resolveLiveEntitlementDecision, type LiveEntitlements,
+  type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
 
 export type ChannelAccessRow = {
   systemChannelType: ChannelSystemType | null
@@ -98,8 +99,9 @@ export class AgentAccessUnavailableError extends Error {
 export const resolveAgentReadEntitlements = async (
   prisma: Parameters<typeof resolveLiveEntitlementDecision>[0],
   input: Parameters<typeof resolveLiveEntitlementDecision>[1],
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<LiveEntitlements> => {
-  const decision = await resolveLiveEntitlementDecision(prisma, input)
+  const decision = await resolveLiveEntitlementDecision(prisma, input, deps)
   if (decision.status === 'unavailable') throw new AgentAccessUnavailableError()
   return decision.status === 'allowed' ? decision.entitlements : { kind: 'denied' }
 }
