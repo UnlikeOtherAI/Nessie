@@ -40,7 +40,7 @@ export const AgentListingPage = () => {
   const phoneNavigation = usePhoneNavigation()
   const { slug } = useParams<{ slug?: string }>()
   const { data: listing, error, isPending } = useAgentListing(slug)
-  const [installOpen, setInstallOpen] = useInstallDialogRoute(slug)
+  const [installOpen, setInstallOpen, openInstallFromIntent] = useInstallDialogRoute(slug)
   const [searchParams, setSearchParams] = useSearchParams()
   const tabs = useMemo<ListingTab[]>(() => (listing ? listingTabs(listing) : []), [listing])
   const [tab, selectTab] = useTabParam('tab', tabs, 'about')
@@ -54,8 +54,8 @@ export const AgentListingPage = () => {
   useEffect(() => {
     if (addIntent.value !== 'true' || searchParams.has('add') || handledAdd.current === addIntent.serial) return
     handledAdd.current = addIntent.serial
-    setInstallOpen(true)
-  }, [addIntent, searchParams, setInstallOpen])
+    openInstallFromIntent()
+  }, [addIntent, openInstallFromIntent, searchParams])
 
   const openGroup = (next: ListingGroup) => {
     setSearchParams((current) => {

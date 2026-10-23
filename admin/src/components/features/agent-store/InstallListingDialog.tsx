@@ -63,7 +63,7 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
   const [modelError, setModelError] = useState(false)
   const groups = installGroups(plan.counts)
   const setInclude = (key: keyof typeof state.include, on: boolean) =>
-    setState((current) => ({ ...current, include: { ...current.include, [key]: on } }))
+    patch({ include: { ...state.include, [key]: on } })
   const grantNames = plan.grants.map((grant) => t(`grant.${grant}`))
 
   const submit = () => {
