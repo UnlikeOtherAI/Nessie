@@ -212,7 +212,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
           userId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           uoaReadScope: requestUoaReadOf(actorContext),
-        })
+        }, deps.uoaReadDeps)
       : undefined
     const disclosureViewer = await resolveViewer(
       prisma,

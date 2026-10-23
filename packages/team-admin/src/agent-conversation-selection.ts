@@ -10,12 +10,15 @@ import {
 } from './agent-conversation-projection.js'
 import { isAgentVisibleForConversations } from './agent-conversation-rooms.js'
 import { loadLastMessageAtByThread } from './channel-records.js'
-import { resolveAgentReadEntitlements, type LiveEntitlements, type UoaOrgMeRequestScope } from '@nessie/runtime'
+import { resolveAgentReadEntitlements, type LiveEntitlements, type ResolveLiveEntitlementsDeps,
+  type UoaOrgMeRequestScope } from '@nessie/runtime'
 
 /** Shared selection: the sidebar and full browser use identical reachability, ordering and cursors. */
 export type AgentConversationListInput = {
     agentId: string
     uoaReadScope?: UoaOrgMeRequestScope
+    /** The admitting request's UOA transport, including its assurance resolver. */
+    uoaReadDeps?: ResolveLiveEntitlementsDeps
     /**
      * One room's conversations with this agent — an agent DM's own list, which
      * the Channels sidebar draws under the DM and its home page lists in full.
@@ -63,7 +66,7 @@ export const selectAgentConversationPage = async (
     select: { id: true },
   })
   if (!agent) return null
-  const liveEntitlements = await resolveAgentReadEntitlements(prisma, input)
+  const liveEntitlements = await resolveAgentReadEntitlements(prisma, input, input.uoaReadDeps)
   const viewer = { ...input, liveEntitlements }
   if (!await isAgentVisibleForConversations(prisma, viewer)) return null
 

@@ -24,6 +24,11 @@ serves a cold UOA directory refresh in `buildMeResponse`. The conversation
 reader still verifies the product link's subject/epoch and resolves current
 local team references before reusing the resulting live entitlements for
 agent visibility and message/run disclosure.
+Admission and the conversation reader use the same server-owned assurance
+resolver and UOA transport. A different resolver on the second scoped read
+raises `UOA_REQUEST_SCOPE_IDENTITY_MISMATCH`, which made the Personal Assistant
+sidebar and other agent lists fail with a 500 after successful admission. The
+same transport is carried into the Knowledge viewer.
 
 The opaque scope stays outside response schemas, session claims and jobs.
 The actor binding includes actor type/id, effective user, organisation,
@@ -38,7 +43,8 @@ With a migrated `DATABASE_URL`, run `pnpm exec turbo run test:menu-loading
 --filter=@nessie/runtime --filter=@nessie/team-admin --filter=@nessie/api
 --concurrency=2`. The focused gate covers canonical UOA reads, request scope
 binding/retirement, real HTTP admission and cold UOA directory refresh,
-directory freshness failures, the shared rich/summary contract, real
+directory freshness failures, a scoped conversation-summary HTTP read, the
+shared rich/summary contract, real
 PostgreSQL room audience and a 990-thread cursor/latency fixture. Package
 tests remain non-UI and run through Turbo.
 
