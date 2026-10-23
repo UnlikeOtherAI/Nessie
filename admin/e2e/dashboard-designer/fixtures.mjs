@@ -9,7 +9,7 @@ export const dashboardPath = `/projects/${ids.project}/dashboards/${ids.dashboar
 const timestamp = '2026-10-02T09:00:00.000Z'
 
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
-export const createDashboardFixture = ({ tableState, workspaceChannel = false, personalAssistant = false } = {}) => {
+export const createDashboardFixture = ({ tableState, workspaceChannel = false, personalAssistant = false, embedTable = false } = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
   const messages = [
@@ -17,6 +17,7 @@ export const createDashboardFixture = ({ tableState, workspaceChannel = false, p
       content: 'Track our weekly deliveries here.', createdAt: timestamp, reactions: [], rootMessageId: null },
     { id: uuid(41), threadId: ids.thread, role: 'assistant', agentId: ids.agent, userId: null,
       content: 'The delivery overview is ready. We can update it together here.', createdAt: timestamp,
+      ...(embedTable ? { metadata: { dashboardEmbeds: [{ embedId: uuid(90) }] } } : {}),
       reactions: [], rootMessageId: null },
   ]
   const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread, dashboardId: workspaceChannel ? null : ids.dashboard,
@@ -58,6 +59,17 @@ export const createDashboardFixture = ({ tableState, workspaceChannel = false, p
     for (const socket of sockets) socket.send(JSON.stringify({ type: 'event', event: 'dashboard.updated',
       data: { dashboardId: ids.dashboard, revision: dashboard.revision }, ts: new Date().toISOString() }))
   }
+  const projection = (widget) => ({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
+      schemaVersion: 1, kind: widget.kind, state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
+      dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: tableState ? [
+        { key: 'name', label: 'Delivery', type: 'string', nullable: false },
+        { key: 'date', label: 'Completed', type: 'datetime', nullable: false },
+        { key: 'value', label: 'Tickets', type: 'number', nullable: false },
+      ] : [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
+      rows: tableState ? tableState === 'empty' ? [] : Array.from({ length: 12 }, (_, index) => ({
+        name: `Delivery ${index + 1}: verified weekly delivery evidence with a deliberately long reference`,
+        date: timestamp, value: 1200 - index * 7,
+      })) : [{ value: dashboard.revision === 1 ? 24 : 31 }] } })
   const respond = async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
@@ -128,17 +140,10 @@ export const createDashboardFixture = ({ tableState, workspaceChannel = false, p
       return json(dashboard)
     }
     const widget = dashboard.widgets.find((row) => path === `/api/dashboard-widgets/${row.id}/data`)
-    if (widget) return json({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
-      schemaVersion: 1, kind: widget.kind, state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
-      dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: tableState ? [
-        { key: 'name', label: 'Delivery', type: 'string', nullable: false },
-        { key: 'date', label: 'Completed', type: 'datetime', nullable: false },
-        { key: 'value', label: 'Tickets', type: 'number', nullable: false },
-      ] : [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
-      rows: tableState ? tableState === 'empty' ? [] : Array.from({ length: 12 }, (_, index) => ({
-        name: `Delivery ${index + 1}: verified weekly delivery evidence with a deliberately long reference`,
-        date: timestamp, value: 1200 - index * 7,
-      })) : [{ value: dashboard.revision === 1 ? 24 : 31 }] } })
+    if (widget) return json(projection(widget))
+    if (path === `/api/dashboard-embeds/${uuid(90)}`) return json({
+      visible: true, mode: 'live', projection: projection(dashboard.widgets[0]),
+    })
     if (path === `/api/dashboards/${ids.dashboard}/triggers`) return json([{
       id: uuid(80), agentId: ids.agent, type: 'scheduled', status: 'active', enabled: true,
       name: 'Weekly delivery review',
@@ -150,6 +155,7 @@ export const createDashboardFixture = ({ tableState, workspaceChannel = false, p
     return fallback.respond(route)
   }
   return {
+    projection: () => projection(dashboard.widgets[0]),
     respond, sent, requests, creations, deletions, layoutSaves, seals, revision: () => dashboard.revision,
     allow: () => { denied = false },
     failNextDeletion: () => { failDeletion = true },
