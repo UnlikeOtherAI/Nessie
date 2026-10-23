@@ -10,7 +10,7 @@ assert.ok(directory && isAbsolute(directory), 'Set absolute external MODEL_NAV_E
 const inside = relative(REPO_ROOT, resolve(directory))
 assert.ok(isAbsolute(inside) || inside === '..' || inside.startsWith(`..${sep}`),
   'Evidence must survive checkout removal')
-const phase = process.env.MODEL_NAV_PHASE ?? 'before'
+const phase = process.env.MODEL_NAV_PHASE ?? 'after'
 assert.ok(['before', 'after'].includes(phase))
 const server = await startAdmin({ reuseExisting: false })
 let browser
