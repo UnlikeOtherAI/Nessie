@@ -1,6 +1,7 @@
 {
   "forms": {
     "invalidField": "Zkontrolujte toto pole.",
+    "invalidEmail": "Zadejte platnou e-mailovou adresu.",
     "actionFailed": "Něco se nepovedlo. Zkuste to znovu.",
     "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
     "forbidden": "K této akci nemáte oprávnění.",
@@ -368,7 +369,7 @@
   "siteAgent": {
     "tabs": "Nápověda a chat",
     "chat": "Chat",
-    "intro": "Zeptejte se mě na tuto stránku nebo na cokoli jiného.",
+    "intro": "Co chcete udělat?",
     "teaching": "Učení je zapnuté. Před uložením se ověřuje, zda postup neobsahuje soukromé údaje.",
     "you": "Vy",
     "agent": "Nessie",
@@ -379,7 +380,7 @@
     "saveProcedure": "Uložit postup",
     "saved": "Postup byl uložen.",
     "refused": "Tento postup se nepodařilo uložit. Odstraňte soukromé údaje a zkuste to znovu.",
-    "placeholder": "Na co se chcete zeptat…",
+    "placeholder": "Požádejte o pomoc…",
     "latestMessages": "Nejnovější zprávy",
     "message": "Zpráva",
     "stop": "Zastavit",

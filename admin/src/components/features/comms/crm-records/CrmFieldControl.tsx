@@ -37,8 +37,15 @@ const StructuredField = ({
   children: ReactNode
 }) => {
   const id = useId()
+  const describedBy = [error ? `${id}-error` : null, help ? `${id}-help` : null]
+    .filter(Boolean)
+    .join(' ')
   return (
-    <fieldset className="grid min-w-0 gap-2">
+    <fieldset
+      aria-describedby={describedBy || undefined}
+      aria-invalid={Boolean(error)}
+      className="grid min-w-0 gap-2"
+    >
       <legend className="mb-2">
         <SectionLabel as="span" size="sm">
           {label}
@@ -46,7 +53,11 @@ const StructuredField = ({
         </SectionLabel>
       </legend>
       {children}
-      {help ? <p className="text-xs text-[color:var(--tx3)]">{help}</p> : null}
+      {help ? (
+        <p className="text-xs text-[color:var(--tx3)]" id={`${id}-help`}>
+          {help}
+        </p>
+      ) : null}
       {renderFieldError(id, error)}
     </fieldset>
   )

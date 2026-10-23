@@ -28,6 +28,8 @@ export const TelephoneProfileSection = () => {
   const cache = useQueryClient()
   const [number, setNumber] = useState('')
   const [code, setCode] = useState('')
+  const [numberError, setNumberError] = useState<string>()
+  const [codeError, setCodeError] = useState<string>()
   const [challengeId, setChallengeId] = useState<string | null>(null)
   const key = ['telephone-profile', me?.context.organizationId, me?.context.teamId]
   const query = useQuery({ enabled: me?.auth.providerType === 'uoa', queryKey: key,
@@ -46,10 +48,10 @@ export const TelephoneProfileSection = () => {
   }, onSettled: refresh })
   const send = useMutation({ mutationFn: (value: string) =>
     api.post(path + '/start', { number: value }).then((result) => Challenge.parse(result)),
-  onSuccess: (challenge) => { setCode(''); setChallengeId(challenge.challengeId) }, onSettled: refresh })
+  onSuccess: (challenge) => { setCode(''); setCodeError(undefined); setChallengeId(challenge.challengeId) }, onSettled: refresh })
   const verify = useMutation({ mutationFn: () => api.post(path + '/verify', { challengeId, code })
     .then((result) => Profile.parse(result)),
-  onSuccess: () => { setChallengeId(null); setCode('') }, onSettled: refresh })
+  onSuccess: () => { setChallengeId(null); setCode(''); setCodeError(undefined) }, onSettled: refresh })
   const visibility = useMutation({ mutationFn: (shown: boolean) => api.post(path + '/visibility', {
     visibility: shown ? 'team' : 'private',
   }).then((result) => Profile.parse(result)), onSettled: refresh })
@@ -88,16 +90,25 @@ export const TelephoneProfileSection = () => {
     </SettingsRow> : null}
     <SettingsRow title={phone?.number || phone?.pendingNumber
       ? t('telephone.change') : t('telephone.add')} layout="stacked">
-      <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+      <form className="flex flex-wrap items-end gap-2" noValidate onSubmit={(event) => {
         event.preventDefault()
-        if (/^\+[1-9][0-9]{6,14}$/.test(number)) save.mutate(number)
+        if (!number.trim()) { setNumberError(t('telephone.numberRequired')); return }
+        if (!/^\+[1-9][0-9]{6,14}$/.test(number)) { setNumberError(t('telephone.numberInvalid')); return }
+        setNumberError(undefined)
+        save.mutate(number)
       }}>
-        <FormField label={t('telephone.number')}>
-          <Input autoComplete="tel" inputMode="tel" type="tel" value={number}
-            onChange={(event) => setNumber(event.target.value.trim())} placeholder="+44…" />
+        <FormField error={numberError} label={t('telephone.number')} required>
+          <Input
+            autoComplete="tel"
+            inputMode="tel"
+            onChange={(event) => { setNumber(event.target.value.trim()); setNumberError(undefined) }}
+            placeholder="+44…"
+            type="tel"
+            value={number}
+          />
         </FormField>
         <button className="admin-button admin-button-secondary" type="submit"
-          disabled={busy || !/^\+[1-9][0-9]{6,14}$/.test(number)}>{t('telephone.save')}</button>
+          disabled={busy}>{t('telephone.save')}</button>
       </form>
       {phone?.number || phone?.pendingNumber ? <button className="admin-button admin-button-secondary mt-2"
         type="button" disabled={busy} onClick={() => remove.mutate()}>{t('common.remove')}</button> : null}
@@ -118,13 +129,22 @@ export const TelephoneProfileSection = () => {
       </div>
     </SettingsRow> : null}
     {challengeId ? <SettingsRow title={t('telephone.code')}
-      layout="stacked"><form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+      layout="stacked"><form className="flex flex-wrap items-end gap-2" noValidate onSubmit={(event) => {
         event.preventDefault()
-        if (/^[0-9]{6}$/.test(code)) verify.mutate()
-      }}><FormField label={t('telephone.code')}><Input inputMode="numeric" pattern="[0-9]{6}"
-        autoComplete="one-time-code" maxLength={6} value={code}
-        onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ''))} /></FormField>
-      <button className="admin-button admin-button-primary" disabled={busy || !/^[0-9]{6}$/.test(code)}
+        if (!/^[0-9]{6}$/.test(code)) { setCodeError(t('telephone.codeInvalid')); return }
+        setCodeError(undefined)
+        verify.mutate()
+      }}><FormField error={codeError} label={t('telephone.code')} required><Input
+        autoComplete="one-time-code"
+        inputMode="numeric"
+        maxLength={6}
+        onChange={(event) => {
+          setCode(event.target.value.replace(/[^0-9]/g, ''))
+          setCodeError(undefined)
+        }}
+        value={code}
+      /></FormField>
+      <button className="admin-button admin-button-primary" disabled={busy}
         type="submit">{t('telephone.confirm')}</button></form></SettingsRow> : null}
     {latest.isError ? <SettingsRow title={t('telephone.verification')}>
       <Notice role="alert" tone="danger">{t(errorKey)}</Notice>

@@ -54,6 +54,7 @@
     "activateHelp": "Potvrďte, kdy předchozí odesílatel skončil, a zaznamenejte předání. Nessie před aktivací ověří připravenost účtu.",
     "priorSenderStopped": "Předchozí odesílatel skončil",
     "handoverReference": "Odkaz na předání",
+    "handoverReferenceTooShort": "Zadejte alespoň 8 znaků.",
     "activate": "Aktivovat odesílání",
     "activateError": "Odesílání se nepodařilo aktivovat. Zkontrolujte účet, dohled a předání.",
     "historyIncomplete": "Synchronizace historie stále probíhá.",

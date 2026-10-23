@@ -41,7 +41,7 @@ try {
         await settled(page)
         await page.screenshot({ path: resolve(output, `${width}-${fileScope}-invite-after.png`) })
         const email = `${fileScope}-${width}@example.test`
-        await dialog.getByLabel('Email', { exact: true }).fill(email)
+        await dialog.locator('#invite-email').fill(email)
         await dialog.getByRole('button', { name: 'Send invitation', exact: true }).click()
         await dialog.waitFor({ state: 'hidden' })
         const calls = await page.evaluate(() => window.memberManagementCalls)

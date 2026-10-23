@@ -54,6 +54,7 @@
     "activateHelp": "Bestätigen Sie, wann das vorherige Sendesystem gestoppt wurde, und dokumentieren Sie die Übergabe. Nessie prüft vor der Aktivierung das Konto.",
     "priorSenderStopped": "Vorheriger Sender gestoppt am",
     "handoverReference": "Übergabereferenz",
+    "handoverReferenceTooShort": "Mindestens 8 Zeichen.",
     "activate": "Senden aktivieren",
     "activateError": "Senden konnte nicht aktiviert werden. Prüfen Sie Konto, Verantwortliche und Übergabe.",
     "historyIncomplete": "Die Synchronisierung des Verlaufs läuft noch.",

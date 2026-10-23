@@ -335,8 +335,10 @@
   "newBrief": {
     "topicHelp": "Posez la question à laquelle vous souhaitez une réponse. Le planificateur de DeepWater vous répondra avec des questions et un plan.",
     "topicLabel": "Que souhaitez-vous rechercher ?",
+    "topicInvalid": "Saisissez une question de recherche de 3 à 20 000 caractères.",
     "backgroundHelp": "Facultatif : à qui il s’adresse, ce que vous savez déjà ou ce qu’il faut exclure.",
     "backgroundLabel": "Contexte",
+    "contextTooLong": "Utilisez 50 000 caractères au maximum.",
     "plan": "Planifier avec DeepWater"
   },
   "outcome": {

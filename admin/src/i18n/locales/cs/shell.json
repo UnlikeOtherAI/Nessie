@@ -345,6 +345,7 @@
     "inThisOrganization": "V této organizaci",
     "newOrganization": "Nová organizace",
     "name": "Název",
+    "nameRequired": "Zadejte název.",
     "organizationExample": "např. Acme s.r.o.",
     "teamExample": "např. Design",
     "organizationExplanation": "Vytvoří organizaci v UnlikeOtherAI, jejímž vlastníkem budete vy, a otevře její první tým.",

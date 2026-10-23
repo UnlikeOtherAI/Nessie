@@ -14,6 +14,7 @@ import { billingKeys } from '../../../facades/billing/keys'
 import { useAutosave } from '../../../hooks/useAutosave'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { Input, Select } from '../../shared/FormControls'
+import { FormField } from '../../shared/FormField'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Section } from '../../shared/PageBody'
 import { SaveStatus } from '../../shared/SaveStatus'
@@ -86,6 +87,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
   // What a row shows while its change is on its way; the stored budget takes over once it lands.
   const [edits, setEdits] = useState<Record<string, BudgetEdit>>({})
   const [refusal, setRefusal] = useState<'conflict' | 'failed' | null>(null)
+  const [limitError, setLimitError] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<BillingCreditBudgetV1 | null>(null)
   const [retryingRun, setRetryingRun] = useState<string | null>(null)
   const [retryError, setRetryError] = useState(false)
@@ -105,6 +107,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
     setForm(blankForm(canManageBilling))
     setEdits({})
     setRefusal(null)
+    setLimitError(false)
     setPendingDelete(null)
     setRetryError(false)
     setRetryingRun(null)
@@ -174,9 +177,10 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
     }
   }
 
-  const update = <K extends keyof Form>(key: K, value: Form[K]) =>
+  const update = <K extends keyof Form>(key: K, value: Form[K]) => {
+    setLimitError(false)
     setForm((current) => ({ ...current, [key]: value }))
-  const canAdd = !(isCapped(form.mode) && !form.limit_credits?.trim())
+  }
   const modes = (canManageBilling ? ['off', 'enforce', 'unlimited'] as const : ['enforce'] as const)
 
   return <Section title={t('budgets.title')} description={t('budgets.intro')}>
@@ -242,6 +246,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
         <Select aria-label={t('budgets.scopeLabel')}
           value={form.scope_type} onChange={(event) => {
           const scope = event.target.value as Form['scope_type']
+          setLimitError(false)
           setForm((current) => ({ ...current, scope_type: scope, scope_id: '',
             period: scope === 'run' ? 'per_run' : current.period === 'per_run' ? 'monthly' : current.period }))
         }}>
@@ -277,13 +282,18 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
           {modes.map((mode) => <option key={mode} value={mode}>{t(`budgets.mode.${mode}`)}</option>)}
         </Select>
       </label>
-      {isCapped(form.mode) ? <label className="grid gap-1 text-sm">{t('budgets.limitLabel')}
-        <Input aria-label={t('budgets.limitLabel')} inputMode="decimal" required
-          value={form.limit_credits ?? ''}
+      {isCapped(form.mode) ? <FormField error={limitError ? t('budgets.limitRequired') : undefined}
+        label={t('budgets.limitLabel')} required>
+        <Input inputMode="decimal" value={form.limit_credits ?? ''}
           onChange={(event) => update('limit_credits', event.target.value)} />
-      </label> : null}
-      <button className="admin-button w-fit" disabled={!canAdd}
-        onClick={() => write('add', { form, kind: 'add' })} type="button">{t('budgets.add')}</button>
+      </FormField> : null}
+      <button className="admin-button w-fit" onClick={() => {
+        if (isCapped(form.mode) && !form.limit_credits?.trim()) {
+          setLimitError(true)
+          return
+        }
+        write('add', { form, kind: 'add' })
+      }} type="button">{t('budgets.add')}</button>
     </div>
     <div className="grid gap-3 border-t border-[color:var(--bd)] pt-5">
       <div className="flex flex-wrap items-center justify-between gap-2">

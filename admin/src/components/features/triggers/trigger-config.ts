@@ -287,7 +287,7 @@ export const getFormTriggerTypeLabel = (input: {
 
 export type BuildSubmitResult =
   | { payload: SubmitPayload }
-  | { error: string; field?: TicketFormField | DocumentFormField }
+  | { error: string; field?: 'name' | TicketFormField | DocumentFormField }
 
 /**
  * Validate the form and produce the API submit payload. Returns either a
@@ -300,7 +300,7 @@ const buildBaseSubmitPayload = (
 ): BuildSubmitResult => {
   const name = form.name.trim()
   if (!name) {
-    return { error: triggerText('errors.nameRequired') }
+    return { error: triggerText('errors.nameRequired'), field: 'name' }
   }
 
   const description = form.description.trim()

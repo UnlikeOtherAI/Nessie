@@ -9,6 +9,7 @@ import { memberDisplayName } from '../../../lib/member-display-name'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { Input } from '../../shared/FormControls'
+import { FormField } from '../../shared/FormField'
 import { QueryState } from '../../shared/QueryState'
 import { useFormSubmit } from '../../../facades/forms/form-errors'
 import {
@@ -48,6 +49,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const inviteForm = useFormSubmit(invite.mutateAsync)
   const addCandidateForm = useFormSubmit(addMember.mutateAsync)
   const [email, setEmail] = useState('')
+  const [emailError, setEmailError] = useState<string | undefined>()
   const [name, setName] = useState('')
   const [targetError, setTargetError] = useState<string | null>(null)
   const [candidateQuery, setCandidateQuery] = useState('')
@@ -78,6 +80,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
     if (open) return
     setTargetError(null)
     setEmail('')
+    setEmailError(undefined)
     setName('')
     resetInviteForm()
     resetAddCandidateForm()
@@ -91,8 +94,17 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const submitInvite = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setTargetError(null)
-    if (scope === 'organization' && !invitationTeam) return
     const address = email.trim()
+    if (!address) {
+      setEmailError(t('members.invite.emailRequired'))
+      return
+    }
+    if (emailRef.current?.validity.typeMismatch) {
+      setEmailError(t('members.invite.emailInvalid'))
+      return
+    }
+    setEmailError(undefined)
+    if (scope === 'organization' && !invitationTeam) return
     const result = await inviteForm.submit({
       email: address,
       ...(name.trim() ? { name: name.trim() } : {}),
@@ -226,19 +238,21 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
             <FormError>{addCandidateForm.formError}</FormError>
           </div>
         ) : (
-          <form className="space-y-4" onSubmit={(event) => void submitInvite(event)}>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-email">{t('members.invite.email')}</label>
+          <form className="space-y-4" noValidate onSubmit={(event) => void submitInvite(event)}>
+            <FormField error={emailError ?? inviteForm.fieldErrors.email} id="invite-email" label={t('members.invite.email')} required>
               <Input
                 autoComplete="email"
                 id="invite-email"
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  setEmailError(undefined)
+                  inviteForm.reset()
+                }}
                 ref={emailRef}
-                required
                 type="email"
                 value={email}
               />
-            </div>
+            </FormField>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-name">{t('members.invite.nameOptional')}</label>
               <Input id="invite-name" maxLength={120} onChange={(event) => setName(event.target.value)} value={name} />

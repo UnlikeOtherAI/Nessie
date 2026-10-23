@@ -55,6 +55,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const active = useRef<AbortController | null>(null)
   const pageSync = useRef<Promise<unknown>>(Promise.resolve())
   const inference = useRef<SiteAgentChatMessage[]>([])
+  const awaitingInput = useRef(false)
   const mounted = useRef(true)
   const latest = useRef({ api, location, navigation, setMode, enabled, wide, transport, fallbackOpen })
   latest.current = { api, location, navigation, setMode, enabled, wide, transport, fallbackOpen }
@@ -79,6 +80,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const stop = useCallback(() => {
     active.current?.abort()
     active.current = null
+    inference.current = []
+    awaitingInput.current = false
     setBusy(false)
     setScreenshot(null)
   }, [])
@@ -91,7 +94,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     setProcedureCandidate(null)
     setSaved(null)
     setScreenshot(null)
-    inference.current = inference.current.filter((message) => message.role === 'user')
+    inference.current = awaitingInput.current || active.current
+      ? inference.current.filter((message) => message.role === 'user') : []
     const template = remote?.routeTemplate ?? siteAgentRouteTemplate(latest.current.location.pathname)
     if (latest.current.enabled && template) {
       const currentEpoch = epoch.current
@@ -170,7 +174,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
       return latest.current.api.page(epoch.current, template, instance.current)
     })
     const goal = { role: 'user' as const, content: message.trim().slice(0, 4000) }
-    const conversation = [...inference.current, goal].slice(-20)
+    const conversation = [...(awaitingInput.current ? inference.current : []), goal].slice(-20)
+    awaitingInput.current = false
     let conversationEpoch = epoch.current
     setMessages((current) => [...current, goal].slice(-20))
     let result: SiteAgentChatInput['result']
@@ -229,7 +234,11 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
           setMessages((current) => [...current, reply].slice(-20))
         }
         inference.current = [...conversation]
-        if (!answer.action) return
+        if (!answer.action) {
+          awaitingInput.current = answer.turnState === 'needs_input'
+          if (!awaitingInput.current) inference.current = []
+          return
+        }
         if (!['page_inspect', 'page_screenshot', 'help_show'].includes(answer.action.name)) pageActionRan = true
         const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
         if (controller.signal.aborted || active.current !== controller || !mounted.current) return

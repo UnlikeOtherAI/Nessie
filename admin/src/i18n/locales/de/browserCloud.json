@@ -140,7 +140,8 @@
       "wide": "Breitbild",
       "tablet": "Tablet",
       "phone": "Smartphone"
-    }
+    },
+    "invalidAddress": "Gib eine gültige HTTPS-Adresse ein."
   },
   "viewer": {
     "status": {

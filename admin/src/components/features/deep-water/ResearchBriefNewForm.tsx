@@ -68,6 +68,8 @@ export const ResearchBriefNewForm = ({
   // A withdrawn source starts a separate creation intent. Preserve ordinary
   // unsent work, but never replay its possibly successful old creation key.
   const placeKey = `${originKey(origin)}${freshForRunId ? `:after:${freshForRunId}` : ''}`
+  const [topicError, setTopicError] = useState<string | undefined>()
+  const [contextError, setContextError] = useState<string | undefined>()
   // A doorway's question (the composer's text, "Start again") is the form's
   // baseline: it fills an empty form, but a draft the person already wrote
   // here is restored over it, and an untouched prefill is never stored.
@@ -92,6 +94,8 @@ export const ResearchBriefNewForm = ({
   const contextValid = DeepWaterBriefContextSchema.safeParse(draft.context).success
 
   const submit = () => {
+    setTopicError(topicValid ? undefined : t('newBrief.topicInvalid'))
+    setContextError(contextValid ? undefined : t('newBrief.contextTooLong'))
     if (!topicValid || !contextValid || create.isPending) return
     setError(null)
     const context = draft.context.trim()
@@ -114,6 +118,7 @@ export const ResearchBriefNewForm = ({
   return (
     <div className="flex flex-col gap-4" data-testid="research-brief-new">
       <FormField
+        error={topicError}
         help={t('newBrief.topicHelp')}
         label={t('newBrief.topicLabel')}
         required
@@ -121,15 +126,21 @@ export const ResearchBriefNewForm = ({
         <Textarea
           className="min-h-28"
           maxLength={20_000}
-          onChange={(event) => setDraft((current) => ({ ...current, topic: event.target.value }))}
+          onChange={(event) => {
+            setDraft((current) => ({ ...current, topic: event.target.value }))
+            setTopicError(undefined)
+          }}
           value={topic}
         />
       </FormField>
-      <FormField help={t('newBrief.backgroundHelp')} label={t('newBrief.backgroundLabel')}>
+      <FormField error={contextError} help={t('newBrief.backgroundHelp')} label={t('newBrief.backgroundLabel')}>
         <Textarea
           className="min-h-20"
           maxLength={50_000}
-          onChange={(event) => setDraft((current) => ({ ...current, context: event.target.value }))}
+          onChange={(event) => {
+            setDraft((current) => ({ ...current, context: event.target.value }))
+            setContextError(undefined)
+          }}
           value={draft.context}
         />
       </FormField>
@@ -137,7 +148,7 @@ export const ResearchBriefNewForm = ({
       <div className="flex justify-end border-t border-[color:var(--sep)] pt-3">
         <button
           className="admin-button admin-button-primary"
-          disabled={!topicValid || !contextValid || create.isPending}
+          disabled={create.isPending}
           onClick={submit}
           type="button"
         >

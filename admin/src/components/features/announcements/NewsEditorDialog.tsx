@@ -46,6 +46,7 @@ export const NewsEditorDialog = ({ article, onClose, onCreated, onDeleted }: {
   onDeleted: () => void
 }) => {
   const { t } = useTranslation('announcements')
+  const { t: commonT } = useTranslation('common')
   const [draft, setDraft] = useState<ArticleInput>(() => article ? inputOf(article) : EMPTY_ARTICLE)
   // The article as last written, so a field left unchanged sends nothing.
   const [stored, setStored] = useState<ArticleInput>(() => article ? inputOf(article) : EMPTY_ARTICLE)
@@ -54,6 +55,7 @@ export const NewsEditorDialog = ({ article, onClose, onCreated, onDeleted }: {
   const [fileInputVersion, setFileInputVersion] = useState(0)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [titleError, setTitleError] = useState<string | undefined>()
   const save = useSaveArticle()
   const uploadImage = useUploadNewsImage()
   const remove = useDeleteArticle()
@@ -100,7 +102,12 @@ export const NewsEditorDialog = ({ article, onClose, onCreated, onDeleted }: {
 
   const create = async (event: FormEvent) => {
     event.preventDefault()
-    if (id || creating || !draft.title.trim()) return
+    if (id || creating) return
+    if (!draft.title.trim()) {
+      setTitleError(commonT('required'))
+      return
+    }
+    setTitleError(undefined)
     setCreating(true)
     setError(null)
     try {
@@ -138,10 +145,10 @@ export const NewsEditorDialog = ({ article, onClose, onCreated, onDeleted }: {
   return (
     <Dialog dismissDisabled={creating || remove.isPending} onClose={onClose} open size="lg"
       title={id ? t('editArticle') : t('newArticle')}>
-      <form className="grid min-w-0 gap-4" onSubmit={(event) => void create(event)}>
-        <FormField label={t('header')} required>
+      <form className="grid min-w-0 gap-4" noValidate onSubmit={(event) => void create(event)}>
+        <FormField error={titleError} label={t('header')} required>
           <Input maxLength={180} onChange={(event) => patch({ title: event.target.value })}
-            required value={draft.title} {...leave} />
+            onInput={() => setTitleError(undefined)} value={draft.title} {...leave} />
         </FormField>
         <FormField help={t('textHelp')} label={t('text')}>
           <Textarea onChange={(event) => patch({ body: event.target.value })}
@@ -178,7 +185,7 @@ export const NewsEditorDialog = ({ article, onClose, onCreated, onDeleted }: {
           <>
             <FormError>{error}</FormError>
             <FormActions>
-              <button className="admin-button admin-button-primary" disabled={creating || !draft.title.trim()}
+              <button className="admin-button admin-button-primary" disabled={creating}
                 type="submit">
                 {creating ? t('creating') : t('createArticle')}
               </button>

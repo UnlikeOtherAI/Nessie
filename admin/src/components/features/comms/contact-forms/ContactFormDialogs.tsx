@@ -29,16 +29,19 @@ export const NewContactFormDialog = ({ lists, onClose, onCreated }: {
   onCreated: (id: string) => void
 }) => {
   const { t } = useTranslation('contactForms')
+  const { t: commonT } = useTranslation('common')
   const refusal = useContactFormRefusal()
   const create = useCreateContactForm()
   const [name, setName] = useState('')
   const [listId, setListId] = useState(OWN_LIST)
   const [language, setLanguage] = useState<UiLanguage>(useSendLanguage())
   const [error, setError] = useState('')
+  const [attempted, setAttempted] = useState(false)
   const formId = useId()
   const consented = lists.filter((list) => list.consentRequired)
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    setAttempted(true)
     if (!name.trim()) return
     setError('')
     create.mutateAsync({ language, listId: listId === OWN_LIST ? null : listId, name: name.trim() })
@@ -54,7 +57,7 @@ export const NewContactFormDialog = ({ lists, onClose, onCreated }: {
           <button className="admin-button admin-button-secondary" disabled={create.isPending} onClick={onClose} type="button">
             {t('actions.cancel')}
           </button>
-          <button className="admin-button admin-button-primary" disabled={!name.trim() || create.isPending} form={formId}
+          <button className="admin-button admin-button-primary" disabled={create.isPending} form={formId}
             type="submit">{t('new.create')}</button>
         </FormActions>
       )}
@@ -62,8 +65,9 @@ export const NewContactFormDialog = ({ lists, onClose, onCreated }: {
       open
       title={t('new.title')}
     >
-      <form className="grid gap-4 pt-3" id={formId} onSubmit={submit}>
-        <FormField help={t('new.nameHelp')} label={t('new.name')} required>
+      <form className="grid gap-4 pt-3" id={formId} noValidate onSubmit={submit}>
+        <FormField error={attempted && !name.trim() ? commonT('required') : undefined}
+          help={t('new.nameHelp')} label={t('new.name')} required>
           <Input autoFocus maxLength={CONTACT_FORM_LIMITS.formNameCharacters}
             onChange={(event) => setName(event.target.value)}
             value={name} />

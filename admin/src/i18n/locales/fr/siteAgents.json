@@ -8,6 +8,8 @@
   "empty": "Commencez par nommer le site et saisir son adresse sécurisée. Enregistrer la configuration ne lance ni essai ni facturation.",
   "name": "Nom du produit",
   "site": "Adresse du site",
+  "requiredField": "Ce champ est obligatoire.",
+  "invalidSite": "Saisissez une adresse de site valide.",
   "status": "État",
   "draftStatus": "Configuration enregistrée",
   "open": "Ouvrir {{name}}",

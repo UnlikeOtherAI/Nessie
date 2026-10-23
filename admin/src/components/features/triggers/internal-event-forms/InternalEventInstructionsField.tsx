@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { fieldLabelClass } from '../trigger-config'
-import { TriggerFieldError } from '../TriggerFieldParts'
+import { TriggerFieldError, triggerFieldErrorAria } from '../TriggerFieldParts'
 
 /**
  * The standing instructions a catalogue event's trigger shows the agent in
@@ -39,6 +39,7 @@ export const InternalEventInstructionsField = ({
       <label className={fieldLabelClass} htmlFor={id}>{t('fields.instructions')}</label>
       <textarea
         className="admin-input min-h-24"
+        {...triggerFieldErrorAria('instructions', error)}
         id={id}
         onChange={(nextEvent) => onChange(nextEvent.target.value)}
         value={value}

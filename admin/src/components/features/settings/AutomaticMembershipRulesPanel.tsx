@@ -56,6 +56,7 @@ export const AutomaticMembershipRulesPanel = ({
   const query = useAutomaticMembership(scope, true, teamId)
   const [domainInput, setDomainInput] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [domainError, setDomainError] = useState<string | undefined>()
   const [pendingRevoke, setPendingRevoke] = useState<AutomaticMembershipDomainRecord | null>(null)
   const [pendingActivate, setPendingActivate] =
     useState<AutomaticMembershipDomainRecord | null>(null)
@@ -89,7 +90,11 @@ export const AutomaticMembershipRulesPanel = ({
   const submitDomain = (event: React.FormEvent) => {
     event.preventDefault()
     const domain = domainInput.trim()
-    if (domain.length === 0) return
+    if (domain.length === 0) {
+      setDomainError(t('automaticMembership.domainRequired'))
+      return
+    }
+    setDomainError(undefined)
     setError(null)
     void addDomain
       .mutateAsync({ domain })
@@ -152,12 +157,12 @@ export const AutomaticMembershipRulesPanel = ({
                   description={t('automaticMembership.domainHelp')}
                   title={t('automaticMembership.addDomainTitle')}
                 >
-                  <form className="grid gap-2 sm:max-w-md" onSubmit={submitDomain}>
-                    <FormField label={t('automaticMembership.emailDomain')}>
+                  <form className="grid gap-2 sm:max-w-md" noValidate onSubmit={submitDomain}>
+                    <FormField error={domainError} label={t('automaticMembership.emailDomain')} required>
                       <Input
                         autoComplete="off"
                         disabled={pending}
-                        onChange={(event) => setDomainInput(event.target.value)}
+                        onChange={(event) => { setDomainInput(event.target.value); setDomainError(undefined) }}
                         placeholder="example.com"
                         value={domainInput}
                       />
@@ -165,7 +170,7 @@ export const AutomaticMembershipRulesPanel = ({
                     <div>
                       <button
                         className="admin-button admin-button-primary admin-button-sm"
-                        disabled={pending || domainInput.trim().length === 0}
+                        disabled={pending}
                         type="submit"
                       >
                         {addDomain.isPending ? t('automaticMembership.adding') : t('automaticMembership.addDomainTitle')}

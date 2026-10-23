@@ -104,6 +104,10 @@ const run = async () => {
       const { close, page } = await newPage(fixture)
       try {
         const dialog = await openConnectDialog(page)
+        await dialog.getByRole('button', { name: 'Continue' }).click()
+        assert(await dialog.getByLabel('Email').getAttribute('aria-invalid') === 'true',
+          'an empty address did not receive a field error')
+        await dialog.getByText('Enter a valid email address.').waitFor()
         await shot(page, '01-address')
         await enterAddress(dialog, 'person@example.com')
 
@@ -116,6 +120,10 @@ const run = async () => {
         )
         await shot(page, '02-password')
 
+        await connect(dialog).click()
+        assert(await dialog.getByLabel('Password').getAttribute('aria-invalid') === 'true',
+          'an empty password did not receive a field error')
+        await dialog.getByText('Required', { exact: true }).waitFor()
         await dialog.getByLabel('Password').fill('correct horse')
         await connect(dialog).click()
         await page.getByRole('dialog').waitFor({ state: 'detached' })
@@ -162,6 +170,9 @@ const run = async () => {
           await dialog.getByLabel('Password').inputValue() === 'correct horse',
           'the password was cleared on the way to the server step',
         )
+        await connect(dialog).click()
+        assert(await dialog.getByLabel('Mail server').getAttribute('aria-invalid') === 'true',
+          'an empty server did not receive a field error')
         await dialog.getByLabel('Mail server').fill('mail.example.com')
         await connect(dialog).click()
         await page.getByRole('dialog').waitFor({ state: 'detached' })

@@ -392,6 +392,7 @@ export const TriggerEditorDialog = ({
         {...(mode === 'edit' ? edit.formProps : {})}>
           <TriggerMetaFields
             agentChannels={agentChannels}
+            nameError={fieldErrors.name}
             {...(worksInProject
               ? {
                   channelEmptyLabel: t(privateTicket ? 'meta.privateHomeUnavailable' : 'meta.addAgentToPublicChannel'),

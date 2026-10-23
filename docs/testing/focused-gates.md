@@ -17,6 +17,64 @@ failed holder-stop retry, partial migration retry and inherited deployment locks
 They never stop a real runtime or mutate a real database. Windows Git Bash skips
 the Linux `flock` cases, so it cannot establish the complete gate. See
 [credential-authority cutover](../deployment/server-codex-retirement.md).
+## Admin form validation
+
+For shared field errors and invitation validation, run `node
+admin/e2e/member-management/validation.mjs` against this worktree's admin dev
+server with `NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE=1`. The headless journey covers
+empty and malformed email in team and organisation invitations at desktop and
+phone widths; it saves screenshots under `e2e/screenshots/form-validation/`.
+Pass `--before` against the pre-validation revision to assert native validity
+without expecting the inline error. The current-team People baseline is
+`075bae7455`; its fixture has no organisation team picker.
+Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
+the error copy. See [the design system](../standards/design-system.md).
+
+The Comms mailbox validation journey uses the real connection dialog and its
+mocked API at 1280px and 390px. Run
+`pnpm --filter @nessie/admin test:e2e:comms-validation`; set
+`FORM_VALIDATION_MODE=before` against the pre-change revision and `after` on
+the changed revision to capture matching empty address, password, and server
+states. Set `FORM_VALIDATION_SHOTS_DIR` to keep each capture set outside the
+checkout. The old address step disables Continue while empty, so its Before
+capture shows the untouched form; the password and server Before captures
+show the empty submit attempt. The updated address step captures the inline
+error after submit. For the other actual Comms forms, run
+`pnpm --filter @nessie/admin test:e2e:comms` with `COMMS_SHOTS_DIR` set to a
+directory outside the checkout, `pnpm --filter @nessie/admin test:e2e:finance-cards`
+for the Xero own-app connection, `pnpm --filter @nessie/admin test:e2e:crm-records`
+and `pnpm --filter @nessie/admin test:e2e:crm-profiles` for CRM field and object
+definitions, `pnpm --filter @nessie/admin test:e2e:comms-import` for the sheet
+and list flows, `pnpm --filter @nessie/admin test:e2e:newsletter-signup` for
+consent, and `pnpm --filter @nessie/admin test:e2e:clients-sms` for first SMS
+and email messages. These existing journeys now capture the empty submit states
+at 1280px and 390px where their fixture already exercises both widths. Set
+`FORM_VALIDATION_EXPECT_INLINE=0` on the base revision to capture the matching
+pre-change state without assertions that require the inline errors; set it to
+`1` or omit it on the changed revision. Each suite has its own `*_SHOTS_DIR`
+environment variable, and screenshots should stay outside the checkout. These
+suites are local only and never run in CI.
+
+`pnpm --filter @nessie/admin test:e2e:crm-definition-validation` checks the
+DeepCRM record type required fields and nested JSON property key/label errors
+at 1280px and 390px. It asserts invalid attempts make no fixture writes. Set
+`FORM_VALIDATION_EXPECT_INLINE=0` on the 30f9 baseline to capture the native
+browser validation state; the final runner asserts inline error and ARIA state.
+
+Residual Comms submit validation is covered by the same paired desktop/phone
+journeys: `test:e2e:connected-mail` checks an empty recipient before sending,
+`test:e2e:crm-profiles` checks a malformed URL in a typed CRM field,
+`test:e2e:clients-sms` checks an empty and zero prepaid amount,
+`test:e2e:newsletter` checks empty campaign, duplicate and template names,
+`test:e2e:newsletter-signup` checks empty signup-form and challenge settings,
+`test:e2e:contact-forms` checks an empty contact-form name, and
+`test:e2e:index-consistency` checks the empty feedback title and details.
+Each journey uses `FORM_VALIDATION_EXPECT_INLINE=0` on the base revision and
+the default inline assertions on the changed revision; its suite-specific
+`*_SHOTS_DIR` variable keeps paired screenshots outside the checkout. The
+signature details form has no required fields or native constraints, and the
+import mapping form uses custom mapping status with plain controls, so neither
+has an empty-submit screenshot state to add. These are local-only journeys.
 ## People invitations
 
 Run local headless `@nessie/admin test:e2e:invite-current-team` for the People
@@ -487,6 +545,7 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](../standards/localization.md) and [conversation verification](conversation-actions.md).
 
 - Instance announcement dismissal and desktop title-bar hit targets follow [announcements](../announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
+- The News editor's blank-title rejection uses the local headless `node admin/e2e/news-validation/run.mjs` fixture; it checks field ARIA and blocks writes without requiring a database.
 - Project visibility, remote Markdown images, board binding bursts, patch rollback, announcement embed CSP and newsletter edit/undo use the focused [Admin mutation delivery gates](admin-mutations-delivery.md); live `/me` retirement, unchanged-permission refresh and StrictMode restored reads use [live entitlement delivery gates](live-entitlements-delivery.md).
 
 ## Apps and catalogues
@@ -496,10 +555,12 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
   pending acceptance are recorded in [descriptor delivery](connector-descriptor-delivery.md).
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](agent-store-real.md) also describes its real-stack browser evaluation.
+- Product validation residuals use local headless `test:e2e:agent-store` plus `test:e2e:product-validation-residual`. The Agent Store journey asserts remove-reason, review-note, rejection-reason and install-model errors, their field associations, and no mutation on blank submissions. The residual fixture covers channel-creation rejection, a UOA address-unavailable response, and the hidden personal-plan model-error ARIA boundary. Run these on the base and final checkouts for paired screenshots; no database is required.
 
 - Public MCP discovery, evidence-backed flags and atomic refresh use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the local headless Apps journey and public-repository curation workflow follow [public catalog](../standards/mcp-public-catalog.md).
 
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
+- Browser-cloud connection and browser address validation use the local headless `node admin/e2e/browser-cloud-validation/run.mjs` fixture; synthetic callbacks assert blank keys do not connect and invalid URLs do not navigate.
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
 
@@ -537,15 +598,42 @@ controlled HTTP at desktop/phone widths: parsed externally managed teams,
 reload, v1 cleanup, malformed responses, telemetry refresh and manager refusal.
 Set `ADMIN_ARCHITECTURE_EVIDENCE_DIR` outside the checkout for screenshots.
 `node admin/e2e/navigation-forms/run.mjs --surface=policy` narrows the existing
-form journey to the moved policy operations; the unfiltered fixture also tests
-unrelated news, security and backlog flows. Billing-cycle/invoice and routed
-tool-feedback journeys cover the other moved facades. The composer-send-recovery
+form journey to the moved policy operations. `--surface=security` captures and
+asserts the change-password field errors at 1280 and 390 px; add `--before` when
+running the same capture script against the base revision. `--surface=sprint`,
+`--surface=custom-app` and `--surface=pricing` capture the sprint name, malformed
+custom app address and pricing required/rate errors at 1280 and 390 px. The
+synthetic API asserts invalid submissions do not persist; the custom app's
+malformed URL attempt is rejected by the fixture API after the browser check is
+disabled. For paired captures, apply the fixture and runner changes to the
+`30f9d27e89` checkout without product-source changes, run the selected surface
+with `--before`, then run it on the final branch without that flag. The
+unfiltered fixture also tests unrelated news, security and backlog flows.
+Billing-cycle/invoice and routed tool-feedback journeys cover the other moved
+facades. The composer-send-recovery
 journey verifies uploaded attachment persistence/retry; the connected-mail
 journey accepts `--attachments-only` to cover Gmail/mailbox upload, removal,
 reload and send without unrelated mail workflows. Contextual menu history uses
 `NESSIE_TREE_RETURN_ONLY=1 node --import tsx admin/e2e/agent-conversations/run.mjs`
 with a real migrated test database. The current-team relay and generated-image
 fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
+
+The focused `@nessie/admin` journey `test:e2e:form-validation-settings` captures
+submit-time errors from the real login and bootstrap pages, automatic-membership
+domain form, secret dialog, telephone number form, APNS and FCM credential cards,
+and status creation and scheduling forms. It asserts field error associations
+and that invalid submissions do not call their mutations. Run with
+`--surface=<name>` and `--before` to collect matching baseline screenshots;
+screenshots use 1280×800 and 390×844 viewports.
+
+`pnpm --filter @nessie/admin test:e2e:billing-privacy` exercises the fixed-seat
+upgrade refusal in the customer statement at 1280×900 and 390×844. An empty
+seat count shows the shared inline field error, associates it with the number
+input, and makes no hosted billing request. Credit-budget creation saves only
+when Add budget is clicked. Clicking it with the required cap blank now shows a
+shared inline field error and sends no write; the same journey then adds a
+valid budget. It verifies desktop and mobile layouts, field ARIA and write
+blocking.
 
 ## Selected-team admission and recovery
 

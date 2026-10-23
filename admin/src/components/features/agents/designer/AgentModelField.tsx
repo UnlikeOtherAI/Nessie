@@ -10,6 +10,7 @@ import { findProfile } from './model-picker-rows'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
 import { modelOptionUsesExecutor } from './model-options'
+import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
 
 type AgentModelFieldProps = {
   disabled: boolean
@@ -84,10 +85,14 @@ export const AgentModelField = ({
   const { t } = useTranslation('agents')
   const unavailable = Boolean((model || provider) && !selected)
   const personalPlan = provider === 'executor/chatgpt'
+  const visibleError = personalPlan ? undefined : error
+  const errorAria = fieldErrorAria('agent-model', visibleError)
   return (
     <div className="grid gap-1.5">
       <FieldLabel htmlFor="agent-model">{t('designer.model')}</FieldLabel>
       <ModelCombobox
+        ariaDescribedBy={errorAria['aria-describedby']}
+        ariaInvalid={errorAria['aria-invalid']}
         disabled={loading || disabled}
         emptyLabel={t('designer.noModelMatches')}
         highlighted={streaming}
@@ -109,7 +114,7 @@ export const AgentModelField = ({
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
         {t('overhaul.localNoCloud')}
       </p> : null}
-      {error && !personalPlan ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+      {renderFieldError('agent-model', visibleError)}
     </div>
   )
 }

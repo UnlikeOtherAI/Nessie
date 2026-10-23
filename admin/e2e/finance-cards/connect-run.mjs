@@ -15,6 +15,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
 const PAGE = `${ADMIN_URL}/e2e/finance-cards/connect.html`
 const REDIRECT_URI = 'https://api.nessie.works/api/mcp/oauth/callback'
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 const text = async (locator) => (await locator.innerText()).replace(/\s+/g, ' ').trim()
 const recorded = (page) => page.evaluate(() => window.__financeConnect)
 
@@ -42,12 +43,20 @@ export const runConnectChecks = async ({ browser, shot }) => {
   await own.getByTestId('app-setup-redirect-uri').getByRole('button', { name: 'Copy', exact: true }).waitFor()
   const form = own.getByTestId('app-setup-own-app')
   const save = form.getByRole('button', { name: 'Save and connect', exact: true })
-  assert.equal(await save.isDisabled(), true, 'nothing to save until both fields are filled')
+  assert.equal(await save.isDisabled(), !expectInlineValidation,
+    'before captures keep the disabled button; after captures validate on submit')
   assert.equal(await form.getByLabel('Client secret').getAttribute('type'), 'password')
   assert.equal(await form.getByLabel('Client secret').getAttribute('autocomplete'), 'off')
   await form.getByText('CFO never sees the secret and it is not kept in this chat.').waitFor()
   assert.equal(await own.getByRole('button', { name: /Connect Xero|Try again/ }).count(), 0, 'no sign-in before there is a client')
   await shot(own, 'connect-own-app')
+  await save.click()
+  if (expectInlineValidation) {
+    assert.equal(await form.getByLabel('Client ID').getAttribute('aria-invalid'), 'true')
+    assert.equal(await form.getByLabel('Client secret').getAttribute('aria-invalid'), 'true')
+    await form.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
+  }
+  await shot(own, 'connect-own-app-empty-submit')
   const canary = `Canary-${Date.now()}`
   await form.getByLabel('Client ID').fill('  0A1B2C3D4E5F  ')
   await form.getByLabel('Client secret').fill(canary)
@@ -107,6 +116,15 @@ export const runConnectChecks = async ({ browser, shot }) => {
     true,
     'no horizontal scroll at 390 px',
   )
-  await shot(phonePage.getByTestId('connect-needs-client'), 'connect-own-app-phone')
+  const phoneOwn = phonePage.getByTestId('connect-needs-client')
+  await shot(phoneOwn, 'connect-own-app-phone')
+  const phoneForm = phoneOwn.getByTestId('app-setup-own-app')
+  await phoneForm.getByRole('button', { name: 'Save and connect', exact: true }).click()
+  if (expectInlineValidation) {
+    assert.equal(await phoneForm.getByLabel('Client ID').getAttribute('aria-invalid'), 'true')
+    assert.equal(await phoneForm.getByLabel('Client secret').getAttribute('aria-invalid'), 'true')
+    await phoneForm.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
+  }
+  await shot(phoneOwn, 'connect-own-app-empty-submit-phone')
   await phone.close()
 }

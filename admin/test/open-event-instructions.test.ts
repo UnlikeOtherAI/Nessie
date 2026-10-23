@@ -27,3 +27,10 @@ test('open event validation cannot save malformed filters or lend instructions t
   const workflow = buildSubmitPayload({ ...form, targetKind: 'workflow' }, 'create')
   assert.deepEqual('payload' in workflow ? workflow.payload.config : null, { events: ['comms.email.received'] })
 })
+
+test('a missing trigger name is returned as a field validation error', () => {
+  const form = getEditState({ type: 'event', agentId: 'assistant', name: 'Mail', enabled: true,
+    config: { events: ['comms.email.received'], prompt: 'Read new mail.' } } as AgentTriggerRecord, [])
+  const result = buildSubmitPayload({ ...form, name: '   ' }, 'create')
+  assert.deepEqual('error' in result ? { field: result.field } : null, { field: 'name' })
+})

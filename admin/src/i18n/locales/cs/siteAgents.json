@@ -8,6 +8,8 @@
   "empty": "Začněte názvem webu a jeho zabezpečenou adresou. Uložení nastavení nespustí zkušební období ani platbu.",
   "name": "Název produktu",
   "site": "Adresa webu",
+  "requiredField": "Toto pole je povinné.",
+  "invalidSite": "Zadejte platnou adresu webu.",
   "status": "Stav",
   "draftStatus": "Nastavení uloženo",
   "open": "Otevřít {{name}}",

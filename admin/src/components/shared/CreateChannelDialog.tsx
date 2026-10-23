@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useCreateChannel } from '../../facades/channels/hooks'
 import type { ChannelRecord } from '../../lib/api-client'
 import { Dialog } from './Dialog'
-import { fieldErrorAria, fieldErrorProps } from './FormFieldError'
+import { fieldErrorAria, renderFieldError } from './FormFieldError'
 
 type CreateChannelDialogProps = {
   onClose: () => void
@@ -102,20 +102,7 @@ export const CreateChannelDialog = (
           <div className="text-xs text-[color:var(--tx3)]">
             {t('createChannel.nameHelp')}
           </div>
-          {/*
-            The bare red line is the shipped treatment and stays: only the
-            announcement contract (id + role="alert", paired with the input's
-            aria above) is new. `formError` is written in the submit catch and
-            cleared on the next keystroke, so it announces once per rejection.
-          */}
-          {formError ? (
-            <div
-              className="text-xs text-[color:var(--danger-text)]"
-              {...fieldErrorProps('channel-name')}
-            >
-              {formError}
-            </div>
-          ) : null}
+          {renderFieldError('channel-name', formError ?? undefined)}
         </div>
 
         <div className="grid gap-1.5">

@@ -6,13 +6,14 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const directory = process.env.SITE_AGENTS_SCREENSHOTS
+const captureBaseline = process.argv.includes('--before')
 if (!directory) throw new Error('Set SITE_AGENTS_SCREENSHOTS outside the worktree.')
 const inside = relative(REPO_ROOT, resolve(directory))
 if (!inside || (!inside.startsWith('..') && !isAbsolute(inside))) {
   throw new Error('Site agent screenshots must live outside this disposable worktree.')
 }
 await mkdir(directory, { recursive: true })
-const admin = await startAdmin({ reuseExisting: false })
+const admin = captureBaseline ? null : await startAdmin({ reuseExisting: false })
 let browser
 try {
   const health = await fetch(ADMIN_URL)
@@ -48,6 +49,23 @@ try {
         await page.getByText('Add this script to https://orders.example.test.', { exact: false }).waitFor()
       }
       if (state === 'new' || state === 'detail') await page.getByRole('textbox', { name: 'Setup notes' }).waitFor()
+      if (state === 'new' || state === 'detail') {
+        const editing = state === 'detail'
+        if (editing) {
+          await page.getByLabel(/product name/i).fill('')
+          await page.getByLabel(/site address/i).fill('')
+        }
+        await page.getByRole('button', { name: editing ? 'Save changes' : 'Save setup', exact: true }).click()
+        if (!captureBaseline) {
+          await page.getByText('This field is required.', { exact: true }).first().waitFor()
+          assert.equal(await page.getByLabel(/product name/i).getAttribute('aria-invalid'), 'true')
+          assert.equal(await page.getByLabel(/site address/i).getAttribute('aria-invalid'), 'true')
+          assert.deepEqual(await page.evaluate(() => window.__siteAgentsFixture.writes), [])
+        }
+        await page.screenshot({ path: resolve(directory,
+          `${editing ? 'detail' : 'new'}-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`),
+        fullPage: true, animations: 'disabled' })
+      }
       if (width === 390) {
         assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), true)
         const small = await page.locator('button, input, select, textarea, [role="button"]').evaluateAll((nodes) =>

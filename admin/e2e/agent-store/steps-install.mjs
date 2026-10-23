@@ -9,6 +9,7 @@ import { calls, leftTo, openAt, shoot } from './helpers.mjs'
  * listing's choices instead of the installer's looks identical.
  */
 export const installSteps = async (context, viewport) => {
+  const before = process.argv.includes('--before')
   const page = await openAt(context, '/admin/agent-store')
   await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
   const dialog = page.getByRole('dialog', { name: 'Add Refund Desk to Customer Support' })
@@ -37,6 +38,25 @@ export const installSteps = async (context, viewport) => {
     'After it is added it will still need: A mailbox of its own, Permission to send mail.',
   )
   await shoot(page, viewport, 'install-dialog')
+
+  // Required choices explain themselves at the field after an attempted submit.
+  await form.getByLabel('Name').fill(' ')
+  if (!process.argv.includes('--before')) await form.getByTestId('install-submit').click()
+  const nameField = form.getByLabel('Name')
+  if (!process.argv.includes('--before')) {
+    assert.equal(await nameField.getAttribute('aria-invalid'), 'true')
+    const nameErrorId = await nameField.getAttribute('aria-describedby')
+    assert.ok(nameErrorId)
+    const nameError = form.locator(`#${nameErrorId}`)
+    assert.equal(await nameError.getAttribute('role'), 'alert')
+    const errorClass = await nameError.getAttribute('class')
+    assert.match(errorClass ?? '', /text-xs/)
+    assert.match(errorClass ?? '', /text-\[color:var\(--danger-text\)\]/)
+  }
+  await nameField.scrollIntoViewIfNeeded()
+  await shoot(page, viewport, 'install-dialog-name-error')
+  await form.getByLabel('Name').fill('Refund Desk')
+  assert.equal(await form.getByLabel('Name').getAttribute('aria-invalid'), null)
 
   // Every choice is the installer's.
   await form.getByLabel('Name').fill('Refunds')
@@ -70,6 +90,30 @@ export const installSteps = async (context, viewport) => {
     path: '/api/agent-store/listings/refund-desk/install',
   }])
   await page.close()
+
+  // A listing without a model recommendation still requires the installer to choose one.
+  const missingModel = await openAt(context, '/admin/agent-store', { modelMissing: '1' })
+  await missingModel.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+  const modelDialog = missingModel.getByRole('dialog', { name: 'Add Refund Desk to Customer Support' })
+  const modelForm = modelDialog.getByTestId('install-listing-form')
+  const modelField = modelForm.getByTestId('install-model').getByRole('combobox')
+  assert.equal(await modelField.inputValue(), '')
+  if (before) {
+    assert.equal(await modelForm.getByTestId('install-submit').isDisabled(), true)
+    assert.equal(await modelField.getAttribute('aria-invalid'), null)
+    assert.equal(await modelField.getAttribute('aria-describedby'), null)
+  } else {
+    await modelForm.getByTestId('install-submit').click()
+    await modelForm.getByText('Choose a model.', { exact: true }).waitFor()
+    assert.equal(await modelField.getAttribute('aria-invalid'), 'true')
+    const errorId = await modelField.getAttribute('aria-describedby')
+    assert.ok(errorId)
+    assert.equal(await modelForm.locator(`#${errorId}`).getAttribute('role'), 'alert')
+  }
+  assert.equal((await calls(missingModel)).filter((call) => call.path.endsWith('/install')).length, 0,
+    'an unselected model does not send an install request')
+  await shoot(missingModel, viewport, `install-model-required-${before ? 'before' : 'after'}`)
+  await missingModel.close()
 
   // A refusal is said in words above the buttons, and the dialog stays.
   const refused = await openAt(context, '/admin/agent-store/refund-desk', { failInstall: '1' })
