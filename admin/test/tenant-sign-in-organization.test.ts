@@ -6,11 +6,13 @@ const origin = 'https://app.nessie.works'
 const target = 'https://acme.nessie.works/channels'
 const entries = new Map<string, string>()
 const location = { origin, search: '' }
-Object.defineProperty(globalThis, 'window', { configurable: true, value: { location,
-  sessionStorage: { getItem: (key: string) => entries.get(key) ?? null,
-    setItem: (key: string, value: string) => entries.set(key, value) } } })
+
 
 test('tenant sign-in resolves the URL before launch, including the first click and stored OAuth return', async () => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, writable: true, value: { location,
+  sessionStorage: { getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => entries.set(key, value) } } })
   const original = globalThis.fetch
   const calls: string[] = []
   globalThis.fetch = async (url, init) => {
@@ -33,5 +35,9 @@ test('tenant sign-in resolves the URL before launch, including the first click a
     assert.equal(entries.size, 0)
     globalThis.fetch = async () => new Response('', { status: 503 })
     await assert.rejects(resolveTenantSignInOrganization())
-  } finally { globalThis.fetch = original; entries.clear(); location.search = '' }
+  } finally {
+    globalThis.fetch = original; entries.clear(); location.search = ''
+    if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
 })
