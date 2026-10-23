@@ -1,0 +1,836 @@
+[
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "blocked": [],
+    "navigation": "keyboard"
+  },
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 1600
+    },
+    "blocked": [
+      {
+        "team": "Design",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Sales",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Sales",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Sales",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Sales",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Sales",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Sales",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Engineering",
+        "x": 12,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 202,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 392,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Operations",
+        "x": 12,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Operations",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Operations",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Operations",
+        "x": 202,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 392,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 12,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 202,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 392,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      }
+    ],
+    "navigation": "keyboard"
+  },
+  {
+    "viewport": {
+      "width": 2560,
+      "height": 2160
+    },
+    "blocked": [
+      {
+        "team": "Design",
+        "x": 12,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 202,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 392,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Design",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Sales",
+        "x": 12,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Sales",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Sales",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Sales",
+        "x": 202,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Sales",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Sales",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Sales",
+        "x": 392,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Sales",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Sales",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 12,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 202,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 392,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Support",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Engineering",
+        "x": 12,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 202,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 392,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Engineering",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Operations",
+        "x": 12,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Operations",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Operations",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-block n-tour-intro"
+      },
+      {
+        "team": "Operations",
+        "x": 202,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 392,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Operations",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 12,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 12,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 12,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 202,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 202,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 202,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 392,
+        "y": 12,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 392,
+        "y": 29.5,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      },
+      {
+        "team": "Finance",
+        "x": 392,
+        "y": 47,
+        "inside": false,
+        "hovered": false,
+        "blocker": "n-tour-sticky"
+      }
+    ],
+    "navigation": "keyboard"
+  },
+  {
+    "viewport": {
+      "width": 900,
+      "height": 1200
+    },
+    "blocked": [],
+    "navigation": "keyboard"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "blocked": [],
+    "navigation": "keyboard"
+  }
+]
