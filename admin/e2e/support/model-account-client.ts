@@ -65,6 +65,7 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         const created = result as { agentId: string; name: string }
         completed = { ...fixtureAgent('custom'), ...(body as Partial<AgentRecord>),
           id: created.agentId, name: created.name, ownerUserId: '70000000-0000-4000-8000-000000000003',
+          organizationId: '70000000-0000-4000-8000-000000000001',
           teamId: '70000000-0000-4000-8000-000000000002' }
       }
       return result
