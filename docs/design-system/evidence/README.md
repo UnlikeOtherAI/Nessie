@@ -17,7 +17,11 @@ Primary reproducible product revisions are base
 The actual fixture checkout was `21f746710d`: Before restored only the two
 consumer files from the base revision; After used the shared
 `AlsoSendToChannel` implementation. Those final consumer files are unchanged
-in the integrated final revision.
+in the integrated final revision. The fixture checkout differs from the base
+in only those two production consumers, the new shared component, fixture
+files and documentation. The helper is not imported by the restored Before
+consumers, so Before uses the base render path and After uses the integrated
+final render path.
 Both phases passed headlessly on Windows Maxis using installed Google Chrome.
 They checked Space toggling, true/false broadcast request fields, root-message
 routing, pending/unknown-result disabling and same-key retry.
@@ -64,13 +68,19 @@ long truncated text, formatted dates and a remaining-row notice.
 
 Base product source is `c004348f7c26cf22320839e6be87bbb18ed1874b`; integrated
 final product source is `3830a2070b`, including the embedded caption fix.
-All 40 final captures were refreshed after that fix. Actual final validation
-used `da13088fae` plus caption fix `1c71309ed3` and settled-overlay harness
-`1e4d7eb679`; the relevant final product files match the integrated revision.
-Both phases passed headlessly on Windows Maxis, installed Google Chrome,
-Nebula theme, en-GB. `tables/comparison.json` preserves image hashes and pixel
-counts: 23 of 40 pairs are exact; the remaining pairs differ by 1–81 pixels.
-Both document populated inline pairs are exact after the caption fix.
+The Before run restored the bounded product files from the base into an owned
+warm validation checkout and retained the actual-route fixture and harness;
+it was not a pristine full base checkout. The final run used product sources
+at `1c71309ed3` and settled-overlay harness `1e4d7eb679`. The affected render
+path files are identical at that revision and integrated final. The fixture
+supplies controlled API data while navigating the production project,
+channel, thread and document routes: each rendered table goes through
+`DashboardWidgetCard` → `TableWidgetView` → `DataTable`, and the document
+embed through `EmbeddedWidget`. Both phases passed headlessly on Windows
+Maxis, installed Google Chrome, Nebula theme, en-GB. `tables/comparison.json`
+preserves image hashes and pixel counts: 23 of 40 pairs are exact; the
+remaining pairs differ by 1–81 pixels. Both document populated inline pairs
+are exact after the caption fix.
 These controlled data/API fixtures do not establish live source synchronization.
 
 ## Channel and private-assistant Files
@@ -87,5 +97,8 @@ en-GB. The expected visual change removes nested fact boxes and uses the shared
 Card/KeyValueList hierarchy; both facts and the explanation remain visible.
 `files/comparison.json` records the expected pixel changes. This remains the
 existing Files placeholder screen; no upload backend or live file behavior is
-claimed by these captures. Failed diagnostic captures remain outside this
-passing evidence set.
+claimed by these captures. The fixture opens the production
+`/channels/:id?tab=files` route and controls API data only. Before uses the same
+bounded c004 product-file restoration as the table captures; final uses the
+integrated `ChannelFilesPanel` → `Card`/`KeyValueList` source. Failed
+diagnostic captures remain outside this passing evidence set.
