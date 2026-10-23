@@ -34,6 +34,7 @@ const run = async (browser, scenario, width) => {
   const organisationHost = ['renewal-proof', 'entry-stalled'].includes(scenario)
   const TENANT = organisationHost ? 'https://acme.nessie.test' : TEAM_TENANT
   const recoveryPath = scenario === 'entry-stalled' ? '/channels' : `/projects/${ids.delivery}/board`
+  const channelLanding = width === 390 ? '/channels' : `/channels/${ids.general}`
   let releaseRestoration
   const restorationGate = new Promise((resolve) => { releaseRestoration = resolve })
   const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
@@ -302,7 +303,7 @@ const run = async (browser, scenario, width) => {
       await page.waitForURL(`${TENANT}${recoveryPath}`)
       await page.locator('.admin-shell').waitFor()
       await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
-      if (scenario === 'entry-stalled') await page.waitForURL(`${TENANT}/channels/${ids.general}`)
+      if (scenario === 'entry-stalled') await page.waitForURL(`${TENANT}${channelLanding}`)
       else await page.getByText('To do', { exact: true }).waitFor()
       assert.equal(authorizations, 1)
       assert.equal(exchanges, 1)
@@ -313,11 +314,11 @@ const run = async (browser, scenario, width) => {
         await page.reload()
         await page.locator('.admin-shell').waitFor()
         await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
-        assert.equal(new URL(page.url()).pathname, scenario === 'entry-stalled' ? `/channels/${ids.general}` : recoveryPath)
+        assert.equal(new URL(page.url()).pathname, scenario === 'entry-stalled' ? channelLanding : recoveryPath)
         await page.goto(TENANT)
         await page.locator('.admin-shell').waitFor()
         await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
-        await page.waitForURL(`${TENANT}/channels/${ids.general}`)
+        await page.waitForURL(`${TENANT}${channelLanding}`)
         assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
         assert.equal(authorizations, 1, 'reopening the tenant needs no further sign-in')
         await page.screenshot({ path: resolve(SHOTS, `${scenario}-reopen-${width}.png`), fullPage: true })
@@ -415,9 +416,11 @@ const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
     ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled']
-  for (const width of [1280, 390]) for (const scenario of scenarios) {
+  const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
+  assert.ok(widths.length > 0 && widths.every((width) => [1280, 390].includes(width)), 'choose desktop or phone widths')
+  for (const width of widths) for (const scenario of scenarios) {
     await run(browser, scenario, width)
     console.log(`Tenant handoff: ${scenario} at ${width}px passed.`)
   }
-  console.log(`Tenant handoff: ${scenarios.length * 2} tenant-session browser scenarios passed.`)
+  console.log(`Tenant handoff: ${scenarios.length * widths.length} tenant-session browser scenarios passed.`)
 } finally { await browser.close(); await stopProcess(admin) }
