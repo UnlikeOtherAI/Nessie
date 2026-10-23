@@ -129,3 +129,15 @@ Firebase registration. These historical files are not substituted for the
 current configuration. No configuration was fabricated and no Firebase
 plugin was removed. Native product changes and native proof remain blocked on
 an authorized existing Apple client-configuration file path.
+
+
+Authenticated EAS inspection found `NESSIE_IOS_GOOGLE_SERVICES_PLIST` in both
+preview and production, type file, visibility SECRET. The supported CLI
+`env:pull` deliberately skips SECRET values and `env:get` rejects them;
+no environment values were printed or visibility changed. The completed iOS
+build query filtered to `com.unlikeotherai.nessie` returned no builds. The
+latest ten completed iOS builds all belong to `com.km.nessie`, with the newest
+from 2026-09-03. An existing current-bundle artifact therefore could not supply
+the missing configuration. Native implementation remains unapplied until a
+matching authorized local client file is available, so no unverified native
+UI change is included.
