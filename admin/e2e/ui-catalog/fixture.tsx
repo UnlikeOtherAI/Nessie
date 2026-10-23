@@ -41,7 +41,11 @@ const consumers: Record<string, string> = {
   overlays: 'pages/WorkflowDesignerPage.tsx',
 }
 const noop = () => undefined
-const Section = ({ name, sources, children }: { name: string; sources: [string, ...string[]]; children: ReactNode }) => (
+const Section = ({ name, sources, children }: {
+  name: string
+  sources: [string, ...string[]]
+  children: ReactNode
+}) => (
   <section className="space-y-4" data-family={name}>
     <h2 className="text-xl font-semibold">{name}</h2>
     <div className="flex flex-wrap gap-3">{sources.map((source) => (
