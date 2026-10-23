@@ -12,6 +12,8 @@ const relative = path.relative(repoRoot, root)
 assert.ok(relative.startsWith('..') && !path.isAbsolute(relative), 'Evidence must live outside the checkout')
 const names = (await readdir(path.join(root, 'before'))).filter(name => name.endsWith('.png')).sort()
 assert.equal(names.length, 67, 'Expected the documented 67 native states')
+const provenanceBytes = await readFile(path.join(root, 'source-provenance.json'))
+const provenance = JSON.parse(provenanceBytes.toString())
 const pairs = []
 for (const name of names) {
   const scenario = name.replace(/-(closed|more)\.png$/, '')
@@ -36,8 +38,11 @@ for (const name of names) {
   const device = name.startsWith('wide-phone') ? 'wide-phone'
     : name.startsWith('tablet-full') ? 'tablet-full'
       : name.startsWith('tablet-compact') ? 'tablet-compact' : 'phone'
-  pairs.push({ name: name.replace(/\.png$/, ''), scenario, device,
+  const viewport = provenance.devices[device]
+  assert.deepEqual([images[0].width, images[0].height], viewport.pixels, name)
+  pairs.push({ viewport, name: name.replace(/\.png$/, ''), scenario, device,
     state: name.endsWith('-more.png') ? 'More open' : 'closed', before: images[0], after: images[1] })
 }
-await writeFile(path.join(root, 'native-comparison.json'), `${JSON.stringify({ pairs }, null, 2)}\n`)
+await writeFile(path.join(root, 'native-comparison.json'), `${JSON.stringify({ provenance: { path: path.join(root, 'source-provenance.json'),
+  sha256: createHash('sha256').update(provenanceBytes).digest('hex') }, pairs }, null, 2)}\n`)
 console.log(`Verified ${pairs.length} native screenshot pairs and genuine descriptor signatures`)
