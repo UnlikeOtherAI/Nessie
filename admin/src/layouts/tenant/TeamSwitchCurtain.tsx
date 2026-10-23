@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
+import { TenantSignInButton } from './tenant-brand'
 
 /**
  * What a team address shows while the session is still moving onto its team.
@@ -17,18 +18,16 @@ import type { TenantOrganisation } from '../../facades/team/tenant-host'
  * spinner in a corner: the point is that no part of the wrong organisation is
  * ever visible, not that something is spinning.
  */
-export const TeamSwitchCurtain = ({ fading, organisation }: {
+export const TeamSwitchCurtain = ({ fading, organisation, signInOrigin }: {
   fading: boolean
   organisation: TenantOrganisation
+  signInOrigin: string | null
 }) => {
   const { t } = useTranslation('shell')
   return (
     <div
-      aria-busy="true"
-      aria-live="polite"
       className="team-switch-curtain"
       data-fading={fading ? 'true' : undefined}
-      role="status"
     >
       <div className="team-switch-curtain__mark">
         {organisation.iconUrl
@@ -36,7 +35,14 @@ export const TeamSwitchCurtain = ({ fading, organisation }: {
           : <span aria-hidden="true">{organisation.name.slice(0, 1).toUpperCase()}</span>}
       </div>
       <p className="team-switch-curtain__name">{organisation.name}</p>
-      <p className="team-switch-curtain__hint">{t('tenantPortal.openingTeam')}</p>
+      <p aria-live="polite" className="team-switch-curtain__hint" role="status">
+        {t('tenantPortal.openingTeam')}
+      </p>
+      {!fading ? (
+        <div className="mt-2">
+          <TenantSignInButton signInOrigin={signInOrigin} />
+        </div>
+      ) : null}
     </div>
   )
 }

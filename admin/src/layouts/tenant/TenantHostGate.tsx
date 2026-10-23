@@ -12,7 +12,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { OrgPortal } from './OrgPortal'
 import { TeamHostSignIn } from './TeamHostSignIn'
 import { TeamSwitchCurtain, useCurtainReveal } from './TeamSwitchCurtain'
-import { TenantBrandFrame, startTenantSignIn } from './tenant-brand'
+import { TenantBrandFrame, TenantSignInButton, startTenantSignIn } from './tenant-brand'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
@@ -164,7 +164,12 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     return () => window.clearTimeout(timer)
   }, [waiting])
 
-  if (waiting && waitExpired) return <HostResolutionUnavailable />
+  if (waiting && waitExpired) return (
+    <HostResolutionUnavailable
+      organisation={data?.kind ? data.organisation : undefined}
+      signInOrigin={data?.signInOrigin ?? null}
+    />
+  )
   if (render === 'recovering') return null
   if (render === 'resolving') return <HostResolutionPending />
   if (render === 'unavailable' && !data?.kind) return <HostResolutionUnavailable />
@@ -187,7 +192,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     // 'waiting' and 'app' share this subtree so the curtain can fade off the
     // app it was covering rather than cutting to it.
     return (
-      <TeamHostCurtain organisation={data.organisation} settling={render === 'waiting'}>
+      <TeamHostCurtain organisation={data.organisation} signInOrigin={data.signInOrigin} settling={render === 'waiting'}>
         {children}
       </TeamHostCurtain>
     )
@@ -204,18 +209,30 @@ const HostResolutionPending = () => {
   return <main className="flex min-h-screen items-center justify-center p-6">{t('loadingTeam')}</main>
 }
 
-/** An unavailable public resolver cannot establish that this is the ordinary host. */
-const HostResolutionUnavailable = () => {
+/** Keep a known tenant’s sign-in doorway reachable after a bounded wait. */
+const HostResolutionUnavailable = ({ organisation, signInOrigin = null }: {
+  organisation?: TenantOrganisation
+  signInOrigin?: string | null
+}) => {
   const { t } = useTranslation('shell')
   const { t: tCommon } = useTranslation('common')
+  const notice = (
+    <Notice role="alert" tone="danger">
+      {tCommon('forms.accessUnavailable')}{' '}
+      <button className="underline" onClick={() => window.location.reload()} type="button">
+        {t('tenantPortal.tryAgain')}
+      </button>
+    </Notice>
+  )
+  if (organisation) return (
+    <TenantBrandFrame organisation={organisation}>
+      {notice}
+      <TenantSignInButton signInOrigin={signInOrigin} />
+    </TenantBrandFrame>
+  )
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <Notice role="alert" tone="danger">
-        {tCommon('forms.accessUnavailable')}{' '}
-        <button className="underline" onClick={() => window.location.reload()} type="button">
-          {t('tenantPortal.tryAgain')}
-        </button>
-      </Notice>
+      {notice}
     </main>
   )
 }
@@ -227,16 +244,19 @@ const HostResolutionUnavailable = () => {
  * Separate from the gate because the reveal is stateful and the gate above it
  * returns early in several different ways; a hook cannot live behind those.
  */
-const TeamHostCurtain = ({ children, organisation, settling }: {
+const TeamHostCurtain = ({ children, organisation, settling, signInOrigin }: {
   children: ReactNode
   organisation: TenantOrganisation
   settling: boolean
+  signInOrigin: string | null
 }) => {
   const revealed = useCurtainReveal(!settling)
   return (
     <>
       {settling ? null : children}
-      {revealed ? null : <TeamSwitchCurtain fading={!settling} organisation={organisation} />}
+      {revealed ? null : (
+        <TeamSwitchCurtain fading={!settling} organisation={organisation} signInOrigin={signInOrigin} />
+      )}
     </>
   )
 }
