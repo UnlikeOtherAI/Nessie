@@ -28,3 +28,19 @@ These are real components, feeds, composers and hooks with a synthetic API
 client. They do not establish live server acceptance or channel delivery.
 The unused event subscription logged connection refusal because no API server
 was started; no asserted state depends on that subscription.
+
+## New developer catalog
+
+`catalog/` contains 22 new previews: nine families (controls, selection, status,
+identity, containers, lists, feedback, navigation, overlays) plus open Dialog
+and open Menu, each at desktop 1280×900 and touch-enabled phone 390×900.
+This developer fixture has no previous customer screen or Before equivalent.
+
+Source `8eb8043b30` passed headlessly on Windows Maxis using Google Chrome,
+Nebula/Classic light theme and reduced motion. All 22 captures were individually
+visually reviewed. Field error association, checkbox selection, Escape dismissal
+and absence of uncaught page errors passed. The later `9b5f3ced6f` changes only
+the nonempty source-tuple type. The previews use production components with
+local demonstration data; feature-specific business logic stays in its own
+consumer journeys. The fixture is absent from ordinary production builds and
+product navigation.
