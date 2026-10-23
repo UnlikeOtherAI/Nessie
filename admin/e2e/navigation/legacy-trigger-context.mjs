@@ -55,8 +55,11 @@ try {
     const page = await context.newPage()
     page.setDefaultTimeout(120_000)
     const errors = []
-    page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
-    page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => { if (message.type() === 'error') console.error(message.location().url, message.text()) })
+    page.on('pageerror', (error) => { errors.push(String(error)); console.error(error) })
+    page.on('response', async (response) => {
+      if (response.status() >= 500) console.error(response.url(), await response.text())
+    })
     const screenshot = async (state) => {
       await waitForStackSettled(page)
       await page.evaluate(() => document.fonts.ready)
