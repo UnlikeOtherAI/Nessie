@@ -6,6 +6,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const phase = process.env.MODEL_NAV_PHASE ?? 'after'
+const width = Number(process.env.MODEL_NAV_SCROLL_WIDTH ?? '390')
 const directory = process.env.MODEL_NAV_EVIDENCE_DIR
 assert.ok(directory && isAbsolute(directory))
 const inside = relative(REPO_ROOT, resolve(directory))
@@ -14,7 +15,7 @@ const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
   browser = await launchBrowser()
-  const context = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true,
+  const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
     locale: 'en-GB', reducedMotion: 'reduce' })
   const page = await context.newPage()
   page.setDefaultTimeout(30_000)
@@ -34,7 +35,7 @@ try {
     trace.push({ label, ...state })
     console.log(label, JSON.stringify(state))
   }
-  await page.goto(`${ADMIN_URL}/e2e/agent-store/index.html?navigation=1&unlinked=1&retained=1`)
+  await page.goto(`${ADMIN_URL}/e2e/agent-store/index.html?navigation=1&unlinked=1&retained=${width === 390 ? '1' : 'split'}`)
   await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
   const form = page.getByTestId('install-listing-form')
   await form.getByLabel('Name').fill('Retained install draft')
@@ -55,7 +56,7 @@ try {
   await sample('after-cancel')
   assert.deepEqual(errors, [])
   await mkdir(directory, { recursive: true })
-  await writeFile(resolve(directory, `${phase}-retained-scroll.json`), JSON.stringify({ phase, trace, errors }, null, 2))
+  await writeFile(resolve(directory, `${phase}-${width}-retained-scroll.json`), JSON.stringify({ phase, trace, errors }, null, 2))
 } catch (error) {
   for (const page of browser?.contexts().flatMap(context => context.pages()) ?? []) {
     console.error(await page.locator('body').innerText().catch(() => 'Page unavailable'))

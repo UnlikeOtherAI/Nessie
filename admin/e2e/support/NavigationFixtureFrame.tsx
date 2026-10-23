@@ -32,8 +32,9 @@ const FixtureHistory = () => {
 const FixtureOutlet = () => {
   const outlet = useOutlet()
   const location = useLocation()
-  return new URLSearchParams(window.location.search).get('retained') === '1'
-    ? <div className="flex h-screen min-h-0 flex-col"><PhoneNavigationViewport pathname={location.pathname}>
+  const retained = new URLSearchParams(window.location.search).get('retained')
+  return retained === '1' || retained === 'split'
+    ? <div className="flex h-screen min-h-0 flex-col"><PhoneNavigationViewport layout={retained === 'split' ? 'split' : 'single'} pathname={location.pathname}>
       {outlet}
     </PhoneNavigationViewport></div>
     : <Outlet />
