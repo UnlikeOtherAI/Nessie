@@ -1,0 +1,30 @@
+[
+  {
+    "width": 1280,
+    "mode": "after",
+    "observed": {
+      "state": {
+        "navigationAudit": {
+          "origin": "/projects/directory",
+          "marker": "legacy-trigger-context"
+        }
+      },
+      "length": 3
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "mode": "after",
+    "observed": {
+      "state": {
+        "navigationAudit": {
+          "origin": "/projects/directory",
+          "marker": "legacy-trigger-context"
+        }
+      },
+      "length": 3
+    },
+    "passed": true
+  }
+]
