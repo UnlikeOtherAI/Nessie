@@ -55,6 +55,7 @@ await new Promise((done, reject) => {
 })
 const vite = await createViteServer({
   root: resolve(root, 'admin'), configFile: resolve(root, 'admin/vite.config.ts'),
+  optimizeDeps: { entries: [resolve(root, 'admin/index.html')] },
   plugins: [{ name: 'native-header-fixture-session', transformIndexHtml(html) {
       return seedFixtureHtml(html).replace('<head>', `<head><script>
 window.addEventListener('error',e=>fetch('/api/__header-fixture/diagnostics',{
