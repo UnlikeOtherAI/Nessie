@@ -58,7 +58,7 @@ try {
     page.on('console', (message) => { if (message.type() === 'error') console.error(message.location().url, message.text()) })
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(error) })
     page.on('response', async (response) => {
-      if (response.status() >= 500) console.error(response.url(), await response.text())
+      if (response.status() >= 500) console.error(response.url(), await response.text().catch(() => '[response body unavailable]'))
     })
     const screenshot = async (state) => {
       await waitForStackSettled(page)
