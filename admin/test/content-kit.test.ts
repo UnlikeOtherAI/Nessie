@@ -396,7 +396,7 @@ test('embedded dashboard tables sort, limit and preserve repeated records with f
   const repeated = { name: 'Repeat', value: 2, completed: '2026-10-02T09:00:00.000Z' }
   const markup = render(createElement(TableWidgetView, {
     widget: { schemaVersion: 1, kind: 'table', sourceId: 'source',
-      presentation: { title: 'Delivery' }, binding: { columns: [
+      presentation: { title: 'Delivery', style: 'standard', density: 'cozy', tone: 'neutral', legend: 'hidden' }, binding: { columns: [
         { key: 'name', label: 'Name' }, { key: 'value', label: 'Value' },
         { key: 'completed', label: 'Completed' },
       ], sort: { key: 'value', direction: 'desc' }, maxRows: 3 } },
