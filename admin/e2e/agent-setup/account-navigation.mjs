@@ -19,7 +19,9 @@ try {
   browser = await launchBrowser()
   await mkdir(directory, { recursive: true })
   for (const width of [1280, 390]) {
-    for (const consumer of ['new-agent', 'install', 'install-listing']) {
+    for (const consumer of ['new-agent', 'new-agent-levels', 'install', 'install-listing']) {
+      const isNew = consumer.startsWith('new-agent')
+      if (process.env.MODEL_NAV_CASES && !process.env.MODEL_NAV_CASES.split(',').includes(consumer)) continue
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
         locale: 'en-GB', reducedMotion: 'reduce' })
       await context.addInitScript(() => {
@@ -30,8 +32,8 @@ try {
       })
       const errors = []
       context.on('page', page => page.on('pageerror', error => errors.push(String(error))))
-      const fixture = consumer === 'new-agent' ? 'agent-setup' : 'agent-store'
-      const query = consumer === 'new-agent' ? 'scenario=new&mode=configure&levels=none'
+      const fixture = isNew ? 'agent-setup' : 'agent-store'
+      const query = isNew ? `scenario=new&mode=configure&levels=${consumer === 'new-agent-levels' ? 'three' : 'none'}`
         : `at=/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       const base = `${ADMIN_URL}/e2e/${fixture}/index.html?navigation=1&unlinked=1&${query}`
       // Preserve the real popup and its requested URL; serve the same actual ConnectionsPage
@@ -54,10 +56,13 @@ try {
       }
       await page.goto(base)
       let form
-      if (consumer === 'new-agent') {
+      if (isNew) {
         await page.locator('#agent-name').fill('Account setup draft')
         await page.locator('#agent-system-prompt').fill('Keep these instructions while I connect my model account.')
         form = page
+        if (consumer === 'new-agent-levels') {
+          await page.getByTestId('agent-model-more').getByRole('button').click()
+        }
       } else {
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
         else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
@@ -66,7 +71,7 @@ try {
         await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).click()
         await form.getByLabel('What it learned (6)').uncheck()
       }
-      const name = consumer === 'new-agent' ? page.locator('#agent-name') : form.getByLabel('Name')
+      const name = isNew ? page.locator('#agent-name') : form.getByLabel('Name')
       await name.scrollIntoViewIfNeeded()
       await shot(page, 'draft-form')
       await form.getByRole('combobox').first().click()
@@ -82,7 +87,7 @@ try {
         }
         await back()
         assert.equal(await name.inputValue(), 'Account setup draft')
-        if (consumer === 'new-agent') {
+        if (isNew) {
           assert.equal(await page.locator('#agent-system-prompt').inputValue(),
             'Keep these instructions while I connect my model account.')
         } else {
@@ -114,8 +119,8 @@ try {
         await page.getByTestId('navigation-created-agent').waitFor()
         await page.getByTestId('agent-tab-about').waitFor()
         await shot(page, 'completed-agent')
-        const routerName = consumer === 'new-agent' ? '__agentSetupRouter' : '__agentStoreRouter'
-        const freshPath = consumer === 'new-agent' ? '/admin/agents/new?mode=configure'
+        const routerName = isNew ? '__agentSetupRouter' : '__agentStoreRouter'
+        const freshPath = isNew ? '/admin/agents/new?mode=configure'
           : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
         await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath),
           { routerName, freshPath })
@@ -123,7 +128,7 @@ try {
           if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
           else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
         }
-        assert.equal(await name.inputValue(), consumer === 'new-agent' ? '' : 'Refund Desk', 'success clears the saved draft')
+        assert.equal(await name.inputValue(), isNew ? '' : 'Refund Desk', 'success clears the saved draft')
         await shot(page, 'fresh-form')
         assert.deepEqual(errors, [], 'no uncaught browser errors')
         results.push({ width, consumer, sameTab: true, backRestoresDraft: true,
@@ -146,7 +151,7 @@ try {
       await connectedAccounts.focus()
       await connectedAccounts.press('Enter')
       let sameTab
-      if (consumer === 'new-agent') {
+      if (isNew) {
         const guard = page.getByRole('dialog', { name: 'Discard your changes?' })
         await guard.waitFor()
         await shot(page, 'same-tab-leave-guard')
@@ -162,7 +167,7 @@ try {
         await shot(page, 'back-modal-lost')
         sameTab = 'Back loses install modal and local draft'
       }
-      if (consumer === 'new-agent') {
+      if (isNew) {
         await page.getByRole('button', { name: 'Create agent', exact: true }).click()
       } else {
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
@@ -173,8 +178,8 @@ try {
       await page.getByTestId('navigation-created-agent').waitFor()
       await page.getByTestId('agent-tab-about').waitFor()
       await shot(page, 'completed-agent')
-      const routerName = consumer === 'new-agent' ? '__agentSetupRouter' : '__agentStoreRouter'
-      const freshPath = consumer === 'new-agent' ? '/admin/agents/new?mode=configure'
+      const routerName = isNew ? '__agentSetupRouter' : '__agentStoreRouter'
+      const freshPath = isNew ? '/admin/agents/new?mode=configure'
         : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath),
           { routerName, freshPath })
@@ -182,7 +187,7 @@ try {
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
         else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
       }
-      assert.equal(await name.inputValue(), consumer === 'new-agent' ? '' : 'Refund Desk')
+      assert.equal(await name.inputValue(), isNew ? '' : 'Refund Desk')
       await shot(page, 'fresh-form')
       assert.deepEqual(errors, [], 'no uncaught browser errors')
       results.push({ width, consumer, popupPreservesDraft: true, popupUrl: popupRequests[0], sameTab })
