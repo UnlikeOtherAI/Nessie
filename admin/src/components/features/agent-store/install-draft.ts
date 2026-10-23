@@ -30,4 +30,3 @@ export const resolveInstallChoices = (
   tools: new Set(plan.tools.filter((tool) => choices.tools.includes(tool.id)).map((tool) => tool.id)),
   visibility: choices.visibility,
 })
-
