@@ -4,9 +4,10 @@ import { channels } from '../read-cache/fixtures.mjs'
 
 /** Existing chat workspace data with explicit membership and conversation kinds. */
 export const createChannelHeaderFixture = ({ state = 'joined' } = {}) => {
-  if (!['joined', 'joinable', 'agent', 'assistant', 'self'].includes(state)) throw new Error('Unknown channel state')
+  if (!['joined', 'joinable', 'room-agent', 'agent', 'assistant', 'self'].includes(state)) throw new Error('Unknown channel state')
   const assistant = state === 'assistant'
   const subject = state === 'agent' || assistant
+  const agentPresent = subject || state === 'room-agent'
   const channel = ChannelRecordSchema.parse({ ...channels[0], id: ids.channel,
     defaultThreadId: ids.thread, dashboardId: null,
     label: assistant ? 'Personal Assistant' : subject ? 'Delivery assistant' : state === 'self' ? 'Reader' : 'Delivery room',
@@ -36,7 +37,7 @@ export const createChannelHeaderFixture = ({ state = 'joined' } = {}) => {
         startedByUserId: ids.user, lastActivityAt: channel.createdAt, lastMessagePreview: '', unreadCount: 0,
         activeRun: null, lastRunOutcome: null, ticket: null, document: null, createdAt: channel.createdAt,
       }))
-      if (path === '/api/agents') return json(subject ? [agent] : [])
+      if (path === '/api/agents') return json(agentPresent ? [agent] : [])
       if (path === '/api/personal-assistant' && assistant) return json({ agent, channel, thread: null })
       return fallback.respond(route)
     },
