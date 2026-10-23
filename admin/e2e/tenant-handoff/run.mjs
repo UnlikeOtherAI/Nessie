@@ -12,6 +12,7 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 const APP = 'https://app.nessie.test'
 const TENANT = 'https://design.acme.nessie.test'
 const API = 'https://api.nessie.test'
+const PROVIDER = 'https://identity.nessie.test'
 const SLOT_A = '0123456789abcdef'
 const SLOT_B = 'fedcba9876543210'
 const token = (team) => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
@@ -33,7 +34,10 @@ const run = async (browser, scenario, width) => {
     context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
     uoaTeams: [{ ...SOURCE, active: serverTeam === 'source' }, { ...TARGET, active: serverTeam === 'target' }],
   }) })
-  let serverTeam = scenario === 'switch' ? 'source' : 'target'
+  const reauthorizing = ['reauthorize', 'cancel'].includes(scenario)
+  let serverTeam = scenario === 'switch' || reauthorizing ? 'source' : 'target'
+  let authorizations = 0
+  let exchanges = 0
   let heldMe
   let handoffs = 0
   let redemptions = 0
@@ -125,7 +129,24 @@ const run = async (browser, scenario, width) => {
         assert.equal(emptyDestinationAtRedemption, true, 'destination storage has no inherited bearer')
         return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: SLOT_A })
       }
+      if (path === '/api/auth/providers/uoa/authorize') {
+        authorizations += 1
+        assert.equal(url.searchParams.get('redirectUri'), `${APP}/login`)
+        assert.equal(url.searchParams.get('teamHint'), TARGET.teamId)
+        return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
+      }
+      if (path === '/api/auth/session' && reauthorizing) {
+        exchanges += 1
+        assert.deepEqual(request.postDataJSON().expectedTeam,
+          { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        serverTeam = 'target'
+        heldMe = { ...heldMe, context: { ...heldMe.context, teamId: TARGET_TEAM },
+          uoaTeams: [{ ...SOURCE, active: false }, { ...TARGET, active: true }] }
+        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: SLOT_A })
+      }
       if (path === '/api/auth/uoa/team') {
+        if (reauthorizing) return route.fulfill({ status: 403,
+          json: { error: { code: 'UOA_SESSION_REQUIRED' } }, headers: cors(request) })
         assert.equal(request.postDataJSON().teamId, TARGET.teamId)
         serverTeam = 'target'
         heldMe = { ...heldMe, context: { ...heldMe.context, teamId: TARGET_TEAM },
@@ -144,6 +165,12 @@ const run = async (browser, scenario, width) => {
         ...options, headers: { ...options.headers, ...cors(request) },
       }) }
       return fixture.respond(responseRoute)
+    }
+    if (url.origin === PROVIDER) {
+      const params = new URLSearchParams({ state: url.searchParams.get('state') })
+      params.set(scenario === 'cancel' ? 'error' : 'code', scenario === 'cancel' ? 'access_denied' : 'fixture-code')
+      return route.fulfill({ contentType: 'text/html', body:
+        `<h1>Identity provider fixture</h1><a href="${APP}/login?${params}">Continue</a>` })
     }
     if (url.origin === APP || url.origin === TENANT) {
       if (fetchingAssets >= 24) await new Promise((ready) => assetWaiters.push(ready))
@@ -198,6 +225,22 @@ const run = async (browser, scenario, width) => {
           await page.screenshot({ path: resolve(SHOTS, `waiting-${width}.png`) })
         }
       }
+      if (reauthorizing) {
+        await page.waitForURL((url) => url.origin === PROVIDER)
+        assert.equal(handoffs, 0, 'the source completes target authorization before handoff')
+        await page.getByRole('link', { name: 'Continue', exact: true }).click()
+        if (scenario === 'cancel') {
+          await page.waitForURL((url) => url.origin === APP && url.pathname === '/channels')
+          await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
+          assert.equal(exchanges, 0)
+          assert.equal(handoffs, 0)
+          assert.equal(authorizations, 1, 'cancelling cannot restart sign-in')
+          assert.equal(await page.evaluate(() => sessionStorage.getItem('nessie.tenant-return')), null)
+          await page.screenshot({ path: resolve(SHOTS, `cancel-${width}.png`), fullPage: true })
+          return
+        }
+        assert.equal(authorizations, 1)
+      }
       await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
       await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
       assert.equal(handoffs, scenario === 'throttled' ? 2 : 1)
@@ -216,6 +259,6 @@ await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  for (const width of [1280, 390]) for (const scenario of ['switch', 'return', 'invalid', 'throttled']) await run(browser, scenario, width)
-  console.log('Tenant handoff: 8 source-only-storage browser scenarios passed.')
+  for (const width of [1280, 390]) for (const scenario of ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel']) await run(browser, scenario, width)
+  console.log('Tenant handoff: 12 source-only-storage browser scenarios passed.')
 } finally { await browser.close(); await stopProcess(admin) }

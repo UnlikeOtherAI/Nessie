@@ -11,7 +11,8 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { OrgPortal } from './OrgPortal'
 import { TeamHostSignIn } from './TeamHostSignIn'
 import { TeamSwitchCurtain, useCurtainReveal } from './TeamSwitchCurtain'
-import { TenantBrandFrame } from './tenant-brand'
+import { TenantBrandFrame, startTenantSignIn } from './tenant-brand'
+import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 import { Notice } from '../../components/primitives/Notice'
@@ -106,9 +107,15 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
       // Not a member, a session that needs re-authorising, a rotation
       // conflict: whichever it was, this address cannot be opened on this
       // session and saying so beats serving another team's screen under it.
-      () => setSwitchState('failed'),
+      (error) => {
+        if (data?.kind && data.signInOrigin && classifyTeamSwitchFailure(error) === 'reauthorize') {
+          startTenantSignIn(data.signInOrigin)
+          return
+        }
+        setSwitchState('failed')
+      },
     )
-  }, [me, recoveryHref, team, switchUoaTeam, token])
+  }, [data, me, recoveryHref, team, switchUoaTeam, token])
 
   // Not the same question as `switchState`: the effect above runs after this
   // render, so on the first paint the switch is needed and has not started.

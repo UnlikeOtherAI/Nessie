@@ -116,6 +116,8 @@ test('all proof-gap codes reauthorize before reconciliation', async () => {
     'INVALID_REFRESH_TOKEN',
     'NO_REFRESH_TOKEN',
     'TEAM_SWITCH_REAUTH_REQUIRED',
+    'UOA_SESSION_REQUIRED',
+    'SSO_TEAM_REAUTH_REQUIRED',
   ]) {
     let calls = 0
     const result = await recoverTeamSwitchFailure({
