@@ -21,4 +21,26 @@ The manifest records the original hashes, paired-image hashes, screen names and 
 
 ## Journey order
 
-The manifest orders each viewport by its evaluation journey: agent/menu/detail/message and task references; Clients navigation, lists, mailboxes, channel choices and CRM stages; Documents tree operations, Get Info, standalone/Latest/Shared and root operations; stationary spreadsheet presence followed by Get Info → Sharing. Existing SSO base/final evidence remains in `../pr-1395-ui`.
+The manifest orders each viewport by its evaluation journey: agent/menu/detail/message and task references; Clients navigation, lists, mailboxes, channel choices and CRM stages; Documents tree operations, Get Info, standalone/Latest/Shared and root operations; stationary spreadsheet presence followed by Get Info → Sharing. The authority group continues through Organisation → Security, every SSO status and permission outcome, enterprise browser entry and simulated native handoff, local sign-in validation, then withdrawn research → separate creation → restored ordinary creation. Both desktop and phone journeys include their completion states.
+
+
+## Authority integration comparison
+
+The 58 authority pairs use actual main `317b8816ef` Before and product renderer
+`95e9d268a9` After. Research assertions and completion captures use harness
+`e99d407a64`; that commit changes no product renderer. There are 34 SSO pairs,
+6 local sign-in validation pairs, and 18 research pairs.
+
+The base has no SSO tab or Organisation doorway. Its corresponding Security
+screen is the existing Audit log, with the same role and controlled empty audit
+responses. It ignores enterprise entry intents. Research repair comparisons use
+the old sign-in notice and ordinary composer because a separate repair intent
+has no prior equivalent. The baseline reuses the held ordinary creation key for
+the first repair and then loses that pending intent; the final harness asserts
+independent repair keys and the original ordinary key through accepted creation.
+
+All 220 pairs preserve original pixels and were visually reviewed. HTTP fixtures
+control provider statuses, roles, failures and research creation responses;
+native handoff uses a browser opener simulation. These captures do not prove
+installed native behavior, external identity-provider certification, live webhook
+delivery or production migration completion.

@@ -4117,5 +4117,1153 @@
         "pairSha256": "421945dc9e29711c49ef22d8a14bfdb84530a525b4da3ab3467494e9225a0cd0"
       }
     ]
+  },
+  "authority": {
+    "sourceManifest": {
+      "beforeRevision": "317b8816ef7797e34fc478055db73f7f004873fd",
+      "afterProductRevision": "95e9d268a914dbc85a1559c9240c5aca814a2bcb",
+      "afterResearchHarnessRevision": "e99d407a64f658d8ad5631ebea7fe5021fba0abd",
+      "boundary": "Actual base/final renderers with controlled HTTP and native opener simulation; no live provider or installed-device proof",
+      "newStateComparison": "The base has no SSO tab or organisation doorway and ignores enterprise intents. Research repair comparisons use its old sign-in notice and ordinary composer, because a separate repair intent did not exist.",
+      "intentRegression": {
+        "before": [
+          {
+            "width": 390,
+            "kind": "person",
+            "creationReusesOrdinaryKey": true
+          },
+          {
+            "width": 390,
+            "kind": "agent",
+            "creationReusesOrdinaryKey": false
+          },
+          {
+            "width": 390,
+            "kind": "ordinary-resume",
+            "retainsOriginalKey": false
+          },
+          {
+            "width": 1280,
+            "kind": "person",
+            "creationReusesOrdinaryKey": true
+          },
+          {
+            "width": 1280,
+            "kind": "agent",
+            "creationReusesOrdinaryKey": false
+          },
+          {
+            "width": 1280,
+            "kind": "ordinary-resume",
+            "retainsOriginalKey": false
+          }
+        ],
+        "afterAssertions": "Same-body person and agent repairs use distinct creation keys; the ordinary pending creation retains its own key; no old run delivery is posted."
+      }
+    },
+    "pairs": [
+      {
+        "group": "enterprise-sso",
+        "screen": "Organisation profile - SSO doorway",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-organisation-doorway.png",
+        "beforeSha256": "087d41fb7efb3efce1e46b5758504d1fc0827b28e9fb0d6896dfd5ec1ec9b614",
+        "afterSha256": "9cd163d3377d0e07a2b3233454701abf39ffeeab0a62e1ce4d4d4f9e006da2e9",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-organisation-doorway.png",
+        "sha256": "5e2ba311bc21884dd9f55d4fa48ae1496613f47228ba4516fd89f4a39a758082",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - checking SSO",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-loading.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "9ca3897d055a6f22870d5f3a95c194a9ab54b3ff1a408904aaa0d20e4caf5780",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-loading.png",
+        "sha256": "2065f7a30a33bcffe2ad657fad23cdf6bdda6c9921971c5fd6b162497f7639e0",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - no SSO connection",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-empty.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "4d8903dce71dcf2e834f1af589d5f05c63ffff652df2fd1055f8898016ec6efd",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-empty.png",
+        "sha256": "910d6731116329be03bb9ede24eb46942e9340703138dde255886dbb781b5243",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - draft connection",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-draft.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "3280ee56ee85332abb473e464eb0dd05a83b725168197833dfe4232bdf59303b",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-draft.png",
+        "sha256": "1d61584dae99364e7846b72cd044a191320ee041c08aa40a6a3c468ccdb3c608",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - required SSO",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-active.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "c95ebdc1bdf8eb6cae684db54c362754e13393baaaa608de157f87495cbe995d",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-active.png",
+        "sha256": "f639058ddd8492248853f0cd718f67f65a369867ff7953b7152b94557dd17550",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - management handoff failed",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-open-error.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "cb6fcafcd53657d8f14bba4200d8807e5933bd33dc485710e6b20291febfbed0",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-open-error.png",
+        "sha256": "ec4dc39cd6371a27d0c9add6dd7399c700cb6890f751fb060d4cd84c5a39ef71",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - fresh sign-in required",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-reauth.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "0d47fbbd05e3b8bc7a03cac931a89945ed0335946db68fd588e2be6e9f34e046",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-reauth.png",
+        "sha256": "9fe863bf18404b255a82fdb64d3b095f9c48161c8071f1714be4216c5838f48c",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - disabled connection",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-disabled.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "2223bb42a3980825bd4856c8082dce8642acf675c0623c8aa5866c906415f062",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-disabled.png",
+        "sha256": "60299b71c61b2f41f87861684a5fa17b61147a4f988c0dc13227bd939238f4a8",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - suspended connection",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-suspended.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "398f323bb541aeec98d262dd72c74a2ee8276bc2feacde846e21f3bae10f8543",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-suspended.png",
+        "sha256": "a43a1f0c1afbe8199bb8d25c22ce3a2553a540576cad9b90a721fa450c854288",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - local install",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-local.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "dbb5a84156e05c6a5c6a27a1f8c053301a9e900db2b798cfb7e0ec304e8eadff",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-local.png",
+        "sha256": "b24f2bcf53559a2d2288411884e488e744879d6bf8cb2975f2903fe490b28119",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - UOA unavailable",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-unavailable.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "11e93bc04e2c56ffda4ecad37ccd5e6a63e91d3a683fd5da5623d7701be7bf96",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-unavailable.png",
+        "sha256": "fe06868a6ebdda06a87f71d0736524a5f694a6e06ee437aaf72ac9b2503694b2",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - organisation admin",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-admin.png",
+        "beforeSha256": "6a7dcb56c45e9e17a6febfe65a4dbf5db21c67bbaeb1990272b07beebe70b3c9",
+        "afterSha256": "e896557c489ecfb879e4928b5647c78bef8d699591b4408f8c0fc1154cfa4b9e",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-admin.png",
+        "sha256": "41d35ca6e0063f6386345fe676aae980ad1602e110d771bbb85e7e2ff984432f",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - member refusal",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-member.png",
+        "beforeSha256": "98c264e32546b2f3621477aa72db8279b463b28ee7597d5a71baaee79c522df1",
+        "afterSha256": "97cdba6c1b3cf0bca0f2d525be317812cf7c6d52b368e5c1436ce22d43ee37d3",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-member.png",
+        "sha256": "c7edab8c824b72c3780bc5c4f46745bfeba4c6edd7930ce31157360573df1d20",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Enterprise browser entry",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-login-valid.png",
+        "beforeSha256": "42268cebc6c72df556d177413a7bb2fbf2dff771ad9ce0c7363b36c244392638",
+        "afterSha256": "badb83c4a8d103217015a67f703f97ce930964d6e7095bb88b952214f49230d3",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-login-valid.png",
+        "sha256": "ba3be845ec3e2b516f132fefbdf94454e8b32af18b1836ea4398baf2db48a509",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Invalid enterprise entry",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-login-invalid.png",
+        "beforeSha256": "42268cebc6c72df556d177413a7bb2fbf2dff771ad9ce0c7363b36c244392638",
+        "afterSha256": "46a8cc79cfa48bc58cf556f240706df2f8f17952b4e7f0e41027f6b2ea661f4f",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-login-invalid.png",
+        "sha256": "6725bc44bf2f20737994de1fc2683b5cda56bbba6dfec52b4b9f32dc396510be",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Native-shell browser handoff simulation",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-login-native.png",
+        "beforeSha256": "eb2e721c86446f746af699c58bcbe173118da59bce988c7690f56b5b4a426c1b",
+        "afterSha256": "768b2f46c2ded754997cff46c2e4a28e9b0107ca37d12778d9ac3b5fcfe0a714",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-login-native.png",
+        "sha256": "180e571a21f0b52ad98ddc19c954a1dbf9c69343f6007789f7e6c10411ce834c",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Native-shell handoff failure simulation",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 2
+        },
+        "beforeFile": "desktop-login-native-unavailable.png",
+        "beforeSha256": "eb2e721c86446f746af699c58bcbe173118da59bce988c7690f56b5b4a426c1b",
+        "afterSha256": "84d987f47c6fdb2c0e9fb93f90535fc185025e58ff6b9133ee52862d1391aeb1",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-desktop-login-native-unavailable.png",
+        "sha256": "cf0648886466a0a24f83bdd3ef42084e88b4699e5140d53339327e1aafb88e56",
+        "size": [
+          5132,
+          1664
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Organisation profile - SSO doorway",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-organisation-doorway.png",
+        "beforeSha256": "1168c64fca61a61b761dae48a2926a399a3969fb303bb9aca402f1409d175ec7",
+        "afterSha256": "2e6f1e944be658c2670cc5ec38eeb99f1b27c7a69274d84b764e2f52c09aefac",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-organisation-doorway.png",
+        "sha256": "67583965b046f59d3b52236055b443411dedaf9f995b939e4cd7c4989b98ac3e",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - checking SSO",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-loading.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "959f6e29274ec8a728720c06991e7f94b7c6ed374524eb0dc8cac0429e5e3cdc",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-loading.png",
+        "sha256": "aefd9f1529d335605588d13577f7d5f56c66adaa4bb98bf8088b6e51354572d3",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - no SSO connection",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-empty.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "0e4f69310c804cc80e756412abcab0db26f956eec3d203ba2bac8f559b58010f",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-empty.png",
+        "sha256": "8e8f5d9d2f82f2c6ab3b5baf7c453e183f4bfba07193f55b867e874e4998f965",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - draft connection",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-draft.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "c7cbcfbb3b83198f3f726a3053482a2f9fc2afca5fae12eddc963209a2556e34",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-draft.png",
+        "sha256": "2b693122baa4da865f9e728f737a4067433d980767325fe89c036c8c544a669a",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - required SSO",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-active.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "57ba946aad03a219cbc1678c012567d9476fe5a9d215def3549c04e75a3b08b4",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-active.png",
+        "sha256": "e1a3456c54de424a916467bdb0bb5d575d5dc2adf15fc264ea17e723171bb4f7",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - management handoff failed",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-open-error.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "c7d3eefbed36de7b5d3dfab53e0ad45448bc4385c5a28886f96869ce36c25414",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-open-error.png",
+        "sha256": "fa4ce35fc3056b75f3b89ceaef51292e286aea843c2e5a3d25bf697858ff583f",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - fresh sign-in required",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-reauth.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "c51a0400a32b66bc760d5d030ba388fa74c1f0fdbda79478123a80a0d02738ec",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-reauth.png",
+        "sha256": "e564a48bcd12c2091047302e88f310a14f947ae7e6e87f6884c507138682034e",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - disabled connection",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-disabled.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "23f7d846b2d3d130c58e529789cd05403391e830851c4d1bfc843de2c6f640c2",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-disabled.png",
+        "sha256": "be46dadbe8abb98acd5eee076dae4d317b90e2c735ac63854f9cca4cdb9b4788",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - suspended connection",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-suspended.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "76132c5b087cbbe70ba75a134fe64d44d23c4de66ec243e8df138588965c98f8",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-suspended.png",
+        "sha256": "d7abe3efc056f472ac3a62683a69290c8f39b428142e5056a16e28ec55c618e3",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - local install",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-local.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "9003b28302b667a00a005dc1556ce7eed5c9c159a7eafdd10bab75fea540033a",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-local.png",
+        "sha256": "93f077e3f1ba7fb22ddacbe27fb6660837a4044b947c6b250c02fee8a272b30c",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - UOA unavailable",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-unavailable.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "45fd60c3ab7f18a01f8fc45939d3fc687be68037fa93c466b4a65e2f39935803",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-unavailable.png",
+        "sha256": "4a7267ce0ab3568271918f620a23f0d9e8abab686b2f58b8d81f9c4ede457d30",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - organisation admin",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-admin.png",
+        "beforeSha256": "461a97a2fb2ede04ad74ed4c22cacbdd163d1610cd8ddbf2f2cd90a86e039a23",
+        "afterSha256": "2b869b26a198d439af1f939820380ad715a84f42ff7ba321cca89de8a22d2cbb",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-admin.png",
+        "sha256": "25e5910131cc3d10c85dea2a2d8ccb0e0ab9908a5d321728e4cd806702499bbc",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Security - member refusal",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-member.png",
+        "beforeSha256": "79d5b93cab8e3ed0ba92c264bb0530feabe406c8a75066e85038b9e181e7246b",
+        "afterSha256": "be2909526435096232d16eed180704dce66640baeeff2cd6682fccc57dd01244",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-member.png",
+        "sha256": "12e6a6743351836c8f8f2545dc8dec3ea96eedcfeaa61a775b0b047d1382f8b6",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Enterprise browser entry",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-login-valid.png",
+        "beforeSha256": "cd0e55b053b28d334271cc2c254c6c18c8bed6b87cb230cbe91edd03b472aabe",
+        "afterSha256": "8f37fa04fecc45af3c74260bc6fc673901d4ba820fb4fcfd5914f3ba3c18020b",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-login-valid.png",
+        "sha256": "66642263c11ca0e350e9a6b26701b8c1d57275d7f14b8c458e720119314d1dd9",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Invalid enterprise entry",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-login-invalid.png",
+        "beforeSha256": "cd0e55b053b28d334271cc2c254c6c18c8bed6b87cb230cbe91edd03b472aabe",
+        "afterSha256": "df94644b1db75f27ae684e9c1b86ed5a411894b249d3fcc6d7c37705f183957a",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-login-invalid.png",
+        "sha256": "ff631cf0a8dfbd41a55b2f8e3785bbdcafc2a38139ac8d61a0cb1a8af8653181",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Native-shell browser handoff simulation",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-login-native.png",
+        "beforeSha256": "f810bf8fea0a94bbf5dc4ae8bac3ac9263abe8c3f5f768d70d3b94e3a1d27a75",
+        "afterSha256": "2041a6c37623e38c4c613438e2021579f97b375c3ca36b3d9c42537ecb920f3d",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-login-native.png",
+        "sha256": "91f8e2b15f84b6daab3e16ba6b2e80da8f4801b6ecb7b3ccad68c74047bf24b9",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "enterprise-sso",
+        "screen": "Native-shell handoff failure simulation",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "beforeFile": "phone-login-native-unavailable.png",
+        "beforeSha256": "f810bf8fea0a94bbf5dc4ae8bac3ac9263abe8c3f5f768d70d3b94e3a1d27a75",
+        "afterSha256": "cf248c8ce44e5c1c4c790523d47d2f2bb342f06c793f9a1a0e59158cb8d1b6fa",
+        "file": "docs/evidence/live-directory/authority/enterprise-sso-phone-login-native-unavailable.png",
+        "sha256": "09c5892287effa804504f446dc7efe62bb5aa3925b42834960dc2ca5a5c7cff4",
+        "size": [
+          1572,
+          1752
+        ]
+      },
+      {
+        "group": "local-login",
+        "screen": "Local sign-in - initial",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "beforeFile": "login-initial-after-1280.png",
+        "beforeSha256": "782d7449d86db8daa0b2b5e67cb558f8b4a589458723b58ba89bd32d3f74b810",
+        "afterSha256": "782d7449d86db8daa0b2b5e67cb558f8b4a589458723b58ba89bd32d3f74b810",
+        "file": "docs/evidence/live-directory/authority/local-login-login-initial-after-1280.png",
+        "sha256": "4ec7e96638e39473c7215c8ecacd2050c04921dfe451f80e2a251ad9918cff12",
+        "size": [
+          2572,
+          864
+        ]
+      },
+      {
+        "group": "local-login",
+        "screen": "Local sign-in - required fields",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "beforeFile": "login-empty-after-1280.png",
+        "beforeSha256": "6d5cc90ecf4a0c3b54b61846e8ad93bcfe60d5d4ed6946bfd2533f90db298188",
+        "afterSha256": "6d5cc90ecf4a0c3b54b61846e8ad93bcfe60d5d4ed6946bfd2533f90db298188",
+        "file": "docs/evidence/live-directory/authority/local-login-login-empty-after-1280.png",
+        "sha256": "0523575ba3296d7227d33a6fb662bc2c8def9ac520f1f517eae768504ea0e512",
+        "size": [
+          2572,
+          864
+        ]
+      },
+      {
+        "group": "local-login",
+        "screen": "Local sign-in - invalid email",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "beforeFile": "login-malformed-email-after-1280.png",
+        "beforeSha256": "7d0ab7d831e4fbd79a6dece49dfbd5601ffffd89336bfc79b43991e99edb6583",
+        "afterSha256": "7d0ab7d831e4fbd79a6dece49dfbd5601ffffd89336bfc79b43991e99edb6583",
+        "file": "docs/evidence/live-directory/authority/local-login-login-malformed-email-after-1280.png",
+        "sha256": "3e6eb06856dc0cdfe918015654c625096c535b1ec4432e132cafdf96987d2d75",
+        "size": [
+          2572,
+          864
+        ]
+      },
+      {
+        "group": "local-login",
+        "screen": "Local sign-in - initial",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 1
+        },
+        "beforeFile": "login-initial-after-390.png",
+        "beforeSha256": "6baf566b782706947c4f1a142795e1618d8ad81d5aba75443f0414cffd3ac328",
+        "afterSha256": "6baf566b782706947c4f1a142795e1618d8ad81d5aba75443f0414cffd3ac328",
+        "file": "docs/evidence/live-directory/authority/local-login-login-initial-after-390.png",
+        "sha256": "87563af7244fc503011f5218a4c0ce9a095c077a8a2de2799029cebe414e01e7",
+        "size": [
+          792,
+          908
+        ]
+      },
+      {
+        "group": "local-login",
+        "screen": "Local sign-in - required fields",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 1
+        },
+        "beforeFile": "login-empty-after-390.png",
+        "beforeSha256": "18d1032c239efe42b5b526f2937c58dae608511ce5723c0b65ca874549bc7acd",
+        "afterSha256": "18d1032c239efe42b5b526f2937c58dae608511ce5723c0b65ca874549bc7acd",
+        "file": "docs/evidence/live-directory/authority/local-login-login-empty-after-390.png",
+        "sha256": "460c73c46d95ff0386955af67b13fcb4033f3aa98d249e5f053034849eb9a320",
+        "size": [
+          792,
+          908
+        ]
+      },
+      {
+        "group": "local-login",
+        "screen": "Local sign-in - invalid email",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 1
+        },
+        "beforeFile": "login-malformed-email-after-390.png",
+        "beforeSha256": "db9cdc22138d48ad86ce726d8a119b6289ecce0d558aa5a0754f9219735f014e",
+        "afterSha256": "db9cdc22138d48ad86ce726d8a119b6289ecce0d558aa5a0754f9219735f014e",
+        "file": "docs/evidence/live-directory/authority/local-login-login-malformed-email-after-390.png",
+        "sha256": "1fc268accd7a92fca52aa441a4fd638e6779ab045cd20da95064421c20298bef",
+        "size": [
+          792,
+          908
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Ordinary research - lost creation",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "ordinary-1280-held.png",
+        "beforeSha256": "be760d472219120270c920a84619d0b4bd133fa609cf066b2b0067bad1143f87",
+        "afterSha256": "be760d472219120270c920a84619d0b4bd133fa609cf066b2b0067bad1143f87",
+        "file": "docs/evidence/live-directory/authority/research-authority-ordinary-1280-held.png",
+        "sha256": "aa8b3ea62821e4b27a750e320aeca72b781a2e5332f709b7a4c172b767da90bc",
+        "size": [
+          2572,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Person research - withdrawn original",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "person-1280-ended.png",
+        "beforeSha256": "55d3b51284a30b30300711c2b0b2c238063f2f8c182e6c7de8181d6e75ee06c3",
+        "afterSha256": "babaab533aeec9d19774350b5d9ac19dec2132992561482d5072aeee1a71900e",
+        "file": "docs/evidence/live-directory/authority/research-authority-person-1280-ended.png",
+        "sha256": "c6ee4d0fc90a43ca43b5fef401d181119ecd57c53d8b99e5c34b6936d65e639f",
+        "size": [
+          2572,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Person research - separate repair form",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "person-1280-new-blank.png",
+        "beforeSha256": "b966d9b98c3a02cd0b5d15a9754c810433fe013a70200e15bfe02ad3c8c882f1",
+        "afterSha256": "a67c75d2d11a211e55373dde78773350e9d674c3259379879e435ae5f4449a7d",
+        "file": "docs/evidence/live-directory/authority/research-authority-person-1280-new-blank.png",
+        "sha256": "3bb794b45433bc7d3909d396bf3c8e6c505a8b7427649af3f9243eeb49f19d22",
+        "size": [
+          2572,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Person research - creation accepted",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "person-1280-new-created.png",
+        "beforeSha256": "223415bd48b91cbb5d29dd311b8cef52a95e6ad1131ee1a269c66178cd8ae760",
+        "afterSha256": "2658785f0d1de7dce47a956d84b05ad3c53e86e3611b696477d2dd9cef508f95",
+        "file": "docs/evidence/live-directory/authority/research-authority-person-1280-new-created.png",
+        "sha256": "6a818562bfbcd2fcbe081c66bc865e98390d318e9561c2f8c59b17fcdd3ca311",
+        "size": [
+          2572,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Agent research - withdrawn original",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "agent-1280-ended.png",
+        "beforeSha256": "e46914326cb3122ecb6aef0ff329ad2cca1e96e73b2f24f88a2e2c36f22c731e",
+        "afterSha256": "cb2e990c59e990ad844c3f9daf8de7b1a9add31ef6e96929e1e0ace454194d25",
+        "file": "docs/evidence/live-directory/authority/research-authority-agent-1280-ended.png",
+        "sha256": "3f71e2d922290a8acd8699a5bcf04e80c9d56a60e72019298f936f19d90c9b36",
+        "size": [
+          2572,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Agent research - separate repair form",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "agent-1280-new-blank.png",
+        "beforeSha256": "5622ca5bd5bebcd5bcb8672ddae6396892b73514b86cee30760b28420b69faf7",
+        "afterSha256": "a1f5de48cf9c026d19a0be2367a082a75e6e117d5b46fd9b2647be21571f44ce",
+        "file": "docs/evidence/live-directory/authority/research-authority-agent-1280-new-blank.png",
+        "sha256": "04e8583b2e6ccbb5183c70f4391860c32fe02e9588b2588a946f6b58be7f7cb2",
+        "size": [
+          2572,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Agent research - creation accepted",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "agent-1280-new-created.png",
+        "beforeSha256": "223415bd48b91cbb5d29dd311b8cef52a95e6ad1131ee1a269c66178cd8ae760",
+        "afterSha256": "99baf28696b3aa68306b4d0aa13dc867f5b52bbd4e5fe70933436d1dfdba33ef",
+        "file": "docs/evidence/live-directory/authority/research-authority-agent-1280-new-created.png",
+        "sha256": "88c299ec22748f5f9a5cc9cb0c42d90c9472844fc88f7d0b0be6a11d9280334c",
+        "size": [
+          2572,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Ordinary research - restored draft",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "ordinary-1280-restored.png",
+        "beforeSha256": "5622ca5bd5bebcd5bcb8672ddae6396892b73514b86cee30760b28420b69faf7",
+        "afterSha256": "9c36b3be20aed694b666f58ca659631f5d5510f498289283a10f3af5380a305a",
+        "file": "docs/evidence/live-directory/authority/research-authority-ordinary-1280-restored.png",
+        "sha256": "d0419ee3e34f0b53da28d165ae835f9751d904f8d93423a6f1d632994b5231d3",
+        "size": [
+          2572,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Ordinary research - pending creation resumed",
+        "device": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "ordinary-1280-resumed.png",
+        "beforeSha256": "20d93c248a1235d0643fd43159a7eb49c51f597b0bb3607f16052f1e64504e48",
+        "afterSha256": "18580053b4c4c07d43956cfac77cbc3cd2317b00424214860b9f88d9b2ff15fb",
+        "file": "docs/evidence/live-directory/authority/research-authority-ordinary-1280-resumed.png",
+        "sha256": "8411a7b85e55dc60c9e3d15298568c022c922bc7d6cb1bee9e4001c82b2905dc",
+        "size": [
+          2572,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Ordinary research - lost creation",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "ordinary-390-held.png",
+        "beforeSha256": "c1bbdb4460d7aa8af2e70b0651f54a4cd84ceeb6dec6be9ce5341e621758c986",
+        "afterSha256": "c1bbdb4460d7aa8af2e70b0651f54a4cd84ceeb6dec6be9ce5341e621758c986",
+        "file": "docs/evidence/live-directory/authority/research-authority-ordinary-390-held.png",
+        "sha256": "7f9449cfbb22fbceb22dceef9bf81358d21ef419767f4ebc55b9a6cae3d66174",
+        "size": [
+          792,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Person research - withdrawn original",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "person-390-ended.png",
+        "beforeSha256": "e26a06d5b1710c6f5e4a95251db9ca15fbfb92152618905525f370611d2e7939",
+        "afterSha256": "cbaabb5d4c4780279cb864a6d59682421b7900605b27c500e0d8e65ae51480c2",
+        "file": "docs/evidence/live-directory/authority/research-authority-person-390-ended.png",
+        "sha256": "d590a4e540a644a54f3f4864f90607a75f52eae202a4ebc3cc7764dd114a9f32",
+        "size": [
+          792,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Person research - separate repair form",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "person-390-new-blank.png",
+        "beforeSha256": "f8c620c68a25011a59c2b3ae1da99379e7d2a07f9c0202852556f53c12736ec6",
+        "afterSha256": "b24c2aa105b5e21ad8f12977496fe41e622d83964c13ac46b5ea61f0df990b73",
+        "file": "docs/evidence/live-directory/authority/research-authority-person-390-new-blank.png",
+        "sha256": "3ec2450974d1e5d41b35dd8e1af1969b54a41ae7f57780b0d6f216978782425e",
+        "size": [
+          792,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Person research - creation accepted",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "person-390-new-created.png",
+        "beforeSha256": "cd562e3ce455ddfa5347083e1c67630451788d8982a253981779c12780255abc",
+        "afterSha256": "00700e75828110947935094e8259496e86d58905a51a6711aa9bcef77e280237",
+        "file": "docs/evidence/live-directory/authority/research-authority-person-390-new-created.png",
+        "sha256": "90371586c2b52268cc79db58b4e4b9f5de8ff868aa13160dceb838dbebfc8ac0",
+        "size": [
+          792,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Agent research - withdrawn original",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "agent-390-ended.png",
+        "beforeSha256": "5f228d73d8de8554f07d8520660c0152c6c84f51ce2bab396965f0f95fd448ca",
+        "afterSha256": "2ead93b5f83257834cf2e6222df5c0947de454cdb4ca7912c789ba9b4ef6c6e8",
+        "file": "docs/evidence/live-directory/authority/research-authority-agent-390-ended.png",
+        "sha256": "7a395febb90dfe9f0109322bdaf04e70e35ec61832479a003c6b8427fb101e33",
+        "size": [
+          792,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Agent research - separate repair form",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "agent-390-new-blank.png",
+        "beforeSha256": "1dca66009f5b5890be550ff7262f0421e401d35f9977d110902047ed42f30957",
+        "afterSha256": "d7688e24ec802d5981442ea38d914550f3dc6f6930720c184b10c94dd0b693d4",
+        "file": "docs/evidence/live-directory/authority/research-authority-agent-390-new-blank.png",
+        "sha256": "114963d6fdef4cf14ebe036138cba9dcb205938c7e93246e005338a74e6ed75e",
+        "size": [
+          792,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Agent research - creation accepted",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "agent-390-new-created.png",
+        "beforeSha256": "cd562e3ce455ddfa5347083e1c67630451788d8982a253981779c12780255abc",
+        "afterSha256": "00700e75828110947935094e8259496e86d58905a51a6711aa9bcef77e280237",
+        "file": "docs/evidence/live-directory/authority/research-authority-agent-390-new-created.png",
+        "sha256": "90371586c2b52268cc79db58b4e4b9f5de8ff868aa13160dceb838dbebfc8ac0",
+        "size": [
+          792,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Ordinary research - restored draft",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "ordinary-390-restored.png",
+        "beforeSha256": "1dca66009f5b5890be550ff7262f0421e401d35f9977d110902047ed42f30957",
+        "afterSha256": "51c22f9c6be5ed736bf7255bf925d1bd0a0038f388cc96b9e0df8de13fdde28e",
+        "file": "docs/evidence/live-directory/authority/research-authority-ordinary-390-restored.png",
+        "sha256": "f0fe11d264f9ae1f6026d512629a641c0b40e72ca514daa0b7ecbcba3a8fd8de",
+        "size": [
+          792,
+          964
+        ]
+      },
+      {
+        "group": "research-authority",
+        "screen": "Ordinary research - pending creation resumed",
+        "device": "phone",
+        "viewport": {
+          "width": 390,
+          "height": 900,
+          "scale": 1
+        },
+        "beforeFile": "ordinary-390-resumed.png",
+        "beforeSha256": "ee2c5319af6202a52cb56d1d5050aefca6ce3ff9c065bca691b2c1d68482f6ba",
+        "afterSha256": "2d11f0c7c3359e07542da62c352de360ed6adf6f1ec12e5a14e6f2140ce0b0c0",
+        "file": "docs/evidence/live-directory/authority/research-authority-ordinary-390-resumed.png",
+        "sha256": "4dd5de191b18c6b8dcf728fe1192dfbe70cf68be8a40bba7ab56940f8fe2d71c",
+        "size": [
+          792,
+          964
+        ]
+      }
+    ]
   }
 }
