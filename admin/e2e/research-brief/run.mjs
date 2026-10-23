@@ -151,21 +151,37 @@ try {
     for (const width of [390, 1280]) {
       const context = await browser.newContext({ viewport: { width, height: 900 } })
       await routeServer(context)
-      const ordinary = await open(context)
+      const ordinary = await open(context, 'create=lost-once')
       await ordinary.getByTestId('composer-research-button').click()
       await ordinary.getByTestId('research-brief-new').getByRole('textbox').first().fill('Keep my unsent research question.')
+      await ordinary.getByTestId('research-brief-new').getByRole('button', { name: 'Plan with DeepWater' }).click()
+      await ordinary.getByTestId('research-brief-new').getByRole('alert').waitFor()
+      const held = await ordinary.evaluate(() => window.__research.calls.find(call =>
+        call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs').body)
+      await snap(ordinary, `ordinary-${width}-held.png`)
       await ordinary.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
       await ordinary.close()
       const person = await open(context,
         'preserveDraft=1&brief=sign-in&at=/channels/c?research=50000000-0000-4000-8000-000000000001')
-      await walkEndedResearchAuthority(person, snap, `person-${width}`)
+      const personCreation = await walkEndedResearchAuthority(person, snap, `person-${width}`)
+      assert.notEqual(personCreation.actionId, held.actionId, 'a withdrawn run cannot replay the uncertain ordinary creation')
+      assert.deepEqual({ ...personCreation, actionId: null }, { ...held, actionId: null })
       await person.close()
       const agent = await open(context, 'preserveDraft=1&agent=sign-in')
-      await walkAgentBriefSignIn(agent, snap, `agent-${width}`)
+      const agentCreation = await walkAgentBriefSignIn(agent, snap, `agent-${width}`)
+      assert.notEqual(agentCreation.actionId, held.actionId)
+      assert.notEqual(agentCreation.actionId, personCreation.actionId)
       await agent.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
       await agent.getByTestId('composer-research-button').click()
       await agent.waitForFunction(() => document.querySelector('[data-testid="research-brief-new"] textarea')?.value
         === 'Keep my unsent research question.')
+      await snap(agent, `ordinary-${width}-restored.png`)
+      await agent.getByTestId('research-brief-new').getByRole('button', { name: 'Plan with DeepWater' }).click()
+      await agent.getByTestId('research-brief-replying').waitFor()
+      const resumed = await agent.evaluate(() => window.__research.calls.filter(call =>
+        call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs').at(-1).body)
+      assert.equal(resumed.actionId, held.actionId, 'the ordinary pending creation keeps its own key')
+      await snap(agent, `ordinary-${width}-resumed.png`)
       await context.close()
     }
   } else {
