@@ -23,7 +23,8 @@ import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handof
 import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 
 /**
- * The two ends of the tenant sign-in round trip. Renders nothing.
+ * The two ends of the tenant sign-in round trip. Holds the shared entry until
+ * an incoming return has been validated, so its active-team redirect cannot race it.
  *
  * It sits in the root route so every callback and route transition is observed.
  * Sign-in does not finish on one screen:
@@ -51,9 +52,14 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const { signInTheme } = useTheme()
   const { me, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
+  const [checkedReturn, setCheckedReturn] = useState<string | null>(null)
   const leaving = useRef(false)
   const [failed, setFailed] = useState(false)
   const { t } = useTranslation('shell')
+  const parameters = new URLSearchParams(location.search)
+  const candidate = parameters.get('intent') === 'add-account' ? null
+    : parseTenantReturn(parameters.get(TENANT_RETURN_PARAM), window.location.origin)?.href ?? null
+  const checkingReturn = Boolean(candidate && checkedReturn !== candidate)
 
   useEffect(() => {
     const parameters = new URLSearchParams(location.search)
@@ -65,22 +71,23 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     const raw = parameters.get(TENANT_RETURN_PARAM)
     if (raw === null) return undefined
 
-    const candidate = parseTenantReturn(raw, window.location.origin)
-    if (!candidate) return undefined
+    const address = parseTenantReturn(raw, window.location.origin)
+    if (!address) return undefined
 
     let abandoned = false
     void createApiClient({ baseUrl: getBaseUrl(), token: null })
       .get<{ kind: string | null }>(
-        `/api/hosts/resolve?host=${encodeURIComponent(candidate.hostname)}`,
+        `/api/hosts/resolve?host=${encodeURIComponent(address.hostname)}`,
       )
       .then((answer) => {
         // A hostname this deployment does not serve is simply dropped. It is
         // not an error worth showing anybody — they still get signed in.
         if (abandoned || !answer?.kind) return
-        rememberTenantReturn(candidate.href)
-        setValidatedReturn(candidate.href)
+        rememberTenantReturn(address.href)
+        setValidatedReturn(address.href)
       })
       .catch(() => undefined)
+      .finally(() => { if (!abandoned) setCheckedReturn(address.href) })
 
     return () => {
       abandoned = true
@@ -89,6 +96,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     if (sessionState !== 'authenticated') return
+    if (checkingReturn) return
     if (new URLSearchParams(location.search).get('intent') === 'add-account') return
     if (hasWebExternalAuthCallback(location.search)) return
     if (leaving.current) return
@@ -140,8 +148,9 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         leaving.current = false
         setFailed(true)
       })
-  }, [location.search, me, readCurrentToken, sessionState, signInTheme, switchUoaTeam, validatedReturn])
+  }, [location.search, me, readCurrentToken, sessionState, signInTheme, switchUoaTeam, validatedReturn, checkingReturn])
 
+  if (checkingReturn) return <main className="p-6" role="status">{t('loadingTeam')}</main>
   if (failed) return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
       <p role="alert">{t('tenantPortal.addressUnavailable')}</p>

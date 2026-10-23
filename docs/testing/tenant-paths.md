@@ -31,7 +31,8 @@ resolver outages and timeouts, retries, and missing addresses. The handoff
 journey covers cross-origin account selection, reauthorization, cancellation,
 stale destination sessions, rejected proofs and throttled recovery. Shared entry
 also verifies that a failed address read can retry and preserve the requested
-profile screen at the tenant destination. API/provider replies are fixtures;
+profile screen at the tenant destination. A delayed incoming-return validation
+also holds the shared entry so it cannot substitute the active team. API/provider replies are fixtures;
 these suites make no live identity-provider calls.
 
 Both journeys capture desktop and phone states. Set
