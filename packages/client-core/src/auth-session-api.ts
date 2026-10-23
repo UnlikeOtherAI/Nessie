@@ -21,6 +21,7 @@ export class AuthSessionApiError extends Error {
     message: string,
     public readonly code: string | undefined,
     public readonly status: number,
+    public readonly retryAfterSeconds?: number,
   ) {
     super(message)
     this.name = 'AuthSessionApiError'
@@ -94,12 +95,16 @@ const parseResponse = async <TData>(response: Response): Promise<TData> => {
 }
 
 const parseApiError = async (response: Response): Promise<AuthSessionApiError> => {
+  const retryAfter = Number(response.headers.get('retry-after'))
+  const retryAfterSeconds = response.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0
+    ? retryAfter : undefined
   const text = await response.text()
   if (!text) {
     return new AuthSessionApiError(
       `${response.status} ${response.statusText}`,
       undefined,
       response.status,
+      retryAfterSeconds,
     )
   }
   try {
@@ -108,9 +113,10 @@ const parseApiError = async (response: Response): Promise<AuthSessionApiError> =
       payload.error?.message ?? text,
       payload.error?.code,
       response.status,
+      retryAfterSeconds,
     )
   } catch {
-    return new AuthSessionApiError(text, undefined, response.status)
+    return new AuthSessionApiError(text, undefined, response.status, retryAfterSeconds)
   }
 }
 
@@ -119,6 +125,22 @@ export const createAuthSessionApi = (
   options: AuthSessionApiOptions = {},
 ): AuthSessionApi => {
   const resolvedBaseUrl = normaliseBaseUrl(baseUrl)
+  const refreshLimits = new Map<string | null | undefined, {
+    until: number; error: AuthSessionApiError
+  }>()
+  const checkRefreshLimit = (slot: string | null | undefined): void => {
+    const limit = refreshLimits.get(slot)
+    if (limit && Date.now() < limit.until) throw limit.error
+  }
+  const parseRefreshError = async (
+    response: Response, slot: string | null | undefined,
+  ): Promise<AuthSessionApiError> => {
+    const error = await parseApiError(response)
+    if (error.status === 429) {
+      refreshLimits.set(slot, { until: Date.now() + (error.retryAfterSeconds ?? 600) * 1_000, error })
+    }
+    return error
+  }
   const sessionClientHeaders = (): Record<string, string> => {
     const clientType = options.sessionClient?.()
     return clientType ? { 'x-nessie-session-client': clientType } : {}
@@ -204,7 +226,9 @@ export const createAuthSessionApi = (
     }
 
     try {
-      return withSlot(await parseResponse<SessionPayload>(response), slot)
+      const payload = withSlot(await parseResponse<SessionPayload>(response), slot)
+      refreshLimits.delete(slot)
+      return payload
     } catch (error: unknown) {
       throw new SessionMutationLoss('The session response body could not be read.', error)
     }
@@ -293,6 +317,7 @@ export const createAuthSessionApi = (
     },
     refresh: async (choice) => {
       const slot = resolveSlot(choice)
+      checkRefreshLimit(slot)
       const response = await fetch(`${resolvedBaseUrl}/api/auth/refresh`, {
         method: 'POST',
         headers: { ...sessionClientHeaders(), ...slotHeaders(slot) },
@@ -302,12 +327,13 @@ export const createAuthSessionApi = (
         return null
       }
       if (!response.ok) {
-        throw await parseApiError(response)
+        throw await parseRefreshError(response, slot)
       }
       return withSlot(await parseResponse<SessionPayload>(response), slot)
     },
     refreshWithLocale: async (locale) => {
       const slot = resolveSlot()
+      checkRefreshLimit(slot)
       const response = await fetch(`${resolvedBaseUrl}/api/auth/refresh`, {
         method: 'POST',
         headers: {
@@ -318,7 +344,7 @@ export const createAuthSessionApi = (
         body: JSON.stringify({ locale }),
         credentials: 'include',
       })
-      if (!response.ok) throw await parseApiError(response)
+      if (!response.ok) throw await parseRefreshError(response, slot)
       return withSlot(await parseResponse<SessionPayload>(response), slot)
     },
     // Rotate the refresh cookie to the newly scoped session.

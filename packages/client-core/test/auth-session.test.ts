@@ -108,6 +108,27 @@ test('refresh returns null only for an explicit 401', async (t) => {
   })
 })
 
+test('refresh respects Retry-After before another cookie rotation attempt', async () => {
+  let requests = 0
+  await withMockFetch(async () => {
+    requests += 1
+    return Response.json({ error: { code: 'RATE_LIMITED', message: 'Too many requests' } }, {
+      status: 429, headers: { 'retry-after': '420' },
+    })
+  }, async () => {
+    const api = createAuthSessionApi('https://api.example.test')
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await assert.rejects(api.refresh(), (error: unknown) => {
+        assert.ok(error instanceof AuthSessionApiError)
+        assert.equal(error.status, 429)
+        assert.equal(error.retryAfterSeconds, 420)
+        return true
+      })
+    }
+    assert.equal(requests, 1)
+  })
+})
+
 test('session mutation requests identify a native shell without changing browser defaults', async () => {
   await withMockFetch(
     async (_input, init) => {
