@@ -101,3 +101,26 @@ The preview matrix covers representative supported states rather than every
 combination of props. The generated map also indexes package TSX (including
 sign-in surfaces) and native Swift/Rust/Java/Kotlin sources separately. Native
 source counts include bridge and service code and do not imply extra screens.
+
+## Preview evidence matrix
+
+The runner captures each row at 1280×900 and 390×900. Files are named
+`new-<family>-<width>.png`; open overlays have their own names below. These
+previews have no base-revision equivalent. Product changes still require
+matching base/final captures from their feature journeys.
+
+| Family | Visible examples |
+| --- | --- |
+| controls | Primary/secondary/danger/disabled buttons; normal, compact/mono, invalid and disabled fields; select; textarea |
+| selection | Default/row/touch checkboxes and disabled checked checkbox; off/on/mixed/disabled switches |
+| status | Seven pill tones; small sentence-case chip; section label; ordinary/external/removable project labels; five notice tones |
+| identity | Initials at 24/32/48/56 px; glyph fallback; muted bordered tile |
+| containers | Row/section/attention cards; facts inside a card, standalone rows and grid |
+| lists | Populated/empty/loading record tables; populated/empty embedded tables; record list; pagination |
+| feedback | Empty state; failed query with retry; idle/saving/saved/failed save status; detail skeleton |
+| navigation | Tablist and full-width radio group, selected and disabled choices |
+| overlays | Closed dialog/menu controls; `new-dialog-open-<width>.png`; `new-menu-open-<width>.png` |
+
+The screenshot runner also asserts field error association, checkbox selection,
+Escape dismissal, and absence of page exceptions. Reviewing the generated
+images remains required: a screenshot file is not proof its layout is correct.
