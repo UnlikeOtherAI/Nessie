@@ -19,7 +19,7 @@ try {
   browser = await launchBrowser()
   await mkdir(directory, { recursive: true })
   for (const width of [1280, 390]) {
-    for (const consumer of ['new-agent', 'new-agent-levels', 'install', 'install-listing']) {
+    for (const consumer of ['new-agent', 'new-agent-levels', 'new-agent-fallback', 'install', 'install-listing']) {
       const isNew = consumer.startsWith('new-agent')
       if (process.env.MODEL_NAV_CASES && !process.env.MODEL_NAV_CASES.split(',').includes(consumer)) continue
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
@@ -34,6 +34,7 @@ try {
       context.on('page', page => page.on('pageerror', error => errors.push(String(error))))
       const fixture = isNew ? 'agent-setup' : 'agent-store'
       const query = isNew ? `scenario=new&mode=configure&levels=${consumer === 'new-agent-levels' ? 'three' : 'none'}`
+          + (consumer === 'new-agent-fallback' ? '&preview=fail' : '')
         : `at=/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       const base = `${ADMIN_URL}/e2e/${fixture}/index.html?navigation=1&unlinked=1&${query}`
       // Preserve the real popup and its requested URL; serve the same actual ConnectionsPage
@@ -53,6 +54,35 @@ try {
         await target.evaluate(() => document.fonts.ready)
         await target.screenshot({ path: resolve(directory, `${phase}-model-${width}-${consumer}-${state}.png`),
           animations: 'disabled', caret: 'hide' })
+      }
+      const finish = async () => {
+        if (isNew && consumer !== 'new-agent-fallback') {
+          const preview = page.getByTestId('agent-preview-banner')
+          await preview.waitFor()
+          await shot(page, 'completed-preview')
+          await preview.getByRole('button', { name: 'Edit agent', exact: true }).click()
+        }
+        await page.getByTestId('navigation-created-agent').waitFor()
+        await page.getByTestId('agent-tab-about').waitFor()
+        await shot(page, 'completed-agent')
+        if (isNew) {
+          // Route Back goes to Agents; the normal preview replaced the creation flow.
+          await page.locator('header .page-header-leading button:visible').first().click()
+          await page.getByRole('button', { name: 'New agent', exact: true }).click()
+          await page.getByRole('tab', { name: 'Advanced', exact: true }).click()
+        } else {
+          await page.evaluate(() => window.__fixtureHistoryBack())
+          const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
+          await page.getByTestId(doorway).waitFor()
+          assert.equal(await page.getByTestId('install-listing-form').count(), 0,
+            'History Back must not reopen the completed install')
+          await shot(page, 'completed-back-closed')
+          if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
+          else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+        }
+        const freshName = isNew ? page.locator('#agent-name') : page.getByTestId('install-listing-form').getByLabel('Name')
+        assert.equal(await freshName.inputValue(), isNew ? '' : 'Refund Desk', 'success clears the saved draft')
+        await shot(page, 'fresh-form')
       }
       await page.goto(base)
       let form
@@ -135,23 +165,7 @@ try {
         } else {
           await page.getByRole('button', { name: 'Create agent', exact: true }).click()
         }
-        await page.getByTestId('navigation-created-agent').waitFor()
-        await page.getByTestId('agent-tab-about').waitFor()
-        await shot(page, 'completed-agent')
-        await page.evaluate(() => window.__fixtureHistoryBack())
-        if (!isNew) {
-          const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
-          await page.getByTestId(doorway).waitFor()
-          assert.equal(await page.getByTestId('install-listing-form').count(), 0,
-            'Back from completed agent must not reopen the finished install')
-          await shot(page, 'completed-back-closed')
-        }
-        if (!isNew) {
-          if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
-          else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
-        }
-        assert.equal(await name.inputValue(), isNew ? '' : 'Refund Desk', 'success clears the saved draft')
-        await shot(page, 'fresh-form')
+        await finish()
         assert.deepEqual(errors, [], 'no uncaught browser errors')
         results.push({ width, consumer, sameTab: true, backRestoresDraft: true,
           immediateDeparturePreservesDraft: true, actualCompletionDestination: true, successClearsDraft: true })
@@ -199,22 +213,7 @@ try {
         await name.fill('Account setup draft')
         await form.getByTestId('install-submit').click()
       }
-      await page.getByTestId('navigation-created-agent').waitFor()
-      await page.getByTestId('agent-tab-about').waitFor()
-      await shot(page, 'completed-agent')
-      await page.evaluate(() => window.__fixtureHistoryBack())
-      if (!isNew) {
-        const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
-        await page.getByTestId(doorway).waitFor()
-        assert.equal(await page.getByTestId('install-listing-form').count(), 0)
-        await shot(page, 'completed-back-closed')
-      }
-      if (!isNew) {
-        if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
-        else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
-      }
-      assert.equal(await name.inputValue(), isNew ? '' : 'Refund Desk')
-      await shot(page, 'fresh-form')
+      await finish()
       assert.deepEqual(errors, [], 'no uncaught browser errors')
       results.push({ width, consumer, popupPreservesDraft: true, popupUrl: popupRequests[0], sameTab })
       console.log(`Before account navigation ${consumer} ${width}: popup draft and same-tab behavior confirmed`)
