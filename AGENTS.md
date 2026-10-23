@@ -180,7 +180,8 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
   Cloud Run — the old GCP workflow/spec are retired
   ([docs/phase2-gcp-deployment-spec.md](docs/phase2-gcp-deployment-spec.md)
   is historical).
-- URLs: public web `https://nessie.works`, admin `https://app.nessie.works`,
+- URLs: public web `https://nessie.works`, browser sign-in `https://nessie.works/login`,
+  admin `https://<organisation>.nessie.works/<team>/…`,
   API `https://api.nessie.works`.
 - **Authoritative guide: [docs/deployment.md](docs/deployment.md)** — first
   deploy, redeploy, the container stack and compose files, proxy trust,

@@ -1,4 +1,8 @@
 import { resolveTenantSignInOrganization } from './tenant-sign-in-organization'
+import { appDocumentPath, appRoutePath, sharedBrowserOrigin, teamAddressPath } from './team-path'
+import { createApiClient } from './api-client'
+import { loadStoredToken } from './storage'
+import { prepareTenantDocumentNavigation } from './tenant-session-handoff'
 import type { PendingExternalAuthTarget } from '@nessie/client-core'
 import type { SignInTheme } from './theme-storage'
 import { isDesktopApp } from './desktop'
@@ -68,6 +72,28 @@ export const startExternalSignIn = async (
   theme: SignInTheme,
   options: ExternalSignInOptions = {},
 ): Promise<void> => {
+  const shared = sharedBrowserOrigin()
+  if (!isDesktopApp() && !isReactNativeWebView() && shared && shared !== window.location.origin) {
+    const route = options.returnPath ?? appRoutePath(`${window.location.pathname}${window.location.search}`)
+    let returnUrl = new URL(appDocumentPath(route.startsWith('/login') ? '/channels' : route), window.location.origin)
+    if (options.targetTeam) {
+      const { url } = await createApiClient(loadStoredToken()).get<{ url: string | null }>(
+        `/api/hosts/address?teamId=${encodeURIComponent(options.targetTeam.teamId)}&shape=path`,
+      )
+      if (!url) throw new Error('The team address could not be verified.')
+      const team = new URL(url)
+      returnUrl = new URL(teamAddressPath(team, '/channels'), team.origin)
+    }
+    const entry = new URL('/login', shared)
+    // A newly added account chooses its own team; it must not be sent back
+    // into the previous account's team after authorization.
+    if (!options.addAccount) entry.searchParams.set('return', returnUrl.href)
+    if (options.addAccount) entry.searchParams.set('intent', 'add-account')
+    if (options.ssoIntent) entry.searchParams.set('sso_intent', options.ssoIntent)
+    window.location.assign(loadStoredToken()
+      ? await prepareTenantDocumentNavigation(entry.href, loadStoredToken()) : entry.href)
+    return
+  }
   if (options.ssoIntent && (isDesktopApp() || isReactNativeWebView())) {
     throw new Error('Organisation sign-in links currently require a web browser.')
   }
@@ -117,7 +143,7 @@ export const startAddAccount = async (input: {
   // were, while an added account opens at its own home (`/channels`).
   startExternalSignIn(input.providerId, input.theme, {
     addAccount: true,
-    returnPath: window.location.pathname + window.location.search,
+    returnPath: appRoutePath(window.location.pathname + window.location.search),
   })
 
 export const startTeamSwitchReauthorization = async (input: {
@@ -126,7 +152,7 @@ export const startTeamSwitchReauthorization = async (input: {
   theme: SignInTheme
 }): Promise<void> =>
   startExternalSignIn(input.providerId, input.theme, {
-    returnPath: window.location.pathname + window.location.search,
+    returnPath: appRoutePath(window.location.pathname + window.location.search),
     targetTeam: input.targetTeam,
     teamHint: input.targetTeam.teamId,
   })

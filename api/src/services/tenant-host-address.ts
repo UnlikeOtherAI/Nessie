@@ -78,6 +78,7 @@ export const tenantTeamOrigin = ({
 const UNADDRESSABLE_TEAM_SLUGS: ReadonlySet<string> = new Set([
   'api',
   'assets',
+  'admin-assets',
   'healthz',
   'licenses',
 ])

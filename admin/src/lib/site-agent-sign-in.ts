@@ -1,3 +1,5 @@
+import { appDocumentPath } from './team-path'
+
 const PROTOCOL = 'nessie.site-agent.auth.v1'
 export const SITE_AGENT_SIGN_IN_PROTOCOL = PROTOCOL
 
@@ -5,7 +7,7 @@ export const SITE_AGENT_SIGN_IN_PROTOCOL = PROTOCOL
 export const signInSiteAgent = (installationId: string, redeem: (code: string) => Promise<void>,
   hostOrigin?: string): Promise<void> => {
   const attempt = crypto.randomUUID()
-  const url = new URL(`/site-agent/sign-in/${encodeURIComponent(installationId)}`, window.location.origin)
+  const url = new URL(appDocumentPath(`/site-agent/sign-in/${encodeURIComponent(installationId)}`), window.location.origin)
   url.searchParams.set('attempt', attempt)
   if (hostOrigin) url.searchParams.set('hostOrigin', hostOrigin)
   const popup = window.open(url, `nessie-site-agent-${attempt}`, 'popup,width=480,height=680')

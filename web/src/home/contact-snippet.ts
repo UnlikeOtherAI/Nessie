@@ -8,7 +8,7 @@
  *
  * While this is empty the page offers the email address instead: a form that
  * does not exist yet is worse than an address that works. The form itself
- * lives in Nessie (app.nessie.works, the UnlikeOtherAI team), so its title,
+ * lives in Nessie (nessie.works, the UnlikeOtherAI team), so its title,
  * fields and words are edited there and the next paste brings them here.
  */
 export const contactFormEmbed = `<!-- Begin Nessie contact form -->

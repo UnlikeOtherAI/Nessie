@@ -11,31 +11,12 @@ import {
   TEAM_LANDING_PATH,
 } from '../lib/tenant-navigation'
 import { useAuthSession } from './AuthSessionProvider'
+import { currentTeamPath } from '../lib/team-path'
 
 /**
- * Land in the team the session has just been switched onto.
- *
- * Every in-app switch ends the same way and used to end it three different
- * ways: the rail picker followed the team's address while accepting an
- * invitation and creating a team both called `navigate('/channels')` and
- * stayed wherever they were. On a tenant host that difference is the whole
- * defect — the URL keeps naming the previous team, and the next load of it
- * switches the session back — so all three go through
- * `lib/tenant-navigation.ts` now, and this hook is what makes that one line at
- * each call site.
- *
- * `landingPath` is where in the team to land: the team landing, unless the
- * caller has somewhere the person must go first (a new organisation whose
- * billing region could not be set lands on Credits and billing).
- *
- * Call it AFTER the switch has resolved. The destination assumes the session
- * is already on the target team, which is what lets the canonical origin be a
- * complete answer for a team with no address of its own.
- *
- * `OrgPortal` deliberately does not use this: it has no router underneath it
- * (its own hostname renders the portal for every path) and it reads the
- * canonical origin from the props the host gate resolved, so it calls the
- * shared policy directly with `currentHostServesApp: false`.
+ * Every in-app team switch uses this policy after the server has switched.
+ * Address reads use the newly selected bearer. The organisation portal calls
+ * the same policy directly because it renders above the router.
  */
 export const useTeamSwitchNavigation = (): ((teamId: string, landingPath?: string) => Promise<void>) => {
   // The address is read with the bearer the switch just produced, not the one
@@ -51,10 +32,11 @@ export const useTeamSwitchNavigation = (): ((teamId: string, landingPath?: strin
     const destination = await resolveTeamSwitchDestination({
       // Only meaningful on a tenant host — on the canonical origin the app is
       // already where it belongs and nothing needs an origin to leave for.
-      canonicalOrigin: tenantHost?.kind ? tenantHost.signInOrigin : null,
+      canonicalOrigin: tenantHost?.signInOrigin ?? null,
       currentHost: window.location.host,
       currentHostIsTenant: Boolean(tenantHost?.kind),
       currentHostServesApp: true,
+      currentTeamPrefix: currentTeamPath(),
       fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), teamId),
       inNativeShell: isNativeShell(),
       landingPath,
@@ -63,6 +45,7 @@ export const useTeamSwitchNavigation = (): ((teamId: string, landingPath?: strin
       window.location.assign(await prepareTenantDocumentNavigation(destination.href, readCurrentToken()))
       return
     }
-    void navigate(landingPath, { replace: true })
+    if (destination.kind === 'none') throw new Error('The team address is unavailable.')
+    void navigate(destination.path, { replace: true })
   }, [navigate, readCurrentToken, tenantHost])
 }

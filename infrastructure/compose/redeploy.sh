@@ -457,7 +457,7 @@ verify_public_endpoint() {
 echo "==> Verifying public endpoints through the edge proxy"
 for url in \
   https://api.nessie.works/api/health \
-  https://app.nessie.works/ \
+  https://nessie.works/login \
   https://nessie.works/; do
   verify_public_endpoint "$url"
 done
@@ -489,5 +489,5 @@ cat <<'NOTE'
 
 If this is the first deploy (no users yet), grab the one-time owner bootstrap URL:
   docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api 2>&1 | grep bootstrap
-Then open https://app.nessie.works/bootstrap?token=<token>
+Then open https://nessie.works/bootstrap?token=<token>
 NOTE

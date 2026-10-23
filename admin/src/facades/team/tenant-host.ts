@@ -4,26 +4,14 @@ import { ApiClientError } from '@nessie/client-core'
 import { tenantHostKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { resolveTenantHost, type TenantTeam } from '../../lib/tenant-host'
+import { currentTeamPath, tenantTeamQuery } from '../../lib/team-path'
 export type { TenantHost, TenantOrganisation, TenantTeam } from '../../lib/tenant-host'
 
 /**
- * Resolving the hostname the browser is on to the tenant it means.
- *
- * `<org>.<base>` is an organisation's portal — or, for somebody with exactly
- * one team in it, that team; `<team>.<org>.<base>` is a team.
- * Anything else — `app.nessie.works`, localhost, a deployment with no tenant
- * base domain configured — resolves to `null` and the app behaves exactly as it
- * always has.
- *
- * `useTenantHost` needs no session: the branded landing page has to render for
- * somebody not signed in yet, which is the entire point of it. That endpoint
- * answers about the ORGANISATION only and has no access to a team id, so it
- * cannot leak one.
- *
- * `useTenantTeam` is the authenticated other half — the ids of the team a
- * hostname opens for this person, fetched only when there is a session to
- * switch. Resolving is still not authorization: the switch that follows
- * re-checks live membership.
+ * Public organisation resolution and authenticated team-path admission are
+ * separate. The first supplies branding before sign-in; the second names only
+ * a team the caller currently holds. Shared browser entry and local installs
+ * have no tenant. Legacy two-label hosts remain readable during migration.
  */
 
 /**
@@ -74,7 +62,7 @@ export const useTenantTeam = (enabled: boolean) => {
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
 
   return useQuery({
-    queryKey: tenantHostKeys.team(hostname),
+    queryKey: tenantHostKeys.team(hostname, currentTeamPath().slice(1) || null),
     enabled: enabled && couldBeTenantHost(hostname),
     staleTime: Infinity,
     gcTime: Infinity,
@@ -84,7 +72,7 @@ export const useTenantTeam = (enabled: boolean) => {
     placeholderData: keepPreviousData,
     queryFn: () =>
       apiClient.get<{ team: TenantTeam | null }>(
-        `/api/hosts/team?host=${encodeURIComponent(hostname)}`,
+        tenantTeamQuery(hostname, currentTeamPath().slice(1) || null),
       ),
   })
 }
@@ -102,7 +90,7 @@ export const fetchTeamHostUrl = async (
 ): Promise<string | null> => {
   try {
     const { url } = await apiClient.get<{ url: string | null }>(
-      `/api/hosts/address?teamId=${encodeURIComponent(teamId)}`,
+      `/api/hosts/address?teamId=${encodeURIComponent(teamId)}&shape=path`,
     )
     return url ?? null
   } catch (error) {

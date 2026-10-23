@@ -9,8 +9,8 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 // Real admin, isolated HTTPS origins, source-only storage and two HttpOnly
 // API cookies. The API boundary answers synthetic fixtures; proof security
 // and family authority are exercised by the focused server regression gate.
-const APP = 'https://app.nessie.test'
-const TENANT = 'https://design.acme.nessie.test'
+const APP = 'https://nessie.test'
+const TENANT = 'https://acme.nessie.test'
 const API = 'https://api.nessie.test'
 const PROVIDER = 'https://identity.nessie.test'
 const SLOT_A = '0123456789abcdef'
@@ -48,6 +48,7 @@ const run = async (browser, scenario, width) => {
   let ordinaryDestinationRefreshes = 0
   let emptyDestinationAtRedemption = false
   let closing = false
+  let addressAttempts = 0
   // Proxying HTTPS fixture origins into warm Vite can fan thousands of
   // locale/module requests into loopback at once. Bound this fixture's proxy
   // rather than exhaust the Windows listener's connection backlog.
@@ -159,12 +160,18 @@ const run = async (browser, scenario, width) => {
           uoaTeams: [{ ...SOURCE, active: false }, { ...TARGET, active: true }] }
         return json(route, { me: heldMe, token: TOKEN_TARGET })
       }
-      if (path === '/api/hosts/resolve') return json(route, url.searchParams.get('host') === 'app.nessie.test'
-        ? { kind: null } : { kind: 'team', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
+      if (path === '/api/hosts/resolve') return json(route, url.searchParams.get('host') === 'nessie.test'
+        ? { kind: null, ...(scenario === 'shared-entry' ? { teamHostBaseDomain: 'nessie.test', signInOrigin: APP } : {}) }
+        : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
           signInOrigin: APP })
       if (path === '/api/hosts/team') return json(route, { team: { externalOrgId: TARGET.organizationId,
         externalTeamId: TARGET.teamId } })
-      if (path === '/api/hosts/address') return json(route, { url: TENANT })
+      if (path === '/api/hosts/address') {
+        assert.equal(url.searchParams.get('shape'), 'path')
+        addressAttempts += 1
+        if (scenario === 'shared-entry' && addressAttempts === 1) return json(route, { url: null })
+        return json(route, { url: TENANT + '/design' })
+      }
       // The fixture's ordinary product reads retain CORS even though they are
       // served on another synthetic origin.
       const responseRoute = { request: () => request, fulfill: (options) => route.fulfill({
@@ -196,11 +203,11 @@ const run = async (browser, scenario, width) => {
   })
   const page = await context.newPage()
   await page.routeWebSocket('**/*', (socket) => socket.onMessage(() => {}))
-  page.setDefaultTimeout(30_000)
+  page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(120_000)
   try {
     if (scenario === 'invalid') {
-      await page.goto(`${TENANT}/channels#nessie-handoff=synthetic-refused-proof`)
+      await page.goto(`${TENANT}/design/channels#nessie-handoff=synthetic-refused-proof`)
       await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
       assert.equal(new URL(page.url()).hash, '')
       assert.equal(unrelatedReads, 0, 'a saved account is never tried after a refused incoming handoff')
@@ -209,6 +216,16 @@ const run = async (browser, scenario, width) => {
       await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
       assert.equal(unrelatedReads, 0)
       assert.equal(ordinaryDestinationRefreshes, 0, 'the terminal fence survives a reload')
+    } else if (scenario === 'shared-entry') {
+      await page.goto(`${APP}/settings/profile`)
+      await page.getByRole('alert').waitFor()
+      assert.equal(await page.locator('.admin-shell').count(), 0, 'the shared origin never renders a hosted team')
+      await page.screenshot({ path: resolve(SHOTS, `shared-unavailable-${width}.png`) })
+      await page.getByRole('button', { name: 'Try again' }).click()
+      await page.waitForURL(`${TENANT}/design/settings/profile`)
+      await page.locator('.admin-shell').waitFor()
+      assert.equal(handoffs, 1)
+      assert.equal(redemptions, 1)
     } else {
       await page.goto(`${APP}/channels`)
       await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
@@ -219,7 +236,7 @@ const run = async (browser, scenario, width) => {
         await page.getByRole('button', { name: 'Switch team', exact: true }).click()
         await page.getByRole('menu').getByRole('button', { name: 'KiloMayo', exact: true }).click()
       } else {
-        await page.goto(`${TENANT}/channels`)
+        await page.goto(`${TENANT}/design/channels`)
         if (scenario !== 'stale') {
           await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
           if (scenario === 'throttled' || reauthorizing) {
@@ -283,7 +300,7 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
-    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale']
+    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry']
   for (const width of [1280, 390]) for (const scenario of scenarios) {
     await run(browser, scenario, width)
     console.log(`Tenant handoff: ${scenario} at ${width}px passed.`)

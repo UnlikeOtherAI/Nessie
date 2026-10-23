@@ -85,6 +85,7 @@ export default defineConfig(({ command, mode }) => {
       },
     } : {}),
   plugins: [react(), tailwindcss()],
+  build: { assetsDir: 'admin-assets' },
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
   ...(includeAttachmentViewerFixture ? { optimizeDeps: { entries: ['e2e/attachment-viewer/index.html'] } } : {}),
@@ -124,6 +125,7 @@ export default defineConfig(({ command, mode }) => {
     || includeNewsletterFixture
     || includeLocalOllamaAgentsFixture ? {
     build: {
+      assetsDir: 'admin-assets',
       rollupOptions: {
         input: {
           app: resolve(__dirname, 'index.html'),

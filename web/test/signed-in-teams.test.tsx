@@ -12,9 +12,9 @@ const design = {
   orgName: 'Acme',
   avatarImageUrl: 'https://authentication.unlikeotherai.com/teams/t1/avatar?size=128',
   active: true,
-  href: 'https://design.acme.nessie.works/channels',
+  href: 'https://acme.nessie.works/design/channels',
 }
-const sales = { label: 'Sales Team', active: false, href: 'https://app.nessie.works/channels' }
+const sales = { label: 'Sales Team', active: false, href: 'https://acme.nessie.works/sales/channels' }
 
 const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
@@ -36,8 +36,8 @@ test('signed in, every team is listed with its organisation, avatar and link', (
   const html = renderToStaticMarkup(<SignedInTeamsSection teams={[design, sales]} />)
   assert.match(html, /<section[^>]*aria-labelledby="n-teams-title"/)
   assert.match(html, />You\u2019re signed in</)
-  assert.match(html, /href="https:\/\/design\.acme\.nessie\.works\/channels"/)
-  assert.match(html, /href="https:\/\/app\.nessie\.works\/channels"/)
+  assert.match(html, /href="https:\/\/acme\.nessie\.works\/design\/channels"/)
+  assert.match(html, /href="https:\/\/acme\.nessie\.works\/sales\/channels"/)
   assert.match(html, />Design</)
   assert.match(html, />Acme</)
   assert.match(html, /src="https:\/\/authentication\.unlikeotherai\.com\/teams\/t1\/avatar\?size=128"/)
@@ -50,6 +50,17 @@ test('only the active team is marked current', () => {
   assert.equal(html.match(/aria-current="true"/g)?.length, 1)
   assert.equal(html.match(/>Current</g)?.length, 1)
   assert.ok(html.indexOf('aria-current') < html.indexOf('Sales Team'))
+})
+
+test('a team without a verified address remains visible without a misleading link', async () => {
+  const unavailable = { ...sales, href: null }
+  const teams = await fetchLandingTeams({ apiOrigin: 'https://api.nessie.works',
+    fetchImpl: (async () => jsonResponse({ data: { teams: [unavailable] } })) as typeof fetch })
+  assert.deepEqual(teams, [unavailable])
+  const html = renderToStaticMarkup(<SignedInTeamsSection teams={teams} />)
+  assert.match(html, /Address unavailable/)
+  assert.match(html, /aria-disabled="true"/)
+  assert.doesNotMatch(html, /href=/)
 })
 
 test('the read carries the visitor cookie and asks the one landing path', async () => {
