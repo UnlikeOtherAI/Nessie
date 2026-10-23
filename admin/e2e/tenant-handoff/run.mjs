@@ -177,10 +177,10 @@ const run = async (browser, scenario, width) => {
         `<h1>Identity provider fixture</h1><a href="${APP}/login?${params}">Continue</a>` })
     }
     if (url.origin === APP || url.origin === TENANT) {
-      if (fetchingAssets >= 24) await new Promise((ready) => assetWaiters.push(ready))
+      if (fetchingAssets >= 8) await new Promise((ready) => assetWaiters.push(ready))
       fetchingAssets += 1
       try {
-        const response = await route.fetch({ url: `${ADMIN_URL}${url.pathname}${url.search}`, timeout: 120_000 })
+        const response = await route.fetch({ url: `${ADMIN_URL}${url.pathname}${url.search}`, timeout: 120_000, maxRetries: 2 })
         return await route.fulfill({ response })
       } catch (error) {
         if (!closing) throw error
