@@ -6,6 +6,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createDashboardFixture, dashboardPath, ids } from './fixtures.mjs'
+import { installDocumentFixtures, spaceId, folderId, nestedId, htmlId } from '../document-reader/fixtures.mjs'
 
 const output = resolve(process.env.NESSIE_TABLE_EVIDENCE_DIR || 'e2e/screenshots/dashboard-tables')
 const server = await startAdmin({ reuseExisting: false })
@@ -15,19 +16,28 @@ try {
   await mkdir(output, { recursive: true })
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
-    for (const host of ['project', 'channel']) {
+    for (const host of ['project', 'channel', 'message', 'document']) {
       for (const tableState of ['populated', 'empty']) {
         const caseName = `${width}-${host}-${tableState}`
         if (process.env.NESSIE_TABLE_CASES && !process.env.NESSIE_TABLE_CASES.split(',').includes(caseName)) continue
-        const fixture = createDashboardFixture({ tableState, workspaceChannel: host === 'channel' })
+        const fixture = createDashboardFixture({ tableState, workspaceChannel: host !== 'project', embedTable: host === 'message' })
         const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
         await context.addInitScript(() => {
           localStorage.setItem('nessie.admin.token', 'dashboard-eval')
           localStorage.setItem('nessie.theme.choice', 'nebula')
           localStorage.setItem('nessie.theme.applied', 'nebula')
         })
-        await context.route('**/api/**', fixture.respond)
-        await context.routeWebSocket('**/api/activity*', fixture.connect)
+        if (host === 'document') {
+          const documents = await installDocumentFixtures(context, { readOnly: true })
+          documents.documentFixture.listedPages.find((row) => row.id === htmlId).latestVersion.body
+            = '<p>Weekly delivery evidence</p><div data-dashboard-embed-id="table-evidence"></div>'
+          await context.route('**/api/dashboard-embeds/table-evidence', (route) => route.fulfill({
+            json: { data: { visible: true, mode: 'live', projection: fixture.projection() } },
+          }))
+        } else {
+          await context.route('**/api/**', fixture.respond)
+          await context.routeWebSocket('**/api/activity*', fixture.connect)
+        }
         const page = await context.newPage()
         page.setDefaultTimeout(120_000)
         page.setDefaultNavigationTimeout(120_000)
@@ -36,7 +46,9 @@ try {
         page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
         page.on('requestfailed', (request) => console.error(request.url(), request.failure()))
         const path = host === 'project' ? dashboardPath
-          : `/channels/${ids.channel}/threads/${ids.thread}/dashboards/${ids.dashboard}`
+          : host === 'document' ? `/knowledge-base/spaces/${spaceId}/items/${folderId}/${nestedId}/${htmlId}?view=tree`
+            : host === 'message' ? `/channels/${ids.channel}/threads/${ids.thread}`
+              : `/channels/${ids.channel}/threads/${ids.thread}/dashboards/${ids.dashboard}`
         await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
         const table = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Tickets', exact: true }) }).last()
         await table.waitFor().catch(async (error) => {
