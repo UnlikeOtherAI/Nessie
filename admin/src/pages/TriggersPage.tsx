@@ -3,7 +3,8 @@ import { PageFooter } from '../components/shared/PageBody'
 
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { useRedirect } from '../navigation/redirect'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { TriggersTable } from '../components/features/triggers/TriggersTable'
 import { useTriggersPageState, type TriggerTypeFilter } from '../components/features/triggers/useTriggersPageState'
@@ -30,6 +31,8 @@ import { triggerUrl } from '../facades/alerts/trigger-url'
 export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('triggers')
   const navigate = useOpenRoute()
+  const redirect = useRedirect()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const state = useTriggersPageState()
 
@@ -39,9 +42,9 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const legacySelection = searchParams.get('trigger')
   useEffect(() => {
     if (legacySelection) {
-      void navigate(triggerUrl(legacySelection), { replace: true })
+      redirect(triggerUrl(legacySelection), { state: location.state })
     }
-  }, [legacySelection, navigate])
+  }, [legacySelection, location.state, redirect])
 
   const scroll = useScrollMemory('triggers:list')
   const typeOptions: Array<{ label: string; value: TriggerTypeFilter }> = [

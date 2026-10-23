@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useRedirect } from '../../navigation/redirect'
 /**
  * `/projects/:projectId/dashboards/:dashboardId` — one dashboard, full screen.
  *
@@ -70,6 +71,7 @@ export const ProjectDashboardPage = () => {
   const { projectId, dashboardId } = useParams<{ projectId: string; dashboardId: string }>()
   const location = useLocation()
   const navigate = useOpenRoute()
+  const redirect = useRedirect()
   const navigation = usePhoneNavigation()
   const dashboardPath = `/projects/${projectId}/dashboards/${dashboardId}`
   const designerOpen = location.pathname.startsWith(`${dashboardPath}/designer`)
@@ -101,7 +103,10 @@ export const ProjectDashboardPage = () => {
     // after starting it.
     let alive = true
     void run.finished.then(() => {
-      if (alive) navigate(`${location.pathname}${location.search}`, { replace: true })
+      if (!alive) return
+      const nextState = { ...location.state }
+      delete nextState.expandFrom
+      redirect(`${location.pathname}${location.search}${location.hash}`, { state: nextState })
     })
     return () => {
       alive = false

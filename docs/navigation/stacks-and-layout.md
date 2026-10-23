@@ -168,7 +168,10 @@ authenticated shell; the name follows in a later rename). It owns:
   stack to settle (`transition-state.ts`), and is dropped if the location
   moved on. The first-channel and first-status auto-selects, the session
   redirects, the call, message-highlight and DeepWater intent consumers and
-  the landscape rotation redirect all use it.
+  the landscape rotation redirect all use it. Legacy trigger selection forwards
+  the incoming state through this path. Dashboard tile-animation cleanup replaces
+  the same pathname, query and fragment, removing only the spent `expandFrom`
+  rectangle so other route context survives.
 - **`useStackSettled()`** tells a screen when its slide has landed.
 
 - **`RedirectRoute`** (`navigation/RedirectRoute.tsx`) is the only
