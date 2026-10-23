@@ -73,9 +73,13 @@ try {
         await ready('agent-tab-about')
         await shot(page, 'completed-agent')
         if (isNew) {
-          // Route Back goes to Agents; the normal preview replaced the creation flow.
           await page.locator('header .page-header-leading button:visible').first().click()
-          await page.getByRole('button', { name: 'New agent', exact: true }).click()
+          if (consumer !== 'new-agent-fallback') {
+            await ready('agent-session-home')
+            await shot(page, 'completed-back-preview')
+          } else await page.getByRole('button', { name: 'New agent', exact: true }).waitFor()
+          // Explicit test navigation through the production route API, after checking Back.
+          await page.evaluate(() => window.__fixtureOpenRoute('/admin/agents/new?mode=configure'))
           await page.getByRole('tab', { name: 'Advanced', exact: true }).click()
         } else {
           await page.evaluate(() => window.__fixtureHistoryBack())
