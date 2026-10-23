@@ -54,6 +54,7 @@ const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'new'
 
 const navigationJourney = params.get('navigation') === '1'
+const basename = params.get('basename') ?? '/'
 installSession({ preserveStorage: navigationJourney })
 
 const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
@@ -141,7 +142,7 @@ const routeDefinitions = [
 ]
 const router = createMemoryRouter(navigationJourney
   ? [{ element: <NavigationFixtureFrame />, children: routeDefinitions }] : routeDefinitions,
-{ initialEntries: [params.get('at') ?? entry] })
+{ basename, initialEntries: [`${basename === '/' ? '' : basename}${params.get('at') ?? entry}`] })
 Object.assign(window, { __agentSetupRouter: router })
 
 // The fixture exposes the real page tools to its runner without registering a
