@@ -111,6 +111,21 @@ try {
       }
       await page.goto(base)
       let form
+      const editInstall = async value => {
+        await form.getByLabel('Name').fill(value)
+        await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).click()
+        await form.getByLabel('What it learned (6)').uncheck()
+        if (await form.getByRole('combobox').first().inputValue() !== 'Deep work') {
+          await form.getByRole('combobox').first().click()
+          await page.getByRole('listbox').getByText('Deep work', { exact: true }).click()
+        }
+        if (!await form.getByTestId('install-tools').isVisible()) {
+          await form.getByTestId('install-choose-tools').click()
+        }
+        await form.getByTestId('install-tools').getByLabel('Web search').uncheck()
+        const stripe = form.getByTestId('install-app-stripe').getByRole('switch')
+        if (await stripe.getAttribute('aria-checked') === 'true') await stripe.click()
+      }
       if (isNew) {
         await page.locator('#agent-name').fill('Account setup draft')
         await page.locator('#agent-system-prompt').fill('Keep these instructions while I connect my model account.')
@@ -122,14 +137,7 @@ try {
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
         else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
         form = page.getByTestId('install-listing-form')
-        await form.getByLabel('Name').fill('Account setup draft')
-        await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).click()
-        await form.getByLabel('What it learned (6)').uncheck()
-        await form.getByRole('combobox').first().click()
-        await page.getByRole('listbox').getByText('Deep work', { exact: true }).click()
-        await form.getByTestId('install-choose-tools').click()
-        await form.getByTestId('install-tools').getByLabel('Web search').uncheck()
-        await form.getByTestId('install-app-stripe').getByRole('switch').click()
+        await editInstall('Account setup draft')
       }
       const name = isNew ? page.locator('#agent-name') : form.getByLabel('Name')
       await name.scrollIntoViewIfNeeded()
@@ -231,11 +239,21 @@ try {
         sameTab = 'Back loses install modal and local draft'
       }
       if (isNew) {
+        await name.fill('Immediate account draft')
         await page.getByRole('button', { name: 'Create agent', exact: true }).click()
       } else {
         if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
         else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
-        await name.fill('Account setup draft')
+        await editInstall('Immediate account draft')
+        await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+        assert.equal(await page.getByTestId('install-listing-form').count(), 0)
+        await shot(page, 'closed')
+        if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
+        else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+        assert.equal(await name.inputValue(), 'Refund Desk', 'baseline normal close loses editable choices')
+        await shot(page, 'reopened-draft')
+        await editInstall('Immediate account draft')
+        await shot(page, 'reentered-draft')
         await form.getByTestId('install-submit').click()
       }
       await finish()
