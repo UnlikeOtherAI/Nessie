@@ -823,7 +823,23 @@ Native source files are indexed separately. This is not a count of native screen
 - [desktop/src-tauri/src/shell.rs](../../desktop/src-tauri/src/shell.rs)
 - [desktop/src-tauri/src/window_icons.rs](../../desktop/src-tauri/src/window_icons.rs)
 
-### mobile/ios: 0 native source files
+### mobile: 18 native source files
 
-
-### mobile/android: 0 native source files
+- [mobile/modules/nessie-app-icon/ios/NessieAppIconModule.swift](../../mobile/modules/nessie-app-icon/ios/NessieAppIconModule.swift)
+- [mobile/modules/nessie-immersive/android/src/main/java/expo/modules/nessieimmersive/NessieImmersiveModule.kt](../../mobile/modules/nessie-immersive/android/src/main/java/expo/modules/nessieimmersive/NessieImmersiveModule.kt)
+- [mobile/modules/nessie-voice-call/ios/AgentCallCoordinator.swift](../../mobile/modules/nessie-voice-call/ios/AgentCallCoordinator.swift)
+- [mobile/modules/nessie-voice-call/ios/AgentCallSession.swift](../../mobile/modules/nessie-voice-call/ios/AgentCallSession.swift)
+- [mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Audio.swift](../../mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Audio.swift)
+- [mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Connection.swift](../../mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Connection.swift)
+- [mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Protocol.swift](../../mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Protocol.swift)
+- [mobile/modules/nessie-voice-call/ios/GeminiLiveClient.swift](../../mobile/modules/nessie-voice-call/ios/GeminiLiveClient.swift)
+- [mobile/modules/nessie-voice-call/ios/NessieVoiceApi.swift](../../mobile/modules/nessie-voice-call/ios/NessieVoiceApi.swift)
+- [mobile/modules/nessie-voice-call/ios/NessieVoiceCallModule.swift](../../mobile/modules/nessie-voice-call/ios/NessieVoiceCallModule.swift)
+- [mobile/modules/nessie-voice-call/ios/VoiceCallController.swift](../../mobile/modules/nessie-voice-call/ios/VoiceCallController.swift)
+- [mobile/modules/nessie-voice-call/ios/VoiceCallSession+Tools.swift](../../mobile/modules/nessie-voice-call/ios/VoiceCallSession+Tools.swift)
+- [mobile/modules/nessie-voice-call/ios/VoiceCallSession.swift](../../mobile/modules/nessie-voice-call/ios/VoiceCallSession.swift)
+- [mobile/modules/nessie-voice-call/ios/VoiceLog.swift](../../mobile/modules/nessie-voice-call/ios/VoiceLog.swift)
+- [mobile/modules/nessie-voice-call/ios/VoiceModels.swift](../../mobile/modules/nessie-voice-call/ios/VoiceModels.swift)
+- [mobile/modules/nessie-voice-call/ios/VoiceTranscriptCollector.swift](../../mobile/modules/nessie-voice-call/ios/VoiceTranscriptCollector.swift)
+- [mobile/modules/nessie-voice-call/ios/VoiceUsageRelay.swift](../../mobile/modules/nessie-voice-call/ios/VoiceUsageRelay.swift)
+- [mobile/test/voice-usage-relay-concurrency.swift](../../mobile/test/voice-usage-relay-concurrency.swift)

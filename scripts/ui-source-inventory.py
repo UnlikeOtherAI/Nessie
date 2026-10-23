@@ -54,7 +54,7 @@ def generate():
                'Native source files are indexed separately. This is not a count of native screens; '
                'many files implement services, bridge code or tests rather than UI.', '']
     for base, suffixes in [('macos', {'.swift'}), ('desktop/src-tauri/src', {'.rs'}),
-                           ('mobile/ios', {'.swift', '.m', '.mm'}), ('mobile/android', {'.kt', '.java'})]:
+                           ('mobile', {'.swift', '.m', '.mm', '.kt', '.java'})]:
         files = [Path(file) for file in SOURCES if file.startswith(base + '/') and Path(file).suffix in suffixes]
         output += [f'### {base}: {len(files)} native source files', '']
         output += [f'- [{file.as_posix()}](../../{file.as_posix()})' for file in files]
