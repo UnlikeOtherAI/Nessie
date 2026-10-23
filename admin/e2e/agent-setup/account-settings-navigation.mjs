@@ -82,7 +82,10 @@ try {
         await page.evaluate(() => window.__fixtureHistoryBack())
         await waitForRetainedRoute(page, sourcePath)
         await page.getByTestId('agent-tab-settings').waitFor()
-        if (scenario.more) await page.getByTestId('agent-model-more').locator('summary').click()
+        if (scenario.more) {
+          const more = page.getByTestId('agent-model-more')
+          if (!await more.evaluate(element => element.open)) await more.locator('summary').click()
+        }
       }
       assert.equal(await page.locator('#agent-name').inputValue(), name)
       assert.equal(await page.getByRole('combobox').first().inputValue(), selection)
