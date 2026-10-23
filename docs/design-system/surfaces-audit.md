@@ -53,7 +53,7 @@ navigation or overlay mechanics.
   `features/browser-cloud/{AgentBrowserPanel.tsx:62,CloudBrowserPanel.tsx:102,MyBrowserLoginsPanel.tsx:23}`.
   Their final ownership decisions appear below; raw classes alone do not establish a defect.
 - ChannelFilesPanel nests three bordered facts inside a framed aside
-  (`:61` onward). That conflicts with the documented no-box-inside-box rule,
+  (`:61` onward). That conflicted with the documented no-box-inside-box rule.
   The scope aside now uses Card and KeyValueList, removing nested frames while
   keeping both facts and explanatory text. This deliberate visual correction
   requires matched actual-screen evidence.
@@ -95,7 +95,9 @@ these are not isolated primitive demonstrations.
 | Channel Files | Shared channel and private assistant; desktop/phone overview plus complete phone Scope after scrolling | 6 images per revision; 12 total |
 
 All 40 table pairs have matching dimensions. 23 pairs are pixel-identical;
-the remaining pairs differ by 1–81 pixels. Both Documents populated inline
+the remaining 17 pairs differ by 1–81 pixels. All 17 nonzero pairs were
+visually inspected side by side, with no observed content, layout or typography
+difference. Both Documents populated inline
 pairs are pixel-identical after preserving the original collapsed-border
 geometry. Host typography, including the Documents reader's inherited prose
 styles, remains in charge. Files changes deliberately remove nested fact
