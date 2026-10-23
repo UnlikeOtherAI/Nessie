@@ -36,9 +36,11 @@ state field had a demonstrated user-visible consumer.
 
 The independent browser owner is checking actual trigger selection and dashboard
 arrival at 1280 and 390 pixels, including history, state and fragment preservation.
-The phone tile attaches `expandFrom`, while its dashboard skips the expansion;
-source inspection establishes retention but does not yet establish a stale
-animation after reload/rotation. Any correction depends on that reproduction.
+The actual PR-base phone journey retained `expandFrom` through reload. Rotating
+that entry to desktop consumed it through the split-layout expansion path.
+The corrected single-layout arrival consumes the unused rectangle after stack
+settlement without running tile motion. Matching final browser verification
+is pending.
 
 The model chooser's subscription action in
 `admin/src/components/features/agents/designer/AgentModelField.tsx:100` opens a
