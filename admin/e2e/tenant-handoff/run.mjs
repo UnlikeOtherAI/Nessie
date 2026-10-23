@@ -226,6 +226,7 @@ const run = async (browser, scenario, width) => {
       await page.getByRole('button', { name: 'Try again' }).click()
       await page.waitForURL(`${TENANT}/design/settings/profile`)
       await page.locator('.admin-shell').waitFor()
+      await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
       assert.equal(handoffs, 1)
       assert.equal(redemptions, 1)
       assert.equal(addressAttempts, 2)

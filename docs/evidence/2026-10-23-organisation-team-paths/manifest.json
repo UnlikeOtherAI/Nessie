@@ -1,0 +1,654 @@
+{
+  "base": "d2eedca7ecc0365038ba3323f467811ff6509340",
+  "implementation": "40480c75f30da8248eb42f02dc34be6c6e467431",
+  "captureRevisions": {
+    "organisationAndWebsite": "b18c2f1e321c0d4f10681345849040aaae3365c8",
+    "desktopHandoff": "b18c2f1e321c0d4f10681345849040aaae3365c8",
+    "phoneHandoffAndSharedEntry": "40480c75f30da8248eb42f02dc34be6c6e467431"
+  },
+  "host": "Maxis",
+  "headless": true,
+  "apiAndProvider": "Synthetic HTTP fixtures; actual Vite UI from each revision.",
+  "entries": [
+    {
+      "journey": "website",
+      "title": "signed-out",
+      "device": "desktop",
+      "note": "",
+      "before": "before/website/signed-out-desktop.png",
+      "after": "after/website/signed-out-desktop.png"
+    },
+    {
+      "journey": "website",
+      "title": "signed-in",
+      "device": "desktop",
+      "note": "",
+      "before": "before/website/signed-in-desktop.png",
+      "after": "after/website/signed-in-desktop.png"
+    },
+    {
+      "journey": "website",
+      "title": "address-unavailable",
+      "device": "desktop",
+      "note": "",
+      "before": "before/website/address-unavailable-desktop.png",
+      "after": "after/website/address-unavailable-desktop.png"
+    },
+    {
+      "journey": "website",
+      "title": "control",
+      "device": "desktop",
+      "note": "",
+      "before": "before/website/control-desktop.png",
+      "after": "after/website/control-desktop.png"
+    },
+    {
+      "journey": "website",
+      "title": "site-agents",
+      "device": "desktop",
+      "note": "",
+      "before": "before/website/site-agents-desktop.png",
+      "after": "after/website/site-agents-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "signed-out",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/signed-out-desktop.png",
+      "after": "after/organisation/signed-out-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "one-team",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/one-team-desktop.png",
+      "after": "after/organisation/one-team-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "stale-bearer-public-host",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/stale-bearer-public-host-desktop.png",
+      "after": "after/organisation/stale-bearer-public-host-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "one-team-deep-link",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/one-team-deep-link-desktop.png",
+      "after": "after/organisation/one-team-deep-link-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "several-teams",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/several-teams-desktop.png",
+      "after": "after/organisation/several-teams-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "several-teams-opening-one",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/several-teams-opening-one-desktop.png",
+      "after": "after/organisation/several-teams-opening-one-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "one-team-arriving-from-elsewhere",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/one-team-arriving-from-elsewhere-desktop.png",
+      "after": "after/organisation/one-team-arriving-from-elsewhere-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "team-profile",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/team-profile-desktop.png",
+      "after": "after/organisation/team-profile-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "same-org-tabs",
+      "device": "desktop",
+      "note": "New same-origin team-tab recovery; the base used separate team origins.",
+      "before": null,
+      "after": "after/organisation/same-org-tabs-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "public-host-wait-recovery",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/public-host-wait-recovery-desktop.png",
+      "after": "after/organisation/public-host-wait-recovery-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "public-host-outage",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/public-host-outage-desktop.png",
+      "after": "after/organisation/public-host-outage-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "one-team-lookup-recovery",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/one-team-lookup-recovery-desktop.png",
+      "after": "after/organisation/one-team-lookup-recovery-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "portal-switch-failure-retry",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/portal-switch-failure-retry-desktop.png",
+      "after": "after/organisation/portal-switch-failure-retry-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "portal-address-failure-retry",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/portal-address-failure-retry-desktop.png",
+      "after": "after/organisation/portal-address-failure-retry-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "portal-no-address",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/portal-no-address-desktop.png",
+      "after": "after/organisation/portal-no-address-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "switch-failure",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/switch-failure-desktop.png",
+      "after": "after/organisation/switch-failure-desktop.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "address-failure",
+      "device": "desktop",
+      "note": "",
+      "before": "before/organisation/address-failure-desktop.png",
+      "after": "after/organisation/address-failure-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "switch",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/switch-desktop.png",
+      "after": "after/sign-in/switch-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "return",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/return-desktop.png",
+      "after": "after/sign-in/return-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "invalid",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/invalid-desktop.png",
+      "after": "after/sign-in/invalid-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "throttled-entry",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/throttled-entry-desktop.png",
+      "after": "after/sign-in/throttled-entry-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "waiting",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/waiting-desktop.png",
+      "after": "after/sign-in/waiting-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "throttled",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/throttled-desktop.png",
+      "after": "after/sign-in/throttled-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "reauthorize-entry",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/reauthorize-entry-desktop.png",
+      "after": "after/sign-in/reauthorize-entry-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "reauthorize-provider",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/reauthorize-provider-desktop.png",
+      "after": "after/sign-in/reauthorize-provider-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "reauthorize-callback",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/reauthorize-callback-desktop.png",
+      "after": "after/sign-in/reauthorize-callback-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "reauthorize",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/reauthorize-desktop.png",
+      "after": "after/sign-in/reauthorize-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "cancel-entry",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/cancel-entry-desktop.png",
+      "after": "after/sign-in/cancel-entry-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "cancel-provider",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/cancel-provider-desktop.png",
+      "after": "after/sign-in/cancel-provider-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "cancel",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/cancel-desktop.png",
+      "after": "after/sign-in/cancel-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "stale-provider",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/stale-provider-desktop.png",
+      "after": "after/sign-in/stale-provider-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "stale-callback",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/stale-callback-desktop.png",
+      "after": "after/sign-in/stale-callback-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "stale",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/stale-desktop.png",
+      "after": "after/sign-in/stale-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "shared-unavailable",
+      "device": "desktop",
+      "note": "New recovery state: the shared browser origin waits for a verified team address.",
+      "before": null,
+      "after": "after/sign-in/shared-unavailable-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "shared-entry",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/shared-entry-desktop.png",
+      "after": "after/sign-in/shared-entry-desktop.png"
+    },
+    {
+      "journey": "website",
+      "title": "signed-out",
+      "device": "phone",
+      "note": "",
+      "before": "before/website/signed-out-phone.png",
+      "after": "after/website/signed-out-phone.png"
+    },
+    {
+      "journey": "website",
+      "title": "signed-in",
+      "device": "phone",
+      "note": "",
+      "before": "before/website/signed-in-phone.png",
+      "after": "after/website/signed-in-phone.png"
+    },
+    {
+      "journey": "website",
+      "title": "address-unavailable",
+      "device": "phone",
+      "note": "",
+      "before": "before/website/address-unavailable-phone.png",
+      "after": "after/website/address-unavailable-phone.png"
+    },
+    {
+      "journey": "website",
+      "title": "control",
+      "device": "phone",
+      "note": "",
+      "before": "before/website/control-phone.png",
+      "after": "after/website/control-phone.png"
+    },
+    {
+      "journey": "website",
+      "title": "site-agents",
+      "device": "phone",
+      "note": "",
+      "before": "before/website/site-agents-phone.png",
+      "after": "after/website/site-agents-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "signed-out",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/signed-out-phone.png",
+      "after": "after/organisation/signed-out-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "one-team",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/one-team-phone.png",
+      "after": "after/organisation/one-team-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "stale-bearer-public-host",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/stale-bearer-public-host-phone.png",
+      "after": "after/organisation/stale-bearer-public-host-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "one-team-deep-link",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/one-team-deep-link-phone.png",
+      "after": "after/organisation/one-team-deep-link-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "several-teams",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/several-teams-phone.png",
+      "after": "after/organisation/several-teams-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "several-teams-opening-one",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/several-teams-opening-one-phone.png",
+      "after": "after/organisation/several-teams-opening-one-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "one-team-arriving-from-elsewhere",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/one-team-arriving-from-elsewhere-phone.png",
+      "after": "after/organisation/one-team-arriving-from-elsewhere-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "team-profile",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/team-profile-phone.png",
+      "after": "after/organisation/team-profile-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "same-org-tabs",
+      "device": "phone",
+      "note": "New same-origin team-tab recovery; the base used separate team origins.",
+      "before": null,
+      "after": "after/organisation/same-org-tabs-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "public-host-wait-recovery",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/public-host-wait-recovery-phone.png",
+      "after": "after/organisation/public-host-wait-recovery-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "public-host-outage",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/public-host-outage-phone.png",
+      "after": "after/organisation/public-host-outage-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "one-team-lookup-recovery",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/one-team-lookup-recovery-phone.png",
+      "after": "after/organisation/one-team-lookup-recovery-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "portal-switch-failure-retry",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/portal-switch-failure-retry-phone.png",
+      "after": "after/organisation/portal-switch-failure-retry-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "portal-address-failure-retry",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/portal-address-failure-retry-phone.png",
+      "after": "after/organisation/portal-address-failure-retry-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "portal-no-address",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/portal-no-address-phone.png",
+      "after": "after/organisation/portal-no-address-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "switch-failure",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/switch-failure-phone.png",
+      "after": "after/organisation/switch-failure-phone.png"
+    },
+    {
+      "journey": "organisation",
+      "title": "address-failure",
+      "device": "phone",
+      "note": "",
+      "before": "before/organisation/address-failure-phone.png",
+      "after": "after/organisation/address-failure-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "switch",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/switch-phone.png",
+      "after": "after/sign-in/switch-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "return",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/return-phone.png",
+      "after": "after/sign-in/return-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "invalid",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/invalid-phone.png",
+      "after": "after/sign-in/invalid-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "throttled-entry",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/throttled-entry-phone.png",
+      "after": "after/sign-in/throttled-entry-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "waiting",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/waiting-phone.png",
+      "after": "after/sign-in/waiting-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "throttled",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/throttled-phone.png",
+      "after": "after/sign-in/throttled-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "reauthorize-entry",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/reauthorize-entry-phone.png",
+      "after": "after/sign-in/reauthorize-entry-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "reauthorize-provider",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/reauthorize-provider-phone.png",
+      "after": "after/sign-in/reauthorize-provider-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "reauthorize-callback",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/reauthorize-callback-phone.png",
+      "after": "after/sign-in/reauthorize-callback-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "reauthorize",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/reauthorize-phone.png",
+      "after": "after/sign-in/reauthorize-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "cancel-entry",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/cancel-entry-phone.png",
+      "after": "after/sign-in/cancel-entry-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "cancel-provider",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/cancel-provider-phone.png",
+      "after": "after/sign-in/cancel-provider-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "cancel",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/cancel-phone.png",
+      "after": "after/sign-in/cancel-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "stale-provider",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/stale-provider-phone.png",
+      "after": "after/sign-in/stale-provider-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "stale-callback",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/stale-callback-phone.png",
+      "after": "after/sign-in/stale-callback-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "stale",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/stale-phone.png",
+      "after": "after/sign-in/stale-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "shared-unavailable",
+      "device": "phone",
+      "note": "New recovery state: the shared browser origin waits for a verified team address.",
+      "before": null,
+      "after": "after/sign-in/shared-unavailable-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "shared-entry",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/shared-entry-phone.png",
+      "after": "after/sign-in/shared-entry-phone.png"
+    }
+  ]
+}

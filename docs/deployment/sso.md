@@ -19,14 +19,14 @@ standard OIDC — Nessie integrates via UOA's config-JWT flow
   callback: `nessie://auth/callback`. The config endpoint accepts
   `?theme=<theme-id>` so UOA can render with the user's selected Nessie palette.
 - On the web, clicking the button sends the browser to
-  `GET <uoa>/auth?config_url=…&redirect_url=https://app.nessie.works/login&code_challenge=…&code_challenge_method=S256`.
+  `GET <uoa>/auth?config_url=…&redirect_url=https://nessie.works/login&code_challenge=…&code_challenge_method=S256`.
   The admin includes the resolved selected theme when it asks the API for this
   authorize URL; the API adds that theme to the UOA `config_url`.
 - In the Tauri desktop app, clicking the button keeps the admin webview on the
   login page, opens the UOA authorize URL in the user's system browser, and uses
   `redirect_url=nessie://auth/callback`.
 - UOA renders its login UI (email/password, Google, …). On web success it redirects
-  to `https://app.nessie.works/login?code=…` (byte-exact allowlist; the
+  to `https://nessie.works/login?code=…` (byte-exact allowlist; the
   admin immediately replaces that landing with its dedicated
   `/login/completing?code=…` screen while retaining `/login` as the redirect URI
   used for the code exchange). On desktop success macOS opens
