@@ -92,6 +92,10 @@ export default defineConfig(({ command, mode }) => {
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
   ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
   ...(includeReplyBroadcastFixture ? { optimizeDeps: { entries: ['e2e/reply-broadcast/index.html'] } } : {}),
+  ...(includeAgentSetupFixture || includeAgentStoreFixture ? { optimizeDeps: { entries: [
+    ...(includeAgentSetupFixture ? ['e2e/agent-setup/index.html'] : []),
+    ...(includeAgentStoreFixture ? ['e2e/agent-store/index.html'] : []),
+  ] } } : {}),
   ...(includeAttachmentViewerFixture ? { optimizeDeps: { entries: ['e2e/attachment-viewer/index.html'] } } : {}),
   // CI-only browser fixtures must be explicit preview inputs. Their flags keep
   // them out of ordinary production bundles.
@@ -113,6 +117,7 @@ export default defineConfig(({ command, mode }) => {
     || includeFinanceCardsFixture
     || includeTicketPublicationFixture
     || includeAgentStoreFixture
+    || includeAgentSetupFixture
     || includeReplyBroadcastFixture
     || includeUiCatalogFixture
     || includeToolFeedbackFixture
@@ -257,7 +262,8 @@ export default defineConfig(({ command, mode }) => {
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
     ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
-      || includeUiCatalogFixture || includeReplyBroadcastFixture ? { alias: {
+      || includeUiCatalogFixture || includeReplyBroadcastFixture
+      || includeAgentSetupFixture || includeAgentStoreFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
       '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),

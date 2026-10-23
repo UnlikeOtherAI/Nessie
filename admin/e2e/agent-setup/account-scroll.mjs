@@ -11,6 +11,8 @@ const directory = process.env.MODEL_NAV_EVIDENCE_DIR
 assert.ok(directory && isAbsolute(directory))
 const inside = relative(REPO_ROOT, resolve(directory))
 assert.ok(isAbsolute(inside) || inside === '..' || inside.startsWith(`..${sep}`))
+process.env.NESSIE_AGENT_SETUP_E2E_FIXTURE = '1'
+process.env.NESSIE_AGENT_STORE_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false })
 let browser
 try {

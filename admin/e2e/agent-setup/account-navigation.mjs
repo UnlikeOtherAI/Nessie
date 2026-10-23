@@ -14,6 +14,8 @@ assert.ok(isAbsolute(inside) || inside === '..' || inside.startsWith(`..${sep}`)
   'Evidence must survive checkout removal')
 const phase = process.env.MODEL_NAV_PHASE ?? 'after'
 assert.ok(['before', 'after'].includes(phase))
+process.env.NESSIE_AGENT_SETUP_E2E_FIXTURE = '1'
+process.env.NESSIE_AGENT_STORE_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false })
 let browser
 const results = []

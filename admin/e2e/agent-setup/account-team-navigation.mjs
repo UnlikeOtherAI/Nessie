@@ -10,6 +10,8 @@ if (process.env.MODEL_NAV_PHASE === 'before') {
 }
 
 // React Router owns the team basename; route actions must never prefix it again.
+process.env.NESSIE_AGENT_SETUP_E2E_FIXTURE = '1'
+process.env.NESSIE_AGENT_STORE_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
