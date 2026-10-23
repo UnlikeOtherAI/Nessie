@@ -19,7 +19,7 @@ navigation or overlay mechanics.
 | Page sections | `shared/PageBody` (`Section`) | Heading, description, actions, content | A heading group does not require an object frame. |
 | Facts and metrics | `shared/KeyValueList`, `shared/StatTile` | Key/value grid or rows; metrics inside/outside cards | Both respect Card context. Domain-specific metric meaning remains with the feature. |
 | Page geometry | `shared/PageBody` (`PageBody`, `PageFooter`), `shared/SettingsPanel` | Scroll body, pinned footer; hosted settings tab | Pagination belongs in PageFooter; shared gutters belong to the frame. |
-| Screen bars | `shared/ScreenHeader`, `shared/ResponsivePageHeader` | Back, identity/title, actions, responsive overflow; body metadata | Screen-bar descriptor is shared with native renderers. No proposed native change. |
+| Screen bars | `shared/ScreenHeader`, `shared/ResponsivePageHeader` | Back, identity/title, actions, responsive overflow; body metadata | Screen-bar descriptor is shared with native renderers. The table/Files tranche proposed no native change; the separate header-actions extension is audited in [header actions](header-actions-audit.md). |
 | List controls | `shared/ListToolbar`, `shared/PaginationFooter` | Search/filter/count, page navigation | Controls agent owns individual input/button treatments. |
 | Sidebar navigation | `shared/sidebar-menu` | Sections, rows, children, selection, collapse, reorder | Feature supplies model/controller; shared owner renders and animates. |
 | Column navigation | `shared/column-browser` | Selected column item, scrolling columns | Finder uses Row variants rather than a competing generic record renderer. |
@@ -79,8 +79,11 @@ completeness belongs to the companion app map, not this source search.
 
 Public web has a marketing layout and different information density. No
 admin-wrapper migration is proposed there. Desktop/mobile embed hosted admin
-and share screen-bar contracts; native wrapper work is not justified by this
-audit. Native builds and release actions are out of scope.
+and share screen-bar contracts; this surface audit proposes no native-wrapper
+migration. The separate header-actions extension changes the mobile screen-bar
+partition helper and requires its own iOS verification; see
+[header actions](header-actions-audit.md). Native builds and release actions
+are out of scope for the table/Files tranche.
 
 ## Verified changed surfaces
 
