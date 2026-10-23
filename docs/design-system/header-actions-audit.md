@@ -61,11 +61,10 @@ output order, with text/icon primary, equal priorities, disabled items,
 collapse-never, Account/Focus and infinite-width tablet cases.
 
 A changed native helper requires actual native rendered evidence, not a browser
-imitation of native chrome. The smallest useful matrix is Agents list and
-project dashboard normal/editing, using the same publishers on desktop web,
-iPhone single layout and iPad wide/compact native rows. Show inline and More;
-retain the two-slot text-primary exception. Skills/folder supplies a grouped
-More-order case. Match before/final real native screens and record the exact
+imitation of native chrome. Cover every materially reordered state in the
+publisher ledger below using the owning page publishers, iPhone single layout
+and iPad wide/compact native shell rows. Show inline and More; retain the
+two-slot text-primary exception. Desktop web order remains unchanged. Match before/final real native screens and record the exact
 installed app and hosted source revisions. Tooling and a usable simulator/dev
 client must be established before claiming this correction is verified.
 
@@ -75,7 +74,20 @@ The syntax inventory (`admin/e2e/header-actions/inventory.mjs`) scans every
 admin TS/TSX file and compares array declaration order with native ranking.
 It identifies conditional candidates rather than claiming mutually exclusive
 branches coexist. Manual review of push/splice-built actions and generated
-chat-tool actions covers those named gaps. The walker does not evaluate dynamic priority/primary expressions or arrays composed through variables. Shell controls appended to page arrays must also be reviewed even when the page declares only one action; the tablet shell is listed separately below. This is a candidate inventory, not proof of complete runtime state coverage.
+chat-tool actions covers those named gaps. The walker does not evaluate
+dynamic priority/primary expressions or arrays composed through variables.
+Shell controls appended to page arrays must also be reviewed even when the
+page declares only one action; the tablet shell is listed separately below.
+This is a candidate inventory, not proof of complete runtime state coverage.
+
+Root composition was also inspected: `ScreenHeader.tsx:170–179` appends the
+root's allowed shell items; `navigation/shell-items.ts` limits non-channel
+roots to Recents/Alerts. Both have priority 0, keep their authored relative
+order, and precede trailing Help (also priority 0). Channels additionally
+pins Focus/Account; their deliberately fixed placement remains unchanged.
+These append operations therefore add no separate order-change group beyond
+an affected page action group. The tablet shell's interspersed Recents is a
+separate affected group.
 
 | Native publisher group | Material states requiring matched native proof |
 | --- | --- |
@@ -109,6 +121,11 @@ The authorized debug-client preparation stopped at Expo iOS prebuild:
 checkout, and no `NESSIE_IOS_GOOGLE_SERVICES_PLIST` file path is configured.
 The Firebase plugin reports ENOENT copying that client file into the generated
 project. Existing Nessie DerivedData and documented temporary artifact roots
-also yielded no client file. No configuration was fabricated and no Firebase
+also yielded no current client file. The two subsequently located Downloads
+configs and both historical simulator apps use the retired `com.km.nessie`
+bundle. The current app is `com.unlikeotherai.nessie`; the Apple publishing
+guide documents that migration, and mobile.md explicitly requires a matching
+Firebase registration. These historical files are not substituted for the
+current configuration. No configuration was fabricated and no Firebase
 plugin was removed. Native product changes and native proof remain blocked on
 an authorized existing Apple client-configuration file path.
