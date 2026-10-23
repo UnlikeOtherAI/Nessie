@@ -1,0 +1,55 @@
+{
+  "selection": {
+    "family": "agents",
+    "detail": true,
+    "editable": true
+  },
+  "path": "/admin/agents/71000000-0000-4000-8000-000000000700",
+  "setup": null,
+  "generation": 1792784902336,
+  "descriptor": {
+    "layer": "admin:2:admin:agent",
+    "bar": {
+      "title": "Research assistant",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to Agents"
+      },
+      "items": [
+        {
+          "id": "publish-to-store",
+          "label": "Publish to the Agent Store",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 40,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "open-conversation",
+          "label": "Open conversation",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "shell": null,
+    "path": "/admin/agents/71000000-0000-4000-8000-000000000700"
+  }
+}

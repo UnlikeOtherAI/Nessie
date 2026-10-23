@@ -1,0 +1,149 @@
+{
+  "selection": {
+    "family": "shell",
+    "empty": true
+  },
+  "path": "/channels",
+  "setup": null,
+  "generation": 1792784446195,
+  "descriptor": {
+    "layer": null,
+    "bar": null,
+    "shell": {
+      "title": "",
+      "subtitle": null,
+      "leading": {
+        "kind": "team",
+        "label": "Team"
+      },
+      "items": [
+        {
+          "id": "back",
+          "label": "Back",
+          "icon": "arrowLeft",
+          "priority": 60,
+          "disabled": true,
+          "kind": "button",
+          "submit": false,
+          "accessibilityLabel": "Back",
+          "collapse": "auto",
+          "primary": false,
+          "selected": false,
+          "tone": null,
+          "badge": null
+        },
+        {
+          "id": "forward",
+          "label": "Forward",
+          "icon": "arrowRight",
+          "priority": 55,
+          "disabled": true,
+          "kind": "button",
+          "submit": false,
+          "accessibilityLabel": "Forward",
+          "collapse": "auto",
+          "primary": false,
+          "selected": false,
+          "tone": null,
+          "badge": null
+        },
+        {
+          "id": "recents",
+          "label": "Recent channels",
+          "accessibilityLabel": null,
+          "icon": "history",
+          "priority": 0,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "menu",
+          "entries": [
+            {
+              "kind": "note",
+              "id": "empty",
+              "label": "No recent channels"
+            }
+          ]
+        },
+        {
+          "id": "search",
+          "label": "Search",
+          "icon": "search",
+          "priority": 50,
+          "disabled": false,
+          "kind": "button",
+          "submit": false,
+          "accessibilityLabel": "Search",
+          "collapse": "auto",
+          "primary": false,
+          "selected": false,
+          "tone": null,
+          "badge": null
+        },
+        {
+          "id": "help",
+          "label": "Help and feedback",
+          "icon": "circleHelp",
+          "priority": 10,
+          "disabled": false,
+          "kind": "button",
+          "submit": false,
+          "accessibilityLabel": "Help and feedback",
+          "collapse": "auto",
+          "primary": false,
+          "selected": false,
+          "tone": null,
+          "badge": null
+        },
+        {
+          "id": "alerts",
+          "label": "Alerts",
+          "accessibilityLabel": null,
+          "icon": "notifications",
+          "priority": 0,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": 0,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "focus",
+          "label": "Turn on focus mode",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 1,
+          "collapse": "never",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "focus",
+          "checked": false
+        },
+        {
+          "id": "account",
+          "label": "Account menu",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 1,
+          "collapse": "never",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "account"
+        }
+      ]
+    },
+    "path": "/channels"
+  }
+}

@@ -124,11 +124,15 @@ extension changes the mobile partition helper and therefore runs an iOS Debug
 simulator build and native rendering checks; see [header actions](header-actions-audit.md).
 It makes no Android rendered-verification claim.
 
-Product baseline files were read from `c004348f7c26cf22320839e6be87bbb18ed1874b`.
-Final captures used the integrated validation tree rooted at `da13088fae`
-(root `bc3287bef1` plus surface work), with final product correction
-`1c71309ed3` and the settled, read-only harness through `1e4d7eb679`.
-Files scrolling coverage comes from `c74f93d3a4`; source line wrapping changes
+Before restored bounded product files from
+`c004348f7c26cf22320839e6be87bbb18ed1874b` into an owned warm validation
+checkout while retaining the actual-route fixture/harness; it was not a
+pristine full base checkout. Final captures used product correction
+`1c71309ed3` and settled read-only harness `1e4d7eb679`. The affected table
+render-path files are byte-identical to integrated final `3830a2070b`.
+The warm checkout's historical HEAD alone is not hosted-source evidence.
+Files scrolling coverage comes from `c74f93d3a4`, with the integrated
+`ChannelFilesPanel` → `Card`/`KeyValueList` renderer; line wrapping changes
 no capture behavior. All remaining raw-shell decisions below are source
 reviews of unmodified surfaces, not claims of additional browser runs.
 

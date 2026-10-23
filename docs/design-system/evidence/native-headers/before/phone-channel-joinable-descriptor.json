@@ -1,0 +1,114 @@
+{
+  "selection": {
+    "family": "channel",
+    "state": "joinable"
+  },
+  "path": "/channels/33333333-3333-4333-8333-000000000002/threads/33333333-3333-4333-8333-000000000003",
+  "setup": null,
+  "generation": 1,
+  "descriptor": {
+    "layer": "channels:2:channels:channel",
+    "bar": {
+      "title": "Delivery room",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to conversation"
+      },
+      "items": [
+        {
+          "id": "favorite",
+          "label": "Add favorite",
+          "accessibilityLabel": null,
+          "icon": "star",
+          "priority": 90,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "members",
+          "label": "Members (0)",
+          "accessibilityLabel": null,
+          "icon": "users",
+          "priority": 80,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "join",
+          "label": "Join",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "details",
+          "label": "Details",
+          "accessibilityLabel": null,
+          "icon": "settings",
+          "priority": 60,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "call",
+          "label": "You can only start a call with humans for now",
+          "accessibilityLabel": null,
+          "icon": "phone",
+          "priority": 50,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": true,
+          "selected": true,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "search",
+          "label": "Search messages",
+          "accessibilityLabel": null,
+          "icon": "search",
+          "priority": 40,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "shell": null,
+    "path": "/channels/33333333-3333-4333-8333-000000000002/threads/33333333-3333-4333-8333-000000000003"
+  }
+}
