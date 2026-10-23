@@ -16,7 +16,9 @@ const after = await load(readFileSync(resolve(root, 'mobile/src/lib/native-scree
 const url = process.env.NESSIE_NATIVE_CONTROL_URL ?? 'http://localhost:5497/api/__header-fixture/control'
 const state = await fetch(url).then(response => response.json())
 assert.ok(state.descriptor, 'Actual native page descriptor is not ready')
-const { bar, path } = state.descriptor
+const { path } = state.descriptor
+const bar = state.selection.family === 'shell' ? state.descriptor.shell : state.descriptor.bar
+assert.ok(bar, 'Requested actual publisher is not ready')
 const ids = items => items.map(item => item.id)
 const budgets = [2, 3, Number.POSITIVE_INFINITY].map(budget => {
   const old = before(bar.items, budget), current = after(bar.items, budget)
