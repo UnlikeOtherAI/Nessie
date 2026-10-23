@@ -1,0 +1,74 @@
+# UI source catalog
+
+Use the existing component before adding another implementation. This catalog
+indexes production sources; it does not introduce a customer-facing page or
+change the visual design. The [design standard](../standards/design-system.md)
+remains authoritative. The [app map](app-map.md) lists route declarations and
+all TSX sources so a consolidation review can account for the whole application.
+
+## Ownership and boundaries
+
+Admin colours, type, geometry and control classes belong to
+`admin/src/styles.css`. `ThemeProvider` selects the palette; component props select
+semantic variants. Reusing `.admin-button`, `.admin-input` or `.admin-card` is
+already reuse of a CSS contract. Repeated classes alone are not proof of a
+second implementation. Repeated interaction, accessibility or layout logic is
+stronger evidence for extracting a component.
+
+The public website owns `web/src/styles.css`, `web/src/pages/registry.ts` and
+`PageShell`. Its marketing composition is a legitimate separate surface.
+`mobile/src/config.ts` identifies mobile as a WebView shell: product content is
+admin content, while `NativeShellFrame` owns safe edges and native chrome.
+`packages/screen-bar/src` owns the shared descriptor and parser; native and web
+renderers must retain their platform behavior. Desktop's Tauri shell and the
+Swift app under `macos/` are not interchangeable React components. Do not turn
+shared semantic contracts into forced cross-platform markup.
+
+## Production families
+
+Paths below are relative to `admin/src/components/`. Import directly from the
+named source; there is no new barrel or duplicate implementation. The source map
+lists feature-specific implementations and their exact locations.
+
+| Family | Canonical source | Variants and review states | Usage and exceptions |
+| --- | --- | --- | --- |
+| Page chrome | `shared/ScreenHeader.tsx`, `ResponsivePageHeader.tsx`, `PageBody.tsx`, `AdminContentFrame.tsx` | Back, identity, actions, overflow; wide and narrow; loading | Route pages and Admin frame. Native bars consume the shared descriptor. |
+| Containers | `shared/Card.tsx`, `SettingsPanel.tsx`, `SettingsRows.tsx` | Plain sections, object cards, stacked/media/link settings rows | Settings and entity detail. Card nesting suppression is behavior, not just a radius. |
+| Data lists | `shared/DataTable.tsx`, `ExpandableTable.tsx`, `RowList.tsx` | Empty, loading, selectable, sortable, expandable, trailing actions | Lists of records. Markdown tables are document content, not management tables. |
+| List actions | `shared/ListToolbar.tsx`, `PaginationFooter.tsx`, `ActionToolbar.tsx` | Search/filter, zero/one/multiple pages, disabled actions | List pages; pagination belongs in the page footer. |
+| Fields | `shared/FormControls.tsx`, `FormField.tsx`, `FormFieldError.tsx` | Input/select/textarea; compact/default; mono; disabled, invalid and described | Production fields inherit field context for labels/errors. Native HTML semantics remain intact. |
+| Actions | `.admin-button` in `styles.css`, `shared/FormActions.tsx` | Primary, secondary, destructive, disabled, pending | Shared CSS is canonical even without a Button component. Do not extract merely to rename a class. |
+| Selection | `primitives/Checkbox.tsx`, `Switch.tsx`, `TabBar.tsx`, `shared/ChoiceGroup.tsx`, `ScopeSelect.tsx` | Checked/mixed/disabled; tabs/radio; overflow collapse; selected scope | Tabs persist through `useTabParam`; scopes and tabs have different semantics. |
+| Identity | `primitives/IdentityTile.tsx`, `shared/UserAvatar.tsx`, `AgentAvatar.tsx`, `ProjectAvatar.tsx`, `TeamAvatar.tsx` | Image, initials, emoji; sizes, presence, unread | Domain adapters share geometry. Brand and OS marks are legitimate identities. |
+| Status | `primitives/Pill.tsx`, `LabelPill.tsx`, `Notice.tsx`, `PresenceBadge.tsx`, `UnreadBadge.tsx` | Semantic tone, count, icon, absent/zero state | Domain pills supply meanings. Do not replace distinct statuses with one generic label. |
+| Feedback | `shared/QueryState.tsx`, `EmptyState.tsx`, `SaveStatus.tsx`, `primitives/Skeleton.tsx` | Loading, empty, error/retry, saving/saved | Skeleton variants follow route composition. Empty states require a next action when available. |
+| Overlays | `shared/Dialog.tsx`, `ConfirmDialog.tsx`, `SidePanel.tsx`, `SidePanelShell.tsx`, `overlays/` | Focus, Escape, close, pending confirm, overflow, nested layer | Document streams and composers can retain specialized panels using the shared frame. |
+| People and tokens | `shared/RecipientBar.tsx`, `PersonPicker.tsx`, `IdentitySelect.tsx`, `TokenInput.tsx`, `MentionInput.tsx` | Search, empty results, selected chip, remove, keyboard, async results | Addressing and assigning have different data contracts; reuse interaction without widening visibility. |
+| Navigation | `shared/sidebar-menu/`, `shared/column-browser/`, `navigation/` outside components | Selected, collapsed, reorder, phone root, drawer, Back | One route framework; sidebar model/controller separates content from presentation. |
+| Help and chat rail | `shared/HelpRail.tsx`, `SiteAgentChatSurface.tsx`, `SiteAgentGlobalRail.tsx` | Help/chat, chat-only, wide push rail, narrow overlay, recovery | Header owns entry; no second body help button. |
+| Catalogues | `shared/catalogue/` | Shelf, search, category, highlights, empty/loading | App/tool/agent catalogues; these are product catalogues, not this developer catalog. |
+| Files | `shared/AttachmentViewer.tsx`, `PdfPreview.tsx`, `TextFilePreview.tsx`, `MessageAttachments.tsx` | Image/PDF/text/archive; denied/loading/error; download | Chat and Documents share viewing. Byte export has native capability boundaries. |
+| Rich text | `shared/markdown-editor/MarkdownEditor.tsx`, `RichTextToolbar.tsx` | Read/edit, selection, formatting, upload, empty content | Documents, mail and inline editors may have distinct content schemas. |
+| Conversation | `shared/ComposerShell.tsx`, `primitives/VirtualTranscript.tsx`, `features/channels/` | Draft, attachment, send, stream, retry, reply thread, tool result | Chat is a composed feature family; virtualization and reply panes are behavior. |
+| Diagrams | `shared/TeamDiagram.tsx`, `TeamDiagramList.tsx`, `SpecialistTeamDiagram.tsx` | Graph/list, identity, navigation, empty | Agent designer and saved chat references reuse authorized graph data. |
+| Boards and dashboards | `features/projects/`, `features/dashboards/` | Board/backlog, filters, drag, detail, empty; dashboard edit/present | ProjectView owns route variants; a dashboard canvas is not a DataTable. |
+| Workflow editor | `features/workflow-designer/`, `features/workflows/`, `features/workflow-tools/` | Canvas, node select/edit, connections, validation, test run | Preserve graph interactions; consolidate shared fields and panels underneath them. |
+| CRM and mail | `features/deep-crm/`, `features/comms/`, `features/connected-mail/`, `features/mailbox/` | Directory/detail, sender/inbox, reader/reply/compose, permissions | Preserve selected-team boundaries and reader/composer continuity. |
+
+## Consolidation order
+
+1. Compare existing canonical components with their consumers. Record the
+   repeated behavior, the proposed owner and the legitimate exceptions.
+2. Consolidate a coherent family at a time. Fields, tables and feedback can
+   share foundations while boards, chat and editors retain feature composition.
+3. Preserve CSS classes, tokens, semantics and initial appearance. A visual
+   change needs an identified inconsistency and matched before/after evidence.
+4. Verify each affected route and material state at desktop and phone widths.
+   The app map is coverage input; it is not proof those journeys were tested.
+
+A developer-only fixture should import these production components, show
+variants/states with deterministic data, and use the existing `admin/e2e/`
+Vite fixture convention. It must be opt-in, absent from ordinary bundles and
+navigation, and reusable for headless screenshots. Start with fields, lists,
+identity, feedback and overlays; complex feature fixtures remain beside their
+features rather than copying their business logic into a giant gallery.
