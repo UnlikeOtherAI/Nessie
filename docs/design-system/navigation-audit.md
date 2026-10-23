@@ -3,7 +3,7 @@
 This source audit follows the [navigation contract](../navigation/overview.md).
 The [app map](app-map.md) inventories route declarations and source families;
 it does not establish rendered coverage. Header slots and action ordering belong
-to the [header actions audit](header-actions-audit.md). Native applications were not built or exercised.
+to the [header actions audit](header-actions-audit.md). The navigation pass covers browser rendering; native verification is recorded in that separate ledger.
 
 ## Owners and boundaries
 
@@ -38,8 +38,9 @@ The actual dashboard arrival journey passed at 1280 and 390 pixels on PR base
 and final source, including origin Back, rectangle cleanup, phone reload and
 rotation. Its [evidence ledger](evidence/navigation/README.md) records source
 provenance and limitations. The legacy trigger journey's navigation assertions
-also passed both widths; settled-history screenshots are being refreshed after
-correcting the synthetic pagination envelope.
+also passed both widths with settled-history screenshots after correcting the
+synthetic pagination envelope. Its final capture is being refreshed against the
+integrated team-path changes.
 The actual PR-base phone journey retained `expandFrom` through reload. Rotating
 that entry to desktop consumed it through the split-layout expansion path.
 The corrected single-layout arrival consumes the unused rectangle after stack
@@ -68,4 +69,5 @@ checks canonical detail arrival, replacement history length, reload context
 and browser Back to Projects at 1280 and touch-enabled 390. Each viewport
 captures origin, canonical detail, reloaded detail and return. This fixture
 uses incoming marker state to pin preservation; it does not claim that the
-trigger page consumes that marker. Browser execution is pending.
+trigger page consumes that marker. Both widths passed against the PR base and
+source `d9b7e91970`; the next final pass includes the upstream team-path integration.
