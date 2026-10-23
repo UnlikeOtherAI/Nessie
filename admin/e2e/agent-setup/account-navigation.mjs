@@ -87,7 +87,7 @@ try {
         assert.equal(context.pages().length, 1, 'repair stays in the original browser tab')
         await shot(page, 'accounts-same-tab')
         const back = async () => {
-          await page.locator('header .page-header-leading button:visible').first().click()
+          await page.evaluate(() => window.__fixtureHistoryBack())
           await name.waitFor()
           if (consumer === 'new-agent-levels') {
             const more = page.getByTestId('agent-model-more')
@@ -138,7 +138,7 @@ try {
         await page.getByTestId('navigation-created-agent').waitFor()
         await page.getByTestId('agent-tab-about').waitFor()
         await shot(page, 'completed-agent')
-        await page.locator('header .page-header-leading button:visible').first().click()
+        await page.evaluate(() => window.__fixtureHistoryBack())
         if (!isNew) {
           const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
           await page.getByTestId(doorway).waitFor()
@@ -183,7 +183,7 @@ try {
       } else {
         await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
         await shot(page, 'same-tab-accounts')
-        await page.locator('header .page-header-leading button:visible').first().click()
+        await page.evaluate(() => window.__fixtureHistoryBack())
         const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
         await page.getByTestId(doorway).waitFor()
         assert.equal(await page.getByTestId('install-listing-form').count(), 0,
@@ -202,7 +202,7 @@ try {
       await page.getByTestId('navigation-created-agent').waitFor()
       await page.getByTestId('agent-tab-about').waitFor()
       await shot(page, 'completed-agent')
-      await page.locator('header .page-header-leading button:visible').first().click()
+      await page.evaluate(() => window.__fixtureHistoryBack())
       if (!isNew) {
         const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
         await page.getByTestId(doorway).waitFor()

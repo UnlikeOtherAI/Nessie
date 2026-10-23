@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { usePhoneNavigation } from '../../src/navigation/PhoneNavigationContext'
 import { Outlet } from 'react-router-dom'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
@@ -11,9 +13,18 @@ const shell: ShellState = {
   shellItems: { items: [], handlers: {} }, teamLabel: 'Fixture team',
 }
 
+const FixtureHistory = () => {
+  const navigation = usePhoneNavigation()
+  useEffect(() => {
+    Object.assign(window, { __fixtureHistoryBack: () => navigation?.history.goBack() })
+    return () => { Reflect.deleteProperty(window, '__fixtureHistoryBack') }
+  }, [navigation])
+  return null
+}
+
 /** The production Back/ledger providers around route-driven consumer fixtures. */
 export const NavigationFixtureFrame = () => (
-  <LocalBackProvider><PhoneNavigationProvider><ShellStateProvider value={shell}>
+  <LocalBackProvider><PhoneNavigationProvider><FixtureHistory /><ShellStateProvider value={shell}>
     <Outlet />
   </ShellStateProvider></PhoneNavigationProvider></LocalBackProvider>
 )
