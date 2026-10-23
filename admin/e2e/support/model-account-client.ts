@@ -52,7 +52,8 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         preview = ChannelRecordSchema.parse({ id: '71000000-0000-4000-8000-000000000090',
           defaultThreadId: '71000000-0000-4000-8000-000000000091', label: completed.name,
           type: 'dm', visibility: 'private', organizationId: completed.organizationId,
-          projectId: null, teamId: completed.teamId, viewerCanPost: true, viewerIsMember: true,
+          projectId: null, projectName: null, teamId: completed.teamId, teamName: 'Fixture team',
+          viewerCanPost: true, viewerIsMember: true,
           viewerCanManage: true, viewerCanManageAgents: true,
           createdAt: '2026-10-23T09:00:00Z', updatedAt: '2026-10-23T09:00:00Z' })
         completed = { ...completed, channelIds: [preview.id] }
