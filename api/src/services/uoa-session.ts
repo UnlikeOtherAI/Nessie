@@ -262,10 +262,15 @@ export const ensureStoredConfigUrl = (
   try {
     const expected = new URL(settings.configUrl)
     const actual = new URL(storedConfigUrl)
+    const organizationIds = actual.searchParams.getAll('organizationId')
+    const organizationId = organizationIds[0]
+    actual.searchParams.delete('organizationId')
     const theme = actual.searchParams.get('theme')
     actual.searchParams.delete('theme')
     if (
       actual.toString() !== expected.toString()
+      || organizationIds.length > 1
+      || (organizationId !== undefined && !/^[A-Za-z0-9_-]{1,256}$/.test(organizationId))
       || (theme !== null && !(theme in UOA_SIGN_IN_THEMES))
     ) {
       throw new Error('invalid')
@@ -288,6 +293,7 @@ export const exchangeUoaSession = async (
     code: string
     codeVerifier: string
     redirectUri: string
+    organizationId?: string
     theme?: SsoTheme
   } & UoaSessionHttpDeps,
   options?: UoaSessionHttpDeps,
@@ -300,7 +306,7 @@ export const exchangeUoaSession = async (
   }
 
   const tokenUrl = new URL(`${settings.baseUrl}/auth/token`)
-  const configUrl = themedConfigUrl(settings, input.theme)
+  const configUrl = themedConfigUrl(settings, input.theme, input.organizationId)
   tokenUrl.searchParams.set('config_url', configUrl)
 
   const response = await safeFetch(tokenUrl, {
@@ -338,6 +344,7 @@ export const exchangeUoaCode = async (
     code: string
     codeVerifier: string
     redirectUri: string
+    organizationId?: string
     theme?: SsoTheme
   } & UoaSessionHttpDeps,
   options?: UoaSessionHttpDeps,

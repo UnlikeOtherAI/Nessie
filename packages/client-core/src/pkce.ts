@@ -84,6 +84,7 @@ export type PendingExternalAuth = {
   state: string
   ssoIntent?: string
   targetTeam?: PendingExternalAuthTarget
+  organizationId?: string
   teamHint?: string
   theme?: string
 }
@@ -124,6 +125,7 @@ export type BeginExternalAuthInput = {
   storage: PkceStorage
   ssoIntent?: string
   targetTeam?: PendingExternalAuthTarget
+  organizationId?: string
   teamHint?: string
   theme?: string
 }
@@ -159,6 +161,7 @@ export const beginExternalAuth = async ({
   storage,
   ssoIntent,
   targetTeam,
+  organizationId,
   teamHint,
   theme,
 }: BeginExternalAuthInput): Promise<BeginExternalAuthResult> => {
@@ -172,6 +175,9 @@ export const beginExternalAuth = async ({
   }
   const sanitizedTheme = !ssoIntent && theme !== undefined && isBoundedId(theme) ? theme : undefined
   const sanitizedReturnPath = sanitizeReturnPath(returnPath)
+  if (organizationId !== undefined && !/^[A-Za-z0-9_-]{1,256}$/.test(organizationId)) {
+    throw new Error('The sign-in organization must be a bounded identifier.')
+  }
   const sanitizedTeamHint = isBoundedId(teamHint) ? teamHint : undefined
   if (
     targetTeam
@@ -210,6 +216,7 @@ export const beginExternalAuth = async ({
       state,
       ...(ssoIntent ? { ssoIntent } : {}),
       ...(targetTeam ? { targetTeam } : {}),
+      ...(organizationId ? { organizationId } : {}),
       ...(sanitizedTeamHint ? { teamHint: sanitizedTeamHint } : {}),
       ...(sanitizedTheme ? { theme } : {}),
     } satisfies PendingExternalAuth),
@@ -229,6 +236,7 @@ export const beginExternalAuth = async ({
     if (ssoIntent) authorizeUrl.searchParams.set('ssoIntent', ssoIntent)
     if (sanitizedTheme) authorizeUrl.searchParams.set('theme', sanitizedTheme)
     if (sanitizedTeamHint) authorizeUrl.searchParams.set('teamHint', sanitizedTeamHint)
+    if (organizationId) authorizeUrl.searchParams.set('organizationId', organizationId)
     if (addAccount) authorizeUrl.searchParams.set('prompt', 'select_account')
 
     const response = await fetch(authorizeUrl.toString())
@@ -356,6 +364,10 @@ const isUsablePending = (value: unknown): value is PendingExternalAuth => {
     return false
   }
   if (pending.returnPath !== undefined && sanitizeReturnPath(pending.returnPath) === undefined) {
+    return false
+  }
+  if (pending.organizationId !== undefined
+    && (typeof pending.organizationId !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(pending.organizationId))) {
     return false
   }
   if (pending.teamHint !== undefined && !isBoundedId(pending.teamHint)) {

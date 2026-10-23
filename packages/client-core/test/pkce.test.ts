@@ -301,3 +301,19 @@ test('completed callback replay cache discards malformed data without touching p
   assert.equal(cache.has('valid'), false)
   assert.deepEqual(readPendingExternalAuth(storage), pending)
 })
+
+test('organization-scoped sign-in binds the exact organization to authorize and pending exchange', async () => {
+  const requested: string[] = []
+  await withMockFetch(async (url) => {
+    requested.push(String(url))
+    return Response.json({ data: { authorizeUrl: 'https://idp.example.com/auth' } })
+  }, async () => {
+    const storage = memoryStorage()
+    await beginExternalAuth({ ...beginInput(storage), organizationId: 'org-acme' })
+    assert.equal(new URL(requested[0]!).searchParams.get('organizationId'), 'org-acme')
+    assert.equal(readPendingExternalAuth(storage)?.organizationId, 'org-acme')
+    for (const organizationId of ['', 'other/org', 'x'.repeat(257)]) {
+      await assert.rejects(beginExternalAuth({ ...beginInput(memoryStorage()), organizationId }))
+    }
+  })
+})

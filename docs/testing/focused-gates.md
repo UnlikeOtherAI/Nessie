@@ -791,3 +791,9 @@ buttons, help-present versus chat-only panels, closing/reopening, and browser
 errors. `HELP_HEADER_PHASE=before` captures matching base-revision evidence;
 `HELP_HEADER_CASES` can narrow a debugging run. Its API and inference answers
 are controlled; this does not establish live model inference or native builds.
+
+Organisation-scoped tenant sign-in uses `test:tenant-organization` through Turbo
+for `@nessie/api`, `@nessie/admin` and `@nessie/client-core`, with `DATABASE_URL`
+exported. It covers host validation, signed config/code-exchange continuity, PKCE
+binding and stored refresh URL validation. Browser verification uses the tenant
+handoff journey and UOA's organisation chooser journey on desktop and phone.

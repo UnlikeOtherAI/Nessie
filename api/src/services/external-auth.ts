@@ -129,6 +129,7 @@ export const buildExternalAuthAuthorizeUrl = async (
     redirectUri: string
     state: string
     teamHint?: string
+    organizationId?: string
     theme?: SsoTheme
   },
   options?: SafeFetchOptions,
@@ -161,6 +162,7 @@ export const exchangeExternalAuthCode = async (
     code: string
     codeVerifier: string
     redirectUri: string
+    organizationId?: string
     theme?: SsoTheme
   },
   options?: SafeFetchOptions,
