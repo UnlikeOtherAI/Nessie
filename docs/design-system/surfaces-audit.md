@@ -115,7 +115,11 @@ scoped ESLint over changed product, test and harness files with zero warnings;
 full admin source/e2e/Vite TypeScript checking with a 5 GiB heap; and translation
 lint across en-GB, en-US, cs, de, fr, it and es. Schemas, client-core, billing
 protocol and spreadsheet development dependencies were built for the normal
-SPA, without a production admin bundle or unrelated native build.
+SPA, without a production admin bundle or unrelated native build. That
+statement describes the initial table/Files tranche. The subsequent header
+extension changes the mobile partition helper and therefore runs an iOS Debug
+simulator build and native rendering checks; see [header actions](header-actions-audit.md).
+It makes no Android rendered-verification claim.
 
 Product baseline files were read from `c004348f7c26cf22320839e6be87bbb18ed1874b`.
 Final captures used the integrated validation tree rooted at `da13088fae`
