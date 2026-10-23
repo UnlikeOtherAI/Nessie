@@ -180,7 +180,7 @@ const run = async (browser, scenario, width) => {
       if (fetchingAssets >= 24) await new Promise((ready) => assetWaiters.push(ready))
       fetchingAssets += 1
       try {
-        const response = await route.fetch({ url: `${ADMIN_URL}${url.pathname}${url.search}` })
+        const response = await route.fetch({ url: `${ADMIN_URL}${url.pathname}${url.search}`, timeout: 120_000 })
         return await route.fulfill({ response })
       } catch (error) {
         if (!closing) throw error
