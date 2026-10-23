@@ -263,7 +263,7 @@ xcodebuild -workspace Nessie.xcworkspace -scheme Nessie -configuration Debug \
   -destination "id=<DEVICE-UDID>" -allowProvisioningUpdates build
 # then locate Nessie.app from the build log and:
 xcrun devicectl device install app --device <DEVICE-UDID> <path/to/Nessie.app>
-xcrun devicectl device process launch --device <DEVICE-UDID> com.km.nessie
+xcrun devicectl device process launch --device <DEVICE-UDID> com.unlikeotherai.nessie
 ```
 
 ### Direct device deployment requests
@@ -275,7 +275,7 @@ completed deployment.
 
 For a connected iPhone or iPad, build the `device` profile, retrieve
 the resulting archive, install its `.app` through `xcrun devicectl`, and launch
-`com.km.nessie`. For Android, use the locally signed APK and launch
+`com.unlikeotherai.nessie`. For Android, use the locally signed APK and launch
 `com.unlikeotherai.nessie`. Confirm that the exact device is connected and
 provisioned before the build; if it is unavailable or cannot accept the
 signature, report that concrete blocker instead of treating an artifact URL as
@@ -438,7 +438,7 @@ shape and native notification-response bridge as production:
 ```sh
 pnpm --filter @nessie/mobile test:deeplink-simulator
 EXPO_PUBLIC_ADMIN_URL=http://YOUR_MAC_LAN_IP:5462 pnpm --filter @nessie/mobile start -- --dev-client
-xcrun simctl push <simulator-udid> com.km.nessie mobile/test/fixtures/cold-deeplink.apns
+xcrun simctl push <simulator-udid> com.unlikeotherai.nessie mobile/test/fixtures/cold-deeplink.apns
 ```
 
 For the cold case, terminate Nessie before sending and tap the system banner.
@@ -448,13 +448,13 @@ Personal Assistant route or an in-app banner destination is a failure.
 
 Before a real-device build can receive pushes, an Apple Developer Account
 Holder or Admin must do the one-time Apple portal setup for
-`com.km.nessie`:
+`com.unlikeotherai.nessie`:
 
 - Enable the **Push Notifications** capability on the App ID.
 - Create an APNs **Authentication Key** (`.p8`) with its Key ID. Download it
   once and put it in the platform secret-management process; Apple does not
   allow it to be downloaded again.
-- Record the Apple Team ID and use `com.km.nessie` as the APNs
+- Record the Apple Team ID and use `com.unlikeotherai.nessie` as the APNs
   topic. The `.p8` key replaces APNs certificate files; it is valid for both
   sandbox and production hosts.
 
@@ -489,8 +489,8 @@ a Blaze free trial ending 21 December 2026. Firebase lists FCM and Crashlytics
 as no-cost products on both Spark and Blaze, including production use. The
 project needs no paid Firebase features for this flow. Other Google Cloud
 services on Blaze can incur charges; avoid enabling them for push or crash
-reporting. The Android and iOS apps were registered on 27 September 2026;
-their local client files remain outside Git.
+reporting. The current iOS bundle was registered on 23 October 2026;
+its local client file remains outside Git.
 
 1. In Firebase Console, add Firebase to `nessie-509313`, add its Android
    app, and download `google-services.json` to `mobile/google-services.json`.
@@ -533,7 +533,7 @@ standard error class and same-origin build asset coordinates only; error text,
 stack contents, page URLs and Nessie user or organisation identifiers are not
 included. Crashlytics remains responsible for native mobile crashes.
 
-- Register the iOS app as `com.km.nessie` in the same Firebase project as the
+- Register the iOS app as `com.unlikeotherai.nessie` in the same Firebase project as the
   Android app. Keep its `GoogleService-Info.plist` at
   `mobile/GoogleService-Info.plist` for local builds; it is ignored by Git.
 - Create an EAS **file** environment variable named
@@ -589,7 +589,7 @@ The iOS `preview` profile extends `device`; Android distribution uses Gradle.
    reason. A simulator cannot prove APNs delivery.
 2. Sign in as a platform super-admin, open **Admin › Advanced › Mobile push setup**, and
    upload the `.p8` key with its Key ID, Team ID, topic
-   `com.km.nessie`, and either environment. The secret is encrypted
+   `com.unlikeotherai.nessie`, and either environment. The secret is encrypted
    in Nessie's server-side secret store and is never returned to a client.
 3. Select **Send test to this iPhone**. Nessie looks up only the operator's
    newest iOS token in the current organization, selects that token's APNs host
