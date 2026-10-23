@@ -49,6 +49,10 @@ const run = async (browser, scenario, width) => {
   let emptyDestinationAtRedemption = false
   let closing = false
   let addressAttempts = 0
+  let releaseValidation
+  const validationGate = new Promise((resolve) => { releaseValidation = resolve })
+  let validationStarted
+  const validationRequested = new Promise((resolve) => { validationStarted = resolve })
   // Proxying HTTPS fixture origins into warm Vite can fan thousands of
   // locale/module requests into loopback at once. Bound this fixture's proxy
   // rather than exhaust the Windows listener's connection backlog.
@@ -160,10 +164,15 @@ const run = async (browser, scenario, width) => {
           uoaTeams: [{ ...SOURCE, active: false }, { ...TARGET, active: true }] }
         return json(route, { me: heldMe, token: TOKEN_TARGET })
       }
-      if (path === '/api/hosts/resolve') return json(route, url.searchParams.get('host') === 'nessie.test'
-        ? { kind: null, ...(scenario === 'shared-entry' ? { teamHostBaseDomain: 'nessie.test', signInOrigin: APP } : {}) }
-        : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
-          signInOrigin: APP })
+      if (path === '/api/hosts/resolve') {
+        if (scenario === 'return-validation' && url.searchParams.get('host') === 'acme.nessie.test'
+          && headers.origin === APP) { validationStarted(); await validationGate }
+        return json(route, url.searchParams.get('host') === 'nessie.test'
+          ? { kind: null, ...(['shared-entry', 'return-validation'].includes(scenario)
+            ? { teamHostBaseDomain: 'nessie.test', signInOrigin: APP } : {}) }
+          : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
+            signInOrigin: APP })
+      }
       if (path === '/api/hosts/team') return json(route, { team: { externalOrgId: TARGET.organizationId,
         externalTeamId: TARGET.teamId } })
       if (path === '/api/hosts/address') {
@@ -216,6 +225,20 @@ const run = async (browser, scenario, width) => {
       await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
       assert.equal(unrelatedReads, 0)
       assert.equal(ordinaryDestinationRefreshes, 0, 'the terminal fence survives a reload')
+    } else if (scenario === 'return-validation') {
+      const target = `${TENANT}/design/settings/profile`
+      await page.goto(`${APP}/settings/profile?return=${encodeURIComponent(target)}`)
+      await validationRequested
+      await page.getByRole('status').waitFor()
+      assert.equal(await page.locator('.admin-shell').count(), 0, 'shared entry waits for return validation')
+      assert.equal(addressAttempts, 0, 'the active team cannot replace the requested destination')
+      await page.screenshot({ path: resolve(SHOTS, `return-validation-waiting-${width}.png`) })
+      releaseValidation()
+      await page.waitForURL(target)
+      await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
+      assert.equal(addressAttempts, 0)
+      assert.equal(handoffs, 1)
+      assert.equal(redemptions, 1)
     } else if (scenario === 'shared-entry') {
       await page.goto(`${APP}/settings/profile`)
       await page.getByRole('alert').waitFor()
@@ -294,6 +317,7 @@ const run = async (browser, scenario, width) => {
     await page.screenshot({ path: resolve(SHOTS, `${scenario}-${width}.png`), fullPage: true })
   } finally {
     closing = true
+    releaseValidation()
     await context.unrouteAll({ behavior: 'ignoreErrors' })
     await context.close()
   }
@@ -304,7 +328,7 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
-    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry']
+    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation']
   const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
   for (const width of widths) for (const scenario of scenarios) {
     await run(browser, scenario, width)
