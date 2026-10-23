@@ -40,6 +40,7 @@ const activity: ThreadActivity = {
   root: { id: root.id, content: root.content, createdAt: root.createdAt },
   latestReply: { id: reply.id, content: reply.content, createdAt: reply.createdAt }, replyCount: 1, unread: false,
 }
+const delivered: ThreadMessageRecord[] = [reply]
 const requests: Array<Record<string, unknown>> = []
 let release: (() => void) | undefined
 let reject: (() => void) | undefined
@@ -52,7 +53,7 @@ const client = {
     if (path === '/api/users') return [viewer]
     return []
   },
-  getPage: async () => ({ data: [reply], meta: { hasMore: false, nextCursor: null } }),
+  getPage: async () => ({ data: [...delivered], meta: { hasMore: false, nextCursor: null } }),
   post: async (path: string, body: Record<string, unknown>) => {
     if (!path.endsWith('/messages')) return {}
     requests.push(body)
@@ -60,8 +61,10 @@ const client = {
       release = resolve
       reject = () => refuse(new TypeError('Synthetic response lost'))
     })
-    return { message: { ...reply, id: id(9 + requests.length), content: body.content,
-      clientMessageId: body.clientMessageId }, pendingAgentInvites: [] }
+    const message = { ...reply, id: id(9 + requests.length), content: String(body.content),
+      createdAt: new Date().toISOString(), metadata: { clientMessageId: body.clientMessageId } }
+    delivered.push(message)
+    return { message, pendingAgentInvites: [] }
   },
   patch: async () => ({}), put: async () => ({}), delete: async () => ({}),
 } as unknown as ApiClient
