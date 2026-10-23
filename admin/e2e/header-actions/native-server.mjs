@@ -4,28 +4,51 @@ import { createServer as createHttpServer } from 'node:http'
 import { resolve } from 'node:path'
 import { createServer as createViteServer } from 'vite'
 import WebSocket from 'ws'
-import { createDashboardFixture, dashboardPath } from '../dashboard-designer/fixtures.mjs'
+import { createHeaderFixture } from './fixture-registry.mjs'
 import { fixtureHttpHandler, attachFixtureSocket, seedFixtureHtml } from '../support/fixture-http-adapter.mjs'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 
-const root = resolve(import.meta.dirname, '../../..')
+const root = resolve(process.env.NESSIE_HEADER_SOURCE_ROOT ?? resolve(import.meta.dirname, '../../..'))
 const ports = resolveDevPorts(process.env)
 assert.ok(process.env.NESSIE_API_PORT && process.env.NESSIE_ADMIN_PORT,
   'Native fixture requires an explicitly reserved API/admin pair')
-const fixture = createDashboardFixture()
-const respond = fixtureHttpHandler(fixture)
+let selection = { family: 'dashboard' }
+let fixture = await createHeaderFixture(selection)
+let generation = 0
+let descriptor = null
+const control = () => ({ selection, path: fixture.path, setup: fixture.setup ?? null, generation, descriptor })
 const api = createHttpServer((request, response) => {
   if (request.url === '/health') { response.end('native-header-fixture'); return }
+  if (request.url === '/api/__header-fixture/control') {
+    if (request.method === 'GET') { response.setHeader('content-type', 'application/json'); response.end(JSON.stringify(control())); return }
+    let body = ''
+    request.on('data', chunk => { body += chunk })
+    request.on('end', async () => {
+      try {
+        const next = JSON.parse(body)
+        const nextFixture = await createHeaderFixture(next)
+        selection = next; fixture = nextFixture; generation += 1; descriptor = null
+        response.setHeader('content-type', 'application/json'); response.end(JSON.stringify(control()))
+      } catch (error) { response.writeHead(400); response.end(String(error)) }
+    })
+    return
+  }
+  if (request.url === '/api/__header-fixture/descriptor') {
+    let body = ''
+    request.on('data', chunk => { body += chunk })
+    request.on('end', () => { descriptor = JSON.parse(body); response.end('ok') })
+    return
+  }
   if (request.url === '/api/__header-fixture/diagnostics') {
     let body = ''
     request.on('data', chunk => { body += chunk })
     request.on('end', () => { console.log('Native page diagnostic:', body.slice(0, 4000)); response.end('ok') })
     return
   }
-  void respond(request, response)
+  void fixtureHttpHandler(fixture)(request, response)
 })
 const sockets = new WebSocket.Server({ server: api })
-sockets.on('connection', socket => attachFixtureSocket(fixture, socket))
+sockets.on('connection', socket => { if (fixture.connect) attachFixtureSocket(fixture, socket) })
 await new Promise((done, reject) => {
   api.once('error', reject)
   api.listen(ports.api, '0.0.0.0', done)
@@ -38,12 +61,24 @@ window.addEventListener('error',e=>fetch('/api/__header-fixture/diagnostics',{
 method:'POST',body:JSON.stringify({kind:'error',message:e.message,file:e.filename,line:e.lineno})}));
 window.addEventListener('unhandledrejection',e=>fetch('/api/__header-fixture/diagnostics',{
 method:'POST',body:JSON.stringify({kind:'rejection',message:String(e.reason)})}));
+setInterval(async()=>{
+const state=await fetch('/api/__header-fixture/control').then(r=>r.json());
+const seen=sessionStorage.getItem('native-header-generation');
+if(seen!==String(state.generation)){
+sessionStorage.setItem('native-header-generation',String(state.generation));
+if(seen!==null){ location.assign(state.path); return }
+}
+const bars=await import('/src/navigation/screen-bar.ts');
+const layer=bars.currentScreenLayerKey(); const published=bars.screenBarFor(layer);
+if(published)fetch('/api/__header-fixture/descriptor',{
+method:'POST',body:JSON.stringify({layer,bar:published.bar,path:location.pathname})});
+},1000);
 </script>`)
     },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        if (request.url !== '/') { next(); return }
-        response.writeHead(302, { location: dashboardPath })
+        if (new URL(request.url, 'http://fixture').pathname !== '/') { next(); return }
+        response.writeHead(302, { location: fixture.path })
         response.end()
       })
     },
@@ -54,7 +89,7 @@ assert.equal(await fetch(`http://127.0.0.1:${ports.api}/health`).then(response =
   'native-header-fixture')
 const html = await fetch(`http://127.0.0.1:${ports.admin}`).then(response => response.text())
 assert.ok(html.includes('@vite/client') && html.includes('dashboard-eval'))
-console.log(JSON.stringify({ ready: true, apiPort: ports.api, adminPort: ports.admin, dashboardPath }))
+console.log(JSON.stringify({ ready: true, apiPort: ports.api, adminPort: ports.admin, path: fixture.path }))
 const stop = async () => {
   sockets.close()
   api.close()
