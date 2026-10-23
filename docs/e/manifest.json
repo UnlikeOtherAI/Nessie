@@ -940,6 +940,1346 @@
       "alias": "docs/e/188.png",
       "source": "docs/design-system/evidence/tables/before/390-project-populated-scrolled.png",
       "sha256": "c5f4b018438b386f8623eb707b01a2c247d56b3a4cc651f0a7a65d1e65d27fa2"
+    },
+    {
+      "alias": "docs/e/189.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-draft-form.png",
+      "sha256": "b3efefeffc8b77b2d31cec60e084b63ff4d951c6081090612cac6ffbf06cb535"
+    },
+    {
+      "alias": "docs/e/190.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-draft-form.png",
+      "sha256": "6cbf22a7c3082181a501647298ee08d274e9ffb83be66cb44f18ce5b3e3fe2fc"
+    },
+    {
+      "alias": "docs/e/191.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-model-menu.png",
+      "sha256": "74b2c80ca54054e7369bbc1361294653347fce0a3b8962eab3006346c2b81df7"
+    },
+    {
+      "alias": "docs/e/192.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-model-menu.png",
+      "sha256": "74b2c80ca54054e7369bbc1361294653347fce0a3b8962eab3006346c2b81df7"
+    },
+    {
+      "alias": "docs/e/193.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-accounts-new-tab.png",
+      "sha256": "beff033ccf32b6cb61eefc503264cf4eae2c885b380288af3eb71cf4d6ef06dd"
+    },
+    {
+      "alias": "docs/e/194.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-accounts-same-tab.png",
+      "sha256": "3e91bec07a22faef8bde725cc5286320e95be558a1cc47a7cd6a1565b8bcc8ae"
+    },
+    {
+      "alias": "docs/e/195.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-original-draft.png",
+      "sha256": "caccb5eab6d79700ecc29a8bb61d596282d31896186acbac9e59e4b533d26b07"
+    },
+    {
+      "alias": "docs/e/196.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-back-restored-draft.png",
+      "sha256": "00b4ae69987dc5206b5827502da02d179fb0e41119c3192ed2bde0c3a9b4c134"
+    },
+    {
+      "alias": "docs/e/197.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-same-tab-leave-guard.png",
+      "sha256": "9971165047c533c765b3c45fe15e5e34d440ce48ecee1e297f08dcfef5a69fe3"
+    },
+    {
+      "alias": "docs/e/198.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-immediate-back-restored.png",
+      "sha256": "382ea4f5abc80f1e745b1e2610ea206dd40d9b8c97f1b3dc50fe73907b4dc992"
+    },
+    {
+      "alias": "docs/e/199.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-completed-preview.png",
+      "sha256": "a7473195269cf4cac72122556360121ce541acb534b2d98227eece3abe8b61f9"
+    },
+    {
+      "alias": "docs/e/200.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-completed-preview.png",
+      "sha256": "a7473195269cf4cac72122556360121ce541acb534b2d98227eece3abe8b61f9"
+    },
+    {
+      "alias": "docs/e/201.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-completed-agent.png",
+      "sha256": "9ed23a40252a6fdda6382a50edac1fcf023cdbe7aad7a9eb8975fbcc4d1b0708"
+    },
+    {
+      "alias": "docs/e/202.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-completed-agent.png",
+      "sha256": "9ed23a40252a6fdda6382a50edac1fcf023cdbe7aad7a9eb8975fbcc4d1b0708"
+    },
+    {
+      "alias": "docs/e/203.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-completed-back-preview.png",
+      "sha256": "a7473195269cf4cac72122556360121ce541acb534b2d98227eece3abe8b61f9"
+    },
+    {
+      "alias": "docs/e/204.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-completed-back-preview.png",
+      "sha256": "a7473195269cf4cac72122556360121ce541acb534b2d98227eece3abe8b61f9"
+    },
+    {
+      "alias": "docs/e/205.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fresh-form.png",
+      "sha256": "41f74fc1de3cd380d9cf49ecdc4620accae4402629858a8e6900e80299aee1d5"
+    },
+    {
+      "alias": "docs/e/206.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fresh-form.png",
+      "sha256": "41f74fc1de3cd380d9cf49ecdc4620accae4402629858a8e6900e80299aee1d5"
+    },
+    {
+      "alias": "docs/e/207.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-draft-form.png",
+      "sha256": "67cf78e1e7976c635d41b984e001c7ce828671f6261b9175da08dff9bc384301"
+    },
+    {
+      "alias": "docs/e/208.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-draft-form.png",
+      "sha256": "67cf78e1e7976c635d41b984e001c7ce828671f6261b9175da08dff9bc384301"
+    },
+    {
+      "alias": "docs/e/209.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-model-menu.png",
+      "sha256": "761168307710ac85db92f3b319cbbf36190567183d636e6b17b5cfc72433238d"
+    },
+    {
+      "alias": "docs/e/210.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-model-menu.png",
+      "sha256": "761168307710ac85db92f3b319cbbf36190567183d636e6b17b5cfc72433238d"
+    },
+    {
+      "alias": "docs/e/211.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-accounts-new-tab.png",
+      "sha256": "beff033ccf32b6cb61eefc503264cf4eae2c885b380288af3eb71cf4d6ef06dd"
+    },
+    {
+      "alias": "docs/e/212.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-accounts-same-tab.png",
+      "sha256": "3e91bec07a22faef8bde725cc5286320e95be558a1cc47a7cd6a1565b8bcc8ae"
+    },
+    {
+      "alias": "docs/e/213.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-original-draft.png",
+      "sha256": "51a07de959fb839113a48ea88f00593b685181a283f464b8ab178ca480a2825d"
+    },
+    {
+      "alias": "docs/e/214.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-back-restored-draft.png",
+      "sha256": "0cda8b911de71ef095afe9ec70cbc4a3dc87813549828eb5472e41b2a4873716"
+    },
+    {
+      "alias": "docs/e/215.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-same-tab-leave-guard.png",
+      "sha256": "47c3c3ccc543f8612f66b23b5faf8f8dbbe4c3b2875c0f3561fa10b35dfc425c"
+    },
+    {
+      "alias": "docs/e/216.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-immediate-back-restored.png",
+      "sha256": "efcac3e45ee39ed942ba91d892afbdcbb96aadeda7ef5984b13cbd6b1ed7c896"
+    },
+    {
+      "alias": "docs/e/217.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-completed-preview.png",
+      "sha256": "a7473195269cf4cac72122556360121ce541acb534b2d98227eece3abe8b61f9"
+    },
+    {
+      "alias": "docs/e/218.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-completed-preview.png",
+      "sha256": "a7473195269cf4cac72122556360121ce541acb534b2d98227eece3abe8b61f9"
+    },
+    {
+      "alias": "docs/e/219.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-completed-agent.png",
+      "sha256": "9ed23a40252a6fdda6382a50edac1fcf023cdbe7aad7a9eb8975fbcc4d1b0708"
+    },
+    {
+      "alias": "docs/e/220.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-completed-agent.png",
+      "sha256": "9ed23a40252a6fdda6382a50edac1fcf023cdbe7aad7a9eb8975fbcc4d1b0708"
+    },
+    {
+      "alias": "docs/e/221.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-completed-back-preview.png",
+      "sha256": "a7473195269cf4cac72122556360121ce541acb534b2d98227eece3abe8b61f9"
+    },
+    {
+      "alias": "docs/e/222.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-completed-back-preview.png",
+      "sha256": "a7473195269cf4cac72122556360121ce541acb534b2d98227eece3abe8b61f9"
+    },
+    {
+      "alias": "docs/e/223.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-fresh-form.png",
+      "sha256": "b310ef69f4d401c8ea72adeaf954c01de9757a49a271c6033ee5550af09f06aa"
+    },
+    {
+      "alias": "docs/e/224.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-fresh-form.png",
+      "sha256": "b310ef69f4d401c8ea72adeaf954c01de9757a49a271c6033ee5550af09f06aa"
+    },
+    {
+      "alias": "docs/e/225.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-draft-form.png",
+      "sha256": "b3efefeffc8b77b2d31cec60e084b63ff4d951c6081090612cac6ffbf06cb535"
+    },
+    {
+      "alias": "docs/e/226.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-draft-form.png",
+      "sha256": "6cbf22a7c3082181a501647298ee08d274e9ffb83be66cb44f18ce5b3e3fe2fc"
+    },
+    {
+      "alias": "docs/e/227.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-model-menu.png",
+      "sha256": "74b2c80ca54054e7369bbc1361294653347fce0a3b8962eab3006346c2b81df7"
+    },
+    {
+      "alias": "docs/e/228.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-model-menu.png",
+      "sha256": "74b2c80ca54054e7369bbc1361294653347fce0a3b8962eab3006346c2b81df7"
+    },
+    {
+      "alias": "docs/e/229.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-accounts-new-tab.png",
+      "sha256": "beff033ccf32b6cb61eefc503264cf4eae2c885b380288af3eb71cf4d6ef06dd"
+    },
+    {
+      "alias": "docs/e/230.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-accounts-same-tab.png",
+      "sha256": "3e91bec07a22faef8bde725cc5286320e95be558a1cc47a7cd6a1565b8bcc8ae"
+    },
+    {
+      "alias": "docs/e/231.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-original-draft.png",
+      "sha256": "caccb5eab6d79700ecc29a8bb61d596282d31896186acbac9e59e4b533d26b07"
+    },
+    {
+      "alias": "docs/e/232.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-back-restored-draft.png",
+      "sha256": "14e79a7e81eb1175c460f5246d70acdca2d41ed0898a8f84f85dbe8f0cc94a05"
+    },
+    {
+      "alias": "docs/e/233.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-same-tab-leave-guard.png",
+      "sha256": "9971165047c533c765b3c45fe15e5e34d440ce48ecee1e297f08dcfef5a69fe3"
+    },
+    {
+      "alias": "docs/e/234.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-immediate-back-restored.png",
+      "sha256": "382ea4f5abc80f1e745b1e2610ea206dd40d9b8c97f1b3dc50fe73907b4dc992"
+    },
+    {
+      "alias": "docs/e/235.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-completed-agent.png",
+      "sha256": "ce1fc8ded59d4c7836fe85e90efb0f52ed6f9c8efef713416cff573949e84caa"
+    },
+    {
+      "alias": "docs/e/236.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-completed-agent.png",
+      "sha256": "ce1fc8ded59d4c7836fe85e90efb0f52ed6f9c8efef713416cff573949e84caa"
+    },
+    {
+      "alias": "docs/e/237.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-fresh-form.png",
+      "sha256": "41f74fc1de3cd380d9cf49ecdc4620accae4402629858a8e6900e80299aee1d5"
+    },
+    {
+      "alias": "docs/e/238.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-fresh-form.png",
+      "sha256": "41f74fc1de3cd380d9cf49ecdc4620accae4402629858a8e6900e80299aee1d5"
+    },
+    {
+      "alias": "docs/e/239.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-draft-form.png",
+      "sha256": "6baf9cafe29a718002764304bd71760bee36876985763a4993c5b74a24680d38"
+    },
+    {
+      "alias": "docs/e/240.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-draft-form.png",
+      "sha256": "6baf9cafe29a718002764304bd71760bee36876985763a4993c5b74a24680d38"
+    },
+    {
+      "alias": "docs/e/241.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-model-menu.png",
+      "sha256": "371190fedf19fcffea24afcbc7204b65959f9ecaa14dc9b801d608368312a1a7"
+    },
+    {
+      "alias": "docs/e/242.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-model-menu.png",
+      "sha256": "a0f4e38285eb0c2259e83c87f92f822716582806ab1c158ff3a9c76f5a1dfa38"
+    },
+    {
+      "alias": "docs/e/243.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-accounts-new-tab.png",
+      "sha256": "b0f6f772a1c96c4c42d02beb7fb4c848ff3802b57fb06809ed1fc8fa8eff0a58"
+    },
+    {
+      "alias": "docs/e/244.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-accounts-same-tab.png",
+      "sha256": "488410d25244556579472f93491402402bd6b65b212d03af06605b13448c7787"
+    },
+    {
+      "alias": "docs/e/245.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-original-draft.png",
+      "sha256": "abce58b8a8af698be166775f26b39a0fa73082fc15613b8364fd89a7c779c4c7"
+    },
+    {
+      "alias": "docs/e/246.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-same-tab-accounts.png",
+      "sha256": "3e91bec07a22faef8bde725cc5286320e95be558a1cc47a7cd6a1565b8bcc8ae"
+    },
+    {
+      "alias": "docs/e/247.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-immediate-back-restored.png",
+      "sha256": "d1796795fe459dfed4a65a69e76ca59dde7e6d333530e3adccc57b932bf1c94a"
+    },
+    {
+      "alias": "docs/e/248.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-back-restored-draft.png",
+      "sha256": "ff7993ba154a6f7a1e14a45047015c1b81b8f0612d29f0c17364891dfc24e106"
+    },
+    {
+      "alias": "docs/e/249.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-back-restored-draft.png",
+      "sha256": "5a5d9a333a7ef1d1bf05a6a3f08b5804528a56be50552a125640ce757a94fa02"
+    },
+    {
+      "alias": "docs/e/250.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-before-reload.png",
+      "sha256": "1e39cabde2cb58751415abf1068714a931f2b0a322b4c9548ddff08455575c9d"
+    },
+    {
+      "alias": "docs/e/251.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-before-reload.png",
+      "sha256": "d1796795fe459dfed4a65a69e76ca59dde7e6d333530e3adccc57b932bf1c94a"
+    },
+    {
+      "alias": "docs/e/252.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-reload-modal-lost.png",
+      "sha256": "c0fa223b7241b2c9635ba92a741e244a9733337de0d12370927ad2eab79101e7"
+    },
+    {
+      "alias": "docs/e/253.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-reload-restored-draft.png",
+      "sha256": "667280985b59516ef52be7c648d27f5185d9036baa2aa2d68e0e42853699574f"
+    },
+    {
+      "alias": "docs/e/254.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-closed.png",
+      "sha256": "17ffe74a6cb1044a212abef9282415f750574bbfd853fc9a05f456e0eb1e66d7"
+    },
+    {
+      "alias": "docs/e/255.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-closed.png",
+      "sha256": "17ffe74a6cb1044a212abef9282415f750574bbfd853fc9a05f456e0eb1e66d7"
+    },
+    {
+      "alias": "docs/e/256.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-reopened-draft.png",
+      "sha256": "7779a306f833e4503c8d375d5b6220940c198599e522b1fbde164160e9113f88"
+    },
+    {
+      "alias": "docs/e/257.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-reopened-draft.png",
+      "sha256": "b69bf62205a4f1f8836ed07a5c525e0dcd9d4b42312f3493fd34671f378e9a1b"
+    },
+    {
+      "alias": "docs/e/258.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-reentered-draft.png",
+      "sha256": "8cf7add01c164e644985fea9e28399a373999df590a467dc50bee3775fb67ddb"
+    },
+    {
+      "alias": "docs/e/259.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-completed-agent.png",
+      "sha256": "d40f6502c5ee9cc9d6ec082444b6e2a242b8e9986f010865a10345fa0e4d9420"
+    },
+    {
+      "alias": "docs/e/260.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-completed-agent.png",
+      "sha256": "d40f6502c5ee9cc9d6ec082444b6e2a242b8e9986f010865a10345fa0e4d9420"
+    },
+    {
+      "alias": "docs/e/261.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-completed-back-closed.png",
+      "sha256": "279ee3b06feff3cf5ed6a5f968e80c4b8abcd594808a7f29d8acc266e3f3694a"
+    },
+    {
+      "alias": "docs/e/262.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-completed-back-closed.png",
+      "sha256": "9fd5c47a8701ec68db16a413122d6c9a3f196fe4028c810b441dfb786283599f"
+    },
+    {
+      "alias": "docs/e/263.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-fresh-form.png",
+      "sha256": "97b27931f3c119f83cd591674c75a4c3a8e8c72a4a2c7f88fb9116767b11eb6f"
+    },
+    {
+      "alias": "docs/e/264.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-fresh-form.png",
+      "sha256": "e3724eb23c01dd2d6fba38d2de27ac91e7cb2e92dfc0ef7b34feb6f33468efd4"
+    },
+    {
+      "alias": "docs/e/265.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-draft-form.png",
+      "sha256": "181a058c52af861819ce3a30dff72659f7a900ce360cfd54e6cf8d73f40eacdc"
+    },
+    {
+      "alias": "docs/e/266.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-draft-form.png",
+      "sha256": "181a058c52af861819ce3a30dff72659f7a900ce360cfd54e6cf8d73f40eacdc"
+    },
+    {
+      "alias": "docs/e/267.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-model-menu.png",
+      "sha256": "047bfd545c96606ccd0908e7f43a30978f7f70d7ac895a12caa61b475d095098"
+    },
+    {
+      "alias": "docs/e/268.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-model-menu.png",
+      "sha256": "047bfd545c96606ccd0908e7f43a30978f7f70d7ac895a12caa61b475d095098"
+    },
+    {
+      "alias": "docs/e/269.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-accounts-new-tab.png",
+      "sha256": "beff033ccf32b6cb61eefc503264cf4eae2c885b380288af3eb71cf4d6ef06dd"
+    },
+    {
+      "alias": "docs/e/270.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-accounts-same-tab.png",
+      "sha256": "488410d25244556579472f93491402402bd6b65b212d03af06605b13448c7787"
+    },
+    {
+      "alias": "docs/e/271.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-original-draft.png",
+      "sha256": "4ca6d68db5e6fd470b3b5a5706b9c2dfd3fd2f3da52a7cb41846e256ca07c392"
+    },
+    {
+      "alias": "docs/e/272.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-same-tab-accounts.png",
+      "sha256": "488410d25244556579472f93491402402bd6b65b212d03af06605b13448c7787"
+    },
+    {
+      "alias": "docs/e/273.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-immediate-back-restored.png",
+      "sha256": "2aa0ef7039046c07da0489407f0b2962c27e5fa6b90ed8669e9c0ca4b66aca19"
+    },
+    {
+      "alias": "docs/e/274.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-back-restored-draft.png",
+      "sha256": "7af413ea2972280de0d8b7c9f6c25e053a43a45cb9fe660e73e7931499189015"
+    },
+    {
+      "alias": "docs/e/275.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-back-restored-draft.png",
+      "sha256": "7379b548ff9993c7cdcc1ef93c48f643d6d721c4b34fdb00db143c7fdfc85ef0"
+    },
+    {
+      "alias": "docs/e/276.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-before-reload.png",
+      "sha256": "5fc6b2f9db01dc494947235e3f3135398d6cce3c29ab17d96e947547599ca7d8"
+    },
+    {
+      "alias": "docs/e/277.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-before-reload.png",
+      "sha256": "2aa0ef7039046c07da0489407f0b2962c27e5fa6b90ed8669e9c0ca4b66aca19"
+    },
+    {
+      "alias": "docs/e/278.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-reload-modal-lost.png",
+      "sha256": "0e27cdf5e44054f9c9541be72f555c4331ed2355ab067ffa55ed33b87ce7d6d2"
+    },
+    {
+      "alias": "docs/e/279.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-reload-restored-draft.png",
+      "sha256": "7c6741eefcfc810e88bff8b91db3effbfd46c28006e3554cc07be69abacce3ae"
+    },
+    {
+      "alias": "docs/e/280.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-closed.png",
+      "sha256": "0e27cdf5e44054f9c9541be72f555c4331ed2355ab067ffa55ed33b87ce7d6d2"
+    },
+    {
+      "alias": "docs/e/281.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-closed.png",
+      "sha256": "0e27cdf5e44054f9c9541be72f555c4331ed2355ab067ffa55ed33b87ce7d6d2"
+    },
+    {
+      "alias": "docs/e/282.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-reopened-draft.png",
+      "sha256": "2e9e4eb7ecf708f423f89770d97791bb6e2a4471c43a2a80d3e9af204d63d0c4"
+    },
+    {
+      "alias": "docs/e/283.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-reopened-draft.png",
+      "sha256": "74d2e6a890e07229482fdd8fb1f4b171f1b6156f0573e0958f42646b166a3b94"
+    },
+    {
+      "alias": "docs/e/284.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-reentered-draft.png",
+      "sha256": "b458340012d1f5b32e7de9a26cba99754a7625d61e32889585553b9f386f0621"
+    },
+    {
+      "alias": "docs/e/285.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-completed-agent.png",
+      "sha256": "d40f6502c5ee9cc9d6ec082444b6e2a242b8e9986f010865a10345fa0e4d9420"
+    },
+    {
+      "alias": "docs/e/286.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-completed-agent.png",
+      "sha256": "d40f6502c5ee9cc9d6ec082444b6e2a242b8e9986f010865a10345fa0e4d9420"
+    },
+    {
+      "alias": "docs/e/287.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-completed-back-closed.png",
+      "sha256": "dc4eeff23ce8b8dd939dc78e15ab005ade648719c51fdf767cc6d167586cb854"
+    },
+    {
+      "alias": "docs/e/288.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-completed-back-closed.png",
+      "sha256": "dc4eeff23ce8b8dd939dc78e15ab005ade648719c51fdf767cc6d167586cb854"
+    },
+    {
+      "alias": "docs/e/289.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-fresh-form.png",
+      "sha256": "0713ac2adc9d6101bcbb61669fe27e51997f81117914430a1aeeb1d324859173"
+    },
+    {
+      "alias": "docs/e/290.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-fresh-form.png",
+      "sha256": "0713ac2adc9d6101bcbb61669fe27e51997f81117914430a1aeeb1d324859173"
+    },
+    {
+      "alias": "docs/e/291.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-draft-form.png",
+      "sha256": "d846d17c90f8ceea32b83965ed651cd4e25c281fc3d21e392ef8821860651208"
+    },
+    {
+      "alias": "docs/e/292.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-draft-form.png",
+      "sha256": "d846d17c90f8ceea32b83965ed651cd4e25c281fc3d21e392ef8821860651208"
+    },
+    {
+      "alias": "docs/e/293.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-model-menu.png",
+      "sha256": "5f98b12e51b5679dbdfce05053b7189c5f10ff996aa112f21d13365ce58e45ea"
+    },
+    {
+      "alias": "docs/e/294.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-model-menu.png",
+      "sha256": "5f98b12e51b5679dbdfce05053b7189c5f10ff996aa112f21d13365ce58e45ea"
+    },
+    {
+      "alias": "docs/e/295.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-accounts-new-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/296.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-accounts-same-tab.png",
+      "sha256": "2a7970be2ff375868f5b95dc1bd02eab419c6308f8427e8c167b5df75e6b3bed"
+    },
+    {
+      "alias": "docs/e/297.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-original-draft.png",
+      "sha256": "98479183ab52beb7f9866341d214c1680947926d24c124b7292e83a47fb27483"
+    },
+    {
+      "alias": "docs/e/298.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-back-restored-draft.png",
+      "sha256": "f8ade2053ec86f3e5c56fad3b6228fc4f74ca7bece823c2d08a33e4b1492a1b8"
+    },
+    {
+      "alias": "docs/e/299.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-same-tab-leave-guard.png",
+      "sha256": "46889217ed63370022b2cf0a98e2f37100f5c5f7d30fe62e9ea80c33bd97c1dc"
+    },
+    {
+      "alias": "docs/e/300.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-immediate-back-restored.png",
+      "sha256": "7b3f67c8b7c5f44158816d9ca2b4f363ca5757e16efae9c922638490afbce497"
+    },
+    {
+      "alias": "docs/e/301.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-completed-preview.png",
+      "sha256": "a504242df93fcf0b70820800f4d320361e90b3963c9ff91f9f82b6081daad966"
+    },
+    {
+      "alias": "docs/e/302.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-completed-preview.png",
+      "sha256": "a504242df93fcf0b70820800f4d320361e90b3963c9ff91f9f82b6081daad966"
+    },
+    {
+      "alias": "docs/e/303.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-completed-agent.png",
+      "sha256": "f22a5746d94a578f269cc0356818485b9609de4373de20a3dfab129eac38096e"
+    },
+    {
+      "alias": "docs/e/304.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-completed-agent.png",
+      "sha256": "f22a5746d94a578f269cc0356818485b9609de4373de20a3dfab129eac38096e"
+    },
+    {
+      "alias": "docs/e/305.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-completed-back-preview.png",
+      "sha256": "a504242df93fcf0b70820800f4d320361e90b3963c9ff91f9f82b6081daad966"
+    },
+    {
+      "alias": "docs/e/306.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-completed-back-preview.png",
+      "sha256": "a504242df93fcf0b70820800f4d320361e90b3963c9ff91f9f82b6081daad966"
+    },
+    {
+      "alias": "docs/e/307.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fresh-form.png",
+      "sha256": "bb145ab6b5f8df90ce60675aed6c308f31f27e0b3c271de50bae9b90e36fb270"
+    },
+    {
+      "alias": "docs/e/308.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fresh-form.png",
+      "sha256": "bb145ab6b5f8df90ce60675aed6c308f31f27e0b3c271de50bae9b90e36fb270"
+    },
+    {
+      "alias": "docs/e/309.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-draft-form.png",
+      "sha256": "04b75166cbf61b043ccae793ca11d43863d77af53c210d6ef86611a32a3b9b88"
+    },
+    {
+      "alias": "docs/e/310.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-draft-form.png",
+      "sha256": "04b75166cbf61b043ccae793ca11d43863d77af53c210d6ef86611a32a3b9b88"
+    },
+    {
+      "alias": "docs/e/311.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-model-menu.png",
+      "sha256": "892066918d98f735e7bc2d876beb69695434d70a652ebf07d62a63e100a9bc9e"
+    },
+    {
+      "alias": "docs/e/312.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-model-menu.png",
+      "sha256": "892066918d98f735e7bc2d876beb69695434d70a652ebf07d62a63e100a9bc9e"
+    },
+    {
+      "alias": "docs/e/313.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-accounts-new-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/314.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-accounts-same-tab.png",
+      "sha256": "e1712bef5924d1c0bcd631731502e0b9dab01e89264934c211648439952c3b83"
+    },
+    {
+      "alias": "docs/e/315.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-original-draft.png",
+      "sha256": "3e2635dfecfc75ea421c55467d4a9f713803e439303afbe158801d856a0eb5e4"
+    },
+    {
+      "alias": "docs/e/316.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-back-restored-draft.png",
+      "sha256": "290f4d52b222b97444dcbac36327399a4d4607862b568e0f96e8d6b574016d90"
+    },
+    {
+      "alias": "docs/e/317.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-same-tab-leave-guard.png",
+      "sha256": "f80f9168e28c99987d8adbd0e654b76a31c1890526f645ff5f86937f888e0a3e"
+    },
+    {
+      "alias": "docs/e/318.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-immediate-back-restored.png",
+      "sha256": "2d4f6b461306f7afba73ceedad573470193d64db154317be2ed9aadc6df17a3e"
+    },
+    {
+      "alias": "docs/e/319.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-completed-preview.png",
+      "sha256": "a504242df93fcf0b70820800f4d320361e90b3963c9ff91f9f82b6081daad966"
+    },
+    {
+      "alias": "docs/e/320.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-completed-preview.png",
+      "sha256": "a504242df93fcf0b70820800f4d320361e90b3963c9ff91f9f82b6081daad966"
+    },
+    {
+      "alias": "docs/e/321.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-completed-agent.png",
+      "sha256": "f22a5746d94a578f269cc0356818485b9609de4373de20a3dfab129eac38096e"
+    },
+    {
+      "alias": "docs/e/322.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-completed-agent.png",
+      "sha256": "f22a5746d94a578f269cc0356818485b9609de4373de20a3dfab129eac38096e"
+    },
+    {
+      "alias": "docs/e/323.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-completed-back-preview.png",
+      "sha256": "a504242df93fcf0b70820800f4d320361e90b3963c9ff91f9f82b6081daad966"
+    },
+    {
+      "alias": "docs/e/324.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-completed-back-preview.png",
+      "sha256": "a504242df93fcf0b70820800f4d320361e90b3963c9ff91f9f82b6081daad966"
+    },
+    {
+      "alias": "docs/e/325.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-fresh-form.png",
+      "sha256": "bb145ab6b5f8df90ce60675aed6c308f31f27e0b3c271de50bae9b90e36fb270"
+    },
+    {
+      "alias": "docs/e/326.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-fresh-form.png",
+      "sha256": "bb145ab6b5f8df90ce60675aed6c308f31f27e0b3c271de50bae9b90e36fb270"
+    },
+    {
+      "alias": "docs/e/327.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-draft-form.png",
+      "sha256": "d846d17c90f8ceea32b83965ed651cd4e25c281fc3d21e392ef8821860651208"
+    },
+    {
+      "alias": "docs/e/328.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-draft-form.png",
+      "sha256": "d846d17c90f8ceea32b83965ed651cd4e25c281fc3d21e392ef8821860651208"
+    },
+    {
+      "alias": "docs/e/329.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-model-menu.png",
+      "sha256": "5f98b12e51b5679dbdfce05053b7189c5f10ff996aa112f21d13365ce58e45ea"
+    },
+    {
+      "alias": "docs/e/330.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-model-menu.png",
+      "sha256": "5f98b12e51b5679dbdfce05053b7189c5f10ff996aa112f21d13365ce58e45ea"
+    },
+    {
+      "alias": "docs/e/331.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-accounts-new-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/332.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-accounts-same-tab.png",
+      "sha256": "2a7970be2ff375868f5b95dc1bd02eab419c6308f8427e8c167b5df75e6b3bed"
+    },
+    {
+      "alias": "docs/e/333.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-original-draft.png",
+      "sha256": "98479183ab52beb7f9866341d214c1680947926d24c124b7292e83a47fb27483"
+    },
+    {
+      "alias": "docs/e/334.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-back-restored-draft.png",
+      "sha256": "f8ade2053ec86f3e5c56fad3b6228fc4f74ca7bece823c2d08a33e4b1492a1b8"
+    },
+    {
+      "alias": "docs/e/335.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-same-tab-leave-guard.png",
+      "sha256": "46889217ed63370022b2cf0a98e2f37100f5c5f7d30fe62e9ea80c33bd97c1dc"
+    },
+    {
+      "alias": "docs/e/336.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-immediate-back-restored.png",
+      "sha256": "a7b0796da8430bb6625eadf77092ded9303bdf690776216ed0f33999ff0261e1"
+    },
+    {
+      "alias": "docs/e/337.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-completed-agent.png",
+      "sha256": "1fe3c14e7bccef63b1dbf7a08a6f801b92f4ae8fa3bafdda8aa10f194e388b5f"
+    },
+    {
+      "alias": "docs/e/338.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-completed-agent.png",
+      "sha256": "1fe3c14e7bccef63b1dbf7a08a6f801b92f4ae8fa3bafdda8aa10f194e388b5f"
+    },
+    {
+      "alias": "docs/e/339.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-fresh-form.png",
+      "sha256": "bb145ab6b5f8df90ce60675aed6c308f31f27e0b3c271de50bae9b90e36fb270"
+    },
+    {
+      "alias": "docs/e/340.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-fresh-form.png",
+      "sha256": "bb145ab6b5f8df90ce60675aed6c308f31f27e0b3c271de50bae9b90e36fb270"
+    },
+    {
+      "alias": "docs/e/341.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-draft-form.png",
+      "sha256": "ac46aba5012370561ccdc26dcc7aee0ce0481822db361110b45fe4dd2908d450"
+    },
+    {
+      "alias": "docs/e/342.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-draft-form.png",
+      "sha256": "ac46aba5012370561ccdc26dcc7aee0ce0481822db361110b45fe4dd2908d450"
+    },
+    {
+      "alias": "docs/e/343.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-model-menu.png",
+      "sha256": "c5e1a9eb804e6a8f43bd0bcce1485a4c567572278d0e79c52c9dee8d0a8d49ab"
+    },
+    {
+      "alias": "docs/e/344.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-model-menu.png",
+      "sha256": "c5e1a9eb804e6a8f43bd0bcce1485a4c567572278d0e79c52c9dee8d0a8d49ab"
+    },
+    {
+      "alias": "docs/e/345.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-accounts-new-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/346.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-accounts-same-tab.png",
+      "sha256": "2a7970be2ff375868f5b95dc1bd02eab419c6308f8427e8c167b5df75e6b3bed"
+    },
+    {
+      "alias": "docs/e/347.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-original-draft.png",
+      "sha256": "7b12b9210fa8d0a9e4b657402537b8f696bfde3b0e113b578c403af56f1cd67b"
+    },
+    {
+      "alias": "docs/e/348.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-same-tab-accounts.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/349.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-immediate-back-restored.png",
+      "sha256": "937b5176e347043b1c19c1ca799e07b180862746cb6f35d3e36c6c02447b1aae"
+    },
+    {
+      "alias": "docs/e/350.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-back-restored-draft.png",
+      "sha256": "bc9dd591eaed41c0b2df96975b1336d9784b80553113c80927192ec2f271d06b"
+    },
+    {
+      "alias": "docs/e/351.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-back-restored-draft.png",
+      "sha256": "ac46aba5012370561ccdc26dcc7aee0ce0481822db361110b45fe4dd2908d450"
+    },
+    {
+      "alias": "docs/e/352.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-before-reload.png",
+      "sha256": "5e894127f5b2832413c56470c02c2ec8ca6e3c9d215ead4e77866bad316da7f3"
+    },
+    {
+      "alias": "docs/e/353.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-before-reload.png",
+      "sha256": "937b5176e347043b1c19c1ca799e07b180862746cb6f35d3e36c6c02447b1aae"
+    },
+    {
+      "alias": "docs/e/354.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-reload-modal-lost.png",
+      "sha256": "c5e3675d0b9a3535b9a044a1f8ea2e4efbb9310a333eb125e33b44c85b18d655"
+    },
+    {
+      "alias": "docs/e/355.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-reload-restored-draft.png",
+      "sha256": "21368bfe2270d57312e885f3296dbefb01490f1cf2739702796fedc247c9171a"
+    },
+    {
+      "alias": "docs/e/356.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-closed.png",
+      "sha256": "1b62d0a2ef78722ad1c0ee2723136217c6e50dea0d11aaed7aad9eb5e248a2be"
+    },
+    {
+      "alias": "docs/e/357.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-closed.png",
+      "sha256": "c5e3675d0b9a3535b9a044a1f8ea2e4efbb9310a333eb125e33b44c85b18d655"
+    },
+    {
+      "alias": "docs/e/358.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-reopened-draft.png",
+      "sha256": "8838662dc0e5bcc6b6f98d7497400c698bd326046f14199b2cacf076675a3738"
+    },
+    {
+      "alias": "docs/e/359.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-reopened-draft.png",
+      "sha256": "5e894127f5b2832413c56470c02c2ec8ca6e3c9d215ead4e77866bad316da7f3"
+    },
+    {
+      "alias": "docs/e/360.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-reentered-draft.png",
+      "sha256": "f7142633b7f510339cf4695a97483348a61d567a4669c0a09e957cfba6c2eb41"
+    },
+    {
+      "alias": "docs/e/361.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-completed-agent.png",
+      "sha256": "491a042592dfb65556cd37969527dc0532c342cea2187443a34630f01aa89e67"
+    },
+    {
+      "alias": "docs/e/362.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-completed-agent.png",
+      "sha256": "491a042592dfb65556cd37969527dc0532c342cea2187443a34630f01aa89e67"
+    },
+    {
+      "alias": "docs/e/363.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-completed-back-closed.png",
+      "sha256": "ed87fd20a3e00b9441a2891cf6267bfbd5e9324fed6118d06422e69e48a70aa4"
+    },
+    {
+      "alias": "docs/e/364.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-completed-back-closed.png",
+      "sha256": "ed87fd20a3e00b9441a2891cf6267bfbd5e9324fed6118d06422e69e48a70aa4"
+    },
+    {
+      "alias": "docs/e/365.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-fresh-form.png",
+      "sha256": "a6f0e4e975c4eb5990d7b68160c288b3ae27c92d8f809ad2f18d7b04887a98ca"
+    },
+    {
+      "alias": "docs/e/366.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-fresh-form.png",
+      "sha256": "a6f0e4e975c4eb5990d7b68160c288b3ae27c92d8f809ad2f18d7b04887a98ca"
+    },
+    {
+      "alias": "docs/e/367.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-draft-form.png",
+      "sha256": "ac119f1828c5d51918b3d6951ee9b4ff87f6042713d0e0b37a95d316624a37e7"
+    },
+    {
+      "alias": "docs/e/368.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-draft-form.png",
+      "sha256": "ac119f1828c5d51918b3d6951ee9b4ff87f6042713d0e0b37a95d316624a37e7"
+    },
+    {
+      "alias": "docs/e/369.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-model-menu.png",
+      "sha256": "b18af48a0b0a286aca491230d41d4a48d6f6d1ac44d62ec89736c8c871b394d2"
+    },
+    {
+      "alias": "docs/e/370.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-model-menu.png",
+      "sha256": "b18af48a0b0a286aca491230d41d4a48d6f6d1ac44d62ec89736c8c871b394d2"
+    },
+    {
+      "alias": "docs/e/371.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-accounts-new-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/372.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-accounts-same-tab.png",
+      "sha256": "2a7970be2ff375868f5b95dc1bd02eab419c6308f8427e8c167b5df75e6b3bed"
+    },
+    {
+      "alias": "docs/e/373.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-original-draft.png",
+      "sha256": "95f76a92f665365f1e28f2038c75ccb4bf766143cc4d7f1c3efa9eb965ba4778"
+    },
+    {
+      "alias": "docs/e/374.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-same-tab-accounts.png",
+      "sha256": "2a7970be2ff375868f5b95dc1bd02eab419c6308f8427e8c167b5df75e6b3bed"
+    },
+    {
+      "alias": "docs/e/375.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-immediate-back-restored.png",
+      "sha256": "b435f018a9a7525b3f922dd526bee0fdfff132195faad53c00c310678c2f744b"
+    },
+    {
+      "alias": "docs/e/376.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-back-restored-draft.png",
+      "sha256": "5f3cd199676882dd8d9412fbe5fa09358b5f7fda94c0269b22397eff0c3869cd"
+    },
+    {
+      "alias": "docs/e/377.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-back-restored-draft.png",
+      "sha256": "ac119f1828c5d51918b3d6951ee9b4ff87f6042713d0e0b37a95d316624a37e7"
+    },
+    {
+      "alias": "docs/e/378.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-before-reload.png",
+      "sha256": "026ac1ca2686ba0a7fa4a9cf39e2155a064f9f2346d71e6ae3249c4c0522c1bd"
+    },
+    {
+      "alias": "docs/e/379.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-before-reload.png",
+      "sha256": "b435f018a9a7525b3f922dd526bee0fdfff132195faad53c00c310678c2f744b"
+    },
+    {
+      "alias": "docs/e/380.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-reload-modal-lost.png",
+      "sha256": "eb5958c61c2f7f531c37dea6606331fd741c6adbbca689a10fd002536b00b54e"
+    },
+    {
+      "alias": "docs/e/381.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-reload-restored-draft.png",
+      "sha256": "506236fd5dba0110201de699aaffcb8fa8adc7a7108cad62f5947ab55e11213e"
+    },
+    {
+      "alias": "docs/e/382.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-closed.png",
+      "sha256": "eb5958c61c2f7f531c37dea6606331fd741c6adbbca689a10fd002536b00b54e"
+    },
+    {
+      "alias": "docs/e/383.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-closed.png",
+      "sha256": "e63148e98720c89bc13b8ff64dcd00574ba1d448940622fb6d1c2bd0dc13e6a7"
+    },
+    {
+      "alias": "docs/e/384.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-reopened-draft.png",
+      "sha256": "9f165159aec4b10f20ce875154cadb1f8b42989b9c5b8fcda575f62020b1394e"
+    },
+    {
+      "alias": "docs/e/385.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-reopened-draft.png",
+      "sha256": "20707047c85660a83a5f9df0e468038ec7838c9660742301d3ba95fbbc5cab1b"
+    },
+    {
+      "alias": "docs/e/386.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-reentered-draft.png",
+      "sha256": "cdc2e2aa1546ffc875c39f2856c3d0e2a5eed358a238f85cd8dcdca94498e10a"
+    },
+    {
+      "alias": "docs/e/387.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-completed-agent.png",
+      "sha256": "92c62c83f78ad5cf3b1b22cfb445ca69128a4259557280fae67d694b1ef8b0dc"
+    },
+    {
+      "alias": "docs/e/388.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-completed-agent.png",
+      "sha256": "92c62c83f78ad5cf3b1b22cfb445ca69128a4259557280fae67d694b1ef8b0dc"
+    },
+    {
+      "alias": "docs/e/389.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-completed-back-closed.png",
+      "sha256": "e629e409fb251f3f785e7d44d605b3ae0b9c9791c0bf83d5e326226e9122024a"
+    },
+    {
+      "alias": "docs/e/390.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-completed-back-closed.png",
+      "sha256": "e629e409fb251f3f785e7d44d605b3ae0b9c9791c0bf83d5e326226e9122024a"
+    },
+    {
+      "alias": "docs/e/391.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-fresh-form.png",
+      "sha256": "ab9d61d95761e910f64cf96746a880cd75ce200b595b0623084377a41e184276"
+    },
+    {
+      "alias": "docs/e/392.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-fresh-form.png",
+      "sha256": "ab9d61d95761e910f64cf96746a880cd75ce200b595b0623084377a41e184276"
+    },
+    {
+      "alias": "docs/e/393.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-direct-settings.png",
+      "sha256": "43b7fdd61c1a8dc8b76e982efe7837a424846b7f4d68ee4c9666d15093d8b558"
+    },
+    {
+      "alias": "docs/e/394.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-direct-settings.png",
+      "sha256": "43b7fdd61c1a8dc8b76e982efe7837a424846b7f4d68ee4c9666d15093d8b558"
+    },
+    {
+      "alias": "docs/e/395.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-direct-model-menu.png",
+      "sha256": "0d902c2ec99b3257dc9124e54d373ac3d85f8f3625c84f575f9fec8a010a1f53"
+    },
+    {
+      "alias": "docs/e/396.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-direct-model-menu.png",
+      "sha256": "0d902c2ec99b3257dc9124e54d373ac3d85f8f3625c84f575f9fec8a010a1f53"
+    },
+    {
+      "alias": "docs/e/397.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-direct-accounts-new-tab.png",
+      "sha256": "beff033ccf32b6cb61eefc503264cf4eae2c885b380288af3eb71cf4d6ef06dd"
+    },
+    {
+      "alias": "docs/e/398.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-direct-accounts-same-tab.png",
+      "sha256": "b58ed471596e03351eaf036746ca7a0db0dbb27c69d0bec3e557f8f4ee333102"
+    },
+    {
+      "alias": "docs/e/399.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-direct-returned-settings.png",
+      "sha256": "58bd6eb867fb1a7e94c8c1039b5ffd2c07517c530bcfefd5b68d17e5b61441c7"
+    },
+    {
+      "alias": "docs/e/400.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-direct-returned-settings.png",
+      "sha256": "7afce6af8c3c97474d24400d1a0e52e4cbabc4ea9a4d5899a8adb629b6b0255b"
+    },
+    {
+      "alias": "docs/e/401.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-more-settings.png",
+      "sha256": "a72face22c99b76d761aa3be7137c1d051f272ea9412f834fdbb94afd44c62b9"
+    },
+    {
+      "alias": "docs/e/402.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-more-settings.png",
+      "sha256": "a6ee1122c7398baa4de398aa638581b2374f501a9d5b4a53ae658f6b902edc7d"
+    },
+    {
+      "alias": "docs/e/403.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-more-model-menu.png",
+      "sha256": "75d2cd0846a7fdf0297e8d9fc77af5e7b48f177d98ba40dac7e23fd0fa295b8f"
+    },
+    {
+      "alias": "docs/e/404.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-more-model-menu.png",
+      "sha256": "75d2cd0846a7fdf0297e8d9fc77af5e7b48f177d98ba40dac7e23fd0fa295b8f"
+    },
+    {
+      "alias": "docs/e/405.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-more-accounts-new-tab.png",
+      "sha256": "beff033ccf32b6cb61eefc503264cf4eae2c885b380288af3eb71cf4d6ef06dd"
+    },
+    {
+      "alias": "docs/e/406.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-more-accounts-same-tab.png",
+      "sha256": "488410d25244556579472f93491402402bd6b65b212d03af06605b13448c7787"
+    },
+    {
+      "alias": "docs/e/407.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-more-returned-settings.png",
+      "sha256": "4b27665ef2a3175922403defaa7028af4464297cda9e551aa312ceb8fb49f3e8"
+    },
+    {
+      "alias": "docs/e/408.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-more-returned-settings.png",
+      "sha256": "3b8f5017a123cb922704fbb530bd67358ef76019fcc9ce19946225529b467a53"
+    },
+    {
+      "alias": "docs/e/409.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-reader-model-only-settings.png",
+      "sha256": "6adf2220f3615f0b559e327e3f360952dfcf7c2c418d58655ad1550d21a57a93"
+    },
+    {
+      "alias": "docs/e/410.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-reader-model-only-settings.png",
+      "sha256": "6adf2220f3615f0b559e327e3f360952dfcf7c2c418d58655ad1550d21a57a93"
+    },
+    {
+      "alias": "docs/e/411.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-reader-model-only-model-menu.png",
+      "sha256": "b9a5c172f3cdd8bbdd603d1162adeec46d8bf8b8182de1cba9f14e67cd3a146a"
+    },
+    {
+      "alias": "docs/e/412.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-reader-model-only-model-menu.png",
+      "sha256": "b9a5c172f3cdd8bbdd603d1162adeec46d8bf8b8182de1cba9f14e67cd3a146a"
+    },
+    {
+      "alias": "docs/e/413.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-reader-model-only-accounts-new-tab.png",
+      "sha256": "beff033ccf32b6cb61eefc503264cf4eae2c885b380288af3eb71cf4d6ef06dd"
+    },
+    {
+      "alias": "docs/e/414.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-reader-model-only-accounts-same-tab.png",
+      "sha256": "488410d25244556579472f93491402402bd6b65b212d03af06605b13448c7787"
+    },
+    {
+      "alias": "docs/e/415.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-reader-model-only-returned-settings.png",
+      "sha256": "234c67bf0e51fac60e425f9acdeb7ef89c07330a4792c3938baf52c77d39e46d"
+    },
+    {
+      "alias": "docs/e/416.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-reader-model-only-returned-settings.png",
+      "sha256": "94082a7a505c675288f6ac2d32574947d887c2956acab1566c7b8c63b71e535d"
+    },
+    {
+      "alias": "docs/e/417.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-built-in-model-only-settings.png",
+      "sha256": "7e04d48aa2cfaec5717ea60cba6ccdfad5c8de9e7a79630e333dffd7c92b8924"
+    },
+    {
+      "alias": "docs/e/418.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-built-in-model-only-settings.png",
+      "sha256": "7e04d48aa2cfaec5717ea60cba6ccdfad5c8de9e7a79630e333dffd7c92b8924"
+    },
+    {
+      "alias": "docs/e/419.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-built-in-model-only-model-menu.png",
+      "sha256": "9fcd996624dff798720c9956fafcdfe81d3ce67b7ed96414af8c44a8a09824b5"
+    },
+    {
+      "alias": "docs/e/420.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-built-in-model-only-model-menu.png",
+      "sha256": "9fcd996624dff798720c9956fafcdfe81d3ce67b7ed96414af8c44a8a09824b5"
+    },
+    {
+      "alias": "docs/e/421.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-built-in-model-only-accounts-new-tab.png",
+      "sha256": "b0f6f772a1c96c4c42d02beb7fb4c848ff3802b57fb06809ed1fc8fa8eff0a58"
+    },
+    {
+      "alias": "docs/e/422.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-built-in-model-only-accounts-same-tab.png",
+      "sha256": "b58ed471596e03351eaf036746ca7a0db0dbb27c69d0bec3e557f8f4ee333102"
+    },
+    {
+      "alias": "docs/e/423.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-built-in-model-only-returned-settings.png",
+      "sha256": "4baed20319691cfcb17a22c2729820df8537226021ba361dba4cfed693241179"
+    },
+    {
+      "alias": "docs/e/424.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-built-in-model-only-returned-settings.png",
+      "sha256": "8a3fc8ef5e7b5510a8a500c6366048253b02d510078b266c46b00fec2a716a80"
+    },
+    {
+      "alias": "docs/e/425.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-direct-settings.png",
+      "sha256": "64a5e82f9bde39d18022346e6fd3966196c6a311b8779565e94eb341b22e3bc4"
+    },
+    {
+      "alias": "docs/e/426.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-direct-settings.png",
+      "sha256": "64a5e82f9bde39d18022346e6fd3966196c6a311b8779565e94eb341b22e3bc4"
+    },
+    {
+      "alias": "docs/e/427.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-direct-model-menu.png",
+      "sha256": "6114bd8e82a79f018e5506e27a34f9c237b6e72f886d3bec2f9619826b7d11ed"
+    },
+    {
+      "alias": "docs/e/428.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-direct-model-menu.png",
+      "sha256": "6114bd8e82a79f018e5506e27a34f9c237b6e72f886d3bec2f9619826b7d11ed"
+    },
+    {
+      "alias": "docs/e/429.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-direct-accounts-new-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/430.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-direct-accounts-same-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/431.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-direct-returned-settings.png",
+      "sha256": "1ecb6855b89f5cdc51e72d05b5778c89838efa530fd7aba74bf9bca52ae85a8b"
+    },
+    {
+      "alias": "docs/e/432.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-direct-returned-settings.png",
+      "sha256": "2a383e7b27e5cba0b0b2a2590bb4d6683eeffbd08e02b73ff33d9aad975178f2"
+    },
+    {
+      "alias": "docs/e/433.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-more-settings.png",
+      "sha256": "64a5e82f9bde39d18022346e6fd3966196c6a311b8779565e94eb341b22e3bc4"
+    },
+    {
+      "alias": "docs/e/434.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-more-settings.png",
+      "sha256": "64a5e82f9bde39d18022346e6fd3966196c6a311b8779565e94eb341b22e3bc4"
+    },
+    {
+      "alias": "docs/e/435.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-more-model-menu.png",
+      "sha256": "a869dd38645a8eb62a2a3106b02d1e3508980d845be73175cbdfb4f4470dab1a"
+    },
+    {
+      "alias": "docs/e/436.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-more-model-menu.png",
+      "sha256": "a869dd38645a8eb62a2a3106b02d1e3508980d845be73175cbdfb4f4470dab1a"
+    },
+    {
+      "alias": "docs/e/437.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-more-accounts-new-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/438.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-more-accounts-same-tab.png",
+      "sha256": "2a7970be2ff375868f5b95dc1bd02eab419c6308f8427e8c167b5df75e6b3bed"
+    },
+    {
+      "alias": "docs/e/439.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-more-returned-settings.png",
+      "sha256": "ab7e990f57c779589c9ab3d29545d8ff966b86ea6aaabcdb4b208e50d8135ca2"
+    },
+    {
+      "alias": "docs/e/440.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-more-returned-settings.png",
+      "sha256": "132207c847f92661e8b3c5599ccb98e7fb51d4efc876a03aa8087573cf350fd8"
+    },
+    {
+      "alias": "docs/e/441.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-reader-model-only-settings.png",
+      "sha256": "5a7516fb05d9689a9d436fae13f3cdc6b339000f9be7621f0cfdeb08b9f43c28"
+    },
+    {
+      "alias": "docs/e/442.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-reader-model-only-settings.png",
+      "sha256": "4519fc5604aaa15e8d988649409ac65e7cc8ebb5c8fb28d3c0319ec7735ad36f"
+    },
+    {
+      "alias": "docs/e/443.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-reader-model-only-model-menu.png",
+      "sha256": "fb5f61ee9ebe69ffd656ac89af18a20a7fba793e09383ce4c829fe9213cc0c47"
+    },
+    {
+      "alias": "docs/e/444.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-reader-model-only-model-menu.png",
+      "sha256": "0836706048287178fe1b5d8d2c27b2154bf7a4734e3ec8f096d1dd3e77c070a0"
+    },
+    {
+      "alias": "docs/e/445.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-reader-model-only-accounts-new-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/446.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-reader-model-only-accounts-same-tab.png",
+      "sha256": "2a7970be2ff375868f5b95dc1bd02eab419c6308f8427e8c167b5df75e6b3bed"
+    },
+    {
+      "alias": "docs/e/447.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-reader-model-only-returned-settings.png",
+      "sha256": "b5c8c68d86bcf70bbb50699436a2f41e273d094b9de33388c54a3281717af495"
+    },
+    {
+      "alias": "docs/e/448.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-reader-model-only-returned-settings.png",
+      "sha256": "4e2d0d894a88deb63f3b0151525ca2fa25e7dac442872d7ba05568d0d88a3481"
+    },
+    {
+      "alias": "docs/e/449.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-built-in-model-only-settings.png",
+      "sha256": "15f02665888e5bb6a11d0db8180cb4472de9f0c097818476850a1b9781e89442"
+    },
+    {
+      "alias": "docs/e/450.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-built-in-model-only-settings.png",
+      "sha256": "15f02665888e5bb6a11d0db8180cb4472de9f0c097818476850a1b9781e89442"
+    },
+    {
+      "alias": "docs/e/451.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-built-in-model-only-model-menu.png",
+      "sha256": "52fcead29a896cf3be62e5af5f088d5908c90c384eea962c03db73183d6854d7"
+    },
+    {
+      "alias": "docs/e/452.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-built-in-model-only-model-menu.png",
+      "sha256": "52fcead29a896cf3be62e5af5f088d5908c90c384eea962c03db73183d6854d7"
+    },
+    {
+      "alias": "docs/e/453.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-built-in-model-only-accounts-new-tab.png",
+      "sha256": "7b399c72fad21805c2c817af263fa09473eb74f73a481c75a30b89a7c7e625eb"
+    },
+    {
+      "alias": "docs/e/454.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-built-in-model-only-accounts-same-tab.png",
+      "sha256": "2a7970be2ff375868f5b95dc1bd02eab419c6308f8427e8c167b5df75e6b3bed"
+    },
+    {
+      "alias": "docs/e/455.png",
+      "source": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-built-in-model-only-returned-settings.png",
+      "sha256": "5496a0804293bc93a10c23614b9fd850bbb621c5811c775d8745bdfc31e2ad77"
+    },
+    {
+      "alias": "docs/e/456.png",
+      "source": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-built-in-model-only-returned-settings.png",
+      "sha256": "ada933d419ef6a952934d1e647d041935bdbcaf6f17815742d68fb228698ef08"
     }
   ]
 }
