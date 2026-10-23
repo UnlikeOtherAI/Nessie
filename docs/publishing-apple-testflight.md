@@ -147,10 +147,16 @@ Use this route when the Apple account is available in Xcode or when EAS has not
 been linked yet:
 
 ```sh
+pnpm --filter @nessie/schemas build
 cd mobile
 pnpm exec expo prebuild --platform ios --clean
 open ios/Nessie.xcworkspace
 ```
+
+The workspace schema build is required before Metro bundles the release:
+`@nessie/schemas/custom-theme` resolves to its generated `dist` export.
+Without it, native compilation can finish and the archive then fail during
+JavaScript bundling.
 
 In Xcode, select team `23B7GTLBN7`, choose a generic iOS device destination,
 then use **Product → Archive**. In Organizer, select the archive and choose
