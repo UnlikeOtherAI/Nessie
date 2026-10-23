@@ -165,6 +165,27 @@ possible. The archive must use an Apple Distribution signing identity, have
 `aps-environment=production`, and retain
 `ITSAppUsesNonExemptEncryption=false`.
 
+If Organizer does not open a valid archive, Xcode's command-line export can
+upload the same archive with the Apple account already added to Xcode. Use
+an `ExportOptions.plist` with `method=app-store-connect`,
+`destination=upload`, `teamID=23B7GTLBN7`, `signingStyle=manual`,
+`signingCertificate=Apple Distribution`, a `provisioningProfiles` entry mapping
+`com.unlikeotherai.nessie` to the installed App Store profile,
+`manageAppVersionAndBuildNumber=false`, and `uploadSymbols=true`. Run:
+
+```sh
+xcodebuild -exportArchive \
+  -archivePath /absolute/path/to/Nessie.xcarchive \
+  -exportOptionsPlist /absolute/path/to/ExportOptions.plist \
+  -exportPath /absolute/path/to/export
+```
+
+An upload exit status of zero confirms delivery to Apple, not completion of
+processing. Verify the build in App Store Connect before assigning testers.
+The 23 October 2026 local iOS upload reported missing dSYMs for prebuilt
+React, ReactNativeDependencies, and hermesvm frameworks; crash stacks through
+those frameworks may be less readable until their matching symbols are supplied.
+
 ## macOS
 
 ### One-time Apple setup
@@ -284,10 +305,13 @@ following on **TestFlight → iOS** or **TestFlight → macOS**:
 3. An internal tester can install it. External testing additionally requires
    the usual TestFlight beta review and completed test information.
 
-The UnlikeOtherAI macOS `0.1.3 (2)` build was uploaded on 23 October 2026,
-validated, and assigned to the `Nessie Internal` group. The two current
-App Store Connect users were invited. Check the platform pages for the current
-release and use a fresh build number for every new upload.
+The UnlikeOtherAI macOS `0.1.3 (2)` and iOS `0.1.3 (24)` builds were uploaded
+on 23 October 2026. Both finished processing, were assigned to the `Nessie
+Internal` group, and show `Testing`. The two current App Store Connect users
+were invited. Both builds were also selected for their App Store version records,
+which displays the embedded Nessie icon in App Store Connect; neither version
+was submitted for App Review. Check the platform pages for the current release
+and use a fresh build number for every new upload.
 
 ## GitHub Actions automation
 

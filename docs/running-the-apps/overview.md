@@ -253,8 +253,10 @@ declared. The old development build registered sandbox APNs tokens, and APNs
 accepted an in-house test push using the old team's production credential.
 The UnlikeOtherAI TestFlight app uses `com.unlikeotherai.nessie` on team
 `23B7GTLBN7`; it is a separate install. Its Apple signing profiles and new
-APNs credential were configured on 23 October 2026. Binary upload and
-production push delivery still need verification. See the
+APNs credential were configured on 23 October 2026. The macOS `0.1.3 (2)`
+and iOS `0.1.3 (24)` builds are testing in the internal TestFlight group.
+Production push delivery to a
+TestFlight-installed device still needs verification. See the
 [Apple publishing guide](../publishing-apple-testflight.md).
 
 The Android app loads its authenticated workspace successfully, but it has no
