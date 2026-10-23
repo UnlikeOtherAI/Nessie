@@ -7,3 +7,5 @@ Journey order: project overview → dashboard opened → Back to overview → da
 Assertions cover the actual tile doorway, return destination, one added history entry, consumed transition state, reload, resize and no uncaught browser errors. Before retains a spent rectangle on phone reload; After removes it without adding a Back stop. The accounts/SSO backend is synthetic; these captures do not establish authenticated production behavior.
 
 The paired JSON files record each completed assertion group. Reproduce with `NAV_CONSISTENCY_EVIDENCE_DIR` set to an absolute path outside the checkout and `NAV_CONSISTENCY_PHASE=before|after`.
+
+Dashboard visual comparison: six of nine pairs are byte-identical. Remaining pairs differ by 4, 55 and 44 pixels respectively, confined to glyph or rounded-card edge antialiasing; inspected frames show unchanged layout, content and controls. `dashboard/dashboard-comparison.json` records hashes, pixel counts and bounds. The navigation behavior changes are established by assertions, not by visible layout differences.
