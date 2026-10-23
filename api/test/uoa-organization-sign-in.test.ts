@@ -5,8 +5,8 @@ import { ensureStoredConfigUrl, exchangeUoaSession } from '../src/services/uoa-s
 import { decodeJwtPayload, uoaEnv, withUoaEnv, withTokenResponse } from './uoa-auth.fixture.js'
 import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
 
-test('tenant organization survives authorize, signed config, code exchange and stored refresh context', async () => {
-  mockPinnedFetch()
+test('tenant organization survives authorize, signed config, code exchange and stored refresh context', async (t) => {
+  mockPinnedFetch(t)
   await withUoaEnv(async () => {
     const settings = loadUoaSettings()
     const authorize = new URL(buildUoaAuthorizeUrl({ codeChallenge: 'challenge', redirectUri: uoaEnv.UOA_REDIRECT_URL,
@@ -21,7 +21,7 @@ test('tenant organization survives authorize, signed config, code exchange and s
         redirectUri: uoaEnv.UOA_REDIRECT_URL, organizationId: 'org-active', theme: 'nessie' },
       { resolveHost: async () => ['93.184.216.34'] })
       assert.equal(session.configUrl, configUrl)
-    })
+    }, `https://1.1.1.1/auth/token?config_url=${encodeURIComponent(configUrl)}`)
     const ordinary = decodeJwtPayload(buildConfigJwt(settings))
     assert.equal((ordinary.login_flow as Record<string, unknown>).organization_id, undefined)
     for (const query of ['organizationId=', 'organizationId=a&organizationId=b', 'organizationId=a%2Fb', 'other=a']) {
