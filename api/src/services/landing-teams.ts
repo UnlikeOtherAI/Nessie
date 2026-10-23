@@ -7,7 +7,7 @@ import {
   readLiveRefreshSession,
   type SignedInScope,
 } from './signed-in-scope.js'
-import { isSoleTeamInItsOrganisation, tenantTeamOrigin } from './tenant-host-address.js'
+import { tenantTeamPathUrl } from './tenant-host-address.js'
 
 /** Where a team is entered once the app has it; the same path every switch lands on. */
 const TEAM_LANDING_PATH = '/channels'
@@ -87,41 +87,20 @@ const toLandingTeam = async (
   candidate: LandingCandidate,
   deps: LandingTeamsDeps,
   fallbackHref: string | null,
-  /** Every UOA team listed, across all of this browser's sign-ins. */
-  listed: ReadonlyArray<{ organizationId: string; teamId: string }>,
-): Promise<LandingTeam | null> => {
-  // The address has to come from `resolveTeamAddress`, not from the labels in
-  // the directory, even though UOA sends those so a product "can build the
-  // address without a second lookup".
-  //
-  // UOA sends them for every organisation this person belongs to. This
-  // deployment can only SERVE the ones on its own UOA client domain: the
-  // resolver behind the hostname, the TLS gate that mints its certificate and
-  // this lookup are all `/domain/*` reads scoped to `UOA_DOMAIN`. For an
-  // organisation founded on another product's domain the labels are real and
-  // the hostname is not — `<team>.<org>.<base>` fails the TLS handshake,
-  // because the gate refuses to have a certificate issued for it. A link built
-  // from the labels alone is therefore a dead link, which is worse than the
-  // app-wide one it replaced.
-  //
-  // So the lookup is the test as well as the answer: a team this deployment
-  // cannot address falls back to the app, exactly as it did before.
+): Promise<LandingTeam> => {
+  // UOA's domain lookup verifies that this deployment serves the address.
+  // Directory labels alone may belong to another product's client domain.
   const address = deps.teamHostBaseDomain && candidate.externalTeamId
     ? await deps.resolveTeamAddress(candidate.externalTeamId)
     : null
-  // The only team listed in its organisation is entered at the organisation's
-  // own address. Counted across every sign-in on purpose: with two accounts in
-  // one organisation, that address would open whichever account is current,
-  // which need not be the one whose team was clicked.
-  const href = address && deps.teamHostBaseDomain && candidate.externalTeamId
-    ? `${tenantTeamOrigin({
+  const teamUrl = address && deps.teamHostBaseDomain
+    ? tenantTeamPathUrl({
       baseDomain: deps.teamHostBaseDomain,
       orgSlug: address.orgSlug,
-      soleInOrganisation: isSoleTeamInItsOrganisation(listed, candidate.externalTeamId),
       teamSlug: address.teamSlug,
-    })}${TEAM_LANDING_PATH}`
-    : fallbackHref
-  if (!href) return null
+    }) : null
+  const href = teamUrl ? `${teamUrl}${TEAM_LANDING_PATH}`
+    : deps.teamHostBaseDomain && candidate.externalTeamId ? null : fallbackHref
   return {
     label: candidate.label,
     ...(candidate.orgName ? { orgName: candidate.orgName } : {}),
@@ -162,12 +141,8 @@ export const readLandingTeams = async (
     (left, right) => Number(right.active) - Number(left.active),
   )
   const fallbackHref = appHref(deps.adminOrigin)
-  const listed = ordered.flatMap((candidate) =>
-    candidate.externalOrgId && candidate.externalTeamId
-      ? [{ organizationId: candidate.externalOrgId, teamId: candidate.externalTeamId }]
-      : [])
   const teams = await Promise.all(
-    ordered.map((candidate) => toLandingTeam(candidate, deps, fallbackHref, listed)),
+    ordered.map((candidate) => toLandingTeam(candidate, deps, fallbackHref)),
   )
-  return teams.filter((team): team is LandingTeam => team !== null)
+  return teams
 }

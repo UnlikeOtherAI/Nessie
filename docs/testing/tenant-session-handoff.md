@@ -34,7 +34,7 @@ modern HttpOnly cookies exist only at the synthetic API origin. Initial
 bearer/slot storage is injected only at the canonical source origin except for
 the explicit stale-session and wrong-account cases at the destination.
 
-At desktop and phone widths the eighteen scenarios prove: a team-picker switch
+At desktop and phone widths the twenty-six scenarios prove: a team-picker switch
 reaches the verified tenant; a signed-out tenant's Sign in action returns via
 the already authenticated canonical origin; and an invalid incoming proof
 never restores an unrelated account saved at the destination, including after
@@ -43,7 +43,12 @@ origin for a fresh proof instead of retrying the expired 60-second proof.
 Interactive reauthorization uses the canonical callback and verifies the target
 before issuing any handoff. Cancelling keeps the source session and clears the
 return without restarting sign-in. A stale destination session follows that
-same canonical recovery before receiving the selected account. The scenarios assert the exact selected slot, one redemption under StrictMode,
+same canonical recovery before receiving the selected account. Shared browser
+entry at `nessie.works` also retries an unavailable team address and keeps the
+requested profile route when it reaches `/<team>/settings/profile` on the
+organisation subdomain. A delayed return-address lookup keeps shared entry closed
+until validation finishes; its active-team redirect cannot win that race. The API remains one origin. The scenarios assert the
+exact selected slot, one redemption under StrictMode,
 and fragment cleanup before screenshots. No proof is written to screenshots
 or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.
@@ -53,8 +58,17 @@ an API `403 UOA_SESSION_REQUIRED` or `SSO_TEAM_REAUTH_REQUIRED`. Each origin
 tries renewal once, then offers sign-in. The journey continues through the
 canonical login, organization-scoped provider, callback and one handoff back
 to the original project board. Use `NESSIE_TENANT_HANDOFF_SCENARIOS` to select
-cases in the headless Chromium runner. `NESSIE_TENANT_RECOVERY_BEFORE=1` captures the old curtain and
+cases in the headless Chromium runner; `NESSIE_TENANT_HANDOFF_WIDTHS=1280` or
+`390` selects one viewport (both run by default). `NESSIE_TENANT_RECOVERY_BEFORE=1` captures the old curtain and
 30-second failure state against the base client implementation.
+
+The `entry-stalled` case opens an organisation root with a pending `/me`;
+`entry-throttled` opens a team project link with a `429` renewal and a ten-minute
+`Retry-After`. Both expose Sign in immediately and after the 30-second timeout,
+keep the previous team unmounted, and finish canonical sign-in with the same
+organisation and destination. Reloading the destination and reopening the
+tenant root then need no further sign-in. The same before-mode flag captures
+the base UI without either action.
 
 Screenshots default to `tmp/tenant-handoff-ui`. Set
 `NESSIE_TENANT_HANDOFF_EVIDENCE` to an absolute durable directory before worktree

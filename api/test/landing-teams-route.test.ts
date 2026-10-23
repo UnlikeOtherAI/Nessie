@@ -360,16 +360,10 @@ test('signed in through UOA: the directory, active team first, each linking to i
             orgName: 'Acme',
             avatarImageUrl: 'https://authentication.unlikeotherai.com/teams/uoa-team-design/avatar?size=128',
             active: true,
-            href: 'https://design.acme.nessie.works/channels',
+            href: 'https://acme.nessie.works/design/channels',
           },
-          {
-            label: 'Operations',
-            orgName: 'Acme',
-            avatarImageUrl: 'https://uoa.test/teams/uoa-team-ops/avatar?size=128',
-            active: false,
-            // No address known: the app's canonical origin.
-            href: `${APP}/channels`,
-          },
+          { label: 'Operations', orgName: 'Acme',
+            avatarImageUrl: 'https://uoa.test/teams/uoa-team-ops/avatar?size=128', active: false, href: null },
         ],
       },
     })
@@ -385,7 +379,7 @@ test('signed in through UOA: the directory, active team first, each linking to i
  * team listed in an organisation links to the organisation's address
  * (docs/standards/team-hosts.md, "An organisation's address").
  */
-test('the only team listed in an organisation links to the organisation address', async () => {
+test('the only team keeps its stable path when other teams are added', async () => {
   upstreamDirectory = undefined
   setDirectoryFixture({
     entries: [
@@ -406,9 +400,10 @@ test('the only team listed in an organisation links to the organisation address'
         .map((team) => [team.label, team.href]),
     )
     assert.deepEqual(hrefs, {
-      Design: 'https://acme.nessie.works/channels',
+      Design: 'https://acme.nessie.works/design/channels',
+      Elsewhere: null,
       // No address known: the app's canonical origin, sole or not.
-      Elsewhere: `${APP}/channels`,
+
     })
   } finally {
     upstreamDirectory = undefined
@@ -434,7 +429,7 @@ test('the only team listed in an organisation links to the organisation address'
  * and stated in docs/standards/team-hosts.md: the app opens on the session's
  * current team, and the person switches from there.
  */
-test('a team the /domain lookup cannot resolve falls back to the app, not a dead host', async () => {
+test('an unresolved domain never produces a link to the wrong team', async () => {
   upstreamDirectory = undefined
   setDirectoryFixture({
     entries: [
@@ -471,7 +466,7 @@ test('a team the /domain lookup cannot resolve falls back to the app, not a dead
     assert.equal(response.statusCode, 200)
     assert.equal(
       response.json().data.teams[0]?.href,
-      'https://app.nessie.works/channels',
+      null,
       'labels this deployment cannot serve must not become the link',
     )
     assert.equal(lookups, 1, 'the lookup is the test of whether an address exists')

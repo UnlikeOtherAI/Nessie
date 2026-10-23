@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
+import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
@@ -116,6 +117,7 @@ export const AdminShellLayout = () => {
   }
 
   return (
+    <HostedBrowserEntry>
     <TeamQueryProvider key={contentContext.generation}>
     <LocalBackProvider>
       {/* One persistent provider for the whole authenticated shell: its
@@ -130,6 +132,7 @@ export const AdminShellLayout = () => {
       </PhoneNavigationProvider>
     </LocalBackProvider>
     </TeamQueryProvider>
+    </HostedBrowserEntry>
   );
 };
 

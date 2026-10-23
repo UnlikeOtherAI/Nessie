@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   useTenantHost,
   useTenantTeam,
+  fetchTeamHostUrl,
   type TenantOrganisation,
 } from '../../facades/team/tenant-host'
 import { isNativeShell, nativeShellRecoveryHref, TEAM_LANDING_PATH } from '../../lib/tenant-navigation'
@@ -11,45 +12,19 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { OrgPortal } from './OrgPortal'
 import { TeamHostSignIn } from './TeamHostSignIn'
 import { TeamSwitchCurtain, useCurtainReveal } from './TeamSwitchCurtain'
-import { TenantBrandFrame, startTenantSignIn } from './tenant-brand'
+import { TenantBrandFrame, TenantSignInButton, startTenantSignIn } from './tenant-brand'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 import { Notice } from '../../components/primitives/Notice'
+import { createApiClient } from '../../lib/api-client'
+import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
+import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 
 /**
- * What the browser's hostname means, decided once, above the router.
- *
- * Three outcomes:
- *
- * - **An organisation's address** (`<org>.<base>`) renders that tenant's portal
- *   instead of the app. It sits above the router deliberately: the branded page
- *   has to appear for somebody who is not signed in, and every route below
- *   redirects an anonymous visitor to login. For somebody with exactly one
- *   team in the organisation there is nothing to choose, so the address is
- *   that team's and behaves as the next case does.
- * - **A team's address** (`<team>.<org>.<base>`) renders the app as usual, and
- *   switches the session onto that team so a cold load lands where the address
- *   says. Resolving a name grants nothing — the switch that follows is where
- *   membership is checked, and it fails closed for a team the person is not in.
- *   With no session it shows the tenant's branded sign-in instead of falling
- *   through to the product's marketing page, which is what a customer's team
- *   address used to serve their own people.
- * - **Anything else** renders the app untouched. That is every deployment with
- *   no tenant base domain configured, which is all of them until one opts in.
- *
- * **The app does not mount until the address and the session agree.** Firing
- * the switch and rendering underneath it was the bug: the routes below started
- * fetching with the previous team's scope, and a switch that then failed —
- * silently, because the failure was swallowed — left the previous team's
- * channels, projects and search on screen under a URL naming a different one.
- * That is indistinguishable from the product ignoring the address, and it is
- * what somebody sees after copying a team link to a colleague.
- *
- * Which of those states draws what is `tenant-host-render.ts`, a pure function
- * over the facts this component gathers. It lives outside this file because
- * the fall-through above was a *missing* branch, and a missing branch is
- * invisible in a chain of early returns and obvious in an enumeration.
+ * An organisation root is its portal; /<team> selects a membership-checked
+ * team. No app content mounts until the session and address agree. Sole-team
+ * portals and legacy team hosts move to the stable organisation/team path.
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError: hostFailed } = useTenantHost()
@@ -57,6 +32,23 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const switched = useRef<string | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
   const [waitExpired, setWaitExpired] = useState(false)
+  const [focusGeneration, setFocusGeneration] = useState(0)
+  const [addressFailed, setAddressFailed] = useState(false)
+  const teamPrefix = currentTeamPath()
+
+  useEffect(() => {
+    const reclaim = () => {
+      if (document.visibilityState !== 'visible') return
+      switched.current = null
+      setFocusGeneration((generation) => generation + 1)
+    }
+    window.addEventListener('focus', reclaim)
+    document.addEventListener('visibilitychange', reclaim)
+    return () => {
+      window.removeEventListener('focus', reclaim)
+      document.removeEventListener('visibilitychange', reclaim)
+    }
+  }, [])
 
   // The ids only exist for a signed-in caller — the public resolver above
   // never carries them. On a team host they are that team's; on an
@@ -71,7 +63,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   // got here (lib/tenant-navigation.ts).
   const recoveryHref = data?.kind
     ? nativeShellRecoveryHref({
-        canonicalOrigin: data.signInOrigin,
+        canonicalOrigin: data.nativeShellOrigin ?? data.signInOrigin,
         currentUrl: window.location.href,
         hostKind: data.kind,
         inNativeShell: isNativeShell(),
@@ -85,7 +77,12 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     // `me` is needed to know which team the session is already on. A shell
     // leaving this host keeps the team it has rather than switching onto this one.
-    if (recoveryHref || !token || !team || !me) return
+    // Cross-tab recovery withholds the previous session before adopting its
+    // replacement. Forget the old admission even if focus arrived before the
+    // asynchronous replacement: it must not block entering this tab's team.
+    if (!token || !me) { switched.current = null; return }
+    if (recoveryHref || !team) return
+    if (tenantTeamSwitchNeeded(me, team) && (document.visibilityState !== 'visible' || !document.hasFocus())) return
     const key = `${team.externalOrgId}:${team.externalTeamId}`
     // Once per team per page load: a failed switch must leave the person where
     // they are rather than retrying forever against a team they cannot open.
@@ -114,7 +111,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
         setSwitchState('failed')
       },
     )
-  }, [data, me, recoveryHref, team, switchUoaTeam, token])
+  }, [data, me, recoveryHref, team, switchUoaTeam, token, focusGeneration])
 
   // Not the same question as `switchState`: the effect above runs after this
   // render, so on the first paint the switch is needed and has not started.
@@ -123,7 +120,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const switchNeeded = team !== null && me !== null && tenantTeamSwitchNeeded(me, team)
 
   const render = tenantHostRender({
-    hostKind: data?.kind ?? null,
+    hostKind: data?.kind === 'organisation' && teamPrefix ? 'team' : data?.kind ?? null,
     // Only a hostname that could plausibly be a tenant's waits: otherwise
     // every ordinary load would flash an empty frame waiting for a request it
     // never made.
@@ -139,6 +136,27 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     teamKnown: Boolean(team),
   })
 
+  // The organisation root is a doorway. Every team, including the only one,
+  // has a stable path that survives new memberships and new teams.
+  const needsTeamPath = Boolean(data?.kind) && !teamPrefix && render === 'app' && !isNativeShell()
+  useEffect(() => {
+    if (!needsTeamPath || !team || !token) return
+    let abandoned = false
+    void fetchTeamHostUrl(createApiClient(token), team.externalTeamId, { throwOnError: true })
+      .then(async (address) => {
+        if (!address) throw new Error('Team address unavailable')
+        const target = new URL(address)
+        const route = data?.kind === 'team' && window.location.pathname !== '/'
+          ? `${window.location.pathname}${window.location.search}${window.location.hash}` : TEAM_LANDING_PATH
+        const href = await prepareTenantDocumentNavigation(
+          new URL(teamAddressPath(target, route), target.origin).href, token,
+        )
+        if (!abandoned) window.location.replace(href)
+      })
+      .catch(() => { if (!abandoned) setAddressFailed(true) })
+    return () => { abandoned = true }
+  }, [data?.kind, needsTeamPath, team, token])
+
   const waiting = render === 'resolving' || render === 'waiting'
   useEffect(() => {
     if (!waiting) { setWaitExpired(false); return }
@@ -146,7 +164,12 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     return () => window.clearTimeout(timer)
   }, [waiting])
 
-  if (waiting && waitExpired) return <HostResolutionUnavailable />
+  if (waiting && waitExpired) return (
+    <HostResolutionUnavailable
+      organisation={data?.kind ? data.organisation : undefined}
+      signInOrigin={data?.signInOrigin ?? null}
+    />
+  )
   if (render === 'recovering') return null
   if (render === 'resolving') return <HostResolutionPending />
   if (render === 'unavailable' && !data?.kind) return <HostResolutionUnavailable />
@@ -155,6 +178,11 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   }
   // A team's address, or an organisation's that turned out to be one.
   if (data?.kind) {
+    if (needsTeamPath) {
+      return addressFailed
+        ? <OrgPortal organisation={data.organisation} signInOrigin={data.signInOrigin} />
+        : <HostResolutionPending />
+    }
     if (render === 'sign-in') {
       return <TeamHostSignIn organisation={data.organisation} signInOrigin={data.signInOrigin} />
     }
@@ -164,7 +192,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     // 'waiting' and 'app' share this subtree so the curtain can fade off the
     // app it was covering rather than cutting to it.
     return (
-      <TeamHostCurtain organisation={data.organisation} settling={render === 'waiting'}>
+      <TeamHostCurtain organisation={data.organisation} signInOrigin={data.signInOrigin} settling={render === 'waiting'}>
         {children}
       </TeamHostCurtain>
     )
@@ -181,18 +209,30 @@ const HostResolutionPending = () => {
   return <main className="flex min-h-screen items-center justify-center p-6">{t('loadingTeam')}</main>
 }
 
-/** An unavailable public resolver cannot establish that this is the ordinary host. */
-const HostResolutionUnavailable = () => {
+/** Keep a known tenant’s sign-in doorway reachable after a bounded wait. */
+const HostResolutionUnavailable = ({ organisation, signInOrigin = null }: {
+  organisation?: TenantOrganisation
+  signInOrigin?: string | null
+}) => {
   const { t } = useTranslation('shell')
   const { t: tCommon } = useTranslation('common')
+  const notice = (
+    <Notice role="alert" tone="danger">
+      {tCommon('forms.accessUnavailable')}{' '}
+      <button className="underline" onClick={() => window.location.reload()} type="button">
+        {t('tenantPortal.tryAgain')}
+      </button>
+    </Notice>
+  )
+  if (organisation) return (
+    <TenantBrandFrame organisation={organisation}>
+      {notice}
+      <TenantSignInButton signInOrigin={signInOrigin} />
+    </TenantBrandFrame>
+  )
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <Notice role="alert" tone="danger">
-        {tCommon('forms.accessUnavailable')}{' '}
-        <button className="underline" onClick={() => window.location.reload()} type="button">
-          {t('tenantPortal.tryAgain')}
-        </button>
-      </Notice>
+      {notice}
     </main>
   )
 }
@@ -204,16 +244,19 @@ const HostResolutionUnavailable = () => {
  * Separate from the gate because the reveal is stateful and the gate above it
  * returns early in several different ways; a hook cannot live behind those.
  */
-const TeamHostCurtain = ({ children, organisation, settling }: {
+const TeamHostCurtain = ({ children, organisation, settling, signInOrigin }: {
   children: ReactNode
   organisation: TenantOrganisation
   settling: boolean
+  signInOrigin: string | null
 }) => {
   const revealed = useCurtainReveal(!settling)
   return (
     <>
       {settling ? null : children}
-      {revealed ? null : <TeamSwitchCurtain fading={!settling} organisation={organisation} />}
+      {revealed ? null : (
+        <TeamSwitchCurtain fading={!settling} organisation={organisation} signInOrigin={signInOrigin} />
+      )}
     </>
   )
 }
@@ -251,10 +294,13 @@ const TeamHostUnavailable = ({
           'rounded-[var(--radius-md)] border border-[color:var(--bd)] px-4 py-2',
           'text-sm hover:border-[color:var(--accent)]',
         ].join(' ')}
-        href={signInOrigin ? new URL(TEAM_LANDING_PATH, signInOrigin).href : TEAM_LANDING_PATH}
+        href={signInOrigin ? new URL('/', signInOrigin).href : window.location.href}
       >
         {signInOrigin ? t('tenantPortal.openNessie') : t('tenantPortal.tryAgain')}
       </a>
+      <button className="underline" onClick={() => window.location.reload()} type="button">
+        {t('tenantPortal.tryAgain')}
+      </button>
     </TenantBrandFrame>
   )
 }

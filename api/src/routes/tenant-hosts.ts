@@ -99,7 +99,10 @@ export const registerTenantHostRoutes = (
     if (!query) return reply
 
     const parsed = parseTenantHost(query.host, teamHostBaseDomain)
-    if (!parsed) return createApiResponse({ kind: null })
+    if (!parsed) return createApiResponse({ kind: null, ...(teamHostBaseDomain ? {
+      teamHostBaseDomain,
+      signInOrigin: process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null,
+    } : {}) })
 
     try {
       const organisation = await resolveUoaOrgHost({ orgSlug: parsed.orgSlug }, rosterDeps)
@@ -126,8 +129,10 @@ export const registerTenantHostRoutes = (
 
       return createApiResponse({
         kind: parsed.kind,
+        teamHostBaseDomain,
         organisation: { ...organisation, theme },
         signInOrigin,
+        nativeShellOrigin: process.env.NESSIE_NATIVE_ADMIN_PUBLIC_URL ?? signInOrigin,
       })
     } catch (error) {
       if (error instanceof UoaRosterUnavailableError) {

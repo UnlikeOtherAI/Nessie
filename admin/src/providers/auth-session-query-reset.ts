@@ -2,17 +2,24 @@ import type { MeResponse } from '@nessie/schemas'
 import type { SessionPayload } from '@nessie/client-core'
 import type { QueryClient } from '@tanstack/react-query'
 import { authKeys } from '../facades/auth/keys'
+import { tenantHostKeys } from '../facades/team/keys'
 import { isSameMeResponse } from './me-response-identity'
 
 /**
- * Provider discovery is public and can be pending on the mounted sign-in page.
+ * Provider discovery and hostname resolution are public. The router's basename
+ * depends on hostname resolution, so removing it would unmount session recovery.
  * This document's API origin is fixed by the Vite build (getBaseUrl); a new
  * server/host loads a new document and QueryClient, not this retained entry.
  */
 export const clearPrivateSessionQueries = async (client: QueryClient): Promise<void> => {
-  const privateQuery = ({ queryKey }: { queryKey: readonly unknown[] }) =>
-    queryKey.length !== authKeys.providers.length
-    || !authKeys.providers.every((part, index) => queryKey[index] === part)
+  const privateQuery = ({ queryKey }: { queryKey: readonly unknown[] }) => {
+    const providers = queryKey.length === authKeys.providers.length
+      && authKeys.providers.every((part, index) => queryKey[index] === part)
+    // The authenticated team query has additional segments and is always cleared.
+    const publicHost = queryKey.length === 2 && queryKey[0] === tenantHostKeys.resolve('')[0]
+      && typeof queryKey[1] === 'string'
+    return !providers && !publicHost
+  }
   await client.cancelQueries({ predicate: privateQuery }).catch(() => undefined)
   client.removeQueries({ predicate: privateQuery })
   client.getMutationCache().clear()
