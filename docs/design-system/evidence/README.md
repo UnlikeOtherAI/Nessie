@@ -12,9 +12,12 @@ unchecked → checked → pending → unknown-result error → completed send, b
 and after at desktop 1280×900 and touch-enabled phone 390×844. Both runs used the
 Nessie theme, en-GB, fixed time and the same fixture.
 
-The fixture source was `21f746710d`. Before restored only the two actual consumer
-files from `c004348f7c26cf22320839e6be87bbb18ed1874b`; After used the shared
-`AlsoSendToChannel` implementation and final consumer files at `21f746710d`.
+Primary reproducible product revisions are base
+`c004348f7c26cf22320839e6be87bbb18ed1874b` and integrated final `3830a2070b`.
+The actual fixture checkout was `21f746710d`: Before restored only the two
+consumer files from the base revision; After used the shared
+`AlsoSendToChannel` implementation. Those final consumer files are unchanged
+in the integrated final revision.
 Both phases passed headlessly on Windows Maxis using installed Google Chrome.
 They checked Space toggling, true/false broadcast request fields, root-message
 routing, pending/unknown-result disabling and same-key retry.
