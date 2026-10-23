@@ -37,6 +37,7 @@ const run = async (browser, scenario, width) => {
   let heldMe
   let handoffs = 0
   let redemptions = 0
+  let throttledAt = 0
   let unrelatedReads = 0
   let ordinaryDestinationRefreshes = 0
   let emptyDestinationAtRedemption = false
@@ -53,6 +54,7 @@ const run = async (browser, scenario, width) => {
   const cors = (request) => ({
     'access-control-allow-origin': request.headers().origin ?? APP,
     'access-control-allow-credentials': 'true',
+    'access-control-expose-headers': 'Retry-After',
     'access-control-allow-headers': 'authorization,content-type,x-nessie-account-slot',
     'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS',
   })
@@ -93,7 +95,7 @@ const run = async (browser, scenario, width) => {
         assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
         assert.equal(request.postDataJSON().targetOrigin, TENANT)
         handoffs += 1
-        return json(route, { proof: 'synthetic-target-account-a-proof' })
+        return json(route, { proof: `synthetic-target-account-a-proof-${handoffs}` })
       }
       if (path === '/api/auth/refresh') {
         const body = request.postDataJSON()
@@ -103,11 +105,21 @@ const run = async (browser, scenario, width) => {
         }
         redemptions += 1
         if (scenario === 'invalid') return error(route)
+        if (scenario === 'throttled' && redemptions === 1) {
+          throttledAt = Date.now()
+          return route.fulfill({ status: 429, json: { error: { code: 'RATE_LIMITED' } },
+            headers: { ...cors(request), 'retry-after': '5' } })
+        }
+        if (scenario === 'throttled' && handoffs === 1) return error(route)
+        if (scenario === 'throttled') {
+          assert.ok(Date.now() - throttledAt >= 5_000, 'no request before Retry-After')
+          assert.equal(handoffs, 2, 'the source issues a fresh proof after the cooldown')
+        }
         assert.equal(headers.origin, TENANT)
         assert.equal(headers['x-nessie-account-slot'], undefined, 'the destination cannot invent a slot')
         assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
         assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_B}=family-b-cookie`))
-        assert.equal(body.handoff, 'synthetic-target-account-a-proof')
+        assert.equal(body.handoff, `synthetic-target-account-a-proof-${handoffs}`)
         assert.equal(new URL(request.frame().url()).hash, '', 'framework removes the proof before redemption')
         emptyDestinationAtRedemption = await request.frame().evaluate(() => localStorage.getItem('nessie.admin.token')) === null
         assert.equal(emptyDestinationAtRedemption, true, 'destination storage has no inherited bearer')
@@ -175,12 +187,21 @@ const run = async (browser, scenario, width) => {
         await page.getByRole('menu').getByRole('button', { name: 'KiloMayo', exact: true }).click()
       } else {
         await page.goto(`${TENANT}/channels`)
+        await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+        if (scenario === 'throttled') await page.screenshot({ path: resolve(SHOTS, `entry-${width}.png`) })
+        const paused = scenario === 'throttled'
+          ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 429)
+          : null
         await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+        if (paused) {
+          await paused
+          await page.screenshot({ path: resolve(SHOTS, `waiting-${width}.png`) })
+        }
       }
       await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
       await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
-      assert.equal(handoffs, 1)
-      assert.equal(redemptions, 1, 'StrictMode cannot redeem twice')
+      assert.equal(handoffs, scenario === 'throttled' ? 2 : 1)
+      assert.equal(redemptions, scenario === 'throttled' ? 2 : 1, 'each proof is redeemed once')
       assert.equal(emptyDestinationAtRedemption, true)
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('nessie.admin.account-slot')).slot), SLOT_A)
       assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
@@ -195,6 +216,6 @@ await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  for (const width of [1280, 390]) for (const scenario of ['switch', 'return', 'invalid']) await run(browser, scenario, width)
-  console.log('Tenant handoff: 6 source-only-storage browser scenarios passed.')
+  for (const width of [1280, 390]) for (const scenario of ['switch', 'return', 'invalid', 'throttled']) await run(browser, scenario, width)
+  console.log('Tenant handoff: 8 source-only-storage browser scenarios passed.')
 } finally { await browser.close(); await stopProcess(admin) }

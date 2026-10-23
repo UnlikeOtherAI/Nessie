@@ -223,7 +223,7 @@ export class RateLimiter {
    */
   async guard(input: {
     rules: {
-      ip: { bucket: string; rule: RateLimitRule }
+      ip?: { bucket: string; rule: RateLimitRule }
       account?: { bucket: string; rule: RateLimitRule }
     }
     ip: string
@@ -232,11 +232,11 @@ export class RateLimiter {
     session?: { userId: string; organizationId: string } | null
     userAgent?: string | null
   }): Promise<RateLimitResult> {
-    const ipDecision = await this.check(
+    const ipDecision = input.rules.ip ? await this.check(
       input.rules.ip.bucket,
       input.rules.ip.rule,
       `ip:${canonicalizeIpIdentity(input.ip)}`,
-    )
+    ) : null
     let accountDecision: RateLimitDecision | null = null
     if (input.rules.account && input.accountIdentity) {
       accountDecision = await this.check(
