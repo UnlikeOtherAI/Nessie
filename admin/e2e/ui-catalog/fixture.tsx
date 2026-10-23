@@ -27,6 +27,17 @@ import '../../src/styles.css'
 
 const families = ['controls', 'selection', 'status', 'identity', 'containers', 'lists', 'feedback', 'navigation', 'overlays']
 const sourceRoot = 'https://github.com/UnlikeOtherAI/Nessie/blob/main/admin/src/components/'
+const consumers: Record<string, string> = {
+  controls: 'pages/project/BoardSettingsPage.tsx',
+  selection: 'pages/comms/ConnectMetaForm.tsx',
+  status: 'components/shared/IdentitySelect.tsx',
+  identity: 'components/shared/AgentAvatar.tsx',
+  containers: 'components/features/apps/AppOverviewTab.tsx',
+  lists: 'pages/TaskSetsPage.tsx',
+  feedback: 'pages/settings/team/TeamProfilePage.tsx',
+  navigation: 'pages/ToolsPage.tsx',
+  overlays: 'pages/WorkflowDesignerPage.tsx',
+}
 const noop = () => undefined
 const Section = ({ name, sources, children }: { name: string; sources: string[]; children: ReactNode }) => (
   <section className="space-y-4" data-family={name}>
@@ -37,6 +48,8 @@ const Section = ({ name, sources, children }: { name: string; sources: string[];
     <pre className="overflow-x-auto text-xs">{`import { ${sources[0] === 'shared/FormControls' ? 'Input, Select, Textarea' : sources[0].split('/').at(-1)} } from './components/${sources[0]}'`}</pre>
     <p className="text-sm text-[color:var(--tx3)]">Import the named export from the linked production source.
       Colours and geometry come from admin/src/styles.css.</p>
+    <p><a className="underline" href={`https://github.com/UnlikeOtherAI/Nessie/blob/main/admin/src/${consumers[name]}`}>
+      Existing consumer: {consumers[name]}</a></p>
     {children}
   </section>
 )

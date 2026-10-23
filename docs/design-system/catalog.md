@@ -96,3 +96,8 @@ Refresh the full source map after adding or removing a route or TSX source with
 `python3 scripts/ui-source-inventory.py`. `--check` verifies freshness and checks
 that canonical source paths in this catalog exist. This lightweight inventory
 check is not a visual or accessibility test.
+
+The preview matrix covers representative supported states rather than every
+combination of props. The generated map also indexes package TSX (including
+sign-in surfaces) and native Swift/Rust/Java/Kotlin sources separately. Native
+source counts include bridge and service code and do not imply extra screens.

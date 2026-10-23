@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:reply-broadcast": "node e2e/reply-broadcast/run.mjs",
+    "test:e2e:dashboard-tables": "node e2e/dashboard-designer/tables.mjs",
     "test:e2e:ui-catalog": "node e2e/ui-catalog/run.mjs",
     "test:tenant-organization": "node scripts/run-tests.mjs unit test/tenant-sign-in-organization.test.ts test/external-auth-completion.test.ts test/tenant-navigation.test.ts",
     "test:site-agents": "node scripts/run-tests.mjs unit test/page-header-actions.test.ts test/site-agent-frame-refresh.test.ts test/site-agent-failure.test.ts test/site-agent-presentation.test.ts test/site-agent-pilot.test.ts test/site-agent-sign-in.test.ts test/workbook-site-agent.test.ts test/newsletter-site-agent.test.ts test/storage-session-mode.test.ts test/browser-sign-in-navigation.test.ts test/centred-modal-a11y.test.ts test/session-debug-import.test.ts test/session-debug-surface.test.ts test/auth-session-query-reset.test.ts",

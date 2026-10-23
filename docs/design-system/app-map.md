@@ -765,3 +765,67 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 [native](../../mobile/src/i18n/native.tsx)
 
+### packages: 11 TSX files
+
+**packages/client-core/src**
+
+[ApiClientProvider](../../packages/client-core/src/ApiClientProvider.tsx), [QueryProvider](../../packages/client-core/src/QueryProvider.tsx)
+
+**packages/sign-in-surface/src**
+
+[AppDownloads](../../packages/sign-in-surface/src/AppDownloads.tsx), [SignInShowcase](../../packages/sign-in-surface/src/SignInShowcase.tsx), [SignInSurface](../../packages/sign-in-surface/src/SignInSurface.tsx)
+
+**packages/sign-in-surface/src/story**
+
+[chrome](../../packages/sign-in-surface/src/story/chrome.tsx), [cto-scene](../../packages/sign-in-surface/src/story/cto-scene.tsx), [scenes-gate](../../packages/sign-in-surface/src/story/scenes-gate.tsx), [scenes-research](../../packages/sign-in-surface/src/story/scenes-research.tsx), [scenes-sales](../../packages/sign-in-surface/src/story/scenes-sales.tsx), [widgets](../../packages/sign-in-surface/src/story/widgets.tsx)
+
+## Native surface source boundary
+
+Native source files are indexed separately. This is not a count of native screens; many files implement services, bridge code or tests rather than UI.
+
+### macos: 13 native source files
+
+- [macos/Nessie/App.swift](../../macos/Nessie/App.swift)
+- [macos/Nessie/ChatView.swift](../../macos/Nessie/ChatView.swift)
+- [macos/Nessie/ContentView.swift](../../macos/Nessie/ContentView.swift)
+- [macos/Nessie/HotwordDetector.swift](../../macos/Nessie/HotwordDetector.swift)
+- [macos/Nessie/InputBar.swift](../../macos/Nessie/InputBar.swift)
+- [macos/Nessie/Models.swift](../../macos/Nessie/Models.swift)
+- [macos/Nessie/NessieClient.swift](../../macos/Nessie/NessieClient.swift)
+- [macos/Nessie/NetworkMonitor.swift](../../macos/Nessie/NetworkMonitor.swift)
+- [macos/Nessie/SessionsSidebar.swift](../../macos/Nessie/SessionsSidebar.swift)
+- [macos/Nessie/StatusBar.swift](../../macos/Nessie/StatusBar.swift)
+- [macos/Nessie/StatusPanel.swift](../../macos/Nessie/StatusPanel.swift)
+- [macos/Nessie/VoiceManager.swift](../../macos/Nessie/VoiceManager.swift)
+- [macos/Nessie/VoiceModeView.swift](../../macos/Nessie/VoiceModeView.swift)
+
+### desktop/src-tauri/src: 21 native source files
+
+- [desktop/src-tauri/src/direct_updater.rs](../../desktop/src-tauri/src/direct_updater.rs)
+- [desktop/src-tauri/src/document_window.rs](../../desktop/src-tauri/src/document_window.rs)
+- [desktop/src-tauri/src/executor_companion/code_pairing.rs](../../desktop/src-tauri/src/executor_companion/code_pairing.rs)
+- [desktop/src-tauri/src/executor_companion/runtime/availability.rs](../../desktop/src-tauri/src/executor_companion/runtime/availability.rs)
+- [desktop/src-tauri/src/executor_companion/runtime/integrity/provenance.rs](../../desktop/src-tauri/src/executor_companion/runtime/integrity/provenance.rs)
+- [desktop/src-tauri/src/executor_companion/runtime/integrity.rs](../../desktop/src-tauri/src/executor_companion/runtime/integrity.rs)
+- [desktop/src-tauri/src/executor_companion/runtime/local_pairing.rs](../../desktop/src-tauri/src/executor_companion/runtime/local_pairing.rs)
+- [desktop/src-tauri/src/executor_companion/runtime/managed_launch.rs](../../desktop/src-tauri/src/executor_companion/runtime/managed_launch.rs)
+- [desktop/src-tauri/src/executor_companion/runtime/menu_bar.rs](../../desktop/src-tauri/src/executor_companion/runtime/menu_bar.rs)
+- [desktop/src-tauri/src/executor_companion/runtime/windows_process.rs](../../desktop/src-tauri/src/executor_companion/runtime/windows_process.rs)
+- [desktop/src-tauri/src/executor_companion/runtime.rs](../../desktop/src-tauri/src/executor_companion/runtime.rs)
+- [desktop/src-tauri/src/executor_companion.rs](../../desktop/src-tauri/src/executor_companion.rs)
+- [desktop/src-tauri/src/lib.rs](../../desktop/src-tauri/src/lib.rs)
+- [desktop/src-tauri/src/local_inference/direct_host.rs](../../desktop/src-tauri/src/local_inference/direct_host.rs)
+- [desktop/src-tauri/src/local_inference/identity.rs](../../desktop/src-tauri/src/local_inference/identity.rs)
+- [desktop/src-tauri/src/local_inference/origins.rs](../../desktop/src-tauri/src/local_inference/origins.rs)
+- [desktop/src-tauri/src/local_inference.rs](../../desktop/src-tauri/src/local_inference.rs)
+- [desktop/src-tauri/src/main.rs](../../desktop/src-tauri/src/main.rs)
+- [desktop/src-tauri/src/native_i18n.rs](../../desktop/src-tauri/src/native_i18n.rs)
+- [desktop/src-tauri/src/shell.rs](../../desktop/src-tauri/src/shell.rs)
+- [desktop/src-tauri/src/window_icons.rs](../../desktop/src-tauri/src/window_icons.rs)
+
+### mobile/ios: 0 native source files
+
+
+### mobile/android: 0 native source files
+
+

@@ -37,16 +37,26 @@ def generate():
                'Every TSX source under the UI roots is listed below by directory. Hooks and fixture files '
                'can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust '
                'surfaces are separate renderer implementations; see the catalog boundary section.', '']
-    for base in ['admin/src', 'web/src', 'mobile/src']:
+    for base in ['admin/src', 'web/src', 'mobile/src', 'packages']:
         files = sorted((ROOT / base).rglob('*.tsx'))
         output += [f'### {base}: {len(files)} TSX files', '']
         groups = {}
         for file in files:
             relative = file.relative_to(ROOT)
-            groups.setdefault(str(relative.parent), []).append(relative)
+            groups.setdefault(relative.parent.as_posix(), []).append(relative)
         for group, files in groups.items():
-            output += [f'**{group}**', '', ', '.join(f'[{file.stem}](../../{file})' for file in files), '']
-    return '\n'.join(output) + '\n'
+            output += [f'**{group}**', '', ', '.join(f'[{file.stem}](../../{file.as_posix()})' for file in files), '']
+    output += ['## Native surface source boundary', '',
+               'Native source files are indexed separately. This is not a count of native screens; '
+               'many files implement services, bridge code or tests rather than UI.', '']
+    for base, suffixes in [('macos', {'.swift'}), ('desktop/src-tauri/src', {'.rs'}),
+                           ('mobile/ios', {'.swift', '.m', '.mm'}), ('mobile/android', {'.kt', '.java'})]:
+        files = sorted(file.relative_to(ROOT) for file in (ROOT / base).rglob('*')
+                       if file.suffix in suffixes)
+        output += [f'### {base}: {len(files)} native source files', '']
+        output += [f'- [{file.as_posix()}](../../{file.as_posix()})' for file in files]
+        output += ['']
+    return '\n'.join(output) + '\n' 
 
 
 content = generate()
