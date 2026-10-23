@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { webkit } from 'playwright-core'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -64,8 +63,7 @@ const run = async (browser, scenario, width) => {
     error: { code: 'HANDOFF_INVALID', message: 'This sign-in could not be restored.' },
   }, headers: cors(route.request()) })
   const cors = (request) => ({
-    // WebKit interception can omit Origin; the request frame still owns it.
-    'access-control-allow-origin': request.headers().origin ?? new URL(request.frame().url()).origin,
+    'access-control-allow-origin': request.headers().origin ?? APP,
     'access-control-allow-credentials': 'true',
     'access-control-expose-headers': 'Retry-After',
     'access-control-allow-headers': 'authorization,content-type,x-nessie-account-slot',
@@ -342,8 +340,7 @@ const run = async (browser, scenario, width) => {
 
 await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
-const browser = process.env.NESSIE_TENANT_BROWSER === 'webkit'
-  ? await webkit.launch({ headless: true }) : await launchBrowser()
+const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
     ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'renewal-proof', 'renewal-team']
