@@ -39,7 +39,10 @@ reaches the verified tenant; a signed-out tenant's Sign in action returns via
 the already authenticated canonical origin; and an invalid incoming proof
 never restores an unrelated account saved at the destination, including after
 reload. A throttled return honors `Retry-After`, then revisits the canonical
-origin for a fresh proof instead of retrying the expired 60-second proof. They assert the exact selected slot, one redemption under StrictMode,
+origin for a fresh proof instead of retrying the expired 60-second proof.
+Interactive reauthorization uses the canonical callback and verifies the target
+before issuing any handoff. Cancelling keeps the source session and clears the
+return without restarting sign-in. The scenarios assert the exact selected slot, one redemption under StrictMode,
 and fragment cleanup before screenshots. No proof is written to screenshots
 or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.
