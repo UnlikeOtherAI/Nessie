@@ -9,7 +9,7 @@ export const dashboardPath = `/projects/${ids.project}/dashboards/${ids.dashboar
 const timestamp = '2026-10-02T09:00:00.000Z'
 
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
-export const createDashboardFixture = ({ tableState, workspaceChannel = false } = {}) => {
+export const createDashboardFixture = ({ tableState, workspaceChannel = false, personalAssistant = false } = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
   const messages = [
@@ -20,7 +20,9 @@ export const createDashboardFixture = ({ tableState, workspaceChannel = false } 
       reactions: [], rootMessageId: null },
   ]
   const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread, dashboardId: workspaceChannel ? null : ids.dashboard,
-    label: 'Delivery dashboard', viewerCanManage: false, viewerCanManageAgents: false, viewerCanPost: true }
+    label: personalAssistant ? 'Personal Assistant' : 'Delivery dashboard',
+    ...(personalAssistant ? { type: 'dm', visibility: 'private', systemChannelType: 'personal_assistant', dmUserId: null } : {}),
+    viewerCanManage: false, viewerCanManageAgents: false, viewerCanPost: true }
   const agent = AgentRecordSchema.parse({ id: ids.agent, name: 'Dashboard Designer', role: 'Dashboard authoring', status: 'idle',
     visibility: 'team', systemManaged: true, systemSlug: 'dashboard-designer', agentKind: 'shared',
     surfacePolicy: 'shared', lastActivityAt: timestamp, todosEnabled: false, browserEnabled: true,
@@ -61,6 +63,7 @@ export const createDashboardFixture = ({ tableState, workspaceChannel = false } 
     const path = new URL(request.url()).pathname
     requests.push(`${request.method()} ${path}`)
     const json = (data) => route.fulfill({ json: { data } })
+    if (personalAssistant && path === '/api/personal-assistant') return json({ agent, channel, thread: null })
     if (path === '/api/agents') return json(new URL(request.url()).searchParams.get('scope') === 'all' ? [agent] : [])
     if (path.endsWith('/browser-sessions')) return json({ sessions: [] })
     if (path.endsWith('/browser/tabs')) return json({ tabs: [], hasBrowser: false, quarantined: false, startPage: null })

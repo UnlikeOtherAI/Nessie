@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
+import { createDashboardFixture, ids } from './fixtures.mjs'
+
+const output = resolve(process.env.NESSIE_FILES_EVIDENCE_DIR || 'e2e/screenshots/channel-files')
+const server = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  assert.ok((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
+  await mkdir(output, { recursive: true })
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) {
+    for (const personalAssistant of [false, true]) {
+      const fixture = createDashboardFixture({ workspaceChannel: true, personalAssistant })
+      const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+      await context.addInitScript(() => {
+        localStorage.setItem('nessie.admin.token', 'dashboard-eval')
+        localStorage.setItem('nessie.theme.choice', 'nebula')
+        localStorage.setItem('nessie.theme.applied', 'nebula')
+      })
+      await context.route('**/api/**', fixture.respond)
+      await context.routeWebSocket('**/api/activity*', fixture.connect)
+      const page = await context.newPage()
+      page.setDefaultTimeout(120_000)
+      const errors = []
+      page.on('pageerror', (error) => errors.push(String(error)))
+      await page.goto(`${ADMIN_URL}/channels/${ids.channel}?tab=files`, { waitUntil: 'domcontentloaded' })
+      const scope = page.locator('aside').filter({ hasText: 'Scope' }).last()
+      await scope.waitFor()
+      await waitForStackSettled(page)
+      assert.ok(await scope.innerText())
+      if (process.env.NESSIE_FILES_MODE !== 'before') {
+        assert.equal(await scope.locator('dl dt').count(), 2)
+        assert.equal(await scope.locator('.record-list-frame').count(), 0)
+      }
+      await page.screenshot({ path: resolve(output, `${width}-${personalAssistant ? 'private-assistant' : 'channel'}-files.png`) })
+      assert.deepEqual(errors, [])
+      await context.close()
+    }
+  }
+} finally {
+  await browser?.close()
+  await stopProcess(server)
+}
