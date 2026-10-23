@@ -122,7 +122,7 @@ export const TableWidgetView = ({
       return direction === 'asc' ? result : -result
     })
   }
-  const visible = rows.slice(0, binding.maxRows)
+  const visible = rows.slice(0, binding.maxRows).map((values, index) => ({ values, index }))
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -130,13 +130,13 @@ export const TableWidgetView = ({
         columns={binding.columns.map((column) => ({
           key: column.key,
           header: column.label,
-          render: (row) => render(column.key, row[column.key] ?? null, column.format),
-          title: (row) => render(column.key, row[column.key] ?? null, column.format),
+          render: (row) => render(column.key, row.values[column.key] ?? null, column.format),
+          title: (row) => render(column.key, row.values[column.key] ?? null, column.format),
         }))}
         expandable
         label={widget.presentation.title ?? t('dashboardTable')}
         presentation="embedded"
-        rowKey={(row) => String(visible.indexOf(row))}
+        rowKey={(row) => String(row.index)}
         rows={visible}
         viewportClassName="min-h-0 flex-1"
       />

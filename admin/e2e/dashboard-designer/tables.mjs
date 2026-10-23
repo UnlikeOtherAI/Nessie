@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
+import { createDashboardFixture, dashboardPath, ids } from './fixtures.mjs'
+
+const output = resolve(process.env.NESSIE_TABLE_EVIDENCE_DIR || 'e2e/screenshots/dashboard-tables')
+const server = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  assert.ok((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
+  await mkdir(output, { recursive: true })
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) {
+    for (const host of ['project', 'channel']) {
+      for (const tableState of ['populated', 'empty']) {
+        const fixture = createDashboardFixture({ tableState })
+        const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+        await context.addInitScript(() => {
+          localStorage.setItem('nessie.admin.token', 'dashboard-eval')
+          localStorage.setItem('nessie.theme.choice', 'nebula')
+          localStorage.setItem('nessie.theme.applied', 'nebula')
+        })
+        await context.route('**/api/**', fixture.respond)
+        await context.routeWebSocket('**/api/activity*', fixture.connect)
+        const page = await context.newPage()
+        page.setDefaultTimeout(30_000)
+        page.setDefaultNavigationTimeout(120_000)
+        const errors = []
+        page.on('pageerror', (error) => errors.push(String(error)))
+        const path = host === 'project' ? dashboardPath
+          : `/channels/${ids.channel}/threads/${ids.thread}/dashboards/${ids.dashboard}`
+        await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
+        const table = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Tickets', exact: true }) }).last()
+        await table.waitFor()
+        await waitForStackSettled(page)
+        assert.equal(await table.locator('tbody tr').count(), tableState === 'empty' ? 0 : 8)
+        if (tableState === 'populated') {
+          assert.match(await table.locator('tbody td').first().getAttribute('title'), /deliberately long reference/)
+          assert.ok((await table.locator('tbody td').nth(1).textContent()).includes('2026'))
+        }
+        const name = `${width}-${host}-${tableState}`
+        await page.screenshot({ path: resolve(output, `${name}-inline.png`) })
+        await page.getByRole('button', { name: 'Expand Delivery evidence', exact: true }).last().click()
+        const dialog = page.getByRole('dialog', { name: 'Delivery evidence', exact: true })
+        await dialog.waitFor()
+        await page.screenshot({ path: resolve(output, `${name}-expanded.png`) })
+        await page.keyboard.press('Escape')
+        await dialog.waitFor({ state: 'hidden' })
+        assert.deepEqual(errors, [])
+        await context.close()
+      }
+    }
+  }
+} finally {
+  await browser?.close()
+  await stopProcess(server)
+}
