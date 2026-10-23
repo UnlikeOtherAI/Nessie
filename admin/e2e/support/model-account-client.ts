@@ -13,6 +13,7 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         return (await base.get<AgentModelOption[]>(path)).filter(option => option.source !== 'subscription') as T
       }
       if (/^\/api\/agents\/[^/]+\/docs$/.test(url.pathname)) return { space: null, coreDocuments: [] } as T
+      if (url.pathname === '/api/settings/scoped') return { settings: [] } as T
       if (url.pathname === '/api/accounts') return { accounts: [] } as T
       if (url.pathname === '/api/local-inference/hosts') return { hosts: [], meta: { total: 0 } } as T
       if (url.pathname === '/api/model-subscriptions/providers') return { available: true, providers: [] } as T
