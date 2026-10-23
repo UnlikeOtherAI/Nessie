@@ -70,6 +70,11 @@ try {
         await form.getByLabel('Name').fill('Account setup draft')
         await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).click()
         await form.getByLabel('What it learned (6)').uncheck()
+        await form.getByRole('combobox').first().click()
+        await page.getByRole('listbox').getByText('Deep work', { exact: true }).click()
+        await form.getByTestId('install-choose-tools').click()
+        await form.getByTestId('install-tools').getByLabel('Web search').uncheck()
+        await form.getByTestId('install-app-stripe').getByRole('switch').click()
       }
       const name = isNew ? page.locator('#agent-name') : form.getByLabel('Name')
       await name.scrollIntoViewIfNeeded()
@@ -93,13 +98,20 @@ try {
         } else {
           assert.equal(await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).getAttribute('aria-checked'), 'true')
           assert.equal(await form.getByLabel('What it learned (6)').isChecked(), false)
+          assert.equal(await form.getByRole('combobox').first().inputValue(), 'Deep work')
+          assert.equal(await form.getByTestId('install-app-stripe').getByRole('switch')
+            .getAttribute('aria-checked'), 'false')
+          await form.getByTestId('install-choose-tools').click()
+          assert.equal(await form.getByTestId('install-tools').getByLabel('Web search').isChecked(), false)
         }
         await shot(page, 'back-restored-draft')
         // No debounce wait: departure immediately follows the last edit.
+        await page.evaluate(() => { window.__accountImmediateStarted = performance.now() })
         await name.fill('Immediate account draft')
         const helper = form.getByRole('link', { name: 'Connected accounts', exact: true })
-        await helper.focus()
         await helper.press('Enter')
+        const departureMs = await page.evaluate(() => performance.now() - window.__accountImmediateStarted)
+        assert.ok(departureMs < 300, `immediate departure took ${departureMs} ms; debounce case was not exercised`)
         await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
         await back()
         assert.equal(await name.inputValue(), 'Immediate account draft', 'unmount flushes the last edit')
