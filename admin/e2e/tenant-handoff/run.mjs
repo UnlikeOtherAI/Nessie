@@ -242,9 +242,18 @@ const run = async (browser, scenario, width) => {
       await page.getByText('Opening your team…', { exact: true }).waitFor()
       assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), before ? 0 : 1)
       await page.screenshot({ path: resolve(SHOTS, `${scenario}-waiting-${width}.png`) })
+      if (!before) {
+        await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+        await page.getByRole('button', { name: 'Continue with UOA', exact: true }).waitFor()
+        assert.equal(new URL(page.url()).searchParams.get('return'), `${TENANT}${recoveryPath}`)
+        await page.goto(`${TENANT}${recoveryPath}`)
+        await page.getByText('Opening your team…', { exact: true }).waitFor()
+      }
+      const waitingRefreshes = ordinaryRefreshes
       await page.getByText('Your access could not be checked right now.', { exact: false }).waitFor({ timeout: 45_000 })
       assert.equal(await page.locator('.admin-shell').count(), 0, 'the previous team is never mounted')
-      assert.equal(ordinaryRefreshes, scenario === 'entry-stalled' ? 0 : 1, 'waiting does not bypass Retry-After')
+      assert.equal(ordinaryRefreshes, waitingRefreshes, 'waiting does not bypass Retry-After')
+      assert.equal(ordinaryRefreshes, scenario === 'entry-stalled' ? 0 : before ? 1 : 3)
       await page.screenshot({ path: resolve(SHOTS, `${scenario}-error-${width}.png`) })
       if (before) {
         assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
