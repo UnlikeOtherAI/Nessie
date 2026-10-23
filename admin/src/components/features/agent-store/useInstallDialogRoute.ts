@@ -1,18 +1,22 @@
-import { useCallback } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useCallback, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useRedirect } from '../../../navigation/redirect'
+import { useTabParam } from '../../../navigation/useTabParam'
 
-/** Both store cards and listing pages keep the same modal owner in the URL. */
+/** Linkable in-page state, shared by store cards and the listing page. */
 export const useInstallDialogRoute = (slug: string | undefined) => {
-  const [params, setParams] = useSearchParams()
-  const { state } = useLocation()
-  const open = Boolean(slug && params.get('install') === slug)
-  const setOpen = useCallback((next: boolean) => {
-    setParams((current) => {
-      const result = new URLSearchParams(current)
-      if (next && slug) result.set('install', slug)
-      else if (result.get('install') === slug) result.delete('install')
-      return result
-    }, { replace: true, state })
-  }, [setParams, slug, state])
-  return [open, setOpen] as const
+  const options = useMemo(() => slug ? [slug] : [], [slug])
+  const [selected, select] = useTabParam('install', options, '')
+  const location = useLocation()
+  const redirect = useRedirect()
+  const setOpen = useCallback((next: boolean) => select(next && slug ? slug : ''), [select, slug])
+  const openFromIntent = useCallback(() => {
+    if (!slug) return
+    const params = new URLSearchParams(location.search)
+    params.set('install', slug)
+    redirect({ pathname: location.pathname, search: params.toString(), hash: location.hash }, {
+      state: location.state,
+    })
+  }, [location, redirect, slug])
+  return [Boolean(slug && selected === slug), setOpen, openFromIntent] as const
 }
