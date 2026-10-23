@@ -19,8 +19,8 @@ Both phases passed headlessly on Windows Maxis using installed Google Chrome.
 They checked Space toggling, true/false broadcast request fields, root-message
 routing, pending/unknown-result disabling and same-key retry.
 
-`reply/comparison.json` records hashes and pixel differences. All 16 checkbox
-state pairs and both completed inbox pairs are pixel-identical. Completed panel
+`reply/comparison.json` records hashes and pixel differences. Eighteen of 20 screen pairs are pixel-identical: all 16 checkbox
+state pairs and both completed inbox pairs. Completed panel
 screens differ by 42 pixels on desktop and 11 on phone, with no observed layout,
 text or state difference. `reply/verification.txt` records the run scope.
 
