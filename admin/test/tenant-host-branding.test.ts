@@ -118,12 +118,11 @@ test('the shape check is not the only gate — the host must really be a tenant'
   assert.ok(resolved !== -1 && stored > resolved, 'the return is stored before it is vouched for')
 })
 
-test('the handoff sits above the router so every sign-in path is under it', () => {
-  const source = readSource('../src/providers/AppProvider.tsx')
+test('the root route observes every sign-in path and completed callback', () => {
+  const source = readSource('../src/layouts/RootLayout.tsx')
   assert.match(source, /<TenantReturnHandoff \/>/)
-  // Above the router means it cannot write the address bar: the router owns
-  // that, and a bare replaceState leaves the ledger holding a location it
-  // never saw. The parameter is left where it is instead.
+  // The router owns the address; callback completion must be observed without
+  // bypassing its location ledger.
   assert.doesNotMatch(
     readSource('../src/layouts/tenant/TenantReturnHandoff.tsx'),
     /history\.(?:replaceState|pushState)\(/,

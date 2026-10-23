@@ -17,6 +17,7 @@ import { isReactNativeWebView } from '../lib/native-shell'
 import { NATIVE_EXTERNAL_AUTH_EVENT } from '../lib/native-external-auth'
 import { useAuthSession } from './AuthSessionProvider'
 import { createExternalAuthCallbackHub } from '../lib/external-auth-callback'
+import { forgetTenantReturn } from '../lib/tenant-return'
 import {
   ExternalAuthNavigationContext,
   type ExternalAuthNavigation,
@@ -52,6 +53,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
 
   const hub = useMemo(() => {
     const publishTerminalResult = (messageKey: NoticeKey, returnPath: string, cancelled = false): void => {
+      forgetTenantReturn()
       setNotice(messageKey)
       const message = i18n.t(`externalAuth.${messageKey}`, { ns: 'auth' })
       // Settle any screen that started this sign-in and is still showing a

@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 import { createApiClient } from '@nessie/client-core'
-import { getBaseUrl } from '../../lib/api-client'
+import { getBaseUrl, createApiClient as createSessionClient } from '../../lib/api-client'
+import { useTheme } from '../../providers/ThemeProvider'
+import { startExternalSignIn } from '../../lib/external-auth'
+import { hasWebExternalAuthCallback } from '../../lib/external-auth-callback'
+import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
+import { tenantTeamSwitchNeeded } from './tenant-team-switch'
+import type { TenantTeam } from '../../facades/team/tenant-host'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   forgetTenantReturn,
@@ -16,16 +23,18 @@ import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handof
 /**
  * The two ends of the tenant sign-in round trip. Renders nothing.
  *
- * It sits above the router on purpose. Sign-in does not finish on one screen:
+ * It sits in the root route so every callback and route transition is observed.
+ * Sign-in does not finish on one screen:
  * the provider comes back to `/login`, which forwards to `/login/completing`,
  * and a session can also arrive from a desktop or mobile import. Putting the
  * handoff on any one of those screens would work for one path and quietly not
- * for the others, so it lives where every path is underneath it.
+ * for the others. A callback must finish before the restored source session
+ * can start another team switch or leave for the tenant.
  *
  * **Arriving** — a `?return=` on any URL is checked for shape and then against
  * `/api/hosts/resolve`, which answers only for real tenants of this
  * deployment, and only then kept. It is deliberately NOT stripped from the
- * address bar here: the router owns the address, this sits above it, and a
+ * address bar here: the router owns the address, and a
  * bare `history.replaceState` would leave the navigation ledger holding a
  * location it never saw. Leaving it costs nothing — reading it again is
  * idempotent, a rejected one stays rejected, and the OAuth round trip replaces
@@ -36,12 +45,14 @@ import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handof
  * because this is a different origin.
  */
 export const TenantReturnHandoff = () => {
-  const { readCurrentToken, sessionState } = useAuthSession()
+  const location = useLocation()
+  const { signInTheme } = useTheme()
+  const { me, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
   const leaving = useRef(false)
 
   useEffect(() => {
-    const raw = new URL(window.location.href).searchParams.get(TENANT_RETURN_PARAM)
+    const raw = new URLSearchParams(location.search).get(TENANT_RETURN_PARAM)
     if (raw === null) return undefined
 
     const candidate = parseTenantReturn(raw, window.location.origin)
@@ -64,12 +75,13 @@ export const TenantReturnHandoff = () => {
     return () => {
       abandoned = true
     }
-  }, [])
+  }, [location.search])
 
   useEffect(() => {
     if (sessionState !== 'authenticated') return
+    if (hasWebExternalAuthCallback(location.search)) return
     if (leaving.current) return
-    const stored = validatedReturn
+    const stored = readTenantReturn()
     if (!stored) return
     // Re-check the shape at the moment of use. Nothing cross-origin can write
     // this key, so the stored value is only as suspect as this origin itself —
@@ -82,19 +94,40 @@ export const TenantReturnHandoff = () => {
       inNativeShell: isNativeShell(),
       target: parseTenantReturn(stored, window.location.origin)?.href ?? null,
     })
-    // Consume it first: if the navigation is interrupted, a stale address must
-    // not hijack the next sign-in in this tab.
-    forgetTenantReturn()
-    if (!target) return
+    // Keep the return through interactive authorization, then consume it
+    // immediately before leaving with the target session.
+    if (!target) { forgetTenantReturn(); return }
     leaving.current = true
-    void prepareTenantDocumentNavigation(target, readCurrentToken())
-      .then((target) => window.location.assign(target))
+    void (async () => {
+      // Resolve membership and enter the target on the registered OAuth
+      // origin. A tenant cannot complete an interactive UOA callback itself.
+      const { team } = await createSessionClient(readCurrentToken()).get<{ team: TenantTeam | null }>(
+        `/api/hosts/team?host=${encodeURIComponent(new URL(target).hostname)}`,
+      )
+      if (team && tenantTeamSwitchNeeded(me, team)) {
+        try {
+          await switchUoaTeam({ organizationId: team.externalOrgId, teamId: team.externalTeamId })
+        } catch (error) {
+          if (classifyTeamSwitchFailure(error) !== 'reauthorize' || !me?.auth.providerId) throw error
+          await startExternalSignIn(me.auth.providerId, signInTheme, {
+            targetTeam: { organizationId: team.externalOrgId, teamId: team.externalTeamId },
+            teamHint: team.externalTeamId,
+            returnPath: '/channels',
+          })
+          return null
+        }
+      }
+      const destination = await prepareTenantDocumentNavigation(target, readCurrentToken())
+      forgetTenantReturn()
+      return destination
+    })()
+      .then((target) => { if (target) window.location.assign(target) })
       .catch(() => {
         // Keep the verified current team's app open if its address cannot be
         // reached; an unsigned redirect must never substitute for the handoff.
         leaving.current = false
       })
-  }, [readCurrentToken, sessionState, validatedReturn])
+  }, [location.search, me, readCurrentToken, sessionState, signInTheme, switchUoaTeam, validatedReturn])
 
   return null
 }
