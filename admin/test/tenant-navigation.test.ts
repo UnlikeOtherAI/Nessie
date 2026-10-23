@@ -261,7 +261,7 @@ test('OrgPortal leaves the portal host through the shared policy', () => {
 test('TenantReturnHandoff never follows a tenant return in a native shell', () => {
   const handoff = readSource('../src/layouts/tenant/TenantReturnHandoff.tsx')
   assert.match(handoff, /tenantReturnDestination\(\{\s*inNativeShell: isNativeShell\(\)/)
-  assert.match(handoff, /if \(!target\) return/)
+  assert.match(handoff, /if \(!target\) \{ forgetTenantReturn\(\); return \}/)
   assert.match(handoff, /prepareTenantDocumentNavigation\(target, readCurrentToken\(\)\)/)
   assert.equal(handoff.match(/window\.location\.assign\(/g)?.length, 1)
 })
