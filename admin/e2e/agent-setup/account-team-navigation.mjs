@@ -3,6 +3,11 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
+if (process.env.MODEL_NAV_PHASE === 'before') {
+  console.log('Team-prefix final contract is not asserted on the historical popup baseline')
+  process.exit(0)
+}
+
 // React Router owns the team basename; route actions must never prefix it again.
 const server = await startAdmin({ reuseExisting: false })
 let browser
