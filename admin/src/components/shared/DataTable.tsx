@@ -243,7 +243,7 @@ export const DataTable = <T,>({
                     onClick={() => onSortChange({ field: column.key, order: nextOrder })}
                     type="button"
                   >
-                    <span className={column.headerSrOnly ? 'sr-only' : 'text-sm font-medium text-[color:var(--tx2)]'}>
+                    <span className={column.headerSrOnly ? 'sr-only' : embedded ? undefined : 'text-sm font-medium text-[color:var(--tx2)]'}>
                       {column.header}
                     </span>
                     {active && sort ? <SortIndicator order={sort.order} /> : null}
