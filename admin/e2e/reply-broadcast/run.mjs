@@ -39,7 +39,7 @@ try {
     const first = await page.evaluate(() => window.__replyBroadcast.requests[0])
     assert.equal(first.alsoSendToChannel, true)
     assert.ok(first.rootMessageId, 'reply keeps its root routing')
-    await checkbox.isDisabled().then(disabled => assert.equal(disabled, true))
+    await page.waitForFunction(() => document.querySelector('input[type="checkbox"]').disabled)
     await shot('pending')
     await page.evaluate(() => window.__replyBroadcast.fail())
     await page.getByRole('alert').first().waitFor()
@@ -48,7 +48,7 @@ try {
     await shot('unresolved')
     // Retry preserves the original extras and idempotency key. The control
     // unlocks only after a definitive successful response.
-    await editor.press('Enter')
+    await page.getByRole('button', { name: /Retry send/i }).click()
     await page.waitForFunction(() => window.__replyBroadcast.requests.length === 2)
     const second = await page.evaluate(() => window.__replyBroadcast.requests[1])
     assert.equal(second.clientMessageId, first.clientMessageId)
