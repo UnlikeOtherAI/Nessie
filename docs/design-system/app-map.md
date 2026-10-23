@@ -239,7 +239,7 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-### admin/src: 1383 TSX files
+### admin/src: 1384 TSX files
 
 **admin/src/bridges**
 
@@ -655,7 +655,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **admin/src/layouts/tenant**
 
-[OrgPortal](../../admin/src/layouts/tenant/OrgPortal.tsx), [TeamHostSignIn](../../admin/src/layouts/tenant/TeamHostSignIn.tsx), [TeamSwitchCurtain](../../admin/src/layouts/tenant/TeamSwitchCurtain.tsx), [TenantHostGate](../../admin/src/layouts/tenant/TenantHostGate.tsx), [TenantReturnHandoff](../../admin/src/layouts/tenant/TenantReturnHandoff.tsx), [tenant-brand](../../admin/src/layouts/tenant/tenant-brand.tsx)
+[HostedBrowserEntry](../../admin/src/layouts/tenant/HostedBrowserEntry.tsx), [OrgPortal](../../admin/src/layouts/tenant/OrgPortal.tsx), [TeamHostSignIn](../../admin/src/layouts/tenant/TeamHostSignIn.tsx), [TeamSwitchCurtain](../../admin/src/layouts/tenant/TeamSwitchCurtain.tsx), [TenantHostGate](../../admin/src/layouts/tenant/TenantHostGate.tsx), [TenantReturnHandoff](../../admin/src/layouts/tenant/TenantReturnHandoff.tsx), [tenant-brand](../../admin/src/layouts/tenant/tenant-brand.tsx)
 
 **admin/src**
 
