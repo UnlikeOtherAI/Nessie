@@ -33,6 +33,7 @@ const run = async (browser, scenario, width) => {
   const recoveryPath = `/projects/${ids.delivery}/board`
   const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
   let ordinaryRefreshes = 0
+  let selectedSlot = SLOT_A
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
   const fixture = createSidebarMenuFixtures({ session: (me) => ({
     ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
@@ -104,8 +105,8 @@ const run = async (browser, scenario, width) => {
         }) })
       }
       if (path === '/api/auth/tenant-handoff') {
-        assert.equal(headers['x-nessie-account-slot'], SLOT_A, 'mint identifies the selected source account')
-        assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
+        assert.equal(headers['x-nessie-account-slot'], selectedSlot, 'mint identifies the selected source account')
+        assert.ok(headers.cookie?.includes(`nessie_refresh_${selectedSlot}=family-a-cookie`))
         assert.equal(request.postDataJSON().targetOrigin, TENANT)
         handoffs += 1
         return json(route, { proof: `synthetic-target-account-a-proof-${handoffs}` })
@@ -137,14 +138,14 @@ const run = async (browser, scenario, width) => {
         }
         assert.equal(headers.origin, TENANT)
         assert.equal(headers['x-nessie-account-slot'], undefined, 'the destination cannot invent a slot')
-        assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
+        assert.ok(headers.cookie?.includes(`nessie_refresh_${selectedSlot}=family-a-cookie`))
         assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_B}=family-b-cookie`))
         assert.equal(body.handoff, `synthetic-target-account-a-proof-${handoffs}`)
         assert.equal(new URL(request.frame().url()).hash, '', 'framework removes the proof before redemption')
         emptyDestinationAtRedemption = await request.frame().evaluate(() => localStorage.getItem('nessie.admin.token')) === null
         assert.equal(emptyDestinationAtRedemption, scenario !== 'stale',
           'only the stale-session case starts with a destination bearer')
-        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: SLOT_A })
+        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: selectedSlot })
       }
       if (path === '/api/auth/providers/uoa/authorize') {
         authorizations += 1
@@ -159,11 +160,18 @@ const run = async (browser, scenario, width) => {
         await exchangeGate
         assert.deepEqual(request.postDataJSON().expectedTeam,
           renewalCode ? undefined : { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
-        if (renewalCode) heldMe = fixture.me()
+        if (renewalCode) {
+          heldMe = fixture.me()
+          selectedSlot = headers['x-nessie-account-slot']
+          assert.ok(selectedSlot && selectedSlot !== SLOT_A && selectedSlot !== SLOT_B,
+            'interactive sign-in creates its own selected cookie slot')
+          await context.addCookies([{ name: `nessie_refresh_${selectedSlot}`, value: 'family-a-cookie',
+            domain: 'api.nessie.test', path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
+        }
         serverTeam = 'target'
         heldMe = { ...heldMe, context: { ...heldMe.context, teamId: TARGET_TEAM },
           uoaTeams: [{ ...SOURCE, active: false }, { ...TARGET, active: true }] }
-        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: SLOT_A })
+        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: selectedSlot })
       }
       if (path === '/api/auth/uoa/team') {
         if (reauthorizing) return route.fulfill({ status: 403,
