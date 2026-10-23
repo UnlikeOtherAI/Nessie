@@ -113,6 +113,12 @@ EAS must be authenticated as an account with access to the Nessie App Store
 Connect record. Expo documents the [CI build flow](https://docs.expo.dev/build/building-on-ci/)
 and [automatic submissions](https://docs.expo.dev/build/automate-submissions/).
 
+The current workspace includes the private `deep.agent` Git dependency. A
+23 October 2026 EAS cloud build stopped during dependency installation because
+the EAS builder could not authenticate its SSH checkout. Configure private
+repository access on that builder before retrying the cloud route. The local
+Xcode route below uses the development Mac's existing dependency access.
+
 ### Internal development builds
 
 `expo-dev-client` is intentionally installed in `mobile/` so the existing
@@ -266,15 +272,16 @@ Store upload flow.
 For each platform, wait for the upload to leave **Processing**, then check the
 following on **TestFlight → iOS** or **TestFlight → macOS**:
 
-1. The exact version and build number is present and shows **Ready to Submit**.
+1. The exact version and build number is present and shows **Ready to Test**.
 2. The build is attached to the intended internal group. Use **Add Group** if
    the group is absent.
 3. An internal tester can install it. External testing additionally requires
    the usual TestFlight beta review and completed test information.
 
-The last verified KiloMayo-team uploads were iOS `0.1.1 (3)` and macOS
-`0.1.1 (1)`. They are historical; check the new organization's TestFlight pages
-for the current release and use a fresh build number for every new upload.
+The UnlikeOtherAI macOS `0.1.3 (2)` build was uploaded on 23 October 2026,
+validated, and assigned to the `Nessie Internal` group. The two current
+App Store Connect users were invited. Check the platform pages for the current
+release and use a fresh build number for every new upload.
 
 ## GitHub Actions automation
 
@@ -291,6 +298,12 @@ The workflow only releases `main` and serializes Apple submissions, so two
 builds cannot race for the same version. Protect the `app-store-production`
 GitHub Actions environment with the release approvers before enabling
 publishing.
+
+As of 23 October 2026, the UnlikeOtherAI App Store Connect team has not
+enabled API access. Its Account Holder must request access and create a new
+team API key before automated submission can run. Do not reuse credentials
+from another Apple team. The iOS job also needs an Expo access token and
+private `deep.agent` checkout access on the EAS builder.
 
 ### Configure the `app-store-production` environment
 
@@ -342,5 +355,6 @@ page and attach the intended internal group if it is not already present.
 | Xcode validation reports a missing dSYM | Run `dsymutil`, compare UUIDs with `dwarfdump`, restage the archive, and validate again. |
 | Mac build shows the wrong bundle identifier or executor controls | Rebuild with `tauri:build:appstore`; do not upload the normal Tauri configuration. |
 | iOS EAS Prebuild cannot open `assets/icon.png` | Do not exclude `mobile/assets/*.png` in `.gitignore` or `.easignore`. EAS uses these files to generate the iOS app icons. |
+| iOS EAS build cannot clone private `deep.agent` | Give the EAS builder authorized SSH access to that repository, or archive locally with Xcode. A local developer SSH checkout does not grant cloud-builder access. |
 | iOS EAS submit cannot find the project or App Store record | Complete the one-time `eas init` and `eas.json` submit configuration, then verify the Expo/Apple account access. |
 | The iOS Actions job fails at `Require Expo access token` | Add an Expo personal access token as the protected environment's `EXPO_TOKEN` secret; do not use a local CLI session token. |
