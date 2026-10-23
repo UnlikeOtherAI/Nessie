@@ -84,6 +84,7 @@ try {
           await page.getByRole('tab', { name: 'Advanced', exact: true }).click()
         } else {
           await page.evaluate(() => window.__fixtureHistoryBack())
+          await page.waitForFunction(() => !document.querySelector('[data-phone-navigation-phase]'))
           const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
           await page.getByTestId(doorway).waitFor()
           assert.equal(await page.getByTestId('install-listing-form').count(), 0,
