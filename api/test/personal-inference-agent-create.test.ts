@@ -140,7 +140,8 @@ dbTest('actual POST private executor creation reaches no paid catalogue, avatar 
   }
   // Other registered routes are not exercised; unsupported dependency access is refused explicitly.
   const strictDeps = new Proxy(deps, { get(target, property) {
-    const optional = ['realtimeHub', 'knowledgeProvider', 'resolveLiveEntitlements', 'resolveDisclosureViewer']
+    const optional = ['realtimeHub', 'knowledgeProvider', 'resolveLiveEntitlements',
+      'resolveDisclosureViewer', 'uoaReadDeps']
     if (optional.includes(String(property))) {
       return undefined
     }
