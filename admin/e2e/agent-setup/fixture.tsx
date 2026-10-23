@@ -24,7 +24,8 @@ import { ModelChoicesEditor } from '../../src/pages/admin/ModelChoicesPage'
 import { SiteAgentsPage } from '../../src/pages/admin/SiteAgentsPage'
 import { AGENT_ID } from './fixture-data'
 import { client, installSession } from './fixture-server'
-import { useOpenRoute } from '../../src/navigation/useOpenRoute'
+import { NewAgentPage } from '../../src/pages/AgentDetailPage'
+import { ChannelsPage } from '../../src/pages/ChannelsPage'
 import { NavigationAgentDestination } from '../support/NavigationAgentDestination'
 import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
@@ -90,12 +91,6 @@ const SettingsScenario = () => {
     ? <SettingsForm agent={agent.data} funding={funding.data} /> : null
 }
 
-const NavigationNewAgent = () => {
-  const open = useOpenRoute()
-  return <NewAgentFlow onBack={() => { void open('/admin/agents') }}
-    onCreated={(agent) => { void open(`/admin/agents/${agent.id}`) }} />
-}
-
 const framed = (body: ReactNode) => {
   const content = <ToastProvider>
     <div data-ready="true" style={{ background: 'var(--main)', color: 'var(--tx)', minHeight: '100vh' }}>{body}</div>
@@ -114,13 +109,14 @@ const entry = (() => {
 })()
 
 const routeDefinitions = [
+  { element: framed(<div className="h-screen"><ChannelsPage /></div>), path: '/channels/:channelId' },
   { element: framed(<ConnectionsPage />), path: '/settings/accounts' },
   { element: framed(<div className="h-screen"><AgentsList /></div>), path: '/admin/agents' },
   { element: framed(<div className="h-screen"><SiteAgentsPage /></div>), path: '/admin/site-agents' },
   {
     element: framed(
       <div className="h-screen">
-        {navigationJourney ? <NavigationNewAgent />
+        {navigationJourney ? <NewAgentPage />
           : <NewAgentFlow onBack={() => undefined} onCreated={() => undefined} />}
       </div>,
     ),

@@ -288,7 +288,11 @@ export const installSession = ({ preserveStorage = false }: { preserveStorage?: 
       state.preferences = { ...state.preferences, ...body }
       return Response.json({ data: me() })
     }
-    if (path === '/api/events/stream') {
+    if (params.get('navigation') === '1' && path.startsWith('/api/threads/') && path.endsWith('/thinking')) {
+      return Response.json({ data: { runs: [] } })
+    }
+    if (path === '/api/events/stream' || (params.get('navigation') === '1'
+      && path.startsWith('/api/threads/') && path.endsWith('/stream'))) {
       return new Response(new ReadableStream<Uint8Array>(), { headers: { 'content-type': 'text/event-stream' } })
     }
     if (path === '/api/designer/chat') {

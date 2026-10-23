@@ -1,3 +1,4 @@
+import { ChannelRecordSchema } from '@nessie/schemas'
 import type { ApiClient, AgentModelOption } from '@nessie/client-core'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { agent as fixtureAgent } from '../agent-setup/fixture-data'
@@ -5,8 +6,10 @@ import { agent as fixtureAgent } from '../agent-setup/fixture-data'
 /** Account setup and completed-agent transport around existing consumer APIs. */
 export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
   let completed: AgentRecord | null = null
+  let preview: ReturnType<typeof ChannelRecordSchema.parse> | null = null
   return {
     ...base,
+    getPage: async <T,>() => ({ data: [] as T, meta: { hasMore: false, nextCursor: null, prevCursor: null } }),
     get: async <T,>(path: string): Promise<T> => {
       const url = new URL(path, window.location.origin)
       if (url.pathname === '/api/agents/models' && new URLSearchParams(location.search).get('unlinked') === '1') {
@@ -32,11 +35,27 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
           return [] as T
         }
         if (url.pathname === '/api/integrations/products/deep-crm/agent-tools') return { teams: [] } as T
-        if (url.pathname === '/api/channels' || url.pathname === '/api/projects') return [] as T
+        if (url.pathname === '/api/channels') return (preview ? [preview] : []) as T
+        if (url.pathname === '/api/projects' || url.pathname === '/api/agents/system') return [] as T
+        if (url.pathname === '/api/voice/capability') return { available: false } as T
+        if (url.pathname === '/api/users') return [{ id: completed.ownerUserId, displayName: 'Fixture member',
+          email: 'fixture@example.test', role: 'owner', channelIds: preview ? [preview.id] : [] }] as T
+        if (url.pathname === `${root}/conversation-summaries`) return { items: [], hasMore: false } as T
       }
       return base.get<T>(path)
     },
     post: async <T,>(path: string, body?: unknown): Promise<T> => {
+      if (path === '/api/channels/conversations' && completed) {
+        if (new URLSearchParams(location.search).get('preview') === 'fail') throw new Error('Synthetic preview unavailable')
+        preview = ChannelRecordSchema.parse({ id: '71000000-0000-4000-8000-000000000090',
+          defaultThreadId: '71000000-0000-4000-8000-000000000091', label: completed.name,
+          type: 'dm', visibility: 'private', organizationId: completed.organizationId,
+          projectId: null, teamId: completed.teamId, viewerCanPost: true, viewerIsMember: true,
+          viewerCanManage: true, viewerCanManageAgents: true,
+          createdAt: '2026-10-23T09:00:00Z', updatedAt: '2026-10-23T09:00:00Z' })
+        completed = { ...completed, channelIds: [preview.id] }
+        return preview as T
+      }
       const result = await base.post<T>(path, body)
       if (path === '/api/agents') completed = result as AgentRecord
       if (path === '/api/agent-store/listings/refund-desk/install') {
