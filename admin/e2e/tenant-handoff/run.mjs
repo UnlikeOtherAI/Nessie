@@ -136,10 +136,12 @@ const run = async (browser, scenario, width) => {
         authorizations += 1
         assert.equal(url.searchParams.get('redirectUri'), `${APP}/login`)
         assert.equal(url.searchParams.get('teamHint'), TARGET.teamId)
+        assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
         return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
       }
       if (path === '/api/auth/session' && reauthorizing) {
         exchanges += 1
+        assert.equal(request.postDataJSON().organizationId, TARGET.organizationId)
         await exchangeGate
         assert.deepEqual(request.postDataJSON().expectedTeam,
           { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
@@ -269,13 +271,22 @@ const run = async (browser, scenario, width) => {
     assert.equal(await page.locator('.admin-shell').count(), scenario === 'invalid' ? 0 : 1)
     await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
     await page.screenshot({ path: resolve(SHOTS, `${scenario}-${width}.png`), fullPage: true })
-  } finally { closing = true; await context.close() }
+  } finally {
+    closing = true
+    await context.unrouteAll({ behavior: 'ignoreErrors' })
+    await context.close()
+  }
 }
 
 await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  for (const width of [1280, 390]) for (const scenario of ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale']) await run(browser, scenario, width)
-  console.log('Tenant handoff: 14 tenant-session browser scenarios passed.')
+  const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
+    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale']
+  for (const width of [1280, 390]) for (const scenario of scenarios) {
+    await run(browser, scenario, width)
+    console.log(`Tenant handoff: ${scenario} at ${width}px passed.`)
+  }
+  console.log(`Tenant handoff: ${scenarios.length * 2} tenant-session browser scenarios passed.`)
 } finally { await browser.close(); await stopProcess(admin) }

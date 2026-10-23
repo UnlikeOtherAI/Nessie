@@ -42,6 +42,7 @@ export type ExternalLoginInput = {
   locale?: string
   providerId: string
   redirectUri: string
+  organizationId?: string
   theme?: string
 }
 
@@ -70,6 +71,7 @@ export type RecoverTeamSessionInput = {
   // defined against the identity provider's own active selection.
   providerId: 'uoa'
   redirectUri: string
+  organizationId?: string
   theme?: string
 }
 

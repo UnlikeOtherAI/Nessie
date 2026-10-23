@@ -685,3 +685,20 @@ host you want to try.
 Leave `NESSIE_TEAM_HOST_BASE_DOMAIN` unset locally unless you are specifically
 working on host mode — with it unset, `/api/hosts/resolve` answers `null` and
 the admin behaves exactly as it always has.
+
+## Organisation continuity through hosted sign-in
+
+A tenant return is resolved anonymously at SSO launch, including a click before
+`TenantReturnHandoff` finishes validating it. The resolved stable UOA organisation
+ID travels with the pending PKCE exchange. The authorize and code-exchange calls
+use the same signed config URL, whose `login_flow.organization_id` asks UOA to
+limit interactive choices to that organisation. This covers an organisation's
+address with several teams as well as a team address. Failed resolution retains
+the sign-in screen for retry; an unrecognized host establishes no scope.
+
+UOA filters teams, invitations and creation destinations before automatic team
+selection and checks the organisation again on completion. Nessie also refuses a
+code result selecting a different organisation before creating its session.
+Ordinary canonical login without a tenant return stays unscoped. The saved config
+URL remains valid for renewal; a later deliberate team switch remains available.
+Enterprise intents keep their exact registered configuration and owning UOA scope.

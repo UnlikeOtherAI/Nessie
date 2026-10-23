@@ -1,3 +1,4 @@
+import { resolveTenantSignInOrganization } from './tenant-sign-in-organization'
 import type { PendingExternalAuthTarget } from '@nessie/client-core'
 import type { SignInTheme } from './theme-storage'
 import { isDesktopApp } from './desktop'
@@ -71,6 +72,10 @@ export const startExternalSignIn = async (
     throw new Error('Organisation sign-in links currently require a web browser.')
   }
   const redirectUri = externalAuthRedirectUri()
+  const organizationId = providerId === 'uoa' && !options.ssoIntent
+    ? options.targetTeam?.organizationId
+      ?? (!isDesktopApp() && !isReactNativeWebView() ? await resolveTenantSignInOrganization() : undefined)
+    : undefined
   // A fresh press is an explicit request to restart. Retire only the state we
   // just observed, so an unrelated concurrent launcher cannot be erased. This
   // makes a browser or desktop app that lost its callback recoverable without
@@ -79,6 +84,7 @@ export const startExternalSignIn = async (
   const { authorizeUrl, state: launchedState } = await beginExternalAuth({
     ...(options.addAccount ? { addAccount: true } : {}),
     providerId,
+    ...(organizationId ? { organizationId } : {}),
     ...(replacePendingState ? { replacePendingState } : {}),
     redirectUri,
     ...(options.returnPath ? { returnPath: options.returnPath } : {}),
