@@ -91,3 +91,8 @@ and basic interactions. These are new preview screens with no prior equivalent.
 Complex journeys remain in `admin/e2e/`: `workflow-designer`, `board-list`,
 `attachment-viewer`, `sidebar-menus`, `screen-bar`, and `newsletter`. Their own
 runners exercise feature logic; the catalog does not duplicate that logic.
+
+Refresh the full source map after adding or removing a route or TSX source with
+`python3 scripts/ui-source-inventory.py`. `--check` verifies freshness and checks
+that canonical source paths in this catalog exist. This lightweight inventory
+check is not a visual or accessibility test.
