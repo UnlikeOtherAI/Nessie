@@ -23,11 +23,14 @@ try {
         const canvas = new OffscreenCanvas(image.width, image.height)
         const context = canvas.getContext('2d')
         context.drawImage(image, 0, 0)
-        return { width: image.width, height: image.height, values: context.getImageData(0, 0, image.width, image.height).data }
+        return { width: image.width, height: image.height,
+          values: context.getImageData(0, 0, image.width, image.height).data }
       }
       const a = await pixels(left)
       const b = await pixels(right)
-      if (a.width !== b.width || a.height !== b.height) return { before: [a.width, a.height], after: [b.width, b.height] }
+      if (a.width !== b.width || a.height !== b.height) {
+        return { before: [a.width, a.height], after: [b.width, b.height] }
+      }
       let changedPixels = 0
       let maximumChannelDelta = 0
       for (let index = 0; index < a.values.length; index += 4) {
