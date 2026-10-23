@@ -47,3 +47,40 @@ the nonempty source-tuple type. The previews use production components with
 local demonstration data; feature-specific business logic stays in its own
 consumer journeys. The fixture is absent from ordinary production builds and
 product navigation.
+
+
+## Embedded dashboard tables
+
+`tables/` contains 80 captures: Before/After at 1280×900 and 390×900 for
+project dashboard, channel dashboard, channel message embed and document embed.
+Each host shows a populated table inline → scrolled → expanded, then an empty
+table inline → expanded. The populated fixture has 12 rows with an 8-row limit,
+long truncated text, formatted dates and a remaining-row notice.
+
+Base product source is `c004348f7c26cf22320839e6be87bbb18ed1874b`; integrated
+final product source is `3830a2070b`, including the embedded caption fix.
+All 40 final captures were refreshed after that fix. Actual final validation
+used `da13088fae` plus caption fix `1c71309ed3` and settled-overlay harness
+`1e4d7eb679`; the relevant final product files match the integrated revision.
+Both phases passed headlessly on Windows Maxis, installed Google Chrome,
+Nebula theme, en-GB. `tables/comparison.json` preserves image hashes and pixel
+counts: 23 of 40 pairs are exact; the remaining pairs differ by 1–81 pixels.
+Both document populated inline pairs are exact after the caption fix.
+These controlled data/API fixtures do not establish live source synchronization.
+
+## Channel and private-assistant Files
+
+`files/` contains 12 captures: shared channel and private-assistant conversation
+Files at desktop 1280×900 and phone 390×900, plus a scrolled Scope view on each
+phone host. The extra phone views show the entire old description box and final
+unboxed explanation above the bottom navigation. The initial views retain the
+full page context. Before/After use the same base and integrated product sources
+as the table captures; the final Files harness is `c74ef2e7c2`.
+
+All six states in each phase passed headlessly on Maxis using Chrome, Nebula and
+en-GB. The expected visual change removes nested fact boxes and uses the shared
+Card/KeyValueList hierarchy; both facts and the explanation remain visible.
+`files/comparison.json` records the expected pixel changes. This remains the
+existing Files placeholder screen; no upload backend or live file behavior is
+claimed by these captures. Failed diagnostic captures remain outside this
+passing evidence set.
