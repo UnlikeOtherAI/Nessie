@@ -15,7 +15,16 @@ export const createHeaderFixture = async (selection = { family: 'dashboard' }) =
     case 'dashboard': return createDashboardHeaderFixture(selection)
     case 'channel': return createChannelHeaderFixture(selection)
     case 'board': return createBoardHeaderFixture(selection)
-    case 'shell': return { ...createReadCacheFixtures({ navigationStyle: 'classic' }), path: '/channels' }
+    case 'shell': {
+      const fixture = createReadCacheFixtures({ navigationStyle: 'classic' })
+      return { ...fixture, path: '/channels', respond: async (route, request = route.request()) => {
+        // A team with no rooms stays on Channels, whose native shell includes Account.
+        if (selection.empty && new URL(request.url()).pathname === '/api/channels') {
+          return route.fulfill({ json: { data: [] } })
+        }
+        return fixture.respond(route, request)
+      } }
+    }
     case 'mail': case 'crm': return createMailCrmHeaderFixture(selection)
     case 'skills': return createPlatformHeaderFixture(selection)
     case 'agents': return createAgentHeaderFixture(selection)
