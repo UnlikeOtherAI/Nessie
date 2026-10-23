@@ -255,7 +255,7 @@ const json = (route, data, status = 200) => route.fulfill({ json: { data }, stat
 
 const openWorld = (scenario) => {
   const teams = scenario.teams?.map((team) => ({ ...team })) ?? []
-  const world = { addressAsks: [], switches: [], teamAsks: [], canonicalTeamIds: [] }
+  const world = { addressAsks: [], switches: [], teamAsks: [], canonicalTeamIds: [], hostResolveAuthorizations: [] }
   let switched = false
   world.switchAsked = new Promise((asked) => { world.markSwitchAsked = asked })
   const released = new Promise((release) => { world.releaseSwitch = release })
@@ -292,6 +292,7 @@ const openWorld = (scenario) => {
         uoaTeams: [{ ...GENERAL, active: true }, DESIGN] })
     }
     if (path === '/api/hosts/resolve') {
+      world.hostResolveAuthorizations.push(request.headers().authorization ?? null)
       if (scenario.publicHostHang) return
       if (scenario.publicHostFailure) return route.fulfill({ status: 503,
         json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
@@ -365,6 +366,8 @@ const run = async (browser, viewportName, scenario) => {
   try {
     await page.goto(`${ORIGIN}${scenario.path}`, { waitUntil: 'domcontentloaded' })
     await scenario.check({ page, world })
+    assert.ok(world.hostResolveAuthorizations.every((authorization) => authorization === null),
+      'public host resolution must not send a saved bearer')
     if (!scenario.leaves) {
       // Let the screen finish arriving before it is photographed.
       await page.waitForTimeout(1_200)
