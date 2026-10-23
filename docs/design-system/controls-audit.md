@@ -14,23 +14,23 @@ Audit base: `c004348f7c26cf22320839e6be87bbb18ed1874b`. Read-only inventory for 
 
 ## Verified raw checkbox inventory
 
-These are all current `type="checkbox"` hits under `admin/src` (excluding canonical Checkbox implementation). The raw control is not automatically wrong; migrate the first four only if shared styling/semantics match after visual review. Keep specialized table/composer controls when they are integrated into custom selection logic.
+The table records every native checkbox consumer under `admin/src` at the audit base. The two reply consumers now delegate their native input to `AlsoSendToChannel`. Native inputs are explicit retained exceptions below; there is no unapproved migration implied by this inventory.
 
 | Current location | Actual purpose | Status |
 |---|---|---|
 | `pages/channels/ThreadInboxCard.tsx:263-271` | “also send to channel” optional reply broadcast | Consolidated with ThreadReplyPanel in `components/features/channels/AlsoSendToChannel.tsx`; same checked state callback, label, accent and disabled gates. |
 | `pages/comms/CommsCrmSettingsPage.tsx:300-302` | Confirm dedicated integration scope before configuration | Keep checkbox: explicit acknowledgement/confirmation, not a persistent setting. |
-| `pages/project/settings/LinearBoardSetupSection.tsx:98` | Select project scope in a setup flow | Candidate Checkbox; verify label and disabled behavior. |
+| `pages/project/settings/LinearBoardSetupSection.tsx:98` | Select project scope in a setup flow | Retained: project import routing selection, shown only for active routes in selected-project mode; destination pending state disables it. The 44 px label also names the dependent destination fields. |
 | `components/features/workflow-tools/ToolsTable.tsx:41` | Table row selection | Keep: table selection control and bulk-selection contract. |
 | `components/features/projects/kanban/TaskChecklistStep.tsx:43` | Mark checklist step complete | Keep: task completion control. |
-| `components/features/hubspot-sync/SyncConnection.tsx:133` | Select sync/configuration option | Candidate; inspect before altering. |
+| `components/features/hubspot-sync/SyncConnection.tsx:133` | Confirm dedicated HubSpot credential scope | Retained: setup acknowledgement, disabled while the configuration command is pending; same semantic role as the CRM integration acknowledgement. |
 | `components/features/channels/workspace/ChannelConversationSurface.tsx:428` | Require confirmation before public admin-only posting | Keep: different authorization confirmation, not reply broadcast. |
-| `components/features/channels/AgentCardBlocks.tsx:407` | Toggle/choose agent card block option | Candidate only if ordinary multi-choice; preserve if editor protocol requires native input. |
+| `components/features/channels/AgentCardBlocks.tsx:407` | Edit a schema-defined boolean agent-card answer | Retained: the card renderer applies shared field id/ARIA/required/disabled properties and writes the block key as a boolean. It is a domain form renderer, not a persistent setting. |
 | `components/features/channels/thread-panel/ThreadReplyPanel.tsx:366-372` | “also send to channel” optional reply broadcast | Consolidated with ThreadInboxCard in `components/features/channels/AlsoSendToChannel.tsx`; retains its flex-shrink styling. |
-| `components/features/comms/contacts/MergeReviewDialog.tsx:169` | Choose contacts in merge review | Candidate Checkbox, multi-select semantics. |
-| `components/features/platform-skills/SkillImportDialog.tsx:51` | Include skill during import | Candidate Checkbox. |
+| `components/features/comms/contacts/MergeReviewDialog.tsx:169` | Explicitly merge conflicting HubSpot/DeepCRM records | Retained: destructive merge confirmation after selecting the surviving CRM record. Contact and record selection use separate choice controls; this checkbox does not select contacts. |
+| `components/features/platform-skills/SkillImportDialog.tsx:51` | Include skill during import | Retained: catalogue row selection updates selected skill slugs and gates Import drafts when none are selected; the row label is a 44 px target. |
 | `components/features/comms/CommsSenderReader.tsx:116` | Table/list row selection | Keep: custom bulk selection. |
-| `components/features/agent-store/publish/PublishTravelGroup.tsx:68,109,142` | Publishing group choices | Candidate Checkbox; verify native `FormData` integration before replacement. |
+| `components/features/agent-store/publish/PublishTravelGroup.tsx:68,109,142` | Publishing group and item selection | Retained: select-all has an imperative indeterminate state; refused rows disable selection, and the instructions group is always checked/read-only/disabled. State uses callbacks and Sets, not FormData. |
 
 No current raw checkbox appears in `NotificationPreferencesForm.tsx`; lines 233/245 are time inputs. Historical comments in `Checkbox.tsx` mention earlier raw-control issues but are not evidence that those consumers still exist. Current consumers use shared `Switch`/`Checkbox` in the notification page.
 
@@ -43,10 +43,14 @@ No current raw checkbox appears in `NotificationPreferencesForm.tsx`; lines 233/
 
 ## Priority and implementation status
 
-1. **Done, source review:** the two matching reply-broadcast options now share `AlsoSendToChannel`; the ChannelConversationSurface checkbox is correctly classified as posting confirmation and excluded. Browser behavior and screenshot verification remain pending.
+1. **Consolidated, source review:** the two matching reply-broadcast options now share `AlsoSendToChannel`; the ChannelConversationSurface checkbox is correctly classified as posting confirmation and excluded. Browser behavior and screenshot verification remain pending.
 2. **P3, verify before edit:** inspect buttons/fields in a representative multi-step form for missing disabled/error association; use existing primitives where missing. Current evidence from the named examples supports keeping their distinct behavior.
 3. **P3, no action:** semantic badge families and specialized domain controls have clear, separate jobs; no concrete duplicated implementation was established in this pass.
 
 ## Screenshot scope if a later change is approved
 
 For the reply-broadcast consolidation, the affected placements are Threads → Thread Inbox reply composer and channel thread-panel reply composer. The ChannelConversationSurface confirmation is not affected. Before/after coverage must match screens, states, theme and viewport at desktop 1280 and mobile 390; include disabled/selected/error states when reachable. No UI change or screenshot is claimed by this audit.
+
+## Durable reply consumer verification
+
+`admin/e2e/reply-broadcast` renders the actual `ThreadInboxCard` and `ThreadReplyPanel`, their feeds, composers and draft hooks with controlled API responses. The headless runner captures unchecked, checked, pending, unresolved-response and completed-send states at 1280 and 390 px. It asserts keyboard toggling, true/false broadcast send extras, reply-root routing, disabled choices during pending/unknown results, and idempotent retry. Set `REPLY_BROADCAST_EVIDENCE_DIR` outside the checkout and `REPLY_BROADCAST_PHASE=before` for baseline captures; run the identical fixture against the base product files and final product files. This fixture does not establish live server delivery.
