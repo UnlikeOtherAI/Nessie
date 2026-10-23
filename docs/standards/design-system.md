@@ -1,5 +1,9 @@
 # Theming and the design system
 
+The [UI source catalog](../design-system/catalog.md) maps canonical component
+families and renderer boundaries; the [app map](../design-system/app-map.md)
+provides route and rendered-source coverage for consolidation reviews.
+
 Authoritative standard, moved verbatim out of
 the former `CLAUDE.md` so it is read when the work touches this area
 rather than loaded into every session. `CLAUDE.md` carries the one-line
