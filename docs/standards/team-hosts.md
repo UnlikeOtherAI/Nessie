@@ -49,6 +49,13 @@ Keep this set in `api/src/services/tenant-host-address.ts` aligned with nginx.
 A stale bearer cannot block it. Shared hosts also report whether tenant
 addressing is enabled and where shared sign-in lives.
 
+A delivered `403 UOA_SESSION_REQUIRED` or `SSO_TEAM_REAUTH_REQUIRED` during
+session restoration requires interactive sign-in. The client settles as signed
+out instead of retrying the cookie as an outage. The Sign in doorway preserves
+the complete original URL through shared sign-in and handoff. Unknown refusals,
+network failures, `429` and `5xx` remain retryable; a failed explicit team switch
+retains its source session.
+
 `GET /api/hosts/team?host=acme.nessie.works&team=design` is authenticated and
 returns IDs only for a team the exact caller currently holds. Missing and
 unheld teams are indistinguishable. Without `team`, the read identifies the

@@ -28,13 +28,18 @@ const SHOTS = resolve(process.env.NESSIE_TENANT_HANDOFF_EVIDENCE ?? resolve(REPO
 process.env.VITE_API_BASE_URL = API
 
 const run = async (browser, scenario, width) => {
+  const renewalCode = { 'renewal-proof': 'UOA_SESSION_REQUIRED', 'renewal-team': 'SSO_TEAM_REAUTH_REQUIRED' }[scenario]
+  const recoveryPath = `/design/projects/${ids.delivery}/board`
+  const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
+  let ordinaryRefreshes = 0
+  let selectedSlot = SLOT_A
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
   const fixture = createSidebarMenuFixtures({ session: (me) => ({
     ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
     context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
     uoaTeams: [{ ...SOURCE, active: serverTeam === 'source' }, { ...TARGET, active: serverTeam === 'target' }],
   }) })
-  const reauthorizing = ['reauthorize', 'cancel', 'stale'].includes(scenario)
+  const reauthorizing = ['reauthorize', 'cancel', 'stale', 'renewal-proof', 'renewal-team'].includes(scenario)
   let serverTeam = scenario === 'switch' || reauthorizing ? 'source' : 'target'
   let authorizations = 0
   let exchanges = 0
@@ -74,13 +79,15 @@ const run = async (browser, scenario, width) => {
     domain: 'api.nessie.test', path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None',
   })))
   await context.addInitScript(({ app, tenant, a, b, slotA, slotB, bad, stale }) => {
+    if (sessionStorage.getItem("fixture-seeded")) return
+    sessionStorage.setItem("fixture-seeded", "1")
     const initial = location.origin === app ? { token: a, slot: slotA }
       : location.origin === tenant && (bad || stale) ? { token: bad ? b : a, slot: bad ? slotB : slotA } : null
     if (!initial) return
     localStorage.setItem('nessie.admin.token', initial.token)
     localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token: initial.token }))
     localStorage.setItem('nessie.admin.account-slot', JSON.stringify(initial))
-  }, { app: APP, tenant: TENANT, a: TOKEN_A, b: TOKEN_B, slotA: SLOT_A, slotB: SLOT_B, bad: scenario === 'invalid', stale: scenario === 'stale' })
+  }, { app: APP, tenant: TENANT, a: TOKEN_A, b: TOKEN_B, slotA: SLOT_A, slotB: SLOT_B, bad: scenario === 'invalid', stale: scenario === 'stale' || Boolean(renewalCode) })
   await context.route('**/*', async (route) => {
     const request = route.request()
     const url = new URL(request.url())
@@ -90,7 +97,7 @@ const run = async (browser, scenario, width) => {
       const headers = await request.allHeaders()
       if (path === '/api/auth/me') {
         if (headers.authorization === `Bearer ${TOKEN_B}`) unrelatedReads += 1
-        if (!headers.authorization) return error(route)
+        if (!headers.authorization || (renewalCode && !exchanges)) return error(route)
         const capture = createSidebarMenuFixtures({ session: (me) => {
           heldMe = { ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
             context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
@@ -102,15 +109,22 @@ const run = async (browser, scenario, width) => {
         }) })
       }
       if (path === '/api/auth/tenant-handoff') {
-        assert.equal(headers['x-nessie-account-slot'], SLOT_A, 'mint identifies the selected source account')
-        assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
+        assert.equal(headers['x-nessie-account-slot'], selectedSlot, 'mint identifies the selected source account')
+        assert.ok(headers.cookie?.includes(`nessie_refresh_${selectedSlot}=family-a-cookie`))
         assert.equal(request.postDataJSON().targetOrigin, TENANT)
         handoffs += 1
         return json(route, { proof: `synthetic-target-account-a-proof-${handoffs}` })
       }
+      if (path === '/api/auth/providers' && renewalCode) return json(route, [
+        { providerId: 'uoa', type: 'uoa', label: 'Continue with UOA', enabled: true, autoRedirect: false },
+      ])
       if (path === '/api/auth/refresh') {
         const body = request.postDataJSON()
         if (!body?.handoff) {
+          ordinaryRefreshes += 1
+          if (renewalCode && !exchanges) return route.fulfill({ status: 403,
+            json: { error: { code: renewalCode, message: 'Sign in again and select this team to continue.' } },
+            headers: cors(request) })
           if (headers.origin === TENANT) ordinaryDestinationRefreshes += 1
           return error(route)
         }
@@ -128,32 +142,40 @@ const run = async (browser, scenario, width) => {
         }
         assert.equal(headers.origin, TENANT)
         assert.equal(headers['x-nessie-account-slot'], undefined, 'the destination cannot invent a slot')
-        assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
+        assert.ok(headers.cookie?.includes(`nessie_refresh_${selectedSlot}=family-a-cookie`))
         assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_B}=family-b-cookie`))
         assert.equal(body.handoff, `synthetic-target-account-a-proof-${handoffs}`)
         assert.equal(new URL(request.frame().url()).hash, '', 'framework removes the proof before redemption')
         emptyDestinationAtRedemption = await request.frame().evaluate(() => localStorage.getItem('nessie.admin.token')) === null
         assert.equal(emptyDestinationAtRedemption, scenario !== 'stale',
           'only the stale-session case starts with a destination bearer')
-        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: SLOT_A })
+        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: selectedSlot })
       }
       if (path === '/api/auth/providers/uoa/authorize') {
         authorizations += 1
         assert.equal(url.searchParams.get('redirectUri'), `${APP}/login`)
-        assert.equal(url.searchParams.get('teamHint'), TARGET.teamId)
+        assert.equal(url.searchParams.get('teamHint'), renewalCode ? null : TARGET.teamId)
         assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
         return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
       }
-      if (path === '/api/auth/session' && reauthorizing) {
+      if (path === '/api/auth/session' && (reauthorizing || renewalCode)) {
         exchanges += 1
         assert.equal(request.postDataJSON().organizationId, TARGET.organizationId)
         await exchangeGate
         assert.deepEqual(request.postDataJSON().expectedTeam,
-          { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+          renewalCode ? undefined : { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        if (renewalCode) {
+          heldMe = fixture.me()
+          selectedSlot = headers['x-nessie-account-slot']
+          assert.ok(selectedSlot && selectedSlot !== SLOT_A && selectedSlot !== SLOT_B,
+            'interactive sign-in creates its own selected cookie slot')
+          await context.addCookies([{ name: `nessie_refresh_${selectedSlot}`, value: 'family-a-cookie',
+            domain: 'api.nessie.test', path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
+        }
         serverTeam = 'target'
         heldMe = { ...heldMe, context: { ...heldMe.context, teamId: TARGET_TEAM },
           uoaTeams: [{ ...SOURCE, active: false }, { ...TARGET, active: true }] }
-        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: SLOT_A })
+        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: selectedSlot })
       }
       if (path === '/api/auth/uoa/team') {
         if (reauthorizing) return route.fulfill({ status: 403,
@@ -168,7 +190,7 @@ const run = async (browser, scenario, width) => {
         if (scenario === 'return-validation' && url.searchParams.get('host') === 'acme.nessie.test'
           && headers.origin === APP) { validationStarted(); await validationGate }
         return json(route, url.searchParams.get('host') === 'nessie.test'
-          ? { kind: null, ...(['shared-entry', 'return-validation'].includes(scenario)
+          ? { kind: null, ...(['shared-entry', 'return-validation', 'renewal-proof', 'renewal-team'].includes(scenario)
             ? { teamHostBaseDomain: 'nessie.test', signInOrigin: APP } : {}) }
           : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
             signInOrigin: APP })
@@ -212,9 +234,51 @@ const run = async (browser, scenario, width) => {
   })
   const page = await context.newPage()
   await page.routeWebSocket('**/*', (socket) => socket.onMessage(() => {}))
+  page.on('pageerror', (error) => console.error(`Fixture page error: ${error.message}`))
+  page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
+  page.on('requestfailed', (request) => console.error(`Fixture request failed: ${request.url()} ${request.failure()?.errorText}`))
   page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(120_000)
   try {
+    if (renewalCode) {
+      const rejected = page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 403, { timeout: 120_000 }).catch((error) => error)
+      await page.goto(`${TENANT}${recoveryPath}`)
+      const rejection = await rejected
+      if (rejection instanceof Error) throw rejection
+      if (before) {
+        await page.getByText('Opening your team…', { exact: true }).waitFor()
+        await page.screenshot({ path: resolve(SHOTS, `${scenario}-waiting-${width}.png`) })
+        await page.getByText('Your access could not be checked right now.', { exact: false }).waitFor({ timeout: 45_000 })
+        assert.ok(ordinaryRefreshes > 2, 'base revision retries the definitive refusal')
+        await page.screenshot({ path: resolve(SHOTS, `${scenario}-error-${width}.png`) })
+        return
+      }
+      await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-entry-${width}.png`) })
+      assert.equal(ordinaryRefreshes, 1, 'the tenant settles after one refused renewal')
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+      await page.getByRole('button', { name: 'Continue with UOA', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-login-${width}.png`) })
+      assert.equal(ordinaryRefreshes, 2, 'canonical restoration also settles after one refusal')
+      await page.getByRole('button', { name: 'Continue with UOA', exact: true }).click()
+      await page.waitForURL((url) => url.origin === PROVIDER)
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-provider-${width}.png`) })
+      const exchanging = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')
+      await page.getByRole('link', { name: 'Continue', exact: true }).click()
+      await exchanging
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-callback-${width}.png`) })
+      releaseExchange()
+      await page.waitForURL(`${TENANT}${recoveryPath}`)
+      await page.locator('.admin-shell').waitFor()
+      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      await page.getByText('To do', { exact: true }).waitFor()
+      assert.equal(authorizations, 1)
+      assert.equal(exchanges, 1)
+      assert.equal(handoffs, 1)
+      assert.equal(redemptions, 1)
+      await page.screenshot({ path: resolve(SHOTS, `${scenario}-board-${width}.png`), fullPage: true })
+      return
+    }
     if (scenario === 'invalid') {
       await page.goto(`${TENANT}/design/channels#nessie-handoff=synthetic-refused-proof`)
       await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
@@ -315,6 +379,10 @@ const run = async (browser, scenario, width) => {
     assert.equal(await page.locator('.admin-shell').count(), scenario === 'invalid' ? 0 : 1)
     await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
     await page.screenshot({ path: resolve(SHOTS, `${scenario}-${width}.png`), fullPage: true })
+  } catch (error) {
+    await page.screenshot({ path: resolve(SHOTS, `${scenario}-failed-${width}.png`) }).catch(() => undefined)
+    console.error((await page.locator('body').innerText().catch(() => '')).slice(0, 2000))
+    throw error
   } finally {
     closing = true
     releaseValidation()
@@ -328,7 +396,7 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
-    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation']
+    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation', 'renewal-proof', 'renewal-team']
   const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
   for (const width of widths) for (const scenario of scenarios) {
     await run(browser, scenario, width)

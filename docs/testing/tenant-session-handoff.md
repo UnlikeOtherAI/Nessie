@@ -34,7 +34,7 @@ modern HttpOnly cookies exist only at the synthetic API origin. Initial
 bearer/slot storage is injected only at the canonical source origin except for
 the explicit stale-session and wrong-account cases at the destination.
 
-At desktop and phone widths the eighteen scenarios prove: a team-picker switch
+At desktop and phone widths the twenty-two scenarios prove: a team-picker switch
 reaches the verified tenant; a signed-out tenant's Sign in action returns via
 the already authenticated canonical origin; and an invalid incoming proof
 never restores an unrelated account saved at the destination, including after
@@ -52,6 +52,14 @@ exact selected slot, one redemption under StrictMode,
 and fragment cleanup before screenshots. No proof is written to screenshots
 or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.
+
+The two renewal-refusal cases begin with a stale bearer on both origins and
+an API `403 UOA_SESSION_REQUIRED` or `SSO_TEAM_REAUTH_REQUIRED`. Each origin
+tries renewal once, then offers sign-in. The journey continues through the
+canonical login, organization-scoped provider, callback and one handoff back
+to the original project board. Use `NESSIE_TENANT_HANDOFF_SCENARIOS` to select
+cases in the headless Chromium runner. `NESSIE_TENANT_RECOVERY_BEFORE=1` captures the old curtain and
+30-second failure state against the base client implementation.
 
 Screenshots default to `tmp/tenant-handoff-ui`. Set
 `NESSIE_TENANT_HANDOFF_EVIDENCE` to an absolute durable directory before worktree

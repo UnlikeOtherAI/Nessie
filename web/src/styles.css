@@ -1525,10 +1525,11 @@ button {
   padding-top: 8px;
 }
 
-/* Include the tour's vertical centring in the gap: lift both columns together
-   by about 30% of the space below the teams, only when that rail is present. */
+/* Tighten the tour's vertical centring without lifting its transparent hit
+   areas into the team cards. The teams section leaves 48px below its cards;
+   the lift cannot exceed that space, even in a very tall viewport. */
 .n-teams + .n-hero .n-tour-grid {
-  margin-top: min(-17px, calc(70px - 15svh));
+  margin-top: max(-48px, min(-17px, calc(70px - 15svh)));
 }
 
 /* ---------------------------------------------------------------- teams ---
