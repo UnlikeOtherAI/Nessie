@@ -52,27 +52,28 @@ try {
         await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
         const table = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Tickets', exact: true }) }).last()
         await table.waitFor().catch(async (error) => {
-          await page.screenshot({ path: resolve(output, `${width}-${host}-${tableState}-failure.png`) })
+          await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${width}-${host}-${tableState}-failure.png`) })
           console.error(await page.locator('body').innerText(), errors, fixture.requests)
           throw error
         })
         await waitForStackSettled(page)
+        await page.evaluate(() => document.fonts.ready)
         assert.equal(await table.locator('tbody tr').count(), tableState === 'empty' ? 0 : 8)
         if (tableState === 'populated') {
           assert.match(await table.locator('tbody td').first().getAttribute('title'), /deliberately long reference/)
           assert.ok((await table.locator('tbody td').nth(1).textContent()).includes('2026'))
         }
         const name = `${width}-${host}-${tableState}`
-        await page.screenshot({ path: resolve(output, `${name}-inline.png`) })
+        await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-inline.png`) })
         if (tableState === 'populated') {
           await table.locator('..').evaluate((viewport) => viewport.scrollTo({ top: viewport.scrollHeight, left: viewport.scrollWidth }))
-          await page.screenshot({ path: resolve(output, `${name}-scrolled.png`) })
+          await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-scrolled.png`) })
           await table.locator('..').evaluate((viewport) => viewport.scrollTo({ top: 0, left: 0 }))
         }
         await page.getByRole('button', { name: 'Expand Delivery evidence', exact: true }).last().click()
         const dialog = page.getByRole('dialog', { name: 'Delivery evidence', exact: true })
         await dialog.waitFor()
-        await page.screenshot({ path: resolve(output, `${name}-expanded.png`) })
+        await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-expanded.png`) })
         await page.keyboard.press('Escape')
         await dialog.waitFor({ state: 'hidden' })
         assert.deepEqual(errors, [])
