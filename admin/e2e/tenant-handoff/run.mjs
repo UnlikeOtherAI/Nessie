@@ -108,10 +108,11 @@ const run = async (browser, scenario, width) => {
         if (scenario === 'throttled' && redemptions === 1) {
           throttledAt = Date.now()
           return route.fulfill({ status: 429, json: { error: { code: 'RATE_LIMITED' } },
-            headers: { ...cors(request), 'retry-after': '2' } })
+            headers: { ...cors(request), 'retry-after': '5' } })
         }
+        if (scenario === 'throttled' && handoffs === 1) return error(route)
         if (scenario === 'throttled') {
-          assert.ok(Date.now() - throttledAt >= 2_000, 'no request before Retry-After')
+          assert.ok(Date.now() - throttledAt >= 5_000, 'no request before Retry-After')
           assert.equal(handoffs, 2, 'the source issues a fresh proof after the cooldown')
         }
         assert.equal(headers.origin, TENANT)
@@ -186,7 +187,16 @@ const run = async (browser, scenario, width) => {
         await page.getByRole('menu').getByRole('button', { name: 'KiloMayo', exact: true }).click()
       } else {
         await page.goto(`${TENANT}/channels`)
+        await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+        if (scenario === 'throttled') await page.screenshot({ path: resolve(SHOTS, `entry-${width}.png`) })
+        const paused = scenario === 'throttled'
+          ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 429)
+          : null
         await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+        if (paused) {
+          await paused
+          await page.screenshot({ path: resolve(SHOTS, `waiting-${width}.png`) })
+        }
       }
       await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
       await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
