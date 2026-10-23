@@ -94,8 +94,8 @@ separate affected group.
 | Agents list | Wide inline and phone More with Store/Automations/Site Agents/New agent. |
 | Agent detail | Editable shared agent with Publish/Open conversation; read-only shared agent with Copy/Open conversation; private/built-in branches remain conditional. |
 | Channel header | Joinable channel with Favorite/Join; joined channel; agent and private-assistant conversations with generated tool actions; self-conversation Browser where offered. User-to-user DM without tools already follows rank order. |
-| CRM directory | Business/location directories with Fields and Add; read-only/no-Add branches have no reordered pair. |
-| Workflow designer | New workflow (Test/Create); version conflict (Test/Take theirs/Keep mine). Saved nonconflicting workflow has only Test. |
+| CRM directory | Businesses and a scoped object directory with Fields and Add. The role-only Locations route publishes only Add, so it has no reordered pair. |
+| Workflow designer | Excluded: native single navigation renders the actionless larger-screen guard. Designer availability requires split navigation, which disables native page-header publication. |
 | Platform skills | Skill root/folder with Details/Check/Publish; published state adds Unpublish; folder state adds folder Details/Archive. Skill home already follows priority. |
 | Connected mailbox | Compose-capable mailbox Refresh/New email inline and overflow; no-compose or open single-phone thread lacks that pair. |
 | Project dashboard | Normal and editing, with/without Delete entitlement, inline and More. |
@@ -108,7 +108,10 @@ Three syntax candidates are excluded from native impact: FileNodeViewer,
 PagePreview and PageEditor pass `bottomActions` to KnowledgePane. Those render
 through the web-only ResponsivePageHeader action bar; only KnowledgePane's
 separate `actions` property is published by ScreenHeader. They do not require
-native recapture for a partition-helper-only change. Knowledge's draft Save
+native recapture for a partition-helper-only change. Workflow designer is also
+excluded: `designer-availability.ts` requires split navigation, while
+`mobile-shell.ts` publishes native page headers only for single navigation.
+The actual phone guard has no actions. Knowledge's draft Save
 splice and all generated chat-tool entries were explicitly reviewed.
 
 ## Native prerequisite and check status
