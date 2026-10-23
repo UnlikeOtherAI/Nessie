@@ -38,7 +38,7 @@ lists feature-specific implementations and their exact locations.
 | List actions | `shared/ListToolbar.tsx`, `PaginationFooter.tsx`, `ActionToolbar.tsx` | Search/filter, zero/one/multiple pages, disabled actions | List pages; pagination belongs in the page footer. |
 | Fields | `shared/FormControls.tsx`, `FormField.tsx`, `FormFieldError.tsx` | Input/select/textarea; compact/default; mono; disabled, invalid and described | Production fields inherit field context for labels/errors. Native HTML semantics remain intact. |
 | Actions | `.admin-button` in `styles.css`, `shared/FormActions.tsx` | Primary, secondary, destructive, disabled, pending | Shared CSS is canonical even without a Button component. Do not extract merely to rename a class. |
-| Selection | `primitives/Checkbox.tsx`, `Switch.tsx`, `TabBar.tsx`, `shared/ChoiceGroup.tsx`, `ScopeSelect.tsx` | Checked/mixed/disabled; tabs/radio; overflow collapse; selected scope | Tabs persist through `useTabParam`; scopes and tabs have different semantics. |
+| Selection | `primitives/Checkbox.tsx`, `Switch.tsx`, `TabBar.tsx`, `shared/ChoiceGroup.tsx`, `ScopeSelect.tsx` | Checkbox checked/unchecked/disabled; Switch also mixed; tabs/radio; overflow collapse; selected scope | Tabs persist through `useTabParam`; scopes and tabs have different semantics. |
 | Identity | `primitives/IdentityTile.tsx`, `shared/UserAvatar.tsx`, `AgentAvatar.tsx`, `ProjectAvatar.tsx`, `TeamAvatar.tsx` | Image, initials, emoji; sizes, presence, unread | Domain adapters share geometry. Brand and OS marks are legitimate identities. |
 | Status | `primitives/Pill.tsx`, `LabelPill.tsx`, `Notice.tsx`, `PresenceBadge.tsx`, `UnreadBadge.tsx` | Semantic tone, count, icon, absent/zero state | Domain pills supply meanings. Do not replace distinct statuses with one generic label. |
 | Feedback | `shared/QueryState.tsx`, `EmptyState.tsx`, `SaveStatus.tsx`, `primitives/Skeleton.tsx` | Loading, empty, error/retry, saving/saved | Skeleton variants follow route composition. Empty states require a next action when available. |
@@ -72,3 +72,22 @@ Vite fixture convention. It must be opt-in, absent from ordinary bundles and
 navigation, and reusable for headless screenshots. Start with fields, lists,
 identity, feedback and overlays; complex feature fixtures remain beside their
 features rather than copying their business logic into a giant gallery.
+
+## Runnable preview
+
+Run the admin dev server with `NESSIE_UI_CATALOG_E2E_FIXTURE=1`, then open
+`/e2e/ui-catalog/index.html`. Use `?family=controls` (or selection, status,
+identity, containers, lists, feedback, navigation, overlays). Overlay state
+`&state=open` starts the real Dialog open. The fixture imports production
+components and CSS; its plain HTML heading/navigation only indexes examples.
+It is not linked from product navigation and is excluded from ordinary builds.
+
+Run `pnpm --filter @nessie/admin test:e2e:ui-catalog` against that server with
+`UI_CATALOG_BASE_URL` and `UI_CATALOG_SCREENSHOTS` set. The screenshot directory
+must be outside the worktree. The headless runner captures every family at
+1280 and 390 pixels, plus open dialog/menu states, and checks validation wiring
+and basic interactions. These are new preview screens with no prior equivalent.
+
+Complex journeys remain in `admin/e2e/`: `workflow-designer`, `board-list`,
+`attachment-viewer`, `sidebar-menus`, `screen-bar`, and `newsletter`. Their own
+runners exercise feature logic; the catalog does not duplicate that logic.
