@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createDashboardFixture, dashboardPath, ids } from './fixtures.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, htmlId } from '../document-reader/fixtures.mjs'
 
-const output = resolve(process.env.NESSIE_TABLE_EVIDENCE_DIR || 'e2e/screenshots/dashboard-tables')
+const evidenceDir = process.env.NESSIE_TABLE_EVIDENCE_DIR
+assert.ok(evidenceDir && isAbsolute(evidenceDir), 'NESSIE_TABLE_EVIDENCE_DIR must be an absolute external path')
+const output = resolve(evidenceDir)
+const fromCheckout = relative(REPO_ROOT, output)
+assert.ok(fromCheckout === '..' || fromCheckout.startsWith(`..${sep}`) || isAbsolute(fromCheckout),
+  'Screenshot evidence must live outside the checkout')
 const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
