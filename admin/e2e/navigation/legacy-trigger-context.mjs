@@ -48,7 +48,7 @@ try {
       if (path === '/api/triggers') return route.fulfill({ json: { data: [trigger] } })
       if (path === `/api/triggers/${triggerId}`) return route.fulfill({ json: { data: trigger } })
       if (path.startsWith(`/api/triggers/${triggerId}/`)) return route.fulfill({
-        json: { data: [], meta: { hasMore: false, nextCursor: null, total: 0 } },
+        json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } },
       })
       return fixture.respond(route)
     })
@@ -72,12 +72,14 @@ try {
     await page.goto(`${ADMIN_URL}/admin/automations?trigger=${triggerId}`, { waitUntil: 'domcontentloaded' })
     await page.waitForURL(`**${detailPath}`)
     await page.getByRole('heading', { name: trigger.name, exact: true }).last().waitFor()
+    await page.getByText('No deliveries yet.', { exact: true }).last().waitFor()
     await screenshot('canonical-detail')
     const observed = await page.evaluate(() => ({ state: history.state?.usr, length: history.length }))
     assert.equal(observed.length, lengthBefore + 1, 'automatic redirect must replace the legacy entry')
     assert.deepEqual(observed.state ?? null, before ? null : incoming)
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: trigger.name, exact: true }).last().waitFor()
+    await page.getByText('No deliveries yet.', { exact: true }).last().waitFor()
     assert.deepEqual(await page.evaluate(() => history.state?.usr ?? null), before ? null : incoming)
     await screenshot('reloaded-detail')
     await page.goBack({ waitUntil: 'domcontentloaded' })
