@@ -21,8 +21,10 @@ try {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
         locale: 'en-GB', reducedMotion: 'reduce' })
       await context.addInitScript(() => {
-        localStorage.setItem('nessie.theme.choice', 'nebula')
-        localStorage.setItem('nessie.theme.applied', 'nebula')
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          localStorage.setItem('nessie.theme.choice', 'nebula')
+          localStorage.setItem('nessie.theme.applied', 'nebula')
+        }
       })
       const errors = []
       context.on('page', page => page.on('pageerror', error => errors.push(String(error))))
