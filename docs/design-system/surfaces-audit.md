@@ -15,7 +15,7 @@ navigation or overlay mechanics.
 | Record tables | `shared/DataTable` | Sorting, loading skeletons, empty content, fixed/auto layout, responsive hidden columns, phone stacking, row opening, explicit inline disclosure | Agent, computer, contact, newsletter and trigger tables. Semantic document tables remain content. |
 | Table viewport | `shared/ExpandableTable` | Inline horizontal viewport and expanded dialog | Owns expansion around DataTable and dashboard tables. |
 | Record lists | `shared/RowList` (`RowList`, `Row`) | Static/link/button rows; selected/disabled; Finder pill, grid, drag/drop and listbox states | Non-tabular records. Finder selection is a deliberate interaction variant, not a second generic list. |
-| Object cards | `shared/Card` | Row/section spacing, default/attention tone, div/article/section semantics; development nesting guard | `.admin-card` owns visual styling. Raw use alone does not prove duplicate styling; Card adds nesting context that child lists read. |
+| Object cards | `shared/Card` | Row/section spacing, default/attention tone, div/article/aside/section semantics; development nesting guard | `.admin-card` owns visual styling. Raw use alone does not prove duplicate styling; Card adds nesting context that child lists read. |
 | Page sections | `shared/PageBody` (`Section`) | Heading, description, actions, content | A heading group does not require an object frame. |
 | Facts and metrics | `shared/KeyValueList`, `shared/StatTile` | Key/value grid or rows; metrics inside/outside cards | Both respect Card context. Domain-specific metric meaning remains with the feature. |
 | Page geometry | `shared/PageBody` (`PageBody`, `PageFooter`), `shared/SettingsPanel` | Scroll body, pinned footer; hosted settings tab | Pagination belongs in PageFooter; shared gutters belong to the frame. |
@@ -60,7 +60,7 @@ navigation or overlay mechanics.
 - `features/channels/panels/ChannelAgentsPanel.tsx:28` is an interactive
   card; `features/executors/home/DownloadTiles.tsx:31` changes padding by
   density; Todo cards use clipped overflow. Card currently accepts only
-  div/article/section and fixed spacing. Preserve these variants until their
+  div/article/aside/section and fixed spacing. Preserve these variants until their
   behavior can be represented without incidental redesign.
 - `shared/SettingsPanel.tsx:101` forwards header metadata slots. The UI
   skill describes those slots as forbidden while the shared header supports

@@ -19,7 +19,9 @@ import { ExpandableTable } from './ExpandableTable'
  * re-queries; a table that re-sorts the page it happens to be holding lies
  * about the rows it is not holding.
  *
- * It owns its own frame and is never placed inside a `Card`.
+ * Record presentation owns its frame and is never placed inside a `Card`.
+ * Embedded presentation leaves the frame to its bounded host and uses compact,
+ * sticky headings and truncated cells while sharing column and row semantics.
  */
 
 export type SortOrder = 'asc' | 'desc'

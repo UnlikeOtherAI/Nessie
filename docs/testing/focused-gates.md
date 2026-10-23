@@ -820,8 +820,9 @@ field validation, interactive selection, and dialog/menu states.
 ## Shared embedded tables
 
 Run `node e2e/dashboard-designer/tables.mjs` from `admin/` locally and headless
-for embedded DataTable presentation changes. The actual project dashboard and
-channel dashboard workspace use the same deterministic dataset at 1280px and
+for embedded DataTable presentation changes. The actual project dashboard,
+channel dashboard workspace, message embed and Documents reader use the same
+deterministic dataset at 1280px and
 390px: populated/empty, long text, dates, numeric sorting, row limit notice,
 inline and expanded dialog. Set `NESSIE_TABLE_EVIDENCE_DIR` outside the checkout
 for durable screenshots. Compare the same fixture against the base product
