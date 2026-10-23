@@ -26,7 +26,15 @@ await new Promise((done, reject) => {
 })
 const vite = await createViteServer({
   root: resolve(root, 'admin'), configFile: resolve(root, 'admin/vite.config.ts'),
-  plugins: [{ name: 'native-header-fixture-session', transformIndexHtml: seedFixtureHtml }],
+  plugins: [{ name: 'native-header-fixture-session', transformIndexHtml: seedFixtureHtml,
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (request.url !== '/') { next(); return }
+        response.writeHead(302, { location: dashboardPath })
+        response.end()
+      })
+    },
+  }],
 })
 await vite.listen()
 assert.equal(await fetch(`http://127.0.0.1:${ports.api}/health`).then(response => response.text()),

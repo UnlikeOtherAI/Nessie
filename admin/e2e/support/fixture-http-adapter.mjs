@@ -14,6 +14,7 @@ export const fixtureHttpHandler = (fixture) => async (incoming, outgoing) => {
       url: () => url,
       method: () => incoming.method ?? 'GET',
       headers: () => incoming.headers,
+      postData: () => body || null,
       postDataJSON: () => body ? JSON.parse(body) : null,
     }
     await fixture.respond({
