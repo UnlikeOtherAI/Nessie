@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { useOpenRoute } from '../../src/navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../src/navigation/PhoneNavigationContext'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation, useOutlet } from 'react-router-dom'
+import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider, type ShellState } from '../../src/providers/ShellStateContext'
@@ -28,9 +29,19 @@ const FixtureHistory = () => {
   return null
 }
 
+const FixtureOutlet = () => {
+  const outlet = useOutlet()
+  const location = useLocation()
+  return new URLSearchParams(window.location.search).get('retained') === '1'
+    ? <div className="h-screen"><PhoneNavigationViewport pathname={location.pathname}>
+      {outlet}
+    </PhoneNavigationViewport></div>
+    : <Outlet />
+}
+
 /** The production Back/ledger providers around route-driven consumer fixtures. */
 export const NavigationFixtureFrame = () => (
   <LocalBackProvider><PhoneNavigationProvider><FixtureHistory /><ShellStateProvider value={shell}>
-    <Outlet />
+    <FixtureOutlet />
   </ShellStateProvider></PhoneNavigationProvider></LocalBackProvider>
 )

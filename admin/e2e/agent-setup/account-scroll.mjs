@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const phase = process.env.MODEL_NAV_PHASE ?? 'after'
+const directory = process.env.MODEL_NAV_EVIDENCE_DIR
+assert.ok(directory)
+const server = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  browser = await launchBrowser()
+  const context = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true,
+    locale: 'en-GB', reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  page.setDefaultTimeout(30_000)
+  const errors = []
+  page.on('pageerror', error => errors.push(String(error)))
+  const trace = []
+  const sample = async label => {
+    const state = await page.evaluate(() => {
+      const store = document.querySelector('[data-testid="agent-store-page"]')
+      const scroll = store?.querySelector('.overflow-y-auto')
+      if (scroll && !scroll.dataset.probeIdentity) scroll.dataset.probeIdentity = crypto.randomUUID()
+      return { scrollTop: scroll?.scrollTop ?? null, identity: scroll?.dataset.probeIdentity ?? null,
+        path: window.__agentStoreRouter.state.location.pathname,
+        search: window.__agentStoreRouter.state.location.search,
+        forms: document.querySelectorAll('[data-testid="install-listing-form"]').length }
+    })
+    trace.push({ label, ...state })
+    console.log(label, JSON.stringify(state))
+  }
+  await page.goto(`${ADMIN_URL}/e2e/agent-store/index.html?navigation=1&unlinked=1&retained=1`)
+  await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+  const form = page.getByTestId('install-listing-form')
+  await form.getByLabel('Name').fill('Retained install draft')
+  await sample('before-accounts')
+  await form.getByRole('link', { name: 'Connected accounts', exact: true }).press('Enter')
+  await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
+  await sample('at-accounts')
+  await page.evaluate(() => window.__fixtureHistoryBack())
+  await page.getByTestId('agent-store-page').waitFor()
+  await page.waitForFunction(() => !document.querySelector('[data-phone-navigation-phase]'))
+  await sample('after-history-back')
+  if (await form.count() === 0) {
+    await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+  }
+  await sample('before-cancel')
+  await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await form.waitFor({ state: 'detached' })
+  await sample('after-cancel')
+  assert.deepEqual(errors, [])
+  await mkdir(directory, { recursive: true })
+  await writeFile(resolve(directory, `${phase}-retained-scroll.json`), JSON.stringify({ phase, trace, errors }, null, 2))
+} finally {
+  await browser?.close()
+  await stopProcess(server)
+}
