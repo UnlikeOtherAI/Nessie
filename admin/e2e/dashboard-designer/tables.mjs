@@ -17,7 +17,7 @@ try {
   for (const width of [1280, 390]) {
     for (const host of ['project', 'channel']) {
       for (const tableState of ['populated', 'empty']) {
-        const fixture = createDashboardFixture({ tableState })
+        const fixture = createDashboardFixture({ tableState, workspaceChannel: host === 'channel' })
         const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
         await context.addInitScript(() => {
           localStorage.setItem('nessie.admin.token', 'dashboard-eval')
