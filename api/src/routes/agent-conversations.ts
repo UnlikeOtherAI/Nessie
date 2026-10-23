@@ -84,6 +84,7 @@ export const registerAgentConversationRoutes = (
     const read = summary ? listAgentConversationSummariesForUser : listAgentConversationsForUser
     const page = await read(prisma, {
       uoaReadScope: requestUoaReadOf(actorContext),
+      uoaReadDeps: deps.uoaReadDeps,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       agentId,
       channelId: query.channelId,

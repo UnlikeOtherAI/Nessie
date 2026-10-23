@@ -63,7 +63,9 @@ test('the API knowledge adapter carries finite admission scope and reuses live p
   let expectedScope: ReturnType<typeof beginRequestUoaRead> | undefined = beginRequestUoaRead(requestActor)
   t.after(() => retireRequestUoaRead(requestActor))
   const { createKnowledgeAccess } = await import('../src/routes/knowledge-base-access.js')
+  const uoaReadDeps = { assuranceResolver: async () => 'scoped-proof' }
   const access = createKnowledgeAccess({
+    uoaReadDeps,
     knowledgeProvider: {} as never,
     prisma: {
       agent: { findMany: async () => [] },
@@ -80,8 +82,9 @@ test('the API knowledge adapter carries finite admission scope and reuses live p
       assert.equal(authority?.teamId, expectedTeamId)
       return { kind: 'user', scopes: [], userId, teamId: expectedTeamId }
     },
-    resolveLiveEntitlements: async (_prisma, input) => {
+    resolveLiveEntitlements: async (_prisma, input, deps) => {
       assert.equal(input.uoaReadScope, expectedScope)
+      assert.equal(deps, uoaReadDeps)
       assert.equal(input.organizationId, organizationId)
       assert.equal(input.userId, userId)
       assert.equal(input.uoaIdentity, requestActor.actionContext.uoaIdentity)
