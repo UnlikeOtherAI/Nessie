@@ -191,7 +191,7 @@ test('a fixed table gives its trailing Open column a width of its own', () => {
   const openHeader = /<th[^>]*style="width:([^"]+)"[^>]*><span class="sr-only">Open<\/span><\/th>/
   // A fixed table shares what is left between the columns without a width, so
   // an unsized Open column would take an equal share — half the row on a phone.
-  assert.equal(openHeader.exec(table('fixed'))?.[1], '4rem')
+  assert.equal(openHeader.exec(table('fixed'))?.[1], 'calc(2rem + var(--table-row-open-target, 2rem))')
   // An auto table sizes it to the chevron already.
   assert.doesNotMatch(table('auto'), openHeader)
 })
