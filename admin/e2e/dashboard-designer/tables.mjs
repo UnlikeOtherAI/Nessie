@@ -70,13 +70,21 @@ try {
         }
         const name = `${width}-${host}-${tableState}`
         await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-inline.png`) })
-        await writeFile(resolve(output, `${name}-geometry.json`), JSON.stringify(await table.evaluate((element) =>
-          [...element.querySelectorAll('th, td')].map((cell) => {
+        await writeFile(resolve(output, `${name}-geometry.json`), JSON.stringify(await table.evaluate((element) => {
+          const measure = () => [...element.querySelectorAll('caption, th, td')].map((cell) => {
             const rect = cell.getBoundingClientRect()
             const style = getComputedStyle(cell)
-            return { text: cell.textContent, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+            return { tag: cell.tagName, text: cell.textContent, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
               font: style.font, lineHeight: style.lineHeight, padding: style.padding, border: style.border }
-          })), null, 2))
+          })
+          const cells = measure()
+          const caption = element.querySelector('caption')
+          const previousDisplay = caption?.style.display
+          if (caption) caption.style.display = 'none'
+          const withoutCaption = measure()
+          if (caption) caption.style.display = previousDisplay
+          return { cells, withoutCaption }
+        }), null, 2))
         if (tableState === 'populated') {
           await table.locator('..').evaluate((viewport) => viewport.scrollTo({ top: viewport.scrollHeight, left: viewport.scrollWidth }))
           await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-scrolled.png`) })
