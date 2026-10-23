@@ -50,6 +50,7 @@ const SCREENS = [
 const only = process.env.CONTACT_ONLY?.split(',').map((name) => name.trim()).filter(Boolean) ?? []
 const screens = only.length > 0 ? SCREENS.filter((screen) => only.includes(screen.name)) : SCREENS
 const flow = process.env.CONTACT_FLOW !== '0'
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 const widths = (process.env.CONTACT_WIDTHS ?? '1280,390').split(',').map(Number)
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
@@ -98,6 +99,17 @@ try {
         await see(tab, screen.headline, 120_000)
       }
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open })
+      if (screen.name === 'dialog-new-form') {
+        const dialog = tab.getByRole('dialog', { name: 'New contact form', exact: true })
+        const create = dialog.getByRole('button', { name: 'Create form', exact: true })
+        assert.equal(await create.isDisabled(), !expectInlineValidation)
+        if (expectInlineValidation) {
+          await create.click()
+          assert.equal(await dialog.getByRole('textbox', { name: /^Name/ }).getAttribute('aria-invalid'), 'true')
+          await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+        }
+        await shoot(tab, `dialog-new-form-empty-submit-${width}.png`)
+      }
     }
 
     if (flow) {
@@ -106,6 +118,12 @@ try {
       await see(tab, 'Let people write to you from your website')
       await tab.locator('main').getByRole('button', { name: 'New contact form' }).first().click()
       const dialog = tab.getByRole('dialog')
+      await dialog.getByRole('button', { name: 'Create form', exact: true }).click()
+      if (expectInlineValidation) {
+        assert.equal(await dialog.getByRole('textbox', { name: /^Name/ }).getAttribute('aria-invalid'), 'true')
+        await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+      }
+      await shoot(tab, `flow-empty-name-${width}.png`)
       await dialog.getByRole('textbox', { name: /^Name/ }).fill('Spring fair')
       await dialog.getByRole('combobox', { name: /^People join/ }).getByRole('option', { name: 'Its own new list: Spring fair' })
         .waitFor({ state: 'attached', timeout: 60_000 })

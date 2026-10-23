@@ -1,6 +1,7 @@
 {
   "forms": {
     "invalidField": "Prüfen Sie dieses Feld.",
+    "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
     "actionFailed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
     "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
@@ -367,7 +368,7 @@
   "siteAgent": {
     "tabs": "Hilfe und Chat",
     "chat": "Chat",
-    "intro": "Frag mich zu dieser Seite oder zu etwas anderem.",
+    "intro": "Was möchtest du tun?",
     "teaching": "Der Lernmodus ist aktiv. Anleitungen werden vor dem Speichern auf private Informationen geprüft.",
     "you": "Du",
     "agent": "Nessie",
@@ -378,7 +379,7 @@
     "saveProcedure": "Anleitung speichern",
     "saved": "Anleitung gespeichert.",
     "refused": "Diese Anleitung konnte nicht gespeichert werden. Entferne private Angaben und versuche es erneut.",
-    "placeholder": "Was möchtest du wissen…",
+    "placeholder": "Frag nach Hilfe…",
     "latestMessages": "Neueste Nachrichten",
     "message": "Nachricht",
     "stop": "Stoppen",

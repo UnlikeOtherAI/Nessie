@@ -226,6 +226,7 @@
     "periodLabel": "Zeitraum",
     "modeLabel": "Regel",
     "limitLabel": "Creditlimit",
+    "limitRequired": "Geben Sie ein Kreditlimit ein, bevor Sie dieses Budget hinzufügen.",
     "warnLabel": "Warnung bei %",
     "degradeProvider": "Ersatzanbieter",
     "degradeModel": "Ersatzmodell",

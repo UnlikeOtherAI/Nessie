@@ -50,6 +50,7 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
   // Only an item that does not exist yet keeps a draft: an existing one is saved within a moment.
   const { draft, setDraft, clear } = useDraft(draftKey('task-set-item', item ? null : `${setId}:new`), { initial })
   const [failure, setFailure] = useState<string | null>(null)
+  const [attempted, setAttempted] = useState(false)
   const preceding = usePagedList<TaskSetItemRecord>({ preferenceKey: 'task-set-prerequisites',
     path: `/api/task-sets/${setId}/items`, queryKey: taskSetKeys.items(setId), paramPrefix: 'prerequisites-',
   })
@@ -70,18 +71,30 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
     else writes.save({ values: next })
   }
   return (
-    <form className="grid gap-4" onBlur={item ? writes.flush : undefined} onSubmit={(event) => {
+    <form className="grid gap-4" noValidate onBlur={item ? writes.flush : undefined} onSubmit={(event) => {
       event.preventDefault()
       if (item || jsonInvalid) return
+      if (!draft.prompt.trim()) {
+        setAttempted(true)
+        return
+      }
       void submit.submit(draft).then((saved) => {
         if (!saved) return
         clear({ ...initial, clientKey: crypto.randomUUID() })
         onSaved()
       })
     }}>
-      <FormField error={submit.fieldErrors.prompt ?? (item && !draft.prompt.trim() ? t('item.instructionsRequired') : undefined)}
+      <FormField error={submit.fieldErrors.prompt ?? (!draft.prompt.trim()
+        ? item ? t('item.instructionsRequired') : attempted ? t('item.addInstructionsRequired') : undefined
+        : undefined)}
         label={t('item.instructions')} required>
-        <Textarea onChange={(event) => change({ prompt: event.target.value }, true)}
+        <Textarea onChange={(event) => {
+          if (event.target.value.trim()) {
+            setAttempted(false)
+            submit.reset()
+          }
+          change({ prompt: event.target.value }, true)
+        }}
           rows={4} value={draft.prompt} />
       </FormField>
       <FormField label={t('item.inputType')}>

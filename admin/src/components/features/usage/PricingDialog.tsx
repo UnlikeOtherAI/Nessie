@@ -35,11 +35,19 @@ const PricingForm = ({ onClose, replacing }: Omit<PricingDialogProps, 'open' | '
   const [output, setOutput] = useState(rateText(replacing?.outputPerMillion))
   const [cacheRead, setCacheRead] = useState(rateText(replacing?.cacheReadPerMillion))
   const [cacheWrite, setCacheWrite] = useState(rateText(replacing?.cacheWritePerMillion))
+  const [providerError, setProviderError] = useState<string | undefined>()
+  const [modelPatternError, setModelPatternError] = useState<string | undefined>()
+  const [rateErrors, setRateErrors] = useState<Record<string, string | undefined>>({})
   const [error, setError] = useState<string | null>(null)
 
   const submit = () => {
-    if (provider.trim() === '' || modelPattern.trim() === '') {
-      setError(t('pricing.requiredFields'))
+    const nextProviderError = provider.trim() === '' ? t('pricing.requiredFields') : undefined
+    const nextModelPatternError = modelPattern.trim() === '' ? t('pricing.requiredFields') : undefined
+    setProviderError(nextProviderError)
+    setModelPatternError(nextModelPatternError)
+    if (nextProviderError || nextModelPatternError) {
+      setRateErrors({})
+      setError(null)
       return
     }
     const rates = {
@@ -49,9 +57,16 @@ const PricingForm = ({ onClose, replacing }: Omit<PricingDialogProps, 'open' | '
       outputPerMillion: parseRate(output),
     }
     if (Object.values(rates).some((rate) => rate === 'invalid')) {
-      setError(t('pricing.invalidRates'))
+      setRateErrors({
+        cacheRead: rates.cacheReadPerMillion === 'invalid' ? t('pricing.invalidRates') : undefined,
+        cacheWrite: rates.cacheWritePerMillion === 'invalid' ? t('pricing.invalidRates') : undefined,
+        input: rates.inputPerMillion === 'invalid' ? t('pricing.invalidRates') : undefined,
+        output: rates.outputPerMillion === 'invalid' ? t('pricing.invalidRates') : undefined,
+      })
+      setError(null)
       return
     }
+    setRateErrors({})
     setError(null)
     save.mutate(
       {
@@ -78,26 +93,44 @@ const PricingForm = ({ onClose, replacing }: Omit<PricingDialogProps, 'open' | '
         {t('pricing.dialogDescription')}
       </p>
       <div className="grid items-start gap-3 sm:grid-cols-2">
-        <FormField help={t('pricing.providerHelp')} label={t('pricing.provider')} required>
-          <Input mono onChange={(event) => setProvider(event.target.value)} value={provider} />
+        <FormField error={providerError} help={t('pricing.providerHelp')} label={t('pricing.provider')} required>
+          <Input mono onChange={(event) => {
+            setProvider(event.target.value)
+            setProviderError(undefined)
+          }} value={provider} />
         </FormField>
-        <FormField help={t('pricing.modelHelp')} label={t('pricing.modelPattern')} required>
-          <Input mono onChange={(event) => setModelPattern(event.target.value)} value={modelPattern} />
+        <FormField error={modelPatternError} help={t('pricing.modelHelp')} label={t('pricing.modelPattern')} required>
+          <Input mono onChange={(event) => {
+            setModelPattern(event.target.value)
+            setModelPatternError(undefined)
+          }} value={modelPattern} />
         </FormField>
       </div>
       <p className="text-sm text-[color:var(--tx3)]">{t('pricing.currencyTokens')}</p>
       <div className="grid gap-3 sm:grid-cols-4">
-        <FormField label={t('pricing.inputRate')}>
-          <Input inputMode="decimal" onChange={(event) => setInput(event.target.value)} value={input} />
+        <FormField error={rateErrors.input} label={t('pricing.inputRate')}>
+          <Input inputMode="decimal" onChange={(event) => {
+            setInput(event.target.value)
+            setRateErrors((current) => ({ ...current, input: undefined }))
+          }} value={input} />
         </FormField>
-        <FormField label={t('pricing.outputRate')}>
-          <Input inputMode="decimal" onChange={(event) => setOutput(event.target.value)} value={output} />
+        <FormField error={rateErrors.output} label={t('pricing.outputRate')}>
+          <Input inputMode="decimal" onChange={(event) => {
+            setOutput(event.target.value)
+            setRateErrors((current) => ({ ...current, output: undefined }))
+          }} value={output} />
         </FormField>
-        <FormField label={t('pricing.cacheReadRate')}>
-          <Input inputMode="decimal" onChange={(event) => setCacheRead(event.target.value)} placeholder={t('pricing.inputRate')} value={cacheRead} />
+        <FormField error={rateErrors.cacheRead} label={t('pricing.cacheReadRate')}>
+          <Input inputMode="decimal" onChange={(event) => {
+            setCacheRead(event.target.value)
+            setRateErrors((current) => ({ ...current, cacheRead: undefined }))
+          }} placeholder={t('pricing.inputRate')} value={cacheRead} />
         </FormField>
-        <FormField label={t('pricing.cacheWriteRate')}>
-          <Input inputMode="decimal" onChange={(event) => setCacheWrite(event.target.value)} placeholder={t('pricing.inputRate')} value={cacheWrite} />
+        <FormField error={rateErrors.cacheWrite} label={t('pricing.cacheWriteRate')}>
+          <Input inputMode="decimal" onChange={(event) => {
+            setCacheWrite(event.target.value)
+            setRateErrors((current) => ({ ...current, cacheWrite: undefined }))
+          }} placeholder={t('pricing.inputRate')} value={cacheWrite} />
         </FormField>
       </div>
       <FormError>

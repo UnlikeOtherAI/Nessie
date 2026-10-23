@@ -19,6 +19,7 @@ import { walkSavedReplyWebmcp, walkSavedRepliesPhone } from './saved-replies.mjs
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 const assert = (value, message) => { if (!value) throw new Error(message) }
 
 const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
@@ -162,6 +163,18 @@ const run = async () => {
     await page.getByRole('button', { name: 'Sync now' }).click()
     await page.getByRole('region', { name: 'Incoming mail' }).getByText('Up to date').waitFor()
     await page.getByLabel('Reads incoming mail as').selectOption(fixture.ids.user)
+    await page.getByRole('button', { name: 'Activate sending' }).click()
+    if (expectInlineValidation) {
+      assert(await page.getByLabel('Previous sender stopped at').getAttribute('aria-invalid') === 'true',
+        'empty previous sender date did not show an inline error')
+      assert(await page.getByLabel('Handover reference').getAttribute('aria-invalid') === 'true',
+        'empty handover reference did not show an inline error')
+      await page.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
+    }
+    await shot(page, 'account-activation-empty-validation-desktop')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await shot(page, 'account-activation-empty-validation-mobile')
+    await page.setViewportSize({ width: 1440, height: 900 })
     await page.getByLabel('Previous sender stopped at').fill('2026-09-28T09:00')
     await page.getByLabel('Handover reference').fill('handover-test-001')
     await shot(page, 'account-activation-evidence')

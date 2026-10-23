@@ -58,7 +58,8 @@ export const answerSiteAgent = async (
   const parsed = SiteAgentModelAnswerSchema.safeParse(raw)
   if (!parsed.success || (!parsed.data.reply.trim() && !parsed.data.action
     && !(authority.canTeach && parsed.data.procedureCandidate)) || (parsed.data.action
-    && !input.page.tools.some((tool) => tool.name === parsed.data.action?.name))) {
+    && !input.page.tools.some((tool) => tool.name === parsed.data.action?.name))
+    || (parsed.data.action ? parsed.data.turnState !== undefined : parsed.data.turnState === undefined)) {
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const action = parsed.data.action

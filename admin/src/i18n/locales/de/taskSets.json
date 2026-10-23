@@ -95,6 +95,7 @@
     "itemId": "Element {{id}}",
     "adding": "Wird hinzugefügt…",
     "instructionsRequired": "Ein Element braucht Anweisungen. Bis dahin behält es die bisherigen.",
+    "addInstructionsRequired": "Fügen Sie Anweisungen für dieses Element hinzu.",
     "jsonInvalid": "Das ist noch kein gültiges JSON. Gespeichert wird, sobald es gültig ist."
   },
   "form": {

@@ -27,6 +27,13 @@ checkout; Chromium runs headless.
 An admitted create whose response cannot be confirmed sends one request and
 asks the person to check the CRM before another attempt.
 
+For paired field-definition validation captures, set
+`CRM_FIELD_VALIDATION_ONLY=1` to stop after the empty name, empty select
+options, and empty reference targets (DeepCRM) states at both viewport widths.
+Set `FORM_VALIDATION_EXPECT_INLINE=0` when capturing a baseline revision so
+the journey records its pre-change submission state without expecting inline
+field errors.
+
 The API provider tests and PostgreSQL route tests live in
 `api/test/comms-crm-records-{providers,db}.test.ts`. Run them through the
 Turbo prerequisite graph or the isolated CI test-leg runner, with a dedicated

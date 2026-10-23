@@ -54,6 +54,7 @@
     "activateHelp": "Conferma quando il precedente mittente ha smesso e registra il passaggio. Nessie verificherà l’account prima dell’attivazione.",
     "priorSenderStopped": "Interruzione del precedente mittente",
     "handoverReference": "Riferimento del passaggio",
+    "handoverReferenceTooShort": "Almeno 8 caratteri.",
     "activate": "Attiva invio",
     "activateError": "Impossibile attivare l’invio. Controlla account, responsabile e passaggio.",
     "historyIncomplete": "La sincronizzazione della cronologia è ancora in corso.",

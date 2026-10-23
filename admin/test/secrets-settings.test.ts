@@ -516,6 +516,35 @@ test('the secret dialog opens and closes through the shared modal shell', async 
   }
 })
 
+test('the secret dialog shows field errors on submit instead of disabling Save', async () => {
+  const restoreDom = installDom()
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+  let creates = 0
+
+  try {
+    await openDialog(container, root, { onCreate: async () => { creates += 1 } })
+    const form = dom.window.document.querySelector<HTMLFormElement>('[role="dialog"] form')
+    const save = [...(form?.querySelectorAll('button') ?? [])].find((button) =>
+      button.textContent?.includes('Save secret'))
+    assert.ok(form)
+    assert.ok(save)
+    assert.equal(form.noValidate, true)
+    assert.equal(save.disabled, false)
+
+    await act(async () => save.click())
+    assert.equal(dom.window.document.querySelector('input[aria-invalid="true"]') !== null, true)
+    assert.match(dom.window.document.body.textContent ?? '', /Enter a key name\./)
+    assert.match(dom.window.document.body.textContent ?? '', /Enter a value\./)
+    assert.equal(creates, 0)
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+    restoreDom()
+  }
+})
+
 test('the lock switch exists exactly where something sits below', async () => {
   const restoreDom = installDom()
   const container = dom.window.document.createElement('div')
@@ -699,6 +728,15 @@ test('an organisation owner may pick Project, and is then asked which project', 
     const [, project] = pickers()
     assert.ok(project, 'picking Project asks which project')
     assert.deepEqual(Array.from(project.options, (option) => option.value), ['', 'project-1'])
+    const form = project.closest('form')
+    const save = [...(form?.querySelectorAll('button') ?? [])].find((button) =>
+      button.textContent?.includes('Save secret'))
+    assert.ok(form)
+    assert.ok(save)
+    assert.equal(project.required, false)
+    await act(async () => save.click())
+    assert.equal(project.getAttribute('aria-invalid'), 'true')
+    assert.match(dom.window.document.body.textContent ?? '', /Choose a project\./)
   } finally {
     await act(async () => root.unmount())
     container.remove()

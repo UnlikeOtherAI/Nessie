@@ -114,7 +114,7 @@ export const CreateCrmRecordForm = ({
   }
 
   return (
-    <form className="grid gap-5" id={formId} onSubmit={submit}>
+    <form className="grid gap-5" id={formId} noValidate onSubmit={submit}>
       <CrmMutationFeedback action={action} />
       {invalidKeys.length > 0 ? (
         <Notice role="alert" tone="danger">{t('profiles.invalidValues')}</Notice>

@@ -14,6 +14,7 @@ import { useRedirect } from '../navigation/redirect'
 import { useConsumedIntents } from '../navigation/intent'
 import { signInContinuationOf } from '../navigation/sign-in-continuation'
 import { Input } from '../components/shared/FormControls'
+import { fieldErrorAria, renderFieldError } from '../components/shared/FormFieldError'
 import { LoginSessionImportButton } from '../components/shared/LoginSessionImportButton'
 import { useAuthProviders } from '../facades/auth/hooks'
 import { useEnterpriseBrowserEntry } from '../facades/auth/enterprise-browser-entry'
@@ -56,6 +57,7 @@ const hasAddAccountIntent = (search: string): boolean =>
 
 export const LoginPage = () => {
   const { t } = useTranslation('auth')
+  const { t: tCommon } = useTranslation('common')
   const { language, setLanguage } = useLocalization()
   const navigate = useOpenRoute()
   const location = useLocation()
@@ -91,6 +93,7 @@ export const LoginPage = () => {
     () => hasAddAccountIntent(location.search) ? '' : LOCAL_DEMO_PASSWORD,
   )
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const showMobileSessionImport = sessionState === 'unauthenticated' && !enterpriseEntry && isReactNativeWebView()
   const showWindowsSessionImport = sessionState === 'unauthenticated'
@@ -170,6 +173,14 @@ export const LoginPage = () => {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const emailInput = event.currentTarget.elements.namedItem('email') as HTMLInputElement | null
+    const nextErrors = {
+      ...(!email.trim() ? { email: tCommon('required') }
+        : emailInput?.validity.typeMismatch ? { email: tCommon('forms.invalidEmail') } : {}),
+      ...(!password ? { password: tCommon('required') } : {}),
+    }
+    setFieldErrors(nextErrors)
+    if (Object.keys(nextErrors).length) return
     setError(null)
     setIsSubmitting(true)
 
@@ -392,27 +403,40 @@ export const LoginPage = () => {
         ) : null}
 
         {localModeEnabled && !enterpriseEntry ? (
-          <form className="signin-section" onSubmit={handleSubmit}>
+          <form className="signin-section" noValidate onSubmit={handleSubmit}>
             <p className="signin-section-title">{t('login.localDevelopment')}</p>
             <label className="signin-field">
               <span>{t('login.email')}</span>
               <Input
+                {...fieldErrorAria('local-login-email', fieldErrors.email)}
                 autoComplete="username"
-                onChange={(event) => setEmail(event.target.value)}
+                id="local-login-email"
+                name="email"
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  setFieldErrors((current) => ({ ...current, email: undefined }))
+                }}
                 required
                 type="email"
                 value={email}
               />
+              {renderFieldError('local-login-email', fieldErrors.email)}
             </label>
             <label className="signin-field">
               <span>{t('login.password')}</span>
               <Input
+                {...fieldErrorAria('local-login-password', fieldErrors.password)}
                 autoComplete="current-password"
-                onChange={(event) => setPassword(event.target.value)}
+                id="local-login-password"
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  setFieldErrors((current) => ({ ...current, password: undefined }))
+                }}
                 required
                 type="password"
                 value={password}
               />
+              {renderFieldError('local-login-password', fieldErrors.password)}
             </label>
             <button className="signin-cta signin-cta-primary" disabled={isSubmitting} type="submit">
               {isSubmitting ? t('login.signingIn') : t('login.signIn')}

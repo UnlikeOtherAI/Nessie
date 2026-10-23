@@ -128,6 +128,14 @@ They run locally on request, never in GitHub Actions; the rules are in
   `pnpm --filter @nessie/admin test:e2e:member-management`. An explicitly flagged manual build includes
   its fixture in the preview build; details and cache rules are in
   [`docs/testing/member-management-e2e.md`](../testing/member-management-e2e.md).
+- **Admin form validation:** run
+  `pnpm --filter @nessie/admin test:e2e:form-validation-settings` manually. Its
+  synthetic fixture renders the real Login, Bootstrap, automatic membership,
+  secrets, telephone, push credential and status forms. It captures required
+  and malformed field errors at 1280×800 and 390×844; `--surface=<name>` narrows
+  the journey, and `--before` names baseline screenshots for matching revisions.
+  Screenshots land in `e2e/screenshots/form-validation-settings/` or the
+  directory named by `FORM_VALIDATION_SETTINGS_SCREENSHOTS`.
 - **Private-conversation disclosure browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:disclosure` after
   building `@nessie/mock-llm`. Run it locally on fixed ports; details and limits are in
@@ -385,7 +393,8 @@ They run locally on request, never in GitHub Actions; the rules are in
   settled picture cannot show: shelves and counts that are the server's, the
   audience strip narrowing on the server, each viewer's one control on a
   listing and a kept finding leading to its item with a reader's wording, the
-  add dialog's posted body field by field (the installer's own model, a tool
+  add dialog's blank-name submit showing a linked, announced inline field
+  error before the posted body is asserted field by field (the installer's own model, a tool
   and an app switched off), step 1's draft body with Public refused for a
   member, step 2's gate in words while a finding is edited away, kept only
   after its passage was opened, undone, an item left out and put back, a wider

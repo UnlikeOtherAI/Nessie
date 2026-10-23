@@ -177,8 +177,15 @@ a business change committed.
 
 The model receives conversation messages with their actual human/assistant roles,
 plus an explicit latest human goal and the current page/tool outcome. Earlier
-human messages can resolve a follow-up or supply a requested detail; assistant
-plans do not authorize work. `page_fill` accepts one
+human messages from a task awaiting input can resolve a follow-up or supply a
+requested detail; a completed or stopped task does not become context for a new
+request. Assistant plans do not authorize work. Actionless model answers state
+whether they need another human detail or complete the task. That state controls
+conversation context only; it is not evidence of a saved business change. The
+assistant follows the Unslop writing rules: lead with the answer or next useful
+action, match the person's language and detail, ask a direct question only for a
+missing detail or real choice, and omit filler and unsupported success claims.
+Intermediate tool actions normally have no conversational reply. `page_fill` accepts one
 observed field at a time. Native fields receive one input event, retain focus,
 and get a local value check; registered editors use their existing edit callback.
 The model inspects again between fields. If a blur handler should commit the

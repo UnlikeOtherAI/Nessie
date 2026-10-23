@@ -140,7 +140,8 @@
       "wide": "Wide",
       "tablet": "Tablet",
       "phone": "Phone"
-    }
+    },
+    "invalidAddress": "Enter a valid HTTPS address."
   },
   "viewer": {
     "status": {

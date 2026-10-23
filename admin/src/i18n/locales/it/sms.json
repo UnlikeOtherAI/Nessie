@@ -331,6 +331,7 @@
     "reserved": "Crediti riservati: {{credits}}",
     "additionalCredits": "Crediti aggiuntivi per i messaggi in entrata",
     "reserveHelp": "Riserva crediti esistenti del team per i messaggi in entrata su questo numero.",
+    "amountGreaterThanZero": "Inserisci un numero maggiore di zero.",
     "reserve": "Riserva crediti",
     "saved": "I crediti sono stati riservati.",
     "agentActive": "L’agente responsabile è autorizzato a usare crediti prepagati per i messaggi in uscita.",
@@ -514,5 +515,6 @@
   "showDifferentNumbers": "Mostra altri numeri",
   "numberNameFor": "Nome per {{number}} (facoltativo)",
   "numberNameOptional": "Nome (facoltativo)",
-  "updatedElsewhere": "Appena modificato da qualcun altro"
+  "updatedElsewhere": "Appena modificato da qualcun altro",
+  "contactEmailInvalid": "Inserisci un indirizzo email valido."
 }

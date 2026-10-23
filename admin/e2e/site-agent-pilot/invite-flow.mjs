@@ -17,9 +17,11 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
     (input) => ({ reply: '', action: { name: 'page_click', arguments: {
       ref: currentControl(input, 'Open admin'),
     } } }),
-    (input) => {
+    async (input) => {
       assert.equal(input.page.routeTemplate, '/admin')
       assert.equal(input.messages.some((message) => message.content === goal), true)
+      await page.screenshot({ path: resolve(directory, `invite-admin-${width}.png`),
+        animations: 'allow', caret: 'initial' })
       return { reply: '', action: { name: 'page_click', arguments: {
         ref: currentControl(input, 'Open People'),
       } } }
@@ -27,18 +29,24 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
     async (input) => {
       assert.equal(input.page.routeTemplate, '/admin/people')
       await page.getByRole('button', { name: 'Invite people', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(directory, `invite-people-${width}.png`),
+        animations: 'allow', caret: 'initial' })
       return { reply: '', action: { name: 'page_inspect', arguments: {} } }
     },
     (input) => ({ reply: '', action: { name: 'page_click', arguments: {
       ref: inspectedControl(input, 'Invite people'),
     } } }),
-    (input) => ({ reply: '', action: { name: 'page_click', arguments: {
-      ref: currentControl(input, 'Invite by email'),
-    } } }),
+    async (input) => {
+      await page.screenshot({ path: resolve(directory, `invite-choices-${width}.png`),
+        animations: 'allow', caret: 'initial' })
+      return { reply: '', action: { name: 'page_click', arguments: {
+        ref: currentControl(input, 'Invite by email'),
+      } } }
+    },
     (input) => {
       assert.equal(input.page.routeTemplate, '/admin/people')
       assert.ok(currentControl(input, 'Email'))
-      return { reply: 'The email form is open. What address should I use?' }
+      return { reply: 'The email form is open. What address should I use?', turnState: 'needs_input' }
     },
   ])
   await frame.getByText('The email form is open. What address should I use?', { exact: true }).waitFor()
@@ -73,7 +81,7 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
     (input) => {
       assert.equal(input.result, undefined, 'Closing the dialog retires its click result')
       assert.ok(input.page.text.includes('Invitation sent'), 'The current page must confirm the invitation')
-      return { reply: 'The invitation was sent to the address you gave me.' }
+      return { reply: 'The invitation was sent to the address you gave me.', turnState: 'complete' }
     },
   ])
   await frame.getByText('The invitation was sent to the address you gave me.', { exact: true }).waitFor()
@@ -88,4 +96,13 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
   await page.getByRole('heading', { name: 'Admin', exact: true }).waitFor()
   await page.goBack()
   await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor()
+  const unrelated = 'What controls are on this page?'
+  await send(unrelated, [(input) => {
+    assert.deepEqual(input.messages, [{ role: 'user', content: unrelated }],
+      'a completed invitation must not re-enter model context after navigation')
+    return { reply: 'I can see the current page controls.', turnState: 'complete' }
+  }])
+  await frame.getByText('I can see the current page controls.', { exact: true }).waitFor()
+  assert.deepEqual((await page.evaluate(() => window.__siteAgentInviteFixture.invited)).map((entry) => entry.email),
+    [email], 'a later task must not send the invitation again')
 }

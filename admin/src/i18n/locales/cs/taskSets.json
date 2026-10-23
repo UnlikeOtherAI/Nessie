@@ -95,6 +95,7 @@
     "itemId": "Položka {{id}}",
     "adding": "Přidávání…",
     "instructionsRequired": "Položka potřebuje pokyny. Do té doby si ponechá ty původní.",
+    "addInstructionsRequired": "Doplňte pokyny pro tuto položku.",
     "jsonInvalid": "Zatím to není platný JSON. Uloží se, jakmile bude."
   },
   "form": {

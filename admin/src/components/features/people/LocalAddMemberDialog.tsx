@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { toFormErrors } from '../../../facades/forms/form-errors'
@@ -9,6 +9,12 @@ import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input, Select } from '../../shared/FormControls'
 import { LOCAL_ROLE_OPTIONS } from './LocalPersonRow'
+
+const clearFieldError = (errors: Record<string, string>, field: string): Record<string, string> => {
+  const next = { ...errors }
+  delete next[field]
+  return next
+}
 
 /**
  * Add member on an install with no sign-in provider: the install is the
@@ -26,6 +32,7 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
   const [role, setRole] = useState('member')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | undefined>(undefined)
+  const emailRef = useRef<HTMLInputElement | null>(null)
 
   // Reset when the dialog closes, so the next opening starts clean.
   useEffect(() => {
@@ -42,6 +49,14 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
     event.preventDefault()
     setFieldErrors({})
     setFormError(undefined)
+    const validationErrors: Record<string, string> = {}
+    if (!email.trim()) validationErrors.email = t('people.emailRequired')
+    else if (emailRef.current?.validity.typeMismatch) validationErrors.email = t('people.emailInvalid')
+    if (password.length < 8) validationErrors.password = t('people.passwordLength')
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors)
+      return
+    }
     try {
       await createUser.mutateAsync({ displayName, email, password, role })
       pushToast({ body: t('people.memberAddedBody', { name: displayName.trim() || email.trim() }), title: t('people.memberAddedTitle') })
@@ -57,8 +72,6 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
     }
   }
 
-  const canSubmit = !createUser.isPending && email.trim().length > 0 && password.length >= 8
-
   return (
     <Dialog
       description={t('people.localCredentials')}
@@ -67,14 +80,21 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
       open={open}
       title={t('people.addMember')}
     >
-      <form className="grid gap-3" onSubmit={(event) => void submit(event)}>
+      <form className="grid gap-3" noValidate onSubmit={(event) => void submit(event)}>
         <FormField error={fieldErrors.displayName} label={t('people.displayName')}>
-          <Input onChange={(event) => setDisplayName(event.target.value)} placeholder={t('people.displayName')} value={displayName} />
+          <Input onChange={(event) => {
+            setDisplayName(event.target.value)
+            setFieldErrors((current) => clearFieldError(current, 'displayName'))
+          }} placeholder={t('people.displayName')} value={displayName} />
         </FormField>
         <FormField error={fieldErrors.email} label={t('people.email')}>
           <Input
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              setFieldErrors((current) => clearFieldError(current, 'email'))
+            }}
             placeholder="name@example.com"
+            ref={emailRef}
             type="email"
             value={email}
           />
@@ -82,7 +102,10 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
         <FormField error={fieldErrors.password} help={t('people.passwordLength')} label={t('people.password')}>
           <Input
             autoComplete="new-password"
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value)
+              setFieldErrors((current) => clearFieldError(current, 'password'))
+            }}
             type="password"
             value={password}
           />
@@ -104,7 +127,7 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
           >
             {t('people.cancel')}
           </button>
-          <button className="admin-button admin-button-primary" disabled={!canSubmit} type="submit">
+          <button className="admin-button admin-button-primary" disabled={createUser.isPending} type="submit">
             {createUser.isPending ? t('people.adding') : t('people.addMember')}
           </button>
         </FormActions>

@@ -17,6 +17,8 @@ import { formatTriggerChannel, getWorkflowInstallationLabel } from './trigger-pr
 import { holdsAgentOnlyTriggerTypes } from './trigger-holders'
 import { TriggerTypePicker } from './TriggerTypePicker'
 import { agentSelectionLabel } from '../../shared/AgentVisibilityPill'
+import { FormField } from '../../shared/FormField'
+import { Input, Select } from '../../shared/FormControls'
 
 /**
  * Identity portion of the trigger editor, ordered by decision weight:
@@ -39,6 +41,7 @@ type TriggerMetaFieldsProps = {
   /** Why the channel list is narrower than the agent's rooms, and a server refusal of it. */
   channelHint?: string
   channelError?: string
+  nameError?: string
   channelEmptyLabel?: string
   /** An internal event that opens its threads in a channel of its own: there is no channel to choose. */
   hideChannel?: boolean
@@ -63,22 +66,12 @@ type TriggerMetaFieldsProps = {
 }
 
 /** Why the channel list is what it is, and the server's refusal of the choice, under the select. */
-const ChannelNote = ({ error, hint }: { error?: string; hint?: string }) => (
-  <>
-    {hint ? <p className="text-xs text-[color:var(--tx3)]">{hint}</p> : null}
-    {error ? (
-      <p className="text-xs text-[color:var(--danger-text)]" data-field-error="targetChannelId" role="alert">
-        {error}
-      </p>
-    ) : null}
-  </>
-)
-
 export const TriggerMetaFields = ({
   agentChannels,
   channelEmptyLabel,
   channelError,
   channelHint,
+  nameError,
   hideChannel = false,
   hideName = false,
   agents,
@@ -108,22 +101,18 @@ export const TriggerMetaFields = ({
   const showSavedTarget = !creating && !targetLocked
   return (
   <div className="grid gap-4 md:grid-cols-2">
-    {!hideName ? <div className="grid gap-1.5 md:col-span-2">
-      <label className={fieldLabelClass} htmlFor="trigger-name">
-        {t('meta.triggerName')}
-      </label>
-      <input
+    {!hideName ? <FormField className="md:col-span-2" error={nameError} id="trigger-name"
+      label={t('meta.triggerName')} required>
+      <Input
         ref={nameInputRef}
         autoComplete="off"
-        className="admin-input"
-        id="trigger-name"
         onChange={(nextEvent) =>
           setForm((current) => ({ ...current, name: nextEvent.target.value }))
         }
         placeholder={t('meta.nameExample')}
         value={form.name}
       />
-    </div> : null}
+    </FormField> : null}
 
     {creating && !typeLocked ? (
       <div className="grid gap-1.5 md:col-span-2">
@@ -216,13 +205,9 @@ export const TriggerMetaFields = ({
     ) : null}
 
     {agentTarget && !hideChannel ? (
-      <div className="grid content-start gap-1.5">
-        <label className={fieldLabelClass} htmlFor="trigger-channel">
-          {t('meta.channel')}
-        </label>
-        <select
-          className="admin-input"
-          id="trigger-channel"
+      <FormField className="content-start" error={channelError} help={channelHint}
+        id="trigger-channel" label={t('meta.channel')} required>
+        <Select
           onChange={(nextEvent) =>
             setForm((current) => ({
               ...current,
@@ -239,9 +224,8 @@ export const TriggerMetaFields = ({
               {formatTriggerChannel(channel)}
             </option>
           ))}
-        </select>
-        <ChannelNote error={channelError} hint={channelHint} />
-      </div>
+        </Select>
+      </FormField>
     ) : null}
 
     {chooseWorkflow ? (

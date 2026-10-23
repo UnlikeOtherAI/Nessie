@@ -10,7 +10,7 @@ import { Switch } from '../../primitives/Switch'
 import { SwitchRow } from '../../shared/SwitchRow'
 import { projectBoardColumnName, projectBoardName } from '../projects/board-name-presentation'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
-import { TriggerFieldError, TriggerFieldSection } from './TriggerFieldParts'
+import { TriggerFieldError, TriggerFieldSection, triggerFieldErrorAria } from './TriggerFieldParts'
 import {
   columnEndsWork,
   getDefaultTicketState,
@@ -107,6 +107,7 @@ export const TicketTriggerFields = ({
         <label className={fieldLabelClass} htmlFor="ticket-trigger-board">{t('ticket.board')}</label>
         <select
           className="admin-input"
+          {...triggerFieldErrorAria('boardId', errors.boardId)}
           id="ticket-trigger-board"
           onChange={(event) => patch({
             boardId: event.target.value,
@@ -126,7 +127,7 @@ export const TicketTriggerFields = ({
       </div>
 
       {types.length > 0 ? (
-        <Section title={t('ticket.typesTitle')} hint={t('ticket.typesHint')}>
+        <Section error={errors.typeIds} errorField="typeIds" title={t('ticket.typesTitle')} hint={t('ticket.typesHint')}>
           {types.map((type) => (
             <Checkbox key={type.id} checked={ticket.typeIds.includes(type.id)} label={type.name}
               onChange={(on) => patch({ typeIds: toggle(ticket.typeIds, type.id, on) })} />
@@ -143,6 +144,8 @@ export const TicketTriggerFields = ({
       {!privateHome ? <Section
         hint={t('ticket.startWorkHint')}
         title={t('ticket.startWorkTitle')}
+        error={errors.pickup}
+        errorField="pickup"
       >
         <div className="grid gap-2 sm:grid-cols-2">
           {columns.map((column) => {
@@ -179,7 +182,7 @@ export const TicketTriggerFields = ({
         <FieldError field="pickup" message={errors.pickup} />
       </Section> : null}
 
-      <Section hint={t('ticket.wakeHint')} title={t('ticket.wakeTitle')}>
+      <Section error={errors.follow} errorField="follow" hint={t('ticket.wakeHint')} title={t('ticket.wakeTitle')}>
         <div className="grid gap-2 sm:grid-cols-2">
           {TICKET_FOLLOW_KIND_OPTIONS.map(({ kind }) => (
             <Checkbox
@@ -204,7 +207,7 @@ export const TicketTriggerFields = ({
         <FieldError field="follow" message={errors.follow} />
       </Section>
 
-      <Section hint={t('ticket.endWorkHint')} title={t('ticket.endWorkTitle')}>
+      <Section error={errors.endOn} errorField="endOn" hint={t('ticket.endWorkHint')} title={t('ticket.endWorkTitle')}>
         <div className="grid gap-2 sm:grid-cols-2">
           <Checkbox checked={ticket.endOnTodo} label={t('ticket.anyTodoColumn')} onChange={(next) => patch({ endOnTodo: next })} />
           <Checkbox checked={ticket.endOnDone} label={t('ticket.anyDoneColumn')} onChange={(next) => patch({ endOnDone: next })} />
@@ -228,6 +231,7 @@ export const TicketTriggerFields = ({
         title={t('ticket.instructions.title')}
       >
         <textarea
+          {...triggerFieldErrorAria('instructions', errors.instructions)}
           id="ticket-instructions-general"
           aria-label={t('ticket.instructions.title')}
           className="admin-input min-h-40"

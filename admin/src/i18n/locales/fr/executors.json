@@ -148,7 +148,8 @@
     "viewers": "Lecteurs de la session",
     "remove": "Retirer",
     "private": "Vous seul pouvez consulter cette session.",
-    "doorway": "Les lecteurs la trouvent dans Ordinateurs → Sessions ou ouvrent le lien de cette page."
+    "doorway": "Les lecteurs la trouvent dans Ordinateurs → Sessions ou ouvrent le lien de cette page.",
+    "emailInvalid": "Saisissez une adresse e-mail valide."
   },
   "review": {
     "missingAccess": "Le jeton de confirmation est absent. Recréez la modification sur cette page ou demandez à l’assistant de la préparer à nouveau.",

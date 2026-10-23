@@ -13,6 +13,7 @@ import { createProfileFixture } from './profile-fixture.mjs'
 
 const shots = process.env.CRM_AFFILIATION_SHOTS_DIR
   || join(homedir(), '.nessie', 'testing', 'clients-identity-affiliation')
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 const capture = async (page, name) => {
   await page.waitForTimeout(350)
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -98,6 +99,18 @@ const walk = async (browser, provider, width) => {
     fixture.add('affiliation', 'past-manager', { name: 'Former manager', person: personRef,
       business: businessRef, title: 'Manager', role: 'Operations', start_date: '2020-01-01',
       end_date: '2022-12-31' })
+    await page.goto(recordPath('affiliation', 'current-adviser'))
+    const endDate = page.getByLabel('End date').first()
+    await endDate.fill('2024-01-01')
+    await page.getByRole('button', { name: 'End affiliation', exact: true }).click()
+    if (expectInlineValidation) {
+      assert.equal(await endDate.getAttribute('aria-invalid'), 'true', 'An end date before the start had no inline error')
+      await page.getByRole('alert').getByText('End date must be on or after the start date.', { exact: true }).waitFor()
+    } else {
+      assert.equal(await endDate.evaluate((input) => input.validity.rangeUnderflow), true,
+        'The base date control did not expose the native lower-bound error')
+    }
+    await capture(page, `${provider}-${width}-affiliation-end-before-start`)
     await page.goto(recordPath('person', 'person-1'))
     await section(page, 'Affiliations')
     const current = page.getByRole('region', { name: 'Current positions' })

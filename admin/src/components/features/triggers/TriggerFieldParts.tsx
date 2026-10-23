@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 
 import { fieldLabelClass } from './trigger-config'
+import { fieldErrorAria, renderFieldError } from '../../shared/FormFieldError'
+
+export const triggerFieldErrorAria = fieldErrorAria
 
 /**
  * The two pieces every typed trigger's fields are built from
@@ -12,21 +15,24 @@ import { fieldLabelClass } from './trigger-config'
 
 export const TriggerFieldError = ({ field, message }: { field: string; message?: string }) =>
   message ? (
-    <p className="text-xs text-[color:var(--danger-text)]" data-field-error={field} role="alert">
-      {message}
-    </p>
+    <div data-field-error={field}>{renderFieldError(field, message)}</div>
   ) : null
 
 export const TriggerFieldSection = ({
   children,
+  error,
+  errorField,
   hint,
   title,
 }: {
   children: ReactNode
+  error?: string
+  errorField?: string
   hint?: string
   title: string
 }) => (
-  <fieldset className="grid gap-2 md:col-span-2">
+  <fieldset className="grid gap-2 md:col-span-2"
+    {...(errorField ? fieldErrorAria(errorField, error) : {})}>
     <legend className={fieldLabelClass}>{title}</legend>
     {hint ? <p className="text-xs text-[color:var(--tx3)]">{hint}</p> : null}
     {children}

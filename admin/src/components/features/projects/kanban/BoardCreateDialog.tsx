@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BoardRecord, BoardStyle } from '../../../../facades/boards/hooks'
 import { useCreateBoard } from '../../../../facades/boards/hooks'
@@ -35,12 +35,14 @@ export const BoardCreateDialog = ({
   projectId,
 }: BoardCreateDialogProps) => {
   const { t } = useTranslation('projects')
+  const { t: commonText } = useTranslation('common')
   const createBoard = useCreateBoard(projectId)
   const [name, setName] = useState('')
   const [iconEmoji, setIconEmoji] = useState<string | null>(null)
   const [style, setStyle] = useState<BoardStyle>('kanban')
   const [columnSource, setColumnSource] = useState<string>(DEFAULT_COLUMNS)
   const [error, setError] = useState<string | null>(null)
+  const [attempted, setAttempted] = useState(false)
 
   const close = () => {
     setName('')
@@ -51,7 +53,9 @@ export const BoardCreateDialog = ({
     onClose()
   }
 
-  const submit = () => {
+  const submit = (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault()
+    setAttempted(true)
     const trimmed = name.trim()
     if (!trimmed) return
     setError(null)
@@ -81,10 +85,12 @@ export const BoardCreateDialog = ({
       open={open}
       title={t('boards.create.title')}
     >
-      <div className="grid gap-4">
+      <form className="grid gap-4" noValidate onSubmit={submit}>
         <FormField
+          error={attempted && !name.trim() ? commonText('required') : undefined}
           help={t('boards.create.iconHelp')}
           label={t('common.name')}
+          required
         >
           <div className="flex items-center gap-2">
             <BoardIconField
@@ -95,9 +101,6 @@ export const BoardCreateDialog = ({
             <Input
               autoFocus
               onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') submit()
-              }}
               placeholder={t('boards.create.placeholder')}
               value={name}
             />
@@ -143,14 +146,13 @@ export const BoardCreateDialog = ({
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={!name.trim() || createBoard.isPending}
-            onClick={submit}
-            type="button"
+            disabled={createBoard.isPending}
+            type="submit"
           >
             {t('boards.create.submit')}
           </button>
         </div>
-      </div>
+      </form>
     </Dialog>
   )
 }

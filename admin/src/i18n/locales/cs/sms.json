@@ -334,6 +334,7 @@
     "reserved": "Vyhrazené kredity: {{credits}}",
     "additionalCredits": "Další kredity pro příchozí zprávy",
     "reserveHelp": "Vyhraďte stávající kredity týmu pro příchozí zprávy na tomto čísle.",
+    "amountGreaterThanZero": "Zadejte číslo větší než nula.",
     "reserve": "Vyhradit kredity",
     "saved": "Kredity byly vyhrazeny.",
     "agentActive": "Odpovědný agent smí používat předplacené kredity pro odchozí zprávy.",
@@ -517,5 +518,6 @@
   "showDifferentNumbers": "Zobrazit jiná čísla",
   "numberNameFor": "Název pro {{number}} (nepovinné)",
   "numberNameOptional": "Název (nepovinné)",
-  "updatedElsewhere": "Právě to upravil někdo jiný"
+  "updatedElsewhere": "Právě to upravil někdo jiný",
+  "contactEmailInvalid": "Zadejte platnou e-mailovou adresu."
 }

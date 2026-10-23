@@ -278,6 +278,10 @@ try {
       await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
       const refusal = dialog.locator('[data-field-error="pickup"]')
       await refusal.waitFor()
+      const pickupGroup = dialog.locator('fieldset[aria-describedby="pickup-error"]')
+      assert.equal(await pickupGroup.getAttribute('aria-invalid'), 'true',
+        'the invalid start-work group points to its inline refusal')
+      assert.equal(await pickupGroup.getByRole('alert').count(), 1)
       assert.match(
         await refusal.innerText(),
         /column "Review" is already a start-work column of the enabled trigger "Review pass"/,

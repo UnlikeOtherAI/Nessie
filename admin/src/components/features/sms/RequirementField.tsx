@@ -7,7 +7,6 @@ import type { SmsApplication } from '../../../facades/sms/contracts'
 import { countryOptions } from '../../../lib/countries'
 import { smsRequirementControl, smsRequirementHint, smsRequirementLabel,
   smsRequirementOptions } from '../../../facades/sms/requirement-display'
-import { SmsError } from './SmsPage'
 import { Icon } from '../../primitives/icons'
 
 type Requirement = SmsApplication['requirements'][number]
@@ -56,9 +55,9 @@ export const RequirementField = ({ requirement, value, onChange, error, check = 
     </FormField>
   }
   if (requirement.type === 'select' && requirement.options.length <= 4) return <div className="grid gap-1.5">
-    <ChoiceGroup label={label} options={smsRequirementOptions(requirement, t)} value={value} onChange={onChange} />
+    <ChoiceGroup error={error} label={label} options={smsRequirementOptions(requirement, t)} value={value}
+      onChange={onChange} />
     {help && <p className="text-sm text-[color:var(--tx2)]">{help}</p>}
-    <SmsError error={error} />
   </div>
   return <FormField label={label} help={help} required={requirement.required} error={error}>
     {requirement.type === 'select' ? <Select required={requirement.required} value={value}

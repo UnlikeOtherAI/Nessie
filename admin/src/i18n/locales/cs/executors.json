@@ -149,7 +149,8 @@
     "viewers": "Diváci relace",
     "remove": "Odebrat",
     "private": "Tuto relaci můžete prohlížet pouze vy.",
-    "doorway": "Diváci ji najdou v Počítače → Relace nebo mohou otevřít odkaz na tuto stránku."
+    "doorway": "Diváci ji najdou v Počítače → Relace nebo mohou otevřít odkaz na tuto stránku.",
+    "emailInvalid": "Zadejte platnou e-mailovou adresu."
   },
   "review": {
     "missingAccess": "Chybí potvrzovací token. Vytvořte změnu znovu na této stránce nebo požádejte asistenta o nové připravení.",

@@ -8,6 +8,8 @@
   "empty": "Inizia dal nome del sito e dal suo indirizzo sicuro. Salvare la configurazione non avvia la prova né un addebito.",
   "name": "Nome del prodotto",
   "site": "Indirizzo del sito",
+  "requiredField": "Questo campo è obbligatorio.",
+  "invalidSite": "Inserisci un indirizzo web valido.",
   "status": "Stato",
   "draftStatus": "Configurazione salvata",
   "open": "Apri {{name}}",
