@@ -251,7 +251,10 @@ Claims:
 - only an explicit `401` from `POST /api/auth/refresh` proves that the saved
   session is no longer renewable and clears client credentials. Network errors,
   rate limits, and server failures preserve the stored access token and retry
-  restoration with bounded backoff. Provider discovery belongs to the login
+  restoration with bounded backoff. A refresh `429` pauses that account slot's
+  cookie attempts until the server's `Retry-After` has elapsed; startup recovery
+  uses the same deadline, including when the browser comes back online. A
+  successful explicit sign-in clears the old slot's pause. Provider discovery belongs to the login
   query, retries independently, and never participates in session state
 - the login debug button accepts an opaque one-off code or `{url,token}` JSON.
   UnlikeOtherAI consumes the app-bound code once within 30 minutes and issues

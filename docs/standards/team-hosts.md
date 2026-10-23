@@ -20,6 +20,10 @@ container. **Every API call from every one of them goes to the one API origin**
 (`https://api.nessie.works`): a tenant hostname serves the bundle and nothing
 else, so no tenant address ever carries an `/api`.
 
+The initial public `/api/hosts/resolve` read uses an anonymous client. A stale
+bearer or rate-limited refresh must not hide the organisation's sign-in page;
+session renewal and authenticated `/api/hosts/team` admission remain separate.
+
 Two labels, in that order, and the order is not cosmetic. **The organisation
 label is the tenant key; the team label is only meaningful relative to it.**
 UOA's Tenant Subdomain Contract (`Docs/brief.md`) states it directly: the
