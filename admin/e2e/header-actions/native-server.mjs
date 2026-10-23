@@ -71,8 +71,9 @@ if(seen!==null){ location.assign(state.path); return }
 }
 const bars=await import('/src/navigation/screen-bar.ts');
 const layer=bars.currentScreenLayerKey(); const published=bars.screenBarFor(layer);
-if(published)fetch('/api/__header-fixture/descriptor',{
-method:'POST',body:JSON.stringify({layer,bar:published.bar,shell:bars.screenBarFor('shell')?.bar??null,path:location.pathname})});
+const shell=bars.screenBarFor('shell');
+if(published||shell)fetch('/api/__header-fixture/descriptor',{
+method:'POST',body:JSON.stringify({layer,bar:published?.bar??null,shell:shell?.bar??null,path:location.pathname})});
 },1000);
 </script>`)
     },
