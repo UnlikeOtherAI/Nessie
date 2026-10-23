@@ -18,6 +18,8 @@ const REAUTHORIZATION_CODES = new Set([
   'INVALID_REFRESH_TOKEN',
   'NO_REFRESH_TOKEN',
   'TEAM_SWITCH_REAUTH_REQUIRED',
+  'UOA_SESSION_REQUIRED',
+  'SSO_TEAM_REAUTH_REQUIRED',
 ])
 
 const matchesTeam = (current: Team | null, target: Team): boolean => Boolean(

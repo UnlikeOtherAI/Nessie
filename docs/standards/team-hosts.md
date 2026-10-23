@@ -603,7 +603,12 @@ client, just like initial hostname resolution. When handoff redemption is
 throttled, restoration waits for `Retry-After` and returns to the canonical
 sign-in origin for a new proof; the original 60-second proof is never reused
 after that cooldown. The canonical origin must still hold a valid session
-before it can issue another proof.
+before it can issue another proof. Before issuing a return handoff, the canonical
+origin resolves the caller’s target team and enters it. A proof-renewal refusal
+starts the shared UOA sign-in flow there with that exact team hint. Callback
+exchange must finish before tenant navigation; cancellation clears the pending
+return so it cannot relaunch sign-in. An already-authenticated tenant that needs
+reauthorization returns through the same canonical entry.
 
 ## The landing lists the teams you are signed into
 

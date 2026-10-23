@@ -4,6 +4,7 @@ import { DirectDesktopUpdatePrompt } from '../bridges/DirectDesktopUpdatePrompt'
 import { IncomingCallProvider } from '../providers/IncomingCallProvider';
 import { NativeShellBridge } from '../bridges/NativeShellBridge';
 import { ShakeFeedbackProvider } from '../providers/ShakeFeedbackContext';
+import { TenantReturnHandoff } from './tenant/TenantReturnHandoff';
 
 // Wraps every route (including /login and /bootstrap) so the native shell bridge
 // reports the route on all screens — the native tab bar needs to know when the
@@ -13,6 +14,7 @@ export const RootLayout = () => (
     <IncomingCallProvider>
       <NativeShellBridge />
       <ExternalAuthRouterBridge />
+      <TenantReturnHandoff />
       <DirectDesktopUpdatePrompt />
       <Outlet />
     </IncomingCallProvider>
