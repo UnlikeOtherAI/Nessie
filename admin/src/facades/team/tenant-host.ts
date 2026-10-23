@@ -1,9 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ApiClientError } from '@nessie/client-core'
+import { ApiClientError, createApiClient } from '@nessie/client-core'
 import type { OrganizationTheme } from '@nessie/schemas'
 
 import { tenantHostKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { getBaseUrl } from '../../lib/api-client'
 
 /**
  * Resolving the hostname the browser is on to the tenant it means.
@@ -80,7 +81,6 @@ const couldBeTenantHost = (hostname: string): boolean => {
 }
 
 export const useTenantHost = () => {
-  const apiClient = useApiClient()
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
   const enabled = couldBeTenantHost(hostname)
 
@@ -96,7 +96,10 @@ export const useTenantHost = () => {
     retry: 1,
     placeholderData: keepPreviousData,
     queryFn: () =>
-      apiClient.get<TenantHost>(`/api/hosts/resolve?host=${encodeURIComponent(hostname)}`),
+      // This is a public hostname lookup. A stale bearer must not turn its
+      // answer into a session refresh or hide the tenant's sign-in doorway.
+      createApiClient({ baseUrl: getBaseUrl(), token: null })
+        .get<TenantHost>(`/api/hosts/resolve?host=${encodeURIComponent(hostname)}`),
   })
 }
 

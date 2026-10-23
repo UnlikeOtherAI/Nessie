@@ -1,10 +1,19 @@
 import { useEffect } from 'react'
+import { AuthSessionApiError } from '@nessie/client-core'
 import type { SessionCredentialSnapshot } from '../lib/imported-session-policy'
 import type { AmbientRefreshGateHost } from './ambient-refresh-gate-host'
 
 const RETRY_DELAYS_MS = [1_000, 2_500, 5_000, 10_000, 30_000] as const
 const retryDelay = (attempt: number): number =>
   RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)] ?? 30_000
+
+export const restorationRetryDelay = (attempt: number, error: unknown): number => {
+  const fallback = retryDelay(attempt)
+  if (!(error instanceof AuthSessionApiError) || error.status !== 429) return fallback
+  // The API's fixed-window limiter tells us when this cookie may be tried
+  // again. Earlier retries only extend the lockout and keep tenant entry down.
+  return Math.max(fallback, (error.retryAfterSeconds ?? 600) * 1_000)
+}
 
 type UseSessionRestorationInput = {
   ambientRefreshGate: AmbientRefreshGateHost
@@ -51,6 +60,7 @@ export const useSessionRestoration = ({
     let cancelled = false
     let restoring = false
     let retryTimer: ReturnType<typeof setTimeout> | null = null
+    let rateLimitedUntil = 0
     let attempt = 0
 
     const restoreSession = async (): Promise<void> => {
@@ -60,9 +70,11 @@ export const useSessionRestoration = ({
         if (startupRestore) await startupRestore()
         else await refreshSessionFor(expected)
         attempt = 0
-      } catch {
+      } catch (error) {
         if (cancelled) return
-        const delay = retryDelay(attempt)
+        const delay = restorationRetryDelay(attempt, error)
+        rateLimitedUntil = error instanceof AuthSessionApiError && error.status === 429
+          ? Date.now() + delay : 0
         attempt += 1
         retryTimer = setTimeout(() => void restoreSession(), delay)
       } finally {
@@ -71,6 +83,7 @@ export const useSessionRestoration = ({
     }
 
     const retryWhenOnline = (): void => {
+      if (Date.now() < rateLimitedUntil) return
       if (retryTimer) {
         clearTimeout(retryTimer)
         retryTimer = null
