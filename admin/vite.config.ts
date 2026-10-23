@@ -254,7 +254,8 @@ export default defineConfig(({ command, mode }) => {
   } : {}),
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
-    ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture ? { alias: {
+    ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
+      || includeUiCatalogFixture || includeReplyBroadcastFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
       '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),
