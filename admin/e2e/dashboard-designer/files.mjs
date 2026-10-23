@@ -45,6 +45,11 @@ try {
         assert.equal(await scope.locator('.record-list-frame').count(), 0)
       }
       await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${width}-${personalAssistant ? 'private-assistant' : 'channel'}-files.png`) })
+      if (width === 390) {
+        await scope.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+        await page.screenshot({ animations: 'disabled', caret: 'hide',
+          path: resolve(output, `${width}-${personalAssistant ? 'private-assistant' : 'channel'}-files-scope.png`) })
+      }
       assert.deepEqual(errors, [])
       await context.close()
     }
