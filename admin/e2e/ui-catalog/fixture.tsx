@@ -8,6 +8,8 @@ import { FormField } from '../../src/components/shared/FormField'
 import { Checkbox } from '../../src/components/primitives/Checkbox'
 import { Switch } from '../../src/components/primitives/Switch'
 import { TabBar } from '../../src/components/primitives/TabBar'
+import { LabelPill } from '../../src/components/primitives/LabelPill'
+import { SectionLabel } from '../../src/components/primitives/SectionLabel'
 import { Pill } from '../../src/components/primitives/Pill'
 import { Notice } from '../../src/components/primitives/Notice'
 import { IdentityTile } from '../../src/components/primitives/IdentityTile'
@@ -92,9 +94,13 @@ const Fixture = () => {
       ))}<Switch checked disabled label="Disabled switch" onChange={noop} /></div>
       <p>Checkbox supports checked and unchecked. Mixed is a Switch state.</p>
     </Section>}
-    {family === 'status' && <Section name="status" sources={['primitives/Pill', 'primitives/Notice']}>
+    {family === 'status' && <Section name="status" sources={['primitives/Pill', 'primitives/Notice', 'primitives/LabelPill', 'primitives/SectionLabel']}>
       <div className="flex flex-wrap gap-3">{(['accent', 'danger', 'info', 'muted', 'outline', 'success', 'warning'] as const)
         .map((tone) => <Pill key={tone} tone={tone}>{tone}</Pill>)}</div>
+      <SectionLabel>Section label</SectionLabel>
+      <div className="flex flex-wrap gap-3"><LabelPill color="#538c70" name="Project label" />
+        <LabelPill color="#538c70" name="External label" external />
+        <LabelPill color="#538c70" name="Removable label" size="sm" onRemove={noop} /></div>
       <Pill radius="chip" size="sm" uppercase={false}>Small sentence-case chip</Pill>
       {(['danger', 'info', 'neutral', 'success', 'warning'] as const).map((tone) => <Notice key={tone} tone={tone}>
         {tone} notice</Notice>)}
@@ -114,6 +120,9 @@ const Fixture = () => {
       <DataTable {...table} rows={[{ name: 'Alpha' }, { name: 'Beta' }]} />
       <DataTable {...table} rows={[]} empty="No records yet." />
       <DataTable {...table} rows={[]} loading />
+      <h3 className="font-semibold">Embedded dashboard table</h3>
+      <DataTable {...table} presentation="embedded" rows={[{ name: 'Alpha' }, { name: 'Beta' }]} />
+      <DataTable {...table} presentation="embedded" rows={[]} empty="No dashboard records." />
       <RowList label="Example list"><Row title="Alpha" /><Row title="Beta" /></RowList>
       <PaginationFooter page={page} pageCount={3} pageSize={25} label={`Page ${page + 1} of 3`}
         canPrevious={page > 0} canNext={page < 2} onPageChange={setPage} onPageSizeChange={noop} />
