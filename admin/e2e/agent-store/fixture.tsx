@@ -27,6 +27,7 @@ import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
 import '../../src/styles.css'
+import '../../src/providers/notifications.css'
 
 /**
  * The Agent Store's screens over a stubbed API

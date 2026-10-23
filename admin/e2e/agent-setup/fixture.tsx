@@ -31,6 +31,7 @@ import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
 import '../../src/styles.css'
+import '../../src/providers/notifications.css'
 
 /**
  * Simple and Advanced agent setup in the real components over a stubbed API
