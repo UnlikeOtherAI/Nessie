@@ -21,7 +21,7 @@ const viewports = [
   { width: 900, height: 1200 },
   { width: 390, height: 844 },
 ]
-const server = spawn(process.execPath, [resolve(root, 'web/node_modules/vite/bin/vite.js'),
+const server = spawn(process.execPath, [resolve(root, 'node_modules/vite/bin/vite.js'),
   '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
   cwd: resolve(root, 'web'), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
   env: { ...process.env, VITE_NESSIE_API_ORIGIN: 'https://api.example.test' },
