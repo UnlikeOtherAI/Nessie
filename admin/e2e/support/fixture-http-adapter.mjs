@@ -26,7 +26,7 @@ export const fixtureHttpHandler = (fixture) => async (incoming, outgoing) => {
         })
         outgoing.end(json === undefined ? payload : JSON.stringify(json))
       },
-    })
+    }, request)
     if (!outgoing.writableEnded) throw new Error(`Fixture left ${request.method()} ${url} unanswered`)
   } catch (error) {
     if (!outgoing.headersSent) outgoing.writeHead(500, { 'content-type': 'application/json' })
