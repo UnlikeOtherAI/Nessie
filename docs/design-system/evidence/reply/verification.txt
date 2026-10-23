@@ -5,3 +5,4 @@ Two completed panel states differ by42/11pixels; all checkbox states (unchecked,
 Behavior: Space toggles; true/false broadcast send extras; root routing; pending/unknown freeze; same-key retry; completed send unlock.
 Scoped ESLint passed. schemas/client-core/billing-statement-protocol runtime prereq builds passed on Maxis.
 No uncaught browser errors. Fixture-unused SSE attempted real absent API and logged proxy refusal; no live-delivery proof.
+Primary reproducible product refs retained on integration: base c004348f7c26cf22320839e6be87bbb18ed1874b; final 3830a2070b (same reply consumer source).
