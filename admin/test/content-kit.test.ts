@@ -388,7 +388,8 @@ test('embedded tables retain compact sticky cells and formatted value titles wit
   assert.match(markup, /min-h-0 flex-1/)
   assert.doesNotMatch(markup, /admin-table-frame/)
   assert.doesNotMatch(markup, /class="admin-table /)
-  assert.match(markup, /<caption class="sr-only">Delivery evidence<\/caption>/)
+  assert.match(markup, /aria-label="Delivery evidence"/)
+  assert.doesNotMatch(markup, /<caption/)
 })
 
 

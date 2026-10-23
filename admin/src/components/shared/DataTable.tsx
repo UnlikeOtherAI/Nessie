@@ -205,6 +205,7 @@ export const DataTable = <T,>({
   const body = (
     <table
       ref={tableRef}
+      aria-label={embedded ? label : undefined}
       className={embedded ? 'w-full border-collapse text-xs' : 'admin-table w-full border-collapse'}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
       data-stack={stackBelowSm ? 'sm' : undefined}
@@ -217,7 +218,7 @@ export const DataTable = <T,>({
           : minWidth ? { minWidth: `max(${minWidth}, 100%)` } : undefined
       }
     >
-      <caption className="sr-only">{label}</caption>
+      {embedded ? null : <caption className="sr-only">{label}</caption>}
       <thead>
         <tr className={embedded ? undefined : 'border-b border-[color:var(--sep)]'}>
           {columns.map((column) => {
