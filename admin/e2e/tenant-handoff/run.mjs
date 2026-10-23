@@ -11,7 +11,7 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 // API cookies. The API boundary answers synthetic fixtures; proof security
 // and family authority are exercised by the focused server regression gate.
 const APP = 'https://app.nessie.test'
-const TENANT = 'https://design.acme.nessie.test'
+const TEAM_TENANT = 'https://design.acme.nessie.test'
 const API = 'https://api.nessie.test'
 const PROVIDER = 'https://identity.nessie.test'
 const SLOT_A = '0123456789abcdef'
@@ -30,6 +30,7 @@ process.env.VITE_API_BASE_URL = API
 
 const run = async (browser, scenario, width) => {
   const renewalCode = { 'renewal-proof': 'UOA_SESSION_REQUIRED', 'renewal-team': 'SSO_TEAM_REAUTH_REQUIRED' }[scenario]
+  const TENANT = scenario === 'renewal-proof' ? 'https://acme.nessie.test' : TEAM_TENANT
   const recoveryPath = `/projects/${ids.delivery}/board`
   const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
   let ordinaryRefreshes = 0
@@ -175,7 +176,7 @@ const run = async (browser, scenario, width) => {
         return json(route, { me: heldMe, token: TOKEN_TARGET })
       }
       if (path === '/api/hosts/resolve') return json(route, url.searchParams.get('host') === 'app.nessie.test'
-        ? { kind: null } : { kind: 'team', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
+        ? { kind: null } : { kind: scenario === 'renewal-proof' ? 'organisation' : 'team', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
           signInOrigin: APP })
       if (path === '/api/hosts/team') return json(route, { team: { externalOrgId: TARGET.organizationId,
         externalTeamId: TARGET.teamId } })
@@ -212,6 +213,8 @@ const run = async (browser, scenario, width) => {
   const page = await context.newPage()
   await page.routeWebSocket('**/*', (socket) => socket.onMessage(() => {}))
   page.on('pageerror', (error) => console.error(`Fixture page error: ${error.message}`))
+  page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
+  page.on('requestfailed', (request) => console.error(`Fixture request failed: ${request.url()} ${request.failure()?.errorText}`))
   page.setDefaultTimeout(30_000)
   page.setDefaultNavigationTimeout(120_000)
   try {
