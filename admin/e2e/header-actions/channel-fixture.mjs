@@ -4,7 +4,9 @@ import { channels } from '../read-cache/fixtures.mjs'
 
 /** Existing chat workspace data with explicit membership and conversation kinds. */
 export const createChannelHeaderFixture = ({ state = 'joined' } = {}) => {
-  if (!['joined', 'joinable', 'room-agent', 'agent', 'assistant', 'self'].includes(state)) throw new Error('Unknown channel state')
+  if (!['joined', 'joinable', 'room-agent', 'agent', 'assistant', 'self'].includes(state)) {
+    throw new Error('Unknown channel state')
+  }
   const assistant = state === 'assistant'
   const subject = state === 'agent' || assistant
   const agentPresent = subject || state === 'room-agent'
