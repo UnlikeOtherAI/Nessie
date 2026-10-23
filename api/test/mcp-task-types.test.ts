@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { seedBoardTaskTypes } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, seedBoardTaskTypes } from '@nessie/team-admin'
 
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
@@ -81,7 +81,8 @@ const contextFor = (prisma: PrismaClient, s: Seed, published: Published[]): McpT
   }),
   encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-task-types-encryption-root' } },
   checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-  getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never,
+  getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+    createLivePersonDisplayResolver()) as never,
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,

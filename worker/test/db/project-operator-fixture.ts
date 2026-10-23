@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
+import { PERSON_MESSAGE_AUTHORSHIP, type AuthorizedActionContext } from '@nessie/schemas'
 import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { admitLocalActor } from './support.js'
 
 /**
  * The world the project-operator suites run in: a CTO bound to #eng of
@@ -210,8 +211,7 @@ export const operatorContext = async (
     where: { id: channelId },
     select: { projectId: true, systemChannelType: true },
   })
-  return {
-    actorContext: {
+  const sourceActor: AuthorizedActionContext = {
       actionContext: {
         requestId: `project-operator-${randomUUID()}`,
         teamId: s.teamId,
@@ -224,7 +224,11 @@ export const operatorContext = async (
         roles: ['member'],
       },
       tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
-    },
+    }
+  const hasHumanSource = shape.actorType !== 'agent'
+    && (!shape.effectiveUserId || shape.effectiveUserId === actingUserId)
+  return {
+    actorContext: hasHumanSource ? await admitLocalActor(prisma, sourceActor) : sourceActor,
     agentId: s.ctoId,
     agentKind: 'shared',
     channel: {

@@ -1,3 +1,4 @@
+import { DirectoryRealtimeBridge } from '../bridges/DirectoryRealtimeBridge'
 import { useEffect, useMemo, type PropsWithChildren } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { getBaseUrl } from '../lib/api-client'
@@ -30,5 +31,5 @@ export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
       // A real entitlement retirement clears the client through `retire` above.
     }
   }, [state])
-  return <QueryClientProvider client={state.client}>{children}</QueryClientProvider>
+  return <QueryClientProvider client={state.client}><DirectoryRealtimeBridge />{children}</QueryClientProvider>
 }

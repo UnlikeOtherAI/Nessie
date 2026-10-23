@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgents } from '../../../facades/agents/hooks'
@@ -71,7 +72,7 @@ export const SpaceSettingsDialog = ({
             id: member.userId,
           }]
         : [])
-    : (usersQuery.data ?? []).map((user) => ({ id: user.id, label: user.displayName }))
+    : (usersQuery.data ?? []).map((user) => ({ id: user.id, label: userDisplayLabel(user.displayName) }))
 
   // Built from the actual values, not the query wrapper's object identity:
   // what a refused choice goes back to, and what opening the dialog shows.

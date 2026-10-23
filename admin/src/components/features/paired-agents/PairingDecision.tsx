@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentAccessScope } from '../../../facades/agent-access/hooks'
@@ -74,7 +75,7 @@ export const PairingDecision = ({
         </div>
         {me && team ? (
           <p className="text-xs text-[color:var(--tx3)]">
-            {t('pairedAgents.worksInTeam', { name: me.user.displayName, team })}
+            {t('pairedAgents.worksInTeam', { name: userDisplayLabel(me.user.displayName), team })}
           </p>
         ) : null}
       </div>

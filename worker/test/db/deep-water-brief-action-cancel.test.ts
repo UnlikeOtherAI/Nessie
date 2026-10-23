@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { mock } from 'node:test'
 
 import {
   QueueRetryAfterError,
   beginLegacyDeepWaterCancel,
+  enqueueDeepWaterBriefAction,
   createDeepWaterResearchRun,
   toDeepWaterResearchRunView,
   type DeepWaterBriefRun,
 } from '@nessie/runtime'
-import { DeepWaterResearchLaunchRequestSchema, type DeepWaterBriefActionJobPayload } from '@nessie/schemas'
+import { DeepWaterBriefActionJobPayloadSchema, DeepWaterResearchLaunchRequestSchema, type DeepWaterBriefActionJobPayload } from '@nessie/schemas'
 
 import { withActionFixture, type ActionFixture } from './deep-water-brief-action-fixture.js'
 import { launchedBrief, researchId } from './deep-water-watch-fixture.js'
@@ -33,6 +35,7 @@ const addOwner = async (fixture: ActionFixture, tag: string) => {
   await fixture.prisma.organizationMember.create({
     data: { organizationId: fixture.ids.organization, userId: owner.id, role: 'owner' },
   })
+  await fixture.prisma.teamMember.create({ data: { teamId: fixture.ids.team, userId: owner.id, role: 'admin' } })
   const identity = { ...fixture.identity, subject: `uoa|${owner.id}`, tokenVersion: 7 }
   return { owner, identity, actor: { userId: owner.id, role: 'owner' as const, identity } }
 }
@@ -42,6 +45,8 @@ const launcherCancel = async (
   fixture: ActionFixture,
   acceptedAt: string = new Date().toISOString(),
 ): Promise<{ run: DeepWaterBriefRun; rs: string; job: DeepWaterBriefActionJobPayload }> => {
+  await fixture.prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: fixture.ids.organization, userId: fixture.ids.requester } }, data: { role: 'owner' } })
   const created = await createDeepWaterResearchRun(fixture.prisma, {
     connectorId: fixture.ids.connector,
     input: DeepWaterResearchLaunchRequestSchema.parse({ query: 'Launcher research' }),
@@ -69,11 +74,15 @@ const launcherCancel = async (
     actor: { userId: fixture.ids.requester, role: 'owner' as const, identity: fixture.identity },
     action: { kind: 'cancel' as const },
   }
-  return { run, rs, job }
+  await fixture.prisma.$transaction(tx => enqueueDeepWaterBriefAction(tx, job, fixture.sourceActor))
+  const queued = await fixture.prisma.queueJob.findUniqueOrThrow({ where: {
+    idempotencyKey: `deep-water-brief-action:${run.id}:${actionId}` } })
+  return { run, rs, job: DeepWaterBriefActionJobPayloadSchema.parse(queued.payload) }
 }
 
 const viewOf = (run: DeepWaterBriefRun) =>
-  toDeepWaterResearchRunView(run, { viewer: { userId: randomUUID(), canChangeTeam: true }, reportSpaceId: null, now: new Date() })
+  toDeepWaterResearchRunView(run, { viewer: { userId: randomUUID(), canChangeTeam: true },
+    reportSpaceId: null, now: new Date() })
 
 withActionFixture('a person cancels their own brief as themselves, and it is theirs on Ledger\'s record', async (fixture) => {
   const { run, rs } = await fixture.openBrief()
@@ -135,7 +144,8 @@ withActionFixture('a completed cancel answer retries verified summary capture be
   assert.equal(held.deliveredAt, null)
   assert.equal(held.scopeState?.summary, null)
   assert.equal(fixture.ledger.calls.at(-1)?.args.kind, 'summary')
-  assert.deepEqual(fixture.attributions.at(-1)?.uoaIdentity, renewed, 'capture uses the committed renewed identity')
+  assert.equal(fixture.attributions.at(-1)?.uoaIdentity, undefined,
+    'inert local protocol addressing cannot become UOA custody')
   await fixture.perform(cancel)
   assert.equal(fixture.ledger.calls.filter((call) => call.toolName === 'research_cancel').length, 1)
 
@@ -161,7 +171,7 @@ withActionFixture('a completed cancel answer retries verified summary capture be
 
 withActionFixture('an owner cancels someone else\'s research with their own identity, audited once Ledger agrees', async (fixture) => {
   const { run, rs } = await fixture.openBrief()
-  const { owner, identity, actor } = await addOwner(fixture, rs)
+  const { owner, actor } = await addOwner(fixture, rs)
   const cancel = await fixture.begin(run, { kind: 'cancel' }, actor)
   assert.deepEqual(await cancelAudits(fixture), [], 'accepting a cancel is not cancelling')
   fixture.ledger.answer('research_cancel', { id: rs, status: 'cancelled', title: null, error_code: 'cancelled_by_owner' })
@@ -171,7 +181,7 @@ withActionFixture('an owner cancels someone else\'s research with their own iden
   const [signed] = fixture.attributions
   assert.equal(signed?.systemComponent, 'deep-water.owner-cancel')
   assert.equal(signed?.userId, owner.id)
-  assert.deepEqual(signed?.uoaIdentity, identity)
+  assert.equal(signed?.uoaIdentity, undefined, 'a local owner has no UOA custody')
   const after = await fixture.read(run.id)
   assert.equal(after.status, 'cancelled')
   assert.deepEqual(after.uoaIdentity, fixture.identity, 'an owner never re-addresses the requester\'s capture')
@@ -226,7 +236,11 @@ withActionFixture('a launcher cancel that has its answer, or that a newer one re
   await fixture.perform(job)
   assert.equal(fixture.ledger.calls.length, 1)
   fixture.ledger.answer('research_cancel', { id: rs, status: 'cancelled', title: null, error_code: 'cancelled_by_owner' })
-  await fixture.perform({ ...job, actionId: again })
+  await fixture.prisma.$transaction(tx => enqueueDeepWaterBriefAction(tx, { ...job, actionId: again },
+    fixture.sourceActor))
+  const nextJob = await fixture.prisma.queueJob.findUniqueOrThrow({ where: {
+    idempotencyKey: `deep-water-brief-action:${run.id}:${again}` } })
+  await fixture.perform(DeepWaterBriefActionJobPayloadSchema.parse(nextJob.payload))
   assert.equal((await fixture.read(run.id)).status, 'cancelled')
   assert.deepEqual((await cancelAudits(fixture)).map((row) => row.outcome), ['denied', 'success'])
 })
@@ -259,7 +273,9 @@ withActionFixture('a launcher cancel stops retrying 30 minutes after it was acce
   assert.equal(fixture.ledger.calls.length, 2)
   assert.deepEqual(await cancelAudits(fixture), [], 'a retry is not an outcome')
 
-  await fixture.perform({ ...job, acceptedAt: new Date(Date.now() - 31 * 60_000).toISOString() })
+  const now = Date.now()
+  const clock = mock.method(Date, 'now', () => now + 2 * 60_000)
+  try { await fixture.perform(job) } finally { clock.mock.restore() }
   assert.equal(fixture.ledger.calls.length, 2, 'past the window nothing is sent')
   const after = await fixture.read(run.id)
   assert.equal(after.status, 'running', 'the run is left for its owner to cancel again')

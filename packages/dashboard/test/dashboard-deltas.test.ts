@@ -36,6 +36,9 @@ const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], i
     projectId,
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    organizationMember: { findFirst: async () => ({ role: 'member', deactivatedAt: null }) },
     dashboard: {
       findFirst: async (input: { include?: unknown; select?: unknown }) => input.include
         ? { ...dashboard, title, layout, presentation, revision, widgets: [] }

@@ -90,6 +90,7 @@ const createTriggerHarness = (
   const triggerUpdates: Array<Record<string, unknown>> = []
   const teamQueries: Array<Record<string, unknown>> = []
   let transactionCount = 0
+  let authorizationOrigin: unknown = null
 
   const tx = {
     agentTicketWork: { findMany: async () => [] },
@@ -121,12 +122,22 @@ const createTriggerHarness = (
     // clause decides whether this failure is new — so it cannot go through the
     // Prisma model API. Capture its bound values in the order the SQL binds
     // them: detail, reason, status.
-    $queryRaw: async (query: { values?: unknown[] }) => {
+    $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
+      if (query.strings?.join('').includes('SELECT r.authorization_origin')) {
+        return [{ authorization_origin: authorizationOrigin, external_org_id: null,
+          organization_id: ORGANIZATION_ID }]
+      }
       const [healthDetail, healthReason, status] = query.values ?? []
       triggerUpdates.push({ healthDetail, healthReason, status })
       return [{ healthRevision: 1 }]
     },
     $executeRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
+      if (query.strings?.join('').includes('SET authorization_origin')) {
+        const encoded = query.values?.find((value): value is string =>
+          typeof value === 'string' && value.includes('"captured-authority"'))
+        authorizationOrigin = encoded ? JSON.parse(encoded) : null
+        return 1
+      }
       // The thread-run claim's advisory lock is not a queue enqueue.
       if (query.strings?.some((sql) => sql.includes('pg_advisory_xact_lock'))) {
         return 0
@@ -140,6 +151,8 @@ const createTriggerHarness = (
     },
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     agentBinding: {
       findFirst: async () => agentBound ? { id: 'binding' } : null,
     },
@@ -312,9 +325,7 @@ test('revoked team member fails before a scheduled PA run is enqueued', async ()
   const harness = createTriggerHarness(false)
 
   await assert.rejects(fireSchedule(harness, config), /no longer a member/)
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
-  })
+  assert.deepEqual(harness.teamQueries[0]?.['members'], { some: { userId: USER_ID } })
   // One transaction, and it is the health transition — which commits its own
   // alert enqueue atomically, so a crash cannot leave a dead schedule with no
   // alert. `queuePayloads` below is what proves no RUN was dispatched.
@@ -394,9 +405,7 @@ test('deactivated organization member fails before run enqueue', async () => {
     organizationId: ORGANIZATION_ID,
     userId: USER_ID,
   }])
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
-  })
+  assert.deepEqual(harness.teamQueries[0]?.['members'], { some: { userId: USER_ID } })
   // One transaction, and it is the health transition — which commits its own
   // alert enqueue atomically, so a crash cannot leave a dead schedule with no
   // alert. `queuePayloads` below is what proves no RUN was dispatched.

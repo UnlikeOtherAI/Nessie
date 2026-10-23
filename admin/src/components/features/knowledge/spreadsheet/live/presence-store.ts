@@ -38,6 +38,13 @@ export type PresencePeer = {
 
 export type PresenceStore = ReturnType<typeof createPresenceStore>
 
+/** Coordinates remain ephemeral; displayed names follow the current identity directory. */
+export const resolvePresenceActorNames = (
+  frames: SpreadsheetPresenceEvent[], resolve: (kind: 'user' | 'agent', id: string) => { name: string },
+): SpreadsheetPresenceEvent[] => frames.map(frame => ({ ...frame,
+  actor: { ...frame.actor, displayName: resolve(frame.actor.type, frame.actor.id).name },
+}))
+
 export const createPresenceStore = (options: { selfClientId: string; now?: () => number }) => {
   const now = options.now ?? Date.now
   const peers = new Map<string, PresencePeer>()

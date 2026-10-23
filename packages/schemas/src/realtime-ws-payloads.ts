@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AgentIdSchema, ChannelIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema, UserIdSchema } from './ids.js'
+import { AgentIdSchema, ChannelIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema, UserIdSchema, ProjectIdSchema } from './ids.js'
 import { AgentStatusSchema, RunStatusSchema, TaskStatusSchema } from './lifecycle.js'
 import { MessageRoleSchema } from './messaging.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
@@ -192,13 +192,20 @@ export type AlertReadEvent = z.infer<typeof AlertReadEventSchema>
 
 const CallStatusSchema = z.enum(['ringing', 'active', 'ended', 'missed', 'declined', 'cancelled'])
 const CallInviteStateSchema = z.enum(['ringing', 'accepted', 'declined', 'missed', 'cancelled'])
+/** Recipient-private refresh hint. Read call details through the authenticated selected-team route. */
+export const CallIncomingSignalSchema = z.object({
+  callId: z.string().uuid(), channelId: ChannelIdSchema, revision: z.number().int().nonnegative(),
+}).strict()
+export type CallIncomingSignal = z.infer<typeof CallIncomingSignalSchema>
+
+/** Ephemeral presentation assembled from an authorized CallRecord; never a realtime payload. */
 export const CallIncomingEventSchema = z.object({
   callId: z.string().uuid(),
   channelId: ChannelIdSchema,
   channelName: z.string(),
   caller: z.object({
     id: UserIdSchema,
-    displayName: z.string(),
+    displayName: z.string().nullable(),
     avatarUrl: z.string().nullable(),
   }),
   meetingUri: z.string().url(),
@@ -217,7 +224,6 @@ export const CallUpdatedEventSchema = z.object({
   callId: z.string().uuid(),
   channelId: ChannelIdSchema,
   status: CallStatusSchema,
-  meetingUri: z.string().url().nullable(),
   revision: z.number().int().nonnegative(),
 })
 export type CallUpdatedEvent = z.infer<typeof CallUpdatedEventSchema>
@@ -286,3 +292,19 @@ export const ConversationUpdatedEventSchema = z.object({
   threadId: ThreadIdSchema,
 })
 export type ConversationUpdatedEvent = z.infer<typeof ConversationUpdatedEventSchema>
+
+/** Menu metadata changed. The recipient reads one resource through its own entitlement. */
+export const DirectoryUpdatedEventSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('person'), id: z.string().min(1).max(200), source: z.literal('local').optional() }),
+  z.object({ kind: z.literal('agent'), id: AgentIdSchema }),
+  z.object({ kind: z.literal('channel'), id: ChannelIdSchema }),
+  z.object({ kind: z.literal('project'), id: ProjectIdSchema }),
+  z.object({ kind: z.literal('knowledge-page'), id: z.string().uuid(), spaceId: z.string().uuid(),
+    previousSpaceId: z.string().uuid().optional() }),
+  z.object({ kind: z.literal('knowledge-space'), id: z.string().uuid() }),
+  z.object({ kind: z.literal('contact-list'), id: z.string().uuid() }),
+  z.object({ kind: z.literal('comms-endpoint'), id: z.string().uuid() }),
+  z.object({ kind: z.literal('connected-mail-account'), id: z.string().uuid(), source: z.enum(['mailbox', 'gmail']) }),
+  z.object({ kind: z.literal('crm-stages'), id: z.string().uuid() }),
+])
+export type DirectoryUpdatedEvent = z.infer<typeof DirectoryUpdatedEventSchema>

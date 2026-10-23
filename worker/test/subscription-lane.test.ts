@@ -46,6 +46,7 @@ const depsWith = (overrides: Record<string, unknown> = {}): ExecutionDependencie
       provider: `subscription/${(overrides.subscription as { provider?: string })?.provider ?? 'glm'}`,
     } : null },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     modelSubscription: {
       findFirst: async () => overrides.subscription ?? null,
     },

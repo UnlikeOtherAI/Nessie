@@ -325,8 +325,10 @@ test('a stale source bearer cannot revoke a team-switch successor', async () => 
 test('a stale bearer epoch is a non-revoking switch conflict', async () => {
   const { fake, rawToken } = await createFixture()
   const now = new Date()
+  // Model an already-issued newer legacy family, not an epoch-upgrading refresh.
+  for (const credential of fake.uoaCredentials.values()) credential.tokenVersion = 8
   const advanced = await consume(fake, rawToken, now, async (input) => ({
-    identity: { ...input.expectedIdentity, tokenVersion: 8 },
+    identity: input.expectedIdentity,
     refreshToken: `${input.refreshToken}.next`,
     refreshTokenExpiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1_000),
   }))

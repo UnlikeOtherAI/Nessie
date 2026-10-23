@@ -155,9 +155,9 @@ test('a blocked delivery names its remedy to the requester, and only what happen
     // A requester is told their remedy even where the server offers no button for it.
     assert.equal(blockedReasonCopy(reason, { requestedByUserId: PERSON, viewer: viewer(false) }, PERSON), mine)
   }
-  assert.match(blockedReasonCopy('requester_identity_changed', requesters, PERSON), /Sign in again, then choose Retry/)
+  assert.match(blockedReasonCopy('requester_identity_changed', requesters, PERSON), /Start a new research brief/)
   assert.equal(blockedReasonCopy('requester_identity_changed', others, OTHER),
-    'This research is waiting for the person who asked for it to sign in again.')
+    'The permission for this research is no longer valid. The requester needs to start a new brief.')
   assert.equal(blockedReasonCopy('knowledge_destination_unavailable', others, null),
     'The result couldn’t be saved to Documents yet. The person who asked for it can retry.')
   assert.equal(retryDeliveryLabel('requester_identity_changed'), 'Retry')

@@ -61,7 +61,8 @@ test('redeem creates a fresh session using current UOA roles and a matching inde
   const organizationId = '55555555-5555-4555-8555-555555555555'
   const projectId = '66666666-6666-4666-8666-666666666666'
   const teamId = '99999999-9999-4999-8999-999999999999'
-  const uoaIdentity = { subject: 'uoa-person', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 2 }
+  const uoaIdentity = { subject: 'uoa-person', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 2,
+    assuranceCredentialId: undefined }
   const exchange = { accessToken: 'fresh-upstream-access', refreshToken: 'fresh-upstream-refresh',
     configUrl: 'https://api.nessie.test/api/auth/uoa/config', refreshTokenExpiresInSeconds: 3600,
     identity: { externalSubject: 'uoa-person', email: 'person@example.test', uoaTokenVersion: 2,

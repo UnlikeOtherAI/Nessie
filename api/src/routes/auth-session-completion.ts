@@ -19,7 +19,7 @@ import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
 import type { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 
 type ConsumedSession = Extract<ConsumeRefreshTokenResult, { ok: true }>
-type AuthSessionCompletionDeps = Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser' | 'config' | 'prisma'>
+type AuthSessionCompletionDeps = Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser' | 'config' | 'prisma' | 'uoaAssuranceResolver'>
 
 /** Issue the common token/me/cookie response after refresh or UOA rescoping. */
 export const completeConsumedAuthSession = async (
@@ -53,8 +53,12 @@ export const completeConsumedAuthSession = async (
       uoaContext = await resolveUoaLocalSessionContext(prisma, {
         identity: consumed.uoaIdentity,
         userId: consumed.userId,
-      })
+      }, { assuranceResolver: deps.uoaAssuranceResolver }, input.authorizeUoaRequest)
     } catch (error) {
+      if (error instanceof UoaSessionAdmissionError) {
+        return sendApiError(reply, error.reason === 'unavailable' ? 503 : 403,
+          error.reason === 'unavailable' ? 'UOA_UNAVAILABLE' : 'SSO_TEAM_REAUTH_REQUIRED', error.message)
+      }
       if (!(error instanceof UoaLocalSessionBindingError)) throw error
       await revokeRefreshTokenByRaw(prisma, input.presentedRawToken)
       if (!input.frameSession) clearRefreshCookie(reply, config, input.accountSlot)
@@ -82,7 +86,7 @@ export const completeConsumedAuthSession = async (
         sessionId: consumed.sessionId,
         userId: consumed.userId,
         identity: consumed.uoaIdentity,
-      }, input.authorizeUoaRequest)
+      })
   let session: Awaited<ReturnType<typeof buildSessionForUser>>
   try {
     session = enteredOrganizationWideTeam
@@ -144,7 +148,7 @@ export const completeConsumedAuthSession = async (
     }
   }
   const me = MeResponseSchema.parse(
-    await buildMeResponse(prisma, user, session.claims, config),
+    await buildMeResponse(prisma, user, session.claims, config, { assuranceResolver: deps.uoaAssuranceResolver }),
   )
   if (consumed.locale && consumed.uoaIdentity) {
     const locale = UserPreferencesSchema.shape.language.safeParse(consumed.locale)

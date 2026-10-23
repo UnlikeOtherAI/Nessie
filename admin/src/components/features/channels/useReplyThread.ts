@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigationType, useParams } from 'react-router-dom'
@@ -188,7 +189,7 @@ export const useReplyThread = ({
           userId: user.id,
           avatarAttachmentId: user.avatarAttachmentId,
           avatarUrl: user.avatarUrl,
-          displayName: user.displayName,
+          displayName: userDisplayLabel(user.displayName),
         }
       }
       // The directory answers for the system-managed tier the entitled agent

@@ -8,6 +8,7 @@ import {
   type SignedInAccount,
 } from '@nessie/schemas'
 
+import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
 import type { PresentedRefreshCookie } from '../lib/refresh-cookie.js'
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
 import {
@@ -43,21 +44,21 @@ const readPresented = async (
   }
   const [scope, user] = await Promise.all([
     loadSignedInScope(prisma, record, uoaDirectoryRefreshDeps),
-    prisma.user.findUnique({
+    record.providerType === 'uoa' ? null : prisma.user.findUnique({
       where: { id: record.userId },
       select: { avatarUrl: true, displayName: true, email: true, id: true },
     }),
   ])
   const providerType = AuthProviderResponseTypeSchema.safeParse(record.providerType)
-  if (!scope || !user || !providerType.success) return { kind: 'skipped' }
+  if (!scope || (!user && scope.kind === 'local') || !providerType.success) return { kind: 'skipped' }
+  const profile = scope.kind === 'uoa' ? await readCurrentUoaSelfProfile(scope.identity, uoaDirectoryRefreshDeps)
+    : { email: user?.email ?? null, displayName: user?.displayName ?? null, avatarUrl: user?.avatarUrl ?? undefined }
   return {
     account: {
       slot: cookie.slot,
       user: {
-        id: parseUserId(user.id),
-        email: user.email,
-        displayName: user.displayName,
-        ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
+        id: parseUserId(record.userId),
+        ...profile,
       },
       auth: { providerId: record.providerId, providerType: providerType.data },
       context: {

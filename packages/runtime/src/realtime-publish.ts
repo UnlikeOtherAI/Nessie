@@ -270,6 +270,7 @@ export type RealtimeReplayEvent = {
   payload: unknown
   createdAt: Date
   recipientUserId: string | null
+  teamId?: string | null
 }
 
 /**
@@ -294,6 +295,7 @@ export type RealtimeEventRow = {
   organization_id: string
   channel_id: string | null
   recipient_user_id: string | null
+  team_id?: string | null
   event_type: string
   payload: unknown
   created_at: Date
@@ -317,6 +319,7 @@ export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent 
   payload: row.payload,
   createdAt: row.created_at,
   recipientUserId: row.recipient_user_id,
+  teamId: row.team_id ?? null,
 })
 
 /**

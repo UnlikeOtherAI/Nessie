@@ -25,7 +25,7 @@ export type PresentedTask = TaskDetailRecord
 
 export type AssignableUser = {
   id: string
-  displayName: string
+  displayName: string | null
 }
 
 export const useTasks = (projectId?: string) => {

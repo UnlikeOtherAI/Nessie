@@ -86,7 +86,8 @@ export const seedApproved = async (managed = false) => {
       input: { event: string; data: unknown; idempotencyKey?: string }) => { signals.push({ scopes, input }) } },
     currentBasis: () => ({
     basis: s.input.basis, privateSources: s.input.privateSources }), resolveAdapter: () => adapter,
-    loadConnection: async () => ({ connectionId: s.connection.id, organizationId: s.org.id,
+    loadConnection: async () => ({ assertCurrent: async () => {},
+      authorityEpochId: s.epoch.id, teamId: s.team.id, connectionId: s.connection.id, organizationId: s.org.id,
       ownerUserId: s.user.id, provider: 'linear' as const, externalAccountId: s.connection.externalAccountId,
       externalTenantId: s.connection.externalTenantId, credential: { accessToken: 'synthetic-test-only', scopes: ['read', 'write'] } }) }
   return { ...s, original, draft, receipt, actor, deps, calls, signals, assetUrl, adapter, item, managedConfig }

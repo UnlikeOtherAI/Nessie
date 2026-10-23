@@ -8,6 +8,9 @@ import { createConsumedSourceSink } from './disclosure-basis.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
+import type { PrismaClient } from '@prisma/client'
+import { localFixtureAdmission } from '../local-human-authority.fixture.js'
+import { localInferenceHumanFixture } from './local-inference-human.fixture.js'
 
 // The receipt is already there at the first read, so nothing here waits on a
 // notification or a frame.
@@ -16,6 +19,8 @@ const listener: PgListener = { subscribe: () => () => undefined, close: async ()
 const fixture = () => {
   const ownerUserId = randomUUID()
   const organizationId = randomUUID()
+  const teamId = randomUUID()
+  const human = localInferenceHumanFixture(organizationId, teamId, ownerUserId)
   const binding = {
     bindingId: randomUUID(), hostId: randomUUID(), hostEpoch: 1, revision: 1,
     manifestDigest: 'a'.repeat(64), modelName: 'fixture:local', numCtx: 8192,
@@ -44,7 +49,8 @@ const fixture = () => {
     $queryRaw: async () => [],
     $executeRaw: async () => 1,
     run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
-    agentLocalInferenceBinding: { findFirst: async () => ({ ...binding, id: binding.bindingId, policyVersion: 0 }) },
+    agentLocalInferenceBinding: { findFirst: async () => ({ ...binding, id: binding.bindingId, policyVersion: 0,
+      preparedEditorUserId: ownerUserId, preparedEditorTokenVersion: 0, preparedEditorUoaIdentity: null }) },
     localInferenceHost: { findFirst: async () => ({
       id: binding.hostId, custodianUserId: state.ownerUserId, connectionEpoch: state.epoch,
       inventoryObservedAt: new Date(), lastSeenAt: state.online ? new Date() : null,
@@ -54,8 +60,7 @@ const fixture = () => {
         numCtxCap: 8192, remoteHost: null, remoteModel: null, reportedAt: new Date().toISOString(), sizeBytes: 100,
       }],
     }), findUnique: async () => ({ inferenceResourceId: null }) },
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findFirst: async () => ({ id: 'local-fixture-membership' }) },
+    ...human.delegates,
     scopedSetting: { findMany: async () => [{
       key: 'inference.localAgents.enabled', scope: 'organization', value: state.enabled, locked: false,
     }] },
@@ -82,7 +87,8 @@ const fixture = () => {
   }
   const context = {
     agent: { id: randomUUID(), ownerUserId, provider: 'local/ollama', localInferenceBindingId: binding.bindingId },
-    channel: { organizationId, owningTeamId: randomUUID() }, run: { id: randomUUID() },
+    channel: { organizationId, owningTeamId: teamId }, run: { id: randomUUID() },
+    originalHumanActor: human.actor,
     consumedSources: createConsumedSourceSink(),
   } as unknown as RunContext
   const providerInput = finalizeProvenancedProviderInput([
@@ -91,7 +97,9 @@ const fixture = () => {
   return {
     state,
     recover: () => recoverCompletedLocalInferenceResult({
-      binding, context, deps: { atRestEncryptionKeyRing: keyRing, prisma } as unknown as ExecutionDependencies,
+      binding, context, deps: { atRestEncryptionKeyRing: keyRing, prisma,
+        humanAuthorityAdmission: localFixtureAdmission(prisma as unknown as PrismaClient),
+      } as unknown as ExecutionDependencies,
     }),
     changeAttempt: (changes: Partial<NonNullable<typeof attempt>>) => {
       assert.ok(attempt)
@@ -100,7 +108,7 @@ const fixture = () => {
     dispatch: () => dispatchLocalInference({
       binding, context, idleLimitMs: WORK_IDLE_LIMIT_MS, deps: {
         atRestEncryptionKeyRing: keyRing, localInferenceFrames: createLocalInferenceFrameRelay(), pgListener: listener,
-        prisma,
+        prisma, humanAuthorityAdmission: localFixtureAdmission(prisma as unknown as PrismaClient),
       } as unknown as ExecutionDependencies,
       providerInput, runFence: randomUUID(), thinking: false, tools: [],
     }),

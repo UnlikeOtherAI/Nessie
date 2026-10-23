@@ -130,7 +130,7 @@ export * from './private-ticket-work-authority.js'
 
 export * from './markdown-publication.js'
 
-export { liveEntitlementsMatchReader } from './disclosure-viewer.js'
+export { liveEntitlementsMatchReader, disclosureReaderActorOf } from './disclosure-viewer.js'
 
 export * from './explicit-personal-thoughts.js'
 export * from './system-tool-feedback.js'
@@ -149,4 +149,33 @@ export { isLiveCommsTeamMember } from './comms-team-membership.js'
 export * from './catalog-content-review.js'
 export * from './instruction-characters.js'
 export * from './instruction-markup.js'
+export * from './uoa-revocation-signature.js'
+export * from './uoa-revocation-receipts.js'
+export * from './uoa-revocation-recheck.js'
+export * from './uoa-revocation-feed.js'
+export * from './uoa-revocation-readiness.js'
+export * from './uoa-assurance-retention.js'
 export * from './catalog-content-evaluation.js'
+
+export * from './uoa-assurance-custody.js'
+export * from './uoa-assurance-validation.js'
+export * from './uoa-live-cache.js'
+
+export * from './uoa-principal-reference.js'
+
+export * from './uoa-human-admission.js'
+export * from './actor-human-authority.js'
+export * from './captured-human-authority.js'
+export * from './saved-actor-authority.js'
+
+export * from './private-ticket-owner-grant.js'
+
+export { readCurrentUoaSelfProfile, type UoaSelfProfileDeps } from './uoa-self-profile.js'
+
+export * from './persistent-coding-source.js'
+
+export { capturedExecutorSourcesWithdrawn } from './captured-executor-source-custody.js'
+export { reconcilePersistentCodingSourceExpiry } from './uoa-executor-coding-withdrawal.js'
+
+export type { PersonDisplayNameReader } from './person-display-reader.js'
+export * from './realtime-directory-replay.js'

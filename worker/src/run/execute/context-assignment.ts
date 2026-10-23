@@ -25,7 +25,8 @@ export const readRunGoalAssignment = async (deps: ExecutionDependencies,
       select: { goalOwnerKind: true, goalOwnerId: true } })
     // A shared technical envelope does not activate Goal mode or create owner authority.
     if (!root.goalOwnerKind && !root.goalOwnerId) return null
-    return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id, expectedRevision)
+    return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id,
+      expectedRevision, deps.humanAuthorityAdmission)
   }
   const binding = context.run
   const { goalOwnerKind, goalOwnerId, goalRevision } = binding
@@ -97,7 +98,7 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
       && await admitsFreshQuestionRecoveryContext(deps.prisma, payload, {
       runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
       organizationId: context.channel.organizationId, parentRunId: parentId,
-    })) return null
+    }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })) return null
     if (await isUnstartedLocalRestart(deps, payload, context, parentId)) return null
     throw new ContextDurabilityError('Required parent assignment manifest is unavailable')
   }

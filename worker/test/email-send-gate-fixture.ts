@@ -114,6 +114,7 @@ export const makePrisma = (fake: Fake = {}): PrismaClient =>
           : []
       },
     },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       count: async () => (fake.liveOwner === false ? 0 : 1),

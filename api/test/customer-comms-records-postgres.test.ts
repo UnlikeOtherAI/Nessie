@@ -1,3 +1,4 @@
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify, { type FastifyInstance } from 'fastify'
@@ -38,7 +39,7 @@ const withApp = async (
   run: (get: (url: string) => Promise<Json>) => Promise<void>,
 ) => {
   const app = Fastify()
-  const deps = commsRouteDeps(fixture, fixture.memberId)
+  const deps = { ...commsRouteDeps(fixture, fixture.memberId), personDisplays: createLivePersonDisplayResolver() }
   for (const route of register) route(app, deps)
   try {
     await run(async (url) => {

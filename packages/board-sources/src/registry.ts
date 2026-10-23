@@ -1,3 +1,4 @@
+import { withBoardSourceAuthority } from './connection-authority.js'
 import type {
   BoardSourceAdapter,
   BoardSourceAuthMethodKind,
@@ -42,7 +43,7 @@ export const resolveBoardSourceAdapter = (
 ): BoardSourceAdapter => {
   const factory = registry.get(provider)
   if (!factory) throw new AdapterNotRegisteredError(provider)
-  return factory()
+  return withBoardSourceAuthority(factory())
 }
 
 /**

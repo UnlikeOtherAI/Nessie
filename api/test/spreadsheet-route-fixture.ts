@@ -5,6 +5,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import multipart from '@fastify/multipart'
 import { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import { runKnowledgeInferenceRequestContext } from '../src/services/knowledge-inference-origin.js'
@@ -131,6 +132,9 @@ export const seedSpreadsheetRoutes = async (
   const team = await prisma.team.create({
     data: { projectId: project.id, name: `${label} team` },
   })
+  await prisma.teamMember.createMany({
+    data: Object.values(ids).map(userId => ({ teamId: team.id, userId, role: 'member' })),
+  })
   await prisma.projectMember.createMany({
     data: [ids.owner, ids.member, ids.reader].map((userId) => ({
       projectId: project.id,
@@ -214,6 +218,7 @@ export const seedSpreadsheetRoutes = async (
 
   const deps = {
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     fileService: memoryFileService(prisma),
     config: { mode: 'production' },
     // A Set, as `ServerContext` builds it: `isOriginAllowed` calls `.has`, and

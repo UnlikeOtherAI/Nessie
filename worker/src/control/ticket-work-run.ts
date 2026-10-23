@@ -3,7 +3,7 @@ import {
   writeTicketWorkThreadRow,
 } from '@nessie/executor-manage'
 import {
-  AuthorizedActionContextSchema, GoalMetadataSchema, goalView,
+  AuthorizedActionContextSchema, GoalMetadataSchema, goalView, HumanAuthorizationOriginSchema,
   TICKET_WORK_PURPOSE,
   TicketWorkKickoffMetadataSchema,
   withActionContext,
@@ -171,7 +171,7 @@ export const queueTicketWorkRun = async (
   await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: work.threadId })
   const record = await tx.agentTicketWork.findUniqueOrThrow({
     where: { id: work.id },
-    select: { wakeCount: true, status: true, goalMetadata: true },
+    select: { wakeCount: true, status: true, goalMetadata: true, ownerOrigin: true },
   })
   if (record.goalMetadata && goalView({ kind: 'ticket_work', id: work.id }, record.status,
     GoalMetadataSchema.parse(record.goalMetadata)).state !== 'active') {
@@ -248,7 +248,9 @@ export const queueTicketWorkRun = async (
   })
   // As the agent, and never as a person: not the mover, not the trigger's
   // author, not a machine's owner (docs/standards/ticket-work.md).
+  const authorizer = HumanAuthorizationOriginSchema.safeParse(record.ownerOrigin)
   const actorContext = withActionContext(buildAgentActorContext({
+    ...(authorizer.success ? { authorizerOrigin: authorizer.data } : {}),
     agentId: trigger.agentId,
     channelId: thread.channelId,
     effectiveUserId: null,

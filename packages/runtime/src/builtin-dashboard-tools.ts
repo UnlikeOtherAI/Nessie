@@ -158,13 +158,15 @@ export const DASHBOARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Create a dashboard data source from a probed HTTPS API.',
     label: 'Create A Data Source',
     description:
-      'Save a data source after probing it. HTTPS GET returning JSON only. If the '
+      'Save a data source after probing it. To explicitly save an existing credential-free source, '
+      + 'pass its sourceId. A saved key must be entered again through the credential card. HTTPS GET JSON only. If the '
       + 'API needs a key, save the source first and then call '
       + 'dashboard_source_set_credential. Set refreshMode "interval" only when the '
       + 'user wants it kept up to date; the minimum is 5 minutes.',
     parameters: {
       type: 'object',
       properties: {
+        sourceId: { type: 'string', description: 'Existing credential-free source to save with your current access.' },
         name: { type: 'string', description: 'Unique, human-readable name.' },
         origin: { type: 'string', description: 'HTTPS origin.' },
         path: { type: 'string', description: 'Request path.' },

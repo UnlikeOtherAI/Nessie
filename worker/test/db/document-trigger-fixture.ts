@@ -8,10 +8,12 @@ import {
   TriggerDocumentDispatchJobPayloadSchema,
 } from '@nessie/schemas'
 import {
+  captureScheduledLaunchOrigin,
   createAgentTrigger,
   documentTriggerOnPagePublished,
   documentTriggerOnVersionCreated,
 } from '@nessie/team-admin'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 
 import { dispatchDocumentChange } from '../../src/control/document-trigger-dispatch.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
@@ -54,12 +56,14 @@ export const seedDocumentTrigger = async (
     spaceId: space.id,
   }
   const specs = await provider.createPage({ ...scope, kind: 'folder', title: 'Specs' })
+  const capture = captureScheduledLaunchOrigin({ actorContext: s.actorContext, ledgerSigningConfigured: false })
+  if (capture.kind !== 'captured') throw new Error('The fixture needs its original authorizer')
   const trigger = await createAgentTrigger(prisma, s.agentId, {
     config: { instructions: DOCUMENT_INSTRUCTIONS, ...config },
     name: 'Review spec edits',
     targetChannelId: options.targetChannelId ?? s.channelId,
     type: 'document_changed',
-  }, { authorUserId: s.editorId })
+  }, { actorContext: s.actorContext, launchOrigin: capture.launchOrigin })
   if (!trigger) throw new Error('seedDocumentTrigger: the trigger was not created')
   return { spaceId: space.id, specsId: specs.id, documentTriggerId: trigger.id, provider, scope }
 }
@@ -83,7 +87,9 @@ export const drainDocumentJobs = async (prisma: PrismaClient, s: TicketWorkSeed,
     if (seen.has(job.id)) continue
     seen.add(job.id)
     ran += 1
-    await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(job.payload))
+    await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(job.payload), {
+      humanAuthorityAdmission: localFixtureAdmission(prisma),
+    })
   }
   return ran
 }

@@ -10,8 +10,9 @@ import {
   getExecutorForManagement,
   reportedExecutorCodingSessions,
 } from '@nessie/executor-manage'
-import { buildAgentEntitlementWhere } from '@nessie/team-admin'
-import { EXISTING_CODING_SESSION_OWNER_KEY, isAdminActor, type AuthorizedActionContext, type ExecutorCodingSessionListResponse } from '@nessie/schemas'
+import { buildAgentEntitlementWhere, prepareAgentEntitlementScope,
+  createLivePersonDisplayResolver, type LivePersonDisplayResolver } from '@nessie/team-admin'
+import { EXISTING_CODING_SESSION_OWNER_KEY, type AuthorizedActionContext, type ExecutorCodingSessionListResponse } from '@nessie/schemas'
 
 import { loadTicketSessionOwners } from './executor-coding-session-tickets.js'
 
@@ -35,6 +36,7 @@ export const listExecutorCodingSessions = async (
   actor: AuthorizedActionContext,
   executorId: string,
   now = new Date(),
+  personDisplays: LivePersonDisplayResolver = createLivePersonDisplayResolver(),
 ): Promise<ExecutorCodingSessionListResponse> => {
   const managed = await getExecutorForManagement(prisma, actor, executorId)
   if (!managed) throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
@@ -51,11 +53,12 @@ export const listExecutorCodingSessions = async (
   if (sessions.length === 0) return { canClose, sessions: [] }
   const [ownerAgentIds, open, tickets] = await Promise.all([
     row.scopeKind === 'private' ? executorCodingSessionOwnerAgentIds(prisma, executorId, row.pairingOwnerUserId) : [],
-    // A request older than its day is settled by the next heartbeat whatever
-    // the machine says, so it no longer reads as closing here either.
+    // Ordinary requests expire after a day; access withdrawal and reassignment
+    // remain closing until the machine confirms them, including after an offline interval.
     prisma.executorCodingSessionCloseRequest.findMany({
       where: {
-        createdAt: { gt: new Date(now.getTime() - EXECUTOR_CODING_SESSION_CLOSE_TTL_MS) },
+        OR: [{ createdAt: { gt: new Date(now.getTime() - EXECUTOR_CODING_SESSION_CLOSE_TTL_MS) } },
+          { reason: { in: ['access_revoked', 'machine_reassigned'] } }],
         executorId,
         resolvedAt: null,
       },
@@ -63,7 +66,9 @@ export const listExecutorCodingSessions = async (
     }),
     row.scopeKind === 'private'
       ? loadTicketSessionOwners(prisma, {
-          executorId, isOrganizationAdmin: isAdminActor(actor), organizationId, sessions, viewerUserId: userId,
+          executorId, isOrganizationAdmin: ['owner', 'admin'].includes(managed.access.organizationRole ?? ''),
+          organizationId, sessions, viewerUserId: userId,
+          teamId: selectedTeamIdOf(actor.tenant), identity: actor.actionContext.uoaIdentity, personDisplays,
         })
       : new Map<string, never>(),
   ])
@@ -72,17 +77,16 @@ export const listExecutorCodingSessions = async (
     agentId,
   ]))
   const namedIds = [...new Set([...ownerAgentIds, ...[...tickets.values()].map((ticket) => ticket.agentId)])]
-  const named = namedIds.length === 0 ? [] : await prisma.agent.findMany({
+  const entitlement = await prepareAgentEntitlementScope(prisma, {
+    teamId: selectedTeamIdOf(actor.tenant), includeSystemManaged: true, sourceActor: actor,
+    includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
+    organizationId, userId,
+  })
+  const named = namedIds.length === 0 || !entitlement ? [] : await prisma.agent.findMany({
     where: {
       AND: [
         { id: { in: namedIds }, deletedAt: null },
-        buildAgentEntitlementWhere({
-          teamId: selectedTeamIdOf(actor.tenant),
-          includeSystemManaged: true,
-          includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
-          organizationId,
-          userId,
-        }),
+        buildAgentEntitlementWhere(entitlement),
       ],
     },
     select: { id: true, name: true },

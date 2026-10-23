@@ -24,7 +24,7 @@ export type ThreadParticipant =
       userId: string
       avatarAttachmentId?: string | null
       avatarUrl?: string | null
-      displayName: string
+      displayName: string | null
     }
   // Identity, not the entitled record: the summary bar only draws a picture,
   // and a system-managed agent that replied is resolved through the agent

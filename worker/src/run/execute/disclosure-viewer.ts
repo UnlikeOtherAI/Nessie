@@ -44,7 +44,7 @@ export const resolveDisclosureViewer = async (
         ? payload.actorContext.actor.actorId
         : payload.actorContext.actionContext.agentId
     ),
-    uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+    uoaIdentity: payload.actorContext.actionContext.uoaIdentity, sourceActor: payload.actorContext,
     liveEntitlements,
     teamId,
   })

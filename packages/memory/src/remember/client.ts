@@ -101,7 +101,13 @@ export type MemoryGrantIntent =
   | { kind: 'forget' }
   | { kind: 'read' }
 
-export const parseMemoryGrant = (grantId: string): MemoryGrantIntent => {
+/** The existing opaque grant carries the exact original custody reference through callbacks. */
+export const memoryGrantOriginalCredential = (grantId: string): string | null =>
+  /\.uoa\.([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(grantId)?.[1] ?? null
+
+export const parseMemoryGrant = (boundGrantId: string): MemoryGrantIntent => {
+  const original = memoryGrantOriginalCredential(boundGrantId)
+  const grantId = original ? boundGrantId.slice(0, -('.uoa.'.length + original.length)) : boundGrantId
   const write = /^(edit|learn)\.([a-f0-9]{64})\.([a-z_]+)\.([a-z_]+)\.[0-9a-f-]{36}$/.exec(grantId)
   if (write) {
     return { kind: write[1] === 'learn' ? 'learn' : 'edit', markdownHash: write[2]!, risk: write[4]!, role: write[3]! }
@@ -195,7 +201,7 @@ export const createRememberClient = (deps: {
       const identity = person.actor.actionContext.uoaIdentity
       const localTeamId = person.actor.tenant.teamId
       const userId = person.actor.actor.actorType === 'user' ? person.actor.actor.actorId : null
-      if (!identity || identity.tokenVersion === null || !localTeamId || !userId) {
+      if (!identity?.assuranceCredentialId || identity.tokenVersion === null || !localTeamId || !userId) {
         throw new RememberRequestError('identity_required', 'uoa_identity_required')
       }
       let delegated: Record<string, string>
@@ -221,7 +227,7 @@ export const createRememberClient = (deps: {
         agentId: person.agentId,
         bodyHash: rememberRequestHash({ body, endpoint }),
         destinationId: person.destinationId,
-        grantId: person.grantId ?? randomUUID(),
+        grantId: `${person.grantId ?? randomUUID()}.uoa.${identity.assuranceCredentialId}`,
         localOrganizationId: person.actor.tenant.organizationId,
         localTeamId,
         operation,

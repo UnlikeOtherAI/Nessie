@@ -1,3 +1,4 @@
+import { persistUoaExchangeAssurance } from '../services/uoa-assurance.js'
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { MeResponseSchema } from '@nessie/schemas'
@@ -112,11 +113,13 @@ export const registerAuthDebugLoginRoutes = (
       const identity = exchange.identity
       const selected = resolveExternalTeamSelection(identity.team)
       const uoaIdentity = { subject: identity.externalSubject,
-        organizationId: selected.organizationId!, teamId: selected.teamId!, tokenVersion: identity.uoaTokenVersion }
+        organizationId: selected.organizationId!, teamId: selected.teamId!, tokenVersion: identity.uoaTokenVersion,
+        assuranceCredentialId: identity.assuranceCredentialId }
       if (handoff && (identity.externalSubject !== handoff.subject
         || selected.organizationId !== handoff.organizationId || selected.teamId !== handoff.teamId)) {
         return sendApiError(reply, 403, 'SITE_AGENT_CONTEXT_INVALID', 'The selected team changed. Reconnect chat.')
       }
+      await persistUoaExchangeAssurance(deps.prisma, exchange, deps.encryptionKeyRing)
       const link = await deps.prisma.productAccountLink.findFirst({
         where: { productSlug: 'nessie', status: 'linked', uoaSub: identity.externalSubject,
           organization: { externalOrgId: uoaIdentity.organizationId } }, select: { userId: true },

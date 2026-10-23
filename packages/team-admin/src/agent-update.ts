@@ -1,3 +1,7 @@
+import { personalInferenceAuthorityIsUnavailable, PersonalInferenceAuthorityUnavailableError }
+  from './personal-inference-authority-error.js'
+import { prepareLocalInferenceBindingActivation, lockLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
+import type { PersonalInferenceAuthorityDeps } from './executor-personal-principal.js'
 import type { NessieConfig } from '@nessie/config'
 import type { AgentContextStrategy } from '@nessie/schemas'
 
@@ -30,12 +34,13 @@ import {
   assertAgentFieldAuthority,
   type AgentEditActor,
 } from './agent-edit-authority.js'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveAgentActorEntitlements, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
+import { prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
 import {
   acquireAgentToolPolicyLock,
   mergeGenericAgentToolPolicy,
 } from './agent-tool-policy-core.js'
-import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
+import { agentOwnerPrincipalSelect, mapAgentRecord } from './agent-record.js'
 import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
 export { activateLocalInferenceBinding }
 
@@ -102,13 +107,31 @@ export const updateAgentRecord = async (
   actor: AgentEditActor,
   input: UpdateAgentRecordInput,
   personalInferenceConfig?: NessieConfig,
+  personalAuthority: PersonalInferenceAuthorityDeps = {},
 ): Promise<AgentRecord | null> => {
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId: actor.organizationId,
-    uoaIdentity: actor.uoaIdentity,
-    userId: actor.userId,
-  })
+  if (actor.sourceActor) {
+    const prepared = await prepareDerivedActorHumanAuthority(actor.sourceActor, actor.sourceActor)
+    if (prepared.decision.status !== 'allowed' || !prepared.actorContext) {
+      throw new AgentEditAuthorityError(AGENT_EDIT_AUTHORITY_ERROR_CODES.MEMBERSHIP_INACTIVE,
+        'The original authority for this change is unavailable.')
+    }
+    actor = { ...actor, sourceActor: prepared.actorContext }
+  }
+  const entitlements = await resolveAgentActorEntitlements(prisma, actor)
+  const ownerMembershipSnapshot = entitlements.kind === 'uoa' && input.ownerUserId
+    && input.ownerUserId !== actor.userId && actor.sourceActor
+    ? await prepareTeamMembershipSnapshot(prisma, actor.sourceActor, actor.assuranceResolver) : undefined
+  const bindingAgent = input.localInferenceBindingId ? await prisma.agent.findFirst({ where: { id: agentId,
+    organizationId: input.organizationId }, select: { teamId: true } }) : null
+  const bindingAuthority = input.localInferenceBindingId ? await prepareLocalInferenceBindingActivation(prisma, {
+    bindingId: input.localInferenceBindingId, organizationId: input.organizationId, editorUserId: actor.userId,
+    teamId: bindingAgent?.teamId, config: personalInferenceConfig }, personalAuthority).catch(error => {
+      if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
+      throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+        'The local computer, model, or policy changed before this form was saved.')
+    }) : undefined
   return prisma.$transaction(async (tx) => {
+    if (bindingAuthority) await lockLocalInferenceSelectionAuthority(tx, bindingAuthority)
     await acquireAgentToolPolicyLock(tx, agentId)
     const existing = await tx.agent.findFirst({
       where: {
@@ -236,7 +259,7 @@ export const updateAgentRecord = async (
         )
       }
       localBinding = await activateLocalInferenceBinding(tx, {
-        actor,
+        actor, authority: bindingAuthority,
         agent: existing,
         bindingId: input.localInferenceBindingId,
         organizationId: input.organizationId,
@@ -264,6 +287,8 @@ export const updateAgentRecord = async (
         tx,
         input.organizationId,
         input.ownerUserId ?? undefined,
+        { sourceActor: actor.sourceActor, teamId: actor.teamId ?? actor.sourceActor?.tenant.teamId,
+          ownerMembershipSnapshot },
       )
     }
     // `undefined` carries the stored style forward; `null` (an emptied field)
@@ -329,7 +354,7 @@ export const updateAgentRecord = async (
         toolPolicy: toolPolicy ?? undefined,
       },
       include: {
-        ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
+        ownerPrincipal: agentOwnerPrincipalSelect(actor.organizationId),
         bindings: {
           orderBy: { createdAt: 'asc' },
           select: { channelId: true },
@@ -419,7 +444,7 @@ export const updateAgentAvatar = async (
       ...(avatarBackgroundColor !== undefined ? { avatarBackgroundColor } : {}),
     },
     include: {
-      ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
+      ownerPrincipal: agentOwnerPrincipalSelect(actor.organizationId),
       bindings: {
         orderBy: { createdAt: 'asc' },
         select: { channelId: true },

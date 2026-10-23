@@ -5,12 +5,13 @@ import type { TaskFieldDefinitionRecord } from '../../../../facades/task-fields/
 import { Input, Select } from '../../../shared/FormControls'
 import { Pill } from '../../../primitives/Pill'
 import { TokenInput } from '../../../shared/TokenInput'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 
 type TaskFieldControlProps = {
   definition: TaskFieldDefinitionRecord
   disabled?: boolean
   onChange: (value: unknown) => void
-  people: { id: string; displayName: string }[]
+  people: { id: string; displayName: string | null }[]
   value: unknown
 }
 
@@ -139,7 +140,7 @@ export const TaskFieldControl = ({
           <option value="">{t('taskFields.unassigned')}</option>
           {people.map((person) => (
             <option key={person.id} value={person.id}>
-              {person.displayName}
+              {userDisplayLabel(person.displayName)}
             </option>
           ))}
         </Select>

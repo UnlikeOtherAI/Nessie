@@ -107,3 +107,5 @@ lives in `tool-authorization-contract.ts`, and family gates plus standing
 consent resolution live in `tool-standing-consent.ts`. Receipt metadata is
 admitted before the external write gate; storage bytes are opened only after
 authorized dispatch.
+
+Queue payload schemas keep the existing public exports through `packages/schemas/src/jobs.ts`. Delivery and attention payloads live in `delivery-jobs.ts`; knowledge, message, task indexing and thumbnail payloads live in `content-indexing-jobs.ts`. These ownership seams keep the run/bootstrap module within the code-size limit without creating another wire contract.

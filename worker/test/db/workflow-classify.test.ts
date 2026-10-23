@@ -1,14 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
-import { PrismaClient, type Prisma } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
 import type { ClassifierModelClient } from '@nessie/runtime'
-import {
-  parseOrganizationId,
-  parseProjectId,
-  parseTeamId,
-  type AuthorizedActionContext,
-} from '@nessie/schemas'
 import {
   WORKFLOW_SECRET_REDACTION,
   createWorkflowTemplateForActor,
@@ -20,6 +14,9 @@ import {
 import { executeWorkflowRun } from '../../src/control/workflows.js'
 import { loadWorkflowGraph } from '../../src/run/workflows.js'
 import { runDatabaseTest } from './support.js'
+import { seedWorkflowInstallation as seedInstallation, seedWorkflowRun as seedRun,
+  workflowLocalActor, prepareWorkflowLocalActor, type WorkflowLocalSeed } from './workflow-local-fixture.js'
+
 
 // The classify step against the real executor: the path the answer selects
 // runs, every other path ends `skipped`, and the run still completes. The
@@ -29,13 +26,7 @@ import { runDatabaseTest } from './support.js'
 // rows these paths write are the terminal events and one start job, cleaned up
 // by run id.
 
-type Seed = {
-  installationId: string
-  organizationId: string
-  projectId: string
-  teamId: string
-  userId: string
-}
+type Seed = WorkflowLocalSeed
 
 const SECRET_REF = 'secret_mcp_cafedeadbeef'
 
@@ -44,73 +35,6 @@ const SECRET_REF = 'secret_mcp_cafedeadbeef'
 const MESSAGE = 'helo, i wnat my mony back pls!! objednavka dorazila rozbitá 😡'
 const TRIAGE_QUESTION = 'Co zákazník potřebuje? (píše i s chybami / writes with typos)'
 const SEVERITY_QUESTION = '本番環境に影響がありますか？'
-
-const seedInstallation = async (
-  prisma: PrismaClient,
-  input: { resolvedBindings?: Record<string, unknown> } = {},
-): Promise<Seed> => {
-  const org = await prisma.organization.create({ data: { name: `wf-classify ${randomUUID()}` } })
-  const user = await prisma.user.create({
-    data: { displayName: 'Workflow Owner', email: `wf-${randomUUID()}@example.com` },
-  })
-  const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
-  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
-  const template = await prisma.workflowTemplate.create({
-    data: {
-      createdByActorId: user.id,
-      createdByActorType: 'user',
-      graphJson: { steps: [] },
-      name: `wf ${randomUUID()}`,
-      organizationId: org.id,
-    },
-  })
-  const installation = await prisma.workflowInstallation.create({
-    data: {
-      createdByActorId: user.id,
-      createdByActorType: 'user',
-      organizationId: org.id,
-      projectId: project.id,
-      resolvedBindings: (input.resolvedBindings ?? {}) as Prisma.InputJsonValue,
-      status: 'active',
-      teamId: team.id,
-      workflowTemplateId: template.id,
-      workflowTemplateVersion: 1,
-    },
-  })
-  return {
-    installationId: installation.id,
-    organizationId: org.id,
-    projectId: project.id,
-    teamId: team.id,
-    userId: user.id,
-  }
-}
-
-const seedRun = (
-  prisma: PrismaClient,
-  seed: Seed,
-  input: { graph: Record<string, unknown>; workflowInput?: Record<string, unknown> },
-) =>
-  prisma.workflowRun.create({
-    data: {
-      graphSnapshot: input.graph as Prisma.InputJsonValue,
-      input: (input.workflowInput ?? {}) as Prisma.InputJsonValue,
-      installationId: seed.installationId,
-      organizationId: seed.organizationId,
-      startedByActorId: seed.userId,
-      startedByActorType: 'user',
-    },
-  })
-
-const actorContextOf = (seed: Seed): AuthorizedActionContext => ({
-  actionContext: { purpose: 'test', requestId: randomUUID() },
-  actor: { actorId: seed.userId, actorType: 'user', roles: ['owner'] },
-  tenant: {
-    organizationId: parseOrganizationId(seed.organizationId),
-    projectId: parseProjectId(seed.projectId),
-    teamId: parseTeamId(seed.teamId),
-  },
-})
 
 type ClassifyInput = Parameters<ClassifierModelClient['classify']>[0]
 type ClassifyAnswer = Awaited<ReturnType<ClassifierModelClient['classify']>>
@@ -137,7 +61,7 @@ const execute = (
   classifier?: ClassifierModelClient,
 ) =>
   executeWorkflowRun({
-    actorContext: actorContextOf(seed),
+    actorContext: workflowLocalActor(seed),
     ...(classifier ? { classifier } : {}),
     ledgerIdentity: null,
     prisma,
@@ -508,7 +432,7 @@ runDatabaseTest('a stored branch that does not parse fails closed', async (t) =>
 runDatabaseTest('a branch survives authoring, the installation pin and the run snapshot', async (t) => {
   const prisma = new PrismaClient()
   const seed = await seedInstallation(prisma)
-  const actorContext = actorContextOf(seed)
+  const actorContext = await prepareWorkflowLocalActor(prisma, seed)
   const graph = (stopOutcomes: string[]) => ({
     steps: [
       triage({ source: '{{ workflow.input.text }}', stopOutcomes }),

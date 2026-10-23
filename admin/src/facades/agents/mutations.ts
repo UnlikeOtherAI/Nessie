@@ -9,6 +9,7 @@ import type {
 } from '@nessie/schemas'
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from './keys'
+import { refreshAgentRecord } from './record-realtime'
 import { channelKeys } from '../channels/keys'
 import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -46,8 +47,8 @@ export const useCreateAgent = () => {
       visibility?: AgentRecord['visibility']
     }) =>
       apiClient.post<AgentRecord>('/api/agents', input, undefined, AgentRecordSchema),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
+    onSuccess: (agent) => {
+      return refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined)
     },
   })
 }
@@ -90,8 +91,8 @@ export const useUpdateAgent = () => {
         AgentRecordSchema,
       )
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
+    onSuccess: (agent) => {
+      return refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined)
     },
   })
 }

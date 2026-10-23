@@ -9,7 +9,7 @@ import {
   userMayClaimCloudBrowserSessionControl,
   viewerMaySeeAgentBrowser,
 } from '@nessie/browser-cloud'
-import { browserViewportOrDefault, type BrowserViewport, type UoaSessionIdentity } from '@nessie/schemas'
+import { browserViewportOrDefault, type BrowserViewport, type UoaSessionIdentity, type AuthorizedActionContext } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
@@ -298,6 +298,8 @@ export const loadViewableSession = async (
     input.actorContext.tenant.organizationId,
     selectedTeamIdOf(input.actorContext.tenant),
     input.actorContext.actionContext.uoaIdentity,
+      input.actorContext.actionContext.uoaTeamRoles,
+      input.actorContext,
   )
   if (!thread) return null
   if (session.agentId === null || session.agent === null) {
@@ -333,7 +335,7 @@ export const loadViewableSession = async (
     threadId: session.threadId,
     agentId: session.agentId,
     userId: viewerId,
-    uoaIdentity: input.actorContext.actionContext.uoaIdentity,
+    uoaIdentity: input.actorContext.actionContext.uoaIdentity, sourceActor: input.actorContext,
   }))) return null
   const durableBrowserAllowed = session.agentBrowserId && session.authenticated
     ? await viewerMaySeeAgentBrowser(prisma, {
@@ -367,12 +369,13 @@ export const loadViewableSession = async (
 export const agentInThread = async (
   prisma: RouteDeps['prisma'],
   input: { organizationId: string; teamId: string; threadId: string; agentId: string; userId: string;
-    uoaIdentity?: UoaSessionIdentity },
+    uoaIdentity?: UoaSessionIdentity; sourceActor?: AuthorizedActionContext },
 ): Promise<{ channelId: string; teamId: string | null } | null> => {
   if (!z.string().uuid().safeParse(input.threadId).success
     || !z.string().uuid().safeParse(input.agentId).success) return null
   const thread = await findThreadForUser(
     prisma, input.threadId, input.userId, input.organizationId, input.teamId, input.uoaIdentity,
+    undefined, input.sourceActor,
   )
   if (!thread) return null
   const bound = await prisma.agentBinding.count({

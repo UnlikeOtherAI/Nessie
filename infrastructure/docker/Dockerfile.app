@@ -67,7 +67,7 @@ RUN test -s api/dist/index.js && test -s worker/dist/index.js \
   && test -s packages/website-chat/dist/chat.js
 
 ENV NODE_ENV=production
-LABEL works.nessie.server-codex-retired="1"
+LABEL works.nessie.server-codex-retired="1" works.nessie.uoa-authority="1"
 
 EXPOSE 5554
 

@@ -3,14 +3,15 @@ import test from 'node:test'
 import { loadMcpRunScopeContext } from '@nessie/mcp-manage'
 import { parseOrganizationId, parseProjectId } from '@nessie/schemas'
 import {
-  actorContext, CHANNEL, fakeDeepCrmDb, OTHER_CHANNEL, OTHER_PROJECT, OTHER_TEAM, PROJECT, TEAM,
+  prepareDeepCrmTestActor as actorContext, CHANNEL, fakeDeepCrmDb, OTHER_CHANNEL, OTHER_PROJECT,
+  OTHER_TEAM, PROJECT, TEAM,
 } from './deepcrm.test-support.js'
 
 test('DeepCRM fixture memberships honor the selected team even when the person belongs to both', async () => {
   const { prisma } = fakeDeepCrmDb([])
   const scopes = [[TEAM, PROJECT, CHANNEL], [OTHER_TEAM, OTHER_PROJECT, OTHER_CHANNEL]] as const
   for (const [teamId, projectId, channelId] of scopes) {
-    const scope = await loadMcpRunScopeContext(prisma, actorContext({ actor: 'user' }), {
+    const scope = await loadMcpRunScopeContext(prisma, await actorContext({ actor: 'user' }, teamId), {
       agentKind: 'shared', selectedTeamId: teamId, channelId,
     })
     assert.deepEqual(scope.accessibleTeamIds, [teamId])
@@ -21,7 +22,7 @@ test('DeepCRM fixture memberships honor the selected team even when the person b
 
 test('DeepCRM fixture unattended scope accepts owned resources and refuses sibling or foreign ownership', async () => {
   const { prisma } = fakeDeepCrmDb([])
-  const actor = actorContext({ actor: 'agent', identity: null })
+  const actor = await actorContext({ actor: 'agent', identity: null })
   const scopedActor = { ...actor, tenant: { ...actor.tenant, projectId: parseProjectId(PROJECT) } }
   const runtime = { agentKind: 'shared' as const, selectedTeamId: TEAM, channelId: CHANNEL }
   const valid = await loadMcpRunScopeContext(prisma, scopedActor, runtime)

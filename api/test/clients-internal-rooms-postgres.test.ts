@@ -103,7 +103,7 @@ databaseTest('Clients retains its room and work without a project, with an entit
   })
 })
 
-databaseTest('a UOA-bound Clients room requires current roles, never retained local membership', async () => {
+databaseTest('a UOA-bound Clients room requires admitted roles and direct reads require original proof', async () => {
   await withFixture(async (f) => {
     const room = await f.prisma.$transaction((tx) => ensureCommsEndpointRoom(tx, f.emailA))
     const thread = await f.prisma.thread.findFirstOrThrow({ where: { channelId: room.id } })
@@ -117,7 +117,8 @@ databaseTest('a UOA-bound Clients room requires current roles, never retained lo
     const roles = { 'clients-authority-team': 'member' }
     actor.actionContext.uoaTeamRoles = roles
     assert.ok(await loadCommsAccountActivity(f.prisma, actor, f.emailA.id))
-    assert.ok(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id, undefined, roles))
+    assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id,
+      undefined, roles), null)
     assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamB.id, undefined, roles), null)
     actor.actionContext.uoaTeamRoles = {}
     assert.equal(await loadCommsAccountActivity(f.prisma, actor, f.emailA.id), null)

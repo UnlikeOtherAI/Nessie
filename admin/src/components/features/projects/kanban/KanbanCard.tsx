@@ -18,6 +18,7 @@ import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
 import { EpicChip, EpicProgressCount, useBoardEpic } from './board-epics'
 import { markdownToPlainText } from './markdown-excerpt'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { KanbanDragGrip, KanbanDragHandle } from './KanbanDragHandle'
 
 type KanbanCardProps = {
@@ -61,7 +62,7 @@ export const KanbanCardContent = ({
   const { data: fieldDefinitions = [] } = useTaskFields(task.projectId ?? undefined)
   const { data: assignees = [] } = useTaskAssignees()
   const peopleById = useMemo(
-    () => Object.fromEntries(assignees.map((person) => [person.id, person.displayName])),
+    () => Object.fromEntries(assignees.map((person) => [person.id, userDisplayLabel(person.displayName)])),
     [assignees],
   )
   // The epic a child sits in, and an epic's own progress, from the board read.

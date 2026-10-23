@@ -81,7 +81,7 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
 - Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations.
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
-  Server Codex retirement additionally requires the protected external compatibility floor and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
+  Server Codex retirement and UOA identity cutover require the protected external compatibility floor (UOA capability `2`) and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
   promotes the newest commit on `main` that CI has verified — by its own
   successful trusted main CI run, or by a successful branch run on its identical
   Git tree whose images were saved, when its first parent is verified too — the
@@ -374,6 +374,8 @@ when one changes, the same turn updates it, not this section.
   token ceiling; verified provider completion capacity is applied before root
   reservation and transport. The focused gate is `test:output-capacity`; provider
   protocol requirements and real budgets are documented there.
+- Enterprise SSO original-proof admission, revocation consumer readiness and its machine command follow
+  [UOA session assurance](docs/standards/uoa-session-assurance.md).
 - **UOA owns the org structure, not just the people in it.** Where UOA SSO is
   configured, its organisation and team hierarchy maps **1:1** into Nessie: one
   UOA organisation is one Nessie `Organization` (bound by the unique
@@ -475,7 +477,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/global-agents.md`](docs/standards/global-agents.md)
   before writing code here.
 - **Dashboard Designer's shared workspaces, live deltas and schedules** follow
-  [dashboard authoring](docs/dashboard-designer.md) and its linked capability,
+  [dashboard authoring](docs/dashboard-designer.md), [source authority](docs/dashboard-source-authority.md), and linked capability,
   conversation-lifecycle and browser-evaluation contracts.
 - **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure

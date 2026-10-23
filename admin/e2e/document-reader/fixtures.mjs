@@ -85,14 +85,23 @@ export const documentListing = (rows) => rows.map(row => KnowledgePageSummarySch
   publishedVersion: row.publishedVersion
     ? { ...row.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
 }))
-export const installDocumentFixtures = async (context, { includeArchive = false, readOnly = false } = {}) => {
+export const installDocumentFixtures = async (
+  context, { includeArchive = false, readOnly = false, liveUpdates = false, projectDocuments = false } = {},
+) => {
   const shell = createMailFixtures()
   const archive = { ...page(archiveId, 'Photos.tar.gz', 'file', nestedId), latestVersion: {
     ...page(archiveId, '', 'file', nestedId).latestVersion, body: null, attachmentId: archiveId,
   } }
-  const listedPages = includeArchive ? [...pages, archive] : [...pages]
-  const visibleSpace = readOnly ? { ...space, canWrite: false } : space
-  await context.addInitScript(() => {
+  const listedPages = structuredClone(includeArchive ? [...pages, archive] : pages)
+  const scopedSpaces = structuredClone(spaces)
+  const documentFixture = { listedPages, otherSpace: scopedSpaces[1], extraSpace: null }
+  const visibleSpace = readOnly ? { ...scopedSpaces[0], canWrite: false } : scopedSpaces[0]
+  if (projectDocuments) Object.assign(visibleSpace, {
+    name: 'Hotel operations — Documents', metadata: { projectDocuments: true },
+  })
+  const personalSpace = projectDocuments ? { ...space, id: '00000000-0000-4000-8000-000000000090',
+    spaceId: '00000000-0000-4000-8000-000000000090' } : visibleSpace
+  await context.addInitScript((live) => {
     localStorage.setItem('nessie.admin.token', 'document-reader-fixture')
     class QuietWebSocket extends EventTarget {
       static CONNECTING = 0; static OPEN = 1; static CLOSING = 2; static CLOSED = 3
@@ -100,8 +109,8 @@ export const installDocumentFixtures = async (context, { includeArchive = false,
       close() { this.readyState = 3; this.dispatchEvent(new Event('close')) }
       send() {}
     }
-    window.WebSocket = QuietWebSocket
-  })
+    if (!live) window.WebSocket = QuietWebSocket
+  }, liveUpdates)
   await context.route('**/api/**', async (route, request) => {
     const path = new URL(request.url()).pathname
     const json = (data, paging) => route.fulfill({ status: 200, contentType: 'application/json',
@@ -129,17 +138,21 @@ export const installDocumentFixtures = async (context, { includeArchive = false,
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
     if (path === '/api/knowledge-base/root') return json({
-      myDocuments: visibleSpace, projects: [], shared: [otherSpace], agentHomes: [agentSpace],
+      myDocuments: personalSpace, projects: projectDocuments ? [{
+        projectId, projectName: 'Hotel operations', space: visibleSpace,
+      }] : [],
+      shared: [scopedSpaces[1], ...(documentFixture.extraSpace ? [documentFixture.extraSpace] : [])],
+      agentHomes: [agentSpace],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
     })
     if (path === '/api/knowledge-base/spaces') {
       const listed = new URL(request.url()).searchParams.has('projectId')
-        ? [visibleSpace] : [visibleSpace, ...spaces.slice(1)]
+        ? [visibleSpace] : [visibleSpace, ...scopedSpaces.slice(1)]
       return json(listed, { ...meta, total: listed.length })
     }
-    if (path === '/api/knowledge-base/my-docs') return json({ spaceId })
-    if (path === `/api/knowledge-base/projects/${projectId}/documents`) return json(space)
-    const foundSpace = [visibleSpace, ...spaces.slice(1)]
+    if (path === '/api/knowledge-base/my-docs') return json({ spaceId: personalSpace.id })
+    if (path === `/api/knowledge-base/projects/${projectId}/documents`) return json(visibleSpace)
+    const foundSpace = [visibleSpace, personalSpace, ...scopedSpaces.slice(1)]
       .find((entry) => path === `/api/knowledge-base/spaces/${entry.id}`)
     if (foundSpace) return json(foundSpace)
     if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(listedPages)
@@ -162,5 +175,5 @@ export const installDocumentFixtures = async (context, { includeArchive = false,
     if (path === `/api/agents/${agentId}/docs`) return json({ space: { ...agentSpace, canRead: true } })
     return shell.respond(route, request)
   })
-  return shell
+  return { ...shell, documentFixture: Object.assign(documentFixture, { visibleSpace }) }
 }

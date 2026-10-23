@@ -1,9 +1,11 @@
+import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 import { registerTeamMembersRoutes } from '../src/routes/team-members.js'
 
 export const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -32,12 +34,22 @@ export const uoaEnv = {
   UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
 }
 
+let authority: Awaited<ReturnType<typeof createUoaAssuranceFixture>> | undefined
+
 export const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
   const previous = { ...process.env }
   Object.assign(process.env, uoaEnv)
+  const previousAuthority = authority
   try {
+    authority = await createUoaAssuranceFixture({ organizationId: externalOrgId, teamId: externalTeamId,
+    subject: 'usr_ada', tokenVersion: 7 }, { authBaseUrl: uoaEnv.UOA_BASE_URL,
+    sourceDomain: uoaEnv.UOA_DOMAIN, clientSecret: uoaEnv.UOA_CLIENT_SECRET,
+    configUrl: uoaEnv.UOA_CONFIG_URL, kid: uoaEnv.UOA_CONFIG_JWT_KID, privateKeyPem: uoaPrivateKeyPem })
+    process.env.UOA_REDIRECT_URL = uoaEnv.UOA_REDIRECT_URL
     await run()
   } finally {
+    if (authority !== previousAuthority) await authority?.close()
+    authority = previousAuthority
     for (const key of Object.keys(process.env)) {
       if (!(key in previous)) delete process.env[key]
     }
@@ -105,6 +117,7 @@ export const actorContextFor = (
       subject: 'usr_ada',
       teamId: externalTeamId,
       tokenVersion: 7,
+      assuranceCredentialId: authority?.identity.assuranceCredentialId,
     },
   },
 })
@@ -121,7 +134,8 @@ export type StubCall = {
 type Responder = (call: StubCall) => Response
 
 const stubFetch = (calls: StubCall[], respond: Responder): PinnedFetch =>
-  (async (url: URL, init) => {
+  {
+  const fetch: PinnedFetch = (async (url: URL, init) => {
     const headers = new Headers(init?.headers as HeadersInit)
     const call: StubCall = {
       url: url.toString(),
@@ -136,6 +150,8 @@ const stubFetch = (calls: StubCall[], respond: Responder): PinnedFetch =>
     calls.push(call)
     return respond(call)
   }) as PinnedFetch
+  return authority ? authority.depsFor((url: URL, init?: RequestInit) => fetch(url, init)).fetchImpl : fetch
+}
 
 export const json = (payload: unknown, status = 200): Response =>
   new Response(JSON.stringify(payload), {
@@ -144,6 +160,7 @@ export const json = (payload: unknown, status = 200): Response =>
   })
 
 export const rosterDeps = (calls: StubCall[], respond: Responder) => ({
+  assuranceResolver: authority?.resolver,
   fetchImpl: stubFetch(calls, respond),
   // The egress is IP-pinned; stub DNS so the pinned transport still runs.
   resolveHost: async () => ['93.184.216.34'],
@@ -165,6 +182,7 @@ export const makeApp = async (
     app,
     {
       prisma: makePrisma(),
+      uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: deps }),
       requireActorContext: () => actorContext,
       // Fail if a UOA-bound relay regresses to the projected org-role gate.
       requireOrgAdmin: () => assert.fail('UOA authorizes exact-team mutations'),

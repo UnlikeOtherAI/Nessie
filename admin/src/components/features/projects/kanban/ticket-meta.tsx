@@ -5,6 +5,7 @@ import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity
 import { Pill } from '../../../primitives/Pill'
 import { RemotePersonPill } from './RemotePersonPill'
 import { PRIORITY_SIGNAL, formatDueDate, isOverdue } from './task-meta'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 
 /**
  * The small facts a ticket carries wherever a row of it is drawn — a board
@@ -41,9 +42,10 @@ export const TicketAssigneePill = ({
   task,
 }: {
   className?: string
-  task: Pick<TaskCardDisplayRecord, 'assigneeName' | 'assigneeDelegated' | 'externalLink'>
+  task: Pick<TaskCardDisplayRecord, 'assigneeName' | 'assigneeDelegated' | 'externalLink' | 'assigneeUserId' | 'assigneeAgentId'>
 }) => {
   const { t } = useTranslation('projects')
+  const { t: commonT } = useTranslation('common')
   // Saved cards have no profile projection; absence is not Unassigned.
   if (task.assigneeName === undefined && task.externalLink === undefined) return null
   return !task.assigneeDelegated && task.assigneeName === null && task.externalLink?.remoteAssigneeDisplay ? (
@@ -59,7 +61,8 @@ export const TicketAssigneePill = ({
       uppercase={false}
     >
       {task.assigneeDelegated ? <DelegatedTicketIdentity owner={{ name: task.assigneeName ?? null }} />
-        : task.assigneeName ?? t('board.assigneeFilter.unassigned')}
+        : task.assigneeName ?? (task.assigneeUserId ? userDisplayLabel(null)
+          : task.assigneeAgentId ? commonT('unknownAgent') : t('board.assigneeFilter.unassigned'))}
     </Pill>
   )
 }

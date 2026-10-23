@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { knowledgeKeys } from './keys'
+import { refreshWrittenKnowledgePage } from './written-directory'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AttachmentRecordSchema, type AttachmentRecord } from '@nessie/schemas'
@@ -36,6 +37,7 @@ type UploadVars = {
 
 // Create a file node in a space (optionally inside a folder page).
 export const useUploadFileNode = (spaceId?: string, parentPageId?: string | null) => {
+  const apiClient = useApiClient()
   const { token } = useAuthSession()
   const queryClient = useQueryClient()
   return useMutation({
@@ -48,14 +50,13 @@ export const useUploadFileNode = (spaceId?: string, parentPageId?: string | null
         onProgress,
       )
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(spaceId) })
-    },
+    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page) },
   })
 }
 
 // Upload a new version of an existing file node.
 export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
+  const apiClient = useApiClient()
   const { token } = useAuthSession()
   const queryClient = useQueryClient()
   return useMutation({
@@ -73,10 +74,12 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
     // Both callers say a refusal where it happened — the upload dialog's error
     // line and the Markdown editor's status line — so the app-wide toast stays quiet.
     onError: () => undefined,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(pageId) })
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) })
-      if (spaceId) void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(spaceId) })
+    onSuccess: (version) => {
+      if (spaceId) void refreshWrittenKnowledgePage(queryClient, apiClient, { id: version.pageId, spaceId }, true)
+      else {
+        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(pageId) })
+        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) })
+      }
     },
   })
 }
@@ -118,9 +121,8 @@ export const useUnarchive = () => {
       apiClient.post<{ folderId: string; title: string }>(
         `/api/knowledge-base/pages/${pageId}/versions/${versionId}/unarchive`, {},
       ),
-    onSuccess: (_result, input) => {
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(input.spaceId) })
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })
+    onSuccess: (result, input) => {
+      void refreshWrittenKnowledgePage(queryClient, apiClient, { id: result.folderId, spaceId: input.spaceId })
     },
   })
 }
@@ -242,16 +244,19 @@ export const useUploadDriver = (): UploadDriver => {
   const { token } = useAuthSession()
 
   return useMemo(() => ({
-    createFolder: ({ parentPageId, spaceId, title }) =>
-      apiClient.post<KnowledgePageRecord>(
+    createFolder: async ({ parentPageId, spaceId, title }) => {
+      const page = await apiClient.post<KnowledgePageRecord>(
         `/api/knowledge-base/spaces/${spaceId}/pages`,
         { kind: 'folder', metadata: { folder: true }, parentPageId, title },
-      ),
-    deletePage: async (pageId) => {
-      await apiClient.delete<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`)
+      )
+      void refreshWrittenKnowledgePage(queryClient, apiClient, page)
+      return page
     },
-    invalidateSpace: (spaceId) => {
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(spaceId) })
+    deletePage: async (pageId) => {
+      const page = await apiClient.delete<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`)
+      void refreshWrittenKnowledgePage(queryClient, apiClient, page)
+    },
+    invalidateSpace: () => {
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.storageUsage('organization') })
     },
     startUpload: ({ file, onProgress, parentPageId, spaceId, title }) => {
@@ -259,12 +264,16 @@ export const useUploadDriver = (): UploadDriver => {
       if (parentPageId) params.set('parentPageId', parentPageId)
       if (title) params.set('title', title)
       const query = params.toString()
-      return startFileUpload<KnowledgePageRecord>({
+      const upload = startFileUpload<KnowledgePageRecord>({
         file,
         onProgress,
         path: `/api/knowledge-base/spaces/${spaceId}/files${query ? `?${query}` : ''}`,
         token,
       })
+      return { ...upload, result: upload.result.then(page => {
+        void refreshWrittenKnowledgePage(queryClient, apiClient, page)
+        return page
+      }) }
     },
   }), [apiClient, queryClient, token])
 }

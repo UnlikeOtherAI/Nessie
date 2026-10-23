@@ -182,6 +182,7 @@ export const createTemporaryContextSession = async (
 
   if (input.runId) {
     const run = await loadRunForActor(prisma, input.runId, {
+    sourceActor: actorContext,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,

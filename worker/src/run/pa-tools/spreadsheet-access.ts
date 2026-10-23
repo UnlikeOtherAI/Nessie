@@ -1,3 +1,4 @@
+import { toolPersonReader } from '../person-displays.js'
 import {
   canReadSpace,
   canWriteSpace,
@@ -58,6 +59,7 @@ export const spreadsheetServiceFor = (
   const provider = createWorkerKnowledgeProvider(context)
   return createSpreadsheetService({
     prisma: context.prisma,
+    personNames: toolPersonReader(context),
     fileService: fileServiceFor(context.prisma),
     // The run's own provider, so a version an agent's edit produces carries the
     // run's disclosure basis and is indexed exactly as any other page's is.

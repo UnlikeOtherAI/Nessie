@@ -96,7 +96,7 @@ export const runAgentReadTool = async (
 
   const result = await readAgentRecordForActor(context.prisma, {
     agentId: args.agentId,
-    isOrganizationAdmin: member.isOrganizationAdmin,
+    sourceActor: member.actorContext, isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,
@@ -177,7 +177,7 @@ export const runAgentUpdateTool = async (
   // seen is indistinguishable from one that does not exist.
   const existing = await readAgentRecordForActor(context.prisma, {
     agentId,
-    isOrganizationAdmin: member.isOrganizationAdmin,
+    sourceActor: member.actorContext, isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,
@@ -249,7 +249,8 @@ export const runAgentUpdateTool = async (
       {
         actor: {
           organizationId: member.organizationId,
-          uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+          sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
           userId: member.userId,
         },
         agentId,
@@ -269,6 +270,7 @@ export const runAgentUpdateTool = async (
     agentId,
     {
       organizationId: member.organizationId,
+      sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },
@@ -278,6 +280,7 @@ export const runAgentUpdateTool = async (
       ...(patch.ownerUserId === undefined ? {} : { ownerUserId: patch.ownerUserId }),
       organizationId: member.organizationId,
     },
+    context.personalInferenceConfig, { humanAuthority: context.humanAuthorityAdmission },
   )
   if (!agent) {
     throw new Error('Agent not found.')
@@ -329,6 +332,7 @@ export const runAgentAvatarUpdateTool = async (
     {
       organizationId: member.organizationId,
       teamId: member.teamId,
+      sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },

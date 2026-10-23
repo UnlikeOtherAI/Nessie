@@ -741,3 +741,11 @@ Cross-root move and copy — `POST /api/knowledge-base/transfers`,
 operations and the `knowledge.transfer` job — are specified in full in
 [transfer.md](transfer.md); their schemas live in the same
 `knowledge-finder.ts` file as the rest of this contract.
+
+## Live directory metadata
+
+Committed native space/page metadata writes notify the owning team through the
+existing activity WebSocket. The exact directory presenters and shared Finder
+cache adapter update all mounted Documents and project Docs doorways. The
+producer, entitlement and reconnect contract lives in
+[the live directory standard](../../standards/live-directory.md#documents-records).

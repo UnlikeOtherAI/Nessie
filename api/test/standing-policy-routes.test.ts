@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { prepareStandingPolicy } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, prepareStandingPolicy } from '@nessie/team-admin'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
 import { AuthorizedActionContextSchema, ticketWorkCodingSessionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
@@ -48,6 +48,7 @@ runDatabaseTest('the retired preparation endpoint cannot create a second machine
     config: { api: { rateLimit: {} } },
     encryptionKeyRing: `standing-routes-${suffix}`,
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     rateLimiter: { guard: async () => ({ allowed: true }) },
     realtimeHub: { publishWs: async (_scopes: unknown[], input: Record<string, unknown>) => ({ ...input, type: 'event' }) },
     requireActorContext: () => AuthorizedActionContextSchema.parse({
@@ -83,6 +84,7 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
   const s = await seed(prisma, suffix)
   const owner = await prisma.user.create({ data: { displayName: 'Owner', email: `owner-${suffix}@example.test` } })
   await prisma.organizationMember.create({ data: { organizationId: s.organizationId, role: 'owner', userId: owner.id } })
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: owner.id } })
   t.after(async () => {
     await prisma.executorContinuation.deleteMany({ where: { executorId: { in: [s.minis, s.bare] } } })
     await prisma.executorPrivateAssignment.deleteMany({ where: { executorId: { in: [s.minis, s.bare] } } })
@@ -102,6 +104,7 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
     config: { api: { rateLimit: {} } },
     encryptionKeyRing: `standing-views-${suffix}`,
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     rateLimiter: { guard: async () => ({ allowed: true }) },
     realtimeHub: { publishWs: async (_scopes: unknown[], input: Record<string, unknown>) => ({ ...input, type: 'event' }) },
     requireActorContext: () => AuthorizedActionContextSchema.parse({

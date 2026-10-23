@@ -1,3 +1,4 @@
+import { useNewsletterSendAuthorization } from '../../../../facades/comms-newsletter/send-authorization'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NewsletterCampaign, NewsletterRecordRef } from '@nessie/schemas'
@@ -45,11 +46,13 @@ export const CampaignReport = ({ campaign, now, onDuplicated, onOpenCampaign, on
   const [tab, setTab] = useTabParam<Tab>('tab', TABS, 'overview', { clears: ['show', 'q'] })
   const [dialog, setDialog] = useState<'duplicate' | 'preview' | 'resend' | null>(null)
   const sending = campaign.status === 'sending'
+  const authorization = useNewsletterSendAuthorization(campaign.id, sending)
   const report = useNewsletterReport(campaign.id, !sending)
   const campaigns = useNewsletterCampaigns()
   const lists = useContactLists()
   const agents = useNewsletterAgents(!sending)
   const settings = useNewsletterSettings()
+  const held = sending && (campaign.paused !== null || !authorization.data || authorization.data.status !== 'active')
   const counts = campaign.counts
   const listName = lists.data?.find((row) => row.id === campaign.listId)?.name ?? ''
   const original = campaign.resend
@@ -77,10 +80,11 @@ export const CampaignReport = ({ campaign, now, onDuplicated, onOpenCampaign, on
       <PageBody className="gap-5">
         <div className="grid gap-1 text-sm text-[color:var(--tx2)]">
           <div className="flex flex-wrap items-center gap-2">
-            <StatusPill paused={campaign.paused !== null} status={campaign.status} />
+            <StatusPill paused={campaign.paused !== null
+              || sending && !!authorization.data && authorization.data.status !== 'active'} status={campaign.status} />
             <span>
               {/* The list may be gone since: the send is still the record of who it went to. */}
-              {t(`report.${sending ? 'sendingLine' : 'sentLine'}${listName ? '' : 'NoList'}`, {
+              {held ? listName : t(`report.${sending ? 'sendingLine' : 'sentLine'}${listName ? '' : 'NoList'}`, {
                 count: counts?.recipients ?? 0, list: listName,
                 when: formatMoment(campaign.sentAt ?? campaign.updatedAt, locale),
               })}
@@ -104,7 +108,7 @@ export const CampaignReport = ({ campaign, now, onDuplicated, onOpenCampaign, on
         {tab === 'recipients' ? (
           <RecipientsTab campaignId={campaign.id} counts={counts} onOpenRecord={onOpenRecord} />
         ) : !counts ? null : sending ? (
-          <SendingProgress counts={counts} paused={campaign.paused} />
+          <SendingProgress authorization={authorization} campaign={campaign} counts={counts} paused={campaign.paused} />
         ) : (
           <QueryState errorLabel={t('report.loadFailed')} loadingLabel={t('report.loading')} query={support}>
             {() => report.data ? (

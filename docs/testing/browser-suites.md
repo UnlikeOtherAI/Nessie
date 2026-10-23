@@ -4,6 +4,11 @@ Which headless `@nessie/admin` browser suite covers what, and how to run it.
 They run locally on request, never in GitHub Actions; the rules are in
 [the testing standard](../standards/testing.md#browser-usability-evaluations).
 
+- **Enterprise sign-in:** `pnpm --filter @nessie/admin test:e2e:enterprise-sso`
+  runs the live-status, canonical UOA owner doorway and bounded PKCE intent
+  journeys at 390px and 1280px against this worktree's real admin. See
+  [scope and limitations](enterprise-sso-ui.md).
+
 - Project peer tools and task-owned Checklist (independent of private agent to-dos) are covered by
   [the collaboration standard](../standards/global-agents.md) and
   [the sales verification walkthrough](../testing/sales-agent-collaboration.md).

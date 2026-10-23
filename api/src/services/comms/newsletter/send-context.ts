@@ -99,7 +99,7 @@ export const buildNewsletterSendContext = async (
   }
 
   // A logo a mail app cannot show (UOA draws an SVG when none was uploaded) is
-  // left out, and the renderer writes the team's name in its place.
+  // left out, and the renderer writes the campaign's configured sender name in its place.
   const logo = newsletterUsesLogo(content) ? await deps.fetchTeamLogo(actor) : null
   const logoAsset = logo && isNewsletterAssetMime(logo.contentType)
     ? await assetFor(`logo:${createHash('sha256').update(logo.body).digest('hex')}`, async () => {
@@ -114,19 +114,16 @@ export const buildNewsletterSendContext = async (
     })
     : null
 
-  const [team, settings] = await Promise.all([
-    prisma.team.findUnique({ where: { id: scope.teamId }, select: { name: true } }),
-    prisma.newsletterSettings.findFirst({
-      where: { organizationId: scope.organizationId, teamId: scope.teamId },
-      select: { postalAddress: true },
-    }),
-  ])
+  const settings = await prisma.newsletterSettings.findFirst({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId },
+    select: { postalAddress: true },
+  })
   return {
     language: input.language,
     links: newsletterLinks(content),
     logoUrl: logoAsset ? addressOf(logoAsset) : null,
     pictures,
     postalAddress: settings?.postalAddress ?? '',
-    teamName: team?.name ?? '',
+    teamName: input.campaign.fromName,
   }
 }

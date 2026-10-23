@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
@@ -155,7 +156,8 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
     rootReservationRunId: runId, rootReservationInvocationId: reservationId } })
   const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } })
   let sequence = 0
-  const invoke = async (purpose: 'claim' | 'accept', body: unknown, tx?: Prisma.TransactionClient) => {
+  const invoke = async (purpose: 'claim' | 'accept', body: unknown, tx?: Prisma.TransactionClient,
+    humanAuthority?: HumanAuthorityAdmission) => {
     const wirePurpose = purpose === 'claim' ? 'poll' : 'control'
     const envelope = signLocalInferenceEnvelope({ body, machinePrivateKey: companion.privateKey,
       header: { purpose: wirePurpose, hostId: host.id, organizationId: seed.organizationId, connectionEpoch: '1',
@@ -168,7 +170,7 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
       if (property === '$transaction') return (run: (client: Prisma.TransactionClient) => Promise<unknown>) => run(tx)
       return Reflect.get(target, property)
     } }) : prisma
-    return answerLocalInferenceDaemonRequest({ authorization, config, envelope, encryptionKeyRing: ring,
+    return answerLocalInferenceDaemonRequest({ authorization, config, envelope, encryptionKeyRing: ring, humanAuthority,
       prisma: requestPrisma,
       resourceId: () => resource.id, setResourceId: () => undefined, track: () => undefined, untrack: () => undefined,
     }, purpose, body, sequence)

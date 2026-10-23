@@ -19,6 +19,7 @@ import type { SpreadsheetPeer } from '../PresenceStrip'
 import type { SpreadsheetVersionSavedNotice } from '../SpreadsheetVersionSavedNotice'
 import type { WorkbookSession } from '../WorkbookHost'
 import type { BridgeFlush, PresenceFrame } from '../spreadsheet-model-bridge'
+import { useActorNames } from '../../../../shared/ActorName'
 import { applyIntents } from './apply-intent'
 import {
   PRESENCE_HEARTBEAT_MS,
@@ -26,6 +27,7 @@ import {
   clipDraft,
   createFrameThrottle,
   createPresenceStore,
+  resolvePresenceActorNames,
 } from './presence-store'
 import {
   createSpreadsheetSync,
@@ -96,6 +98,7 @@ export const useSpreadsheetLive = (input: {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const { token } = useAuthSession()
+  const resolveActor = useActorNames()
   const fetchOps = useSpreadsheetOpsFetcher(pageId)
 
   // One per open pane, for the pane's lifetime: the server names exactly this
@@ -357,14 +360,18 @@ export const useSpreadsheetLive = (input: {
     if (reannounce.current) clearTimeout(reannounce.current)
   }, [])
 
+  const currentPeerFrames = useMemo(
+    () => resolvePresenceActorNames(peerFrames, resolveActor),
+    [peerFrames, resolveActor],
+  )
   const peers: SpreadsheetPeer[] = useMemo(
     () =>
-      peerFrames.map((frame) => ({
+      currentPeerFrames.map((frame) => ({
         actor: frame.actor,
         cell: frame.cursor ? { c: frame.cursor.c, r: frame.cursor.r } : null,
         sheetName: frame.sheetName,
       })),
-    [peerFrames],
+    [currentPeerFrames],
   )
 
   return {
@@ -378,7 +385,7 @@ export const useSpreadsheetLive = (input: {
     onFlush,
     onPresence,
     onSession,
-    peerFrames,
+    peerFrames: currentPeerFrames,
     peers,
     revision: state.appliedSeq,
     unsent: state.unsent,

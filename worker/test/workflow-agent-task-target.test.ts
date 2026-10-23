@@ -77,8 +77,9 @@ const createAgentTaskRun = async (
       graphSnapshot: graph,
       installationId: base.installation.id,
       organizationId: base.organizationId,
-      startedByActorId: randomUUID(),
+      startedByActorId: base.installation.id,
       startedByActorType: 'service',
+      executionActorContext: executionContext(base.organizationId, base.installation.id).actorContext,
     },
   })
   await prisma.workflowStepRun.create({

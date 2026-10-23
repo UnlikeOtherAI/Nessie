@@ -39,7 +39,7 @@ dbTest('the form as the world reads it: every field but its property, to any sit
   assert.equal(response.headers['cache-control'], 'no-store')
   const seen = ContactFormPublicSchema.parse(response.json().data)
   assert.equal(seen.accepting, true)
-  assert.equal(seen.teamName, 'Customer service')
+  assert.equal(seen.brandName, words.title)
   assert.equal(JSON.stringify(seen).includes('propertyKey'), false)
   assert.deepEqual(seen.fields.map((field) => field.kind),
     ['email', 'text', 'text', 'phone', 'textarea', 'select', 'radio', 'checkboxes', 'checkbox', 'consent'])

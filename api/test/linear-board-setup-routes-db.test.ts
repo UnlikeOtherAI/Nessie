@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { clearBoardSourceAdapters, registerBoardSourceAdapter, type BoardSourceAdapter } from '@nessie/board-sources'
-import { sealSecret } from '@nessie/runtime'
+import { seedLocalBoardSourceAuthority } from '../../packages/team-admin/test/board-source-local-authority-fixture.js'
 import { LinearBoardConfigSchema } from '@nessie/schemas'
 import { registerLinearBoardRoutes } from '../src/routes/board-sources/linear-boards.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -36,8 +36,10 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   await db.projectMember.create({ data: { projectId: aggregateProject.id, userId: owner.id } })
   const connection = await db.boardSourceConnection.create({ data: { organizationId: org.id,
     ownerUserId: owner.id, provider: 'linear', externalAccountId: randomUUID(), authMethod: 'api_key',
-    credential: { create: { accessTokenCiphertext: sealSecret(keyRing, 'synthetic-key', 'board-source.credential') } },
   } })
+  const { humanAuthority } = await seedLocalBoardSourceAuthority(db, {
+    connectionId: connection.id, projectId: project.id, userId: owner.id, encryption: keyRing,
+  })
   const source = await db.boardSource.create({ data: { organizationId: org.id, projectId: project.id,
     connectionId: connection.id, provider: 'linear', name: 'Saved source', container: { teamId: 'KM' },
     containerKey: 'KM', createdByUserId: owner.id } })
@@ -65,7 +67,7 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
     if (args.where?.managedSourceId === source.id && args.select?.name) await onDestinationRead?.()
     return query(args)
   } } } }) as unknown as PrismaClient
-  registerLinearBoardRoutes(app, { prisma: observed, encryptionKeyRing: keyRing,
+  registerLinearBoardRoutes(app, { prisma: observed, encryptionKeyRing: keyRing, humanAuthority,
     requireActorContext: () => ({ actor: { actorId, actorType, roles: ['owner'] },
       tenant: { organizationId: org.id, teamId: selectedTeam }, actionContext: {} }),
     isProjectAccessibleToActor: async () => true,

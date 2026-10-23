@@ -7,6 +7,7 @@ import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { useSignatureValues } from '../../../facades/email-signature/hooks'
 import { useTeamMembers } from '../../../facades/users/team-members'
 import { useUsers } from '../../../facades/users/hooks'
+import { memberDisplayName } from '../../../lib/member-display-name'
 import { FieldLabel } from '../../primitives/FieldLabel'
 import { TabBar } from '../../primitives/TabBar'
 import { IdentitySelect, type IdentityOption } from '../../shared/IdentitySelect'
@@ -19,16 +20,21 @@ import type { SignatureIdentity } from './signature-preview'
 
 /** The people a mailbox can sign for: the directory this install actually has. */
 export const useSignaturePeople = (enabled = true): IdentityOption[] => {
+  const { t: tSettings } = useTranslation('settings')
   const session = useOptionalAuthSession()
   const isUoaSession = session?.me?.auth.providerType === 'uoa'
   const usersQuery = useUsers(enabled && !isUoaSession)
   const teamMembersQuery = useTeamMembers(enabled && isUoaSession)
-  return useMemo(() => (isUoaSession
-    ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
-      ? [{ id: member.userId, kind: 'user' as const, name: member.displayName ?? member.email ?? '' }]
-      : []))
-    : (usersQuery.data ?? []).map((user) => ({ id: user.id, kind: 'user' as const, name: user.displayName }))
-  ), [isUoaSession, teamMembersQuery.data, usersQuery.data])
+  return useMemo(() => {
+    const unnamed = tSettings('members.unnamed')
+    return isUoaSession
+      ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
+        ? [{ id: member.userId, kind: 'user' as const,
+          name: memberDisplayName(member.displayName, member.email) ?? unnamed }]
+        : []))
+      : (usersQuery.data ?? []).map((user) => ({ id: user.id, kind: 'user' as const,
+        name: memberDisplayName(user.displayName, user.email) ?? unnamed }))
+  }, [isUoaSession, tSettings, teamMembersQuery.data, usersQuery.data])
 }
 
 /**
@@ -189,7 +195,7 @@ export const MailboxSignatureSection = ({
                 identity={settings.agentIdentity === 'agent' || !contact
                   ? agentIdentity
                   : {
-                      fullName: contact.name,
+                      fullName: session?.me?.auth.providerType === 'uoa' ? '' : contact.name,
                       email: address,
                       values: contactValues.data?.values ?? {},
                     }}

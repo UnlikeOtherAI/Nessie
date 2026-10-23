@@ -9,6 +9,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 // The page's strip: five tabs, which a phone gets as its dropdown.
 const SECTIONS = 'Computer sections'
+const generalWidths = process.argv.includes('--identity-only') ? [] : [1280, 390]
 
 const executorId = '33333333-3333-4333-8333-333333333333'
 const scoutId = '55555555-5555-4555-8555-555555555555'
@@ -157,6 +158,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED', message: path } } })
   })
   const page = await context.newPage()
+  page.setDefaultNavigationTimeout(120_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   return { context, errors, page, state }
@@ -171,7 +173,7 @@ try {
   const served = await fetch(ADMIN_URL).then((r) => r.text())
   if (process.env.NAV_E2E_ADMIN_MODE !== 'preview') assert.ok(served.includes('@vite/client'))
   await mkdir(output, { recursive: true })
-  for (const width of [1280, 390]) {
+  for (const width of generalWidths) {
     const { context, errors, page, state } = await openContext(browser, width)
     const { unexpected } = state
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
@@ -333,7 +335,7 @@ try {
   }
 
   // A private machine no trigger's work runs on says so, in the same place.
-  for (const width of [1280, 390]) {
+  for (const width of generalWidths) {
     const { context, errors, page, state } = await openContext(browser, width, { policies: [] })
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
     await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
@@ -347,6 +349,23 @@ try {
     assert.deepEqual(errors, [])
     assert.deepEqual(state.unexpected, [])
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'No page overflow')
+    await context.close()
+  }
+  // A missing current UOA profile is explicit; no blank or stale author attribution.
+  for (const width of [1280, 390]) {
+    const { context, errors, page, state } = await openContext(browser, width, {
+      policies: standing.map(policy => ({ ...policy, authorName: null })),
+    })
+    await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
+    await clickTab(page, SECTIONS, 'Activity')
+    const section = page.getByRole('region', { name: 'Standing access' })
+    await section.getByText('set up by Unknown user', { exact: true }).first().waitFor()
+    assert.doesNotMatch(await section.innerText(), /set up by (?:Alex|Ondrej|null)/)
+    await section.scrollIntoViewIfNeeded()
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `standing-author-unavailable-${width}.png`) })
+    assert.deepEqual(errors, [])
+    assert.deepEqual(state.unexpected, [])
     await context.close()
   }
   console.log(`Executor detail flows passed; screenshots: ${output}`)

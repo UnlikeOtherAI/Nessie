@@ -8,6 +8,7 @@ import {
 } from '../services/session-client.js'
 import { registerAuthDebugLoginRoutes } from './auth-debug-login.js'
 import { registerAuthAccountsRoute } from './auth-accounts.js'
+import { registerAuthEnterpriseSsoRoutes } from './auth-enterprise-sso.js'
 import { registerAuthCoreRoutes } from './auth-core.js'
 import { registerAuthLandingTeamsRoute } from './auth-landing-teams.js'
 import { registerAuthLoginRoute } from './auth-login.js'
@@ -37,6 +38,7 @@ export const createRefreshCookieIssuer = (deps: RouteDeps): IssueRefreshCookie =
           encryption: encryptionKeyRing,
           uoaSession: {
             configUrl: params.uoaSession.exchange.configUrl,
+            assurance: params.uoaSession.exchange.assurance,
             identity: params.uoaSession.identity,
             refreshToken: params.uoaSession.exchange.refreshToken,
             refreshTokenExpiresAt: new Date(
@@ -60,6 +62,7 @@ export const registerAuthRoutes = (
   deps: RouteDeps,
 ): void => {
   const issueRefreshCookie = createRefreshCookieIssuer(deps)
+  registerAuthEnterpriseSsoRoutes(app, deps)
   registerAuthDebugLoginRoutes(app, deps, issueRefreshCookie)
   registerAuthCoreRoutes(app, deps, issueRefreshCookie)
   registerAuthLoginRoute(app, deps, issueRefreshCookie)
@@ -71,6 +74,7 @@ export const registerAuthRoutes = (
   registerAuthAccountsRoute(app, deps)
   registerAuthLandingTeamsRoute(app, {
     prisma: deps.prisma,
+    uoaAssuranceResolver: deps.uoaAssuranceResolver,
     landingOrigins: deps.landingOrigins,
     teamHostBaseDomain: deps.teamHostBaseDomain,
     adminOrigin: process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null,

@@ -52,7 +52,7 @@ export const readUoaSystemAdminCapability = async (
 ): Promise<boolean> => {
   const assertionIdentity = requireOrgSessionIdentity(organizationId, identity)
   try {
-    const payload = await readUoaOrgMe(delegatedSettings(), assertionIdentity, {
+    const payload = await readUoaOrgMe(delegatedSettings(deps.assuranceResolver), assertionIdentity, {
       fetchImpl: deps.fetchImpl,
       resolveHost: deps.resolveHost,
     })
@@ -79,7 +79,7 @@ export const readUoaOrganizationRoleContext = async (
   const assertionIdentity = requireOrgSessionIdentity(organizationId, identity)
   let payload: unknown
   try {
-    payload = await readUoaOrgMe(delegatedSettings(), assertionIdentity, {
+    payload = await readUoaOrgMe(delegatedSettings(deps.assuranceResolver), assertionIdentity, {
       fetchImpl: deps.fetchImpl,
       resolveHost: deps.resolveHost,
     }, deps.uoaReadScope)

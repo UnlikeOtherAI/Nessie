@@ -1,40 +1,18 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
-import type { PrismaClient } from '@prisma/client'
-
+import { createBoundWorkerAuthorityFixture } from './uoa-human-authority.fixture.js'
 import { classifyError, resolveRecovery } from './error-classification.js'
 import { RunAuthorityUnavailableError, resolveRunLiveEntitlements } from './run-live-authority.js'
 import { isFatalToolExecutionError, shouldRetryRunWithoutTerminalizing } from './tool-execution-errors.js'
 
-const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
-const settings = {
-  authBaseUrl: 'https://uoa.example.test', clientSecret: 'fixture-secret',
-  configUrl: 'https://nessie.example.test/config', kid: 'fixture-kid',
-  privateKeyPem: privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
-  sourceDomain: 'nessie.example.test',
-}
-const identity = { organizationId: 'external-org', subject: 'person', teamId: 'external-team', tokenVersion: 4 }
-const input = { organizationId: 'local-org', uoaIdentity: identity, userId: 'local-user' }
-const prisma = {
-  organization: { findUnique: async () => ({ externalOrgId: 'external-org' }) },
-  organizationMember: { findFirst: async () => ({ id: 'member' }) },
-  productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'person', uoaTokenVersion: 4 }) },
-  team: { findMany: async () => [{ id: 'local-team' }] },
-} as unknown as PrismaClient
-const deps = (fetchImpl: typeof fetch) => ({
-  fetchImpl: fetchImpl as never, resolveHost: async () => ['8.8.8.8'] as never, settings,
+const inputOf = (f: ReturnType<typeof createBoundWorkerAuthorityFixture>) => ({
+  organizationId: f.organizationId, userId: f.userId, uoaIdentity: f.identity,
 })
-const allowed = () => new Response(JSON.stringify({
-  org: { org_id: 'external-org', org_role: 'member', teams: ['external-team'] },
-}), { status: 200 })
 
 test('a temporary UOA failure blocks disclosure, then a fresh check admits the same person', async () => {
-  let calls = 0
-  const check = () => resolveRunLiveEntitlements(prisma, input, deps(async () => {
-    calls += 1
-    return calls === 1 ? new Response('unavailable', { status: 503 }) : allowed()
-  }))
+  const f = createBoundWorkerAuthorityFixture()
+  f.state.httpStatus = 503
+  const check = () => resolveRunLiveEntitlements(f.prisma, inputOf(f), f.deps)
   await assert.rejects(check(), (error: unknown) => {
     assert(error instanceof RunAuthorityUnavailableError)
     assert.equal(isFatalToolExecutionError(error), true)
@@ -45,32 +23,26 @@ test('a temporary UOA failure blocks disclosure, then a fresh check admits the s
       { action: 'fail_run' })
     return true
   })
-  assert.deepEqual(await check(), {
-    kind: 'uoa', organizationId: 'local-org', organizationRole: 'member',
-    teamIds: ['local-team'], teamRoles: {}, userId: 'local-user',
-  })
-  assert.equal(calls, 2, 'a failed check is not cached as authority')
+  f.state.httpStatus = 200
+  assert.deepEqual(await check(), { kind: 'uoa', organizationId: f.organizationId,
+    organizationRole: 'member', teamIds: [f.teamId], teamRoles: { [f.externalTeamId]: 'member' }, userId: f.userId })
+  assert.equal(f.state.requests, 2, 'a failed check is not cached as authority')
 })
 
 test('UOA authentication and permission refusals remain denials, not retryable outages', async () => {
   for (const status of [401, 403]) {
-    const result = await resolveRunLiveEntitlements(prisma, input, deps(async () =>
-      new Response('refused', { status })))
-    assert.deepEqual(result, { kind: 'denied' })
+    const f = createBoundWorkerAuthorityFixture()
+    f.state.httpStatus = status
+    assert.deepEqual(await resolveRunLiveEntitlements(f.prisma, inputOf(f), f.deps), { kind: 'denied' })
   }
 })
 
 test('a network failure is unavailable and a changed identity is denied before transport', async () => {
-  await assert.rejects(resolveRunLiveEntitlements(prisma, input, deps(async () => {
-    throw new Error('connection reset')
-  })), RunAuthorityUnavailableError)
-  let calls = 0
-  const wrong = await resolveRunLiveEntitlements(prisma, {
-    ...input, uoaIdentity: { ...identity, subject: 'another-person' },
-  }, deps(async () => {
-    calls += 1
-    return allowed()
-  }))
-  assert.deepEqual(wrong, { kind: 'denied' })
-  assert.equal(calls, 0)
+  const f = createBoundWorkerAuthorityFixture()
+  await assert.rejects(resolveRunLiveEntitlements(f.prisma, inputOf(f), { ...f.deps,
+    fetchImpl: async () => { throw new Error('connection reset') } }), RunAuthorityUnavailableError)
+  const before = f.state.requests
+  assert.deepEqual(await resolveRunLiveEntitlements(f.prisma, { ...inputOf(f),
+    uoaIdentity: { ...f.identity, subject: 'another-person' } }, f.deps), { kind: 'denied' })
+  assert.equal(f.state.requests, before)
 })

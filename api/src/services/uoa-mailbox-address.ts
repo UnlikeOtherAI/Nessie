@@ -21,16 +21,16 @@ export const resolveUoaMailboxTeamAddress = async (
   input: { organizationId: string | null; teamId: string; identity?: UoaSessionIdentity },
   deps: AddressDeps = {},
 ): Promise<{ teamSlug: string; orgSlug: string; teamName: string; orgName: string } | null> => {
-  if (!input.organizationId || !input.identity || input.identity.organizationId !== input.organizationId) return null
+  if (!input.organizationId || !input.identity || input.identity.organizationId !== input.organizationId
+    || input.identity.teamId !== input.teamId) return null
   const tokenVersion = input.identity.tokenVersion
-  if (tokenVersion === null) return null
+  if (tokenVersion === null || !input.identity.assuranceCredentialId) return null
   const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
   if (!settings) return null
   let payload: unknown
   try {
-    // The team id comes from the selected team's stable product reference.
-    // UOA revalidates that exact team's ACTIVE membership and credential epoch.
-    payload = await readUoaOrgMe(settings, { ...input.identity, teamId: input.teamId, tokenVersion }, deps)
+    // The original proof must already name this selected team's stable reference.
+    payload = await readUoaOrgMe(settings, { ...input.identity, tokenVersion }, deps)
   } catch (error) {
     if (error instanceof UoaOrgRequestRejectedError) return null
     throw error

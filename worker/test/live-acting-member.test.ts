@@ -1,77 +1,71 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { resolveLiveActingMember } from '../src/run/pa-tools/access.js'
-import { RunAuthorityUnavailableError } from '../src/run/run-live-authority.js'
-import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../src/run/human-authority.js'
+import { createBoundWorkerAuthorityFixture } from '../src/run/uoa-human-authority.fixture.js'
+import { prepareLocalFixtureActor } from '../src/run/local-human-authority.fixture.js'
 
-const key = generateKeyPairSync('rsa', { modulusLength: 2048 })
-const organizationId = '10000000-0000-4000-8000-000000000001'
-const teamId = '10000000-0000-4000-8000-000000000002'
-const userId = '10000000-0000-4000-8000-000000000003'
-const identity = { organizationId: 'uoa-org', teamId: 'uoa-team', subject: 'subject', tokenVersion: 4 }
-const settings = { authBaseUrl: 'https://uoa.example.test', clientSecret: 'fixture',
-  configUrl: 'https://nessie.example.test/config', sourceDomain: 'nessie.example.test', kid: 'fixture',
-  privateKeyPem: key.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString() }
-type Context = Parameters<typeof resolveLiveActingMember>[0]
-
-const fixture = (local = false, deactivated = false): Context => ({
-  channel: { organizationId, owningTeamId: teamId },
-  actorContext: { actor: { actorType: 'user', actorId: userId, roles: ['owner'] },
-    tenant: { organizationId, teamId }, actionContext: { effectiveUserId: userId, uoaIdentity: identity } },
-  prisma: {
-    organization: { findUnique: async () => ({ externalOrgId: local ? null : 'uoa-org' }) },
-    productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'subject', uoaTokenVersion: 4 }) },
-    team: { findMany: async ({ where }: { where: { OR: { externalTeamId?: { in: string[] } }[] } }) =>
-      where.OR.some((arm) => arm.externalTeamId?.in.includes('uoa-team')) ? [{ id: teamId }] : [] },
-    organizationMember: {
-      findFirst: async () => {
-        assert.equal(local, true, 'bound authority never reads the local membership mirror')
-        return deactivated ? null : { id: 'member' }
-      },
-      findUnique: async () => {
-        assert.equal(local, true, 'bound roles never come from the local membership mirror')
-        return { role: 'admin', deactivatedAt: deactivated ? new Date() : null }
-      },
-    },
-  } as unknown as PrismaClient,
-} as unknown as Pick<BuiltinToolRuntimeContext, 'prisma' | 'actorContext' | 'channel'>)
-
-const deps = (role = 'member', teams = ['uoa-team']): ResolveLiveEntitlementsDeps => ({
-  settings, resolveHost: async () => ['8.8.8.8'] as never,
-  fetchImpl: (async () => new Response(JSON.stringify({ org: {
-    org_id: 'uoa-org', org_role: role, teams,
-  } }), { status: 200 })) as never,
+const contextOf = async (f: ReturnType<typeof createBoundWorkerAuthorityFixture>) => ({
+  prisma: f.prisma, actorContext: await f.prepare(),
+  channel: { organizationId: f.organizationId, owningTeamId: f.teamId },
 })
+const denied = (error: unknown) => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied'
 
 test('fresh UOA role replaces stale owner claims without reading a local mirror', async () => {
-  const member = await resolveLiveActingMember(fixture(), deps())
-  assert.equal(member.role, 'member')
-  assert.equal(member.isOrganizationAdmin, false)
-  assert.deepEqual(member.actorContext.actor.roles, ['member'])
-  assert.equal(member.actorContext.actor.actorId, userId)
-  assert.equal(member.actorContext.tenant.teamId, teamId)
-  assert.equal((await resolveLiveActingMember(fixture(), deps('admin'))).isOrganizationAdmin, true)
+  for (const role of ['member', 'admin']) {
+    const f = createBoundWorkerAuthorityFixture()
+    f.state.role = role
+    const member = await resolveLiveActingMember(await contextOf(f))
+    assert.equal(member.role, role)
+    assert.equal(member.isOrganizationAdmin, role === 'admin')
+    assert.deepEqual(member.actorContext.actor.roles, [role])
+    assert.equal(member.actorContext.actor.actorId, f.userId)
+    assert.equal(member.actorContext.tenant.teamId, f.teamId)
+  }
 })
 
 test('revoked selected team or missing asserted identity fails closed', async () => {
-  await assert.rejects(resolveLiveActingMember(fixture(), deps('owner', [])), /current organisation or team access/)
-  const missing = fixture()
-  delete missing.actorContext.actionContext.uoaIdentity
-  await assert.rejects(resolveLiveActingMember(missing, deps('owner')), /current organisation or team access/)
+  const f = createBoundWorkerAuthorityFixture(), context = await contextOf(f)
+  // The revocation consumer withdraws this exact source custody, independently of newer logins.
+  f.credential.revokedAt = new Date()
+  await assert.rejects(resolveLiveActingMember(context), denied)
+  const missing = createBoundWorkerAuthorityFixture(), missingContext = await contextOf(missing)
+  delete missingContext.actorContext.actionContext.uoaIdentity
+  await assert.rejects(resolveLiveActingMember(missingContext), denied)
 })
 
-test('unavailable UOA is not a local-authority fallback', async () => {
-  await assert.rejects(resolveLiveActingMember(fixture(), { ...deps(),
-    fetchImpl: (async () => { throw new Error('Controlled upstream unavailable') }) as never,
-  }), RunAuthorityUnavailableError)
+test('unavailable UOA is not a local-authority fallback and the same source recovers', async () => {
+  const f = createBoundWorkerAuthorityFixture()
+  f.state.httpStatus = 503
+  const actor = structuredClone(f.actor)
+  const admit = createWorkerHumanAuthority({ prisma: f.prisma, humanAuthorityAdmission: f.admission }, actor)
+  await assert.rejects(admit(), (error: unknown) => error instanceof HumanAuthorityDeferredError
+    && error.authorityStatus === 'unavailable')
+  f.state.httpStatus = 200
+  await admit()
+  assert.equal((await resolveLiveActingMember({ prisma: f.prisma, actorContext: actor,
+    channel: { organizationId: f.organizationId, owningTeamId: f.teamId } })).role, 'member')
 })
 
 test('genuine unbound local mode retains current local roles and revocation', async () => {
-  const local = await resolveLiveActingMember(fixture(true), { uoaConfigured: false })
-  assert.equal(local.role, 'admin')
-  await assert.rejects(resolveLiveActingMember(fixture(true, true), { uoaConfigured: false }), /current organisation/)
-  await assert.rejects(resolveLiveActingMember(fixture(true), { uoaConfigured: true }), /current organisation/)
+  const f = createBoundWorkerAuthorityFixture()
+  let deactivated = false
+  const prisma = { organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+    organizationMember: { findFirst: async () => deactivated ? null : { id: 'local-member' },
+      findUnique: async () => ({ role: 'admin', deactivatedAt: deactivated ? new Date() : null }) },
+  } as unknown as PrismaClient
+  const raw = AuthorizedActionContextSchema.parse({ ...f.actor, actionContext: { requestId: 'local' } })
+  const context = { prisma, actorContext: await prepareLocalFixtureActor(prisma, raw),
+    channel: { organizationId: f.organizationId, owningTeamId: f.teamId } }
+  assert.equal((await resolveLiveActingMember(context)).role, 'admin')
+  deactivated = true
+  await assert.rejects(resolveLiveActingMember(context), denied)
+  deactivated = false
+  const configured = createUoaHumanAdmission(prisma, { uoaConfigured: true })
+  assert.equal((await prepareActorHumanAuthority(configured, raw)).decision.status, 'denied')
 })

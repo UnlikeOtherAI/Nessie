@@ -9,6 +9,7 @@ import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnow
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 import { createSpreadsheetRouteContext, sendSpreadsheetError, spreadsheetActorFor, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js';
 
+import { registerKnowledgeDirectoryRoutes } from './knowledge-directory.js'
 import { registerKnowledgePageCreationRoutes } from './knowledge-page-creations.js'
 import { registerKnowledgeBodyDisclosureRoutes } from './knowledge-body-disclosure.js'
 import { registerKnowledgeSpaceRoutes } from './knowledge-spaces.js'
@@ -34,6 +35,7 @@ export const registerKnowledgeBaseRoutes = (
   registerKnowledgeBodyDisclosureRoutes(app, deps)
   registerKnowledgeSpaceRoutes(app, deps, access)
   registerKnowledgePageReadRoutes(app, deps, access)
+  registerKnowledgeDirectoryRoutes(app, deps, access)
 
   // Lazy and memoised: the restore branch is the only spreadsheet work this
   // module does, and building the service eagerly here would give this module

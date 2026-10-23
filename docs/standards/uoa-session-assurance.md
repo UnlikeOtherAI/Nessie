@@ -1,0 +1,368 @@
+# UOA session assurance custody
+
+UOA owns authentication assurance. Nessie stores only an encrypted UOA-issued
+reference and immutable product provenance; a credential epoch or matching
+subject cannot replace that proof.
+
+## Custody and publication
+
+`UoaAssuranceCredential` stores the confidential reference under the independent
+at-rest encryption key ring with purpose `uoa.assurance`. Its random local UUID
+is the only custody value carried by `UoaSessionIdentity` in access JWTs, queued
+work and personal authorizations. The row binds the original UOA assurance id,
+subject, exact client domain, organisation, team and epoch. Connection id is
+captured only when UOA signs `assurance_connection_id`; absence is never inferred
+from an email or provider label. The source refresh family is linked when the
+local family or its successor is committed.
+
+A verified code/debug/refresh exchange commits encrypted custody before using
+its proof for admission. This creates no membership or local session. A failed
+admission can leave an expiring encrypted reference, never a locally authoritative
+allow. Session issuance and refresh rotation publish its stable custody id in
+the same transaction as their local family/successor. Previous records retain
+their immutable scope so queued work never borrows a later session's context.
+
+`createUoaSubjectAssertion` and billing actors resolve and decrypt the exact
+custody id at the signing boundary. A missing, expired, revoked or differently
+scoped row cannot borrow another proof. Confidential references never enter Me,
+queue payloads, logs or browser redirect parameters. At-rest key rotation covers
+both refresh credentials and assurance custody.
+
+## Live admission
+
+`validateUoaAssurance` performs a fresh authenticated
+`POST /org/assurance/validate` for the captured scope. It returns allowed, denied
+or unavailable; failures never reuse an allow. `recheckBy` remains an absolute
+UOA deadline, capped at sixty seconds from the read, and may not slide forward
+without a new authoritative read. UOA's server-owned minimum assurance version
+refuses legacy assertions lacking proof; a Nessie setting cannot downgrade it.
+
+Explicit team switching obtains UOA's verified target successor before signing
+service-access confirmation with that target proof. Confirmation remains the
+ordinary product service-access operation, independent of custom SSO billing.
+A lost confirmation response preserves the pending intent so replay recovers the
+same upstream successor before any local successor is published.
+
+## Delivery state
+
+`POST /api/auth/uoa/revocations` is a machine-only intake. It verifies the original
+JSON bytes with the independent `UOA_REVOCATION_KEYS` overlap keyring, delivery
+timestamp, exact `UOA_DOMAIN` audience and complete scope before recording a
+receipt. The environment value is a JSON map of key IDs to separate consumer
+secrets, with at most three overlapping versions; it never contains the UOA
+OAuth client secret. UOA enables delivery only after its operator registration
+and consumer readiness handshake. Customer setup remains entirely in UOA.
+
+Signed delivery and the authenticated pull fallback share one idempotent
+receipt keyed by consumer and event ID. A conflicting reuse of an ID refuses
+the delivery. The worker owns the bounded thirty-second reconciliation sweep
+under its cross-process sweep lock. It records a feed page and its opaque cursor
+in one transaction. An expired cursor starts a full live proof walk with a
+high-water checkpoint captured **before** the walk; subsequent feed reads cover
+events that arrived during recovery. An upstream outage retains the pending
+receipt and progress for retry.
+
+Events trigger fresh UOA validation of exact captured proof; a delayed event
+cannot revoke a newer proof UOA still accepts. A refusal revokes that immutable
+custody record and its captured agent/voice credentials transactionally. A
+refresh family is revoked only when its current custody still matches, so an
+expired historical reference cannot kill a valid successor. Organisation or
+connection events never increment the person's global token version. The
+worker erases expired custody ciphertext in batches of one hundred with
+`FOR UPDATE SKIP LOCKED`; it leaves queued work and durable records intact.
+
+These mechanisms do not complete the durable-profile/hierarchy/membership
+migration, every personal-grant capture and dispatch recheck, or enterprise
+activation. The [enterprise plan](../plans/2026-10-17-organisation-enterprise-sso.md)
+keeps those release gates explicit. Local focused tests and an actual connected
+UOA deployment must verify receiver, pull recovery and use-time admission before
+the product advertises readiness.
+
+## Agent credentials
+
+Issuance and every MCP agent call use one captured-proof admission owner. For a
+UOA-bound organisation, the stable person reference and exact selected team
+must match the immutable custody record; current UOA authority supplies roles.
+A local membership projection cannot authorize a bound agent. Missing, corrupt,
+expired or revoked proof refuses access, including tools that only read data.
+An upstream outage returns a retryable failure rather than local access.
+
+The ninety-day token lifetime is a maximum. A UOA-derived credential expires no
+later than its original assurance, and both the pairing prompt and token
+response report the actual date. A separate long-lived delegation needs an
+explicit UOA authorization design; a local refresh cannot extend the proof.
+Device-grant redemption and credential creation commit together. A transient
+UOA failure rolls back redemption, so the same approved request can recover
+without deleting or recreating it.
+
+## Voice and retained delegation provenance
+
+Voice device issuance and rotation use the same captured-proof admission as
+agent grants. Bound credentials retain their original custody ID and cannot
+extend beyond its expiry. A voice call keeps that original ID and epoch through
+team switches; new tool calls and credential rotation recheck that source.
+An unavailable upstream remains retryable.
+
+Native and web push registrations and executor pairings carry the originating
+identity proof as product delegation metadata. Personal inference challenges
+and grants retain that source separately from their public principal. The
+source is never reconstructed from a later login. These additive columns are
+migration prerequisites; activation also requires the corresponding delivery,
+worker and revocation paths to pass their focused gates.
+
+Invitation attention rows retain stable invitation, organisation and team IDs
+only. UOA provides their current names and invitation details at read time.
+
+## Organisation settings and start intents
+
+Nessie exposes live owner/admin status at `GET /api/organizations/current/sso`
+and obtains a one-purpose UOA management URL through
+`POST /api/organizations/current/sso/management-continuation`. Only UOA's live
+`manage_sso` capability enables that action. The returned URL must use the
+configured UOA origin and exact `/auth` management-entry query: source config
+URL, `flow=organisation_management`, exact organization ID, random S256 challenge
+and state. It carries no fragment, person token or authority and has no expiry.
+UOA requires fresh independent authentication before minting its browser-bound
+management continuation. Nessie exposes no enablement,
+connection editor or SSO subscription gate.
+
+A UOA tile opens the server-registered Nessie login entry with a bounded opaque
+`sso_intent`. The existing local state/PKCE owner retains it and sends camelCase
+`ssoIntent` to Nessie's normal authorize endpoint; Nessie forwards `sso_intent`
+only for the configured UOA provider. Direct providers and unsupported native
+redirects refuse that flow. The intent grants no admission by itself.
+
+The shared display-cache implementation now lives in `@nessie/runtime`.
+`invalidateUoaLiveCaches` discards bounded display reuse after an authority event;
+it does not turn the cache into an authorization source. The exact-team person
+hydrator reuses the existing roster's bounded `subject_ids` filter. Missing or
+unreadable identities remain null, never inferred as globally deleted and never
+replaced by durable profile columns.
+
+
+### App-owned proof resolution
+
+Each API context and worker owns its encrypted-custody resolver. Signer settings,
+roster request dependencies, billing actors and downstream identity clients receive
+that resolver explicitly. Constructing another app cannot replace its database or
+key ring. A captured custody identifier without an injected resolver fails closed
+as unavailable; it never produces a proofless assertion. Resolver closures are
+process-local service dependencies and never enter actor records or queued payloads.
+
+The legacy display-directory and remaining product-reader migration is still in
+progress. Its callers must bind their per-app resolver while moving to the live
+identity boundary; server assurance readiness must remain disabled until the full
+consumer inventory and focused flows pass.
+
+Executor person names may be null while the canonical identity is unavailable.
+The sharing, pairing-owner and standing-access contracts preserve the stable
+person reference and render the existing translated Unknown user label. A
+leftover local profile on a UOA-bound person is never a display fallback.
+
+## Human work admission
+
+`createUoaHumanAdmission` is owned by each app or worker instance. Its callable
+boundary receives exact local organization, selected team and user IDs plus the
+original captured `UoaSessionIdentity`. It verifies stable `User.uoaSub` and
+organization/team bindings and checks local encrypted custody on every use.
+A bounded decision map retains only live role/team decisions and their absolute
+upstream deadline, capped at sixty seconds from the start of the authoritative
+read. A hop never slides that deadline forward. Expired decisions require a new
+UOA assurance and membership read; outages never reuse a prior allow.
+
+`prepare(scope)` returns the decision and an opaque receipt for allowed work.
+`consume(transaction, scope, receipt)` performs no HTTP: it rechecks stable
+references, local custody and the original deadline. In a protected transaction
+it takes a PostgreSQL `FOR SHARE` lock on that exact custody row and verifies
+subject, organization, team, epoch, client, revocation and expiry using the
+transaction connection. A concurrent revocation cannot pass this check and
+commit ahead of the protected transaction. Callers prepare outside their locks
+and consume inside the transaction owning the protected effect.
+Unknown, serialized,
+cross-instance, mismatched or expired receipts return `expired`, so a caller
+prepares again outside its locks. Allowed decisions include live organization
+role, team IDs and team roles. Public results and receipt snapshots copy their
+arrays and maps so consumer mutation cannot change a later admission. Receipts are process-local and never queued;
+queued work carries only the original stable identity and custody identifier.
+
+The entitlement reader no longer reconstructs authority from the current
+`ProductAccountLink`. A later login, profile update or team switch cannot lend
+its identity or epoch to old work. Transitional stored-identity option callers
+fail closed for a UOA organization until they carry explicit original proof.
+Their option and call sites must be removed before readiness is enabled.
+
+`prepareActorHumanAuthority` attaches a factory/receipt/scope carrier to an
+in-memory authorized actor under an immutable private Symbol. Trusted object
+spreads retain it; JSON, schema parsing and queued serialization discard it.
+`consumeActorHumanAuthority` recomputes the entire original actor and selected
+scope before transaction consumption. No public field or copied role can
+supply that carrier. Workers prepare anew from their original queued proof.
+
+Computer management consumes this carrier for the current organisation role and
+selected-team sharing; stale local role projections cannot grant access. Pairing,
+re-pairing, lifecycle changes, binding and command dispatch use the same boundary.
+Each command captures only its original stable actor, tenant and UOA proof
+references in immutable `human_authority` JSON. A signed daemon poll reads that
+exact command, prepares outside effect locks, then rechecks the machine connection
+and consumes the receipt under the delivery transaction. An upstream outage leaves
+the command pending. Machine custody, cancellation and historical receipts retain
+their separate machine authentication.
+Bindings also retain an immutable original human reference. A later login cannot
+lend its proof to that binding. Consumed revocation requests cancellation of
+commands from that exact proof and stops its bound sessions and leases only when
+all their source bindings are withdrawn. Another proof on the same machine
+retains its work, and command rows and receipts remain available for settlement.
+
+Computer sharing reads eligible people from the fresh selected-team roster,
+outside effect locks. Its operation receipt is bound to the exact actor, team and
+original proof and expires after thirty seconds measured before the roster read.
+The transaction consumes both that target snapshot and the actor's human admission.
+The person display cache supplies names only after capability admission; it never
+decides whether someone may receive a grant.
+
+Realtime connections retain their own original proof. The application-owned
+factory checks it at delivery; the realtime memo never extends a UOA assurance
+deadline. The selected team remains the boundary for computer and agent events.
+
+Website chat CRM consent has a separate nullable `crm_identity_uoa_identity`
+capture for the exact consenting person. Existing rows have no inferred proof;
+the consumer must require renewed consent instead of borrowing a later login.
+Welcome translation likewise captures `welcome_publisher_uoa_identity` when its
+author changes the welcome; a translation retry cannot borrow a newer publisher login.
+
+
+Worker run attempts prepare the captured human once from the queued actor's
+stable local scope and original custody identifier. The same app-owned admission
+factory supplies opaque actor receipts to context readers, model attempts,
+stream chunks, tools and computer command creation. Quiet model calls check at
+15-second intervals; provider retries await admission before sending input.
+No hop extends the factory's absolute authoritative freshness deadline.
+
+A refused original proof defers the queue item for reauthorization. An authority
+outage defers it for retry. Neither consumes ordinary failure retry budget or
+deletes historical effect receipts. Mailbox delivery checks before materializing
+its prompt and consumes the prepared receipt again in the delivery transaction.
+Task-set processing preserves pending items and uses its existing authorization
+health state. Workflow recovery loads its persisted original execution context;
+it does not reconstruct a human from starter identifiers or a current login.
+Nonhuman mailbox delivery requires its explicit machine purpose and exact agent
+binding; structural workflow service execution is limited to its own installation.
+
+
+Website-chat CRM consent and welcome publication capture only the exact current
+human's stable scope and custody identifier. Changing the welcome captures the
+editing person's own proof; removing the widget clears both grants. CRM calls
+recheck the original proof before every operation and consume its receipt for
+local link publication. Missing legacy consent pauses the queued capture instead
+of borrowing a newer login. Cold welcome translations prepare the recorded
+publisher and consume the same receipt before caching; existing public copy
+remains public product content. Public responder branding uses the endpoint's
+product-owned label, exposed as `responder.displayName`, without a human roster.
+
+Standing machine policies prepare the immutable author origin before resolving a candidate and retain that same process-local admission receipt through the binding transaction. Bound policies do not require a local membership projection; the live selected-team decision supplies current authority. Missing or denied original custody refuses the bind without replacing it with a later login.
+
+Agent handoff and app connection offers retain the requesting person's original
+prepared actor. They consume that receipt inside the write transaction and use
+its canonical organization role. Bound organizations do not require a copied
+local membership row; a serialized actor, a replacement login or an expired
+receipt cannot authorize the write.
+
+Consumer readiness is acknowledged from the Nessie deployment with
+`pnpm uoa:revocations:ready`, using its installed `UOA_REVOCATION_KEYS` keyring,
+`UOA_REVOCATION_READY_KEY_ID`, and the one-use
+`UOA_REVOCATION_READY_CHALLENGE` supplied by UOA registration. The command also
+requires the deployment's normal UOA connection/signing settings. It submits
+the domain-bound HMAC and fixed version-one receiver capabilities; it never
+prints or sends the delivery secret. A strict matching UOA acknowledgement is
+required for success. This machine operation creates no billing entitlement
+and enables no organization's SSO policy.
+Clients assignment, channel sending and dashboard people use the same app-owned selected-team directory and live person-display resolver. Bound rosters materialize only stable product references and never join local organization membership or profile mirrors. Every sending authorization callback reads the current roster; unavailable names remain nullable display data.
+
+Ticket publication computes its prospective audience from the exact selected-team current roster, read as the original admitted author. Product visibility checks receive only each reader’s verified membership facts and stable reference; they never carry the author’s UOA identity or private admission receipt as another person. Missing original proof pauses the operation; local-mode audiences are restricted to active unbound people in that team.
+
+Ticket reminder cancellation and ticket-trigger settings consume the current request's original admission before board permissions. Bound administrators need no local
+membership mirror; another team or an expired receipt remains inaccessible.
+
+Native and browser notifications admit the original proof captured on each receiving
+endpoint before every provider attempt, including retries. They check current
+endpoint inactivity and registration both before and after remote admission;
+one expired endpoint cannot borrow a later login or another endpoint's proof.
+Dependency outages release the send claim and defer the same queued notification.
+A definitive refusal suppresses that endpoint without pruning another valid one.
+Provider failures prune only the exact registration that failed, preserving a
+concurrent renewal. Human labels come from the receiving person's bounded
+selected-team reader; global local badge totals are withheld from bound delivery.
+The source team's product grants and the durable message or knowledge disclosure
+basis are checked with that same recipient's canonical entitlement.
+
+Private ticket-work owner authority is a separate process-local narrow grant prepared through the app admission factory before locks and consumed against the passed transaction. It never changes the agent’s effective human. New ticket work captures `ownerOrigin` once; its database trigger also preserves legacy null. Later trigger reauthorization cannot replace that source. Legacy work remains paused on existing reauthorization health until an explicit authorization epoch is recorded.
+
+Configured agent work carries `authorizerOrigin` separately from its effective actor. Ticket work pins that origin in immutable `owner_origin`; a wake cannot borrow an edited trigger or a later login. Its process-local owner grant admits only the selected board/publication purpose and does not turn the agent into its owner. Reminder `authorization_origin` is immutable too: newly captured human origins retain the original proof, explicitly nonhuman reminders retain their machine purpose, and legacy null origins remain pending for repair. Neither migration reconstructs old authority.
+
+Ticket delivery prepares the original authorizer before taking effect locks, then consumes the same grant against the transaction's custody rows. Work wakes, document events, thread events and reminders use the work record's saved origin. Authority outages defer delivery without spending its ordinary retry budget; missing or revoked original grants use the existing reauthorization health state. Private publication staging and continuation consume a separate narrow owner grant, leaving the agent's effective actor unchanged. Source-provider credentials require their own independent authorization.
+
+
+Context switching reads the target's stable organisation/team bindings first.
+A UOA-bound target uses the original access session's current exact-team admission
+and product project access; it neither needs nor creates local organisation or team
+membership mirrors. The shared session issuer replaces caller-supplied UOA roles
+with that live decision. Organisation-wide local-team refresh markers are discarded
+when the install or session is UOA-bound.
+
+Ticket reminder cancellation and ticket-trigger settings consume the current request's original admission before board permissions. Bound administrators need no local
+membership mirror; another team or an expired receipt remains inaccessible.
+
+Computer-only execution prepares the immutable binding source independently from the agent's general tool identity. All bindings exposed by an attempt must agree on the same original human, organization, selected team and custody reference. Conversation leases carry the creating launch bindings' proof; newer messages cannot replace it. Reminder machine rebinds use the completed creating bindings' saved source. Availability happens before locks and binding/command fences consume the same receipt under their transaction. Missing or mixed origins withhold computer access; an upstream outage preserves work for retry.
+
+Ticket event authors and document editors are projected from the same selected-team roster read as the original configured authorizer. The snapshot is attempt-local, bounded and subject-keyed; profile labels and roles are never written back to product principals. Each page consumes the same absolute-deadline grant, and effect transactions consume it again. Reader permission checks receive only canonical membership facts, not the authorizer's custody or actor carrier. Missing resolver, unreadable roster or a serialized grant cannot select a mirrored profile or local role.
+
+
+Every newly enqueued run captures its original authority once in `Run.authorizationOrigin`.
+The shared enqueue choke point freezes stable person, organization, selected team,
+proof-custody and configured machine source references; copied roles and profiles
+are excluded. A database trigger prevents replacement, including legacy null.
+`authorityCapturePending` distinguishes new work awaiting its first enqueue from
+historical work. Bound historical runs without an original source remain paused;
+no later login or Continue presser can supply one. Continuations restore the
+original source while preserving routing and a separately recorded approver.
+Queue retention never removes this source. Reading it is not authorization:
+each attempt still prepares and consumes the current original-proof admission.
+
+
+Approval effect retries re-admit the saved resolver through the application-owned
+factory before effects and replace serialized roles with the current decision.
+An unavailable or revoked original proof leaves the same durable effect for retry;
+a later sign-in cannot replace it. Bound role-gated approval uses the request's
+consumed canonical role. Local mode uses its actual active local membership.
+Private-work continuations independently prepare the work's immutable owner source
+before transactions; the person approving never becomes the work authorizer.
+
+
+Product ownership foreign keys reference stable `User` principals, alongside each
+resource's existing organisation key. They never require an organisation-membership
+copy. Agent creation and transfer consume the original request or attempt admission
+inside the write transaction; a different owner additionally requires the selected
+team's canonical membership snapshot prepared before locks. Ordinary full-client
+creation refreshes the same original proof before opening its transaction. A caller
+already inside a transaction supplies its prepared source; no network runs under
+those locks. Serialized receipts and revoked sources cannot create a private agent
+or its home. Local ownership still requires its actual live local membership.
+
+The canonical team membership snapshot is shared by publication, approval delivery
+and owner-target checks. It carries bounded membership facts and an opaque original
+reader receipt, never another person's tool identity. Local owner presentation reads
+only unbound local profiles. Bound owner labels require the current selected-team
+response reader; no stored profile can fill a missing label.
+
+Run authority capture also retains the separate original billing origin. Continuing
+work restores that payer together with the original tool authorizer, while keeping
+the continuation request ID for routing and diagnostics. A later person cannot
+replace either original proof or introduce a payer absent from the captured source.
+
+Executor withdrawal checks both direct human proof and a configured machine's
+separate original authorizer. Commands from that source are cancelled; a shared
+session or conversation namespace remains open while any captured binding still
+has valid custody. Withdrawal of its last valid source in a later revocation
+batch closes it as well. Machine pairing and unrelated healthy sources survive.
+
+Saved settings and unattended work use `prepareSavedActorAuthority` with the application's existing admission factory before taking locks. Consumption rechecks the same persisted source and original local custody under the transaction; it cannot adopt another login. Bound legacy settings without an original source remain closed. Local legacy settings retain exact organisation and team membership checks. Captures persist stable references only.

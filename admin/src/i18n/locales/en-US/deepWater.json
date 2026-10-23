@@ -175,13 +175,13 @@
     "requester": {
       "destination": "Its page in Documents was deleted or changed before the result could be saved. Retry import puts it back.",
       "unavailable": "DeepWater couldn’t hand the report over just now. Retry import to try again.",
-      "identityChanged": "Your sign-in has changed since this research was asked for. Sign in again, then choose Retry."
+      "identityChanged": "Start a new research brief to continue. The permission for this one is no longer valid."
     },
     "reportExpired": "The report is no longer available to import.",
     "reportUnreadable": "The report couldn’t be read.",
     "others": {
       "destination": "The result couldn’t be saved to Documents yet. The person who asked for it can retry.",
-      "identityChanged": "This research is waiting for the person who asked for it to sign in again."
+      "identityChanged": "The permission for this research is no longer valid. The requester needs to start a new brief."
     },
     "retry": "Retry",
     "retryImport": "Retry import"
