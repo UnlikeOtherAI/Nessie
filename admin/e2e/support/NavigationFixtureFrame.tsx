@@ -33,7 +33,7 @@ const FixtureOutlet = () => {
   const outlet = useOutlet()
   const location = useLocation()
   return new URLSearchParams(window.location.search).get('retained') === '1'
-    ? <div className="h-screen"><PhoneNavigationViewport pathname={location.pathname}>
+    ? <div className="flex h-screen min-h-0 flex-col"><PhoneNavigationViewport pathname={location.pathname}>
       {outlet}
     </PhoneNavigationViewport></div>
     : <Outlet />
