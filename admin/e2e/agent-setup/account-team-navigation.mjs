@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { waitForRetainedRoute } from '../support/retained-route.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -36,6 +37,7 @@ try {
   assert.equal(await page.evaluate(() => window.__agentSetupRouter.state.location.search), '?tab=ai')
   assert.equal(context.pages().length, 1)
   await page.evaluate(() => window.__fixtureHistoryBack())
+  await waitForRetainedRoute(page, '/admin/agents/new')
   await page.locator('#agent-name').waitFor()
   assert.equal(await path(), `${basename}/admin/agents/new`)
   assert.equal(await page.evaluate(() => window.__agentSetupRouter.state.location.search), '?mode=configure')
