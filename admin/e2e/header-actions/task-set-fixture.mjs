@@ -45,7 +45,9 @@ export const createTaskSetHeaderFixture = ({ state = 'draft', source = false } =
       const body = request.postDataJSON()
       writes.push({ path, method, body })
       const statuses = { start: 'running', resume: 'running', pause: 'paused', cancel: 'cancelled' }
-      record = TaskSetRecordSchema.parse({ ...record, status: statuses[body.action] ?? record.status, currentItemId: null })
+      record = TaskSetRecordSchema.parse({
+        ...record, status: statuses[body.action] ?? record.status, currentItemId: null,
+      })
       return json(record)
     }
     if (path === `/api/task-sets/${record.id}`) {
