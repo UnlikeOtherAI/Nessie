@@ -1,28 +1,52 @@
 # Controls audit
 
-Audit base: `c004348f7c26cf22320839e6be87bbb18ed1874b`. Scope: buttons/actions, form controls, labels/badges, and validation/feedback. This inventory and proposal do not change rendered UI.
+Audit base: `c004348f7c26cf22320839e6be87bbb18ed1874b`. Read-only inventory for actions, fields, booleans, labels/status badges and feedback. UI appearance is not changed by this audit.
 
-## Existing shared contracts
+## Current shared catalog
 
-- **Buttons:** `.admin-button` and variants (`primary`, `secondary`, `danger`, `compact`) in `admin/src/styles.css` are the visual base. A literal `<button>` is not inherently drift when it uses this contract. Specialized actions remain domain components: `RunStopButton`, `FocusModeButton`, `AttachmentFileButton`, and `EmojiReactionButton`.
-- **Text controls:** `Input`, `Select`, and `Textarea` in `admin/src/components/shared/FormControls.tsx` apply `.admin-input`, compact sizing, mono styling, and `FormField` accessibility wiring. Domain controls such as `CodeInput`, `TokenInput`, `MentionInput`, `ColourField`, `EmojiField`, and `CopyField` retain specialized behavior.
-- **Fields/errors:** `FormField`, `FieldLabel`, and `FormFieldError` are the form composition and accessibility primitives. Field errors remain distinct from operation-level feedback.
-- **Booleans:** `Checkbox` supports default/row/touch targets; `Switch` owns binary on/off; `SwitchRow` composes label and description. Checkbox means multi-choice, Switch means a setting toggle.
-- **Badges/labels:** `PresenceBadge`, `UnreadBadge`, `LabelPill`, `SectionLabel`, and domain badges (`ToolBadge`, `AppTrustBadge`, `AppIconBadge`) distinguish semantic jobs. Preserve domain-specific meaning.
+| Family | Canonical API | Current use and intentional variants |
+|---|---|---|
+| Button/action | `.admin-button` plus `admin-button-primary`, `-secondary`, `-danger`, `-compact` (`admin/src/styles.css`); `FormActions` for form footer; `RunStopButton`, `FocusModeButton`, `AttachmentFileButton`, `EmojiReactionButton` for specialized jobs | Page and feature actions across `admin/src/pages` and `components/features`. Link-like navigation remains links; icon-only/row actions can use their own hit-area contract. |
+| Text fields | `Input`, `Select`, `Textarea` (`components/shared/FormControls.tsx`), `FormField` (`shared/FormField.tsx`) | Default/compact, mono, native attributes/ref; FormField supplies id, required, help, error and accessible description. Specialized `CodeInput`, `TokenInput`, `MentionInput`, `ColourField`, `EmojiField`, `CopyField` keep domain interaction. |
+| Boolean/multi-choice | `Checkbox` (`primitives/Checkbox.tsx`: default/row/touch); `Switch` (`primitives/Switch.tsx`); `SwitchRow` (`shared/SwitchRow.tsx`) | Checkbox for selecting multiple independent choices; Switch for persistent single setting. Row/touch affect target and layout. |
+| Feedback | `FormFieldError`/`fieldErrorAria`/`renderFieldError` for field validation; `FormActions` exports `FormError` and `FormSuccess`; `Notice` for general notices | Field invalid state associates via id/aria-describedby. Whole-operation failures use alert; success uses status. Loading is represented by pending/disabled and caller copy where applicable. |
+| Labels/status | `FieldLabel`, `SectionLabel`; `PresenceBadge`, `UnreadBadge`, `LabelPill`; feature badges `ToolBadge`, `AppTrustBadge`, `AppIconBadge` | Distinct semantic classes; do not merge presence, unread count, trust state, tool type or app icon into a generic badge. |
 
-## Evidence of drift to address
+## Verified raw checkbox inventory
 
-1. **Raw checkbox styling and semantics.** `admin/src/pages/channels/ThreadInboxCard.tsx:263` has an inline checkbox. `Checkbox.tsx` documents browser-blue raw controls in `ExecutorCreatePanel` and `ExecutorDesktopCompanionPanel`. `admin/src/pages/settings/notifications/NotificationPreferencesForm.tsx:233,245` has raw checkbox inputs and a native select at 257. Review these consumers; migrate only controls that are genuinely boolean settings or multi-select.
-2. **Boolean controls vary by context.** `Checkbox.tsx` documents an agent designer mismatch where checkbox and switch represented the same boolean, and four settings using raw checkbox beside Switch. Classify each as setting toggle or multi-select, then align its shared control.
-3. **Submit feedback is locally composed.** `FormActions.tsx` centralizes action layout, while forms own pending/disabled/error/success behavior. Compare `SiteAgentSignInPage.tsx:70`, `BootstrapPage.tsx:201`, and `TelephoneProfileSection.tsx:110,147`; consolidate only repeated behavior. Success toast and field error are distinct.
-4. **Native controls are not automatically defects.** Search, password, color, file, code-entry, and rich composer inputs can require native behavior. Retain specialized controls when wrappers would remove attributes, keyboard behavior, or accessible semantics; otherwise use shared control and FormField context.
+These are all current `type="checkbox"` hits under `admin/src` (excluding canonical Checkbox implementation). The raw control is not automatically wrong; migrate the first four only if shared styling/semantics match after visual review. Keep specialized table/composer controls when they are integrated into custom selection logic.
 
-## Proposed implementation sequence
+| Current location | Actual purpose | Status |
+|---|---|---|
+| `pages/channels/ThreadInboxCard.tsx:263-271` | “also send to channel” optional send behavior | Candidate: binary optional behavior; compare Switch or Checkbox copy/layout, but preserving inline composer checkbox may be clearest. |
+| `pages/comms/CommsCrmSettingsPage.tsx:300-302` | Confirm dedicated integration scope before configuration | Keep checkbox: explicit acknowledgement/confirmation, not a persistent setting. |
+| `pages/project/settings/LinearBoardSetupSection.tsx:98` | Select project scope in a setup flow | Candidate Checkbox; verify label and disabled behavior. |
+| `components/features/workflow-tools/ToolsTable.tsx:41` | Table row selection | Keep: table selection control and bulk-selection contract. |
+| `components/features/projects/kanban/TaskChecklistStep.tsx:43` | Mark checklist step complete | Keep: task completion control. |
+| `components/features/hubspot-sync/SyncConnection.tsx:133` | Select sync/configuration option | Candidate; inspect before altering. |
+| `components/features/channels/workspace/ChannelConversationSurface.tsx:428` | Conversation selection in custom surface | Keep: custom selection behavior. |
+| `components/features/channels/AgentCardBlocks.tsx:407` | Toggle/choose agent card block option | Candidate only if ordinary multi-choice; preserve if editor protocol requires native input. |
+| `components/features/channels/thread-panel/ThreadReplyPanel.tsx:370` | Reply composer option | Candidate/likely keep depending on adjacent send controls; inspect. |
+| `components/features/comms/contacts/MergeReviewDialog.tsx:169` | Choose contacts in merge review | Candidate Checkbox, multi-select semantics. |
+| `components/features/platform-skills/SkillImportDialog.tsx:51` | Include skill during import | Candidate Checkbox. |
+| `components/features/comms/CommsSenderReader.tsx:116` | Table/list row selection | Keep: custom bulk selection. |
+| `components/features/agent-store/publish/PublishTravelGroup.tsx:68,109,142` | Publishing group choices | Candidate Checkbox; verify native `FormData` integration before replacement. |
 
-1. Inventory raw checkboxes and boolean settings; classify and consolidate repeated boolean markup to `Checkbox`/`Switch`/`SwitchRow` without changing copy or layout.
-2. Audit field error wiring and submit pending/error feedback across form families; consolidate identical contracts into existing `FormField`/`FormFieldError`/`FormActions` without inventing an abstraction absent repetition.
-3. Normalize badge/label use only where the same semantic status has duplicated presentation. Keep presence, unread, trust, tool, and app icon badges separate.
+No current raw checkbox appears in `NotificationPreferencesForm.tsx`; lines 233/245 are time inputs. Historical comments in `Checkbox.tsx` mention earlier raw-control issues but are not evidence that those consumers still exist. Current consumers use shared `Switch`/`Checkbox` in the notification page.
 
-## Screens and screenshot coverage if implementation changes UI
+## Repeated behavior evidence and proposal
 
-Potentially affected screens: Thread Inbox (selection checkbox), Settings → Notifications, executor create/desktop companion panels, and forms selected during feedback review. For each changed screen, capture matching baseline and final desktop (1280px) and mobile (390px) screenshots, including default, disabled/pending, invalid/error, and success states where exposed. Embed all in the PR description. No UI changes are made in this audit.
+- **Pending button state is currently composed per feature, not one missing primitive.** `SiteAgentSignInPage.tsx:28-48,70` uses local `busy` and an error boolean while issuing a cross-window session; its button is disabled on invalid/busy/context state. This is a protocol action, so retain local error recovery and avoid generalized submit abstraction.
+- **Bootstrap is an onboarding form with a distinct whole-form error.** `BootstrapPage.tsx:42-46,77-89,201-202` uses `isSubmitting`, clears then sets a page error on failure, and changes submit copy while pending. This aligns with `FormError` semantics if markup is inline, but is not equivalent to Site Agent's retry/protocol UI.
+- **Telephone verification has field and mutation feedback.** `TelephoneProfileSection.tsx:100-147` validates a six-digit code locally, shows a field error, disables confirm while busy, and separately renders mutation failure in a `Notice role=alert`. These are correctly distinct states; no common abstraction is warranted from these three examples.
+- **Existing feedback primitives already cover the reusable layer.** `FormActions.tsx` defines footer placement plus `FormError` (role alert) and `FormSuccess` (role status); `FormFieldError.tsx` owns field-error wiring. Proposal: leave the three named forms intact. Audit further only for a specific form that fails to surface rejection or repeats literal field/error association; migrate those exact cases to existing primitives, without introducing a pending-button abstraction.
+
+## Priority and implementation status
+
+1. **P2, candidate:** audit the candidate raw checkbox rows above, beginning with Linear project scope, HubSpot sync option, contact merge, skill import and publish group. Replace only when behavior and form integration match Checkbox. No known appearance defect established from source alone.
+2. **P3, verify before edit:** inspect buttons/fields in a representative multi-step form for missing disabled/error association; use existing primitives where missing. Current evidence from the named examples supports keeping their distinct behavior.
+3. **P3, no action:** semantic badge families and specialized domain controls have clear, separate jobs; no concrete duplicated implementation was established in this pass.
+
+## Screenshot scope if a later change is approved
+
+If candidate checkbox consolidation changes UI, affected screens are Linear board setup, HubSpot sync, contact merge, skill import, and agent-store publish travel group, plus whichever raw checkbox audit finds an actual defect. Before/after coverage must match screens, states, theme and viewport at desktop 1280 and mobile 390; include disabled/selected/error states when reachable. No UI change or screenshot is claimed by this audit.
