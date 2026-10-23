@@ -160,6 +160,14 @@ function workflowBuildRecipe(text, platform) {
   return normalized(`${sharedEnvironment}\n${withoutGateSteps}`);
 }
 
+// Turbo accepts JSON with comments and trailing commas. Preserve quoted strings
+// while removing that syntax, including URLs and escaped quotes inside them.
+const parseTurboConfig = (text) => JSON.parse(text
+  .replace(/"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,
+    (token) => token.startsWith('"') ? token : ' ')
+  .replace(/"(?:\\.|[^"\\])*"|,\s*(?=[}\]])/g,
+    (token) => token.startsWith('"') ? token : ''));
+
 export function nativeConfigurationChanged(file, before, after, platform = 'windows') {
   if (file === 'turbo.json' && !before) before = '{}';
   if (!before || !after) return true;
@@ -168,7 +176,7 @@ export function nativeConfigurationChanged(file, before, after, platform = 'wind
     if (file.endsWith('package.json')) select = (text) => packageBuildFields(text, file, platform);
     if (file === '.github/workflows/desktop-ci.yml') select = (text) => workflowBuildRecipe(text, platform);
     if (file === 'turbo.json') select = (text) => {
-      const config = JSON.parse(text);
+      const config = parseTurboConfig(text);
       return { build: config.tasks?.build, globalDependencies: config.globalDependencies, globalEnv: config.globalEnv };
     };
     if (file === 'pnpm-workspace.yaml') select = (text) => normalized(text)

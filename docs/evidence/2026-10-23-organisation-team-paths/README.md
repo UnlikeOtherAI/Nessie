@@ -1,10 +1,10 @@
 # Organisation and team address evidence
 
-Actual UI from base `d2eedca7ec` and final implementation `7e7a3fc144`, captured headlessly on Maxis.
-Organisation and website captures use `b18c2f1e32`. Switch, invalid-proof and throttling captures
-use that revision on desktop and `40480c75f3` on phone. Other handoff and shared-entry captures
-use `7e7a3fc144`. Later changes deduplicate shared entry and hold it during incoming-return validation;
-those states were recaptured. Earlier screenshots retain the original capture provenance.
+Actual UI captured headlessly on Maxis; the manifest records capture revisions by journey.
+Organisation captures use base `d2eedca7ec` and implementation `b18c2f1e32`; their surfaces are unchanged.
+Website captures use the web source from integrated base `c004348f7c` and final `7beaebb0b3`.
+Original handoff baselines use `d2eedca7ec`; renewal baselines reuse the actual final captures
+from `4cbc39d4b4` on main. All handoff After images use the integrated `7beaebb0b3`.
 API and identity-provider replies are fixtures. Provider screenshots show the fixture, not live UOA.
 Each pair uses matching viewport, theme and state. The website and organisation suites use
 1280×800 desktop / 390×844 phone; the sign-in suite uses 1280×900 / 390×844.
@@ -20,8 +20,9 @@ The base product source is unchanged; extra fixture cases only capture its exist
 ## Checks
 
 - Focused Turbo gates: 19 API tests, 77 admin tests and 26 web tests passed.
-- Headless Chromium: 30 organisation cases and 18 handoff cases passed across desktop and phone.
+- Headless Chromium: 30 organisation cases and 22 handoff cases passed across desktop and phone.
 - Homepage and Site Agents link checks passed on both viewports, before and after.
+- Homepage hit targets passed at all five viewport sizes; 28 native-scope checks passed.
 - Affected lint and typechecks passed on Maxis. No local native build or live UOA sign-in was run.
 - Local API tests use scoped fakes, not a full database migration exercise.
 
@@ -73,6 +74,16 @@ The manifest enumerates every captured state. Embed these pairs directly in the 
 | sign-in / shared-entry | desktop | [Before](before/sign-in/shared-entry-desktop.png) | [After](after/sign-in/shared-entry-desktop.png) |
 | sign-in / return-validation-waiting | desktop | [Before](before/sign-in/return-validation-waiting-desktop.png) | [After](after/sign-in/return-validation-waiting-desktop.png) |
 | sign-in / return-validation | desktop | [Before](before/sign-in/return-validation-desktop.png) | [After](after/sign-in/return-validation-desktop.png) |
+| sign-in / renewal-proof-entry | desktop | [Before](before/sign-in/renewal-proof-entry-desktop.png) | [After](after/sign-in/renewal-proof-entry-desktop.png) |
+| sign-in / renewal-proof-login | desktop | [Before](before/sign-in/renewal-proof-login-desktop.png) | [After](after/sign-in/renewal-proof-login-desktop.png) |
+| sign-in / renewal-proof-provider | desktop | [Before](before/sign-in/renewal-proof-provider-desktop.png) | [After](after/sign-in/renewal-proof-provider-desktop.png) |
+| sign-in / renewal-proof-callback | desktop | [Before](before/sign-in/renewal-proof-callback-desktop.png) | [After](after/sign-in/renewal-proof-callback-desktop.png) |
+| sign-in / renewal-proof-board | desktop | [Before](before/sign-in/renewal-proof-board-desktop.png) | [After](after/sign-in/renewal-proof-board-desktop.png) |
+| sign-in / renewal-team-entry | desktop | [Before](before/sign-in/renewal-team-entry-desktop.png) | [After](after/sign-in/renewal-team-entry-desktop.png) |
+| sign-in / renewal-team-login | desktop | [Before](before/sign-in/renewal-team-login-desktop.png) | [After](after/sign-in/renewal-team-login-desktop.png) |
+| sign-in / renewal-team-provider | desktop | [Before](before/sign-in/renewal-team-provider-desktop.png) | [After](after/sign-in/renewal-team-provider-desktop.png) |
+| sign-in / renewal-team-callback | desktop | [Before](before/sign-in/renewal-team-callback-desktop.png) | [After](after/sign-in/renewal-team-callback-desktop.png) |
+| sign-in / renewal-team-board | desktop | [Before](before/sign-in/renewal-team-board-desktop.png) | [After](after/sign-in/renewal-team-board-desktop.png) |
 | website / signed-out | phone | [Before](before/website/signed-out-phone.png) | [After](after/website/signed-out-phone.png) |
 | website / signed-in | phone | [Before](before/website/signed-in-phone.png) | [After](after/website/signed-in-phone.png) |
 | website / address-unavailable | phone | [Before](before/website/address-unavailable-phone.png) | [After](after/website/address-unavailable-phone.png) |
@@ -115,3 +126,13 @@ The manifest enumerates every captured state. Embed these pairs directly in the 
 | sign-in / shared-entry | phone | [Before](before/sign-in/shared-entry-phone.png) | [After](after/sign-in/shared-entry-phone.png) |
 | sign-in / return-validation-waiting | phone | [Before](before/sign-in/return-validation-waiting-phone.png) | [After](after/sign-in/return-validation-waiting-phone.png) |
 | sign-in / return-validation | phone | [Before](before/sign-in/return-validation-phone.png) | [After](after/sign-in/return-validation-phone.png) |
+| sign-in / renewal-proof-entry | phone | [Before](before/sign-in/renewal-proof-entry-phone.png) | [After](after/sign-in/renewal-proof-entry-phone.png) |
+| sign-in / renewal-proof-login | phone | [Before](before/sign-in/renewal-proof-login-phone.png) | [After](after/sign-in/renewal-proof-login-phone.png) |
+| sign-in / renewal-proof-provider | phone | [Before](before/sign-in/renewal-proof-provider-phone.png) | [After](after/sign-in/renewal-proof-provider-phone.png) |
+| sign-in / renewal-proof-callback | phone | [Before](before/sign-in/renewal-proof-callback-phone.png) | [After](after/sign-in/renewal-proof-callback-phone.png) |
+| sign-in / renewal-proof-board | phone | [Before](before/sign-in/renewal-proof-board-phone.png) | [After](after/sign-in/renewal-proof-board-phone.png) |
+| sign-in / renewal-team-entry | phone | [Before](before/sign-in/renewal-team-entry-phone.png) | [After](after/sign-in/renewal-team-entry-phone.png) |
+| sign-in / renewal-team-login | phone | [Before](before/sign-in/renewal-team-login-phone.png) | [After](after/sign-in/renewal-team-login-phone.png) |
+| sign-in / renewal-team-provider | phone | [Before](before/sign-in/renewal-team-provider-phone.png) | [After](after/sign-in/renewal-team-provider-phone.png) |
+| sign-in / renewal-team-callback | phone | [Before](before/sign-in/renewal-team-callback-phone.png) | [After](after/sign-in/renewal-team-callback-phone.png) |
+| sign-in / renewal-team-board | phone | [Before](before/sign-in/renewal-team-board-phone.png) | [After](after/sign-in/renewal-team-board-phone.png) |

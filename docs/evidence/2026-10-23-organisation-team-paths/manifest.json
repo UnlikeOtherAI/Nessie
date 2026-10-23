@@ -1,11 +1,13 @@
 {
   "base": "d2eedca7ecc0365038ba3323f467811ff6509340",
-  "implementation": "7e7a3fc1441f2f293225438793c1aab58599c891",
+  "implementation": "7beaebb0b365330d5f221150c0be636fcce175f7",
   "captureRevisions": {
-    "organisationAndWebsite": "b18c2f1e32",
-    "switchInvalidThrottledDesktop": "b18c2f1e32",
-    "switchInvalidThrottledPhone": "40480c75f3",
-    "otherHandoffsAndSharedEntry": "7e7a3fc144"
+    "organisationBefore": "d2eedca7ec",
+    "organisationAfter": "b18c2f1e32",
+    "websiteBefore": "c004348f7c",
+    "originalHandoffBefore": "d2eedca7ec",
+    "renewalBefore": "4cbc39d4b4 (same code as c004348f7c)",
+    "websiteAndHandoffAfter": "7beaebb0b3"
   },
   "host": "Maxis",
   "headless": true,
@@ -348,6 +350,86 @@
       "after": "after/sign-in/return-validation-desktop.png"
     },
     {
+      "journey": "sign-in",
+      "title": "renewal-proof-entry",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-entry-desktop.png",
+      "after": "after/sign-in/renewal-proof-entry-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-proof-login",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-login-desktop.png",
+      "after": "after/sign-in/renewal-proof-login-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-proof-provider",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-provider-desktop.png",
+      "after": "after/sign-in/renewal-proof-provider-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-proof-callback",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-callback-desktop.png",
+      "after": "after/sign-in/renewal-proof-callback-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-proof-board",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-board-desktop.png",
+      "after": "after/sign-in/renewal-proof-board-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-entry",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-team-entry-desktop.png",
+      "after": "after/sign-in/renewal-team-entry-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-login",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-team-login-desktop.png",
+      "after": "after/sign-in/renewal-team-login-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-provider",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-team-provider-desktop.png",
+      "after": "after/sign-in/renewal-team-provider-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-callback",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-team-callback-desktop.png",
+      "after": "after/sign-in/renewal-team-callback-desktop.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-board",
+      "device": "desktop",
+      "note": "",
+      "before": "before/sign-in/renewal-team-board-desktop.png",
+      "after": "after/sign-in/renewal-team-board-desktop.png"
+    },
+    {
       "journey": "website",
       "title": "signed-out",
       "device": "phone",
@@ -682,6 +764,86 @@
       "note": "",
       "before": "before/sign-in/return-validation-phone.png",
       "after": "after/sign-in/return-validation-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-proof-entry",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-entry-phone.png",
+      "after": "after/sign-in/renewal-proof-entry-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-proof-login",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-login-phone.png",
+      "after": "after/sign-in/renewal-proof-login-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-proof-provider",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-provider-phone.png",
+      "after": "after/sign-in/renewal-proof-provider-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-proof-callback",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-callback-phone.png",
+      "after": "after/sign-in/renewal-proof-callback-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-proof-board",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-proof-board-phone.png",
+      "after": "after/sign-in/renewal-proof-board-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-entry",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-team-entry-phone.png",
+      "after": "after/sign-in/renewal-team-entry-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-login",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-team-login-phone.png",
+      "after": "after/sign-in/renewal-team-login-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-provider",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-team-provider-phone.png",
+      "after": "after/sign-in/renewal-team-provider-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-callback",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-team-callback-phone.png",
+      "after": "after/sign-in/renewal-team-callback-phone.png"
+    },
+    {
+      "journey": "sign-in",
+      "title": "renewal-team-board",
+      "device": "phone",
+      "note": "",
+      "before": "before/sign-in/renewal-team-board-phone.png",
+      "after": "after/sign-in/renewal-team-board-phone.png"
     }
   ]
 }

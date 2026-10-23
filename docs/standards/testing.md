@@ -32,6 +32,8 @@ regression gate checks that no desktop or executor source consumes these
 contracts; adding such a consumer requires removing its exclusion.
 
 Native CI and automatic Windows releases share `scripts/native-build-inputs.mjs`.
+The Turbo comparison accepts its commented JSON syntax and compares only build
+and global inputs; adding a focused browser test cannot select native packaging.
 For `pnpm-lock.yaml`, it compares the resolved dependency closure of each build,
 including workspace links, peer-qualified snapshots and optional transitive
 dependencies. Editing or removing an unrelated API/admin package record does
