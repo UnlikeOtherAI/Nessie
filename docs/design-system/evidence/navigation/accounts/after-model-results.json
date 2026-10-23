@@ -1,0 +1,92 @@
+[
+  {
+    "width": 1280,
+    "consumer": "new-agent",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  },
+  {
+    "width": 1280,
+    "consumer": "new-agent-levels",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  },
+  {
+    "width": 1280,
+    "consumer": "new-agent-fallback",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  },
+  {
+    "width": 1280,
+    "consumer": "install",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  },
+  {
+    "width": 1280,
+    "consumer": "install-listing",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  },
+  {
+    "width": 390,
+    "consumer": "new-agent",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  },
+  {
+    "width": 390,
+    "consumer": "new-agent-levels",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  },
+  {
+    "width": 390,
+    "consumer": "new-agent-fallback",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  },
+  {
+    "width": 390,
+    "consumer": "install",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  },
+  {
+    "width": 390,
+    "consumer": "install-listing",
+    "sameTab": true,
+    "backRestoresDraft": true,
+    "immediateDeparturePreservesDraft": true,
+    "actualCompletionDestination": true,
+    "successClearsDraft": true
+  }
+]
