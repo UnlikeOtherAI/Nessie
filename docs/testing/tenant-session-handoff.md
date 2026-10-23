@@ -34,7 +34,7 @@ modern HttpOnly cookies exist only at the synthetic API origin. Initial
 bearer/slot storage is injected only at the canonical source origin, so the
 destination cannot inherit fixture authentication accidentally.
 
-At desktop and phone widths the twelve scenarios prove: a team-picker switch
+At desktop and phone widths the fourteen scenarios prove: a team-picker switch
 reaches the verified tenant; a signed-out tenant's Sign in action returns via
 the already authenticated canonical origin; and an invalid incoming proof
 never restores an unrelated account saved at the destination, including after

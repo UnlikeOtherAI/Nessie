@@ -34,7 +34,7 @@ const run = async (browser, scenario, width) => {
     context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
     uoaTeams: [{ ...SOURCE, active: serverTeam === 'source' }, { ...TARGET, active: serverTeam === 'target' }],
   }) })
-  const reauthorizing = ['reauthorize', 'cancel'].includes(scenario)
+  const reauthorizing = ['reauthorize', 'cancel', 'stale'].includes(scenario)
   let serverTeam = scenario === 'switch' || reauthorizing ? 'source' : 'target'
   let authorizations = 0
   let exchanges = 0
@@ -68,14 +68,14 @@ const run = async (browser, scenario, width) => {
     name: `nessie_refresh_${slot}`, value: index ? 'family-b-cookie' : 'family-a-cookie',
     domain: 'api.nessie.test', path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None',
   })))
-  await context.addInitScript(({ app, tenant, a, b, slotA, slotB, bad }) => {
+  await context.addInitScript(({ app, tenant, a, b, slotA, slotB, bad, stale }) => {
     const initial = location.origin === app ? { token: a, slot: slotA }
-      : bad && location.origin === tenant ? { token: b, slot: slotB } : null
+      : location.origin === tenant && (bad || stale) ? { token: bad ? b : a, slot: bad ? slotB : slotA } : null
     if (!initial) return
     localStorage.setItem('nessie.admin.token', initial.token)
     localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token: initial.token }))
     localStorage.setItem('nessie.admin.account-slot', JSON.stringify(initial))
-  }, { app: APP, tenant: TENANT, a: TOKEN_A, b: TOKEN_B, slotA: SLOT_A, slotB: SLOT_B, bad: scenario === 'invalid' })
+  }, { app: APP, tenant: TENANT, a: TOKEN_A, b: TOKEN_B, slotA: SLOT_A, slotB: SLOT_B, bad: scenario === 'invalid', stale: scenario === 'stale' })
   await context.route('**/*', async (route) => {
     const request = route.request()
     const url = new URL(request.url())
@@ -217,30 +217,32 @@ const run = async (browser, scenario, width) => {
         await page.getByRole('menu').getByRole('button', { name: 'KiloMayo', exact: true }).click()
       } else {
         await page.goto(`${TENANT}/channels`)
-        await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
-        if (scenario === 'throttled' || reauthorizing) {
-          await page.screenshot({ path: resolve(SHOTS, `${scenario}-entry-${width}.png`) })
-        }
-        const paused = scenario === 'throttled'
-          ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 429)
-          : null
-        await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-        if (paused) {
-          await paused
-          await page.screenshot({ path: resolve(SHOTS, `waiting-${width}.png`) })
+        if (scenario !== 'stale') {
+          await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+          if (scenario === 'throttled' || reauthorizing) {
+            await page.screenshot({ path: resolve(SHOTS, `${scenario}-entry-${width}.png`) })
+          }
+          const paused = scenario === 'throttled'
+            ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 429)
+            : null
+          await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+          if (paused) {
+            await paused
+            await page.screenshot({ path: resolve(SHOTS, `waiting-${width}.png`) })
+          }
         }
       }
       if (reauthorizing) {
         await page.waitForURL((url) => url.origin === PROVIDER)
         assert.equal(handoffs, 0, 'the source completes target authorization before handoff')
         await page.screenshot({ path: resolve(SHOTS, `${scenario}-provider-${width}.png`) })
-        const exchangeStarted = scenario === 'reauthorize'
+        const exchangeStarted = scenario !== 'cancel'
           ? page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')
           : null
         await page.getByRole('link', { name: 'Continue', exact: true }).click()
         if (exchangeStarted) {
           await exchangeStarted
-          await page.screenshot({ path: resolve(SHOTS, `callback-${width}.png`) })
+          await page.screenshot({ path: resolve(SHOTS, `${scenario}-callback-${width}.png`) })
           releaseExchange()
         }
         if (scenario === 'cancel') {
@@ -273,6 +275,6 @@ await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  for (const width of [1280, 390]) for (const scenario of ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel']) await run(browser, scenario, width)
-  console.log('Tenant handoff: 12 source-only-storage browser scenarios passed.')
+  for (const width of [1280, 390]) for (const scenario of ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale']) await run(browser, scenario, width)
+  console.log('Tenant handoff: 14 tenant-session browser scenarios passed.')
 } finally { await browser.close(); await stopProcess(admin) }
