@@ -5,7 +5,7 @@
 // `<org>.<base>` is an organisation's front door. Signed out it is the
 // organisation's mark and a way in; for somebody with several teams there it
 // is the directory of those teams; and for somebody with exactly one it is
-// that team — the app opens right there, under the organisation's name
+// that team — the app opens at its named path under the organisation's name
 // (docs/standards/team-hosts.md, "An organisation's address").
 //
 // The real admin on `acme.localhost`, which Chromium resolves to loopback and
@@ -16,14 +16,14 @@
 // It asserts what a picture cannot show: that the app is not mounted while a
 // switch onto the team is still in flight, what that switch posts, that the
 // address bar never leaves the organisation's address, and that a team picked
-// from the directory opens at its own subdomain rather than the product's.
+// from the directory opens at its path below the organisation's subdomain.
 
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_PORT, ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { chromium } from 'playwright-core'
+import { ADMIN_PORT, ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
@@ -80,7 +80,7 @@ const SCENARIOS = [
       await page.locator(SHELL).waitFor()
       assert.equal(new URL(page.url()).host, `${HOST}:${ADMIN_PORT}`, 'the address stays the organisation\'s')
       assert.deepEqual(world.teamAsks, [HOST, HOST], 'the root and named team both verify membership')
-      assert.equal(new URL(page.url()).pathname, '/general/channels')
+      assert.match(new URL(page.url()).pathname, /^\/general\/channels(?:\/[^/]+)?$/)
       assert.deepEqual(world.switches, [], 'already on that team: a second switch races the refresh')
       assert.equal(await signIn(page).count(), 0)
     },
@@ -183,21 +183,27 @@ SCENARIOS.push(
       world.stage = 'first team'
       await page.locator(SHELL).waitFor()
       const other = await page.context().newPage()
+      const otherFocus = await page.context().newCDPSession(other)
+      await otherFocus.send('Emulation.setFocusEmulationEnabled', { enabled: false })
       await other.bringToFront()
       await other.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
       world.stage = 'second team'
       await other.goto(`${ORIGIN}/design/channels`)
+      await otherFocus.send('Emulation.setFocusEmulationEnabled', { enabled: false })
+      await (await page.context().newCDPSession(page)).send('Emulation.setFocusEmulationEnabled', { enabled: false })
       await other.locator(SHELL).waitFor()
       assert.equal(world.switches.length, 1)
       world.stage = 'return to first team'
       await page.bringToFront()
       world.focus = await page.evaluate(() => ({ visible: document.visibilityState, focused: document.hasFocus() }))
-      world.otherFocus = await other.evaluate(() => ({ visible: document.visibilityState, focused: document.hasFocus() }))
+      world.otherFocus = await other.evaluate(() => ({ focused: document.hasFocus() }))
+      assert.equal(world.focus.focused, true)
+      assert.equal(world.otherFocus.focused, false, 'the browser must exercise a real background tab')
       await page.locator(SHELL).waitFor()
       assert.deepEqual(world.switches.map((entry) => entry.teamId), [DESIGN.teamId, GENERAL.teamId])
       await page.waitForTimeout(1_000)
       assert.equal(world.switches.length, 2, 'a background tab cannot fight the foreground team')
-      assert.equal(new URL(page.url()).pathname, '/general/channels')
+      assert.match(new URL(page.url()).pathname, /^\/general\/channels(?:\/[^/]+)?$/)
       await other.close()
     },
   },
@@ -400,6 +406,8 @@ const run = async (browser, viewportName, scenario) => {
   }
   await context.route('**/api/**', world.respond)
   const page = await context.newPage()
+  const focus = await context.newCDPSession(page)
+  await focus.send('Emulation.setFocusEmulationEnabled', { enabled: false })
   await page.bringToFront()
   if (scenario.publicHostHang) await page.clock.install()
   page.setDefaultTimeout(60_000)
@@ -443,7 +451,10 @@ const run = async (browser, viewportName, scenario) => {
 const only = process.env.TENANT_ORG_ADDRESS_ONLY?.split(',').map((name) => name.trim()).filter(Boolean)
 
 const admin = await startAdmin()
-const browser = await launchBrowser()
+// Headless shell treats every tab as focused. Full Chromium with focus
+// emulation disabled exercises the real foreground/background boundary.
+const browser = await chromium.launch({ headless: true, channel: 'chromium',
+  ...(chromiumPath() ? { executablePath: chromiumPath() } : {}) })
 let failed = 0
 try {
   for (const viewportName of Object.keys(VIEWPORTS)) {
