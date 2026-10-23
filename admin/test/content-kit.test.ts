@@ -5,6 +5,7 @@ import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+import { TableWidgetView } from '../src/components/features/dashboards/WidgetPanels.js'
 import { Card } from '../src/components/shared/Card.js'
 import { ChoiceGroup } from '../src/components/shared/ChoiceGroup.js'
 import { DataTable } from '../src/components/shared/DataTable.js'
@@ -388,4 +389,26 @@ test('embedded tables retain compact sticky cells and formatted value titles wit
   assert.doesNotMatch(markup, /admin-table-frame/)
   assert.doesNotMatch(markup, /class="admin-table /)
   assert.match(markup, /<caption class="sr-only">Delivery evidence<\/caption>/)
+})
+
+
+test('embedded dashboard tables sort, limit and preserve repeated records with formatted titles', () => {
+  const repeated = { name: 'Repeat', value: 2, completed: '2026-10-02T09:00:00.000Z' }
+  const markup = render(createElement(TableWidgetView, {
+    widget: { schemaVersion: 1, kind: 'table', sourceId: 'source',
+      presentation: { title: 'Delivery' }, binding: { columns: [
+        { key: 'name', label: 'Name' }, { key: 'value', label: 'Value' },
+        { key: 'completed', label: 'Completed' },
+      ], sort: { key: 'value', direction: 'desc' }, maxRows: 3 } },
+    dataset: { schemaVersion: 1, fetchedAt: '2026-10-02T09:00:00.000Z', columns: [
+      { key: 'name', label: 'Name', type: 'string', nullable: false },
+      { key: 'value', label: 'Value', type: 'number', nullable: false },
+      { key: 'completed', label: 'Completed', type: 'datetime', nullable: false },
+    ], rows: [{ ...repeated, name: 'First', value: 10 }, repeated, repeated, { ...repeated, name: 'Limited', value: 1 }] },
+  }))
+  assert.ok(markup.indexOf('First') < markup.indexOf('Repeat'))
+  assert.equal((markup.match(/title="Repeat"/g) ?? []).length, 2)
+  assert.doesNotMatch(markup, /Limited/)
+  assert.doesNotMatch(markup, /title="2026-10-02T09:00:00.000Z"/)
+  assert.equal((markup.match(/<td/g) ?? []).length, 9)
 })
