@@ -159,6 +159,27 @@ try {
         await shot(page, 'back-modal-lost')
         sameTab = 'Back loses install modal and local draft'
       }
+      if (consumer === 'new-agent') {
+        await page.getByRole('button', { name: 'Create agent', exact: true }).click()
+      } else {
+        if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
+        else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+        await name.fill('Account setup draft')
+        await form.getByTestId('install-submit').click()
+      }
+      await page.getByTestId('navigation-created-agent').waitFor()
+      await page.getByTestId('agent-tab-about').waitFor()
+      await shot(page, 'completed-agent')
+      const routerName = consumer === 'new-agent' ? '__agentSetupRouter' : '__agentStoreRouter'
+      const freshPath = consumer === 'new-agent' ? '/admin/agents/new?mode=configure'
+        : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
+      await page.evaluate(({ routerName, freshPath }) => window[routerName].navigate(freshPath), { routerName, freshPath })
+      if (consumer !== 'new-agent') {
+        if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
+        else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+      }
+      assert.equal(await name.inputValue(), consumer === 'new-agent' ? '' : 'Refund Desk')
+      await shot(page, 'fresh-form')
       assert.deepEqual(errors, [], 'no uncaught browser errors')
       results.push({ width, consumer, popupPreservesDraft: true, popupUrl: popupRequests[0], sameTab })
       console.log(`Before account navigation ${consumer} ${width}: popup draft and same-tab behavior confirmed`)
