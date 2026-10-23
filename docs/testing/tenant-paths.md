@@ -22,6 +22,7 @@ Run the actual browser locally and headless on this worktree's fixed port pair:
 ```sh
 pnpm --filter @nessie/admin test:e2e:tenant-org-address
 pnpm --filter @nessie/admin test:e2e:tenant-handoff
+node web/e2e/team-entry.mjs
 ```
 
 The organisation journey covers signed-out entry, root-to-team entry, deep
@@ -37,6 +38,13 @@ Both journeys capture desktop and phone states. Set
 `NESSIE_TENANT_PATH_EVIDENCE` and `NESSIE_TENANT_HANDOFF_EVIDENCE` to output
 directories. Preserve before/after evidence outside disposable worktrees before
 cleanup. Browser and component-rendering suites remain local-only.
+
+The homepage journey checks signed-out, signed-in and unavailable-address tiles,
+the header/account doorway, the product illustration and the Site Agents setup
+link. It starts its own web source server on `WEB_E2E_PORT` (5481 by default).
+`NESSIE_WEB_ENTRY_EVIDENCE` selects the screenshot directory. For matching base
+evidence, point `NESSIE_WEB_ENTRY_ROOT` at an archived base checkout and set
+`NESSIE_WEB_ENTRY_REVISION=before`; only the expected API fixture URLs change.
 
 For hosting changes, compare all top-level React Router routes with the apex
 nginx proxy list, verify separate `/assets/` and `/admin-assets/` namespaces,
