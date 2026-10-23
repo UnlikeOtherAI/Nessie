@@ -10,7 +10,7 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => ({
     }
     if (url.pathname === '/api/accounts') return { accounts: [] } as T
     if (url.pathname === '/api/local-inference/hosts') return { hosts: [], meta: { total: 0 } } as T
-    if (url.pathname === '/api/model-subscriptions/providers') return { available: false, providers: [] } as T
+    if (url.pathname === '/api/model-subscriptions/providers') return { available: true, providers: [] } as T
     if (url.pathname === '/api/executors' || url.pathname === '/api/model-subscriptions') return [] as T
     return base.get<T>(path)
   },

@@ -32,7 +32,9 @@ try {
       await context.route('**/settings/accounts?tab=ai', async route => {
         if (!route.request().isNavigationRequest()) return route.continue()
         popupRequests.push(route.request().url())
-        await route.fulfill({ status: 302, headers: { location: `${base}&at=${encodeURIComponent('/settings/accounts?tab=ai')}` } })
+        const destination = new URL(base)
+        destination.searchParams.set('at', '/settings/accounts?tab=ai')
+        await route.fulfill({ status: 302, headers: { location: destination.href } })
       })
       const page = await context.newPage()
       page.setDefaultTimeout(60_000)
