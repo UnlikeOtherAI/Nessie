@@ -84,6 +84,19 @@ try {
         const freshName = isNew ? page.locator('#agent-name')
           : page.getByTestId('install-listing-form').getByLabel('Name')
         assert.equal(await freshName.inputValue(), isNew ? '' : 'Refund Desk', 'success clears the saved draft')
+        if (isNew) assert.equal(await page.locator('#agent-system-prompt').inputValue(), '')
+        else {
+          const fresh = page.getByTestId('install-listing-form')
+          assert.equal(await fresh.getByRole('combobox').first().inputValue(), 'Standard')
+          assert.equal(await fresh.getByLabel('What it learned (6)').isChecked(), true)
+          assert.equal(await fresh.getByTestId('install-visibility').getByRole('radio', { name: 'Private' })
+            .getAttribute('aria-checked'), 'false')
+          assert.equal(await fresh.getByTestId('install-app-stripe').getByRole('switch')
+            .getAttribute('aria-checked'), 'true')
+          await fresh.getByTestId('install-choose-tools').click()
+          assert.equal(await fresh.getByTestId('install-tools').getByLabel('Web search').isChecked(), true)
+        }
+        await freshName.scrollIntoViewIfNeeded()
         await shot(page, 'fresh-form')
       }
       await page.goto(base)
