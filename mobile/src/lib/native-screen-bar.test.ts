@@ -115,3 +115,17 @@ test('all-fit and tied candidates retain declaration order without changing item
   assert.deepEqual(narrow.visible, [items[1], focus, account])
   assert.deepEqual(narrow.overflow, [items[0], items[2], items[3]])
 })
+
+
+test('each supported finite budget retains the same ranked subset in authored order', () => {
+  const items = [item('low', { priority: 1 }), item('pinned', { collapse: 'never', priority: 2 }),
+    item('high', { priority: 100 }), item('primary', { primary: true, priority: 0 })]
+  const expected = [[], ['primary'], ['pinned', 'primary'], ['low', 'pinned', 'high', 'primary']]
+  for (const budget of [1, 2, 3, 4]) {
+    const result = partitionNativeScreenBarItems(items, budget)
+    assert.deepEqual(result.visible.map((entry) => entry.id), expected[budget - 1])
+    assert.deepEqual([...result.visible, ...result.overflow].map((entry) => entry.id).sort(),
+      items.map((entry) => entry.id).sort())
+    assert.deepEqual(result.overflow, items.filter((entry) => !result.visible.includes(entry)))
+  }
+})
