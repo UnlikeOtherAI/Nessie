@@ -145,7 +145,13 @@ try {
       if (phase === 'after') await assertModelFieldDom(form)
       await shot(page, 'draft-form')
       await form.getByRole('combobox').first().click()
+      await page.getByRole('option', { name: 'Link a personal subscription…', exact: true })
+        .scrollIntoViewIfNeeded()
       await shot(page, 'model-menu')
+      if (process.env.MODEL_NAV_MENU_ONLY === '1') {
+        await context.close()
+        continue
+      }
       if (phase === 'after') {
         await page.getByRole('option', { name: 'Link a personal subscription…', exact: true }).click()
         await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
@@ -267,7 +273,7 @@ try {
       await context.close()
     }
   }
-  await writeFile(resolve(directory, `${phase}-model-results.json`), `${JSON.stringify(results, null, 2)}\n`)
+  if (process.env.MODEL_NAV_MENU_ONLY !== '1') await writeFile(resolve(directory, `${phase}-model-results.json`), `${JSON.stringify(results, null, 2)}\n`)
 } catch (error) {
   for (const [index, page] of (browser?.contexts().flatMap(context => context.pages()) ?? []).entries()) {
     await page.screenshot({ path: resolve(directory, `failure-${phase}-${index}.png`) }).catch(() => undefined)
