@@ -30,8 +30,8 @@ const root = {
   id: id(7), threadId: id(2), userId: viewer.id, role: 'user',
   content: 'The shared controls are ready for review. Can you check the reply flow?',
   createdAt: '2026-10-23T09:00:00Z', reactions: [], attachmentCount: 0, metadata: {},
-  author: { displayName: viewer.displayName },
-} as ThreadMessageRecord
+  author: { id: viewer.id, displayName: viewer.displayName },
+} satisfies ThreadMessageRecord
 const reply = { ...root, id: id(8), rootMessageId: root.id,
   content: 'I will check both the inbox and the channel thread.', createdAt: '2026-10-23T09:01:00Z' }
 const activity: ThreadActivity = {
