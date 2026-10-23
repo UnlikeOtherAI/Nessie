@@ -15,7 +15,7 @@ import type {
 } from '@nessie/schemas'
 import type { z } from 'zod'
 import { Pill, type PillTone } from '../../primitives/Pill'
-import { ExpandableTable } from '../../shared/ExpandableTable'
+import { DataTable } from '../../shared/DataTable'
 import { DashboardMetricIcon } from './DashboardMetricIcon'
 import { formatCell, formatNumber, formatTemporal, toneTextClass } from './widget-format'
 
@@ -126,41 +126,20 @@ export const TableWidgetView = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ExpandableTable
-        className="min-h-0 flex-1"
+      <DataTable
+        columns={binding.columns.map((column) => ({
+          key: column.key,
+          header: column.label,
+          render: (row) => render(column.key, row[column.key] ?? null, column.format),
+          title: (row) => render(column.key, row[column.key] ?? null, column.format),
+        }))}
         expandable
         label={widget.presentation.title ?? t('dashboardTable')}
-      >
-        <table className="w-full border-collapse text-xs">
-          <thead>
-            <tr>
-              {binding.columns.map((column) => (
-                <th
-                  key={column.key}
-                  className="sticky top-0 truncate bg-[color:var(--panel)] px-2 py-1.5 text-left font-medium text-[color:var(--tx3)]"
-                >
-                  {column.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((row, index) => (
-              <tr className="border-t border-[color:var(--sep)]" key={index}>
-                {binding.columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className="max-w-[240px] truncate px-2 py-1.5 tabular-nums text-[color:var(--tx2)]"
-                    title={render(column.key, row[column.key] ?? null, column.format)}
-                  >
-                    {render(column.key, row[column.key] ?? null, column.format)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </ExpandableTable>
+        presentation="embedded"
+        rowKey={(row) => String(visible.indexOf(row))}
+        rows={visible}
+        viewportClassName="min-h-0 flex-1"
+      />
       {rows.length > visible.length ? (
         <div className="px-2 py-1.5 text-[11px] text-[color:var(--tx3)]">
           {t('moreRows', { count: rows.length - visible.length })}

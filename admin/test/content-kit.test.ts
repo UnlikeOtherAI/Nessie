@@ -370,3 +370,22 @@ test('the primitive gaps the audit named are closed', () => {
   assert.match(render(createElement(Pill, { height: 'control' }, 'x')), /h-6/)
   assert.match(render(createElement(SectionLabel, { size: 'sm' }, 'x')), /tracking-\[0\.16em\]/)
 })
+
+test('embedded tables retain compact sticky cells and formatted value titles without a record frame', () => {
+  const markup = render(createElement(DataTable<{ id: string; value: string }>, {
+    columns: [{ header: 'Value', key: 'value', render: (row) => row.value, title: (row) => row.value }],
+    expandable: true,
+    label: 'Delivery evidence',
+    presentation: 'embedded',
+    rowKey: (row) => row.id,
+    rows: [{ id: '1', value: 'Long delivery evidence' }],
+    viewportClassName: 'min-h-0 flex-1',
+  }))
+  assert.match(markup, /sticky top-0 truncate/)
+  assert.match(markup, /max-w-\[240px\] truncate px-2 py-1\.5 tabular-nums/)
+  assert.match(markup, /title="Long delivery evidence"/)
+  assert.match(markup, /min-h-0 flex-1/)
+  assert.doesNotMatch(markup, /admin-table-frame/)
+  assert.doesNotMatch(markup, /class="admin-table /)
+  assert.match(markup, /<caption class="sr-only">Delivery evidence<\/caption>/)
+})

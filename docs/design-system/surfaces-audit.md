@@ -105,3 +105,13 @@ Screenshots must show complete changed journeys and states directly in the
 final PR description. Primitive demos are insufficient. Read the testing
 standard and focused gates before running focused checks. No heavy process,
 dev server, test suite, or build was started for this audit.
+
+## Implemented table ownership
+
+`DataTable` now accepts `presentation="embedded"` for a compact table inside a
+bounded content surface. It retains the dashboard's sticky headings, existing
+spacing, truncation and row separators. Column `title(row)` supplies the full
+formatted value; `viewportClassName` supplies owning flex geometry. Ordinary
+record presentation remains the default. TableWidgetView delegates columns,
+rows and expansion to this owner while retaining dataset sorting, formatting,
+row limits and the extra-row notice. Browser verification is pending.
