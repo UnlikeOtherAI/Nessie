@@ -32,15 +32,15 @@ Both corrections preserve the existing screen appearance. They implement the
 standing automatic-navigation contract; no assertion is made that every lost
 state field had a demonstrated user-visible consumer.
 
-## Pending consumer verification
+## Consumer verification
 
 The actual dashboard arrival journey passed at 1280 and 390 pixels on PR base
 and final source, including origin Back, rectangle cleanup, phone reload and
 rotation. Its [evidence ledger](evidence/navigation/README.md) records source
 provenance and limitations. The legacy trigger journey's navigation assertions
-also passed both widths with settled-history screenshots after correcting the
-synthetic pagination envelope. Its final capture is being refreshed against the
-integrated team-path changes.
+also passed both widths with settled-history screenshots on the integrated
+team-path source. Its [paired evidence](evidence/navigation/trigger/README.md)
+includes all sixteen frames, assertion results, provenance and image hashes.
 The actual PR-base phone journey retained `expandFrom` through reload. Rotating
 that entry to desktop consumed it through the split-layout expansion path.
 The corrected single-layout arrival consumes the unused rectangle after stack
@@ -70,4 +70,5 @@ and browser Back to Projects at 1280 and touch-enabled 390. Each viewport
 captures origin, canonical detail, reloaded detail and return. This fixture
 uses incoming marker state to pin preservation; it does not claim that the
 trigger page consumes that marker. Both widths passed against the PR base and
-source `d9b7e91970`; the next final pass includes the upstream team-path integration.
+final source `81c4d6f90b`, including the upstream team-path integration.
+Localhost uses an unprefixed route; tenant-basename coverage is separate.
