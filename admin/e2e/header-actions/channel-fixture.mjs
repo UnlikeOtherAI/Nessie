@@ -7,7 +7,8 @@ export const createChannelHeaderFixture = ({ state = 'joined' } = {}) => {
   if (!['joined', 'joinable', 'agent', 'assistant', 'self'].includes(state)) throw new Error('Unknown channel state')
   const assistant = state === 'assistant'
   const subject = state === 'agent' || assistant
-  const channel = ChannelRecordSchema.parse({ ...channels[0], id: ids.channel, defaultThreadId: ids.thread, dashboardId: null,
+  const channel = ChannelRecordSchema.parse({ ...channels[0], id: ids.channel,
+    defaultThreadId: ids.thread, dashboardId: null,
     label: assistant ? 'Personal Assistant' : subject ? 'Delivery assistant' : state === 'self' ? 'Reader' : 'Delivery room',
     type: subject || state === 'self' ? 'dm' : 'standard', visibility: subject || state === 'self' ? 'private' : 'public',
     viewerCanManage: false, viewerCanManageAgents: false, viewerIsMember: state !== 'joinable',
