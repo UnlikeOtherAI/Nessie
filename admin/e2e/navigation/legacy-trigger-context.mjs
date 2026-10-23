@@ -21,7 +21,7 @@ const trigger = {
   type: 'manual', status: 'active', enabled: true, config: {},
   createdAt: '2026-10-01T09:00:00.000Z', updatedAt: '2026-10-01T09:00:00.000Z',
 }
-const incoming = { navigationAudit: { origin: '/projects', marker: 'legacy-trigger-context' } }
+const incoming = { navigationAudit: { origin: '/projects/directory', marker: 'legacy-trigger-context' } }
 const results = []
 const server = await startAdmin({ reuseExisting: false })
 let browser
@@ -55,14 +55,15 @@ try {
     const page = await context.newPage()
     page.setDefaultTimeout(120_000)
     const errors = []
+    page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
     page.on('pageerror', (error) => errors.push(String(error)))
     const screenshot = async (state) => {
       await waitForStackSettled(page)
       await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${width}-${state}.png`) })
     }
-    await page.goto(`${ADMIN_URL}/projects`, { waitUntil: 'domcontentloaded' })
-    await page.getByRole('heading', { name: 'Projects', exact: true }).last().waitFor()
+    await page.goto(`${ADMIN_URL}/projects/directory`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('heading', { name: 'All projects', exact: true }).last().waitFor()
     await screenshot('origin')
     const lengthBefore = await page.evaluate(() => history.length)
     await page.goto(`${ADMIN_URL}/admin/automations?trigger=${triggerId}`, { waitUntil: 'domcontentloaded' })
@@ -77,8 +78,8 @@ try {
     assert.deepEqual(await page.evaluate(() => history.state?.usr ?? null), before ? null : incoming)
     await screenshot('reloaded-detail')
     await page.goBack({ waitUntil: 'domcontentloaded' })
-    await page.waitForURL('**/projects')
-    await page.getByRole('heading', { name: 'Projects', exact: true }).last().waitFor()
+    await page.waitForURL('**/projects/directory')
+    await page.getByRole('heading', { name: 'All projects', exact: true }).last().waitFor()
     await screenshot('back-to-origin')
     assert.deepEqual(errors, [])
     results.push({ width, mode: before ? 'before' : 'after', observed, passed: true })
