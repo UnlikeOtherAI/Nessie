@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { fetchTeamHostUrl, useTenantHost } from '../../facades/team/tenant-host'
@@ -12,41 +12,47 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 /** Shared browser entry never becomes a second home for a hosted team. */
 export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const { data: host } = useTenantHost()
-  const { me, readCurrentToken } = useAuthSession()
+  const { me, token } = useAuthSession()
   const location = useLocation()
   const { t } = useTranslation('shell')
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
+  const attempt = useRef<{ key: string; result: Promise<string> } | null>(null)
   const shared = host?.kind === null && Boolean(host.teamHostBaseDomain) && !isNativeShell()
-  const team = me?.uoaTeams?.find((entry) => entry.active)
+  const teamId = me?.uoaTeams?.find((entry) => entry.active)?.teamId
+  const route = `${location.pathname}${location.search}${location.hash}`
   const returnPending = Boolean(readTenantReturn())
   useEffect(() => {
-    if (!shared || !team || returnPending) return
+    if (!shared || !teamId || !token || returnPending) return
     let abandoned = false
     setFailed(false)
-    void fetchTeamHostUrl(createApiClient(readCurrentToken()), team.teamId, { throwOnError: true })
-      .then(async (address) => {
+    // StrictMode replays effects and the navigation ledger can replace the
+    // location object without changing the route. Keep one attempt for this
+    // exact session/team/route until the person asks to retry.
+    const key = JSON.stringify([token, teamId, route, retry])
+    if (attempt.current?.key !== key) attempt.current = { key, result: (async () => {
+        const address = await fetchTeamHostUrl(createApiClient(token), teamId, { throwOnError: true })
         if (!address) throw new Error('Team address unavailable')
         const target = new URL(address)
-        const route = `${location.pathname}${location.search}${location.hash}`
-        const href = await prepareTenantDocumentNavigation(
-          new URL(teamAddressPath(target, route), target.origin).href, readCurrentToken(),
+        return prepareTenantDocumentNavigation(
+          new URL(teamAddressPath(target, route), target.origin).href, token,
         )
-        if (!abandoned) window.location.replace(href)
-      })
+      })() }
+    void attempt.current.result
+      .then((href) => { if (!abandoned) window.location.replace(href) })
       .catch(() => { if (!abandoned) setFailed(true) })
     return () => { abandoned = true }
-  }, [shared, team, returnPending, location, readCurrentToken, retry])
+  }, [shared, teamId, token, returnPending, route, retry])
   if (!shared) return <>{children}</>
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
-      <p role={failed || !team ? 'alert' : 'status'}>
-        {failed || !team ? t('tenantPortal.addressUnavailable') : t('loadingTeam')}
+      <p role={failed || !teamId ? 'alert' : 'status'}>
+        {failed || !teamId ? t('tenantPortal.addressUnavailable') : t('loadingTeam')}
       </p>
       {failed ? <button className="underline" onClick={() => setRetry((value) => value + 1)} type="button">
         {t('tenantPortal.tryAgain')}
       </button> : null}
-      {failed || !team ? <a className="underline" href={host?.signInOrigin ?? '/'}>
+      {failed || !teamId ? <a className="underline" href={host?.signInOrigin ?? '/'}>
         {t('tenantPortal.openNessie')}
       </a> : null}
     </main>

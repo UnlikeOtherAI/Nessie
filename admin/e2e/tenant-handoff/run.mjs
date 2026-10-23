@@ -219,13 +219,16 @@ const run = async (browser, scenario, width) => {
     } else if (scenario === 'shared-entry') {
       await page.goto(`${APP}/settings/profile`)
       await page.getByRole('alert').waitFor()
-      assert.equal(await page.locator('.admin-shell').count(), 0, 'the shared origin never renders a hosted team')
       await page.screenshot({ path: resolve(SHOTS, `shared-unavailable-${width}.png`) })
+      assert.equal(await page.locator('.admin-shell').count(), 0,
+        `shared entry must wait: origin=${new URL(page.url()).origin}, address reads=${addressAttempts}`)
+      assert.equal(addressAttempts, 1, 'effect replay cannot silently retry an unavailable address')
       await page.getByRole('button', { name: 'Try again' }).click()
       await page.waitForURL(`${TENANT}/design/settings/profile`)
       await page.locator('.admin-shell').waitFor()
       assert.equal(handoffs, 1)
       assert.equal(redemptions, 1)
+      assert.equal(addressAttempts, 2)
     } else {
       await page.goto(`${APP}/channels`)
       await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
@@ -301,9 +304,10 @@ const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
     ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry']
-  for (const width of [1280, 390]) for (const scenario of scenarios) {
+  const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
+  for (const width of widths) for (const scenario of scenarios) {
     await run(browser, scenario, width)
     console.log(`Tenant handoff: ${scenario} at ${width}px passed.`)
   }
-  console.log(`Tenant handoff: ${scenarios.length * 2} tenant-session browser scenarios passed.`)
+  console.log(`Tenant handoff: ${scenarios.length * widths.length} tenant-session browser scenarios passed.`)
 } finally { await browser.close(); await stopProcess(admin) }
