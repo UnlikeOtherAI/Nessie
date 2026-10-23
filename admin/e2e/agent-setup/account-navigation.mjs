@@ -17,7 +17,7 @@ try {
   browser = await launchBrowser()
   await mkdir(directory, { recursive: true })
   for (const width of [1280, 390]) {
-    for (const consumer of ['new-agent', 'install']) {
+    for (const consumer of ['new-agent', 'install', 'install-listing']) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
         locale: 'en-GB', reducedMotion: 'reduce' })
       await context.addInitScript(() => {
@@ -29,7 +29,8 @@ try {
       const errors = []
       context.on('page', page => page.on('pageerror', error => errors.push(String(error))))
       const fixture = consumer === 'new-agent' ? 'agent-setup' : 'agent-store'
-      const query = consumer === 'new-agent' ? 'scenario=new&mode=configure&levels=none' : 'at=/admin/agent-store'
+      const query = consumer === 'new-agent' ? 'scenario=new&mode=configure&levels=none'
+        : `at=/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       const base = `${ADMIN_URL}/e2e/${fixture}/index.html?navigation=1&unlinked=1&${query}`
       // Preserve the real popup and its requested URL; serve the same actual ConnectionsPage
       // through the local-only fixture instead of requiring a running authenticated API.
@@ -56,7 +57,8 @@ try {
         await page.locator('#agent-system-prompt').fill('Keep these instructions while I connect my model account.')
         form = page
       } else {
-        await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+        if (consumer === 'install-listing') await page.getByTestId('agent-listing-add').click()
+        else await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
         form = page.getByTestId('install-listing-form')
         await form.getByLabel('Name').fill('Account setup draft')
         await form.getByTestId('install-visibility').getByRole('radio', { name: 'Private' }).click()
@@ -90,13 +92,14 @@ try {
         await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
         await shot(page, 'same-tab-accounts')
         await page.evaluate(() => window.__agentStoreRouter.navigate(-1))
-        await page.getByTestId('agent-listing-card-refund-desk').waitFor()
+        await page.getByTestId(consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk').waitFor()
         assert.equal(await page.getByTestId('install-listing-form').count(), 0, 'Back does not restore local install modal')
         await shot(page, 'back-modal-lost')
         sameTab = 'Back loses install modal and local draft'
       }
       assert.deepEqual(errors, [], 'no uncaught browser errors')
       results.push({ width, consumer, popupPreservesDraft: true, popupUrl: popupRequests[0], sameTab })
+      console.log(`Before account navigation ${consumer} ${width}: popup draft and same-tab behavior confirmed`)
       await context.close()
     }
   }
