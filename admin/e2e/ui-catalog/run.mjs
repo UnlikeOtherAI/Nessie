@@ -21,13 +21,11 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 },
       hasTouch: width === 390, reducedMotion: 'reduce', colorScheme: 'light' })
     page.setDefaultNavigationTimeout(120_000)
-    await page.addInitScript(() => {
-      document.documentElement.dataset.theme = 'nebula'
-    })
     page.on('pageerror', (error) => errors.push(error.message))
     for (const family of ['controls', 'selection', 'status', 'identity', 'containers', 'lists', 'feedback', 'navigation', 'overlays']) {
       await page.goto(`${base}/e2e/ui-catalog/index.html?family=${family}`)
       await page.locator(`[data-family="${family}"]`).waitFor()
+      await page.evaluate(() => { document.documentElement.dataset.theme = 'nebula' })
       await page.screenshot({ path: path.join(directory, `new-${family}-${width}.png`), fullPage: true, animations: 'disabled' })
       if (family === 'controls') {
         const invalid = page.getByLabel('Invalid name')
