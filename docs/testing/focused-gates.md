@@ -810,11 +810,11 @@ handoff journey and UOA's organisation chooser journey on desktop and phone.
 
 ## UI source catalog
 
-Developer-only component examples live in `admin/e2e/ui-catalog`. Start the
-admin dev server with `NESSIE_UI_CATALOG_E2E_FIXTURE=1`, then run
+Developer-only component examples live in `admin/e2e/ui-catalog`. Set
+`NESSIE_UI_CATALOG_E2E_FIXTURE=1` and run
 `pnpm --filter @nessie/admin test:e2e:ui-catalog` with `NESSIE_ADMIN_PORT`
 and an external `UI_CATALOG_SCREENSHOTS` directory. This headless browser
-check stays local, never in CI. It covers family previews at 1280/390 pixels,
+check starts its own dev server and stays local, never in CI. It covers family previews at 1280/390 pixels,
 field validation, interactive selection, and dialog/menu states.
 
 ## Shared embedded tables

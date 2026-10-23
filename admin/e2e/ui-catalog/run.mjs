@@ -13,9 +13,10 @@ assert(!path.resolve(directory).startsWith(checkout + path.sep), 'Screenshots mu
 await mkdir(directory, { recursive: true })
 assert(process.env.NAV_E2E_HEADED !== '1', 'Catalog verification runs headless')
 const server = await startAdmin({ reuseExisting: false })
-const browser = await launchBrowser()
+let browser
 const errors = []
 try {
+  browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 },
       hasTouch: width === 390, reducedMotion: 'reduce', colorScheme: 'light' })
@@ -53,7 +54,7 @@ try {
   }
   assert.deepEqual(errors, [], 'Catalog should render without page errors')
 } finally {
-  await browser.close()
+  await browser?.close()
   await stopProcess(server)
 }
 console.log('UI catalog: desktop/mobile families, validation, selection and overlays passed')

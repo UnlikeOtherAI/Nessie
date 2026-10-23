@@ -82,9 +82,11 @@ identity, containers, lists, feedback, navigation, overlays). Overlay state
 components and CSS; its plain HTML heading/navigation only indexes examples.
 It is not linked from product navigation and is excluded from ordinary builds.
 
-Run `pnpm --filter @nessie/admin test:e2e:ui-catalog` against that server with
+For automated checks stop the preview server, then run
+`pnpm --filter @nessie/admin test:e2e:ui-catalog` with
 `NESSIE_ADMIN_PORT` and `UI_CATALOG_SCREENSHOTS` set. The screenshot directory
-must be outside the worktree. The headless runner captures every family at
+must be outside the worktree. The runner starts its own dev server and refuses
+to adopt an occupied port. The headless runner captures every family at
 1280 and 390 pixels, plus open dialog/menu states, and checks validation wiring
 and basic interactions. These are new preview screens with no prior equivalent.
 
