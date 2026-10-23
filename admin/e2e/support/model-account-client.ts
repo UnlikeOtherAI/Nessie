@@ -46,7 +46,9 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
     },
     post: async <T,>(path: string, body?: unknown): Promise<T> => {
       if (path === '/api/channels/conversations' && completed) {
-        if (new URLSearchParams(location.search).get('preview') === 'fail') throw new Error('Synthetic preview unavailable')
+        if (new URLSearchParams(location.search).get('preview') === 'fail') {
+          throw new Error('Synthetic preview unavailable')
+        }
         preview = ChannelRecordSchema.parse({ id: '71000000-0000-4000-8000-000000000090',
           defaultThreadId: '71000000-0000-4000-8000-000000000091', label: completed.name,
           type: 'dm', visibility: 'private', organizationId: completed.organizationId,

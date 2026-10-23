@@ -122,7 +122,8 @@ const routeDefinitions = [
     ),
     path: '/admin/agents/new',
   },
-  { element: framed(navigationJourney ? <NavigationAgentDestination /> : <SettingsScenario />), path: '/admin/agents/:agentId' },
+  { element: framed(navigationJourney ? <NavigationAgentDestination /> : <SettingsScenario />),
+    path: '/admin/agents/:agentId' },
   { element: framed(<div className="h-screen"><ModelLevelsPage /></div>), path: '/admin/advanced/model-levels' },
   // The organisation's Simple choices, as the AI models page mounts them, over the fixture's stubbed settings.
   {
