@@ -828,3 +828,8 @@ for durable screenshots. Compare the same fixture against the base product
 revision and final product revision. Existing default record rendering is
 covered by local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts`.
 Neither command runs in CI.
+
+Channel Files scope facts use `node e2e/dashboard-designer/files.mjs` from
+`admin/`: shared channel and private-assistant routes at both widths. Set
+`NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
+records base markup without expecting the final semantic definition list.

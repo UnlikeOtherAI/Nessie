@@ -54,8 +54,9 @@ navigation or overlay mechanics.
   These are candidates for contextual-frame review, not confirmed defects.
 - ChannelFilesPanel nests three bordered facts inside a framed aside
   (`:61` onward). That conflicts with the documented no-box-inside-box rule,
-  but flattening it changes visuals. Treat it as a documented inconsistency
-  requiring matched actual-screen evidence, not a silent wrapper cleanup.
+  The scope aside now uses Card and KeyValueList, removing nested frames while
+  keeping both facts and explanatory text. This deliberate visual correction
+  requires matched actual-screen evidence.
 - `features/channels/panels/ChannelAgentsPanel.tsx:28` is an interactive
   card; `features/executors/home/DownloadTiles.tsx:31` changes padding by
   density; Todo cards use clipped overflow. Card currently accepts only
@@ -86,8 +87,8 @@ audit. Native builds and release actions are out of scope.
 Raw card candidates remain only candidates: contextual framing must have an
 observable benefit before consolidation. The table consolidation below owns
 the compact variant through DataTable. Channel Files is reachable through
-ChannelTabBar and ConversationDetails; its nested facts are the next visual
-inconsistency to verify and consolidate with shared facts.
+ChannelTabBar and ConversationDetails; its facts now use KeyValueList inside
+Card. Baseline/final browser verification remains pending.
 
 Before any product edit, capture actual base and final routes at 1280px and
 390px, same theme and fixture data. Required candidate coverage:
