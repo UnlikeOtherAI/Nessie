@@ -269,9 +269,9 @@ const designerStream = (signal: AbortSignal | null | undefined): ReadableStream<
 })
 
 /** The session read and the Designer's stream, which the app fetches without the API client. */
-export const installSession = () => {
+export const installSession = ({ preserveStorage = false }: { preserveStorage?: boolean } = {}) => {
   try {
-    window.localStorage.clear()
+    if (!preserveStorage) window.localStorage.clear()
     window.localStorage.setItem('nessie.admin.token', 'agent-setup-e2e')
   } catch {
     // A fixture without storage still renders.
