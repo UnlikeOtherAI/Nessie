@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { isAbsolute, relative, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const evidence = process.env.REPLY_BROADCAST_EVIDENCE_DIR
 assert.ok(evidence, 'Set REPLY_BROADCAST_EVIDENCE_DIR outside the checkout')
+assert.ok(isAbsolute(evidence), 'Evidence directory must be absolute')
+assert.ok(relative(REPO_ROOT, resolve(evidence)).startsWith('..'), 'Evidence must live outside the checkout')
 const phase = process.env.REPLY_BROADCAST_PHASE ?? 'after'
 const admin = await startAdmin({ reuseExisting: process.env.REPLY_BROADCAST_REUSE === '1' })
 const browser = await launchBrowser()
