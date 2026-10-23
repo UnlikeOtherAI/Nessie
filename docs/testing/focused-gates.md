@@ -8,6 +8,14 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Homepage team links
+
+Run `pnpm --filter @nessie/web test:e2e:team-links` locally and headless for
+changes to the signed-in team cards or adjacent hero geometry. It checks every
+card's pointer targets, hover, click/tap destinations and keyboard navigation
+across desktop, tall desktop, tablet and phone viewports. This browser command
+never runs in CI. See [homepage team links](home-team-links/README.md).
+
 ## Protected credential-authority promotion
 
 Run `node --test scripts/credential-authority-cutover.test.mjs` on a Linux host
