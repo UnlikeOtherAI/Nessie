@@ -8,6 +8,14 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Homepage team links
+
+Run `pnpm --filter @nessie/web test:e2e:team-links` locally and headless for
+changes to the signed-in team cards or adjacent hero geometry. It checks every
+card's pointer targets, hover, click/tap destinations and keyboard navigation
+across desktop, tall desktop, tablet and phone viewports. This browser command
+never runs in CI. See [homepage team links](home-team-links/README.md).
+
 ## Protected credential-authority promotion
 
 Run `node --test scripts/credential-authority-cutover.test.mjs` on a Linux host
@@ -418,6 +426,8 @@ UOA cold-start renewal, response recovery and refresh-family races use
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
 The team switcher's avatar sources — the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL — use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
+
+Session renewal refusal classification is covered by the `@nessie/client-core` Turbo `test` gate, with `DATABASE_URL` exported; the local tenant-handoff journey covers the renewal cases in headless Chromium.
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 
