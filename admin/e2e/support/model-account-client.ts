@@ -1,7 +1,7 @@
-import { ChannelRecordSchema } from '@nessie/schemas'
+import { AgentRecordSchema, ChannelRecordSchema } from '@nessie/schemas'
 import type { ApiClient, AgentModelOption } from '@nessie/client-core'
 import type { AgentRecord } from '../../src/lib/api-client'
-import { agent as fixtureAgent } from '../agent-setup/fixture-data'
+import { agent as fixtureAgent, ORG } from '../agent-setup/fixture-data'
 
 /** Account setup and completed-agent transport around existing consumer APIs. */
 export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
@@ -51,7 +51,7 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         }
         preview = ChannelRecordSchema.parse({ id: '71000000-0000-4000-8000-000000000090',
           defaultThreadId: '71000000-0000-4000-8000-000000000091', label: completed.name,
-          type: 'dm', visibility: 'private', organizationId: completed.organizationId,
+          type: 'dm', visibility: 'private', organizationId: ORG,
           projectId: null, projectName: null, teamId: completed.teamId, teamName: 'Fixture team',
           viewerCanPost: true, viewerIsMember: true,
           viewerCanManage: true, viewerCanManageAgents: true,
@@ -63,10 +63,9 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
       if (path === '/api/agents') completed = result as AgentRecord
       if (path === '/api/agent-store/listings/refund-desk/install') {
         const created = result as { agentId: string; name: string }
-        completed = { ...fixtureAgent('custom'), ...(body as Partial<AgentRecord>),
+        completed = AgentRecordSchema.parse({ ...fixtureAgent('custom'), ...(body as Partial<AgentRecord>),
           id: created.agentId, name: created.name, ownerUserId: '70000000-0000-4000-8000-000000000003',
-          organizationId: '70000000-0000-4000-8000-000000000001',
-          teamId: '70000000-0000-4000-8000-000000000002' }
+          teamId: '70000000-0000-4000-8000-000000000002' })
       }
       return result
     },
