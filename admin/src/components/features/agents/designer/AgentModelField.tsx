@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentModelOption } from '../../../../lib/api-client'
@@ -83,6 +84,7 @@ export const AgentModelField = ({
   selected, streaming, tiers = null,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
+  const navigate = useOpenRoute()
   const unavailable = Boolean((model || provider) && !selected)
   const personalPlan = provider === 'executor/chatgpt'
   const visibleError = personalPlan ? undefined : error
@@ -97,7 +99,7 @@ export const AgentModelField = ({
         emptyLabel={t('designer.noModelMatches')}
         highlighted={streaming}
         id="agent-model"
-        onLinkSubscription={() => { window.open('/settings/accounts?tab=ai', '_blank', 'noopener,noreferrer') }}
+        onLinkSubscription={() => { void navigate('/settings/accounts?tab=ai') }}
         onSelect={onSelect}
         options={options}
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}

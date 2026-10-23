@@ -242,6 +242,14 @@ Leaving to connect an account preserves both without a discard confirmation;
 Start over and successful creation still clear them. Existing-agent edit guards
 retain their own save contract.
 
+Agent Store installation uses the same draft store, scoped by the current team
+and listing. It stores only editable choices: name, visibility, inclusion flags,
+tool/app identifiers and model identity. Restored choices are resolved against
+the current install plan and model options. Closing keeps the draft; a successful
+install clears it. The listing page and catalogue card share `?install=<slug>`
+as the dialog owner, so an in-app Connections detour and Back reopen the form.
+The legacy `?add=true` instruction is consumed before opening that route state.
+
 Nothing in the admin asks a person "discard changes?" about their own draft. The one
 exception is New agent (and an agent's Skills tab), where `AgentLeaveGuard`
 asks (Stay / Discard changes) before a person leaves with unsaved changes, by
