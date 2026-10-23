@@ -84,6 +84,15 @@ const SCENARIOS = [
     },
   },
   {
+    name: 'stale-bearer-public-host', path: '/channels',
+    teams: [{ ...GENERAL, active: true }], hostTeam: GENERAL_IDS,
+    rejectAuthenticatedHostResolve: true,
+    check: async ({ page }) => {
+      await page.locator(SHELL).waitFor()
+      assert.equal(await page.getByRole('alert').count(), 0)
+    },
+  },
+  {
     name: 'one-team-deep-link',
     path: `/channels/${ids.announcements}`,
     teams: [{ ...GENERAL, active: true }],
@@ -293,6 +302,11 @@ const openWorld = (scenario) => {
     }
     if (path === '/api/hosts/resolve') {
       world.hostResolveAuthorizations.push(request.headers().authorization ?? null)
+      if (scenario.rejectAuthenticatedHostResolve && request.headers().authorization) {
+        return route.fulfill({ status: 401, json: {
+          error: { code: 'AUTH_REQUIRED', message: 'Authentication required' },
+        } })
+      }
       if (scenario.publicHostHang) return
       if (scenario.publicHostFailure) return route.fulfill({ status: 503,
         json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
