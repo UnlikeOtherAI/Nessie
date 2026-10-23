@@ -16,6 +16,12 @@ const fixture = createDashboardFixture()
 const respond = fixtureHttpHandler(fixture)
 const api = createHttpServer((request, response) => {
   if (request.url === '/health') { response.end('native-header-fixture'); return }
+  if (request.url === '/api/__header-fixture/diagnostics') {
+    let body = ''
+    request.on('data', chunk => { body += chunk })
+    request.on('end', () => { console.log('Native page diagnostic:', body.slice(0, 4000)); response.end('ok') })
+    return
+  }
   void respond(request, response)
 })
 const sockets = new WebSocket.Server({ server: api })
@@ -26,7 +32,14 @@ await new Promise((done, reject) => {
 })
 const vite = await createViteServer({
   root: resolve(root, 'admin'), configFile: resolve(root, 'admin/vite.config.ts'),
-  plugins: [{ name: 'native-header-fixture-session', transformIndexHtml: seedFixtureHtml,
+  plugins: [{ name: 'native-header-fixture-session', transformIndexHtml(html) {
+      return seedFixtureHtml(html).replace('<head>', `<head><script>
+window.addEventListener('error',e=>fetch('/api/__header-fixture/diagnostics',{
+method:'POST',body:JSON.stringify({kind:'error',message:e.message,file:e.filename,line:e.lineno})}));
+window.addEventListener('unhandledrejection',e=>fetch('/api/__header-fixture/diagnostics',{
+method:'POST',body:JSON.stringify({kind:'rejection',message:String(e.reason)})}));
+</script>`)
+    },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         if (request.url !== '/') { next(); return }
