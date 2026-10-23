@@ -171,7 +171,8 @@ authenticated shell; the name follows in a later rename). It owns:
   the landscape rotation redirect all use it. Legacy trigger selection forwards
   the incoming state through this path. Dashboard tile-animation cleanup replaces
   the same pathname, query and fragment, removing only the spent `expandFrom`
-  rectangle so other route context survives.
+  rectangle so other route context survives. On phone the stack owns the motion;
+  the unused rectangle is consumed after settlement without a tile expansion.
 - **`useStackSettled()`** tells a screen when its slide has landed.
 
 - **`RedirectRoute`** (`navigation/RedirectRoute.tsx`) is the only
