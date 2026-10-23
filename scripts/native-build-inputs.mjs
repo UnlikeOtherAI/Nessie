@@ -9,10 +9,10 @@ export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
 const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/macos/',
   'executor/packaging/linux/'];
 const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
-// These Site Agent contracts are consumed by the admin and API, never by the
+// These browser contracts are consumed by web/admin and API, never by the
 // executor or desktop runtime. The regression gate checks that boundary.
 const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
-  'packages/schemas/src/site-agent-chat.ts'];
+  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts'];
 
 const scalar = (value) => value.startsWith("'") ? value.slice(1, -1).replaceAll("''", "'")
   : value.startsWith('"') ? JSON.parse(value) : value;
