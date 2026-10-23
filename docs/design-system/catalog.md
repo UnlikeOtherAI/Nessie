@@ -83,7 +83,7 @@ components and CSS; its plain HTML heading/navigation only indexes examples.
 It is not linked from product navigation and is excluded from ordinary builds.
 
 Run `pnpm --filter @nessie/admin test:e2e:ui-catalog` against that server with
-`UI_CATALOG_BASE_URL` and `UI_CATALOG_SCREENSHOTS` set. The screenshot directory
+`NESSIE_ADMIN_PORT` and `UI_CATALOG_SCREENSHOTS` set. The screenshot directory
 must be outside the worktree. The headless runner captures every family at
 1280 and 390 pixels, plus open dialog/menu states, and checks validation wiring
 and basic interactions. These are new preview screens with no prior equivalent.

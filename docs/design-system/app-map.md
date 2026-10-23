@@ -827,5 +827,3 @@ Native source files are indexed separately. This is not a count of native screen
 
 
 ### mobile/android: 0 native source files
-
-
