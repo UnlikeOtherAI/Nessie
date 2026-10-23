@@ -166,7 +166,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     // `/admin/agents/`, so the menu lights Agent Store rather than Agents.
     fillsViewport: true,
     depth: 1,
-    intent: { state: ['view', 'audience'] },
+    intent: { state: ['view', 'audience', 'install'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/agent-store$/,
     root: adminRoot,
@@ -179,7 +179,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     depth: 2,
     identityOf: (match) => `agent-listing:${match[1]}`,
     keyScope: () => 'agent-listing',
-    intent: { consume: ['add'], state: ['tab', 'group', 'item'] },
+    intent: { consume: ['add'], state: ['tab', 'group', 'item', 'install'] },
     parentOf: toAgentStore,
     pattern: /^\/admin\/agent-store\/([^/]+)$/,
     root: adminRoot,

@@ -1,5 +1,4 @@
 import type { AgentListingSummary } from '@nessie/schemas'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { prewarmRowHandlers, usePrewarm } from '../../../navigation/prewarm'
@@ -9,6 +8,7 @@ import {
   CATALOGUE_CARD_CLASS,
   CATALOGUE_CARD_LINK_CLASS,
 } from '../../shared/catalogue/catalogue-grid'
+import { useInstallDialogRoute } from './useInstallDialogRoute'
 import { InstallListingDialog } from './InstallListingDialog'
 import { ListingAvatar } from './ListingAvatar'
 import { ListingTrustMark } from './ListingTrustMark'
@@ -27,7 +27,7 @@ type AgentListingCardProps = {
  */
 export const AgentListingCard = ({ listing, query = '' }: AgentListingCardProps) => {
   const { t } = useTranslation('agentStore')
-  const [installOpen, setInstallOpen] = useState(false)
+  const [installOpen, setInstallOpen] = useInstallDialogRoute(listing.slug)
   const prewarm = usePrewarm()
   const href = agentListingHref(listing.slug)
   const parts = listingCountParts(listing.counts)

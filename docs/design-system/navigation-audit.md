@@ -42,12 +42,12 @@ The corrected single-layout arrival consumes the unused rectangle after stack
 settlement without running tile motion. Matching final browser verification
 is pending.
 
-The model chooser's subscription action in
-`admin/src/components/features/agents/designer/AgentModelField.tsx:100` opens a
-new browser tab, while its adjacent Connections link uses internal navigation.
-The real agent setup journey must establish draft restoration and destination
-behavior before this candidate is changed. Its install-dialog consumer also
-needs consideration because leaving a modal can discard unfinished input.
+Actual baseline model-account journeys at both widths confirmed that the
+subscription popup preserved input, while the adjacent in-app link demanded
+Discard in New Agent and lost the Store install dialog on Back. The correction
+uses in-app navigation after removing only the durable New Agent draft's leave
+guard and giving installation shared draft persistence plus route-owned modal
+state. Existing-agent guards remain. Final account-return verification is pending.
 
 Before screenshots use PR base `c004348f7c26cf22320839e6be87bbb18ed1874b`;
 the extension implementation base is `8ebd915d2b753bc1fe1712bcd22b0bfaa49db856`.
