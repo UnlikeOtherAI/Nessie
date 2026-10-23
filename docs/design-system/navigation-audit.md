@@ -3,14 +3,14 @@
 This source audit follows the [navigation contract](../navigation/overview.md).
 The [app map](app-map.md) inventories route declarations and source families;
 it does not establish rendered coverage. Header slots and action ordering belong
-to the separate header audit. Native applications were not built or exercised.
+to the [header actions audit](header-actions-audit.md). Native applications were not built or exercised.
 
 ## Owners and boundaries
 
 | Concern | Canonical source | Review result |
 | --- | --- | --- |
 | Route entrypoints and classification | `admin/src/router.tsx`, `router-clients-routes.tsx`, `navigation/surfaces.ts` and family registries | Composition and declared surface coverage are checked by `lint:navigation-surfaces`. |
-| Person actions | `admin/src/navigation/useOpenRoute.ts:8` | Direct `useNavigate` calls remain in this framework adapter, `redirect.ts` and `PhoneNavigationProvider.tsx`; similarly named DM hooks are domain doorways, not router bypasses. |
+| Person actions | `admin/src/navigation/useOpenRoute.ts:7` | Direct `useNavigate` calls remain in this framework adapter, `redirect.ts` and `PhoneNavigationProvider.tsx`; similarly named DM hooks are domain doorways, not router bypasses. |
 | Automatic replacements | `admin/src/navigation/redirect.ts:17` | Waits for settlement and rejects a stale location/team. Two consumers corrected below. |
 | Back | `admin/src/components/shared/ScreenHeader.tsx:161` | The effective Back resolves through the framework; a page supplying a fallback callback alone is not evidence that it bypasses the resolver. Flow/panel ownership is deliberate. |
 | In-page tabs | `admin/src/navigation/useTabParam.ts:40` | URL-backed replacement retains entry state. `TabBar` owns presentation; it does not own route history. |
@@ -49,4 +49,6 @@ needs consideration because leaving a modal can discard unfinished input.
 
 Before screenshots use PR base `c004348f7c26cf22320839e6be87bbb18ed1874b`;
 the extension implementation base is `8ebd915d2b753bc1fe1712bcd22b0bfaa49db856`.
-No new navigation browser results are claimed by this source ledger.
+Maxis scoped ESLint passed for both corrected pages. The navigation totality
+gate passed: 195 router paths, 138 surface rows, 11 seeded shadows and no dead
+rows. No new navigation browser results are claimed by this source ledger.
