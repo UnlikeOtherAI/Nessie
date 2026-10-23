@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { waitForRetainedRoute } from '../support/retained-route.mjs'
 import { assertModelFieldDom } from '../support/model-field-dom.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
@@ -52,6 +53,7 @@ try {
       }
       await page.goto(url)
       await page.getByTestId('agent-tab-settings').waitFor()
+      const sourcePath = await page.evaluate(() => window.__agentSetupRouter.state.location.pathname)
       await shot(page, 'settings')
       if (scenario.more) await page.getByTestId('agent-model-more').locator('summary').click()
       const model = page.getByRole('combobox').first()
@@ -76,6 +78,7 @@ try {
       else {
         assert.equal(context.pages().length, 1)
         await page.evaluate(() => window.__fixtureHistoryBack())
+        await waitForRetainedRoute(page, sourcePath)
         await page.getByTestId('agent-tab-settings').waitFor()
         if (scenario.more) await page.getByTestId('agent-model-more').locator('summary').click()
       }

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { waitForRetainedRoute } from '../support/retained-route.mjs'
 import { assertModelFieldDom } from '../support/model-field-dom.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
@@ -62,11 +63,15 @@ try {
         if (!await page.getByTestId(testId).count()) throw new Error(await page.locator('body').innerText())
         await page.getByTestId(testId).waitFor()
       }
+      const sourcePath = isNew ? '/admin/agents/new'
+        : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       const finish = async () => {
+        let previewPath
         if (isNew && consumer !== 'new-agent-fallback') {
           const preview = page.getByTestId('agent-preview-banner')
           await ready('agent-preview-banner')
           await ready('agent-session-home')
+          previewPath = await page.evaluate(() => window.__agentSetupRouter.state.location.pathname)
           await shot(page, 'completed-preview')
           await preview.getByRole('button', { name: 'Edit agent', exact: true }).click()
         }
@@ -76,15 +81,19 @@ try {
         if (isNew) {
           await page.locator('header .page-header-leading button:visible').first().click()
           if (consumer !== 'new-agent-fallback') {
+            await waitForRetainedRoute(page, previewPath)
             await ready('agent-session-home')
             await shot(page, 'completed-back-preview')
-          } else await page.getByRole('button', { name: 'New agent', exact: true }).waitFor()
+          } else {
+            await waitForRetainedRoute(page, '/admin/agents')
+            await page.getByRole('button', { name: 'New agent', exact: true }).waitFor()
+          }
           // Explicit test navigation through the production route API, after checking Back.
           await page.evaluate(() => window.__fixtureOpenRoute('/admin/agents/new?mode=configure'))
           await page.getByRole('tab', { name: 'Advanced', exact: true }).click()
         } else {
           await page.evaluate(() => window.__fixtureHistoryBack())
-          await page.waitForFunction(() => !document.querySelector('[data-phone-navigation-phase]'))
+          await waitForRetainedRoute(page, sourcePath)
           const doorway = consumer === 'install-listing' ? 'agent-listing-add' : 'agent-listing-card-refund-desk'
           await page.getByTestId(doorway).waitFor()
           assert.equal(await page.getByTestId('install-listing-form').count(), 0,
@@ -197,6 +206,7 @@ try {
         await shot(page, 'accounts-same-tab')
         const back = async () => {
           await page.evaluate(() => window.__fixtureHistoryBack())
+          await waitForRetainedRoute(page, sourcePath)
           await name.waitFor()
           if (consumer === 'new-agent-levels') {
             const more = page.getByTestId('agent-model-more')
@@ -279,6 +289,7 @@ try {
         await page.getByText('No personal subscriptions linked', { exact: true }).waitFor()
         await shot(page, 'same-tab-accounts')
         await page.evaluate(() => window.__fixtureHistoryBack())
+        await waitForRetainedRoute(page, sourcePath)
         await form.waitFor()
         assert.equal(await name.inputValue(), 'Account setup draft')
         await shot(page, 'back-restored-draft')
