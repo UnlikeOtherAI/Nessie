@@ -69,7 +69,9 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
       if (path === '/api/agents') completed = result as AgentRecord
       if (path === '/api/agent-store/listings/refund-desk/install') {
         const created = result as { agentId: string; name: string }
-        completed = AgentRecordSchema.parse({ ...fixtureAgent('custom'), ...(body as Partial<AgentRecord>),
+        const choices = body as { model: string; provider: string; visibility: 'private' | 'team' }
+        completed = AgentRecordSchema.parse({ ...fixtureAgent('custom'),
+          model: choices.model, provider: choices.provider, visibility: choices.visibility,
           id: created.agentId, name: created.name, ownerUserId: '70000000-0000-4000-8000-000000000003',
           teamId: '70000000-0000-4000-8000-000000000002' })
       }
