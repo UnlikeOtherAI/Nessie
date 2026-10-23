@@ -27,7 +27,7 @@ const isNonEmptyString = (value: unknown): value is string =>
 const toLandingTeam = (value: unknown): LandingTeam | null => {
   if (!value || typeof value !== 'object') return null
   const entry = value as Record<string, unknown>
-  if (!isNonEmptyString(entry.label) || !isHttpUrl(entry.href) || typeof entry.active !== 'boolean') {
+  if (!isNonEmptyString(entry.label) || (entry.href !== null && !isHttpUrl(entry.href)) || typeof entry.active !== 'boolean') {
     return null
   }
   return {

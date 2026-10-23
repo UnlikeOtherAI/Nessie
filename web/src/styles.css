@@ -1618,7 +1618,7 @@ button {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.n-teams-entry:hover {
+.n-teams-entry[href]:hover {
   border-color: var(--n-sea);
   background: var(--n-foam);
 }

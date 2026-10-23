@@ -7,10 +7,10 @@ import {
 const ORIGIN = 'https://app.nessie.works'
 
 test('only same-origin JavaScript assets are included', () => {
-  assert.equal(safeAsset(`${ORIGIN}/assets/index-aB9_2.js?token=private`, ORIGIN),
-    '/assets/index-aB9_2.js')
+  assert.equal(safeAsset(`${ORIGIN}/admin-assets/index-aB9_2.js?token=private`, ORIGIN),
+    '/admin-assets/index-aB9_2.js')
   assert.equal(safeAsset(`${ORIGIN}/projects/private.js`, ORIGIN), undefined)
-  assert.equal(safeAsset('https://other.example/assets/index-a.js', ORIGIN), undefined)
+  assert.equal(safeAsset('https://other.example/admin-assets/index-a.js', ORIGIN), undefined)
   assert.equal(safeAsset('javascript:alert(1)', ORIGIN), undefined)
 })
 
@@ -20,16 +20,16 @@ test('exception reports exclude message, stack, route and arbitrary error names'
     stack: 'private user and message',
   })
   const safe = safeBrowserError('javascript', error, ORIGIN,
-    `${ORIGIN}/assets/main-abc123.js?secret=private`, 17, 22)
+    `${ORIGIN}/admin-assets/main-abc123.js?secret=private`, 17, 22)
   const event = safeSentryEvent(safe)
   const serialized = JSON.stringify(event)
 
   assert.equal(safe.name, 'Error')
-  assert.equal(safe.asset, '/assets/main-abc123.js')
+  assert.equal(safe.asset, '/admin-assets/main-abc123.js')
   assert.equal(safe.line, 17)
   assert.equal(safe.column, 22)
   assert.equal(event.exception?.values?.[0]?.stacktrace?.frames?.[0]?.filename,
-    '/assets/main-abc123.js')
+    '/admin-assets/main-abc123.js')
   assert.doesNotMatch(serialized, /private|secret|token|conversation|tenant/)
 })
 

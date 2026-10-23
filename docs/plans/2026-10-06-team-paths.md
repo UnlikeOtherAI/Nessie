@@ -11,12 +11,12 @@ https://<organisation>.<base domain>/<team>/<screen…>
               e.g.  https://acme.nessie.works/design/channels/123
 
 https://<organisation>.<base domain>           the organisation's front door
-https://app.<base domain>/<screen…>            unchanged: the session's team
+https://app.<base domain>/<screen…>            legacy installed native shells only
 ```
 
 One subdomain level, for the organisation. The team is the first path segment.
-`<team>.<organisation>.<base domain>` stops existing; nothing redirects it
-(greenfield: no address in use has to be preserved).
+New browser links never emit `<team>.<organisation>.<base domain>`. Legacy
+hostnames remain readable until cached clients and native shells have migrated.
 
 ## Why
 
@@ -47,18 +47,18 @@ kept, with a redirect to the team's path instead of serving the app at root.
 A team's address therefore never changes when its organisation gains a second
 team, which the root-serving version could not promise.
 
-**`app.<base domain>` is unchanged.** No team in the path; it serves the
-session's current team. Native shells stay on it, and it remains where a team
-with no address opens.
+**Updated by Ondrej on 2026-10-23:** shared browser entry is `nessie.works/login`;
+authenticated browser screens leave for the verified organisation/team address.
+The API stays at one origin. Installed native shells retain their pinned origin.
 
 **An unknown team path and a team the reader is not in look the same.** The
 organisation's sign-in for nobody signed in; one "cannot open this for you"
 page for everybody else. Saying "no such team" would let anybody learn a
 customer's team names by elimination, which the standard already forbids.
 
-**A team whose slug is a root-level static name has no path address** and opens
-on `app.<base domain>`, like any team with no address today. The names are the
-ones nginx and `admin/public/` serve without a dot: `assets`, `healthz`,
+**A team whose slug is a root-level static name has no path address** and is shown
+as unavailable; it never links to an unrelated shared-app session. The names are the
+ones nginx and `admin/public/` serve without a dot: `assets`, `admin-assets`, `healthz`,
 `licenses`, and `api` (the dev proxy). Every other static file has a dot, which
 a slug cannot contain; keep it that way.
 
@@ -109,8 +109,8 @@ path form is added first, and the hostname form is removed last.
    its organisation and slug, membership-checked as now; without `team` it
    keeps answering the caller's only team. `/api/hosts/address?shape=path`
    answers `https://<org>.<base>/<team>`. The hostname shapes keep answering.
-2. **Admin.** Router factory and basename; the gate's path reading and its
-   render states; the portal's tiles as plain links; the callers in (3); the
+2. **Admin (implemented).** Router factory and basename; the gate's path reading and its
+   render states; the portal's verified team-entry actions; the callers in (3); the
    service worker; the left-behind tab; the landing's links in path form. The
    Nessie "cannot open this for you" page ships here, reachable at any made-up
    team path under a real organisation.
@@ -119,7 +119,7 @@ path form is added first, and the hostname form is removed last.
    `parseTenantHost`, CORS admission and `tls-check`, and `shape` gone from
    `/api/hosts/address`. The edge change is applied by Ondrej or with his
    approval; the classifier blocks it in auto mode.
-4. **Standard and runbook** rewritten to the new shape, with the browser suite
+4. **Standard and runbook (implemented)** rewritten to the new shape, with the browser suite
    (`test:e2e:tenant-org-address`) walking team paths.
 5. **Cloudflare in front of organisation addresses**, last. See below.
 
