@@ -59,7 +59,7 @@ def generate():
         output += [f'### {base}: {len(files)} native source files', '']
         output += [f'- [{file.as_posix()}](../../{file.as_posix()})' for file in files]
         output += ['']
-    return '\n'.join(output) + '\n'
+    return '\n'.join(output).rstrip() + '\n'
 
 
 content = generate()
