@@ -40,6 +40,7 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         if (url.pathname === '/api/voice/capability') return { available: false } as T
         if (url.pathname === '/api/users') return [{ id: completed.ownerUserId, displayName: 'Fixture member',
           email: 'fixture@example.test', role: 'owner', channelIds: preview ? [preview.id] : [] }] as T
+        if (url.pathname === `${root}/conversation-suggestions`) return { questions: [], generatedAt: null } as T
         if (url.pathname === `${root}/conversation-summaries`) return { items: [], hasMore: false } as T
       }
       return base.get<T>(path)
