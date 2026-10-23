@@ -142,7 +142,7 @@ try {
       }
       const name = isNew ? page.locator('#agent-name') : form.getByLabel('Name')
       await name.scrollIntoViewIfNeeded()
-      if (phase === 'after') await assertModelFieldDom(page)
+      if (phase === 'after') await assertModelFieldDom(form)
       await shot(page, 'draft-form')
       await form.getByRole('combobox').first().click()
       await shot(page, 'model-menu')
