@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:channel-files": "node e2e/dashboard-designer/files.mjs",
     "test:e2e:reply-broadcast": "node e2e/reply-broadcast/run.mjs",
     "test:e2e:dashboard-tables": "node e2e/dashboard-designer/tables.mjs",
     "test:e2e:ui-catalog": "node e2e/ui-catalog/run.mjs",
