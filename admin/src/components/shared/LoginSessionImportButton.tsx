@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseSessionDebugImport, SessionDebugImportError } from '../../lib/session-debug-import'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useTenantHost } from '../../facades/team/tenant-host'
 import { SessionDebugButton } from './SessionDebugButton'
 import { SessionDebugDialog, SessionDebugIcon } from './SessionDebugDialog'
 
@@ -21,6 +22,7 @@ export const LoginSessionImportButton = ({
   const { t } = useTranslation('common')
   const navigate = useOpenRoute()
   const { redeemLoginCode } = useAuthSession()
+  const { data: host } = useTenantHost()
   const [open, setOpen] = useState(false)
   const [rawDump, setRawDump] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -52,7 +54,7 @@ export const LoginSessionImportButton = ({
       try {
         const { token } = parseSessionDebugImport(
           rawDump,
-          import.meta.env.VITE_ADMIN_PUBLIC_URL || window.location.origin,
+          host?.signInOrigin || import.meta.env.VITE_ADMIN_PUBLIC_URL || window.location.origin,
         )
         await redeemLoginCode(token)
         setRawDump('')

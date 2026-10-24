@@ -4,7 +4,8 @@ The user-menu debug entry and Advanced → Session debug issue a JSON object
 with exactly `url` (this app origin) and `token` (an opaque login code). The
 bottom-right login debug button accepts either this JSON or its bare code.
 
-Codes expire after 30 minutes and are consumed once. Renew atomically revokes
+Codes expire within 30 minutes, capped by the source session and original
+authentication-proof deadlines, and are consumed once. Renew atomically revokes
 the preceding code. UnlikeOtherAI stores the grant, binds it to the issuing
 app/environment and source refresh family, and rechecks expiry, source
 revocation, identity epoch and team access when redeeming it. Redemption creates
@@ -19,7 +20,8 @@ accepted. Both routes require permitted browser origins, rate limiting and
 no-store responses. Tokens travel only in request bodies.
 
 API: `POST /api/auth/debug-login/issue` with `{previousToken?}`; authenticated,
-returns `{token,expiresIn:1800}` in the standard response envelope.
+returns `{url,token,expiresIn}` in the standard response envelope, with a positive
+integer lifetime no greater than 1800 seconds.
 `POST /api/auth/debug-login/redeem` with `{token}` returns the ordinary fresh
 `{token,me}` response and a new HttpOnly refresh cookie.
 
@@ -30,12 +32,23 @@ family for retry. Unused grants die with the source; redeemed recipient
 families survive source logout. The browser confirms UOA logout before clearing
 its credential and checks that the active account did not switch meanwhile.
 
-Native builds configure `VITE_ADMIN_PUBLIC_URL` (or `NESSIE_ADMIN_PUBLIC_URL` /
-`NESSIE_ADMIN_ORIGIN` at build time) so pasted JSON validates against the public
-app URL. Issuance returns that server-configured public origin.
+Pasted JSON validates against the server's canonical `signInOrigin` from the
+public host resolver. This also works on the installed shell's pinned
+`app.nessie.works` origin when the shared sign-in is on `nessie.works`.
+Local installations use `VITE_ADMIN_PUBLIC_URL` (or `NESSIE_ADMIN_PUBLIC_URL` /
+`NESSIE_ADMIN_ORIGIN` at build time), then their current origin. Issuance returns
+the server-configured public origin; the code cannot select its own server.
+
+Redemption carries the stored original-proof resolver through both current-team
+admission and canonical profile hydration. A valid upstream exchange alone does
+not admit a Nessie session. Account and homepage listings omit legacy families
+without original proof, because those families cannot hydrate a current UOA
+profile. Listing does not revoke them or manufacture proof: a fresh interactive
+sign-in establishes the required authority.
 
 Verification: `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`
-runs the server glue and logout regressions with built dependencies.
+runs real original-proof admission/profile checks, mixed legacy/current account
+listing, capped grant expiry, server glue and logout regressions with built dependencies.
 `DEBUG_LOGIN_ADMIN_URL=… DEBUG_LOGIN_SCREENSHOTS=<durable directory> node
 admin/e2e/debug-login/run.mjs` exercises real controls against deterministic
 backend fixtures. This frontend evidence does not claim live UOA acceptance.

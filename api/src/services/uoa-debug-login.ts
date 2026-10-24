@@ -20,7 +20,9 @@ export const issueUoaDebugLogin = async (input: {
   }, { maxRedirects: 0 })
   if (!response.ok) throw new Error('UnlikeOtherAI could not issue a login code.')
   const body = await response.json() as { token?: unknown; expires_in?: unknown }
-  if (typeof body.token !== 'string' || body.expires_in !== 1800) {
+  if (typeof body.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(body.token)
+    || typeof body.expires_in !== 'number' || !Number.isInteger(body.expires_in)
+    || body.expires_in <= 0 || body.expires_in > 1800) {
     throw new Error('UnlikeOtherAI returned an invalid login code.')
   }
   return { token: body.token, expiresIn: body.expires_in }
