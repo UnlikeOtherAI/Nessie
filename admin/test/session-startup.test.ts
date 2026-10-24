@@ -168,3 +168,25 @@ test('a sign-in that fails leaves the next startup fenced and signed out', async
     })
   })
 })
+
+test('an explicit incoming entry withholds the saved bearer and slot even behind an old sign-out fence', async () => {
+  await withBrowserStorage(() => {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+    try {
+      storeToken('unrelated-saved-bearer', 'renewable')
+      storeAccountSlot('unrelated-saved-bearer', SLOT)
+      blockAmbientRefresh()
+      for (const fragment of ['nessie-handoff=proof', 'nessie-entry=selector', 'nessie-entry=']) {
+        Object.defineProperty(globalThis, 'window', { configurable: true,
+          value: { location: { href: `https://nessie.works/login#${fragment}` } } })
+        assert.deepEqual(readStartupSession(), {
+          accountSlot: null, mode: 'renewable', sessionState: 'loading', signedOutReason: null, token: null,
+        })
+        assert.equal(loadStoredToken(), 'unrelated-saved-bearer', 'reading entry does not mutate the source')
+      }
+    } finally {
+      if (previous) Object.defineProperty(globalThis, 'window', previous)
+      else Reflect.deleteProperty(globalThis, 'window')
+    }
+  })
+})

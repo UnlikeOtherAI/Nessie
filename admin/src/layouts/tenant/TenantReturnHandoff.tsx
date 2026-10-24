@@ -86,7 +86,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         rememberTenantReturn(address.href)
         setValidatedReturn(address.href)
       })
-      .catch(() => undefined)
+      .catch(() => { if (!abandoned) setFailed(true) })
       .finally(() => { if (!abandoned) setCheckedReturn(address.href) })
 
     return () => {
@@ -150,7 +150,6 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
       })
   }, [location.search, me, readCurrentToken, sessionState, signInTheme, switchUoaTeam, validatedReturn, checkingReturn])
 
-  if (checkingReturn) return <main className="p-6" role="status">{t('loadingTeam')}</main>
   if (failed) return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
       <p role="alert">{t('tenantPortal.addressUnavailable')}</p>
@@ -159,5 +158,13 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
       </button>
     </main>
   )
+  // The requested destination owns entry through account restoration, team
+  // admission and handoff minting. Do not mount LoginPage or the generic
+  // active-team redirect between these phases. Callback completion keeps its
+  // existing owner; cancellation removes the stored return before resuming it.
+  const returning = Boolean(readTenantReturn()) && !isNativeShell()
+    && !hasWebExternalAuthCallback(location.search)
+    && (sessionState === 'loading' || sessionState === 'authenticated')
+  if (checkingReturn || returning) return <main className="p-6" role="status">{t('loadingTeam')}</main>
   return <>{children}</>
 }

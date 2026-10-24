@@ -247,9 +247,13 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ambientRefreshGate, applySession, authApi, clearSession, coordinatorGeneration, sessionQueryBoundary],
   )
+  const incomingSession = useTenantHandoffRestoration({
+    ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, sessionMutations,
+  })
   useCrossTabSessionRecovery({ accountSlotRef, ambientRefreshGate, applySession, authApi,
     clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
-    importedSessionTokenRef, invalidate: sessionMutations.invalidate, meRef, setBootstrapState,
+    importedSessionTokenRef, invalidate: sessionMutations.invalidate,
+    isExplicitRestorationPending: incomingSession?.isPending, meRef, setBootstrapState,
     setCoordinatorGeneration, setMe, setSessionState, setSignedOutReason, setToken, tokenRef })
   const reconcileSession = useCallback((): Promise<SessionPayload | null> => {
     // A terminal fence/logout ends every ambient path at once, synchronously:
@@ -332,10 +336,8 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     [readSessionCredential, refreshSessionFor],
   )
 
-  const startupRestore = useTenantHandoffRestoration({
-    ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, sessionMutations,
-  })
-  useSessionRestoration({ ambientRefreshGate, readSessionCredential, refreshSessionFor, startupRestore })
+  useSessionRestoration({ ambientRefreshGate, readSessionCredential, refreshSessionFor,
+    startupRestore: incomingSession?.restore })
 
   useAccessTokenRenewal({
     clearImportedSession,

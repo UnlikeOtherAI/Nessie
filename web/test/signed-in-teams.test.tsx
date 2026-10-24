@@ -13,8 +13,10 @@ const design = {
   avatarImageUrl: 'https://authentication.unlikeotherai.com/teams/t1/avatar?size=128',
   active: true,
   href: 'https://acme.nessie.works/design/channels',
+  entryHref: 'https://nessie.works/login?return=https%3A%2F%2Facme.nessie.works%2Fdesign%2Fchannels#nessie-entry=design',
 }
-const sales = { label: 'Sales Team', active: false, href: 'https://acme.nessie.works/sales/channels' }
+const sales = { label: 'Sales Team', active: false, href: 'https://acme.nessie.works/sales/channels',
+  entryHref: 'https://nessie.works/login?return=https%3A%2F%2Facme.nessie.works%2Fsales%2Fchannels#nessie-entry=sales' }
 
 const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
@@ -36,8 +38,9 @@ test('signed in, every team is listed with its organisation, avatar and link', (
   const html = renderToStaticMarkup(<SignedInTeamsSection teams={[design, sales]} />)
   assert.match(html, /<section[^>]*aria-labelledby="n-teams-title"/)
   assert.match(html, />You\u2019re signed in</)
-  assert.match(html, /href="https:\/\/acme\.nessie\.works\/design\/channels"/)
-  assert.match(html, /href="https:\/\/acme\.nessie\.works\/sales\/channels"/)
+  assert.ok(html.includes(`href="${design.entryHref}"`))
+  assert.ok(html.includes(`href="${sales.entryHref}"`))
+  assert.ok(!html.includes(`href="${design.href}"`))
   assert.match(html, />Design</)
   assert.match(html, />Acme</)
   assert.match(html, /src="https:\/\/authentication\.unlikeotherai\.com\/teams\/t1\/avatar\?size=128"/)
@@ -53,7 +56,7 @@ test('only the active team is marked current', () => {
 })
 
 test('a team without a verified address remains visible without a misleading link', async () => {
-  const unavailable = { ...sales, href: null }
+  const unavailable = { ...sales, href: null, entryHref: null }
   const teams = await fetchLandingTeams({ apiOrigin: 'https://api.nessie.works',
     fetchImpl: (async () => jsonResponse({ data: { teams: [unavailable] } })) as typeof fetch })
   assert.deepEqual(teams, [unavailable])
@@ -61,6 +64,19 @@ test('a team without a verified address remains visible without a misleading lin
   assert.match(html, /Address unavailable/)
   assert.match(html, /aria-disabled="true"/)
   assert.doesNotMatch(html, /href=/)
+})
+
+test('an absent or unsafe entry never falls back to the direct tenant address', async () => {
+  const legacy = { ...sales }
+  Reflect.deleteProperty(legacy, 'entryHref')
+  for (const answer of [legacy, { ...sales, entryHref: 'javascript:alert(1)' }, { ...sales, entryHref: null }]) {
+    const teams = await fetchLandingTeams({ apiOrigin: 'https://api.nessie.works',
+      fetchImpl: (async () => jsonResponse({ data: { teams: [answer] } })) as typeof fetch })
+    assert.deepEqual(teams, [{ ...sales, entryHref: null }])
+    const html = renderToStaticMarkup(<SignedInTeamsSection teams={teams} />)
+    assert.match(html, /aria-disabled="true"/)
+    assert.doesNotMatch(html, /href=/)
+  }
 })
 
 test('the read carries the visitor cookie and asks the one landing path', async () => {
@@ -105,6 +121,7 @@ test('entries that are not drawable or not safe links are dropped', async () => 
       },
     })) as typeof fetch,
   })
-  const { avatarImageUrl: _dropped, ...withoutAvatar } = design
+  const withoutAvatar = { ...design }
+  Reflect.deleteProperty(withoutAvatar, 'avatarImageUrl')
   assert.deepEqual(teams, [withoutAvatar])
 })
