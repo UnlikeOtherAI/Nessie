@@ -10,7 +10,7 @@ exported, plus `TZ=UTC` and the hosted-mode encryption fixture described in
 [testing](../standards/testing.md):
 
 ```sh
-pnpm exec turbo run test:tenant-handoff --filter=@nessie/api --filter=@nessie/admin --concurrency=2
+pnpm exec turbo run test:tenant-handoff --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/team-admin --concurrency=2
 ```
 
 The server cases cover signed purpose, expiry and exact Origin, cookie and
@@ -19,6 +19,10 @@ wrong account/family/session, user-wide revocation, session revocation and ended
 refresh families. The focused cases use scoped Prisma fakes and mutate no
 shared database state. Also run the existing `test:auth-refresh` API Turbo gate
 to verify ordinary UOA rotation/replay and real database family races.
+Explicit entry accepts a recent predecessor only through the ordinary refresh
+validator's cryptographic replacement chain and 60-second grace. It never finds
+an arbitrary live family row to authenticate with. Temporary authority and
+address lookup failures retain the selector for retry without rotating cookies.
 
 The local headless browser journey is:
 

@@ -87,6 +87,7 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
       if (path === '/api/auth/me') {
         if (headers.authorization === `Bearer ${TOKEN_B}`) counters.unrelatedReads++
         if (![TOKEN_A, TOKEN_TARGET].some(token => headers.authorization === `Bearer ${token}`)) return refusal(route)
+        assert.equal(headers.authorization, `Bearer ${serverTeam === 'target' ? TOKEN_TARGET : TOKEN_A}`)
         return json(route, product.me())
       }
       if (path === '/api/auth/refresh') {
@@ -114,6 +115,7 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
           counters.redemptions++
           assert.equal(body.handoff, 'synthetic-selected-account-handoff')
           assert.equal(headers.origin, TENANT)
+          assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
           assert.equal(new URL(request.frame().url()).hash, '')
           assert.equal(serverTeam, 'target')
           return json(route, payload())
@@ -126,6 +128,7 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
       if (path === '/api/auth/tenant-handoff') {
         counters.handoffs++
         assert.equal(headers['x-nessie-account-slot'], SLOT_A)
+        assert.equal(headers.authorization, `Bearer ${TOKEN_TARGET}`)
         assert.equal(serverTeam, 'target', 'no handoff before exact-target authorization')
         assert.equal(request.postDataJSON().targetOrigin, TENANT)
         handoffStarted.release()
