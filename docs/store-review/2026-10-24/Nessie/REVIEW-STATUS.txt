@@ -1,0 +1,9 @@
+Nessie
+
+iOS and macOS submitted to Beta App Review. Android app is a draft; internal release still to inspect. Review sign-in depends on the owner's support-account setup.
+
+Apple testing build: iOS 0.1.3 (24); macOS 0.1.3 (2)
+TestFlight: https://testflight.apple.com/join/cHJ3Apzt
+Public joining waits for an approved build.
+
+Review copy and screenshot coverage are still being checked. No production release is submitted.
