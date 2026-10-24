@@ -127,18 +127,21 @@ export const registerAuthDebugLoginRoutes = (
       if (!link) throw new Error('Missing existing subject binding')
       const roles = resolveUoaRoleClaims(identity.team, uoaIdentity.teamId)
       if (!roles.orgRole || !roles.teamRole) throw new Error('Current UOA roles are required')
-      const context = await upstream.resolveContext(deps.prisma, { identity: uoaIdentity, userId: link.userId })
+      const authority = { assuranceResolver: deps.uoaAssuranceResolver }
+      const context = await upstream.resolveContext(deps.prisma,
+        { identity: uoaIdentity, userId: link.userId }, authority)
       const user = await upstream.loadUser(deps.prisma, link.userId)
       if (!user) throw new Error('Missing subject')
       const session = await deps.buildSessionForUser({ userId: user.id,
         organizationId: context.organizationId, projectId: context.projectId,
         teamId: context.teamId, roles: [roles.orgRole], providerId: 'uoa', providerType: 'uoa', uoaIdentity })
+      const me = MeResponseSchema.parse(
+        await upstream.buildMe(deps.prisma, user, session.claims, deps.config, authority))
       const refresh = await issueRefreshCookie(request, reply, { ...(handoff ? { frameSession: true } : {}),
         userId: user.id, organizationId: context.organizationId,
         sessionId: session.sessionId, providerId: 'uoa', providerType: 'uoa',
         uoaSession: { exchange, identity: uoaIdentity } })
-      return createApiResponse({ token: session.token, ...(refresh ?? {}),
-        me: MeResponseSchema.parse(await upstream.buildMe(deps.prisma, user, session.claims, deps.config)) })
+      return createApiResponse({ token: session.token, ...(refresh ?? {}), me })
     } catch {
       return sendApiError(reply, 401, 'LOGIN_CODE_INVALID', 'This login code expired, was renewed, or was already used.')
     }

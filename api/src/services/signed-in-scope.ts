@@ -114,6 +114,9 @@ export const loadSignedInScope = async (
   let context: SignedInContext
   try {
     identity = identityFromCredential(await loadBoundUoaCredential(prisma, record))
+    // The account must be able to hydrate its canonical profile as well as its
+    // team. A legacy family cannot acquire original proof by being listed.
+    if (!identity.assuranceCredentialId) return null
     const bound = await resolveUoaLocalSessionContext(prisma, {
       identity,
       userId: record.userId,
