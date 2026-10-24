@@ -7,7 +7,8 @@ export const EXECUTOR_PACKAGE_INPUTS = ['packages/db/', 'packages/local-inferenc
 export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
   'pnpm-lock.yaml', 'turbo.json', 'tsconfig.json', 'tsconfig.base.json'];
 const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/macos/',
-  'executor/packaging/linux/'];
+  'executor/packaging/linux/', 'desktop/src-tauri/tauri.macos.conf.json',
+  'desktop/src-tauri/PrivacyInfo.xcprivacy'];
 const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
 // These browser contracts are consumed by web/admin and API, never by the
 // executor or desktop runtime. The regression gate checks that boundary.

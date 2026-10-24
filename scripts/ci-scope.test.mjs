@@ -25,11 +25,24 @@ test('Windows-native scope leaves unrelated product code to its own checks', () 
     'packages/runtime/test/budget.test.ts',
     'executor/menubar-macos/Sources/App/main.swift',
     'executor/packaging/macos/build-dmg.mjs',
+    'desktop/src-tauri/tauri.macos.conf.json',
+    'desktop/src-tauri/PrivacyInfo.xcprivacy',
     'assets/logo/nessie-mark.svg',
     'docs/running-the-apps/windows-desktop.md',
   ]) {
     assert.equal(isWindowsNative(file), false, file);
   }
+});
+
+test('Apple privacy packaging changes do not build or release other desktop platforms', () => {
+  const files = ['desktop/src-tauri/tauri.macos.conf.json', 'desktop/src-tauri/PrivacyInfo.xcprivacy'];
+  const scope = scopesForFiles(files);
+  assert.equal(scope.desktop, false);
+  assert.equal(scope.windows_native, false);
+  for (const platform of ['linux', 'windows']) {
+    assert.deepEqual(filterNativeInputs(files, () => null, () => null, platform, true), []);
+  }
+  assert.equal(scopesForFiles(['desktop/src-tauri/tauri.conf.json']).windows_native, true);
 });
 
 test('Windows signing recipes trigger Windows verification without unrelated native or image builds', () => {
