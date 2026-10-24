@@ -1,0 +1,518 @@
+[
+  {
+    "scenario": "empty-storage",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "stale-account",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "new-tab",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "keyboard",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "throttled",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 2,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "ended",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://nessie.test/login"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 0,
+      "redemptions": 0,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "reauthorize",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 1,
+      "exchanges": 1,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "cancel",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 0,
+      "redemptions": 0,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 1,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 1,
+      "sourceRedemptions": 1,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "wrong-subject",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels/33333333-3333-4333-8333-000000000020",
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 2,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 2,
+      "exchanges": 2,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 1,
+      "sourceRedemptions": 1,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "retry-cancel",
+    "width": 1280,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels/33333333-3333-4333-8333-000000000020",
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 2,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 2,
+      "exchanges": 1,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 1,
+      "sourceRedemptions": 1,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "empty-storage",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "stale-account",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "new-tab",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "keyboard",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "throttled",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels"
+    ],
+    "counters": {
+      "entries": 2,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "ended",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://nessie.test/login"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 0,
+      "redemptions": 0,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 0,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "reauthorize",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 1,
+      "exchanges": 1,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "cancel",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels"
+    ],
+    "counters": {
+      "entries": 1,
+      "handoffs": 0,
+      "redemptions": 0,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 1,
+      "exchanges": 0,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 1,
+      "sourceRedemptions": 1,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "wrong-subject",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels"
+    ],
+    "counters": {
+      "entries": 2,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 2,
+      "exchanges": 2,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 1,
+      "sourceRedemptions": 1,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  },
+  {
+    "scenario": "retry-cancel",
+    "width": 390,
+    "documents": [
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+      "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+      "https://nessie.test/",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels"
+    ],
+    "counters": {
+      "entries": 2,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 0,
+      "authorizations": 2,
+      "exchanges": 1,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 1,
+      "sourceRedemptions": 1,
+      "revocations": 0,
+      "freshLogins": 0
+    }
+  }
+]
