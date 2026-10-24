@@ -128,7 +128,8 @@ export const registerAuthDebugLoginRoutes = (
       const roles = resolveUoaRoleClaims(identity.team, uoaIdentity.teamId)
       if (!roles.orgRole || !roles.teamRole) throw new Error('Current UOA roles are required')
       const authority = { assuranceResolver: deps.uoaAssuranceResolver }
-      const context = await upstream.resolveContext(deps.prisma, { identity: uoaIdentity, userId: link.userId }, authority)
+      const context = await upstream.resolveContext(deps.prisma,
+        { identity: uoaIdentity, userId: link.userId }, authority)
       const user = await upstream.loadUser(deps.prisma, link.userId)
       if (!user) throw new Error('Missing subject')
       const session = await deps.buildSessionForUser({ userId: user.id,
