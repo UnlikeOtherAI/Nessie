@@ -72,7 +72,8 @@ export const useSendMessage = (threadId?: string) => {
       // message the first attempt created instead of posting a second one.
       clientMessageId?: string
     } & SendMessageThreadExtras) =>
-      observeProductOperation('chat_send', () => apiClient.post<SendMessageResponse>(`/api/threads/${threadId}/messages`, input)),
+      observeProductOperation('chat_send', () =>
+        apiClient.post<SendMessageResponse>(`/api/threads/${threadId}/messages`, input)),
     onSuccess: (response) => {
       cacheSentThreadMessage(queryClient, response.message)
       void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })

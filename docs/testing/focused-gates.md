@@ -10,6 +10,18 @@ suites never in CI, Playwright headless) are in
 
 ## Homepage team links
 
+## Optional product counts
+
+`pnpm exec turbo run test:product-usage --filter=@nessie/admin --concurrency=2`
+covers consent, bounded counters, actual command outcomes and browser transport.
+Run `pnpm --filter @nessie/admin test:e2e:product-usage` locally and headless on
+an isolated admin port (5280 for live QA). It renders the actual settings menu
+and Profile page on desktop and phone in the Nessie and Midnight themes. No
+database writes or native build is required. See [product counts](product-usage.md)
+for the closed data contract, build input and production release gate.
+
+## Homepage team links
+
 Run `pnpm --filter @nessie/web test:e2e:team-links` locally and headless for
 changes to the signed-in team cards or adjacent hero geometry. It checks every
 card's pointer targets, hover, click/tap destinations and keyboard navigation

@@ -41,7 +41,9 @@ export class ProductUsage {
   private day = ''
 
   constructor(private readonly options: UsageOptions) {
-    this.state = { available: USAGE_ENDPOINTS.some(value => value === options.endpoint), enabled: false, saveError: false }
+    this.state = {
+      available: USAGE_ENDPOINTS.some(value => value === options.endpoint), enabled: false, saveError: false,
+    }
     this.lastTick = options.now()
   }
 
@@ -195,7 +197,9 @@ export class ProductUsage {
     const controller = new AbortController()
     this.sending = controller
     const timeout = setTimeout(() => controller.abort(), 8000)
-    try { await this.options.send(this.options.endpoint, { schema: 1, platform: this.options.platform, rows }, controller.signal) }
+    try {
+      await this.options.send(this.options.endpoint, { schema: 1, platform: this.options.platform, rows }, controller.signal)
+    }
     catch { /* Best effort, no raw-event log or ambiguous-response retry. */ }
     finally {
       clearTimeout(timeout)
