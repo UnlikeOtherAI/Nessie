@@ -451,6 +451,11 @@ Session renewal refusal classification is covered by the `@nessie/client-core` T
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md). The `entry-stalled` and `entry-throttled` cases cover sign-in during the tenant wait, its timeout and subsequent direct reopening.
 
+The tenant-handoff focused gate also covers homepage account selectors and
+incoming restoration; `test:e2e:landing-entry` drives the actual homepage and
+admin together, including empty/conflicting account storage, new tabs,
+reauthorization and reload.
+
 Organisation subdomains, team paths, homepage entry and foreground-tab recovery use
 `test:tenant-paths` on API and admin through Turbo; the local browser journeys and
 frontend hosting checks follow [tenant paths](tenant-paths.md).
