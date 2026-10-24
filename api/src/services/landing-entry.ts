@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { PresentedRefreshCookie } from '../lib/refresh-cookie.js'
 import { BrowserSessionBindingSchema, matchesLiveBrowserSession,
   readBrowserSessionProof, signBrowserSessionProof } from './browser-session-proof.js'
-import { loadSignedInScope, readLiveRefreshSession, type SignedInScope } from './signed-in-scope.js'
+import { loadSignedInScope, readReplayableRefreshSession, type SignedInScope } from './signed-in-scope.js'
 import type { RefreshTokenRecord } from './refresh-token-family.js'
 import { loadBoundUoaCredential, UoaRefreshBindingError } from './refresh-token-uoa.js'
 import { loadBoundRefreshOriginal, UoaRefreshOriginalError } from './uoa-refresh-original.js'
@@ -23,6 +23,7 @@ export type LandingEntry = z.infer<typeof EntrySchema>
 export type LandingEntrySource = Pick<LandingEntry,
   'accountSlot' | 'familyId' | 'sessionId' | 'userId' | 'tokenVersion' | 'expiresAt'>
 export type LandingEntryDeps = {
+  authSecret: string
   adminOrigin: string | null
   teamHostBaseDomain: string | undefined
   resolveTeamAddress: (teamId: string) => Promise<{ orgSlug: string; teamSlug: string } | null>
@@ -82,7 +83,7 @@ export const admitsLandingEntry = async (
   if (entry.expiresAt <= Math.floor(now.getTime() / 1000)
     || !deps.adminOrigin || new URL(deps.adminOrigin).origin !== entry.canonicalOrigin
     || !await matchesLiveBrowserSession(prisma, entry, rawToken, now)) return false
-  const record = await readLiveRefreshSession(prisma, rawToken, now)
+  const record = await readReplayableRefreshSession(prisma, rawToken, deps.authSecret, now)
   if (!record) return false
   const scope = await loadSignedInScope(prisma, record, deps.uoaDirectoryRefreshDeps, { strict: true })
   if (!scope || !await loadLandingEntrySource(prisma, record, scope, entry.accountSlot, now)) return false

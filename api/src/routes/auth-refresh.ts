@@ -42,7 +42,7 @@ const RefreshLocaleSchema = z.object({
 export const registerAuthRefreshRoute = (
   app: FastifyInstance,
   deps: RouteDeps,
-  { frame = false, landingEntry: entryDeps }: { frame?: boolean; landingEntry?: LandingEntryDeps } = {},
+  { frame = false, landingEntry: entryDeps }: { frame?: boolean; landingEntry?: Omit<LandingEntryDeps, 'authSecret'> } = {},
 ): void => {
   const {
     authSecret,
@@ -139,7 +139,8 @@ export const registerAuthRefreshRoute = (
     }
     if (entry) {
       try {
-        const admitted = await admitsLandingEntry(prisma, entry, rawToken, entryDeps ?? {
+        const admitted = await admitsLandingEntry(prisma, entry, rawToken, entryDeps ? { ...entryDeps, authSecret } : {
+          authSecret,
           adminOrigin: process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null,
           teamHostBaseDomain: deps.teamHostBaseDomain,
           resolveTeamAddress: (teamId) => resolveUoaTeamAddress({ teamId }),
