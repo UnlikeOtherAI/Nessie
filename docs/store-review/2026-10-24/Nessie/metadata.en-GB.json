@@ -10,6 +10,8 @@
   "what_to_test": "Sign in, check channels, direct messages and project documents, then close and reopen Nessie. Check notifications and whether they open the right conversation. Report missing content, broken links or sign-in problems.",
   "apple_build": "iOS 0.1.3 (24); macOS 0.1.3 (2)",
   "testflight": "https://testflight.apple.com/join/cHJ3Apzt",
-  "status": "iOS and macOS submitted to Beta App Review. Android app is a draft; internal release still to inspect. Review sign-in depends on the owner's support-account setup.",
+  "status": "iOS and macOS builds await Beta App Review. Google internal release remains a draft. The existing Android signing key has been located and matches the tablet and prior direct release; Play currently has a different app-signing certificate. Version code 6 is being built before reconciling Play signing. Review sign-in depends on the owner creating the support account.",
+  "android_build": "0.1.3 (6) preparation in progress; no Play bundle uploaded",
+  "android_id": "4972472351648883530",
   "evidence_source_revision": "34cfb0fca12d445c7ef80b1c28c0bea9d15a4f19"
 }
