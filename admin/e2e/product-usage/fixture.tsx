@@ -23,6 +23,7 @@ const me = {
   user: { id, displayName: 'Alex Example', email: 'alex@example.test', preferences: {}, roleIds: [], superAdmin: false },
   context: { organizationId: id, teamId: id },
   auth: { providerType: 'uoa', providerId: 'uoa' },
+  session: { sessionId: id },
 }
 const session = { token: 'synthetic-product-usage-fixture', me, sessionState: 'authenticated',
   applyMeResponse: async () => undefined, logout: async () => 'signed-out' } as never
