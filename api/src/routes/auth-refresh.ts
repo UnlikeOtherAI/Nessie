@@ -4,6 +4,7 @@ import { sendApiError } from '../lib/api.js'
 import { clearRefreshCookie, readAccountSlot, readRefreshCookie } from '../lib/refresh-cookie.js'
 import { matchesLiveTenantHandoff, verifyTenantSessionHandoff } from '../services/tenant-session-handoff.js'
 import { admitsLandingEntry, verifyLandingEntry, type LandingEntryDeps } from '../services/landing-entry.js'
+import { SignedInScopeUnavailableError } from '../services/signed-in-scope.js'
 import { resolveUoaTeamAddress, UoaRosterUnavailableError } from '../services/uoa-org-roster.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
@@ -146,7 +147,7 @@ export const registerAuthRefreshRoute = (
         })
         if (!admitted) return sendApiError(reply, 401, 'LANDING_ENTRY_INVALID', 'Open this team from the homepage again.')
       } catch (error) {
-        if (!(error instanceof UoaRosterUnavailableError)) throw error
+        if (!(error instanceof UoaRosterUnavailableError || error instanceof SignedInScopeUnavailableError)) throw error
         return sendApiError(reply, 503, 'LANDING_ENTRY_UNAVAILABLE', 'This team address could not be verified.')
       }
     }
