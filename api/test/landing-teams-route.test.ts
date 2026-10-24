@@ -69,6 +69,7 @@ const createFakePrisma = (input: {
   tokens: TokenRow[]
   revokedSessions?: string[]
   uoa?: boolean
+  legacy?: boolean
 }) => {
   const orgMembers = [
     { userId: USER_A, organizationId: '66666666-6666-4666-8666-666666666661', role: 'owner', organization: { id: '66666666-6666-4666-8666-666666666661', name: 'Acme' } },
@@ -126,7 +127,7 @@ const createFakePrisma = (input: {
             subject: 'uoa-subject-a',
             organizationId: 'uoa-org-acme',
             teamId: 'uoa-team-design',
-            tokenVersion: 3, assuranceCredentialId: original.identity.assuranceCredentialId,
+            tokenVersion: 3, assuranceCredentialId: input.legacy ? null : original.identity.assuranceCredentialId,
             configUrl: 'https://authentication.unlikeotherai.com/config',
             refreshTokenHash: 'h',
             refreshTokenCiphertext: 'c',
@@ -195,6 +196,17 @@ test('signed out: 200 with no teams, readable only by the landing origin', async
   assert.equal(response.headers['access-control-allow-credentials'], 'true')
   assert.equal(response.headers['cache-control'], 'no-store')
   await app.close()
+})
+
+test('a legacy UOA session is not advertised as an available team sign-in', async () => {
+  const app = await buildApp(createFakePrisma({ uoa: true, legacy: true,
+    tokens: [tokenRow('legacy', { providerId: 'uoa', providerType: 'uoa' })] }))
+  try {
+    const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=legacy` })
+    assert.equal(response.statusCode, 200, response.body)
+    assert.deepEqual(response.json(), { data: { teams: [] } })
+    assert.equal(response.headers['set-cookie'], undefined)
+  } finally { await app.close() }
 })
 
 test('an unknown, revoked or expired cookie reads as signed out', async () => {

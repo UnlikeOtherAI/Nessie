@@ -435,7 +435,9 @@ expired-token exact-session logout, live revocation, UOA admission and Gmail
 RS256 push verification use `test:jwt-auth` through Turbo on `@nessie/api` with
 a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spec/session-tokens.md).
 
-One-off UOA debug login, recipient session ownership, and family logout follow
+One-off UOA debug login, original-proof admission and profile hydration, capped
+grant expiry, mixed legacy/current account and landing listings, recipient
+session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
 
