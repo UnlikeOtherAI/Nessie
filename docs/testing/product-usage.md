@@ -62,3 +62,34 @@ closed categories, actual operation outcomes, idle time, bounded memory,
 revocation, restart, storage failure, date buckets, platform selection and
 credential-free transport. Run translation, architecture and admin type gates.
 The local browser journey and Before/After evidence are recorded with the PR.
+
+## Verification on 24 October 2026
+
+Maxis passed the 22 focused product-count tests, admin/workspace type checks
+(25 Turbo tasks), translation validation, architecture checks and changed-file
+ESLint. Four browser journeys covered desktop and phone in Nessie and Midnight
+themes. The live QA run delivered eight HTTPS requests, all accepted with 204.
+The tests exercise actual operation facades against synthetic API responses;
+they do not use a database or claim production-account coverage.
+
+The screen audit contains 12 Before captures from `5a8dae4ec6` and 54 After
+captures from `fa9dedc300`. The later fixture waits for toggle animations to
+finish and captures the bottom of the phone disclosure in every changed state.
+It covers the settings entry, profile top, fresh default-on choice, disclosure,
+failed persistence, retry, re-enabling, a new page, revocation and a second new
+page. The existing profile above the new panel is unchanged.
+
+On dictator, an unsigned sandboxed macOS debug bundle built successfully from
+`35213bfd81`; its packaged privacy manifest passed `plutil` and matched the
+source. The verification overlay omitted only the unavailable provisioning
+profile. No package was signed, installed or distributed. Apple-only privacy
+files are excluded from Windows/Linux build and release inputs, while shared
+desktop configuration still selects those checks.
+
+iOS packaging remains unverified: the existing ignored
+`mobile/GoogleService-Info.plist` is unavailable in the verification checkouts,
+and Expo prebuild requires it. The checked-in Expo privacy configuration is
+present; this is not evidence of an iOS build or store submission. Physical
+mobile runtime, store-console declarations and processed Google reports were
+not verified. Production collection/export are controlled separately by the
+collector deployment.
