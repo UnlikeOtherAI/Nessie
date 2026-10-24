@@ -96,7 +96,8 @@ export const matchesLandingEntryTarget = async (
   if (entry.target.kind === 'local') {
     const target = entry.target
     return scope.kind === 'local' && entry.targetHref === new URL('/channels', entry.canonicalOrigin).href
-      && scope.memberships.some(org => org.projects.some(project => project.teams.some(team => team.teamId === target.teamId)))
+      && scope.memberships.some(org => org.projects.some(project =>
+        project.teams.some(team => team.teamId === target.teamId)))
   }
   const target = entry.target
   if (scope.kind !== 'uoa' || !scope.uoaTeams?.some(team => team.organizationId === target.organizationId
