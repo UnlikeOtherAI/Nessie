@@ -8,8 +8,6 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
-## Homepage team links
-
 ## Optional product counts
 
 `pnpm exec turbo run test:product-usage --filter=@nessie/admin --concurrency=2`
