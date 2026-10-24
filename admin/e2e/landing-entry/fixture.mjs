@@ -44,7 +44,6 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
   const handoffStarted = deferred()
   const redemptionGate = deferred()
   const redemptionStarted = deferred()
-  if (!before) redemptionGate.release()
   let closing = false
   let throttledAt = 0
   const product = createSidebarMenuFixtures({ session: me => ({ ...me,
@@ -61,7 +60,9 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
     'access-control-allow-headers': 'authorization,content-type,x-nessie-account-slot',
     'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS',
   })
-  const json = (route, data, headers = {}) => route.fulfill({ json: { data }, headers: { ...cors(route.request()), ...headers } })
+  const json = (route, data, headers = {}) => route.fulfill({
+    json: { data }, headers: { ...cors(route.request()), ...headers },
+  })
   const refusal = (route, code = 'LANDING_ENTRY_INVALID', status = 401) => route.fulfill({
     status, json: { error: { code, message: 'This sign-in could not open the requested team.' } },
     headers: cors(route.request()),
@@ -241,7 +242,8 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
     }
     if (url.origin === PROVIDER) {
       const params = new URLSearchParams({ state: url.searchParams.get('state') })
-      const cancelled = !before && (scenario === 'cancel' || (scenario === 'retry-cancel' && url.searchParams.get('attempt') === '1'))
+      const cancelled = !before && (scenario === 'cancel'
+        || (scenario === 'retry-cancel' && url.searchParams.get('attempt') === '1'))
       params.set(cancelled ? 'error' : 'code', cancelled ? 'access_denied' : 'fixture-code')
       return route.fulfill({ contentType: 'text/html', body:
         `<h1>Identity provider fixture</h1><a href="${APP}/login?${params}">Continue</a>` })

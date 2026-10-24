@@ -257,6 +257,15 @@ const run = async (browser, scenario, width) => {
     assert.equal(await destination.getByRole('heading', { name: 'Sign in', exact: true }).count(), 0)
     await shot('admitted')
     fixture.handoffGate.release()
+    await waitForBoundary(fixture.redemptionStarted, 'incoming target handoff')
+    await destination.getByText('Opening your team…', { exact: true }).waitFor()
+    assert.equal(await destination.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
+    assert.equal(await destination.getByRole('heading', { name: 'Sign in', exact: true }).count(), 0)
+    assert.equal(await destination.getByText('Finishing sign-in…', { exact: true }).count(), 0)
+    assert.equal(await destination.getByText('Connecting to Nessie…', { exact: true }).count(), 0)
+    assert.equal(await destination.locator('.admin-shell').count(), 0)
+    await shot('tenant-opening')
+    fixture.redemptionGate.release()
     await destination.waitForURL(url => url.origin === TENANT && url.hash === '')
     await destination.locator('.admin-shell').waitFor()
     await destination.locator('.team-switch-curtain').waitFor({ state: 'detached' })
@@ -288,14 +297,16 @@ const run = async (browser, scenario, width) => {
   } catch (error) {
     await shot('failure').catch(() => undefined)
     await writeFile(resolve(output, `${scenario}-failure-${width}.json`), JSON.stringify({
-      message: error.message, documents, counters: fixture.counters, errors, consoleErrors, failedResponses, requestFailures,
+      message: error.message, documents, counters: fixture.counters,
+      errors, consoleErrors, failedResponses, requestFailures,
       text: await destination.locator('body').innerText().catch(() => ''),
     }, null, 2))
     throw error
   } finally {
     fixture.close()
     await context.close()
-    assert.equal(fixture.counters.revocations, 0, 'entry, refusal, cancellation, retry and reload may not revoke sessions')
+    assert.equal(fixture.counters.revocations, 0,
+      'entry, refusal, cancellation, retry and reload may not revoke sessions')
   }
 }
 
