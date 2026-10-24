@@ -27,9 +27,10 @@ test('debug redemption carries its original proof through team admission and can
       project: { id: projectId, organizationId } }) },
   } as unknown as PrismaClient
   let reads = 0
+  let profileSubject = 'debug-person'
   const { settings: fixtureSettings, fetchImpl, resolveHost } = original.depsFor(() => {
     reads += 1
-    return { self_identity: { subject: 'debug-person', display_name: 'Current person',
+    return { self_identity: { subject: profileSubject, display_name: 'Current person',
       email: 'current@example.test', avatar_image_url: null },
     org: { org_id: 'debug-org', org_role: 'member', teams: ['debug-team'],
       team_roles: { 'debug-team': 'member' },
@@ -68,5 +69,10 @@ test('debug redemption carries its original proof through team admission and can
     assert.equal(response.json().data.me.uoaTeams[0].teamId, 'debug-team')
     assert.equal(cookies, 1)
     assert.ok(reads >= 2, 'both admission and profile hydration reach the signed original-proof boundary')
+    profileSubject = 'another-person'
+    const refused = await app.inject({ method: 'POST', url: '/api/auth/debug-login/redeem',
+      payload: { token: 'b'.repeat(43) } })
+    assert.equal(refused.statusCode, 401)
+    assert.equal(cookies, 1, 'failed canonical profile admission never changes the browser cookie')
   } finally { await app.close(); await original.close() }
 })

@@ -41,7 +41,8 @@ the server-configured public origin; the code cannot select its own server.
 
 Redemption carries the stored original-proof resolver through both current-team
 admission and canonical profile hydration. A valid upstream exchange alone does
-not admit a Nessie session. Account and homepage listings omit legacy families
+not admit a Nessie session. Canonical profile validation completes before any
+recipient cookie is issued. Account and homepage listings omit legacy families
 without original proof, because those families cannot hydrate a current UOA
 profile. Listing does not revoke them or manufacture proof: a fresh interactive
 sign-in establishes the required authority.
