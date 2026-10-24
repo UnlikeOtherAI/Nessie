@@ -1195,5 +1195,20 @@
       "required_for_all_members": "Alle Personen in dieser Organisation müssen die Einmalanmeldung verwenden."
     },
     "reauthRequired": "UnlikeOtherAI benötigt eine neue Anmeldung mit Ihrer unabhängigen Authentifizierungsmethode. Dieser Prüfschritt ist hier noch nicht verfügbar."
+  },
+  "productUsage": {
+    "title": "Nessie verbessern helfen",
+    "intro": "Standardmäßig aktiviert. Diese Zählwerte zeigen, welche Funktionen gut funktionieren und wo Aktionen fehlschlagen. Sie können sie hier ausschalten.",
+    "choice": "Nutzungszahlen teilen",
+    "on": "Für diesen Browser oder diese App aktiviert. Änderungen werden sofort gespeichert.",
+    "off": "Aus. Erst nach dem Einschalten wird etwas gesendet.",
+    "saveError": "Die Auswahl konnte nicht gespeichert werden. Die Zählung ist jetzt aus, nach einem Neustart kann jedoch die vorherige Auswahl gelten. Speichern Sie Aus vor dem Schließen.",
+    "saveOff": "Aus erneut speichern",
+    "detailsTitle": "Was gezählt wird",
+    "details": "Geöffnete Bereiche, aktive Zeit, erfolgreiche oder fehlgeschlagene Nachrichten, Aufgaben- und Dokumenterstellung, Plattform und ungefähres Land. Ein nur hier gespeichertes Datum ermöglicht grobe Rückkehrzahlen.",
+    "privacyTitle": "Was privat bleibt",
+    "privacy": "Keine Namen, Konto- oder Gerätekennungen, Nachrichtentexte, Dokumenttitel, URLs oder genauen Standorte. UnlikeOtherAI nutzt die Verbindungs-IP kurz zur Länderbestimmung und verwirft sie dann. Google erhält nur Tagessummen.",
+    "retentionTitle": "Speicherung und Ausschalten",
+    "retention": "Ungesendete Zählwerte bleiben höchstens zehn Minuten im Arbeitsspeicher. Ausschalten löscht sie und das lokale Datum. UnlikeOtherAI speichert Tagessummen 395 Tage, Google Ereignisdaten zwei Monate. Zusammengefasste Google-Berichte können länger bestehen bleiben. Bereits zusammengefasste Summen lassen sich nicht für einzelne Personen entfernen."
   }
 }

@@ -1195,5 +1195,20 @@
       "required_for_all_members": "Tutte le persone di questa organizzazione devono usare l’accesso unico."
     },
     "reauthRequired": "UnlikeOtherAI richiede un nuovo accesso con il tuo metodo di autenticazione indipendente. Questa verifica non è ancora disponibile qui."
+  },
+  "productUsage": {
+    "title": "Aiuta a migliorare Nessie",
+    "intro": "Attivo per impostazione predefinita. Questi conteggi mostrano quali funzioni vanno bene e dove le azioni non riescono. Puoi disattivarli qui.",
+    "choice": "Condividi i conteggi di utilizzo",
+    "on": "Attivo per questo browser o questa app. Le modifiche vengono salvate subito.",
+    "off": "Disattivato. Non viene inviato nulla finché non lo attivi.",
+    "saveError": "Impossibile salvare la scelta. I conteggi sono disattivati ora, ma al riavvio potrebbe tornare la scelta precedente. Salva la disattivazione prima di chiudere.",
+    "saveOff": "Salva di nuovo la disattivazione",
+    "detailsTitle": "Che cosa viene contato",
+    "details": "Sezioni aperte, tempo attivo, invii di messaggi riusciti o falliti, creazione di attività e documenti, piattaforma e paese approssimativo. Una data conservata solo qui consente conteggi generali dei ritorni.",
+    "privacyTitle": "Che cosa resta privato",
+    "privacy": "Nessun nome, identificatore di account o dispositivo, testo di messaggi, titolo di documenti, URL o posizione precisa. UnlikeOtherAI usa brevemente l’IP della connessione per ricavare il paese, poi lo elimina. Google riceve solo totali giornalieri.",
+    "retentionTitle": "Conservazione e disattivazione",
+    "retention": "I conteggi non inviati restano in memoria per un massimo di dieci minuti. Disattivare li elimina insieme alla data locale. UnlikeOtherAI conserva i totali giornalieri per 395 giorni, Google i dati degli eventi per due mesi. I report aggregati di Google possono restare più a lungo. I totali già combinati non possono essere rimossi per una singola persona."
   }
 }

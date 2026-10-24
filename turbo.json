@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:product-usage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:navigation-motion": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:agent-install-draft": { "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:live-directory": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -377,6 +378,7 @@
       "outputs": ["dist/**", "build/**"],
       "env": [
         "VITE_ADMIN_PUBLIC_URL",
+        "VITE_PRODUCT_ANALYTICS_ENDPOINT",
         "NESSIE_ADMIN_PUBLIC_URL",
         "NESSIE_ADMIN_ORIGIN",
         "NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE",

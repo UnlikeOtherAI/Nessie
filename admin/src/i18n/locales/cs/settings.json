@@ -1195,5 +1195,20 @@
       "required_for_all_members": "Všichni v této organizaci musí používat jednotné přihlášení."
     },
     "reauthRequired": "UnlikeOtherAI vyžaduje nové přihlášení nezávislou metodou ověření. Tento krok ověření zde zatím není dostupný."
+  },
+  "productUsage": {
+    "title": "Pomozte zlepšit Nessie",
+    "intro": "Ve výchozím nastavení zapnuto. Tyto počty ukazují, které funkce fungují dobře a kde akce selhávají. Zde je můžete vypnout.",
+    "choice": "Sdílet počty použití",
+    "on": "Zapnuto pro tento prohlížeč nebo aplikaci. Změny se ukládají ihned.",
+    "off": "Vypnuto. Dokud tuto možnost nezapnete, nic se neodesílá.",
+    "saveError": "Volbu se nepodařilo uložit. Počítání je teď vypnuté, ale po restartu se může vrátit předchozí volba. Před zavřením uložte vypnutí.",
+    "saveOff": "Znovu uložit vypnutí",
+    "detailsTitle": "Co se počítá",
+    "details": "Otevřené části, aktivní čas, úspěšná či neúspěšná odeslání zpráv, vytváření úkolů a dokumentů, platforma a přibližná země. Datum uložené pouze zde umožňuje hrubé počty návratů.",
+    "privacyTitle": "Co zůstává soukromé",
+    "privacy": "Žádná jména, identifikátory účtů nebo zařízení, texty zpráv, názvy dokumentů, URL ani přesná poloha. UnlikeOtherAI krátce použije IP spojení k určení země a poté ji zahodí. Google dostává pouze denní součty.",
+    "retentionTitle": "Ukládání a vypnutí",
+    "retention": "Neodeslané počty zůstávají v paměti nejvýše deset minut. Vypnutí je smaže spolu s místním datem. UnlikeOtherAI uchovává denní součty 395 dní, Google údaje o událostech dva měsíce. Souhrnné přehledy Google mohou zůstat déle. Již spojené součty nelze smazat pro jednotlivce."
   }
 }
