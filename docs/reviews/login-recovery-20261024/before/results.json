@@ -1,0 +1,58 @@
+[
+  {
+    "scenario": "empty-storage",
+    "width": 1280,
+    "before": true,
+    "documents": [
+      "https://nessie.test/",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels/33333333-3333-4333-8333-000000000020"
+    ],
+    "counters": {
+      "entries": 0,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 2,
+      "authorizations": 1,
+      "exchanges": 1,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 1
+    }
+  },
+  {
+    "scenario": "empty-storage",
+    "width": 390,
+    "before": true,
+    "documents": [
+      "https://nessie.test/",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://nessie.test/login",
+      "https://identity.nessie.test/signin",
+      "https://nessie.test/login",
+      "https://rafiki.nessie.test/rafiki/channels",
+      "https://rafiki.nessie.test/rafiki/channels"
+    ],
+    "counters": {
+      "entries": 0,
+      "handoffs": 1,
+      "redemptions": 1,
+      "unrelatedReads": 0,
+      "ordinaryRefreshes": 2,
+      "authorizations": 1,
+      "exchanges": 1,
+      "wrongTeamReads": 0,
+      "sourceHandoffs": 0,
+      "sourceRedemptions": 0,
+      "revocations": 0,
+      "freshLogins": 1
+    }
+  }
+]
