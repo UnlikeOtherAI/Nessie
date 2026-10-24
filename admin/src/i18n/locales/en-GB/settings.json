@@ -1195,5 +1195,20 @@
       "required_for_all_members": "Everyone in this organisation must use single sign-on."
     },
     "reauthRequired": "UnlikeOtherAI needs a fresh sign-in with your independent authentication method. This verification step is not available here yet."
+  },
+  "productUsage": {
+    "title": "Help improve Nessie",
+    "intro": "On by default. These counts help us see which features work well and where actions fail. You can turn them off here.",
+    "choice": "Share product counts",
+    "on": "On for this browser or app. Changes save immediately.",
+    "off": "Off. Nothing is sent until you turn this on.",
+    "saveError": "Your choice could not be saved. Counts are off now, but the previous choice may return after a restart. Save Off before closing.",
+    "saveOff": "Save Off again",
+    "detailsTitle": "What is counted",
+    "details": "Areas opened, active time, completed or failed message sends, task and document creation, platform and approximate country. A date kept only here gives broad return counts.",
+    "privacyTitle": "What stays private",
+    "privacy": "No names, account or device identifiers, message text, document titles, URLs or precise location. UnlikeOtherAI uses the connection IP briefly to find the country, then discards it. Google receives daily totals only.",
+    "retentionTitle": "Storage and turning off",
+    "retention": "Unsent counts stay in memory for up to ten minutes. Turning off clears them and the local date. Daily totals stay with UnlikeOtherAI for 395 days; Google event data for two months. Google aggregate reports may remain longer. Already combined totals cannot be removed for one person."
   }
 }

@@ -1195,5 +1195,20 @@
       "required_for_all_members": "Toutes les personnes de cette organisation doivent utiliser l’authentification unique."
     },
     "reauthRequired": "UnlikeOtherAI exige une nouvelle connexion avec votre méthode d’authentification indépendante. Cette vérification n’est pas encore disponible ici."
+  },
+  "productUsage": {
+    "title": "Aidez à améliorer Nessie",
+    "intro": "Activé par défaut. Ces comptages montrent quelles fonctions marchent bien et où les actions échouent. Vous pouvez les désactiver ici.",
+    "choice": "Partager les comptages d’utilisation",
+    "on": "Activé pour ce navigateur ou cette application. Les changements sont enregistrés immédiatement.",
+    "off": "Désactivé. Rien n’est envoyé avant votre activation.",
+    "saveError": "Votre choix n’a pas pu être enregistré. Les comptages sont désactivés maintenant, mais le choix précédent peut revenir au redémarrage. Enregistrez la désactivation avant de fermer.",
+    "saveOff": "Réenregistrer la désactivation",
+    "detailsTitle": "Ce qui est compté",
+    "details": "Rubriques ouvertes, temps actif, envois de messages réussis ou échoués, créations de tâches et de documents, plateforme et pays approximatif. Une date conservée uniquement ici permet un comptage général des retours.",
+    "privacyTitle": "Ce qui reste privé",
+    "privacy": "Aucun nom, identifiant de compte ou d’appareil, texte de message, titre de document, URL ou position précise. UnlikeOtherAI utilise brièvement l’IP de connexion pour déterminer le pays, puis l’efface. Google ne reçoit que des totaux quotidiens.",
+    "retentionTitle": "Conservation et désactivation",
+    "retention": "Les comptages non envoyés restent en mémoire dix minutes au maximum. La désactivation les efface ainsi que la date locale. UnlikeOtherAI conserve les totaux quotidiens 395 jours et Google les données d’événements deux mois. Les rapports agrégés de Google peuvent rester plus longtemps. Les totaux déjà regroupés ne peuvent pas être retirés pour une seule personne."
   }
 }

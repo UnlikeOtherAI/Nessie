@@ -41,6 +41,15 @@ test('announcement frames have one exact provider origin beside existing local d
   }
 })
 
+test('optional product counts permit only the two exact collector paths', () => {
+  for (const policy of documentPolicies) {
+    assert.deepEqual(policy.directives.get('connect-src').filter((value) => value.includes('unlikeotherai.com')), [
+      'https://unlikeotherai.com/_metrics/v1/collect/nessie',
+      'https://unlikeotherai.com/_metrics-qa/v1/collect/nessie',
+    ])
+  }
+})
+
 test('both ordinary admin document owners deny framing with enforcing always headers', () => {
   for (const policy of documentPolicies.slice(0, 2)) {
     assert.deepEqual(policy.headers.get('x-frame-options'), { value: 'DENY', always: true })
