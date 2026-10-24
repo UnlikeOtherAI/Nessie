@@ -1,5 +1,8 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useState } from 'react'
+import { readPendingExternalAuth } from '../lib/pkce'
+import { readTenantReturn } from '../lib/tenant-return'
 import {
   hasWebExternalAuthCallback,
   WEB_EXTERNAL_AUTH_LANDING_PATH,
@@ -7,10 +10,14 @@ import {
 
 export const ExternalAuthCompletionPage = () => {
   const { t } = useTranslation('auth')
+  const { t: shell } = useTranslation('shell')
   const location = useLocation()
+  const [openingTeam] = useState(() => Boolean(readPendingExternalAuth()?.targetTeam || readTenantReturn()))
   if (!hasWebExternalAuthCallback(location.search)) {
     return <Navigate replace to={WEB_EXTERNAL_AUTH_LANDING_PATH} />
   }
+
+  if (openingTeam) return <main className="p-6" role="status">{shell('tenantPortal.openingTeam')}</main>
 
   return (
     <main className="flex min-h-[100dvh] items-center justify-center px-6 py-12">
