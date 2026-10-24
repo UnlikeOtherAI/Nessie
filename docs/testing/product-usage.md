@@ -1,6 +1,6 @@
 # Optional Nessie product counts
 
-Your settings → Profile contains **Help improve Nessie** only in a build with
+Your settings â†’ Profile contains **Help improve Nessie** only in a build with
 an approved collector URL. The switch starts on for a fresh installation and
 saves that default before collection begins. An explicit saved off choice is
 preserved across reloads and upgrades. It belongs to this browser/app installation, separately for
