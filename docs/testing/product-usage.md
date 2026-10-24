@@ -47,11 +47,11 @@ The build input participates in Turbo's cache key. The admin document CSP
 permits only these two collector paths. QA local verification uses the
 collector-approved origin `http://127.0.0.1:5280`. Production intake and Google
 export remain disabled. Before enabling, review the published disclosures and
-translations, register each intended hosted origin in the collector, and
-complete mobile store data declarations and Apple privacy-manifest updates
-for unlinked coarse location and product interaction. No native source or
-packaging is changed by this hosted admin implementation; native builds and
-store releases are outside this change.
+translations, verify the collector accepts the intended hosted origins, and complete mobile
+store data declarations for unlinked coarse location and product interaction.
+The mobile Expo configuration and macOS bundle include those Apple privacy
+manifest entries. These metadata changes require packaging verification;
+store releases and console submissions are outside this change.
 
 ## Focused verification
 

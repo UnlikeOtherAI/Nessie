@@ -41,8 +41,19 @@ try {
     }
     watch()
     const shot = async name => {
+      // Let the switch's actual CSS transition finish before recording its state.
+      await page.evaluate(async () => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        await Promise.all(document.getAnimations()
+          .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+          .map(animation => animation.finished.catch(() => undefined)))
+      })
       await page.screenshot({ path: resolve(output, `${device}-${theme}-${name}.png`) })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No horizontal overflow')
+      if (!before && /^0[356789]|^10/.test(name) && device === 'phone') {
+        await page.locator('.admin-page-body').evaluate(element => { element.scrollTop = element.scrollHeight })
+        await page.screenshot({ path: resolve(output, `${device}-${theme}-${name}-bottom.png`) })
+      }
     }
     const choice = () => page.getByRole('switch', { name: 'Share product counts', exact: true })
     const open = async () => {
@@ -70,7 +81,7 @@ try {
       await page.evaluate(() => window.usageFixture.flush())
       assert.ok(batches.flatMap(batch => batch.rows).some(row => row.measure === 'app_open'))
       await shot('03-default-on')
-      await page.getByText('Storage and turning off', { exact: true }).scrollIntoViewIfNeeded()
+      await page.locator('.admin-page-body').evaluate(element => { element.scrollTop = element.scrollHeight })
       await shot('04-disclosure-bottom')
       await page.evaluate(() => { window.failUsageSave = true })
       await choice().click(); await page.getByRole('alert').filter({ hasText: 'Your choice could not be saved' }).waitFor()
