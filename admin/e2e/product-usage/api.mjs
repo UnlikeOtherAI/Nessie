@@ -1,0 +1,35 @@
+const id = '10000000-0000-4000-8000-000000000001'
+const stamp = '2026-10-24T12:00:00.000Z'
+export const installApi = async (context) => {
+  const state = { failOperation: false, unexpected: [], writes: [] }
+  await context.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    const method = route.request().method()
+    const respond = data => route.fulfill({ json: { data } })
+    const refuse = (status = 503) => route.fulfill({ status, json: { error: { code: 'UNAVAILABLE', message: 'Synthetic failure' } } })
+    if (path === '/api/statuses' || path === '/api/channels' || path === '/api/projects') return respond([])
+    if (path === '/api/auth/providers') return respond([{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAuthenticator' }])
+    if (path === '/api/billing/capability') return refuse(403)
+    if (path === '/api/organizations/current') return respond({ id, name: 'Example organisation', administration: { status: 'denied' } })
+    if (path === '/api/teams') return respond([{ id, name: 'Example team', projectId: id, callProvider: 'jitsi',
+      memberCount: 1, externallyManaged: true, createdAt: stamp,
+      callProviderAvailability: { google_meet: false, jitsi: false, microsoft_teams: false } }])
+    if (path === '/api/voice/telephone/profile') return respond({ phone: null, canVerify: false })
+    if (path === '/api/voice/telephone/calls') return respond({ calls: [], nextCursor: null })
+    if (path === '/api/email-signature') return respond({ template: { bodyMarkdown: '', updatedAt: null }, fields: [], canManage: false })
+    if (path.startsWith('/api/email-signature/values/')) return respond({ userId: id, values: {} })
+    if (path === '/api/auth/me') return respond({ user: { id, displayName: 'Alex Example', email: 'alex@example.test', preferences: {}, roleIds: [], superAdmin: false },
+      context: { organizationId: id, teamId: id }, auth: { providerType: 'uoa', providerId: 'uoa' } })
+    if (method === 'POST' && (path.endsWith('/messages') || path === '/api/tasks' || path.endsWith('/pages'))) {
+      state.writes.push(path)
+      if (state.failOperation) return refuse()
+      if (path.endsWith('/messages')) return respond({ message: { id, threadId: id, content: 'PRIVATE MESSAGE', createdAt: stamp, rootMessageId: null }, pendingAgentInvites: [] })
+      return respond({ id, spaceId: id, title: 'PRIVATE ENTITY', createdAt: stamp })
+    }
+    // A read invalidated by successful creation is independent of its outcome.
+    if (path.startsWith('/api/knowledge-base/directory/')) return refuse(404)
+    state.unexpected.push(`${method} ${path}`)
+    return refuse(404)
+  })
+  return state
+}
