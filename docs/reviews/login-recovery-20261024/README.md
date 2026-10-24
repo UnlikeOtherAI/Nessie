@@ -2,7 +2,7 @@
 
 The PR embeds every screenshot below in complete journey order. Before uses
 product revision `5a8dae4ec6`; After uses the account-bound entry implementation
-at `4d42df5bb9`. The final baseline capture uses the probe at `49c9c95e9b`.
+at `f21b484396`. The final baseline capture uses the probe at `49c9c95e9b`.
 These captures use actual homepage and admin components, with fixtures only at
 the API/provider boundary. They are not evidence of live Google verification.
 
