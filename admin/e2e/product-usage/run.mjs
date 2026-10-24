@@ -47,7 +47,13 @@ try {
     const choice = () => page.getByRole('switch', { name: 'Share product counts', exact: true })
     const open = async () => {
       await page.goto(`${ADMIN_URL}/e2e/product-usage/index.html?theme=${theme}`)
-      await page.getByRole('link', { name: 'Profile', exact: true }).waitFor()
+      try { await page.getByRole('link', { name: 'Profile', exact: true }).waitFor() }
+      catch (error) {
+        await shot('failure-settings-menu')
+        console.error('Fixture render errors:', errors)
+        console.error('Fixture body:', await page.locator('body').innerText())
+        throw error
+      }
       await shot('01-settings-menu')
       await page.getByRole('link', { name: 'Profile', exact: true }).click()
       await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
