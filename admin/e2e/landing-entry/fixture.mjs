@@ -29,9 +29,11 @@ const deferred = () => {
 export const installLandingFixture = async ({ context, scenario, before, proxy }) => {
   const needsAuthorization = ['reauthorize', 'cancel', 'wrong-subject', 'retry-cancel'].includes(scenario)
   let serverTeam = needsAuthorization ? 'source' : 'target'
+  let selectedSlot = SLOT_A
+  let selectedCookie = 'family-a-cookie'
   const counters = { entries: 0, handoffs: 0, redemptions: 0, unrelatedReads: 0,
     ordinaryRefreshes: 0, authorizations: 0, exchanges: 0, wrongTeamReads: 0,
-    sourceHandoffs: 0, sourceRedemptions: 0, revocations: 0 }
+    sourceHandoffs: 0, sourceRedemptions: 0, revocations: 0, freshLogins: 0 }
   const entryGate = deferred()
   const entryStarted = deferred()
   const exchangeGate = deferred()
@@ -40,6 +42,9 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
   const retryExchangeStarted = deferred()
   const handoffGate = deferred()
   const handoffStarted = deferred()
+  const redemptionGate = deferred()
+  const redemptionStarted = deferred()
+  if (!before) redemptionGate.release()
   let closing = false
   let throttledAt = 0
   const product = createSidebarMenuFixtures({ session: me => ({ ...me,
@@ -56,13 +61,13 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
     'access-control-allow-headers': 'authorization,content-type,x-nessie-account-slot',
     'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS',
   })
-  const json = (route, data) => route.fulfill({ json: { data }, headers: cors(route.request()) })
+  const json = (route, data, headers = {}) => route.fulfill({ json: { data }, headers: { ...cors(route.request()), ...headers } })
   const refusal = (route, code = 'LANDING_ENTRY_INVALID', status = 401) => route.fulfill({
     status, json: { error: { code, message: 'This sign-in could not open the requested team.' } },
     headers: cors(route.request()),
   })
   const payload = () => ({ me: product.me(), token: serverTeam === 'target' ? TOKEN_TARGET : TOKEN_A,
-    accountSlot: SLOT_A })
+    accountSlot: selectedSlot })
   await context.addCookies([
     { name: `nessie_refresh_${SLOT_A}`, value: 'family-a-cookie' },
     { name: `nessie_refresh_${SLOT_B}`, value: 'family-b-cookie' },
@@ -135,18 +140,20 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
           counters.redemptions++
           assert.equal(body.handoff, 'synthetic-selected-account-handoff')
           assert.equal(headers.origin, TENANT)
-          assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
+          assert.ok(headers.cookie?.includes(`nessie_refresh_${selectedSlot}=${selectedCookie}`))
           assert.equal(new URL(request.frame().url()).hash, '')
           assert.equal(serverTeam, 'target')
+          redemptionStarted.release()
+          await redemptionGate.promise
           return json(route, payload())
         }
         counters.ordinaryRefreshes++
         if (before) { entryStarted.release(); await entryGate.promise }
-        if (headers['x-nessie-account-slot'] === SLOT_A && !before) return json(route, payload())
+        if (headers['x-nessie-account-slot'] === selectedSlot && (!before || counters.freshLogins > 0)) return json(route, payload())
         return refusal(route, 'SSO_TEAM_REAUTH_REQUIRED', 403)
       }
       if (path === '/api/auth/tenant-handoff') {
-        assert.equal(headers['x-nessie-account-slot'], SLOT_A)
+        assert.equal(headers['x-nessie-account-slot'], selectedSlot)
         if (request.postDataJSON().targetOrigin === SOURCE_TENANT) {
           counters.sourceHandoffs++
           assert.equal(serverTeam, 'source', 'cancel/refusal preserves the original team')
@@ -154,6 +161,7 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
           return json(route, { proof: 'synthetic-source-account-handoff' })
         }
         counters.handoffs++
+        if (before) assert.equal(counters.freshLogins, 1, 'baseline cannot hand off until the person signs in again')
         assert.equal(headers.authorization, `Bearer ${TOKEN_TARGET}`)
         assert.equal(serverTeam, 'target', 'no handoff before exact-target authorization')
         assert.equal(request.postDataJSON().targetOrigin, TENANT)
@@ -171,7 +179,7 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
       if (path === '/api/auth/providers/uoa/authorize') {
         counters.authorizations++
         assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
-        assert.equal(url.searchParams.get('teamHint'), TARGET.teamId)
+        assert.equal(url.searchParams.get('teamHint'), before ? null : TARGET.teamId)
         assert.equal(url.searchParams.get('prompt'), counters.authorizations === 1 ? null : 'select_account')
         assert.ok(counters.authorizations <= (['wrong-subject', 'retry-cancel'].includes(scenario) ? 2 : 1),
           'failure/cancellation must not automatically relaunch authorization')
@@ -179,6 +187,24 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
       }
       if (path === '/api/auth/session') {
         counters.exchanges++
+        if (before) {
+          const body = request.postDataJSON()
+          assert.equal(body.expectedTeam, undefined, 'baseline manual login is not authenticated target recovery')
+          assert.equal(body.organizationId, TARGET.organizationId)
+          assert.equal(body.providerId, 'uoa')
+          assert.equal(body.redirectUri, `${APP}/login`)
+          assert.equal(headers.authorization, undefined)
+          const slot = headers['x-nessie-account-slot']
+          assert.match(slot, /^[a-f0-9]{16}$/)
+          assert.ok(slot !== SLOT_A && slot !== SLOT_B, 'baseline fresh login receives an independent account slot')
+          exchangeStarted.release()
+          await exchangeGate.promise
+          counters.freshLogins++
+          selectedSlot = slot
+          selectedCookie = 'fresh-baseline-family-cookie'
+          serverTeam = 'target'
+          return json(route, payload(), { 'set-cookie': `nessie_refresh_${selectedSlot}=${selectedCookie}; Path=/api/auth; Secure; HttpOnly; SameSite=None` })
+        }
         assert.equal(headers.authorization, `Bearer ${TOKEN_A}`, 'recovery remains bound to the source account')
         assert.equal(headers['x-nessie-account-slot'], SLOT_A)
         assert.deepEqual(request.postDataJSON().expectedTeam,
@@ -215,7 +241,7 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
     }
     if (url.origin === PROVIDER) {
       const params = new URLSearchParams({ state: url.searchParams.get('state') })
-      const cancelled = scenario === 'cancel' || (scenario === 'retry-cancel' && url.searchParams.get('attempt') === '1')
+      const cancelled = !before && (scenario === 'cancel' || (scenario === 'retry-cancel' && url.searchParams.get('attempt') === '1'))
       params.set(cancelled ? 'error' : 'code', cancelled ? 'access_denied' : 'fixture-code')
       return route.fulfill({ contentType: 'text/html', body:
         `<h1>Identity provider fixture</h1><a href="${APP}/login?${params}">Continue</a>` })
@@ -229,6 +255,7 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
     return route.abort()
   })
   return { counters, entryGate, entryStarted, exchangeGate, exchangeStarted, retryExchangeGate, retryExchangeStarted,
-    handoffGate, handoffStarted,
-    close: () => { closing = true; entryGate.release(); exchangeGate.release(); retryExchangeGate.release(); handoffGate.release() } }
+    handoffGate, handoffStarted, redemptionGate, redemptionStarted,
+    close: () => { closing = true; entryGate.release(); exchangeGate.release(); retryExchangeGate.release();
+      handoffGate.release(); redemptionGate.release() } }
 }
