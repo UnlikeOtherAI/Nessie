@@ -8,11 +8,14 @@ import {
   type SignedInScope,
 } from './signed-in-scope.js'
 import { tenantTeamPathUrl } from './tenant-host-address.js'
+import type { PresentedRefreshCookie } from '../lib/refresh-cookie.js'
+import { landingEntryHref, loadLandingEntrySource, type LandingEntrySource } from './landing-entry.js'
 
 /** Where a team is entered once the app has it; the same path every switch lands on. */
 const TEAM_LANDING_PATH = '/channels'
 
 export type LandingTeamsDeps = {
+  authSecret: string
   /** The app's canonical origin (`NESSIE_ADMIN_PUBLIC_URL`); null means no fallback link. */
   adminOrigin: string | null
   /** `NESSIE_TEAM_HOST_BASE_DOMAIN`; unset means no team has its own address. */
@@ -27,6 +30,8 @@ export type LandingTeamsDeps = {
 
 /** A landing entry before its link is resolved, keyed so two sign-ins never list one team twice. */
 type LandingCandidate = {
+  source?: LandingEntrySource
+  localTeamId?: string
   active: boolean
   avatarImageUrl?: string
   /** The UOA organisation that team is in; absent for a local team. */
@@ -74,6 +79,7 @@ const localCandidates = (scope: Extract<SignedInScope, { kind: 'local' }>): Land
         candidates.push({
           active: team.teamId === scope.context.teamId,
           key: `local:${team.teamId}`,
+          localTeamId: team.teamId,
           label,
           ...(organisation.organizationName ? { orgName: organisation.organizationName } : {}),
         })
@@ -101,12 +107,19 @@ const toLandingTeam = async (
     }) : null
   const href = teamUrl ? `${teamUrl}${TEAM_LANDING_PATH}`
     : deps.teamHostBaseDomain && candidate.externalTeamId ? null : fallbackHref
+  const canonicalOrigin = fallbackHref ? new URL(fallbackHref).origin : null
+  const target = candidate.externalOrgId && candidate.externalTeamId
+    ? { kind: 'uoa' as const, organizationId: candidate.externalOrgId, teamId: candidate.externalTeamId }
+    : candidate.localTeamId ? { kind: 'local' as const, teamId: candidate.localTeamId } : null
+  const entryHref = href && canonicalOrigin && candidate.source && target
+    ? landingEntryHref({ ...candidate.source, canonicalOrigin, targetHref: href, target }, deps.authSecret) : null
   return {
     label: candidate.label,
     ...(candidate.orgName ? { orgName: candidate.orgName } : {}),
     ...(candidate.avatarImageUrl ? { avatarImageUrl: candidate.avatarImageUrl } : {}),
     active: candidate.active,
     href,
+    entryHref,
   }
 }
 
@@ -120,21 +133,22 @@ const toLandingTeam = async (
  */
 export const readLandingTeams = async (
   prisma: PrismaClient,
-  rawTokens: readonly string[],
+  cookies: readonly PresentedRefreshCookie[],
   deps: LandingTeamsDeps,
 ): Promise<LandingTeam[]> => {
   const now = deps.now ?? new Date()
   const candidates = new Map<string, LandingCandidate>()
-  for (const rawToken of rawTokens) {
-    const record = await readLiveRefreshSession(prisma, rawToken, now)
+  for (const cookie of cookies) {
+    const record = await readLiveRefreshSession(prisma, cookie.rawToken, now)
     if (!record) continue
     const scope = await loadSignedInScope(prisma, record, deps.uoaDirectoryRefreshDeps)
     if (!scope) continue
+    const source = await loadLandingEntrySource(prisma, record, scope, cookie.slot, now)
+    if (!source) continue
     const found = scope.kind === 'uoa' ? uoaCandidates(scope) : localCandidates(scope)
     for (const candidate of found) {
       const seen = candidates.get(candidate.key)
-      if (!seen) candidates.set(candidate.key, candidate)
-      else if (candidate.active) seen.active = true
+      if (!seen || (candidate.active && !seen.active)) candidates.set(candidate.key, { ...candidate, source })
     }
   }
   const ordered = [...candidates.values()].sort(

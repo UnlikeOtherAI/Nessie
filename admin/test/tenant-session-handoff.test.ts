@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { tenantHandoffUrl, readTenantHandoff, prepareTenantDocumentNavigation, redeemTenantHandoff } from '../src/lib/tenant-session-handoff.js'
+import { tenantHandoffUrl, readTenantHandoff, readIncomingTenantSession,
+  prepareTenantDocumentNavigation, redeemLandingEntry, redeemTenantHandoff } from '../src/lib/tenant-session-handoff.js'
 
 test('the proof travels only in the fragment and original route/query/anchor survive cleanup', () => {
   const target = 'https://design.acme.nessie.works/channels/one?thread=two#message-three'
@@ -35,4 +36,55 @@ test('handoff redemption preserves the server cooldown for restoration', async (
     status: 429, headers: { 'retry-after': '137' },
   }))
   await assert.rejects(redeemTenantHandoff('synthetic-proof'), { status: 429, retryAfterSeconds: 137 })
+})
+
+test('a landing selector is removed while its exact tenant target remains in the return query', () => {
+  const target = 'https://acme.nessie.works/design/channels/one?thread=two#message-three'
+  const path = `/login?return=${encodeURIComponent(target)}`
+  assert.deepEqual(readIncomingTenantSession(`https://nessie.works${path}#nessie-entry=opaque-selector`), {
+    kind: 'landing-entry', selector: 'opaque-selector', target, cleanPath: path,
+  })
+  assert.deepEqual(readIncomingTenantSession(tenantHandoffUrl(target, 'proof')), {
+    kind: 'handoff', proof: 'proof', cleanPath: '/design/channels/one?thread=two#message-three',
+  })
+})
+
+test('malformed explicit entries remain explicit refusals instead of ordinary account restoration', async (t) => {
+  let requests = 0
+  t.mock.method(globalThis, 'fetch', async () => { requests += 1; throw new Error('Must not request') })
+  for (const suffix of [
+    '/login#nessie-entry=selector',
+    '/login?return=http%3A%2F%2Facme.nessie.works%2Fdesign#nessie-entry=selector',
+    '/login?return=javascript%3Aalert(1)#nessie-entry=selector',
+    '/login?return=%2Fchannels#nessie-entry=selector',
+    '/login?return=https%3A%2F%2Fuser%3Apassword%40nessie.works%2Fchannels#nessie-entry=selector',
+    '/login?return=https%3A%2F%2Facme.nessie.works%2Fdesign#nessie-entry=one&nessie-entry=two',
+    '/login?return=https%3A%2F%2Facme.nessie.works%2Fdesign#nessie-entry=one&nessie-handoff=two',
+  ]) {
+    const incoming = readIncomingTenantSession(`https://nessie.works${suffix}`)
+    assert.ok(incoming?.kind === 'landing-entry')
+    assert.ok(!incoming.cleanPath.includes('nessie-entry'))
+    await assert.rejects(redeemLandingEntry(incoming.selector, incoming.target), { status: 400 })
+  }
+  assert.equal(requests, 0)
+})
+
+test('local HTTP and HTTPS entry preserve the exact same-origin target for signed server admission', async t => {
+  const requests: unknown[] = []
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    requests.push(JSON.parse(String(init?.body)))
+    return new Response(JSON.stringify({ data: { token: 'local-session', accountSlot: '0123456789abcdef', me: {} } }))
+  })
+  for (const [origin, target] of [
+    ['http://localhost:5455', 'http://localhost:5455/channels'],
+    ['https://nessie.works', 'https://nessie.works/channels'],
+    ['https://nessie.works', 'https://NeSsIe.works:443/channels?tab=%2f#Part'],
+  ]) {
+    const incoming = readIncomingTenantSession(`${origin}/login?return=${encodeURIComponent(target)}#nessie-entry=selector`)
+    assert.ok(incoming?.kind === 'landing-entry')
+    assert.equal(incoming.target, target, 'do not normalize a value covered by the signature')
+    await redeemLandingEntry(incoming.selector, incoming.target)
+    assert.deepEqual(requests.at(-1), { landingEntry: 'selector', landingTarget: target })
+  }
+  assert.equal(requests.length, 3)
 })

@@ -106,6 +106,8 @@ export type BeginExternalAuthInput = {
    * Never combined with `targetTeam`, which reauthorizes the current account.
    */
   addAccount?: boolean
+  /** Ask for account selection without turning exact-team recovery into a new login. */
+  selectAccount?: boolean
   // Absolute API base URL (already resolved by the host app).
   baseUrl: string
   // Optional base used to resolve a relative `baseUrl` (web passes
@@ -152,6 +154,7 @@ const createCodeChallenge = async (codeVerifier: string): Promise<string> => {
 
 export const beginExternalAuth = async ({
   addAccount,
+  selectAccount,
   baseUrl,
   origin,
   providerId,
@@ -237,7 +240,7 @@ export const beginExternalAuth = async ({
     if (sanitizedTheme) authorizeUrl.searchParams.set('theme', sanitizedTheme)
     if (sanitizedTeamHint) authorizeUrl.searchParams.set('teamHint', sanitizedTeamHint)
     if (organizationId) authorizeUrl.searchParams.set('organizationId', organizationId)
-    if (addAccount) authorizeUrl.searchParams.set('prompt', 'select_account')
+    if (addAccount || selectAccount) authorizeUrl.searchParams.set('prompt', 'select_account')
 
     const response = await fetch(authorizeUrl.toString())
     if (!response.ok) {

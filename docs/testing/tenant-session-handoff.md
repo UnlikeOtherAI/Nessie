@@ -10,7 +10,7 @@ exported, plus `TZ=UTC` and the hosted-mode encryption fixture described in
 [testing](../standards/testing.md):
 
 ```sh
-pnpm exec turbo run test:tenant-handoff --filter=@nessie/api --filter=@nessie/admin --concurrency=2
+pnpm exec turbo run test:tenant-handoff --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/team-admin --concurrency=2
 ```
 
 The server cases cover signed purpose, expiry and exact Origin, cookie and
@@ -19,12 +19,68 @@ wrong account/family/session, user-wide revocation, session revocation and ended
 refresh families. The focused cases use scoped Prisma fakes and mutate no
 shared database state. Also run the existing `test:auth-refresh` API Turbo gate
 to verify ordinary UOA rotation/replay and real database family races.
+Explicit entry accepts a recent predecessor only through the ordinary refresh
+validator's cryptographic replacement chain and 60-second grace. It never finds
+an arbitrary live family row to authenticate with. Temporary authority and
+address lookup failures retain the selector for retry without rotating cookies.
 
 The local headless browser journey is:
 
 ```sh
 pnpm --filter @nessie/admin test:e2e:tenant-handoff
 ```
+
+The homepage-to-app regression runs both actual applications, with synthetic
+answers only at the HTTP API/provider boundary:
+
+```sh
+pnpm --filter @nessie/admin test:e2e:landing-entry
+```
+
+It starts this worktree's admin on its resolved port and a separate website
+server (`NESSIE_LANDING_ENTRY_WEB_PORT`, default 5481), refusing occupied ports.
+Two named HttpOnly accounts and an unrelated legacy cookie exist at the API
+origin. Healthy cases start with empty browser storage or a conflicting account
+on both app origins. A normal click, keyboard activation and new-tab activation
+must adopt the clicked account, enter the exact team, redeem one final handoff,
+and preserve the selection on reload without another login. The canonical
+loading state cannot expose a sign-in form or race into the previous team.
+Other cases cover a throttled selector, ended source, genuine target
+reauthorization, and cancellation without restarting authorization. Wrong-subject
+and cancelled authorization also continue through a deliberate second homepage
+click. That retry must send `prompt=select_account` while retaining the exact
+team hint, expected target, source bearer and account slot. Neither failure nor
+reload may authorize again automatically. Every case rejects session revocation
+requests, including logout and `DELETE /api/auth/*`, and asserts zero attempts.
+
+Successful journeys hold the incoming tenant redemption long enough to capture
+`tenant-opening` at both widths. The known handoff shows “Opening your team…”
+without a Sign in button, a completion message or a mounted app. Targeted provider
+completion uses the same opening text. These holds cover the canonical entry,
+provider exchange where required, admitted handoff and destination redemption;
+the final app and reload are captured after the holds release.
+
+Only explicit incoming session restoration owns the pending canonical curtain.
+An ordinary tenant Sign in action must still expose login while an ambient
+`/me` request is stalled; the `entry-stalled` recovery journey proves that door
+remains reachable before and after the tenant timeout.
+
+`NESSIE_LANDING_ENTRY_SCENARIOS` and `NESSIE_LANDING_ENTRY_WIDTHS` narrow the run;
+the defaults cover all scenarios at 1280 and 390px. Set
+`NESSIE_LANDING_ENTRY_EVIDENCE` to an absolute durable output directory.
+`NESSIE_LANDING_ENTRY_BEFORE=1` runs the same journey against the base revision
+and captures its direct-link refusal, then follows the tenant Sign in action
+through canonical login, manual provider authorization, the base completion
+screen, handoff, incoming tenant curtain, the actual team and reload. The baseline
+uses an ordinary bearer-free login with no expected target or team hint, a
+resolved organization and its own fresh account slot. It never gains the new
+homepage entry contract or issues a handoff before manual sign-in. Baseline
+continuation succeeds manually even for scenario names that exercise refusal or
+cancellation in the final implementation. Screenshots cover every held state and
+the surrounding screens in order. The JSON report records
+only document origins/paths and counters, never proof or OAuth query values.
+This suite is local-only. The old public website link test's substituted
+destination HTML is not evidence of authenticated entry.
 
 Use this worktree's normal `NESSIE_ADMIN_PORT`/`NESSIE_API_PORT` resolver and
 an available pair. It starts the actual Vite admin, verifies readiness and

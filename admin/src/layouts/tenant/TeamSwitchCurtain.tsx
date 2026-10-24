@@ -18,10 +18,11 @@ import { TenantSignInButton } from './tenant-brand'
  * spinner in a corner: the point is that no part of the wrong organisation is
  * ever visible, not that something is spinning.
  */
-export const TeamSwitchCurtain = ({ fading, organisation, signInOrigin }: {
+export const TeamSwitchCurtain = ({ fading, organisation, signInOrigin, showSignIn = true }: {
   fading: boolean
   organisation: TenantOrganisation
   signInOrigin: string | null
+  showSignIn?: boolean
 }) => {
   const { t } = useTranslation('shell')
   return (
@@ -38,7 +39,7 @@ export const TeamSwitchCurtain = ({ fading, organisation, signInOrigin }: {
       <p aria-live="polite" className="team-switch-curtain__hint" role="status">
         {t('tenantPortal.openingTeam')}
       </p>
-      {!fading ? (
+      {!fading && showSignIn ? (
         <div className="mt-2">
           <TenantSignInButton signInOrigin={signInOrigin} />
         </div>
