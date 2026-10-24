@@ -19,7 +19,7 @@ import {
   TENANT_RETURN_PARAM,
 } from '../../lib/tenant-return'
 import { isNativeShell, tenantReturnDestination } from '../../lib/tenant-navigation'
-import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
+import { prepareTenantDocumentNavigation, readIncomingTenantSession } from '../../lib/tenant-session-handoff'
 import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 
 /**
@@ -51,6 +51,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const location = useLocation()
   const { signInTheme } = useTheme()
   const { me, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
+  const [arrivingWithSession] = useState(() => Boolean(readIncomingTenantSession(window.location.href)))
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
   const [checkedReturn, setCheckedReturn] = useState<string | null>(null)
   const leaving = useRef(false)
@@ -160,11 +161,13 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   )
   // The requested destination owns entry through account restoration, team
   // admission and handoff minting. Do not mount LoginPage or the generic
-  // active-team redirect between these phases. Callback completion keeps its
+  // active-team redirect between these phases. Only an explicit incoming
+  // session owns a pending restore: ordinary Sign in must remain usable when
+  // an ambient /me request stalls. Callback completion keeps its
   // existing owner; cancellation removes the stored return before resuming it.
   const returning = Boolean(readTenantReturn()) && !isNativeShell()
     && !hasWebExternalAuthCallback(location.search)
-    && (sessionState === 'loading' || sessionState === 'authenticated')
+    && (sessionState === 'authenticated' || (sessionState === 'loading' && arrivingWithSession))
   if (checkingReturn || returning) return <main className="p-6" role="status">{t('tenantPortal.openingTeam')}</main>
   return <>{children}</>
 }

@@ -60,6 +60,11 @@ completion uses the same opening text. These holds cover the canonical entry,
 provider exchange where required, admitted handoff and destination redemption;
 the final app and reload are captured after the holds release.
 
+Only explicit incoming session restoration owns the pending canonical curtain.
+An ordinary tenant Sign in action must still expose login while an ambient
+`/me` request is stalled; the `entry-stalled` recovery journey proves that door
+remains reachable before and after the tenant timeout.
+
 `NESSIE_LANDING_ENTRY_SCENARIOS` and `NESSIE_LANDING_ENTRY_WIDTHS` narrow the run;
 the defaults cover all scenarios at 1280 and 390px. Set
 `NESSIE_LANDING_ENTRY_EVIDENCE` to an absolute durable output directory.
