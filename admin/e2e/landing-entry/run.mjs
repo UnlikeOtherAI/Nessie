@@ -18,6 +18,15 @@ const widths = (process.env.NESSIE_LANDING_ENTRY_WIDTHS ?? '1280,390').split(','
 process.env.VITE_API_BASE_URL = API
 process.env.VITE_NESSIE_API_ORIGIN = API
 
+const waitForBoundary = async (boundary, name) => {
+  let timeout
+  try {
+    await Promise.race([boundary.promise, new Promise((_, reject) => {
+      timeout = setTimeout(() => reject(Error(`Timed out waiting for ${name}`)), 60_000)
+    })])
+  } finally { clearTimeout(timeout) }
+}
+
 const startWebsite = async () => {
   try {
     const response = await fetch(webUrl, { signal: AbortSignal.timeout(1000) })
@@ -100,7 +109,7 @@ const run = async (browser, scenario, width) => {
       await observe(destination)
     } else if (scenario === 'keyboard') await tile.press('Enter')
     else await tile.click()
-    await fixture.entryStarted.promise
+    await waitForBoundary(fixture.entryStarted, 'selected account entry')
     await destination.getByRole('main').waitFor().catch(() => undefined)
     await shot('opening')
     if (!before) {
@@ -143,11 +152,11 @@ const run = async (browser, scenario, width) => {
         await shot('result')
         return { scenario, width, documents, counters: fixture.counters }
       }
-      await fixture.exchangeStarted.promise
+      await waitForBoundary(fixture.exchangeStarted, 'provider code exchange')
       await shot('provider-completion')
       fixture.exchangeGate.release()
     }
-    await fixture.handoffStarted.promise
+    await waitForBoundary(fixture.handoffStarted, 'target handoff')
     assert.equal(await destination.getByRole('heading', { name: 'Sign in', exact: true }).count(), 0)
     await shot('admitted')
     fixture.handoffGate.release()
