@@ -9,6 +9,7 @@ import type {
 
 import { iterationKeys } from '../iterations/keys'
 import { taskKeys } from './keys'
+import { observeProductOperation } from '../../lib/product-usage'
 import { followTicketWorkAfterMove } from '../ticket-work/hooks'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { patchOptimisticTaskStatus, rollbackOptimisticTaskStatus, type TaskStatusReceipt } from './optimistic-task-status'
@@ -109,7 +110,7 @@ export const useCreateTask = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: CreateTaskInput) => apiClient.post<TaskRecord>('/api/tasks', input),
+    mutationFn: (input: CreateTaskInput) => observeProductOperation('task_create', () => apiClient.post<TaskRecord>('/api/tasks', input)),
     onSuccess: (_task, input) => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })
       // A new ticket of an epic moves its progress, which its open dialog reads.

@@ -1195,5 +1195,20 @@
       "required_for_all_members": "Todas las personas de esta organización deben usar el inicio de sesión único."
     },
     "reauthRequired": "UnlikeOtherAI requiere un nuevo inicio de sesión con tu método de autenticación independiente. Esta verificación aún no está disponible aquí."
+  },
+  "productUsage": {
+    "title": "Ayuda a mejorar Nessie",
+    "intro": "Los recuentos opcionales muestran qué funciones van bien y dónde fallan las acciones.",
+    "choice": "Compartir recuentos de uso",
+    "on": "Activado para este navegador o aplicación. Los cambios se guardan al instante.",
+    "off": "Desactivado. No se envía nada hasta que lo actives.",
+    "saveError": "No se pudo guardar tu elección. Los recuentos están desactivados ahora, pero puede volver la elección anterior al reiniciar. Guarda la desactivación antes de cerrar.",
+    "saveOff": "Guardar desactivación de nuevo",
+    "detailsTitle": "Qué se cuenta",
+    "details": "Secciones abiertas, tiempo activo, envíos de mensajes completados o fallidos, creación de tareas y documentos, plataforma y país aproximado. Una fecha guardada solo aquí permite contar los retornos de forma general.",
+    "privacyTitle": "Qué permanece privado",
+    "privacy": "Sin nombres, identificadores de cuentas o dispositivos, texto de mensajes, títulos de documentos, URL ni ubicación precisa. UnlikeOtherAI usa brevemente la IP de conexión para obtener el país y luego la descarta. Google recibe solo totales diarios.",
+    "retentionTitle": "Almacenamiento y desactivación",
+    "retention": "Los recuentos sin enviar permanecen en memoria hasta diez minutos. Desactivar los borra junto con la fecha local. UnlikeOtherAI conserva los totales diarios durante 395 días y Google los datos de eventos durante dos meses. Los informes agregados de Google pueden durar más. Los totales ya combinados no se pueden eliminar para una sola persona."
   }
 }
