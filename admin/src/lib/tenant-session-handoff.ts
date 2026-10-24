@@ -52,7 +52,7 @@ export const readIncomingTenantSession = (href: string | undefined): IncomingTen
     url.hash = ''
     const returns = url.searchParams.getAll(TENANT_RETURN_PARAM)
     return { kind: 'landing-entry',
-      selector: entries.length === 1 && !fragment.has(FRAGMENT_KEY) ? entries[0] : '',
+      selector: entries.length === 1 && !fragment.has(FRAGMENT_KEY) ? entries[0] ?? '' : '',
       target: returns.length === 1 ? landingTarget(returns[0], url.origin) : null,
       cleanPath: `${url.pathname}${url.search}${url.hash}` }
   }
