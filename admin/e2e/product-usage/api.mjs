@@ -19,7 +19,7 @@ export const installApi = async (context) => {
     if (path === '/api/email-signature') return respond({ template: { bodyMarkdown: '', updatedAt: null }, fields: [], canManage: false })
     if (path.startsWith('/api/email-signature/values/')) return respond({ userId: id, values: {} })
     if (path === '/api/auth/me') return respond({ user: { id, displayName: 'Alex Example', email: 'alex@example.test', preferences: {}, roleIds: [], superAdmin: false },
-      context: { organizationId: id, teamId: id }, auth: { providerType: 'uoa', providerId: 'uoa' } })
+      context: { organizationId: id, teamId: id }, auth: { providerType: 'uoa', providerId: 'uoa' }, session: { sessionId: id } })
     if (method === 'POST' && (path.endsWith('/messages') || path === '/api/tasks' || path.endsWith('/pages'))) {
       state.writes.push(path)
       if (state.failOperation) return refuse()
