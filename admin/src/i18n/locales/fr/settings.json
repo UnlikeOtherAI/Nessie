@@ -1198,7 +1198,7 @@
   },
   "productUsage": {
     "title": "Aidez à améliorer Nessie",
-    "intro": "Ces comptages facultatifs montrent quelles fonctions marchent bien et où les actions échouent.",
+    "intro": "Activé par défaut. Ces comptages montrent quelles fonctions marchent bien et où les actions échouent. Vous pouvez les désactiver ici.",
     "choice": "Partager les comptages d’utilisation",
     "on": "Activé pour ce navigateur ou cette application. Les changements sont enregistrés immédiatement.",
     "off": "Désactivé. Rien n’est envoyé avant votre activation.",

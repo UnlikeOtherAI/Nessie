@@ -1198,7 +1198,7 @@
   },
   "productUsage": {
     "title": "Ayuda a mejorar Nessie",
-    "intro": "Los recuentos opcionales muestran qué funciones van bien y dónde fallan las acciones.",
+    "intro": "Activado de forma predeterminada. Estos recuentos muestran qué funciones van bien y dónde fallan las acciones. Puedes desactivarlos aquí.",
     "choice": "Compartir recuentos de uso",
     "on": "Activado para este navegador o aplicación. Los cambios se guardan al instante.",
     "off": "Desactivado. No se envía nada hasta que lo actives.",

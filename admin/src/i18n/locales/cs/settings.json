@@ -1198,7 +1198,7 @@
   },
   "productUsage": {
     "title": "Pomozte zlepšit Nessie",
-    "intro": "Dobrovolné souhrnné počty ukazují, které funkce fungují dobře a kde akce selhávají.",
+    "intro": "Ve výchozím nastavení zapnuto. Tyto počty ukazují, které funkce fungují dobře a kde akce selhávají. Zde je můžete vypnout.",
     "choice": "Sdílet počty použití",
     "on": "Zapnuto pro tento prohlížeč nebo aplikaci. Změny se ukládají ihned.",
     "off": "Vypnuto. Dokud tuto možnost nezapnete, nic se neodesílá.",

@@ -1198,7 +1198,7 @@
   },
   "productUsage": {
     "title": "Help improve Nessie",
-    "intro": "Optional counts help us see which features work well and where actions fail.",
+    "intro": "On by default. These counts help us see which features work well and where actions fail. You can turn them off here.",
     "choice": "Share product counts",
     "on": "On for this browser or app. Changes save immediately.",
     "off": "Off. Nothing is sent until you turn this on.",

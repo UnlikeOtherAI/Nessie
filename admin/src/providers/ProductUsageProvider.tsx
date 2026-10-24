@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { createBrowserProductUsage, readUsagePlatform, usageStorageKey } from '../lib/product-usage-browser'
-import { attachProductUsage, type ProductUsage } from '../lib/product-usage'
+import { attachProductUsage, USAGE_ENDPOINTS, type ProductUsage } from '../lib/product-usage'
 import { NATIVE_SHELL_INFO_EVENT } from '../lib/native-shell'
 import { matchSurface } from '../navigation/surfaces'
 import { useAuthSession } from './AuthSessionProvider'
@@ -15,7 +15,7 @@ export const ProductUsageProvider = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation()
   const [platform, setPlatform] = useState(readUsagePlatform)
   const [usage, setUsage] = useState<ProductUsage | null>(null)
-  const endpoint = import.meta.env.VITE_PRODUCT_ANALYTICS_ENDPOINT ?? ''
+  const endpoint = import.meta.env.VITE_PRODUCT_ANALYTICS_ENDPOINT ?? USAGE_ENDPOINTS[0]
   const userId = me?.user.id
   const organizationId = me?.context.organizationId
   const teamId = me?.context.teamId

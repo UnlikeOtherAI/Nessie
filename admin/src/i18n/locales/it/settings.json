@@ -1198,7 +1198,7 @@
   },
   "productUsage": {
     "title": "Aiuta a migliorare Nessie",
-    "intro": "I conteggi facoltativi mostrano quali funzioni vanno bene e dove le azioni non riescono.",
+    "intro": "Attivo per impostazione predefinita. Questi conteggi mostrano quali funzioni vanno bene e dove le azioni non riescono. Puoi disattivarli qui.",
     "choice": "Condividi i conteggi di utilizzo",
     "on": "Attivo per questo browser o questa app. Le modifiche vengono salvate subito.",
     "off": "Disattivato. Non viene inviato nulla finché non lo attivi.",
