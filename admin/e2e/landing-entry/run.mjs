@@ -72,7 +72,7 @@ const makeProxy = () => {
 
 const run = async (browser, scenario, width) => {
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 },
-    locale: 'en-GB', reducedMotion: 'reduce' })
+    locale: 'en-GB', reducedMotion: 'reduce', serviceWorkers: 'block' })
   const fixture = await installLandingFixture({ context, scenario, before, proxy: makeProxy() })
   const pages = []
   const documents = []
