@@ -159,6 +159,9 @@ const run = async (browser, scenario, width) => {
       await destination.getByRole('link', { name: 'Continue', exact: true }).click()
       if (!['cancel', 'retry-cancel'].includes(scenario)) {
         await waitForBoundary(fixture.exchangeStarted, 'provider code exchange')
+        await destination.getByText('Opening your team…', { exact: true }).waitFor()
+        assert.equal(await destination.getByText('Finishing sign-in…', { exact: true }).count(), 0)
+        assert.equal(await destination.getByText('Connecting to Nessie…', { exact: true }).count(), 0)
         await shot('provider-completion')
         fixture.exchangeGate.release()
       }
@@ -199,6 +202,9 @@ const run = async (browser, scenario, width) => {
         await destination.getByRole('link', { name: 'Continue', exact: true }).click()
         const retry = scenario === 'wrong-subject'
         await waitForBoundary(retry ? fixture.retryExchangeStarted : fixture.exchangeStarted, 'retried target exchange')
+        await destination.getByText('Opening your team…', { exact: true }).waitFor()
+        assert.equal(await destination.getByText('Finishing sign-in…', { exact: true }).count(), 0)
+        assert.equal(await destination.getByText('Connecting to Nessie…', { exact: true }).count(), 0)
         await shot('retry-completion')
         ;(retry ? fixture.retryExchangeGate : fixture.exchangeGate).release()
       }
