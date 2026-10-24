@@ -279,7 +279,8 @@ export const useCreateKnowledgePage = (spaceId?: string) => {
 
   return useMutation({
     mutationFn: (input: SavePageInput) =>
-      observeProductOperation('document_create', () => apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${spaceId}/pages`, input)),
+      observeProductOperation('document_create', () =>
+        apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${spaceId}/pages`, input)),
     onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page, true) },
   })
 }

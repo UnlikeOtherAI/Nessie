@@ -18,7 +18,8 @@ const fixture = (endpoint: string = USAGE_ENDPOINTS[1]) => {
   const total = (measure: string, activity?: string) => requests.flatMap(request => request.rows)
     .filter(row => row.measure === measure && (!activity || row.activity === activity))
     .reduce((sum, row) => sum + row.value, 0)
-  return { usage, state, requests, total, signal: () => signal, hold: (promise: Promise<void>) => { pending = promise } }
+  return { usage, state, requests, total, signal: () => signal,
+    hold: (promise: Promise<void>) => { pending = promise } }
 }
 
 test('default-off and unapproved endpoints never send or persist a choice', async () => {

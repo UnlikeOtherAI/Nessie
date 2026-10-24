@@ -36,7 +36,9 @@ test('browser transport omits credentials and referrers, refuses redirects, and 
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => values.set(key, value),
   } })
-  globalThis.fetch = async (url, options) => { target = String(url); request = options; return new Response(null, { status: 204 }) }
+  globalThis.fetch = async (url, options) => {
+    target = String(url); request = options; return new Response(null, { status: 204 })
+  }
   const usage = createBrowserProductUsage(USAGE_ENDPOINTS[1], 'android')
   try {
     usage.restore(); await usage.flush(); assert.equal(target, '')
