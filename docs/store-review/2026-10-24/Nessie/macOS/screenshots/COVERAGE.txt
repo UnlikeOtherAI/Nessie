@@ -1,3 +1,5 @@
-Capture coverage is being checked. Existing sets retain their source notes and revision.
-A web reference is not evidence of a native platform run. No screenshot has been resized to represent another device.
-Windows/macOS folders do not by themselves establish native app availability.
+Nessie — macOS
+
+Apple macOS 0.1.3 (2) is in the beta workflow. No fresh native Mac screenshot or signed-in journey was verified here.
+
+A web reference is not evidence of a native platform run. Original image dimensions are retained.

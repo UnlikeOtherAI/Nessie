@@ -1,0 +1,12 @@
+Nessie Android — native tablet check, 24 October 2026
+
+Device: DOOGEE T30S, Android 14 / API 34, 1200 x 1920 pixels.
+Build: 0.1.3, Android version code 6.
+Mobile source: 34cfb0fca1 plus version-code and schema-build fixes integrated in bc80fbdd9e.
+Compiled on Maxis with JDK 17; signed and installed from Minis.
+
+The APK certificate matches the owner's existing Nessie installation. adb install -r succeeded, preserving the installed app and its data. The app process remained alive and MainActivity resumed. The included screenshot shows the actual public landing screen, at its original pixel dimensions.
+
+Login/Register reached Google's passkey verification. The owner must complete that step; signed-in flows and the dedicated review account were not verified. No private account, workspace, passkey or authentication screenshot is included.
+
+The Play AAB was accepted into an internal draft, but Google's generated APK still uses a different app-signing certificate. Internal rollout is held. This screenshot is from the correctly signed direct APK, not the Google-generated APK.
