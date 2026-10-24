@@ -176,6 +176,10 @@ const run = async (browser, scenario, width) => {
     await destination.locator('.admin-shell').waitFor()
     await destination.locator('.team-switch-curtain').waitFor({ state: 'detached' })
     assert.equal(fixture.counters.redemptions, 1, 'reload never replays the entry proof')
+    assert.equal(await destination.getByRole('button', { name: 'Switch team', exact: true }).getAttribute('title'), 'Team: Rafiki')
+    assert.equal(await destination.evaluate(() => JSON.parse(localStorage.getItem('nessie.admin.account-slot'))?.slot), SLOT_A)
+    assert.equal(fixture.counters.unrelatedReads, 0)
+    assert.equal(fixture.counters.wrongTeamReads, 0)
     await shot('reload')
     assert.deepEqual(errors, [])
     if (!['reauthorize'].includes(scenario)) {
