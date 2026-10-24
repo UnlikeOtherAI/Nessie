@@ -34,10 +34,12 @@ and invitations; the product keeps stable UOA references and product data only.
 `NESSIE_TEAM_HOST_BASE_DOMAIN` selects the product's domain.
 
 Directory labels alone do not prove that this deployment can serve an address.
-The UOA domain-scoped lookup used by `/api/hosts/address` must resolve it.
-An organisation founded under another product's UOA client domain can appear in
-the person's directory without having a Nessie address. Never invent a hostname
-from that directory or copy its hierarchy locally to get around this boundary.
+The UOA product-scoped lookup used by `/api/hosts/address` must resolve it.
+UOA uses the same server-owned product policy for address resolution and sign-in:
+recognized products can resolve active organisations founded under other client
+domains; ordinary clients remain domain-scoped. UOA refuses ambiguous organisation
+labels in both directions, including links requested by stable id. Never invent a
+hostname from the directory or copy its hierarchy locally to get around a refusal.
 
 Static root names `api`, `assets`, `admin-assets`, `healthz` and `licenses`
 cannot be team paths. Other static filenames contain dots, which slugs cannot.
@@ -118,6 +120,10 @@ handoffs show retry rather than holding an endless loading screen.
 ### Teams without a verified address
 
 The homepage keeps the tile visible with `href: null` and “Address unavailable”.
+An active team founded under another product must resolve through UOA's recognized
+product namespace; its founding domain alone is not a reason to disable the tile.
+An ambiguous organisation slug still has no verified address and must be resolved
+through UOA's existing organisation controls, never by choosing an arbitrary row.
 It never links that tile to a shared app that might open a different team.
 An organisation portal keeps its membership list and shows an address error.
 An already-completed in-app switch with no address leaves for the homepage;
