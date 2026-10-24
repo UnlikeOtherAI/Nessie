@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "file": "Android/screenshots/tablet-current/android-nessie-current-home.png",
+    "source_checkout_revision": "34cfb0fca12d445c7ef80b1c28c0bea9d15a4f19",
+    "sha256": "eb575e593ea017902d7f87f0ca755165366a5f77490c40ddaf5145c27d4c9924",
+    "note": "Actual T30S Android 14 tablet capture, 24 October 2026. Native resolution and orientation retained. See SOURCE-NOTES.txt for the tested flow and limits."
+  }
+]

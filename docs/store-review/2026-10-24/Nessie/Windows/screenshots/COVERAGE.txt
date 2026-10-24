@@ -1,3 +1,5 @@
-Capture coverage is being checked. Existing sets retain their source notes and revision.
-A web reference is not evidence of a native platform run. No screenshot has been resized to represent another device.
-Windows/macOS folders do not by themselves establish native app availability.
+Nessie — Windows
+
+No fresh native Windows installation or screenshot journey was verified in this session. This folder contains review copy only.
+
+A web reference is not evidence of a native platform run. Original image dimensions are retained.
