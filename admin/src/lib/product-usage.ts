@@ -198,7 +198,9 @@ export class ProductUsage {
     this.sending = controller
     const timeout = setTimeout(() => controller.abort(), 8000)
     try {
-      await this.options.send(this.options.endpoint, { schema: 1, platform: this.options.platform, rows }, controller.signal)
+      await this.options.send(
+        this.options.endpoint, { schema: 1, platform: this.options.platform, rows }, controller.signal,
+      )
     }
     catch { /* Best effort, no raw-event log or ambiguous-response retry. */ }
     finally {
