@@ -124,7 +124,8 @@ const run = async (browser, scenario, width) => {
     } else if (scenario === 'keyboard') await tile.press('Enter')
     else await tile.click()
     await waitForBoundary(fixture.entryStarted, 'selected account entry')
-    await destination.locator('main').waitFor()
+    if (before) await destination.getByText('Opening your team…', { exact: true }).waitFor()
+    else await destination.locator('main').waitFor()
     await shot('opening')
     if (!before) {
       assert.equal(new URL(destination.url()).origin, APP)
