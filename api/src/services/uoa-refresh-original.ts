@@ -5,6 +5,8 @@ import type { UoaAssuranceInput } from './uoa-assurance.js'
 
 export class UoaRefreshOriginalError extends Error {}
 
+type BoundRefreshOriginal = UoaAssuranceCredential & { clientDomain: string }
+
 export type UoaRefreshRequest = {
   configUrl: string
   expectedIdentity: UoaSessionIdentity
@@ -27,7 +29,7 @@ export const sameOriginalAssurance = (
 export const loadBoundRefreshOriginal = async (
   db: Pick<Prisma.TransactionClient, 'uoaAssuranceCredential'>,
   input: { identity: UoaSessionIdentity; familyId: string; now: Date },
-): Promise<UoaAssuranceCredential | undefined> => {
+): Promise<BoundRefreshOriginal | undefined> => {
   const id = input.identity.assuranceCredentialId
   if (!id) return undefined
   const stored = await db.uoaAssuranceCredential.findUnique({ where: { id } })
@@ -35,7 +37,7 @@ export const loadBoundRefreshOriginal = async (
     || stored.expiresAt.getTime() <= input.now.getTime() || stored.subject !== input.identity.subject
     || stored.organizationId !== input.identity.organizationId || stored.teamId !== input.identity.teamId
     || stored.tokenVersion !== input.identity.tokenVersion) throw new UoaRefreshOriginalError('UOA_REFRESH_ORIGINAL_UNAVAILABLE')
-  return stored
+  return { ...stored, clientDomain: stored.clientDomain }
 }
 
 export const loadRefreshOriginal = async (
