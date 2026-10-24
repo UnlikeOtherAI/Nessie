@@ -73,6 +73,7 @@ export const registerAuthRoutes = (
   registerAuthTenantHandoffRoute(app, deps)
   registerAuthAccountsRoute(app, deps)
   registerAuthLandingTeamsRoute(app, {
+    authSecret: deps.authSecret,
     prisma: deps.prisma,
     uoaAssuranceResolver: deps.uoaAssuranceResolver,
     landingOrigins: deps.landingOrigins,

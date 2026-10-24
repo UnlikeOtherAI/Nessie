@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { sendApiError } from '../lib/api.js'
 import { clearRefreshCookie, readAccountSlot, readRefreshCookie } from '../lib/refresh-cookie.js'
 import { matchesLiveTenantHandoff, verifyTenantSessionHandoff } from '../services/tenant-session-handoff.js'
+import { admitsLandingEntry, verifyLandingEntry, type LandingEntryDeps } from '../services/landing-entry.js'
+import { resolveUoaTeamAddress, UoaRosterUnavailableError } from '../services/uoa-org-roster.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
 import {
@@ -32,12 +34,14 @@ const RefreshLocaleSchema = z.object({
   locale: z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']).optional(),
   frameRefreshToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
   handoff: z.string().min(1).max(2048).optional(),
+  landingEntry: z.string().min(1).max(8192).optional(),
+  landingTarget: z.string().url().max(4096).optional(),
 }).strict()
 
 export const registerAuthRefreshRoute = (
   app: FastifyInstance,
   deps: RouteDeps,
-  { frame = false }: { frame?: boolean } = {},
+  { frame = false, landingEntry: entryDeps }: { frame?: boolean; landingEntry?: LandingEntryDeps } = {},
 ): void => {
   const {
     authSecret,
@@ -52,7 +56,9 @@ export const registerAuthRefreshRoute = (
   app.post(path, { config: { public: true } }, async (request, reply) => {
     const localeInput = RefreshLocaleSchema.safeParse(request.body ?? {})
     if (!localeInput.success || (frame ? !localeInput.data.frameRefreshToken || localeInput.data.handoff
-      : localeInput.data.frameRefreshToken)) {
+      || localeInput.data.landingEntry || localeInput.data.landingTarget : localeInput.data.frameRefreshToken)
+      || (Boolean(localeInput.data.landingEntry) !== Boolean(localeInput.data.landingTarget))
+      || (localeInput.data.handoff && localeInput.data.landingEntry)) {
       sendApiError(reply, 400, 'INVALID_LOCALE', 'Choose a supported language.')
       return reply
     }
@@ -83,7 +89,12 @@ export const registerAuthRefreshRoute = (
     if (localeInput.data.handoff && !handoff) {
       return sendApiError(reply, 401, 'HANDOFF_INVALID', 'Sign in again to open this team address.')
     }
-    const accountSlot = handoff ? handoff.accountSlot : readAccountSlot(request)
+    const entry = localeInput.data.landingEntry && localeInput.data.landingTarget
+      ? verifyLandingEntry(localeInput.data.landingEntry, authSecret, origin ?? '', localeInput.data.landingTarget) : null
+    if (localeInput.data.landingEntry && !entry) {
+      return sendApiError(reply, 401, 'LANDING_ENTRY_INVALID', 'Open this team from the homepage again.')
+    }
+    const accountSlot = entry ? entry.accountSlot : handoff ? handoff.accountSlot : readAccountSlot(request)
     const rawToken = frame ? localeInput.data.frameRefreshToken : readRefreshCookie(request, accountSlot)
     if (!rawToken) {
       sendApiError(reply, 401, 'NO_REFRESH_TOKEN', 'No refresh token')
@@ -124,6 +135,20 @@ export const registerAuthRefreshRoute = (
 
     if (handoff && !await matchesLiveTenantHandoff(prisma, handoff, rawToken)) {
       return sendApiError(reply, 401, 'HANDOFF_INVALID', 'Sign in again to open this team address.')
+    }
+    if (entry) {
+      try {
+        const admitted = await admitsLandingEntry(prisma, entry, rawToken, entryDeps ?? {
+          adminOrigin: process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null,
+          teamHostBaseDomain: deps.teamHostBaseDomain,
+          resolveTeamAddress: (teamId) => resolveUoaTeamAddress({ teamId }),
+          uoaDirectoryRefreshDeps: { assuranceResolver: deps.uoaAssuranceResolver },
+        })
+        if (!admitted) return sendApiError(reply, 401, 'LANDING_ENTRY_INVALID', 'Open this team from the homepage again.')
+      } catch (error) {
+        if (!(error instanceof UoaRosterUnavailableError)) throw error
+        return sendApiError(reply, 503, 'LANDING_ENTRY_UNAVAILABLE', 'This team address could not be verified.')
+      }
     }
 
     let consumed: Awaited<ReturnType<typeof consumeRefreshToken>>
@@ -194,7 +219,7 @@ export const registerAuthRefreshRoute = (
 
     return completeConsumedAuthSession(deps, reply, {
       consumed, frameSession: frame,
-      ...(handoff ? { accountSlot } : {}),
+      ...(handoff || entry ? { accountSlot } : {}),
       presentedRawToken: rawToken,
       userAgent: request.headers['user-agent'] ?? null,
     })

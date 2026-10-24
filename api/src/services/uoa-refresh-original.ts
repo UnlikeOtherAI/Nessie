@@ -24,10 +24,10 @@ export const sameOriginalAssurance = (
     && (expected.connectionId ?? null) === (actual.connectionId ?? null)
 
 /** Original custody is loaded, never manufactured by an ordinary refresh. */
-export const loadRefreshOriginal = async (
+export const loadBoundRefreshOriginal = async (
   db: Pick<Prisma.TransactionClient, 'uoaAssuranceCredential'>,
-  input: { identity: UoaSessionIdentity; familyId: string; encryption: EncryptionKeyRingInput; now: Date },
-): Promise<{ proof: UoaAssuranceInput; stored: UoaAssuranceCredential } | undefined> => {
+  input: { identity: UoaSessionIdentity; familyId: string; now: Date },
+): Promise<UoaAssuranceCredential | undefined> => {
   const id = input.identity.assuranceCredentialId
   if (!id) return undefined
   const stored = await db.uoaAssuranceCredential.findUnique({ where: { id } })
@@ -35,6 +35,16 @@ export const loadRefreshOriginal = async (
     || stored.expiresAt.getTime() <= input.now.getTime() || stored.subject !== input.identity.subject
     || stored.organizationId !== input.identity.organizationId || stored.teamId !== input.identity.teamId
     || stored.tokenVersion !== input.identity.tokenVersion) throw new UoaRefreshOriginalError('UOA_REFRESH_ORIGINAL_UNAVAILABLE')
+  return stored
+}
+
+export const loadRefreshOriginal = async (
+  db: Pick<Prisma.TransactionClient, 'uoaAssuranceCredential'>,
+  input: { identity: UoaSessionIdentity; familyId: string; encryption: EncryptionKeyRingInput; now: Date },
+): Promise<{ proof: UoaAssuranceInput; stored: UoaAssuranceCredential } | undefined> => {
+  const stored = await loadBoundRefreshOriginal(db, input)
+  if (!stored) return undefined
+  const id = stored.id
   let reference: string
   try {
     reference = decryptWithKeyRing(toEncryptionKeyRing(input.encryption), 'uoa.assurance', {
