@@ -88,7 +88,7 @@ const run = async (browser, scenario, width) => {
   })
   try {
     await page.goto(APP)
-    const tile = page.locator('.n-teams-entry').filter({ hasText: /^Rafiki/ })
+    const tile = page.locator('.n-teams-entry').filter({ hasText: 'Rafiki' })
     await tile.waitFor()
     await page.evaluate(() => document.fonts.ready)
     assert.equal(await page.getByRole('heading', { name: 'You’re signed in', exact: true }).count(), 1)
@@ -175,6 +175,13 @@ const run = async (browser, scenario, width) => {
         || url.startsWith(DESTINATION + '/')), 'no unrelated document redirects')
     }
     return { scenario, width, documents, counters: fixture.counters }
+  } catch (error) {
+    await shot('failure').catch(() => undefined)
+    await writeFile(resolve(output, `${scenario}-failure-${width}.json`), JSON.stringify({
+      message: error.message, documents, counters: fixture.counters, errors,
+      text: await destination.locator('body').innerText().catch(() => ''),
+    }, null, 2))
+    throw error
   } finally { fixture.close(); await context.close() }
 }
 
