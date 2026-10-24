@@ -9,7 +9,8 @@ import { matchesLandingEntryTarget } from '../src/services/landing-entry.js'
 import { issueTenantSessionHandoff, verifyTenantSessionHandoff } from '../src/services/tenant-session-handoff.js'
 import { readLandingTeams } from '../src/services/landing-teams.js'
 import { registerAuthRefreshRoute } from '../src/routes/auth-refresh.js'
-import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
+import { deriveRefreshTokenSuccessor, hashRefreshToken } from '../src/services/refresh-token-crypto.js'
+import { REFRESH_TOKEN_REPLAY_GRACE_MS } from '../src/services/refresh-token-family.js'
 import type { SignedInScope } from '../src/services/signed-in-scope.js'
 
 const SECRET = 'landing-entry-evaluation-secret'
@@ -24,7 +25,8 @@ const PROJECT = '66666666-6666-4666-8666-666666666666'
 const base = (): LandingEntry => ({ accountSlot: SLOT, userId: USER, familyId: FAMILY, sessionId: SESSION,
   tokenVersion: 2, expiresAt: Math.floor(Date.now() / 1000) + 300,
   canonicalOrigin: CANONICAL, targetHref: `${CANONICAL}/channels`, target: { kind: 'local', teamId: TEAM } })
-const entryDeps = { adminOrigin: CANONICAL, teamHostBaseDomain: undefined, resolveTeamAddress: async () => null }
+const entryDeps = { authSecret: SECRET, adminOrigin: CANONICAL,
+  teamHostBaseDomain: undefined, resolveTeamAddress: async () => null }
 
 function fixture() {
   const now = new Date()
@@ -87,6 +89,26 @@ test('a current descendant cookie admits only its original family, person, sessi
   }
   f.resetEpoch()
   assert.equal(await admitsLandingEntry(f.prisma, base(), 'rotated-cookie', entryDeps), false)
+})
+
+test('entry accepts only a cryptographically verified recent predecessor without rotating or revoking it', async () => {
+  const f = fixture()
+  const now = new Date()
+  const oldRaw = 'current-cookie'
+  const descendantRaw = deriveRefreshTokenSuccessor(oldRaw, SECRET)
+  const predecessor = { ...f.row, id: 'token-before-rotation', revokedAt: now, replacedById: f.row.id }
+  f.row.tokenHash = hashRefreshToken(descendantRaw)
+  f.prisma.refreshToken.findUnique = (async ({ where }: { where: { tokenHash?: string; id?: string } }) =>
+    [predecessor, f.row].find(row => row.id === where.id || row.tokenHash === where.tokenHash) ?? null) as never
+  assert.equal(await admitsLandingEntry(f.prisma, base(), oldRaw, entryDeps, now), true)
+  assert.equal(await admitsLandingEntry(f.prisma, base(), descendantRaw, entryDeps, now), true)
+  predecessor.revokedAt = new Date(now.getTime() - REFRESH_TOKEN_REPLAY_GRACE_MS - 1)
+  assert.equal(await admitsLandingEntry(f.prisma, base(), oldRaw, entryDeps, now), false)
+  assert.equal(await admitsLandingEntry(f.prisma, base(), descendantRaw, entryDeps, now), true,
+    'rejected entry does not revoke the healthy source family')
+  predecessor.revokedAt = now
+  f.row.tokenHash = hashRefreshToken('unrelated-cookie')
+  assert.equal(await admitsLandingEntry(f.prisma, base(), oldRaw, entryDeps, now), false)
 })
 
 test('revoked sessions, ended families and lost target membership never acquire an alternative account', async () => {

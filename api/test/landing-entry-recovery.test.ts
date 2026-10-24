@@ -48,7 +48,7 @@ const fixture = () => {
     tokenVersion: 2, expiresAt: Math.floor(Date.now() / 1000) + 300, canonicalOrigin: CANONICAL,
     targetHref: 'https://acme.nessie.works/design/channels',
     target: { kind: 'uoa', organizationId: identity.organizationId, teamId: identity.teamId } }
-  const deps = { adminOrigin: CANONICAL, teamHostBaseDomain: 'nessie.works',
+  const deps = { authSecret: SECRET, adminOrigin: CANONICAL, teamHostBaseDomain: 'nessie.works',
     resolveTeamAddress: async () => {
       if (failure === 'address') throw new UoaRosterUnavailableError('address transport unavailable')
       return { orgSlug: 'acme', teamSlug: 'design' }

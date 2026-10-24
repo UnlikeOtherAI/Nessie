@@ -7,7 +7,7 @@ import { isAuthSessionRevoked } from './auth-session-registry.js'
 import { loadUoaTeamDirectory, loadUserMemberships } from './auth.js'
 import { loadLocalSessionScope } from './local-session-scope.js'
 import { hashRefreshToken } from './refresh-token-crypto.js'
-import { refreshTokenSelect, type RefreshTokenRecord } from './refresh-token-family.js'
+import { readReplayDescendant, refreshTokenSelect, type RefreshTokenRecord } from './refresh-token-family.js'
 import { identityFromCredential, loadBoundUoaCredential, UoaRefreshBindingError } from './refresh-token-uoa.js'
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
 import { resolveUoaLocalSessionContext, UoaLocalSessionBindingError } from './uoa-session-context.js'
@@ -81,6 +81,21 @@ export const readLiveRefreshSession = async (
   if (!record || record.revokedAt || record.expiresAt <= now) return null
   if (await isAuthSessionRevoked(prisma, record.sessionId)) return null
   return record
+}
+
+/** Explicit entry may inspect the same recent predecessor ordinary refresh accepts. */
+export const readReplayableRefreshSession = async (
+  prisma: PrismaClient, rawToken: string, authSecret: string, now: Date,
+): Promise<RefreshTokenRecord | null> => {
+  const record = await prisma.refreshToken.findUnique({
+    where: { tokenHash: hashRefreshToken(rawToken) }, select: refreshTokenSelect,
+  }) as RefreshTokenRecord | null
+  if (!record || await isAuthSessionRevoked(prisma, record.sessionId)) return null
+  if (record.revokedAt || record.replacedById) {
+    const replay = await readReplayDescendant(prisma, { authSecret, root: record, rootRawToken: rawToken, now })
+    return replay.ok ? replay.record : null
+  }
+  return record.expiresAt > now ? record : null
 }
 
 /**

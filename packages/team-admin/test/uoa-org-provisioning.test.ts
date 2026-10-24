@@ -6,6 +6,8 @@ import type { PinnedFetch } from '@nessie/runtime'
 import {
   createUoaOrganisation,
   createUoaTeamTeam,
+  resolveUoaOrgAddress,
+  resolveUoaTeamAddress,
 } from '../src/uoa-org-provisioning.js'
 import { UoaRosterUnavailableError } from '../src/uoa-org-request.js'
 
@@ -213,5 +215,34 @@ test('creating a team uses user mode and keeps the caller organisation', async (
     assert.deepEqual(calls[0]?.body, { name: 'Design', join_creator: true })
     // User mode, so UOA applies its own owner/admin gate and per-user limits.
     assert.equal(calls[0]?.hasSubjectAssertion, true)
+  })
+})
+
+test('address reads preserve temporary failures and retry the same stable id after recovery', async () => {
+  await withUoaEnv(async () => {
+    for (const resolve of [
+      (transport: ReturnType<typeof deps>) => resolveUoaTeamAddress({ teamId: 'team_design' }, transport),
+      (transport: ReturnType<typeof deps>) => resolveUoaOrgAddress({ orgId: 'org_acme' }, transport),
+    ]) {
+      for (const [status, payload] of [
+        [408, { error: 'timeout' }], [429, { error: 'limited' }],
+        [400, { code: 'CONFIG_FETCH_FAILED' }], [400, { error: 'An error occurred' }],
+        [503, { error: 'unavailable' }],
+      ] as const) {
+        const calls: StubCall[] = []
+        const transport = deps(calls, [() => json(payload, status),
+          () => json({ team_slug: 'design', org_slug: 'acme' })])
+        await assert.rejects(resolve(transport), UoaRosterUnavailableError)
+        assert.ok(await resolve(transport))
+        assert.equal(calls.length, 2)
+        assert.equal(calls[0]?.url, calls[1]?.url, 'recovery checks the original id afresh')
+      }
+      for (const [status, payload] of [
+        [401, { code: 'INVALID_TOKEN' }], [403, { code: 'ACCESS_DENIED' }],
+        [404, { code: 'NOT_FOUND' }], [400, { code: 'SUBJECT_REVOKED' }],
+      ] as const) {
+        assert.equal(await resolve(deps([], [() => json(payload, status)])), null)
+      }
+    }
   })
 })
