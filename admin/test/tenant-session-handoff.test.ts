@@ -54,8 +54,10 @@ test('malformed explicit entries remain explicit refusals instead of ordinary ac
   t.mock.method(globalThis, 'fetch', async () => { requests += 1; throw new Error('Must not request') })
   for (const suffix of [
     '/login#nessie-entry=selector',
-    '/login?return=https%3A%2F%2Fnessie.works%2Fchannels#nessie-entry=selector',
     '/login?return=http%3A%2F%2Facme.nessie.works%2Fdesign#nessie-entry=selector',
+    '/login?return=javascript%3Aalert(1)#nessie-entry=selector',
+    '/login?return=%2Fchannels#nessie-entry=selector',
+    '/login?return=https%3A%2F%2Fuser%3Apassword%40nessie.works%2Fchannels#nessie-entry=selector',
     '/login?return=https%3A%2F%2Facme.nessie.works%2Fdesign#nessie-entry=one&nessie-entry=two',
     '/login?return=https%3A%2F%2Facme.nessie.works%2Fdesign#nessie-entry=one&nessie-handoff=two',
   ]) {
@@ -65,4 +67,24 @@ test('malformed explicit entries remain explicit refusals instead of ordinary ac
     await assert.rejects(redeemLandingEntry(incoming.selector, incoming.target), { status: 400 })
   }
   assert.equal(requests, 0)
+})
+
+test('local HTTP and HTTPS entry preserve the exact same-origin target for signed server admission', async t => {
+  const requests: unknown[] = []
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    requests.push(JSON.parse(String(init?.body)))
+    return new Response(JSON.stringify({ data: { token: 'local-session', accountSlot: '0123456789abcdef', me: {} } }))
+  })
+  for (const [origin, target] of [
+    ['http://localhost:5455', 'http://localhost:5455/channels'],
+    ['https://nessie.works', 'https://nessie.works/channels'],
+    ['https://nessie.works', 'https://NeSsIe.works:443/channels?tab=%2f#Part'],
+  ]) {
+    const incoming = readIncomingTenantSession(`${origin}/login?return=${encodeURIComponent(target)}#nessie-entry=selector`)
+    assert.ok(incoming?.kind === 'landing-entry')
+    assert.equal(incoming.target, target, 'do not normalize a value covered by the signature')
+    await redeemLandingEntry(incoming.selector, incoming.target)
+    assert.deepEqual(requests.at(-1), { landingEntry: 'selector', landingTarget: target })
+  }
+  assert.equal(requests.length, 3)
 })

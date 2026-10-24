@@ -2,7 +2,7 @@ import { AuthSessionApiError, createApiClient as createPublicClient, type Sessio
 import { createApiClient, getBaseUrl } from './api-client'
 import { loadStoredAccountSlot } from './storage'
 import { isNativeShell } from './tenant-navigation'
-import { parseTenantReturn, TENANT_RETURN_PARAM } from './tenant-return'
+import { TENANT_RETURN_PARAM } from './tenant-return'
 
 const FRAGMENT_KEY = 'nessie-handoff'
 const ENTRY_FRAGMENT_KEY = 'nessie-entry'
@@ -10,6 +10,18 @@ const ENTRY_FRAGMENT_KEY = 'nessie-entry'
 export type IncomingTenantSession =
   | { kind: 'handoff'; proof: string; cleanPath: string }
   | { kind: 'landing-entry'; selector: string; target: string | null; cleanPath: string }
+
+/** The server verifies the signed target; local entry may stay on its origin. */
+const landingTarget = (raw: string | undefined, currentOrigin: string): string | null => {
+  if (!raw) return null
+  try {
+    const target = new URL(raw)
+    if (target.username || target.password || (target.protocol !== 'https:' && target.protocol !== 'http:')) return null
+    if (target.protocol === 'http:' && target.origin !== currentOrigin) return null
+    // The signature binds the exact published value, not a normalized URL.
+    return raw
+  } catch { return null }
+}
 
 /** Fragments never reach the static server or a request's Referer. */
 export const tenantHandoffUrl = (href: string, proof: string): string => {
@@ -41,7 +53,7 @@ export const readIncomingTenantSession = (href: string | undefined): IncomingTen
     const returns = url.searchParams.getAll(TENANT_RETURN_PARAM)
     return { kind: 'landing-entry',
       selector: entries.length === 1 && !fragment.has(FRAGMENT_KEY) ? entries[0] : '',
-      target: returns.length === 1 ? parseTenantReturn(returns[0], url.origin)?.href ?? null : null,
+      target: returns.length === 1 ? landingTarget(returns[0], url.origin) : null,
       cleanPath: `${url.pathname}${url.search}${url.hash}` }
   }
   const handoff = readTenantHandoff(href)

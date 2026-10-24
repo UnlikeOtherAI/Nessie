@@ -165,6 +165,6 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const returning = Boolean(readTenantReturn()) && !isNativeShell()
     && !hasWebExternalAuthCallback(location.search)
     && (sessionState === 'loading' || sessionState === 'authenticated')
-  if (checkingReturn || returning) return <main className="p-6" role="status">{t('loadingTeam')}</main>
+  if (checkingReturn || returning) return <main className="p-6" role="status">{t('tenantPortal.openingTeam')}</main>
   return <>{children}</>
 }
