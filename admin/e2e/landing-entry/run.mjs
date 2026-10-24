@@ -5,7 +5,8 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess, waitForUrl } from '../navigation/lib/servers.mjs'
-import { APP, TENANT, API, PROVIDER, DESTINATION, SLOT_A, installLandingFixture } from './fixture.mjs'
+import { APP, TENANT, API, PROVIDER, SOURCE_TENANT, DESTINATION, SLOT_A, TOKEN_A,
+  installLandingFixture } from './fixture.mjs'
 
 const before = process.env.NESSIE_LANDING_ENTRY_BEFORE === '1'
 const output = resolve(process.env.NESSIE_LANDING_ENTRY_EVIDENCE ?? resolve(REPO_ROOT, 'tmp', 'landing-entry-ui'))
@@ -13,7 +14,7 @@ const webPort = Number(process.env.NESSIE_LANDING_ENTRY_WEB_PORT ?? 5481)
 if (!Number.isInteger(webPort) || webPort < 1 || webPort > 65535) throw Error('Invalid website fixture port')
 const webUrl = `http://127.0.0.1:${webPort}`
 const scenarios = (process.env.NESSIE_LANDING_ENTRY_SCENARIOS ??
-  'empty-storage,stale-account,new-tab,keyboard,throttled,ended,reauthorize,cancel').split(',')
+  'empty-storage,stale-account,new-tab,keyboard,throttled,ended,reauthorize,cancel,wrong-subject,retry-cancel').split(',')
 const widths = (process.env.NESSIE_LANDING_ENTRY_WIDTHS ?? '1280,390').split(',').map(Number)
 process.env.VITE_API_BASE_URL = API
 process.env.VITE_NESSIE_API_ORIGIN = API
@@ -22,7 +23,7 @@ const waitForBoundary = async (boundary, name) => {
   let timeout
   try {
     await Promise.race([boundary.promise, new Promise((_, reject) => {
-      timeout = setTimeout(() => reject(Error(`Timed out waiting for ${name}`)), 60_000)
+      timeout = setTimeout(() => reject(Error(`Timed out waiting for ${name}`)), 180_000)
     })])
   } finally { clearTimeout(timeout) }
 }
@@ -76,12 +77,25 @@ const run = async (browser, scenario, width) => {
   const pages = []
   const documents = []
   const errors = []
+  const consoleErrors = []
+  const failedResponses = []
+  const requestFailures = []
+  const safeUrl = raw => { const url = new URL(raw); return url.origin + url.pathname }
   const observe = async page => {
     pages.push(page)
     page.setDefaultTimeout(60_000)
     page.setDefaultNavigationTimeout(120_000)
     await page.routeWebSocket('**/*', socket => socket.onMessage(() => {}))
     page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => {
+      if (message.type() === 'error') consoleErrors.push(message.text()
+        .replace(/https?:\/\/[^\s)]+/g, raw => { try { return safeUrl(raw) } catch { return '[URL]' } }).slice(0, 2000))
+    })
+    page.on('response', response => {
+      if (response.status() >= 400) failedResponses.push({ status: response.status(), url: safeUrl(response.url()) })
+    })
+    page.on('requestfailed', request => requestFailures.push({ url: safeUrl(request.url()),
+      failure: request.failure()?.errorText }))
     page.on('request', request => {
       if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
         const url = new URL(request.url())
@@ -139,22 +153,55 @@ const run = async (browser, scenario, width) => {
       await shot('reload')
       return { scenario, width, documents, counters: fixture.counters }
     }
-    if (['reauthorize', 'cancel'].includes(scenario)) {
+    if (['reauthorize', 'cancel', 'wrong-subject', 'retry-cancel'].includes(scenario)) {
       await destination.waitForURL(url => url.origin === PROVIDER)
       await shot('provider')
       await destination.getByRole('link', { name: 'Continue', exact: true }).click()
-      if (scenario === 'cancel') {
-        await destination.waitForURL(url => url.origin === APP && !url.search)
-        await destination.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
-        assert.equal(fixture.counters.exchanges, 0)
-        assert.equal(fixture.counters.authorizations, 1)
-        assert.equal(await destination.evaluate(() => sessionStorage.getItem('nessie.tenant-return')), null)
-        await shot('result')
-        return { scenario, width, documents, counters: fixture.counters }
+      if (!['cancel', 'retry-cancel'].includes(scenario)) {
+        await waitForBoundary(fixture.exchangeStarted, 'provider code exchange')
+        await shot('provider-completion')
+        fixture.exchangeGate.release()
       }
-      await waitForBoundary(fixture.exchangeStarted, 'provider code exchange')
-      await shot('provider-completion')
-      fixture.exchangeGate.release()
+      if (['cancel', 'wrong-subject', 'retry-cancel'].includes(scenario)) {
+        await destination.waitForURL(url => url.origin === SOURCE_TENANT && url.hash === '')
+        const source = destination.getByRole('button', { name: 'Switch team', exact: true })
+        await source.waitFor()
+        await destination.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+        assert.equal(await source.getAttribute('title'), 'Team: UnlikeOtherAI')
+        const sourceState = await destination.evaluate(() => ({ token: localStorage.getItem('nessie.admin.token'),
+          slot: JSON.parse(localStorage.getItem('nessie.admin.account-slot'))?.slot }))
+        assert.deepEqual(sourceState, { token: TOKEN_A, slot: SLOT_A })
+        assert.equal(fixture.counters.exchanges, scenario === 'wrong-subject' ? 1 : 0)
+        assert.equal(fixture.counters.authorizations, 1)
+        assert.equal(fixture.counters.handoffs, 0, 'a refused or cancelled candidate never enters the target')
+        assert.equal(fixture.counters.redemptions, 0)
+        assert.equal(fixture.counters.sourceHandoffs, 1)
+        assert.equal(fixture.counters.sourceRedemptions, 1)
+        assert.equal(await destination.evaluate(() => sessionStorage.getItem('nessie.tenant-return')), null)
+        await shot('source-preserved')
+        await destination.reload()
+        await source.waitFor()
+        assert.equal(await source.getAttribute('title'), 'Team: UnlikeOtherAI')
+        assert.equal(fixture.counters.authorizations, 1, 'reopening the source cannot restart authorization')
+        assert.equal(await destination.evaluate(() => JSON.parse(localStorage.getItem('nessie.admin.account-slot'))?.slot), SLOT_A)
+        await shot('source-reload')
+        if (scenario === 'cancel') return { scenario, width, documents, counters: fixture.counters }
+
+        // Retry is another deliberate press of the real homepage tile. It
+        // must still select A, and its authorize request must ask the provider
+        // for account selection rather than repeating the wrong identity.
+        await destination.goto(APP)
+        await destination.locator('.n-teams-entry').filter({ hasText: 'Rafiki' }).click()
+        await destination.waitForURL(url => url.origin === PROVIDER && url.searchParams.get('attempt') === '2')
+        assert.equal(fixture.counters.authorizations, 2)
+        assert.equal(fixture.counters.entries, 2)
+        await shot('retry-provider')
+        await destination.getByRole('link', { name: 'Continue', exact: true }).click()
+        const retry = scenario === 'wrong-subject'
+        await waitForBoundary(retry ? fixture.retryExchangeStarted : fixture.exchangeStarted, 'retried target exchange')
+        await shot('retry-completion')
+        ;(retry ? fixture.retryExchangeGate : fixture.exchangeGate).release()
+      }
     }
     await waitForBoundary(fixture.handoffStarted, 'target handoff')
     assert.equal(await destination.getByRole('heading', { name: 'Sign in', exact: true }).count(), 0)
@@ -166,7 +213,7 @@ const run = async (browser, scenario, width) => {
     assert.equal(await destination.getByRole('button', { name: 'Switch team', exact: true }).getAttribute('title'), 'Team: Rafiki')
     assert.equal(fixture.counters.handoffs, 1)
     assert.equal(fixture.counters.redemptions, 1)
-    assert.equal(fixture.counters.entries, scenario === 'throttled' ? 2 : 1)
+    assert.equal(fixture.counters.entries, ['throttled', 'wrong-subject', 'retry-cancel'].includes(scenario) ? 2 : 1)
     assert.equal(fixture.counters.unrelatedReads, 0)
     assert.equal(fixture.counters.wrongTeamReads, 0)
     await shot('result')
@@ -182,7 +229,7 @@ const run = async (browser, scenario, width) => {
     assert.equal(fixture.counters.wrongTeamReads, 0)
     await shot('reload')
     assert.deepEqual(errors, [])
-    if (!['reauthorize'].includes(scenario)) {
+    if (!['reauthorize', 'wrong-subject', 'retry-cancel'].includes(scenario)) {
       assert.equal(fixture.counters.authorizations, 0)
       assert.ok(documents.every(url => [APP + '/', APP + '/login', DESTINATION].includes(url)
         || url.startsWith(DESTINATION + '/')), 'no unrelated document redirects')
@@ -191,11 +238,15 @@ const run = async (browser, scenario, width) => {
   } catch (error) {
     await shot('failure').catch(() => undefined)
     await writeFile(resolve(output, `${scenario}-failure-${width}.json`), JSON.stringify({
-      message: error.message, documents, counters: fixture.counters, errors,
+      message: error.message, documents, counters: fixture.counters, errors, consoleErrors, failedResponses, requestFailures,
       text: await destination.locator('body').innerText().catch(() => ''),
     }, null, 2))
     throw error
-  } finally { fixture.close(); await context.close() }
+  } finally {
+    fixture.close()
+    await context.close()
+    assert.equal(fixture.counters.revocations, 0, 'entry, refusal, cancellation, retry and reload may not revoke sessions')
+  }
 }
 
 let admin

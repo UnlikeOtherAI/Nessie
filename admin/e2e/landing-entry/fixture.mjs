@@ -6,6 +6,8 @@ export const TENANT = 'https://rafiki.nessie.test'
 export const API = 'https://api.nessie.test'
 export const PROVIDER = 'https://identity.nessie.test'
 export const DESTINATION = `${TENANT}/rafiki/channels`
+export const SOURCE_TENANT = 'https://unlikeotherai.nessie.test'
+export const SOURCE_DESTINATION = `${SOURCE_TENANT}/unlikeotherai/channels`
 export const SLOT_A = '0123456789abcdef'
 export const SLOT_B = 'fedcba9876543210'
 const jwt = team => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
@@ -25,14 +27,17 @@ const deferred = () => {
 
 /** Only HTTP answers are synthetic. Both homepage and destination run their real applications. */
 export const installLandingFixture = async ({ context, scenario, before, proxy }) => {
-  const needsAuthorization = ['reauthorize', 'cancel'].includes(scenario)
+  const needsAuthorization = ['reauthorize', 'cancel', 'wrong-subject', 'retry-cancel'].includes(scenario)
   let serverTeam = needsAuthorization ? 'source' : 'target'
   const counters = { entries: 0, handoffs: 0, redemptions: 0, unrelatedReads: 0,
-    ordinaryRefreshes: 0, authorizations: 0, exchanges: 0, wrongTeamReads: 0 }
+    ordinaryRefreshes: 0, authorizations: 0, exchanges: 0, wrongTeamReads: 0,
+    sourceHandoffs: 0, sourceRedemptions: 0, revocations: 0 }
   const entryGate = deferred()
   const entryStarted = deferred()
   const exchangeGate = deferred()
   const exchangeStarted = deferred()
+  const retryExchangeGate = deferred()
+  const retryExchangeStarted = deferred()
   const handoffGate = deferred()
   const handoffStarted = deferred()
   let closing = false
@@ -78,11 +83,18 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(request) })
       const headers = await request.allHeaders()
       const path = url.pathname
+      // Entry, cancellation and retry may not revoke any current or unrelated
+      // sign-in. Reject before the generic fixture can hide such a mutation.
+      if (path.startsWith('/api/auth/') && (request.method() === 'DELETE'
+        || /\/(?:logout|session-end|end-session|signout|sign-out)(?:[-/]|$)/.test(path))) {
+        counters.revocations++
+        return refusal(route, 'UNEXPECTED_SESSION_REVOCATION', 403)
+      }
       if (path === '/api/auth/landing-teams') return json(route, { teams: [
         { label: 'Rafiki', orgName: 'Rafiki', active: !needsAuthorization, href: DESTINATION,
           entryHref: entryHref.href },
         { label: 'UnlikeOtherAI', orgName: 'UnlikeOtherAI', active: needsAuthorization,
-          href: 'https://unlikeotherai.nessie.test/unlikeotherai/channels', entryHref: null },
+          href: SOURCE_DESTINATION, entryHref: null },
       ] })
       if (path === '/api/auth/me') {
         if (headers.authorization === `Bearer ${TOKEN_B}`) counters.unrelatedReads++
@@ -112,6 +124,14 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
           return json(route, payload())
         }
         if (body?.handoff) {
+          if (body.handoff === 'synthetic-source-account-handoff') {
+            counters.sourceRedemptions++
+            assert.equal(headers.origin, SOURCE_TENANT)
+            assert.equal(serverTeam, 'source')
+            assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
+            assert.equal(headers['x-nessie-account-slot'], undefined)
+            return json(route, payload())
+          }
           counters.redemptions++
           assert.equal(body.handoff, 'synthetic-selected-account-handoff')
           assert.equal(headers.origin, TENANT)
@@ -126,8 +146,14 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
         return refusal(route, 'SSO_TEAM_REAUTH_REQUIRED', 403)
       }
       if (path === '/api/auth/tenant-handoff') {
-        counters.handoffs++
         assert.equal(headers['x-nessie-account-slot'], SLOT_A)
+        if (request.postDataJSON().targetOrigin === SOURCE_TENANT) {
+          counters.sourceHandoffs++
+          assert.equal(serverTeam, 'source', 'cancel/refusal preserves the original team')
+          assert.equal(headers.authorization, `Bearer ${TOKEN_A}`)
+          return json(route, { proof: 'synthetic-source-account-handoff' })
+        }
+        counters.handoffs++
         assert.equal(headers.authorization, `Bearer ${TOKEN_TARGET}`)
         assert.equal(serverTeam, 'target', 'no handoff before exact-target authorization')
         assert.equal(request.postDataJSON().targetOrigin, TENANT)
@@ -146,36 +172,55 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
         counters.authorizations++
         assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
         assert.equal(url.searchParams.get('teamHint'), TARGET.teamId)
-        return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
+        assert.equal(url.searchParams.get('prompt'), counters.authorizations === 1 ? null : 'select_account')
+        assert.ok(counters.authorizations <= (['wrong-subject', 'retry-cancel'].includes(scenario) ? 2 : 1),
+          'failure/cancellation must not automatically relaunch authorization')
+        return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}&attempt=${counters.authorizations}` })
       }
       if (path === '/api/auth/session') {
         counters.exchanges++
+        assert.equal(headers.authorization, `Bearer ${TOKEN_A}`, 'recovery remains bound to the source account')
+        assert.equal(headers['x-nessie-account-slot'], SLOT_A)
         assert.deepEqual(request.postDataJSON().expectedTeam,
           { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
-        exchangeStarted.release()
-        await exchangeGate.promise
+        const retry = scenario === 'wrong-subject' && counters.exchanges === 2
+        ;(retry ? retryExchangeStarted : exchangeStarted).release()
+        await (retry ? retryExchangeGate : exchangeGate).promise
+        if (scenario === 'wrong-subject' && counters.exchanges === 1) {
+          assert.equal(serverTeam, 'source')
+          return refusal(route, 'TEAM_IDENTITY_MISMATCH', 401)
+        }
         serverTeam = 'target'
         return json(route, payload())
       }
+      const sourceHost = url.searchParams.get('host') === new URL(SOURCE_TENANT).hostname
       if (path === '/api/hosts/resolve') return json(route, url.searchParams.get('host') === 'nessie.test'
         ? { kind: null, teamHostBaseDomain: 'nessie.test', signInOrigin: APP }
-        : { kind: 'organisation', organisation: { externalOrgId: TARGET.organizationId, name: 'Rafiki', slug: 'rafiki' },
+        : { kind: 'organisation', organisation: sourceHost
+          ? { externalOrgId: SOURCE.organizationId, name: 'UnlikeOtherAI', slug: 'unlikeotherai' }
+          : { externalOrgId: TARGET.organizationId, name: 'Rafiki', slug: 'rafiki' },
           signInOrigin: APP })
       if (path === '/api/hosts/team') return json(route, { team: {
-        externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId } })
-      if (path === '/api/hosts/address') return json(route, { url: `${TENANT}/rafiki` })
+        externalOrgId: sourceHost ? SOURCE.organizationId : TARGET.organizationId,
+        externalTeamId: sourceHost ? SOURCE.teamId : TARGET.teamId } })
+      if (path === '/api/hosts/address') return json(route, {
+        url: url.searchParams.get('teamId') === SOURCE.teamId ? `${SOURCE_TENANT}/unlikeotherai` : `${TENANT}/rafiki` })
       if (headers.authorization === `Bearer ${TOKEN_B}`) counters.unrelatedReads++
-      if (serverTeam !== 'target' && /\/api\/(channels|projects|threads)/.test(path)) counters.wrongTeamReads++
+      const owner = new URL(request.frame().url()).origin
+      if (/\/api\/(channels|projects|threads)/.test(path) && (owner === APP
+        || (owner === TENANT && serverTeam !== 'target')
+        || (owner === SOURCE_TENANT && serverTeam !== 'source'))) counters.wrongTeamReads++
       return product.respond({ request: () => request, fulfill: options => route.fulfill({
         ...options, headers: { ...options.headers, ...cors(request) } }) })
     }
     if (url.origin === PROVIDER) {
       const params = new URLSearchParams({ state: url.searchParams.get('state') })
-      params.set(scenario === 'cancel' ? 'error' : 'code', scenario === 'cancel' ? 'access_denied' : 'fixture-code')
+      const cancelled = scenario === 'cancel' || (scenario === 'retry-cancel' && url.searchParams.get('attempt') === '1')
+      params.set(cancelled ? 'error' : 'code', cancelled ? 'access_denied' : 'fixture-code')
       return route.fulfill({ contentType: 'text/html', body:
         `<h1>Identity provider fixture</h1><a href="${APP}/login?${params}">Continue</a>` })
     }
-    if ([APP, TENANT].includes(url.origin)) {
+    if ([APP, TENANT, SOURCE_TENANT].includes(url.origin)) {
       try { return await proxy(route) } catch (error) {
         if (!closing) throw error
         return route.abort().catch(() => undefined)
@@ -183,6 +228,7 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
     }
     return route.abort()
   })
-  return { counters, entryGate, entryStarted, exchangeGate, exchangeStarted, handoffGate, handoffStarted,
-    close: () => { closing = true; entryGate.release(); exchangeGate.release(); handoffGate.release() } }
+  return { counters, entryGate, entryStarted, exchangeGate, exchangeStarted, retryExchangeGate, retryExchangeStarted,
+    handoffGate, handoffStarted,
+    close: () => { closing = true; entryGate.release(); exchangeGate.release(); retryExchangeGate.release(); handoffGate.release() } }
 }
