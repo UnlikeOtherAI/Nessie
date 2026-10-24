@@ -10,6 +10,12 @@ suites never in CI, Playwright headless) are in
 
 ## Homepage team links
 
+Run `DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/web` for the
+website's render-free cookie, link, embed and landing-response unit tests.
+React rendering tests use `pnpm --filter @nessie/web test:ui` locally; the
+ordinary `test` command includes only `*.test.ts`, while `test:ui` includes
+`*.test.tsx`. Keep these suites separate so rendering never enters CI.
+
 Run `pnpm --filter @nessie/web test:e2e:team-links` locally and headless for
 changes to the signed-in team cards or adjacent hero geometry. It checks every
 card's pointer targets, hover, click/tap destinations and keyboard navigation
