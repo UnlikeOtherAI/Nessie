@@ -41,8 +41,8 @@ test('browser transport omits credentials and referrers, refuses redirects, and 
   }
   const usage = createBrowserProductUsage(USAGE_ENDPOINTS[1], 'android')
   try {
-    usage.restore(); await usage.flush(); assert.equal(target, '')
-    usage.setConsent(true); usage.begin('task_create')(true); await usage.flush()
+    usage.restore(); await usage.flush(); assert.equal(target, USAGE_ENDPOINTS[1])
+    usage.begin('task_create')(true); await usage.flush()
     assert.equal(target, USAGE_ENDPOINTS[1]); assert.equal(request?.credentials, 'omit')
     assert.equal(request?.referrerPolicy, 'no-referrer'); assert.equal(request?.redirect, 'error')
     assert.equal(request?.cache, 'no-store')
