@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:product-usage": "node scripts/run-tests.mjs unit test/product-usage.test.ts test/product-usage-browser.test.ts test/entry-document-csp.test.ts",
+    "test:e2e:product-usage": "node e2e/product-usage/run.mjs",
     "test:agent-install-draft": "node scripts/run-tests.mjs unit test/agent-store-install-view.test.ts",
     "test:e2e:legacy-trigger-context": "node e2e/navigation/legacy-trigger-context.mjs",
     "test:e2e:channel-files": "node e2e/dashboard-designer/files.mjs",
