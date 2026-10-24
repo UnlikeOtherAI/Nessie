@@ -36,6 +36,42 @@ const storage: PkceStorage = (() => {
 export const completedExternalAuthCallbackCache =
   createCompletedExternalAuthCallbackCache(storage)
 
+type TeamAuthorizationIntent = { providerId: string; targetTeam?: PendingExternalAuthTarget }
+type TeamAuthorizationRetry = { providerId: string; targetTeam: PendingExternalAuthTarget }
+const TEAM_RETRY_KEY = 'nessie.team-authorization-retry'
+let retryMemory: TeamAuthorizationRetry | null | undefined
+
+const readTeamAuthorizationRetry = (): TeamAuthorizationRetry | null => {
+  if (retryMemory !== undefined) return retryMemory
+  try {
+    const raw = storage.getItem(TEAM_RETRY_KEY)
+    if (!raw) return null
+    const value = JSON.parse(raw) as Partial<TeamAuthorizationRetry> | null
+    return value && typeof value.providerId === 'string' && typeof value.targetTeam?.organizationId === 'string'
+      && typeof value.targetTeam.teamId === 'string' ? value as TeamAuthorizationRetry : null
+  } catch { return null }
+}
+
+const matchesRetry = (intent: TeamAuthorizationIntent): boolean => {
+  const retry = readTeamAuthorizationRetry()
+  return Boolean(retry && intent.targetTeam && retry.providerId === intent.providerId
+    && retry.targetTeam.organizationId === intent.targetTeam.organizationId
+    && retry.targetTeam.teamId === intent.targetTeam.teamId)
+}
+
+/** A refused/cancelled target must not silently reopen the same provider account. */
+export const rememberTeamAuthorizationRetry = (intent: TeamAuthorizationIntent): void => {
+  if (!intent.targetTeam) return
+  retryMemory = { providerId: intent.providerId, targetTeam: { ...intent.targetTeam } }
+  try { storage.setItem(TEAM_RETRY_KEY, JSON.stringify(retryMemory)) } catch { /* Keep this document's choice. */ }
+}
+
+export const clearTeamAuthorizationRetry = (intent: TeamAuthorizationIntent): void => {
+  if (!matchesRetry(intent)) return
+  retryMemory = null
+  try { storage.removeItem(TEAM_RETRY_KEY) } catch { /* Selection remains safe if a stale marker survives. */ }
+}
+
 export const beginExternalAuth = (input: {
   addAccount?: boolean
   origin?: string
@@ -53,6 +89,7 @@ export const beginExternalAuth = (input: {
     ?? (typeof window === 'undefined' ? undefined : window.location.origin)
   return coreBeginExternalAuth({
     ...(input.addAccount ? { addAccount: true } : {}),
+    ...(matchesRetry(input) ? { selectAccount: true } : {}),
     baseUrl: getBaseUrl(),
     origin,
     providerId: input.providerId,
