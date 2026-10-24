@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+
+export const APP = 'https://nessie.test'
+export const TENANT = 'https://rafiki.nessie.test'
+export const API = 'https://api.nessie.test'
+export const PROVIDER = 'https://identity.nessie.test'
+export const DESTINATION = `${TENANT}/rafiki/channels`
+export const SLOT_A = '0123456789abcdef'
+export const SLOT_B = 'fedcba9876543210'
+const jwt = team => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
+  exp: Math.floor(Date.now() / 1000) + 3600, team,
+})).toString('base64url')}.fixture`
+export const TOKEN_A = jwt('selected-source')
+export const TOKEN_TARGET = jwt('rafiki')
+export const TOKEN_B = jwt('unrelated-account')
+const TARGET_ID = '99999999-9999-4999-8999-999999999999'
+const SOURCE = { organizationId: 'source-org', teamId: 'source', label: 'UnlikeOtherAI' }
+const TARGET = { organizationId: 'rafiki-org', teamId: 'rafiki', label: 'Rafiki' }
+const deferred = () => {
+  let release
+  const promise = new Promise(resolve => { release = resolve })
+  return { promise, release }
+}
+
+/** Only HTTP answers are synthetic. Both homepage and destination run their real applications. */
+export const installLandingFixture = async ({ context, scenario, before, proxy }) => {
+  const needsAuthorization = ['reauthorize', 'cancel'].includes(scenario)
+  let serverTeam = needsAuthorization ? 'source' : 'target'
+  const counters = { entries: 0, handoffs: 0, redemptions: 0, unrelatedReads: 0,
+    ordinaryRefreshes: 0, authorizations: 0, exchanges: 0, wrongTeamReads: 0 }
+  const entryGate = deferred()
+  const entryStarted = deferred()
+  const exchangeGate = deferred()
+  const exchangeStarted = deferred()
+  const handoffGate = deferred()
+  const handoffStarted = deferred()
+  let closing = false
+  let throttledAt = 0
+  const product = createSidebarMenuFixtures({ session: me => ({ ...me,
+    auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
+    context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_ID : ids.team },
+    uoaTeams: [{ ...SOURCE, active: serverTeam === 'source' }, { ...TARGET, active: serverTeam === 'target' }],
+  }) })
+  const entryHref = new URL('/login', APP)
+  entryHref.searchParams.set('return', DESTINATION)
+  entryHref.hash = 'nessie-entry=synthetic-selected-account-entry'
+  const cors = request => ({
+    'access-control-allow-origin': request.headers().origin ?? APP,
+    'access-control-allow-credentials': 'true', 'access-control-expose-headers': 'Retry-After',
+    'access-control-allow-headers': 'authorization,content-type,x-nessie-account-slot',
+    'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS',
+  })
+  const json = (route, data) => route.fulfill({ json: { data }, headers: cors(route.request()) })
+  const refusal = (route, code = 'LANDING_ENTRY_INVALID', status = 401) => route.fulfill({
+    status, json: { error: { code, message: 'This sign-in could not open the requested team.' } },
+    headers: cors(route.request()),
+  })
+  const payload = () => ({ me: product.me(), token: serverTeam === 'target' ? TOKEN_TARGET : TOKEN_A,
+    accountSlot: SLOT_A })
+  await context.addCookies([
+    { name: `nessie_refresh_${SLOT_A}`, value: 'family-a-cookie' },
+    { name: `nessie_refresh_${SLOT_B}`, value: 'family-b-cookie' },
+    { name: 'nessie_refresh', value: 'unrelated-legacy-cookie' },
+  ].map(cookie => ({ ...cookie, domain: 'api.nessie.test', path: '/api/auth',
+    secure: true, httpOnly: true, sameSite: 'None' })))
+  if (scenario === 'stale-account') await context.addInitScript(({ app, tenant, token, slot }) => {
+    if (![app, tenant].includes(location.origin) || sessionStorage.getItem('fixture-seeded')) return
+    sessionStorage.setItem('fixture-seeded', '1')
+    localStorage.setItem('nessie.admin.token', token)
+    localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token, mode: 'renewable' }))
+    localStorage.setItem('nessie.admin.account-slot', JSON.stringify({ token, slot }))
+  }, { app: APP, tenant: TENANT, token: TOKEN_B, slot: SLOT_B })
+  await context.route('**/*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin === API) {
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(request) })
+      const headers = await request.allHeaders()
+      const path = url.pathname
+      if (path === '/api/auth/landing-teams') return json(route, { teams: [
+        { label: 'Rafiki', orgName: 'Rafiki', active: !needsAuthorization, href: DESTINATION,
+          entryHref: entryHref.href },
+        { label: 'UnlikeOtherAI', orgName: 'UnlikeOtherAI', active: needsAuthorization,
+          href: 'https://unlikeotherai.nessie.test/unlikeotherai/channels', entryHref: null },
+      ] })
+      if (path === '/api/auth/me') {
+        if (headers.authorization === `Bearer ${TOKEN_B}`) counters.unrelatedReads++
+        if (![TOKEN_A, TOKEN_TARGET].some(token => headers.authorization === `Bearer ${token}`)) return refusal(route)
+        return json(route, product.me())
+      }
+      if (path === '/api/auth/refresh') {
+        const body = request.postDataJSON()
+        if (body?.landingEntry) {
+          counters.entries++
+          assert.equal(headers.origin, APP)
+          assert.equal(body.landingTarget, DESTINATION)
+          assert.equal(body.landingEntry, 'synthetic-selected-account-entry')
+          assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
+          assert.equal(headers['x-nessie-account-slot'], undefined)
+          assert.equal(new URL(request.frame().url()).hash, '', 'entry selector removed before redemption')
+          entryStarted.release()
+          await entryGate.promise
+          if (scenario === 'ended') return refusal(route)
+          if (scenario === 'throttled' && counters.entries === 1) {
+            throttledAt = Date.now()
+            return route.fulfill({ status: 429, json: { error: { code: 'RATE_LIMITED' } },
+              headers: { ...cors(request), 'retry-after': '2' } })
+          }
+          if (scenario === 'throttled') assert.ok(Date.now() - throttledAt >= 2000)
+          return json(route, payload())
+        }
+        if (body?.handoff) {
+          counters.redemptions++
+          assert.equal(body.handoff, 'synthetic-selected-account-handoff')
+          assert.equal(headers.origin, TENANT)
+          assert.equal(new URL(request.frame().url()).hash, '')
+          assert.equal(serverTeam, 'target')
+          return json(route, payload())
+        }
+        counters.ordinaryRefreshes++
+        if (before) { entryStarted.release(); await entryGate.promise }
+        if (headers['x-nessie-account-slot'] === SLOT_A && !before) return json(route, payload())
+        return refusal(route, 'SSO_TEAM_REAUTH_REQUIRED', 403)
+      }
+      if (path === '/api/auth/tenant-handoff') {
+        counters.handoffs++
+        assert.equal(headers['x-nessie-account-slot'], SLOT_A)
+        assert.equal(serverTeam, 'target', 'no handoff before exact-target authorization')
+        assert.equal(request.postDataJSON().targetOrigin, TENANT)
+        handoffStarted.release()
+        await handoffGate.promise
+        return json(route, { proof: 'synthetic-selected-account-handoff' })
+      }
+      if (path === '/api/auth/providers') return json(route, [
+        { providerId: 'uoa', type: 'uoa', label: 'Continue with UOA', enabled: true, autoRedirect: false },
+      ])
+      if (path === '/api/auth/uoa/team') {
+        assert.equal(request.postDataJSON().teamId, TARGET.teamId)
+        return refusal(route, 'INTERACTION_REQUIRED', 403)
+      }
+      if (path === '/api/auth/providers/uoa/authorize') {
+        counters.authorizations++
+        assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
+        assert.equal(url.searchParams.get('teamHint'), TARGET.teamId)
+        return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
+      }
+      if (path === '/api/auth/session') {
+        counters.exchanges++
+        assert.deepEqual(request.postDataJSON().expectedTeam,
+          { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        exchangeStarted.release()
+        await exchangeGate.promise
+        serverTeam = 'target'
+        return json(route, payload())
+      }
+      if (path === '/api/hosts/resolve') return json(route, url.searchParams.get('host') === 'nessie.test'
+        ? { kind: null, teamHostBaseDomain: 'nessie.test', signInOrigin: APP }
+        : { kind: 'organisation', organisation: { externalOrgId: TARGET.organizationId, name: 'Rafiki', slug: 'rafiki' },
+          signInOrigin: APP })
+      if (path === '/api/hosts/team') return json(route, { team: {
+        externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId } })
+      if (path === '/api/hosts/address') return json(route, { url: `${TENANT}/rafiki` })
+      if (headers.authorization === `Bearer ${TOKEN_B}`) counters.unrelatedReads++
+      if (serverTeam !== 'target' && /\/api\/(channels|projects|threads)/.test(path)) counters.wrongTeamReads++
+      return product.respond({ request: () => request, fulfill: options => route.fulfill({
+        ...options, headers: { ...options.headers, ...cors(request) } }) })
+    }
+    if (url.origin === PROVIDER) {
+      const params = new URLSearchParams({ state: url.searchParams.get('state') })
+      params.set(scenario === 'cancel' ? 'error' : 'code', scenario === 'cancel' ? 'access_denied' : 'fixture-code')
+      return route.fulfill({ contentType: 'text/html', body:
+        `<h1>Identity provider fixture</h1><a href="${APP}/login?${params}">Continue</a>` })
+    }
+    if ([APP, TENANT].includes(url.origin)) {
+      try { return await proxy(route) } catch (error) {
+        if (!closing) throw error
+        return route.abort().catch(() => undefined)
+      }
+    }
+    return route.abort()
+  })
+  return { counters, entryGate, entryStarted, exchangeGate, exchangeStarted, handoffGate, handoffStarted,
+    close: () => { closing = true; entryGate.release(); exchangeGate.release(); handoffGate.release() } }
+}

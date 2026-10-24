@@ -26,6 +26,34 @@ The local headless browser journey is:
 pnpm --filter @nessie/admin test:e2e:tenant-handoff
 ```
 
+The homepage-to-app regression runs both actual applications, with synthetic
+answers only at the HTTP API/provider boundary:
+
+```sh
+pnpm --filter @nessie/admin test:e2e:landing-entry
+```
+
+It starts this worktree's admin on its resolved port and a separate website
+server (`NESSIE_LANDING_ENTRY_WEB_PORT`, default 5481), refusing occupied ports.
+Two named HttpOnly accounts and an unrelated legacy cookie exist at the API
+origin. Healthy cases start with empty browser storage or a conflicting account
+on both app origins. A normal click, keyboard activation and new-tab activation
+must adopt the clicked account, enter the exact team, redeem one final handoff,
+and preserve the selection on reload without another login. The canonical
+loading state cannot expose a sign-in form or race into the previous team.
+Other cases cover a throttled selector, ended source, genuine target
+reauthorization, and cancellation without restarting authorization.
+
+`NESSIE_LANDING_ENTRY_SCENARIOS` and `NESSIE_LANDING_ENTRY_WIDTHS` narrow the run;
+the defaults cover all scenarios at 1280 and 390px. Set
+`NESSIE_LANDING_ENTRY_EVIDENCE` to an absolute durable output directory.
+`NESSIE_LANDING_ENTRY_BEFORE=1` runs the same journey against the base revision
+and captures its direct-link refusal. Screenshots cover the homepage, opening,
+provider where required, destination/refusal and reload. The JSON report records
+only document origins/paths and counters, never proof or OAuth query values.
+This suite is local-only. The old public website link test's substituted
+destination HTML is not evidence of authenticated entry.
+
 Use this worktree's normal `NESSIE_ADMIN_PORT`/`NESSIE_API_PORT` resolver and
 an available pair. It starts the actual Vite admin, verifies readiness and
 stops its own server afterward. Synthetic HTTPS origins serve that actual

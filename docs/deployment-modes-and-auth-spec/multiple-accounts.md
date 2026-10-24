@@ -76,7 +76,9 @@ signed-in account's teams in one list.
   it: the web push service worker renders pushes only for the active user, and
   the native shell re-registers its device for the account it switched to. A
   team host (`<team>.<org>.<base>`) switches teams within the current account;
-  opening another account's team host does not switch accounts yet.
+  opening a bare team host does not choose another account. Homepage team links
+  carry the exact account selection through the canonical entry before opening
+  the tenant, including when neither origin has stored account selection.
   An explicit browser team switch and a canonical sign-in return carry the
   chosen sign-in to a new origin through a 60-second server-issued fragment
   proof. Redemption requires that exact sign-in's existing HttpOnly API cookie
