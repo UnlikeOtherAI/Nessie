@@ -1,14 +1,39 @@
 import type { PrismaClient } from '@prisma/client'
 import type { MeMembership, MeResponse, UoaSessionIdentity } from '@nessie/schemas'
+import { isUoaAuthorizationUnavailableRejection, UoaOrgRequestRejectedError,
+  UoaOrgRequestUnavailableError } from '@nessie/runtime'
 
 import { isAuthSessionRevoked } from './auth-session-registry.js'
 import { loadUoaTeamDirectory, loadUserMemberships } from './auth.js'
 import { loadLocalSessionScope } from './local-session-scope.js'
 import { hashRefreshToken } from './refresh-token-crypto.js'
 import { refreshTokenSelect, type RefreshTokenRecord } from './refresh-token-family.js'
-import { identityFromCredential, loadBoundUoaCredential } from './refresh-token-uoa.js'
+import { identityFromCredential, loadBoundUoaCredential, UoaRefreshBindingError } from './refresh-token-uoa.js'
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
-import { resolveUoaLocalSessionContext } from './uoa-session-context.js'
+import { resolveUoaLocalSessionContext, UoaLocalSessionBindingError } from './uoa-session-context.js'
+import { UoaSessionAdmissionError } from './uoa-session-admission.js'
+
+/** A failed live authority read must not be presented as an ended sign-in. */
+export class SignedInScopeUnavailableError extends Error {
+  constructor(cause: unknown) {
+    super('The current sign-in could not be verified.', { cause })
+    this.name = 'SignedInScopeUnavailableError'
+  }
+}
+
+const refuseOrThrow = (error: unknown): null => {
+  if (error instanceof UoaSessionAdmissionError) {
+    if (error.reason === 'refused') return null
+    throw new SignedInScopeUnavailableError(error)
+  }
+  if (error instanceof UoaOrgRequestUnavailableError) throw new SignedInScopeUnavailableError(error)
+  if (error instanceof UoaOrgRequestRejectedError) {
+    if (isUoaAuthorizationUnavailableRejection(error)) throw new SignedInScopeUnavailableError(error)
+    return null
+  }
+  if (error instanceof UoaRefreshBindingError || error instanceof UoaLocalSessionBindingError) return null
+  throw error
+}
 
 /** The team a refresh of a sign-in lands on. */
 export type SignedInContext = {
@@ -86,13 +111,14 @@ export const isRefreshSignInEnded = async (
 
 /**
  * The scope of a live sign-in, read the way `GET /api/auth/me` reads it for
- * the signed-in person. `null` is a UOA session the refresh route would refuse
- * to renew, which every caller treats as signed out.
+ * the signed-in person. Listing is best effort; explicit entry uses strict
+ * failure handling so temporary authority failures remain retryable.
  */
 export const loadSignedInScope = async (
   prisma: PrismaClient,
   record: RefreshTokenRecord,
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
+  options: { strict?: boolean } = {},
 ): Promise<SignedInScope | null> => {
   if (record.providerType !== 'uoa') {
     const [scope, memberships] = await Promise.all([
@@ -126,14 +152,19 @@ export const loadSignedInScope = async (
       projectId: bound.projectId,
       teamId: bound.teamId,
     }
-  } catch {
-    return null
+  } catch (error) {
+    return options.strict ? refuseOrThrow(error) : null
   }
-  const { uoaTeams } = await loadUoaTeamDirectory(
-    prisma,
-    record.userId,
-    { identity, organizationId: context.organizationId, providerType: record.providerType },
-    uoaDirectoryRefreshDeps,
-  )
-  return { context, identity, kind: 'uoa', uoaTeams }
+  try {
+    const { uoaTeams } = await loadUoaTeamDirectory(
+      prisma,
+      record.userId,
+      { identity, organizationId: context.organizationId, providerType: record.providerType },
+      uoaDirectoryRefreshDeps,
+    )
+    return { context, identity, kind: 'uoa', uoaTeams }
+  } catch (error) {
+    if (options.strict) return refuseOrThrow(error)
+    throw error
+  }
 }

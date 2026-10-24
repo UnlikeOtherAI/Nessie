@@ -84,7 +84,7 @@ export const admitsLandingEntry = async (
     || !await matchesLiveBrowserSession(prisma, entry, rawToken, now)) return false
   const record = await readLiveRefreshSession(prisma, rawToken, now)
   if (!record) return false
-  const scope = await loadSignedInScope(prisma, record, deps.uoaDirectoryRefreshDeps)
+  const scope = await loadSignedInScope(prisma, record, deps.uoaDirectoryRefreshDeps, { strict: true })
   if (!scope || !await loadLandingEntrySource(prisma, record, scope, entry.accountSlot, now)) return false
   return matchesLandingEntryTarget(scope, entry, deps)
 }
