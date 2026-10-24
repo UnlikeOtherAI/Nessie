@@ -22,7 +22,7 @@ const fixture = (endpoint: string = USAGE_ENDPOINTS[1]) => {
     hold: (promise: Promise<void>) => { pending = promise } }
 }
 
-test('default-off and unapproved endpoints never send or persist a choice', async () => {
+test('unapproved endpoints never send or persist a choice', async () => {
   for (const endpoint of ['', 'https://example.test/collect', USAGE_ENDPOINTS[1] + '?extra=1']) {
     const f = fixture(endpoint)
     f.usage.restore(); f.usage.setConsent(true); f.usage.openArea('channels'); f.usage.begin('chat_send')(true)
@@ -30,15 +30,23 @@ test('default-off and unapproved endpoints never send or persist a choice', asyn
     assert.deepEqual(f.requests, []); assert.equal(f.state.saved, '')
     assert.equal(f.usage.getSnapshot().available, false)
   }
+})
+
+test('fresh installs count by default while an explicit saved off choice survives restart', async () => {
   const f = fixture()
-  f.usage.restore(); f.usage.openArea('channels'); f.usage.input(); f.usage.begin('chat_send')(true)
+  f.usage.restore(); f.usage.openArea('channels'); f.usage.begin('chat_send')(true)
   await f.usage.flush()
-  assert.deepEqual(f.requests, [])
+  assert.equal(f.usage.getSnapshot().enabled, true)
+  assert.equal(f.total('app_open'), 1); assert.equal(f.total('activity_complete'), 1)
+  assert.equal(JSON.parse(f.state.saved).enabled, true)
+  f.usage.setConsent(false); f.usage.dispose(); f.usage.restore()
+  f.usage.begin('chat_send')(true); await f.usage.flush()
+  assert.equal(f.usage.getSnapshot().enabled, false); assert.equal(f.requests.length, 1)
 })
 
 test('a saved choice precedes collection, failures fail closed, and retry saves off', async () => {
   const f = fixture()
-  f.state.failSave = true; f.usage.setConsent(true)
+  f.state.failSave = true; f.usage.restore()
   assert.deepEqual(f.usage.getSnapshot(), { available: true, enabled: false, saveError: true })
   await f.usage.flush(); assert.deepEqual(f.requests, [])
   f.state.failSave = false; f.usage.setConsent(false)

@@ -66,9 +66,10 @@ try {
       assert.equal(await choice().count(), 0)
     } else {
       await choice().scrollIntoViewIfNeeded()
-      assert.equal(await choice().getAttribute('aria-checked'), 'false')
-      await page.evaluate(() => window.usageFixture.flush()); assert.equal(batches.length, 0)
-      await shot('03-default-off')
+      assert.equal(await choice().getAttribute('aria-checked'), 'true')
+      await page.evaluate(() => window.usageFixture.flush())
+      assert.ok(batches.flatMap(batch => batch.rows).some(row => row.measure === 'app_open'))
+      await shot('03-default-on')
       await page.getByText('Storage and turning off', { exact: true }).scrollIntoViewIfNeeded()
       await shot('04-disclosure-bottom')
       await page.evaluate(() => { window.failUsageSave = true })

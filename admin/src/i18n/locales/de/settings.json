@@ -1198,7 +1198,7 @@
   },
   "productUsage": {
     "title": "Nessie verbessern helfen",
-    "intro": "Freiwillige Zählwerte zeigen, welche Funktionen gut funktionieren und wo Aktionen fehlschlagen.",
+    "intro": "Standardmäßig aktiviert. Diese Zählwerte zeigen, welche Funktionen gut funktionieren und wo Aktionen fehlschlagen. Sie können sie hier ausschalten.",
     "choice": "Nutzungszahlen teilen",
     "on": "Für diesen Browser oder diese App aktiviert. Änderungen werden sofort gespeichert.",
     "off": "Aus. Erst nach dem Einschalten wird etwas gesendet.",

@@ -66,9 +66,10 @@ export class ProductUsage {
     this.remainder = 0
     this.acted = false
   }
-  private saved(): { enabled: boolean; day: string } {
+  private saved(freshInstall = false): { enabled: boolean; day: string } {
     try {
       const raw = this.options.storage.read()
+      if (raw === null) return { enabled: freshInstall, day: '' }
       if (!raw || raw.length > 512) return { enabled: false, day: '' }
       const value: unknown = JSON.parse(raw)
       if (typeof value !== 'object' || value === null || !('version' in value) || value.version !== 1) {
@@ -82,7 +83,7 @@ export class ProductUsage {
   }
   restore() {
     if (!this.state.available) return
-    const saved = this.saved()
+    const saved = this.saved(true)
     if (saved.enabled) this.setConsent(true, saved.day)
   }
   /** Storage-event revocation is effective before another batch can leave this tab. */

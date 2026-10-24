@@ -1,8 +1,9 @@
 # Optional Nessie product counts
 
 Your settings → Profile contains **Help improve Nessie** only in a build with
-an approved collector URL. The switch starts off and saves its choice before
-collection begins. It belongs to this browser/app installation, separately for
+an approved collector URL. The switch starts on for a fresh installation and
+saves that default before collection begins. An explicit saved off choice is
+preserved across reloads and upgrades. It belongs to this browser/app installation, separately for
 QA and production; it is not a UOA profile or account preference.
 
 `ProductUsageProvider` owns the signed-in lifecycle. It maps the existing
@@ -35,7 +36,8 @@ aggregate reports may remain longer. Return buckets count opens, not users.
 
 ## Configuration and release gate
 
-`VITE_PRODUCT_ANALYTICS_ENDPOINT` is empty by default. Only these exact values
+`VITE_PRODUCT_ANALYTICS_ENDPOINT` defaults to the production URL. An explicit
+empty value disables collection for an isolated development build. Only these exact values
 are accepted (no trailing slash or query):
 
 - QA: `https://unlikeotherai.com/_metrics-qa/v1/collect/nessie`
@@ -55,7 +57,7 @@ store releases are outside this change.
 
 Run `pnpm exec turbo run test:product-usage --filter=@nessie/admin --concurrency=2`
 with `DATABASE_URL` and `TZ=UTC` exported as required by the workspace. These
-tests use no database; do not infer database coverage. They cover opt-in,
+tests use no database; do not infer database coverage. They cover default-on, saved off,
 closed categories, actual operation outcomes, idle time, bounded memory,
 revocation, restart, storage failure, date buckets, platform selection and
 credential-free transport. Run translation, architecture and admin type gates.

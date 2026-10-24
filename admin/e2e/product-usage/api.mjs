@@ -12,8 +12,8 @@ export const installApi = async (context) => {
     if (path === '/api/billing/capability') return refuse(403)
     if (path === `/api/users/${id}/avatar`) return route.fulfill({ contentType: 'image/svg+xml',
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="48" fill="#232646"/><text x="48" y="59" text-anchor="middle" fill="white" font-size="30" font-family="sans-serif">AE</text></svg>' })
-    if (path === '/api/push/web/config') return respond({ enabled: false, publicKey: null })
-    if (path === '/api/organizations/current') return respond({ id, name: 'Example organisation', administration: { status: 'denied' } })
+    if (path === '/api/push/web/config') return respond({ enabled: false, publicKey: null, registeredEndpoints: [] })
+    if (path === '/api/organizations/current') return respond({ id, name: 'Example organisation', administration: { status: 'forbidden' } })
     if (path === '/api/teams') return respond([{ id, name: 'Example team', projectId: id, callProvider: 'jitsi',
       memberCount: 1, externallyManaged: true, createdAt: stamp,
       callProviderAvailability: { google_meet: false, jitsi: false, microsoft_teams: false } }])
