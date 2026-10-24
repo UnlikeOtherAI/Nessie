@@ -53,6 +53,13 @@ listing, capped grant expiry, server glue and logout regressions with built depe
 `DEBUG_LOGIN_ADMIN_URL=… DEBUG_LOGIN_SCREENSHOTS=<durable directory> node
 admin/e2e/debug-login/run.mjs` exercises real controls against deterministic
 backend fixtures. This frontend evidence does not claim live UOA acceptance.
+Set `DEBUG_LOGIN_ADMIN_URL=http://app.nessie.localhost:<port>` and
+`DEBUG_LOGIN_CANONICAL_ORIGIN=http://nessie.localhost:<port>` to exercise the
+installed-shell/shared-sign-in origin split. The journey checks wrong-server
+refusal, canonical JSON admission, pending redemption and the reached shell at
+390 and 1280 px. `DEBUG_LOGIN_EXPECT_CANONICAL_REJECTION=1` records the base
+revision's rejection and uses its already-supported bare-code path to finish
+the unchanged downstream journey.
 Each recipient redeems its code on a device that was signed out earlier, so the
 run also proves that a redeemed code clears the sign-out marker
 ([authentication](../deployment-modes-and-auth-spec/authentication.md), "signed
