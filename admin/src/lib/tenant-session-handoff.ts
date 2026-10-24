@@ -2,9 +2,14 @@ import { AuthSessionApiError, createApiClient as createPublicClient, type Sessio
 import { createApiClient, getBaseUrl } from './api-client'
 import { loadStoredAccountSlot } from './storage'
 import { isNativeShell } from './tenant-navigation'
-import { TENANT_RETURN_PARAM } from './tenant-return'
+import { parseTenantReturn, TENANT_RETURN_PARAM } from './tenant-return'
 
 const FRAGMENT_KEY = 'nessie-handoff'
+const ENTRY_FRAGMENT_KEY = 'nessie-entry'
+
+export type IncomingTenantSession =
+  | { kind: 'handoff'; proof: string; cleanPath: string }
+  | { kind: 'landing-entry'; selector: string; target: string | null; cleanPath: string }
 
 /** Fragments never reach the static server or a request's Referer. */
 export const tenantHandoffUrl = (href: string, proof: string): string => {
@@ -25,6 +30,24 @@ export const readTenantHandoff = (href: string | undefined): { proof: string; cl
   return { proof, cleanPath: `${url.pathname}${url.search}${url.hash}` }
 }
 
+/** Both explicit entries withhold ambient accounts, including a malformed entry. */
+export const readIncomingTenantSession = (href: string | undefined): IncomingTenantSession | null => {
+  if (!href) return null
+  const url = new URL(href)
+  const fragment = new URLSearchParams(url.hash.slice(1))
+  const entries = fragment.getAll(ENTRY_FRAGMENT_KEY)
+  if (entries.length) {
+    url.hash = ''
+    const returns = url.searchParams.getAll(TENANT_RETURN_PARAM)
+    return { kind: 'landing-entry',
+      selector: entries.length === 1 && !fragment.has(FRAGMENT_KEY) ? entries[0] : '',
+      target: returns.length === 1 ? parseTenantReturn(returns[0], url.origin)?.href ?? null : null,
+      cleanPath: `${url.pathname}${url.search}${url.hash}` }
+  }
+  const handoff = readTenantHandoff(href)
+  return handoff ? { kind: 'handoff', ...handoff } : null
+}
+
 /** Called after the session switch; no bearer or refresh token travels in the address. */
 export const prepareTenantDocumentNavigation = async (href: string, token: string | null): Promise<string> => {
   const target = new URL(href)
@@ -36,10 +59,10 @@ export const prepareTenantDocumentNavigation = async (href: string, token: strin
   return tenantHandoffUrl(href, result.proof)
 }
 
-export const redeemTenantHandoff = async (proof: string): Promise<SessionPayload> => {
+const redeemIncomingSession = async (body: Record<string, string>): Promise<SessionPayload> => {
   const response = await fetch(`${getBaseUrl()}/api/auth/refresh`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ handoff: proof }), credentials: 'include',
+    body: JSON.stringify(body), credentials: 'include',
   })
   if (!response.ok) {
     const retryAfter = Number(response.headers.get('retry-after'))
@@ -48,6 +71,16 @@ export const redeemTenantHandoff = async (proof: string): Promise<SessionPayload
   }
   const payload = await response.json() as { data: SessionPayload }
   return payload.data
+}
+
+export const redeemTenantHandoff = (proof: string): Promise<SessionPayload> =>
+  redeemIncomingSession({ handoff: proof })
+
+export const redeemLandingEntry = (selector: string, target: string | null): Promise<SessionPayload> => {
+  if (!selector || !target) {
+    return Promise.reject(new AuthSessionApiError('The team entry is invalid.', 'HANDOFF_FAILED', 400))
+  }
+  return redeemIncomingSession({ landingEntry: selector, landingTarget: target })
 }
 
 /** A throttled proof expires before the cooldown ends. Obtain a fresh one at its source. */

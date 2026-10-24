@@ -60,13 +60,15 @@ try {
           href: state === 'address-unavailable' ? (before ? 'https://app.nessie.works/channels' : null)
             : before ? 'https://operations.acme.nessie.works/channels' : 'https://acme.nessie.works/operations/channels' },
       ]
+      teams = teams.map((team, index) => ({ ...team, entryHref: team.href
+        ? `https://nessie.works/login?return=${encodeURIComponent(team.href)}#nessie-entry=synthetic-entry-${index}` : null }))
       await page.goto(origin, { waitUntil: 'domcontentloaded' })
       await page.locator('header').waitFor()
       if (teams.length) await page.locator('.n-teams-entry').first().waitFor()
       await page.evaluate(() => document.fonts.ready)
       if (teams.length) {
-        assert.equal(await page.locator('.n-teams-entry').first().getAttribute('href'), teams[0].href)
-        assert.equal(await page.locator('.n-teams-entry').nth(1).getAttribute('href'), teams[1].href)
+        assert.equal(await page.locator('.n-teams-entry').first().getAttribute('href'), before ? teams[0].href : teams[0].entryHref)
+        assert.equal(await page.locator('.n-teams-entry').nth(1).getAttribute('href'), before ? teams[1].href : teams[1].entryHref)
       }
       if (!before) assert.equal(await page.locator('a[href*="app.nessie.works"]').count(), 0)
       await page.screenshot({ path: resolve(output, `${state}-${width}.png`) })

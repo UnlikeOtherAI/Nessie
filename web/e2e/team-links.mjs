@@ -13,6 +13,7 @@ const captureBefore = process.env.TEAM_LINKS_CAPTURE_BEFORE === '1'
 const teams = ['Design', 'Sales', 'Support', 'Engineering', 'Operations', 'Finance'].map((label, i) => ({
   label, orgName: i < 3 ? 'Acme' : 'Example', active: i === 0,
   href: `https://team-${i}.example.test/channels`,
+  entryHref: `https://nessie.example.test/login?return=${encodeURIComponent(`https://team-${i}.example.test/channels`)}#nessie-entry=fixture-${i}`,
 }))
 const viewports = [
   { width: 1280, height: 900 },
@@ -59,7 +60,9 @@ try {
       if (url.pathname === '/api/auth/landing-teams') {
         return route.fulfill({ json: { data: { teams } } })
       }
-      const team = teams.find((item) => item.href === url.href)
+      // This suite owns pointer/keyboard hit targets. The combined real-admin
+      // journey separately proves account restoration beyond this entry link.
+      const team = teams.find((item) => item.entryHref.split('#')[0] === url.href)
       if (team) return route.fulfill({ contentType: 'text/html', body: `<h1>Opened ${team.label}</h1>` })
       return route.fulfill({ status: 404, body: '' })
     })
@@ -110,7 +113,7 @@ try {
         if (viewport.width === 390) await link.tap()
         else await link.click()
         await page.getByRole('heading', { name: `Opened ${teams[i].label}` }).waitFor()
-        assert.equal(page.url(), teams[i].href)
+        assert.equal(page.url(), teams[i].entryHref)
       }
     }
     reports.push({ viewport, blocked, navigation: captureBefore ? 'keyboard' : 'all cards and keyboard' })

@@ -21,7 +21,7 @@ const isNonEmptyString = (value: unknown): value is string =>
  * One entry of the API's answer, or null when it is not drawable.
  *
  * A hand-written guard rather than `@nessie/schemas`' zod schema, which would
- * pull the whole schemas bundle into the public landing for five fields. The
+ * pull the whole schemas bundle into the public landing. The
  * API validates the response against that schema before it sends it.
  */
 const toLandingTeam = (value: unknown): LandingTeam | null => {
@@ -36,6 +36,9 @@ const toLandingTeam = (value: unknown): LandingTeam | null => {
     ...(isHttpUrl(entry.avatarImageUrl) ? { avatarImageUrl: entry.avatarImageUrl } : {}),
     active: entry.active,
     href: entry.href,
+    // Old or incomplete answers never turn back into a direct tenant link:
+    // that origin cannot select the sign-in its HttpOnly cookie belongs to.
+    entryHref: entry.href !== null && isHttpUrl(entry.entryHref) ? entry.entryHref : null,
   }
 }
 
