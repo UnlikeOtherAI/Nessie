@@ -157,6 +157,30 @@ test('adding an account never doubles as a team-switch reauthorization', async (
   }
 })
 
+test('account selection on retry preserves the exact team-recovery discriminant', async () => {
+  const requested: URL[] = []
+  await withMockFetch((async (input: RequestInfo | URL) => {
+    requested.push(new URL(String(input)))
+    return Response.json({ data: { authorizeUrl: 'https://idp.example.com/auth' } })
+  }) as typeof fetch, async () => {
+    const storage = memoryStorage()
+    const targetTeam = { organizationId: 'uoa-org-1', teamId: 'uoa-team-9' }
+    const input = { ...beginInput(storage), targetTeam, organizationId: targetTeam.organizationId,
+      teamHint: targetTeam.teamId, returnPath: '/projects/source' }
+    await beginExternalAuth(input)
+    assert.equal(requested[0].searchParams.has('prompt'), false, 'healthy first entry keeps its direct provider path')
+    clearPendingExternalAuthMatching(storage, readPendingExternalAuth(storage)!.state)
+    await beginExternalAuth({ ...input, selectAccount: true })
+    assert.equal(requested[1].searchParams.get('prompt'), 'select_account')
+    assert.equal(requested[1].searchParams.get('teamHint'), targetTeam.teamId)
+    assert.equal(requested[1].searchParams.get('organizationId'), targetTeam.organizationId)
+    const pending = readPendingExternalAuth(storage)
+    assert.deepEqual(pending?.targetTeam, targetTeam)
+    assert.equal(pending?.addAccount, undefined, 'the account chooser cannot turn recovery into account creation')
+    assert.equal(pending?.returnPath, '/projects/source')
+  })
+})
+
 test('an authorize request failure clears only the intent it launched', async () => {
   const storage = memoryStorage()
   await withMockFetch(

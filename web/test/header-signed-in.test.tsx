@@ -17,7 +17,7 @@ import { accountUrl, signInUrl } from '../src/home/content'
 import { LandingTeamsContext } from '../src/signed-in-teams/use-landing-teams'
 import type { LandingTeamsState } from '../src/signed-in-teams/use-landing-teams'
 
-const team = { active: true, href: 'https://general.acme.nessie.works/channels', label: 'General' }
+const team = { active: true, href: 'https://general.acme.nessie.works/channels', entryHref: null, label: 'General' }
 
 const headerWith = (state: LandingTeamsState): string =>
   renderToStaticMarkup(

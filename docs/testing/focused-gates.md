@@ -10,6 +10,12 @@ suites never in CI, Playwright headless) are in
 
 ## Homepage team links
 
+Run `DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/web` for the
+website's render-free cookie, link, embed and landing-response unit tests.
+React rendering tests use `pnpm --filter @nessie/web test:ui` locally; the
+ordinary `test` command includes only `*.test.ts`, while `test:ui` includes
+`*.test.tsx`. Keep these suites separate so rendering never enters CI.
+
 Run `pnpm --filter @nessie/web test:e2e:team-links` locally and headless for
 changes to the signed-in team cards or adjacent hero geometry. It checks every
 card's pointer targets, hover, click/tap destinations and keyboard navigation
@@ -450,6 +456,11 @@ The team switcher's avatar sources — the selected team reads the current-team 
 Session renewal refusal classification is covered by the `@nessie/client-core` Turbo `test` gate, with `DATABASE_URL` exported; the local tenant-handoff journey covers the renewal cases in headless Chromium.
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md). The `entry-stalled` and `entry-throttled` cases cover sign-in during the tenant wait, its timeout and subsequent direct reopening.
+
+The tenant-handoff focused gate also covers homepage account selectors and
+incoming restoration; `test:e2e:landing-entry` drives the actual homepage and
+admin together, including empty/conflicting account storage, new tabs,
+reauthorization and reload.
 
 Organisation subdomains, team paths, homepage entry and foreground-tab recovery use
 `test:tenant-paths` on API and admin through Turbo; the local browser journeys and

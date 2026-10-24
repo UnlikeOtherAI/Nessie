@@ -19,7 +19,7 @@ import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 import { Notice } from '../../components/primitives/Notice'
 import { createApiClient } from '../../lib/api-client'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
-import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
+import { prepareTenantDocumentNavigation, readTenantHandoff } from '../../lib/tenant-session-handoff'
 
 /**
  * An organisation root is its portal; /<team> selects a membership-checked
@@ -34,6 +34,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const [waitExpired, setWaitExpired] = useState(false)
   const [focusGeneration, setFocusGeneration] = useState(0)
   const [addressFailed, setAddressFailed] = useState(false)
+  const [arrivingWithHandoff] = useState(() => Boolean(readTenantHandoff(window.location.href)))
   const teamPrefix = currentTeamPath()
 
   useEffect(() => {
@@ -192,7 +193,8 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     // 'waiting' and 'app' share this subtree so the curtain can fade off the
     // app it was covering rather than cutting to it.
     return (
-      <TeamHostCurtain organisation={data.organisation} signInOrigin={data.signInOrigin} settling={render === 'waiting'}>
+      <TeamHostCurtain organisation={data.organisation} signInOrigin={data.signInOrigin}
+        settling={render === 'waiting'} showSignIn={!arrivingWithHandoff}>
         {children}
       </TeamHostCurtain>
     )
@@ -244,18 +246,20 @@ const HostResolutionUnavailable = ({ organisation, signInOrigin = null }: {
  * Separate from the gate because the reveal is stateful and the gate above it
  * returns early in several different ways; a hook cannot live behind those.
  */
-const TeamHostCurtain = ({ children, organisation, settling, signInOrigin }: {
+const TeamHostCurtain = ({ children, organisation, settling, signInOrigin, showSignIn }: {
   children: ReactNode
   organisation: TenantOrganisation
   settling: boolean
   signInOrigin: string | null
+  showSignIn: boolean
 }) => {
   const revealed = useCurtainReveal(!settling)
   return (
     <>
       {settling ? null : children}
       {revealed ? null : (
-        <TeamSwitchCurtain fading={!settling} organisation={organisation} signInOrigin={signInOrigin} />
+        <TeamSwitchCurtain fading={!settling} organisation={organisation}
+          signInOrigin={signInOrigin} showSignIn={showSignIn} />
       )}
     </>
   )

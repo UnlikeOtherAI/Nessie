@@ -1,5 +1,6 @@
 import { AuthSessionApiError, type AuthSessionState, type SessionPayload } from '@nessie/client-core'
-import { claimPendingExternalAuth, clearPendingExternalAuthMatching } from './pkce'
+import { claimPendingExternalAuth, clearPendingExternalAuthMatching,
+  clearTeamAuthorizationRetry, rememberTeamAuthorizationRetry } from './pkce'
 import type {
   ExternalAuthCallbackEnvelope,
 } from './external-auth-callback'
@@ -89,6 +90,10 @@ export const completeExternalAuthCallback = async (input: {
   }
 
   const finish = <T extends ExternalAuthCompletionResult>(result: T): T => {
+    if (claim.pending.targetTeam) {
+      if (result.outcome === 'completed') clearTeamAuthorizationRetry(claim.pending)
+      else rememberTeamAuthorizationRetry(claim.pending)
+    }
     clearPendingExternalAuthMatching(claim.pending.state)
     return result
   }

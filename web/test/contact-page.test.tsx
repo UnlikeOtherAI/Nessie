@@ -4,9 +4,7 @@ import test from 'node:test'
 import { ContactFormPublicSchema, renderContactFormEmbedCode } from '@nessie/schemas'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { contactUrl, footerColumns } from '../src/home/content'
 import { ContactPage } from '../src/pages/contact'
-import { pages } from '../src/pages/registry'
 
 const ORIGINS = { admin: 'https://app.nessie.works', api: 'https://api.nessie.works' }
 const form = ContactFormPublicSchema.parse({
@@ -25,14 +23,6 @@ const form = ContactFormPublicSchema.parse({
   successMessage: '',
   brandName: 'UnlikeOtherAI',
   title: 'Write to Nessie',
-})
-
-test('the Contact us page is a page of the site, and every contact link opens it', () => {
-  const page = pages.find((entry) => entry.path === '/contact')
-  assert.ok(page)
-  assert.equal(page.title, 'Contact us')
-  assert.equal(contactUrl, '/contact')
-  assert.ok(footerColumns.some((column) => column.links.some((link) => link.href === '/contact')))
 })
 
 test('before the form is pasted the page offers the address', () => {

@@ -139,6 +139,10 @@ const createFakePrisma = (input: {
           }
         : null,
     },
+    uoaAssuranceCredential: { findUnique: async () => ({ id: original.identity.assuranceCredentialId,
+      familyId: FAMILY_A, revokedAt: null, clientDomain: settings.sourceDomain,
+      subject: 'uoa-subject-a', organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', tokenVersion: 3,
+      expiresAt: new Date(Date.now() + 600_000) }) },
     team: {
       // `resolveUoaLocalSessionContext` → the local team the UOA session proves.
       findFirst: async () => ({
@@ -172,6 +176,7 @@ const buildApp = async (
   })
   await app.register(cookie)
   registerAuthLandingTeamsRoute(app, {
+    authSecret: 'landing-entry-test-secret',
     prisma: prisma as never,
     landingOrigins: new Set(options.landingOrigins ?? [LANDING, LANDING_WWW]),
     teamHostBaseDomain: options.teamHostBaseDomain,
@@ -186,6 +191,9 @@ const buildApp = async (
 
 const get = (app: FastifyInstance, headers: Record<string, string>) =>
   app.inject({ method: 'GET', url: LANDING_TEAMS_PATH, headers })
+const withoutEntryLinks = (body: { data: { teams: Array<Record<string, unknown>> } }) =>
+  ({ data: { teams: body.data.teams.map(team => Object.fromEntries(
+    Object.entries(team).filter(([key]) => key !== 'entryHref'))) } })
 
 test('signed out: 200 with no teams, readable only by the landing origin', async () => {
   const app = await buildApp(createFakePrisma({ tokens: [] }))
@@ -307,7 +315,7 @@ test('signed in without an IdP: only that person\'s teams, first membership acti
   const app = await buildApp(createFakePrisma({ tokens: [tokenRow('raw-a')] }))
   const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=raw-a` })
   assert.equal(response.statusCode, 200)
-  assert.deepEqual(response.json(), {
+  assert.deepEqual(withoutEntryLinks(response.json()), {
     data: {
       teams: [
         { label: 'Design', orgName: 'Acme', active: true, href: `${APP}/channels` },
@@ -364,7 +372,7 @@ test('signed in through UOA: the directory, active team first, each linking to i
   try {
     const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=raw-a` })
     assert.equal(response.statusCode, 200)
-    assert.deepEqual(response.json(), {
+    assert.deepEqual(withoutEntryLinks(response.json()), {
       data: {
         teams: [
           {
@@ -461,6 +469,7 @@ test('an unresolved domain never produces a link to the wrong team', async () =>
   const app = Fastify()
   await app.register(cookie)
   registerAuthLandingTeamsRoute(app, {
+    authSecret: 'landing-entry-test-secret',
     adminOrigin: APP,
     landingOrigins: new Set([LANDING]),
     prisma: createFakePrisma({

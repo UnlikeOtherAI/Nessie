@@ -34,6 +34,7 @@
     }
   },
   "scripts": {
+    "test:tenant-handoff": "node --test --test-concurrency=1 --import tsx test/uoa-org-provisioning.test.ts",
     "test:calls": "node --test --test-concurrency=1 --import tsx test/call-links.test.ts test/call-links-tenancy-db.test.ts test/call-start-db.test.ts test/call-realtime.test.ts",
     "test:agent-owner-source": "node --test --test-concurrency=1 --import tsx test/agent-owner-source-postgres.test.ts test/agent-list.test.ts",
     "test:deepcrm-display": "node --test --import tsx test/uoa-team-roster-org-role.test.ts",

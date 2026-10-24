@@ -1,3 +1,4 @@
+import { isUoaAuthorizationUnavailableRejection } from '@nessie/runtime'
 import {
   orgPath,
   requireSettings,
@@ -352,7 +353,10 @@ export const resolveUoaTeamAddress = async (
       { ...deps, subjectAssertion: undefined },
     )
   } catch (error) {
-    if (error instanceof UoaRosterRejectedError) return null
+    if (error instanceof UoaRosterRejectedError) {
+      if (isUoaAuthorizationUnavailableRejection(error)) throw new UoaRosterUnavailableError(error.message)
+      return null
+    }
     throw error
   }
 
@@ -383,7 +387,10 @@ export const resolveUoaOrgAddress = async (
       { ...deps, subjectAssertion: undefined },
     )
   } catch (error) {
-    if (error instanceof UoaRosterRejectedError) return null
+    if (error instanceof UoaRosterRejectedError) {
+      if (isUoaAuthorizationUnavailableRejection(error)) throw new UoaRosterUnavailableError(error.message)
+      return null
+    }
     throw error
   }
 

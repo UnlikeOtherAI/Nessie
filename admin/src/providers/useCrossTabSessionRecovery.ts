@@ -26,6 +26,7 @@ export const useCrossTabSessionRecovery = (input: {
   importedApplyTracker: ReturnType<typeof createImportedSessionApplyTracker>
   importedSessionTokenRef: { current: string | null }
   invalidate: SessionMutationCoordinator['invalidate']
+  isExplicitRestorationPending?: () => boolean
   meRef: { current: MeResponse | null }
   setBootstrapState: (value: BootstrapModeResponse | null) => void
   setCoordinatorGeneration: (update: (value: number) => number) => void
@@ -36,7 +37,7 @@ export const useCrossTabSessionRecovery = (input: {
   tokenRef: { current: string | null }
 }): void => {
   const { accountSlotRef, ambientRefreshGate, applySession, authApi, clearTenantQueries,
-    importedApplyTracker, importedSessionTokenRef, invalidate, meRef, setBootstrapState,
+    importedApplyTracker, importedSessionTokenRef, invalidate, isExplicitRestorationPending, meRef, setBootstrapState,
     setCoordinatorGeneration, setMe, setSessionState, setSignedOutReason, setToken, tokenRef } = input
   useEffect(() => {
     if (isSiteAgentFrame()) return
@@ -44,6 +45,7 @@ export const useCrossTabSessionRecovery = (input: {
     let retry: ReturnType<typeof setTimeout> | null = null
     const onStorage = (event: StorageEvent): void => {
       if (event.key !== 'nessie.admin.token' || event.storageArea !== window.localStorage) return
+      if (isExplicitRestorationPending?.()) return
       const stored = storedSession()
       if (stored.token === tokenRef.current) return
       const ownGeneration = ++generation
@@ -138,6 +140,6 @@ export const useCrossTabSessionRecovery = (input: {
       window.removeEventListener('storage', onStorage)
     }
   }, [accountSlotRef, ambientRefreshGate, applySession, authApi, clearTenantQueries,
-    importedApplyTracker, importedSessionTokenRef, invalidate, meRef, setBootstrapState,
+    importedApplyTracker, importedSessionTokenRef, invalidate, isExplicitRestorationPending, meRef, setBootstrapState,
     setCoordinatorGeneration, setMe, setSessionState, setSignedOutReason, setToken, tokenRef])
 }

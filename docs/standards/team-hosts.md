@@ -403,11 +403,28 @@ It reads every presented live refresh session without rotating it. Expired,
 revoked and unbindable sessions contribute nothing. Accounts sharing a team
 produce one tile; active teams appear first.
 
-The response contains only label, organisation name, avatar, active flag and
-nullable link. UOA membership reads use the existing bounded directory cache.
-Verified links always include the team path and `/channels`. Local installs
-without tenant addressing keep their configured app link. No IDs or credentials
-are added to homepage links.
+The response contains label, organisation name, avatar, active flag, the nullable
+verified destination and a nullable `entryHref`. UOA membership reads use the
+existing bounded directory cache. Verified destinations include the team path
+and `/channels`. Local installs retain their configured app destination.
+
+The homepage follows `entryHref`, never a bare tenant destination. The canonical
+entry binds the exact cookie slot, refresh family, session, person, credential
+epoch, destination and stable target team in a purpose-signed fragment selector.
+The selector is not a credential: redemption requires that family's current
+HttpOnly cookie, live original UOA proof, and current membership and address.
+Its deadline cannot exceed the local family, upstream refresh or original-proof
+deadline. It remains usable after ordinary cookie rotation, but never selects a
+replacement family or a different account. Deduplication retains the source
+account of the winning active team entry.
+
+The canonical entry withholds any account saved on that origin until this exact
+selection is admitted. It cleans the fragment before redemption and owns the
+loading view through target authorization. The ordinary login and active-team
+redirects cannot race it. Only then is the short-lived tenant handoff minted.
+A refused selector never restores an unrelated account; a target requiring
+reauthorization uses UOA's normal exact-target flow. No access token, refresh
+token or UOA assurance reference appears in either address.
 
 ## Local development and verification
 
