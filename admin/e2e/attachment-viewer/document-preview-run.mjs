@@ -102,6 +102,7 @@ try {
     await search.fill('missing')
     await page.getByRole('button', { name: 'Search', exact: true }).click()
     await page.getByText('No matches', { exact: false }).waitFor()
+    assert.equal(await page.getByText('Matches: 0', { exact: true }).count(), 0)
     await shot('no-matches')
     for (const [mode, label] of [['queued', 'Preparing'], ['processing', 'Preparing'], ['failed', 'couldn’t finish'],
       ['empty', 'No readable text'], ['unsupported', 'No inline preview'],
@@ -109,6 +110,7 @@ try {
       await open('report.docx', mode)
       await page.getByText(label, { exact: false }).first().waitFor()
       await shot(mode)
+      if (mode === 'empty') assert.equal(await page.getByRole('searchbox').count(), 0)
       if (mode === 'failed') {
         await page.getByRole('button', { name: 'Retry preparation', exact: true }).click()
         const preparing = page.getByText('Preparing this file', { exact: false })

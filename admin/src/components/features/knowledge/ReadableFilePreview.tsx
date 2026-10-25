@@ -25,6 +25,9 @@ export const ReadableFilePreview = ({ controller, fallback }: {
     errorLabel={t('readablePreview.loadFailed')} loadingLabel={t('loadingPreview')}>
     {() => {
       const contents = result.data!
+      if (contents.status === 'ready' && !contents.totalSections) {
+        return <EmptyState>{t('readablePreview.noText')}</EmptyState>
+      }
       const pending = contents.status === 'queued' || contents.status === 'processing'
       return <section aria-label={t('readablePreview.title')} data-testid="readable-file-preview">
         <p className="mb-4 text-sm text-[color:var(--tx3)]">{t('readablePreview.layoutNote')}</p>
@@ -63,7 +66,8 @@ export const ReadableFilePreview = ({ controller, fallback }: {
           {selection.query ? t('readablePreview.noMatches') : t('readablePreview.noText')}
         </EmptyState> : null}
         {selection.query ? <div className="space-y-5">
-          <p className="text-sm text-[color:var(--tx3)]">{t('readablePreview.matchCount', { count: contents.totalMatches ?? 0 })}</p>
+          {contents.totalMatches ? <p className="text-sm text-[color:var(--tx3)]">
+            {t('readablePreview.matchCount', { count: contents.totalMatches })}</p> : null}
           {contents.sections.map(part => <div key={part.index}>
             <button className="admin-button admin-button-secondary mb-2" type="button"
               onClick={() => controller.openPart(part.index)}>{t('readablePreview.openPart', { number: part.index + 1 })}</button>
