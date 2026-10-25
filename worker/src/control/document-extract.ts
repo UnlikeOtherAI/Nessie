@@ -12,7 +12,9 @@ type Dependencies = { prisma: PrismaClient; fileService: FileService;
   ledgerIdentity?: LedgerIdentityService | null; signal?: AbortSignal }
 
 /** Queue leases own retries; acknowledged pages/batches survive crashes and are never thrown away. */
-export const executeDocumentExtractJob = async (deps: Dependencies, payload: DocumentExtractJobPayload): Promise<void> => {
+export const executeDocumentExtractJob = async (
+  deps: Dependencies, payload: DocumentExtractJobPayload,
+): Promise<void> => {
   const { prisma } = deps
   const extraction = await prisma.documentExtraction.findFirst({
     where: { id: payload.extractionId, organizationId: payload.organizationId }, include: { attachment: true },
@@ -58,7 +60,8 @@ export const executeDocumentExtractJob = async (deps: Dependencies, payload: Doc
       startPage: extraction.processedPages, skipSections: extraction.totalSections }, async message => {
       await fence()
       if (message.kind === 'info') {
-        await prisma.documentExtraction.updateMany({ where: { id: extraction.id, claimToken }, data: { totalPages: message.pages } })
+        await prisma.documentExtraction.updateMany({ where: { id: extraction.id, claimToken },
+          data: { totalPages: message.pages } })
       } else if (message.kind === 'page') {
         let text = message.text
         if (message.ocrBytes) {

@@ -65,7 +65,8 @@ export function* documentTextSections(text: string, index = 0, offset = 0, page:
 
 /** Source authority is deliberately outside this storage primitive and must run on every read. */
 export const readDocumentSections = async (
-  prisma: PrismaClient, extractionId: string, input: { section?: number; query?: string; take?: number; skip?: number } = {},
+  prisma: PrismaClient, extractionId: string,
+  input: { section?: number; query?: string; take?: number; skip?: number } = {},
 ): Promise<DocumentContents> => {
   const extraction = await prisma.documentExtraction.findUniqueOrThrow({ where: { id: extractionId } })
   const retrying = extraction.status === 'failed' && await prisma.queueJob.count({ where: {
@@ -74,7 +75,8 @@ export const readDocumentSections = async (
   } }) > 0
   const take = Math.max(1, Math.min(input.take ?? 1, 10))
   const where = { extractionId, sectionIndex: { gte: input.section ?? 0 },
-    ...(input.query ? { content: { contains: input.query.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' as const } } : {}) }
+    ...(input.query ? { content: { contains: input.query.replace(/[\\%_]/g, '\\$&'),
+      mode: 'insensitive' as const } } : {}) }
   const [rows, totalMatches] = await Promise.all([
     prisma.documentSection.findMany({ where, orderBy: { sectionIndex: 'asc' }, take: take + 1, skip: input.skip ?? 0 }),
     input.query ? prisma.documentSection.count({ where }) : Promise.resolve(null),

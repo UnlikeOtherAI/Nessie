@@ -405,7 +405,8 @@ export const createRunInference = (
   }
   return {
     documentUtility: {
-      configured: Boolean(options.documentResearchModel || options.utilityModel || options.local || options.subscription),
+      configured: Boolean(options.documentResearchModel || options.utilityModel
+        || options.local || options.subscription),
       run: (messages, tools, utilityOptions) => call(
         { ...utilityOptions, utilityPurpose: 'utility', invocationMetadata: () => ({ work: 'document-research' }) },
         options.local ? coverGeneratedUtilityInput(messages) : messages,

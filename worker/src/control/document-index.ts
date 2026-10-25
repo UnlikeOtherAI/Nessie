@@ -20,10 +20,12 @@ export const executeDocumentIndexJob = async (deps: {
     id: payload.versionId, pageId: payload.pageId, attachmentId: payload.attachmentId,
   }, select: { id: true } })
   if (!version) return
-  const file = await prisma.attachment.findFirst({ where: { id: payload.attachmentId, organizationId: payload.organizationId } })
-  if (!file || file.sizeBytes > BigInt(DOCUMENT_SOURCE_MAX_BYTES) || classifyUpload(file.filename, file.mime) === 'unsupported') return
+  const file = await prisma.attachment.findFirst({
+    where: { id: payload.attachmentId, organizationId: payload.organizationId } })
+  if (!file || file.sizeBytes > BigInt(DOCUMENT_SOURCE_MAX_BYTES)
+    || classifyUpload(file.filename, file.mime) === 'unsupported') return
   const extraction = await prepareDocumentSections(prisma, file, { kind: 'knowledge', pageId: page.id,
-    versionId: version.id, origin: payload.origin, allowExternalProcessing: true })
+    versionId: version.id, origin: payload.origin, allowExternalProcessing: true }, true)
   await waitForDocumentPreparation(prisma, extraction.id, deps.signal)
   const text = await readNormalizedDocumentPrefix(prisma, extraction.id)
   if (!text) return
@@ -36,6 +38,7 @@ export const executeDocumentIndexJob = async (deps: {
     if (!written) return
     await enqueueQueueJob(tx, { topic: KNOWLEDGE_EMBED_TOPIC,
       idempotencyKey: knowledgeEmbeddingJobKey(page.id, version.id, deps.modelClient?.embeddingModel ?? 'unresolved'),
-      payload: { organizationId: payload.organizationId, pageId: page.id, versionId: version.id, origin: payload.origin } })
+      payload: { organizationId: payload.organizationId, pageId: page.id,
+        versionId: version.id, origin: payload.origin } })
   })
 }

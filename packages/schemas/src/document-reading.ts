@@ -8,7 +8,8 @@ export const DOCUMENT_READER_REVISION = 'sections-v1'
 
 export const DocumentSourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('knowledge'), pageId: z.string().uuid(), versionId: z.string().uuid(),
-    origin: KnowledgeInferenceOriginSchema, allowExternalProcessing: z.boolean(), requestRunId: z.string().uuid().optional() }),
+    origin: KnowledgeInferenceOriginSchema, allowExternalProcessing: z.boolean(),
+    requestRunId: z.string().uuid().optional() }),
   z.object({ kind: z.literal('attachment'), actorContext: AuthorizedActionContextSchema,
     channelId: z.string().uuid(), teamId: z.string().uuid().nullable(), runId: z.string().uuid(),
     agentId: z.string().uuid(), allowExternalProcessing: z.boolean() }),

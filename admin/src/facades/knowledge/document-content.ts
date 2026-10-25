@@ -24,7 +24,8 @@ export const useDocumentContents = (pageId: string, versionId: string | undefine
     },
     refetchInterval: state => ['queued', 'processing'].includes(state.state.data?.status ?? '') ? 1500 : false,
   })
-  return { ...query, retryPreparation: () => { pendingRetry.current = fileKey; return query.refetch() }, unsupported: query.error instanceof ApiClientError
+  return { ...query, retryPreparation: () => { pendingRetry.current = fileKey; return query.refetch() },
+    unsupported: query.error instanceof ApiClientError
     && query.error.code === 'DOCUMENT_PREVIEW_UNSUPPORTED', tooLarge: query.error instanceof ApiClientError
       && query.error.code === 'DOCUMENT_PROCESSING_LIMIT' }
 }
