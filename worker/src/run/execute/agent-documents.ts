@@ -14,6 +14,7 @@ const KB_WRITE_TOOL_IDS = new Set([
   'kb_document_compose',
   'kb_document_edit',
   'kb_file',
+  'kb_folder_create',
   'sheet_create',
 ])
 

@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { randomUUID } from 'node:crypto'
+import { PrismaClient } from '@prisma/client'
+import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
+import { dispatchKbTool } from '../kb-tool-dispatch.js'
+import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { builtinCatalogOperations, createRunToolCatalog } from '../tool-catalog-adapter.js'
+
+test('folder creation is a discoverable effectful Documents operation', () => {
+  const definition = BUILTIN_TOOL_DEFINITIONS.find(tool => tool.id === 'kb_folder_create')!
+  assert.ok(definition)
+  assert.equal(definition.safe, false)
+  const operation = builtinCatalogOperations([definition])[0]!
+  assert.equal(operation.capabilityId, 'knowledge')
+  const catalog = createRunToolCatalog({ builtins: [definition], mcpToolset: { entries: [] } as never,
+    executorDescriptors: [] })
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['kb_folder_create'] }).success, true)
+  assert.ok(catalog.snapshot().descriptors.some(item => item.toolName === 'kb_folder_create'))
+})
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+dbTest('folder dispatch keeps original human authority and returns a real nested Documents link', async t => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `folder-tool-${randomUUID()}` } })
+  const user = await prisma.user.create({ data: { email: `${randomUUID()}@folder.test`, displayName: 'Folder writer' } })
+  let successful = false
+  t.after(async () => {
+    try {
+      if (successful) {
+        await prisma.organization.delete({ where: { id: org.id } })
+        await prisma.user.delete({ where: { id: user.id } })
+      } else t.diagnostic(`Retained folder tool fixture organization: ${org.id}`)
+    } finally { await prisma.$disconnect() }
+  })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Sales' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Sales team' } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'admin' } })
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'admin' } })
+  const agent = await prisma.agent.create({ data: { organizationId: org.id, projectId: project.id,
+    teamId: team.id, name: 'Sales coordinator', visibility: 'team' } })
+  const space = await prisma.knowledgeSpace.create({ data: { organizationId: org.id, projectId: project.id,
+    teamId: team.id, visibility: 'project', name: 'Sales Docs', createdBy: user.id } })
+  const actor = await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
+    tenant: { organizationId: org.id, teamId: team.id, projectId: project.id },
+    actionContext: { requestId: 'folder-test' },
+  }))
+  const context = { prisma, actorContext: actor, agentId: agent.id,
+    channel: { id: randomUUID(), organizationId: org.id, projectId: project.id, owningTeamId: team.id },
+    run: { id: randomUUID(), threadId: randomUUID(), originatingUserId: user.id },
+  } as unknown as BuiltinToolRuntimeContext
+  const root = await dispatchKbTool('kb_folder_create', { spaceId: space.id, title: 'Company research' }, context, '')
+  assert.equal(root?.success, true, JSON.stringify(root))
+  const parent = await prisma.knowledgePage.findFirstOrThrow({ where: { spaceId: space.id, title: 'Company research' } })
+  const args = { spaceId: space.id, parentPageId: parent.id, title: 'Wellness — CZ_1079439' }
+  const created = await dispatchKbTool('kb_folder_create', args, context, '')
+  assert.equal(created?.success, true, JSON.stringify(created))
+  const folder = await prisma.knowledgePage.findFirstOrThrow({ where: { parentPageId: parent.id, title: args.title } })
+  assert.match(JSON.stringify(created), new RegExp(`/knowledge-base/spaces/${space.id}/items/${folder.id}`))
+  assert.equal((await dispatchKbTool('kb_folder_create', args, context, ''))?.success, true)
+  assert.equal(await prisma.knowledgePage.count({ where: { parentPageId: parent.id, title: args.title } }), 1)
+  context.actorContext = JSON.parse(JSON.stringify(actor))
+  const denied = await dispatchKbTool('kb_folder_create', { ...args, title: 'No proof' }, context, '')
+  assert.equal(denied?.success, false)
+  assert.equal(await prisma.knowledgePage.count({ where: { spaceId: space.id, title: 'No proof' } }), 0)
+  successful = true
+})
