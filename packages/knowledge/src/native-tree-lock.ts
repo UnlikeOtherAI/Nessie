@@ -4,8 +4,9 @@ import { Prisma } from '@prisma/client'
 export const lockKnowledgeFolderName = async (
   tx: Prisma.TransactionClient, spaceId: string, parentPageId: string | undefined, title: string,
 ): Promise<void> => {
-  const key = JSON.stringify(['knowledge_folder_name', parentPageId ?? null, title])
-  await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${spaceId}), hashtext(${key}))`)
+  const key = JSON.stringify(['knowledge_folder_name', spaceId, parentPageId ?? null, title])
+  // PostgreSQL keeps single-bigint and two-integer advisory namespaces separate.
+  await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`)
 }
 
 export const lockKnowledgeTreeMoves = async (tx: Prisma.TransactionClient, spaceId: string): Promise<void> => {
