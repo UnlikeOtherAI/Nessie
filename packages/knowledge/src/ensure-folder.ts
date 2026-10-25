@@ -6,21 +6,31 @@ import { createPageInTransaction } from './native-page-create.js'
 import { fetchPage } from './native-page-read.js'
 import { mapSpace, spaceInclude } from './native-mappers.js'
 import { getMutablePage } from './page-write-admission.js'
-import { lockKnowledgeTreeMoves } from './native-tree-lock.js'
+import { lockKnowledgeFolderName, tryLockKnowledgeTreeMoves } from './native-tree-lock.js'
+import type { KnowledgeSpaceRecord } from './types.js'
+
+/** Request-local race check; never a grant or a persisted audience copy. */
+export const knowledgeFolderAudienceKey = (space: KnowledgeSpaceRecord): string => JSON.stringify([
+  space.organizationId, space.projectId, space.teamId, space.channelId, space.userId, space.visibility,
+  space.ownerAgentId, space.privateToAgentId, space.sensitivityTier,
+  [...space.memberUserIds].sort(), [...space.memberAgentIds].sort(),
+])
 
 const inaccessible = () => new KnowledgeConflictError('The folder or its Documents space is not accessible.')
 const assertPageAccess = (
-  page: { sensitivityTier: string; privateToAgentId: string | null }, principal: SpaceViewerPrincipal,
+  page: { sensitivityTier?: string; privateToAgentId?: string | null }, principal: SpaceViewerPrincipal,
 ) => {
+  const privateOwner = page.privateToAgentId ?? null
   if (principal.actorType === 'agent' && (page.sensitivityTier === 'restricted'
-    || page.privateToAgentId !== null && page.privateToAgentId !== principal.actorId)) throw inaccessible()
+    || privateOwner !== null && privateOwner !== principal.actorId)) throw inaccessible()
 }
 
 /** One exact sibling name, serialized with ordinary Documents creation and tree moves. */
 export const ensureKnowledgeFolder = async (
   prisma: PrismaClient,
   input: { organizationId: string; spaceId: string; parentPageId?: string; title: string;
-    createdBy: string; viewer: SpaceViewer; principal: Exclude<SpaceViewerPrincipal, { actorType: 'service' }> },
+    createdBy: string; viewer: SpaceViewer; expectedAudience?: string;
+    principal: Exclude<SpaceViewerPrincipal, { actorType: 'service' }> },
 ) => {
   const title = input.title.trim()
   if (!title || title.length > 200 || title === '.' || title === '..' || /[\\/\u0000-\u001f\u007f]/.test(title)) {
@@ -37,6 +47,7 @@ export const ensureKnowledgeFolder = async (
       return space
     }
     await loadSpace()
+    await lockKnowledgeFolderName(tx, input.spaceId, input.parentPageId, title)
     // Parent source-policy/page locks precede the shared tree lock, like normal moves.
     const parent = input.parentPageId ? await getMutablePage(tx, input.organizationId, input.parentPageId) : null
     if (input.parentPageId && (!parent || parent.spaceId !== input.spaceId || parent.kind !== 'folder')) {
@@ -47,7 +58,12 @@ export const ensureKnowledgeFolder = async (
     const privateToAgentId = parent?.privateToAgentId ?? space.privateToAgentId
     await admitCreationSpace(tx, { ...input, privateToAgentId })
     space = await loadSpace()
-    await lockKnowledgeTreeMoves(tx, input.spaceId)
+    if (input.expectedAudience !== undefined && input.expectedAudience !== knowledgeFolderAudienceKey(space)) {
+      throw new KnowledgeConflictError('Documents access changed. Retry the folder operation.')
+    }
+    if (!await tryLockKnowledgeTreeMoves(tx, input.spaceId)) {
+      throw new KnowledgeConflictError('Documents folders are changing. Retry the folder operation.')
+    }
     const matches = await tx.knowledgePage.findMany({ where: {
       organizationId: input.organizationId, spaceId: input.spaceId, parentPageId: input.parentPageId ?? null,
       title, deletedAt: null, status: { not: 'archived' },

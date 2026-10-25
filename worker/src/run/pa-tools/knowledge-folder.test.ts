@@ -56,6 +56,13 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
     channel: { id: randomUUID(), organizationId: org.id, projectId: project.id, owningTeamId: team.id },
     run: { id: randomUUID(), threadId: randomUUID(), originatingUserId: user.id },
   } as unknown as BuiltinToolRuntimeContext
+  const publicSources = () => {
+    const sink = createConsumedSourceSink()
+    sink.add({ scopeType: 'project', scopeId: project.id })
+    sink.add({ scopeType: 'agent', scopeId: agent.id })
+    return sink
+  }
+  context.consumedSources = publicSources()
   const root = await dispatchKbTool('kb_folder_create', { spaceId: space.id, title: 'Company research' }, context, '')
   assert.equal(root?.success, true, JSON.stringify(root))
   assert.ok(context.consumedSources?.list().some(scope => scope.scopeType === 'project' && scope.scopeId === project.id))
@@ -64,9 +71,21 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
   const created = await dispatchKbTool('kb_folder_create', args, context, '')
   assert.equal(created?.success, true, JSON.stringify(created))
   const folder = await prisma.knowledgePage.findFirstOrThrow({ where: { parentPageId: parent.id, title: args.title } })
-  assert.match(JSON.stringify(created), new RegExp(`/knowledge-base/spaces/${space.id}/items/${folder.id}`))
+  assert.ok(created?.output.includes(`/knowledge-base/spaces/${space.id}?pageId=${folder.id}`))
   assert.equal((await dispatchKbTool('kb_folder_create', args, context, ''))?.success, true)
   assert.equal(await prisma.knowledgePage.count({ where: { parentPageId: parent.id, title: args.title } }), 1)
+  context.consumedSources.add({ scopeType: 'user', scopeId: user.id })
+  const privateDraft = await dispatchKbTool('kb_folder_create', { ...args, title: 'Private draft fact' }, context, '')
+  assert.equal(privateDraft?.success, false, 'versionless folder names cannot publish a private draft source')
+  context.consumedSources = publicSources()
+  context.consumedSources.addPrivateConversationSource({ sourceAuthorUserId: user.id, sourceChannelId: randomUUID() })
+  const privateConversation = await dispatchKbTool('kb_folder_create', {
+    ...args, title: 'Private conversation fact',
+  }, context, '')
+  assert.equal(privateConversation?.success, false, 'private conversation authors remain private')
+  assert.equal(await prisma.knowledgePage.count({ where: { spaceId: space.id,
+    title: { in: ['Private draft fact', 'Private conversation fact'] } } }), 0)
+  context.consumedSources = publicSources()
   context.actorContext = JSON.parse(JSON.stringify(actor))
   const denied = await dispatchKbTool('kb_folder_create', { ...args, title: 'No proof' }, context, '')
   assert.equal(denied?.success, false)
