@@ -228,6 +228,15 @@ const makeApp = (input: {
     agentCoreDocumentMigration: {
       findUnique: async () => ({ documentCount: 2, id: 'migration-1' }),
     },
+    attachment: {
+      findMany: async ({ where, select }: { where: unknown; select: unknown }) => {
+        assert.deepEqual(where, {
+          id: { in: ['attachment-identity', 'attachment-working_rules'] }, organizationId,
+        })
+        assert.deepEqual(select, { id: true })
+        return [{ id: 'attachment-identity' }, { id: 'attachment-working_rules' }]
+      },
+    },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
       create: async () => {

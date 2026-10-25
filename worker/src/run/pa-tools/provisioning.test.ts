@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
 
 import { loadAgentToolCatalog } from '@nessie/team-admin'
@@ -8,6 +9,49 @@ import { runAgentCreateTool, runChannelCreateTool } from './provisioning.js'
 import {
   ORG_ID, PROJECT_ID, TEAM_ID, USER_ID, THREAD_ID, AGENT_ID, NEW_CHANNEL_ID, buildContext, rejection, buildAgentRow,
 } from './provisioning-fixture.js'
+
+/** Completed migration means two canonical published sources with retained bytes, not just a marker. */
+const existingCanonicalCore = () => {
+  const attachments = ['attachment-identity', 'attachment-working_rules']
+  let sourceChecks = 0
+  let attachmentChecks = 0
+  return {
+    prisma: {
+      agentCoreDocumentMigration: { findUnique: async () => ({ documentCount: 2 }) },
+      agentCoreDocument: {
+        findMany: async ({ where }: { where: unknown }) => {
+          assert.deepEqual(where, { agentId: AGENT_ID, agent: { organizationId: ORG_ID } })
+          sourceChecks++
+          return (['identity', 'working_rules'] as const).map((role, index) => ({
+            role,
+            page: {
+              deletedAt: null, documentRole: role, id: `page-${role}`, kind: 'file', parentPageId: null,
+              projectId: PROJECT_ID, sensitivityTier: 'normal', visibility: 'private',
+              title: role === 'identity' ? 'AGENTS.md' : 'personality.md',
+              space: { id: 'agent-docs', deletedAt: null, organizationId: ORG_ID, ownerAgentId: AGENT_ID,
+                projectId: PROJECT_ID, sensitivityTier: 'normal', visibility: 'private' },
+              publishedVersion: { attachmentId: attachments[index], basisScopes: [], disclosureSources: [],
+                id: `version-${role}`, sourceContentHash: createHash('sha256').update('').digest('hex'),
+                versionNumber: 1 },
+            },
+          }))
+        },
+      },
+      attachment: {
+        findMany: async ({ where, select }: { where: unknown; select: unknown }) => {
+          assert.deepEqual(where, { id: { in: attachments }, organizationId: ORG_ID })
+          assert.deepEqual(select, { id: true })
+          attachmentChecks++
+          return attachments.map(id => ({ id }))
+        },
+      },
+    },
+    assertChecked: () => {
+      assert.equal(sourceChecks, 1, 'creation checks the complete canonical pair')
+      assert.equal(attachmentChecks, 1, 'creation checks both empty sources still exist')
+    },
+  }
+}
 
 test('channel_create makes the acting user the owner of a channel in the run team', async () => {
   const created: Array<Record<string, unknown>> = []
@@ -138,7 +182,9 @@ test('agent_create refuses a tool policy that grants an explicit-grant tool', as
 // no ticket tools at all.
 test('a Designer-built agent that works a board is created holding the board tools', async () => {
   const created: Array<Record<string, unknown>> = []
+  const core = existingCanonicalCore()
   const context = buildContext('member', {
+    ...core.prisma,
     agent: {
       create: async (input: { data: Record<string, unknown> }) => {
         created.push(input.data)
@@ -155,11 +201,6 @@ test('a Designer-built agent that works a board is created holding the board too
         systemManaged: false,
         systemPrompt: null,
       }),
-    },
-    agentCoreDocumentMigration: {
-      // Core provisioning is covered by its own suites; this catalogue test
-      // starts from an already-complete required document pair.
-      findUnique: async () => ({ documentCount: 2 }),
     },
     toolRegistryEntry: { findMany: async () => [] },
   })
@@ -181,6 +222,7 @@ test('a Designer-built agent that works a board is created holding the board too
   } finally {
     console.warn = originalWarn
   }
+  core.assertChecked()
 
   const stored = created[0]?.['toolPolicy'] as Record<string, boolean>
   const lent = resolveProjectDelegatedToolIds(true, stored)
@@ -194,9 +236,11 @@ test('a Designer-built agent that works a board is created holding the board too
 
 test('agent_create runs the shared avatar seam and survives it failing', async () => {
   const created: Array<Record<string, unknown>> = []
+  const core = existingCanonicalCore()
   // No model client on this run: the seam reports and resolves to no avatar,
   // because a picture is never worth failing a creation for.
   const context = buildContext('member', {
+    ...core.prisma,
     agent: {
       create: async (input: { data: Record<string, unknown> }) => {
         created.push(input.data)
@@ -214,11 +258,6 @@ test('agent_create runs the shared avatar seam and survives it failing', async (
         systemPrompt: null,
       }),
     },
-    agentCoreDocumentMigration: {
-      // Core provisioning is covered end to end in the knowledge/API suites;
-      // this avatar-seam unit starts from the idempotent completed state.
-      findUnique: async () => ({ documentCount: 2 }),
-    },
     toolRegistryEntry: { findMany: async () => [] },
   })
 
@@ -231,6 +270,7 @@ test('agent_create runs the shared avatar seam and survives it failing', async (
   } finally {
     console.warn = originalWarn
   }
+  core.assertChecked()
 
   assert.match(result.outputPreview, /Created agent \[Researcher\]/)
   assert.equal(created.length, 1)

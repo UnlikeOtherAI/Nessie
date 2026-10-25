@@ -323,6 +323,12 @@ Under any of them:
 
 ## Prisma fakes
 
+Canonical-core fixtures with a completed migration marker must supply both
+published Markdown sources and their retained attachment rows. Empty-source
+recovery checks that pair even during creation with `provisionOnly`; a marker
+alone does not represent completed provisioning. Keep the attachment lookup
+scoped to the source IDs and organization in the fake, just as in production.
+
 A shared scope fragment may move filters behind nested `AND`/`OR` or a nullable
 relation. Scope fakes must evaluate those clauses together rather than ignoring
 an unfamiliar wrapper or comparing only the previous flat field. Match SQL
