@@ -7,9 +7,9 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import {
   createUoaAssuranceResolver, createUoaHumanAdmission, encryptWithKeyRing,
   prepareActorHumanAuthority, toEncryptionKeyRing,
-  resolveDisclosureViewer, viewerSatisfiesBasis,
+  resolveDisclosureViewer, viewerSatisfiesBasis, isAgentAccessibleToActor,
 } from '@nessie/runtime'
-import { createAgentRecord, listAgentsPage } from '@nessie/team-admin'
+import { createAgentRecord, listAgentsPage, listAgentConversationsForUser } from '@nessie/team-admin'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
 
@@ -113,6 +113,13 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal(detail.statusCode, 200, detail.body)
   assert.equal(detail.json().data.id, agent.id)
   assert.equal(detail.json().data.name, 'The Sales Guy')
+  assert.equal(await isAgentAccessibleToActor(prisma, originalActor, agent.id), true,
+    'native binding and trigger tools consume the same original actor as the agent list')
+  const conversations = await listAgentConversationsForUser(prisma, {
+    agentId: agent.id, organizationId: organization.id, teamId: team.id, userId: user.id,
+    sourceActor: originalActor, uoaIdentity: identity,
+  })
+  assert.deepEqual(conversations?.data, [], 'a visible unbound agent has an empty conversation list, not a UOA outage')
   const basis = [project, otherProject, publicProject].map(row => ({ scopeType: 'project', scopeId: row.id }))
   const viewer = await resolveDisclosureViewer(prisma, organization.id, user.id, {
     sourceActor: originalActor, teamId: team.id, requiredScopes: basis,
@@ -131,6 +138,11 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal(viewerSatisfiesBasis([basis[2]!], memberViewer), true, 'public content does not require joining')
   assert.equal((await app.inject({ url: `/api/agents/${foreignAgent.id}` })).statusCode, 404)
   actor = JSON.parse(JSON.stringify(originalActor))
+  assert.equal(await isAgentAccessibleToActor(prisma, actor, agent.id), false)
+  assert.equal(await listAgentConversationsForUser(prisma, {
+    agentId: agent.id, organizationId: organization.id, teamId: team.id, userId: user.id,
+    sourceActor: actor, uoaIdentity: identity,
+  }), null, 'serializing an actor cannot recreate its admission receipt')
   assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
   actor = originalActor
   await prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: new Date() } })
