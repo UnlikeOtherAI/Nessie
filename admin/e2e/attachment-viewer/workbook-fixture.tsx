@@ -9,8 +9,9 @@ import { TaskSetCreatePage } from '../../src/pages/TaskSetCreatePage'
 const ids = { page: '10000000-0000-4000-8000-000000000020', space: '10000000-0000-4000-8000-000000000021',
   version: '10000000-0000-4000-8000-000000000022', progress: '10000000-0000-4000-8000-000000000023' }
 const scene = new URLSearchParams(location.search).get('scene') ?? 'unlinked'
-let linked = scene === 'linked' || scene === 'unavailable'
+let linked = ['linked', 'unavailable', 'download-pending', 'download-error'].includes(scene)
 let failures = scene === 'error' ? 1 : 0
+let linkFailures = scene === 'link-error' ? 1 : 0
 const now = '2026-10-25T20:00:00Z'
 const page = () => ({ id: ids.page, spaceId: ids.space, title: 'Hospitality companies.xlsx',
   summary: null, kind: 'file', documentRole: 'knowledge', parentPageId: null, position: 0, status: 'published',
@@ -80,6 +81,7 @@ const get = async (path: string) => {
 }
 const post = async (path: string, body: unknown) => {
   if (path.endsWith('/workbook-progress')) {
+    if (linkFailures-- > 0) throw new ApiClientError('Temporary fixture save refusal', 'WORKBOOK_PROGRESS_FAILED', 503)
     linked = Boolean((body as { progressPageId: string | null }).progressPageId)
     return page()
   }
