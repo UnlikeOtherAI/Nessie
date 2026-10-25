@@ -76,7 +76,7 @@ try {
     await page.goto(`${ADMIN_URL}/e2e/attachment-viewer/index.html?indexing=1`)
     const limitLabel = `Not indexed — larger than ${baseline ? 20 : 128} MB`
     await page.getByLabel(limitLabel, { exact: true }).waitFor()
-    assert.equal(await page.getByLabel(limitLabel, { exact: true }).getAttribute('title'), limitLabel)
+    assert.equal(await page.getByLabel(limitLabel, { exact: true }).locator('title').textContent(), limitLabel)
     await shot('indexing-limit')
     // Each family enters through the real Documents file viewer and shared classifier.
     for (const extension of ['docx', 'xlsx', 'pptx', 'pages', 'numbers', 'key', 'odt', 'epub', 'eml', 'hwpx']) {
