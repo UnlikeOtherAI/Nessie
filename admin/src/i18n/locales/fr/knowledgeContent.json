@@ -264,7 +264,8 @@
     "open": "Ouvrir",
     "preparingCopy": "Préparation de la copie…",
     "progressColumns": "Source row est le numéro de ligne du fichier Excel original, y compris la ligne d’en-tête 1. Research status accepte Not started, Researching, Completed, Duplicate, Retry, Blocked ou Skipped.",
-    "empty": "Cette feuille est vide."
+    "empty": "Cette feuille est vide.",
+    "emptyRange": "Aucune ligne dans cette plage."
   },
   "documentPicker": {
     "loadError": "Les documents n'ont pas pu être chargés.",

@@ -264,7 +264,8 @@
     "open": "Öffnen",
     "preparingCopy": "Kopie wird vorbereitet…",
     "progressColumns": "Source row ist die Zeilennummer in der Originaldatei, einschließlich Kopfzeile 1. Research status akzeptiert Not started, Researching, Completed, Duplicate, Retry, Blocked oder Skipped.",
-    "empty": "Dieses Arbeitsblatt ist leer."
+    "empty": "Dieses Arbeitsblatt ist leer.",
+    "emptyRange": "In diesem Bereich sind keine Zeilen vorhanden."
   },
   "documentPicker": {
     "loadError": "Dokumente konnten nicht geladen werden.",

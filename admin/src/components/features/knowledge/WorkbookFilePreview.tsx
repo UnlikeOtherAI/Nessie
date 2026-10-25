@@ -147,7 +147,8 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string, opti
           }} type="button">{t('workbook.retry')}</button>
         </div>
       ) : (
-        <DataTable columns={columns} empty={t('workbook.empty')} expandable label={t('workbook.preview')} loading={query.isFetching}
+        <DataTable columns={columns} empty={t(worksheetEmpty ? 'workbook.empty' : 'workbook.emptyRange')}
+          expandable label={t('workbook.preview')} loading={query.isFetching}
           minWidth={`${5 + width * 12}rem`} presentation="embedded" rowKey={row => String(row.number)}
           rows={data?.rows ?? []} skeletonRows={5} viewportClassName="max-h-[60vh]" />
       )}

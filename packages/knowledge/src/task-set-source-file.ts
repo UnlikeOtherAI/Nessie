@@ -70,4 +70,3 @@ export const assertWorkbookBudget = async (path: string): Promise<void> => {
     if (cursor !== length) throw new TaskSetSourceError('invalid_input', 'The workbook ZIP directory is inconsistent.')
   } finally { await file.close() }
 }
-
