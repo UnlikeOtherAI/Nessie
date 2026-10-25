@@ -107,7 +107,9 @@ libraries before the image can be promoted.
 ## Whole-file reading and research
 
 `attachment_read` and `kb_page_read` accept `action=read|search|research|notes`,
-`section`, `query`, `question`, `researchId` and explicit `retry`. Files above the
+`section`, `query`, `question`, `researchId` and explicit `retry`.
+Research is a machine-only agent operation; its human entry point is asking an
+agent about an attached or saved document in the existing conversation. Files above the
 20 MiB direct-read bound automatically prepare sections. Smaller files can use
 these controls to read beyond the direct 40-page or 500,000-character preview.
 Follow `nextSection` until preparation is complete and the cursor is null;

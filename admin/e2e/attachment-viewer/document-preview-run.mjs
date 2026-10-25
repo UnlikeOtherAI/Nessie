@@ -33,6 +33,7 @@ try {
       const url = new URL(route.request().url())
       if (url.pathname.endsWith('/contents')) {
         reads++
+        if (state === 'loading') { await new Promise(done => setTimeout(done, 1500)); state = 'ready' }
         if (state === 'http-error') return route.fulfill({ status: 503,
           json: { error: { code: 'TEMPORARY', message: 'Unavailable' } } })
         if (state === 'unsupported' || state === 'too-large') return route.fulfill({ status: state === 'unsupported' ? 415 : 413,
@@ -79,7 +80,10 @@ try {
       await shot(extension)
     }
     if (baseline) { await context.close(); continue }
-    await open('report.docx')
+    await open('report.docx', 'loading')
+    await page.getByText('Loading preview', { exact: false }).waitFor()
+    await shot('loading')
+    await page.getByText('First paragraph.', { exact: false }).waitFor()
     const search = page.getByRole('searchbox')
     await search.fill('invoice')
     await page.getByRole('button', { name: 'Search', exact: true }).click()
@@ -94,7 +98,7 @@ try {
     await page.getByRole('button', { name: 'Search', exact: true }).click()
     await page.getByText('No matches', { exact: false }).waitFor()
     await shot('no-matches')
-    for (const [mode, label] of [['queued', 'Preparing'], ['failed', 'couldn’t finish'],
+    for (const [mode, label] of [['queued', 'Preparing'], ['processing', 'Preparing'], ['failed', 'couldn’t finish'],
       ['empty', 'No readable text'], ['unsupported', 'No inline preview'],
       ['too-large', '128'], ['http-error', 'Couldn’t load']]) {
       await open('report.docx', mode)
