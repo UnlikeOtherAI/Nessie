@@ -1,5 +1,14 @@
 import { z } from 'zod'
 
+export const WorkbookAgentReadSchema = z.object({
+  pageId: z.string().uuid(), versionId: z.string().uuid().optional(),
+  worksheet: z.string().min(1).max(512).optional(),
+  headerRow: z.number().int().min(1).max(1_048_576).default(1),
+  firstRow: z.number().int().min(1).max(1_048_576).default(1),
+  limit: z.number().int().min(1).max(25).default(5),
+  columns: z.array(z.union([z.string().min(1).max(512), z.number().int().min(1).max(512)])).min(1).max(16).optional(),
+}).strict()
+
 export const WorkbookPreviewQuerySchema = z.object({
   sheet: z.string().min(1).max(512).optional(),
   firstRow: z.coerce.number().int().min(1).max(1_048_576).default(1),

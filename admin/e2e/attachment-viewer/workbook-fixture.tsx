@@ -99,6 +99,7 @@ const File = () => {
 }
 export const WorkbookFixture = () => {
   const current = useLocation()
-  if (current.pathname.includes('/admin/automations/batch-jobs/new')) return <TaskSetCreatePage />
+  if (current.pathname.includes('/admin/automations/batch-jobs/new')
+    || new URLSearchParams(current.search).get('screen') === 'batch') return <TaskSetCreatePage />
   return <div className="h-dvh"><KnowledgeProvider spaceId={ids.space}><File /></KnowledgeProvider></div>
 }
