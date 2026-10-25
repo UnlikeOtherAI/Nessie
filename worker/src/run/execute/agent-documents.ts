@@ -14,6 +14,7 @@ const KB_WRITE_TOOL_IDS = new Set([
   'kb_document_compose',
   'kb_document_edit',
   'kb_file',
+  'kb_folder_create',
   'sheet_create',
 ])
 
@@ -101,6 +102,8 @@ export const buildAgentDocumentsBlock = (
       + 'publishedVersionId as baseVersionId; do not read or inherit another pending draft. '
       + 'This adds a body-only draft version to the same page; keep its existing identity.',
     kb_document_compose: 'Create a new Markdown file with `kb_document_compose` only when a new document is needed.',
+    kb_folder_create: 'Create or reuse one exact named folder with `kb_folder_create`; use its returned pageId as '
+      + 'parentPageId when saving documents inside it.',
     kb_document_edit: 'Revise Markdown files with `kb_document_edit`.',
     kb_publish_request: 'Submit your draft version for human publication review with `kb_publish_request`; '
       + 'use publishedOnly=true for a published-base amendment. '
