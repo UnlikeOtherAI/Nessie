@@ -233,4 +233,4 @@ that return, without creating a synthetic checkpoint. Lock order remains Goal,
 delegation root, then checkpoint; a consumed checkpoint refuses another return. Continuations use the
 shared persisted model/context/root projection, with no credential grant copy.
 
-Bounded document map/reduce analysis uses the metered utility inference path and saved section notes, not a second worker scheduler. `NESSIE_DOCUMENT_RESEARCH_MODEL` can select an approved cheaper helper on the existing provider route. Generic task workers retain the parent model snapshot and existing continuation rules. See [document extraction](document-extraction.md).
+Bounded document map/reduce analysis uses the metered utility inference path and saved section notes, not a second worker scheduler. Document analysis chooses a priced, eligible helper on the existing Ledger route; `NESSIE_DOCUMENT_RESEARCH_MODEL` can pin its model and `NESSIE_DOCUMENT_RESEARCH_PROVIDER` its service. Generic task workers retain the parent model snapshot and existing continuation rules. See [document extraction](document-extraction.md).

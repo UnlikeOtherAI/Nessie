@@ -129,9 +129,13 @@ are checked between steps. Personal/local inference never authorizes external
 OCR or indexing recovery merely by asking for section access.
 
 Literal `search` scans every prepared section and reports whether preparation
-is complete. Research uses the exact requested question with a configured,
-approved low-cost model (`NESSIE_DOCUMENT_RESEARCH_MODEL`, falling back to
-`NESSIE_UTILITY_MODEL`) on the existing utility inference path. It reads three
+is complete. Research uses the exact requested question with the cheapest eligible helper
+from the signed live Ledger catalogue, ranked by its published USD token rates
+(three input units to one output unit). Organisation/team exclusions and hosting
+regions apply. Unknown prices are never treated as zero.
+`NESSIE_DOCUMENT_RESEARCH_MODEL` and optional `NESSIE_DOCUMENT_RESEARCH_PROVIDER`
+can pin an eligible, priced pair. Discovery happens on the first research call
+and the choice is pinned for that physical run on the existing utility inference path. It reads three
 sections per step, saves findings and actual model/provider/run receipts, then
 combines at most six saved notes per step. Repeat with the returned research ID
 until complete; `notes` pages through the underlying findings. This supports

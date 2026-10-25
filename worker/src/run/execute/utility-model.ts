@@ -38,8 +38,3 @@ export const resolveUtilityModel = async (
   return { model, provider: input.providerKey }
 }
 
-/** A document-specific choice does not change compaction or generic task-worker models. */
-export const resolveDocumentResearchModel = (
-  prisma: PrismaClient, input: { organizationId: string; providerKey: string | null },
-): Promise<UtilityModel | null> => resolveUtilityModel(prisma, { ...input,
-  modelName: process.env['NESSIE_DOCUMENT_RESEARCH_MODEL'] ?? process.env['NESSIE_UTILITY_MODEL'] ?? '' })
