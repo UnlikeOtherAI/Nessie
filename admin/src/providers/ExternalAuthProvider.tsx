@@ -11,13 +11,13 @@ import type { AuthSessionState } from '@nessie/client-core'
 import { ExternalAuthNotice } from '../components/overlays/ExternalAuthNotice'
 import i18n from '../i18n/i18n'
 import { completeExternalAuthCallback, type ExternalAuthCompletionResult } from '../lib/external-auth-completion'
-import { completedExternalAuthCallbackCache } from '../lib/pkce'
+import { completedExternalAuthCallbackCache, readPendingExternalAuth } from '../lib/pkce'
 import { isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
 import { NATIVE_EXTERNAL_AUTH_EVENT } from '../lib/native-external-auth'
 import { useAuthSession } from './AuthSessionProvider'
 import { createExternalAuthCallbackHub } from '../lib/external-auth-callback'
-import { forgetTenantReturn } from '../lib/tenant-return'
+import { forgetTenantReturn, readTenantReturn } from '../lib/tenant-return'
 import {
   ExternalAuthNavigationContext,
   type ExternalAuthNavigation,
@@ -69,7 +69,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         addAccount: (value) => addAccountRef.current(value),
         envelope,
         login: (value) => loginRef.current(value),
-        recoveryExchange: (value, target) => recoveryRef.current(value, target),
+        recoveryExchange: (value, target, sourceUserId) => recoveryRef.current(value, target, sourceUserId),
         waitForSessionReady: () => {
           const current = sessionStateRef.current
           return current === 'loading'
@@ -77,6 +77,15 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
             : Promise.resolve(current)
         },
       })
+      // An old callback does not own the current return, notices, or route.
+      if (!result.claimed) {
+        // An orphan link still needs a terminal screen. Do not mistake a
+        // newer launch (including its pre-PKCE return) for an expired flow.
+        if (result.outcome === 'ignored' && !readPendingExternalAuth() && !readTenantReturn()) {
+          publishTerminalResult(result.messageKey, result.returnPath)
+        }
+        return false
+      }
       if (result.outcome === 'completed') {
         navigateRef.current(result.returnPath)
       } else {
@@ -88,6 +97,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       }
       return result.claimed
     }, completedExternalAuthCallbackCache, async () => {
+      if (readPendingExternalAuth() || readTenantReturn()) return
       publishTerminalResult('expired', '/login')
     })
   }, [])

@@ -9,14 +9,17 @@ import {
 } from '../../facades/team/tenant-host'
 import { isNativeShell, nativeShellRecoveryHref, TEAM_LANDING_PATH } from '../../lib/tenant-navigation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useTheme } from '../../providers/ThemeProvider'
+import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { OrgPortal } from './OrgPortal'
 import { TeamHostSignIn } from './TeamHostSignIn'
 import { TeamSwitchCurtain, useCurtainReveal } from './TeamSwitchCurtain'
-import { TenantBrandFrame, TenantSignInButton, startTenantSignIn } from './tenant-brand'
+import { TenantBrandFrame, TenantSignInButton } from './tenant-brand'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 import { Notice } from '../../components/primitives/Notice'
+import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { createApiClient } from '../../lib/api-client'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
 import { prepareTenantDocumentNavigation, readTenantHandoff } from '../../lib/tenant-session-handoff'
@@ -28,7 +31,8 @@ import { prepareTenantDocumentNavigation, readTenantHandoff } from '../../lib/te
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError: hostFailed } = useTenantHost()
-  const { me, sessionState, switchUoaTeam, token } = useAuthSession()
+  const { me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token } = useAuthSession()
+  const { signInTheme } = useTheme()
   const switched = useRef<string | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
   const [waitExpired, setWaitExpired] = useState(false)
@@ -97,6 +101,8 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     if (!tenantTeamSwitchNeeded(me, team)) return
 
     setSwitchState('switching')
+    const sourceSlot = readCurrentAccountSlot()
+    const isCurrent = () => readCurrentUserId() === me.user.id && readCurrentAccountSlot() === sourceSlot
     void switchUoaTeam({
       organizationId: team.externalOrgId,
       teamId: team.externalTeamId,
@@ -104,15 +110,25 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
       () => setSwitchState('idle'),
       // Interactive authorization belongs on the registered canonical origin.
       // Other refusals keep this host closed to the previous team's content.
-      (error) => {
-        if (data?.kind && data.signInOrigin && classifyTeamSwitchFailure(error) === 'reauthorize') {
-          startTenantSignIn(data.signInOrigin)
+      async (error) => {
+        if (!isCurrent()) return
+        if (data?.kind && me.auth.providerId && classifyTeamSwitchFailure(error) === 'reauthorize') {
+          try {
+            await startTeamSwitchReauthorization({
+              providerId: me.auth.providerId,
+              sourceUserId: me.user.id,
+              isCurrent,
+              targetTeam: { organizationId: team.externalOrgId, teamId: team.externalTeamId },
+              theme: signInTheme,
+            })
+          } catch { setSwitchState('failed') }
           return
         }
         setSwitchState('failed')
       },
     )
-  }, [data, me, recoveryHref, team, switchUoaTeam, token, focusGeneration])
+  }, [data, me, readCurrentAccountSlot, readCurrentUserId, recoveryHref,
+    team, switchUoaTeam, token, focusGeneration, signInTheme])
 
   // Not the same question as `switchState`: the effect above runs after this
   // render, so on the first paint the switch is needed and has not started.
@@ -192,8 +208,11 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     }
     // 'waiting' and 'app' share this subtree so the curtain can fade off the
     // app it was covering rather than cutting to it.
+    const directoryTeam = team && me?.uoaTeams?.find((entry) => entry.organizationId === team.externalOrgId
+      && entry.teamId === team.externalTeamId)
     return (
       <TeamHostCurtain organisation={data.organisation} signInOrigin={data.signInOrigin}
+        name={directoryTeam?.label} imageUrl={directoryTeam ? directoryTeam.avatarImageUrl ?? null : undefined}
         settling={render === 'waiting'} showSignIn={!arrivingWithHandoff}>
         {children}
       </TeamHostCurtain>
@@ -208,7 +227,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
 
 const HostResolutionPending = () => {
   const { t } = useTranslation('shell')
-  return <main className="flex min-h-screen items-center justify-center p-6">{t('loadingTeam')}</main>
+  return <TeamOpeningCard message={t('loadingTeam')} />
 }
 
 /** Keep a known tenant’s sign-in doorway reachable after a bounded wait. */
@@ -246,12 +265,14 @@ const HostResolutionUnavailable = ({ organisation, signInOrigin = null }: {
  * Separate from the gate because the reveal is stateful and the gate above it
  * returns early in several different ways; a hook cannot live behind those.
  */
-const TeamHostCurtain = ({ children, organisation, settling, signInOrigin, showSignIn }: {
+const TeamHostCurtain = ({ children, organisation, settling, signInOrigin, showSignIn, name, imageUrl }: {
   children: ReactNode
   organisation: TenantOrganisation
   settling: boolean
   signInOrigin: string | null
   showSignIn: boolean
+  name?: string
+  imageUrl?: string | null
 }) => {
   const revealed = useCurtainReveal(!settling)
   return (
@@ -259,6 +280,7 @@ const TeamHostCurtain = ({ children, organisation, settling, signInOrigin, showS
       {settling ? null : children}
       {revealed ? null : (
         <TeamSwitchCurtain fading={!settling} organisation={organisation}
+          name={name} imageUrl={imageUrl}
           signInOrigin={signInOrigin} showSignIn={showSignIn} />
       )}
     </>

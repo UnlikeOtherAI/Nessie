@@ -21,6 +21,7 @@ import { useTeamAvatarUrl } from '../../hooks/useTeamAvatarUrl'
 import { CreateTeamDialog } from './CreateTeamDialog'
 import { TeamMenu } from './TeamMenu'
 import { useTeamSelect } from './useTeamSelect'
+import { TeamOpeningOverlay } from './TeamOpeningOverlay'
 import { useTransientMenu } from './TransientMenuContext'
 
 type NativeTeamWindow = Window & {
@@ -63,6 +64,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const activeTeamId = me?.context.teamId ?? null
   const {
     busyTeamKey,
+    openingTeam,
     error: switchError,
     select: handleSelect,
     setError: setSwitchError,
@@ -297,12 +299,14 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         onAddTeam={handleAddTeam}
         onClose={closeMenu}
         onSelect={(team) => void handleSelect(team)}
-        open={open}
+        open={open && !openingTeam}
         ssoProviderId={ssoProviderId}
         token={token}
         teams={teams}
         placement={nativeTablet ? 'bottom-end' : 'right'}
       />
+      {openingTeam ? <TeamOpeningOverlay name={openingTeam.name} imageUrl={openingTeam.imageUrl}
+        message={t('tenantPortal.openingTeam')} /> : null}
       <CreateTeamDialog
         canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}
         onClose={() => setCreateOpen(false)}

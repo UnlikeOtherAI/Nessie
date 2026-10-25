@@ -1,0 +1,33 @@
+{
+  "scenario": "tenant-switch-address-null",
+  "width": 390,
+  "before": false,
+  "passed": true,
+  "documents": [
+    "https://rafiki.nessie.test/rafiki/channels"
+  ],
+  "counters": {
+    "sourceSwitches": 1,
+    "canonicalSwitches": 0,
+    "sourceHandoffs": 0,
+    "targetHandoffs": 0,
+    "sourceRedemptions": 0,
+    "targetRedemptions": 0,
+    "authorizations": 0,
+    "exchanges": 0,
+    "unrelatedReads": 0,
+    "revocations": 0,
+    "wrongTeamReads": 0,
+    "prematureTargetHandoffs": 0
+  },
+  "screenshots": [
+    "tenant-switch-address-null-after-source-app-390.png",
+    "tenant-switch-address-null-after-source-picker-390.png",
+    "tenant-switch-address-null-after-source-opening-390.png",
+    "tenant-switch-address-null-after-source-address-unavailable-390.png"
+  ],
+  "pendingResources": [],
+  "failedResources": [
+    "403 https://api.nessie.test/api/auth/uoa/team"
+  ]
+}

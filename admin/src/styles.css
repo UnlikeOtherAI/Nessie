@@ -7172,56 +7172,65 @@ select.admin-input.admin-input-compact {
    the alternative it replaced was the *previous* organisation's workspace,
    drawn in full and then swapped out. */
 
-.team-switch-curtain {
+.team-opening {
+  box-sizing: border-box;
+  display: grid;
+  min-height: var(--app-live-height);
+  width: 100%;
+  padding: max(var(--page-gutter), 1.5rem);
+  background: var(--main);
+  place-items: center;
+}
+
+.team-opening__card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 24rem);
+  min-width: 0;
+  padding: 2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  box-shadow: 0 1rem 3rem var(--scrim-weak);
+  text-align: center;
+}
+
+.team-opening__name {
+  margin: 0;
+  color: var(--tx);
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.team-opening__message {
+  margin: 0;
+  color: var(--tx3);
+  font-size: var(--font-size-base);
+  overflow-wrap: anywhere;
+}
+
+.team-switch-curtain,
+.team-opening-overlay {
   position: fixed;
   z-index: 9000;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 14px;
+  overflow: auto;
   background: var(--main);
   inset: 0;
+}
+
+.team-switch-curtain {
   opacity: 1;
   transition: opacity 300ms ease;
 }
 
 .team-switch-curtain[data-fading='true'] {
   opacity: 0;
-  /* Nothing under it is clickable until it has gone, but the moment it starts
-     fading the app beneath is real and should take the next click. */
+  /* The app beneath is admitted and may take the next click. */
   pointer-events: none;
-}
-
-.team-switch-curtain__mark {
-  display: grid;
-  overflow: hidden;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 24px;
-  font-weight: 600;
-  place-items: center;
-}
-
-.team-switch-curtain__mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.team-switch-curtain__name {
-  margin: 0;
-  color: var(--tx);
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.team-switch-curtain__hint {
-  margin: 0;
-  color: var(--tx3);
-  font-size: 13.5px;
 }
 
 /* The curtain's job is to hide a change, so a person who has asked for less

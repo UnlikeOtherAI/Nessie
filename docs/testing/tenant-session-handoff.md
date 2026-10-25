@@ -23,12 +23,81 @@ Explicit entry accepts a recent predecessor only through the ordinary refresh
 validator's cryptographic replacement chain and 60-second grace. It never finds
 an arbitrary live family row to authenticate with. Temporary authority and
 address lookup failures retain the selector for retry without rotating cookies.
+Handoff issuance uses that same read-only replay validation when a concurrent
+refresh leaves its request carrying the predecessor. The bearer must still match
+the verified descendant's user, session and provider, and tenant membership is
+checked as before. Issuance neither rotates nor extends replay protection or
+revokes a family; outside-grace and invalid chains receive no handoff.
 
 The local headless browser journey is:
 
 ```sh
 pnpm --filter @nessie/admin test:e2e:tenant-handoff
 ```
+
+The `tenant-switch*` cases drive an authenticated browser from Rafiki's tenant
+through canonical authorization into UnlikeOtherAI's tenant in a different UOA
+organisation, with distinct local org, project and team IDs throughout the
+destination's fixture data and session claims. Account A starts
+on the source while canonical storage holds unrelated account B. The fixture
+answers `/me` from the actual presented bearer, never from a global team flag.
+It asserts one source switch refusal and no repeated canonical switch, the
+selected source bearer and slot on recovery, a source-user pin in pending PKCE,
+fresh exact-target authorization and one destination handoff. A reload must keep
+the same person, slot and target team. Every case rejects source revocation.
+
+Select these cases with `NESSIE_TENANT_HANDOFF_SCENARIOS`: `tenant-switch`,
+`tenant-switch-cancel`, `tenant-switch-refused`, `tenant-switch-no-membership`,
+`tenant-switch-hostgate`, `tenant-switch-address-null` and
+`tenant-switch-stale-lookup`. Cancellation and exchange refusal retain A without
+restarting authorization. Missing membership prevents authorization and handoff;
+an unavailable address fails on the source. Automatic host-gate recovery also
+preserves A across canonical entry. The stale-lookup case adopts B through the
+real storage-event recovery path while A's target lookup is held, then verifies
+that its delayed answer cannot authorize or restore A over the new selection.
+
+For matching baseline captures, run the same harness and API fixtures against
+the base UI with `NESSIE_TEAM_SWITCH_BEFORE=1`; this flag changes expectations,
+not the served application. Successful baseline switches must show the extra
+canonical refusal. Base automatic host recovery instead captures its lost-source
+account error. A base null-membership return attempts a refused premature
+handoff; the final UI must make no such attempt.
+
+Both 1280px and 390px runs capture the source app and picker where present,
+source switch wait, source handoff wait, canonical source restoration, canonical
+team opening, provider, callback team opening, destination team opening, target
+app and reload. Refusal, cancellation, missing membership, address failure and
+stale lookup capture their terminal screens in place of the successful tail.
+
+Selecting a row immediately covers the source with the shared opening card,
+using that row's label and picture snapshot through the switch, address lookup
+and handoff wait. A failure releases the card and leaves the existing picker
+error usable. Document navigation keeps the card through departure; an in-app
+or native route releases it. Browser Back clears the abandoned card without
+letting an older completion dismiss a newer attempt. The local UI regression
+`team-opening-lifecycle.test.ts` covers these presentation ownership rules;
+the browser journey verifies them with real source and destination screens.
+The source card uses the shared blocking overlay owner for modal accessibility,
+focus trapping and focus restoration. Retiring an opening also invalidates its
+asynchronous address, handoff and authorization navigation, even if the selected
+account has not changed.
+Automatic recovery begins at the tenant curtain because the previous team's app
+must never mount there. Final loading messages must be centered in the viewport;
+manual source waits also show the chosen team's heading and hide the picker.
+An address refusal removes that card and restores an enabled team choice.
+Baseline captures retain the actual earlier layout. Files include explicit
+`before` or `after` and viewport labels. JSON evidence contains only scenario,
+the pass/fail result, document/resource origins/paths, counters and screenshot
+names, with no query strings, fragments, browser storage, headers, OAuth material
+or tokens.
+
+The separate `organisation-root` case returns a signed-in account to an
+organisation root holding multiple teams. Its membership resolver deliberately
+answers `{ team: null }`: this is a valid portal destination, not a missing team
+path or a reauthorization target. It must receive one source-bound handoff and
+show both held teams without starting SSO. Screenshots capture its Sign in door,
+the authenticated portal and a reload that needs no further handoff, in both
+the base and final UI.
 
 The homepage-to-app regression runs both actual applications, with synthetic
 answers only at the HTTP API/provider boundary:
@@ -85,12 +154,15 @@ destination HTML is not evidence of authenticated entry.
 Use this worktree's normal `NESSIE_ADMIN_PORT`/`NESSIE_API_PORT` resolver and
 an available pair. It starts the actual Vite admin, verifies readiness and
 stops its own server afterward. Synthetic HTTPS origins serve that actual
-admin through intercepted requests; the API boundary supplies fixtures. Two
-modern HttpOnly cookies exist only at the synthetic API origin. Initial
+admin through intercepted requests; the API boundary supplies fixtures.
+The shared asset proxy bounds source requests separately from Vite's optimized
+dependencies, whose responses may wait for the source crawl. Failure reports
+include pending and failed resource origins/paths without query values.
+Two modern HttpOnly cookies exist only at the synthetic API origin. Initial
 bearer/slot storage is injected only at the canonical source origin except for
 the explicit stale-session and wrong-account cases at the destination.
 
-At desktop and phone widths the twenty-six scenarios prove: a team-picker switch
+At desktop and phone widths the original handoff scenarios prove: a team-picker switch
 reaches the verified tenant; a signed-out tenant's Sign in action returns via
 the already authenticated canonical origin; and an invalid incoming proof
 never restores an unrelated account saved at the destination, including after
@@ -125,6 +197,9 @@ keep the previous team unmounted, and finish canonical sign-in with the same
 organisation and destination. Reloading the destination and reopening the
 tenant root then need no further sign-in. The same before-mode flag captures
 the base UI without either action.
+
+`NESSIE_TENANT_RECOVERY_BEFORE` is independent of `NESSIE_TEAM_SWITCH_BEFORE`:
+use the recovery flag only for a base that lacks the tenant Sign in action.
 
 Screenshots default to `tmp/tenant-handoff-ui`. Set
 `NESSIE_TENANT_HANDOFF_EVIDENCE` to an absolute durable directory before worktree
