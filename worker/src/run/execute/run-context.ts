@@ -6,7 +6,7 @@ import { type RunExecuteJobPayload } from '@nessie/schemas'
 import { readRunAuthorityOrigin, selectedTeamIdOf } from '@nessie/db'
 import { parseAgentRunLimits } from '../run-budget.js'
 import type { RunContext } from './types.js'
-import { admitRunAgentCore } from './agent-core-admission.js'
+import { createConsumedSourceSink } from './disclosure-basis.js'
 import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
 import { isClientsReplyRun } from './clients-reply-setup.js'
 import { loadWebsiteChatRunAnswerSpaceIds } from './website-chat-answer-spaces.js'
@@ -98,12 +98,10 @@ export const loadRunContext = async (
   const owningTeamId = run.thread.channel.systemChannelType === 'client_channel'
     ? run.thread.channel.teamId : channelProject?.teamId ?? channelProject?.teams[0]?.id ?? null
   const runTeamId = owningTeamId ?? selectedTeamIdOf(payload.actorContext?.tenant)
-  const { consumedSources, coreDocuments } = await admitRunAgentCore({
-    organizationId,
-    payload,
-    prisma,
-    run,
-  })
+  // Structural loading must succeed independently of instruction bytes, so
+  // instruction admission failures reach the job's ordinary terminal path.
+  const consumedSources = createConsumedSourceSink()
+  const coreDocuments: RunContext['coreDocuments'] = []
 
   // One indexed lookup, cached on the context. The live stream gate calls the
   // disclosure predicate for every delta and must never perform IO itself.

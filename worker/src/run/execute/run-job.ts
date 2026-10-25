@@ -1,4 +1,5 @@
 import { createWorkerHumanAuthority } from '../human-authority.js'
+import { admitContextAgentCore } from './agent-core-admission.js'
 import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
@@ -105,6 +106,7 @@ const runJobUnderFence = async (
     await assertHumanAuthority()
     await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload, deps.humanAuthorityAdmission)
     assertGlobalAgentRunPlacement(context)
+    await admitContextAgentCore(deps.prisma, payload, context)
     // External-agent turns bypass the inference loop entirely: the driver
     // proxies the message to the external product. Placement is still checked
     // first so a malformed private binding cannot reach any provider.

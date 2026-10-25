@@ -52,6 +52,7 @@ export const admitRunAgentCore = async (input: {
   payload: RunExecuteJobPayload
   prisma: PrismaClient
   run: CoreAdmissionRun
+  consumedSources?: RunContext['consumedSources']
 }): Promise<CoreAdmissionResult> => {
   const { organizationId, payload, prisma, run } = input
   const sourceAgentId = run.agent.parentAgentId ?? run.agent.id
@@ -61,7 +62,7 @@ export const admitRunAgentCore = async (input: {
         select: { systemManaged: true },
       }))?.systemManaged === true
     : run.agent.systemManaged
-  const consumedSources = createConsumedSourceSink()
+  const consumedSources = input.consumedSources ?? createConsumedSourceSink()
 
   // App-provided agents expose code-owned read-only projections rather than
   // tenant-authored knowledge files. Never let stray mappings override that
@@ -280,4 +281,22 @@ export const admitRunAgentCore = async (input: {
   }
 
   return { consumedSources, coreDocuments }
+}
+
+/** Admit instructions inside the job failure boundary, before any dispatch. */
+export const admitContextAgentCore = async (
+  prisma: PrismaClient, payload: RunExecuteJobPayload, context: RunContext,
+): Promise<void> => {
+  const run = await prisma.run.findUniqueOrThrow({
+    where: { id: context.run.id },
+    select: { id: true, coreDocumentCount: true, coreDocumentsAdmittedAt: true },
+  })
+  const admitted = await admitRunAgentCore({
+    organizationId: context.channel.organizationId,
+    payload,
+    prisma,
+    run: { ...run, agent: context.agent },
+    consumedSources: context.consumedSources,
+  })
+  context.coreDocuments = admitted.coreDocuments
 }

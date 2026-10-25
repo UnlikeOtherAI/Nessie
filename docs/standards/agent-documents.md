@@ -63,6 +63,27 @@ Authorship is truthful: human creation/editing records `user`; run-time repair
 records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
 
+Saved file-version sources are not removable drawer attachments. The drawer
+omits them, and ordinary attachment deletion holds the same attachment row lock
+as version creation before refusing any saved-version reference. Permanent page
+purge and cleanup of unreferenced staged files keep their existing lifecycle.
+
+A historical missing instruction source can be repaired automatically only when
+its immutable SHA-256 digest proves it contained zero bytes. The provisioner
+stores those exact empty bytes through FileService and publishes a new version
+with the existing CAS writer and inherited disclosure. The damaged version stays
+in history. A concurrent later edit wins; nonempty sources are never rebuilt
+from HTML, a model, or legacy text. Instruction admission runs inside the run
+job's normal failure boundary before any model or tool dispatch, so an
+unrecoverable source produces a failed run and its normal notice.
+
+The worker automatically readmits each historical pending run once when its
+original `run.execute` job died on a missing Markdown attachment before any
+executor claim or core snapshot. It keeps the dead job, original payload,
+authority and model lane. Existing live jobs, started runs, Stop requests and
+terminal runs are excluded; ordinary admission rechecks current authority.
+
+
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. On that tab the
 instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —
