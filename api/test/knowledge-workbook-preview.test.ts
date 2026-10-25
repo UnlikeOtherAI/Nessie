@@ -107,6 +107,22 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   assert.equal(hidden.json().data.rows[0].progress, undefined)
   assert.notEqual((await f.app.inject({ url: downloadUrl })).statusCode, 200)
   await f.prisma.knowledgePageVersionBasisScope.delete({ where: { id: restricted.id } })
+  const otherProject = await f.prisma.project.create({ data: { organizationId: f.org.id, name: 'Other team' } })
+  const otherTeam = await f.prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team' } })
+  await f.prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeam.id } })
+  await f.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: f.user.id } })
+  const otherSpace = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id,
+    projectId: otherProject.id, teamId: otherTeam.id, name: 'Other Docs', createdBy: f.user.id, visibility: 'organization' } })
+  await f.prisma.knowledgePage.update({ where: { id: progressPage.id }, data: {
+    spaceId: otherSpace.id, projectId: otherProject.id, teamId: otherTeam.id,
+  } })
+  const wrongTeam = await f.app.inject({ url: `${url}?sheet=Sheet1&firstRow=2&limit=1` })
+  assert.equal(wrongTeam.statusCode, 200)
+  assert.equal(wrongTeam.json().data.progress.state, 'unavailable', 'membership of both teams never combines progress')
+  assert.notEqual((await f.app.inject({ url: downloadUrl })).statusCode, 200)
+  await f.prisma.knowledgePage.update({ where: { id: progressPage.id }, data: {
+    spaceId: f.space.id, projectId: f.project.id, teamId: f.team.id,
+  } })
   const next = await f.prisma.knowledgePageVersion.create({ data: { pageId: page.id, versionNumber: 2,
     attachmentId: stored.attachment.id, authorType: 'user', authorId: f.user.id } })
   const changed = await f.app.inject({ url: `${url.replace(page.latestVersion!.id, next.id)}?sheet=Sheet1` })
