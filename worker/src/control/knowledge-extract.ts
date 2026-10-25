@@ -1,6 +1,7 @@
 import type { Readable } from 'node:stream'
+import { admitKnowledgeEmbeddingSourceInTransaction } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
-import type { FileService, ModelClient } from '@nessie/runtime'
+import type { FileService, LedgerIdentityService, ModelClient } from '@nessie/runtime'
 import {
   classifyUpload,
   type ExtractKind,
@@ -12,8 +13,9 @@ import {
   KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES,
   type KnowledgeExtractJobPayload,
 } from '@nessie/schemas'
-import mammoth from 'mammoth'
-import { parsePdfText } from '../pdf-text.js'
+import { extractOfficeText } from '../documents/office-text.js'
+import { extractPdfDocument } from '../documents/pdf-extraction.js'
+import { createDocumentOcr } from '../documents/mistral-ocr.js'
 import { enqueueQueueJob } from '../queue.js'
 
 // `knowledge.extract` worker handler — deterministic text extraction for
@@ -82,13 +84,10 @@ const readTextStreamCapped = async (stream: Readable): Promise<string> => {
 export type PdfParser = (buffer: Buffer) => Promise<{ text: string }>
 export type DocxTextExtractor = (buffer: Buffer) => Promise<{ value: string }>
 
-const defaultParsePdf: PdfParser = (buffer) => parsePdfText(buffer)
-const defaultExtractDocxText: DocxTextExtractor = (buffer) => mammoth.extractRawText({ buffer })
-
 const extractText = async (
   kind: ExtractKind,
   stream: Readable,
-  parsers: { parsePdf: PdfParser; extractDocxText: DocxTextExtractor },
+  parsers: { parsePdf: PdfParser; extractDocxText: DocxTextExtractor; extractDocument: (bytes: Buffer) => Promise<string> },
 ): Promise<string> => {
   if (kind === 'text') {
     return readTextStreamCapped(stream)
@@ -98,6 +97,7 @@ const extractText = async (
     const parsed = await parsers.parsePdf(buffer)
     return parsed.text
   }
+  if (kind === 'document') return parsers.extractDocument(buffer)
   // kind === 'docx'
   const result = await parsers.extractDocxText(buffer)
   return result.value
@@ -107,6 +107,7 @@ type KnowledgeExtractDeps = {
   fileService: FileService
   modelClient?: Pick<ModelClient, 'embeddingModel'>
   prisma: PrismaClient
+  ledgerIdentity?: LedgerIdentityService | null
   // Overridable for tests; defaults to the real pdf-parse/mammoth calls.
   parsePdf?: PdfParser
   extractDocxText?: DocxTextExtractor
@@ -176,9 +177,26 @@ export const executeKnowledgeExtractJob = async (
   const opened = await deps.fileService.openStream(payload.attachmentId, payload.organizationId)
   if (!opened) return
 
+  const ocr = createDocumentOcr({
+    ledgerIdentity: deps.ledgerIdentity,
+    toolCallId: `knowledge-extract:${payload.versionId}`,
+    attribution: { ...payload.origin, organizationId: payload.organizationId,
+      projectId: page.projectId, channelId: page.channelId, threadId: page.threadId },
+  })
   const rawText = await extractText(kind, opened.stream, {
-    parsePdf: deps.parsePdf ?? defaultParsePdf,
-    extractDocxText: deps.extractDocxText ?? defaultExtractDocxText,
+    parsePdf: deps.parsePdf ?? (async bytes => {
+      const pdf = await extractPdfDocument(bytes, async (buffer, indexes) => {
+        if (page.teamId !== payload.origin.teamId) throw new Error('Document OCR origin does not match the page team.')
+        const admitted = await deps.prisma.$transaction(tx => admitKnowledgeEmbeddingSourceInTransaction(tx, payload))
+        if (!admitted) throw new Error('This private document cannot be sent to an external OCR service.')
+        return ocr(buffer, indexes)
+      })
+      return { text: pdf.pages.join('\n\n') }
+    }),
+    extractDocxText: deps.extractDocxText ?? (async bytes => ({
+      value: await extractOfficeText(bytes, attachment.filename, attachment.mime),
+    })),
+    extractDocument: bytes => extractOfficeText(bytes, attachment.filename, attachment.mime),
   })
   const text = normalizeExtractedText(rawText)
   if (!text) return

@@ -1,5 +1,7 @@
 # Focused verification gates
 
+Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
+
 The per-feature Turbo gates and local headless journeys that used to sit in
 `AGENTS.md`, moved here verbatim on 2026-10-15 so that file carries only what
 every session needs. Each entry names what it covers, the gate to run and the

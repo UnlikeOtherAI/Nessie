@@ -48,24 +48,26 @@ export const ATTACHMENT_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const ATTACHMENT_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'attachment_read',
   category: 'files',
-  summary: 'Read a stored file: its details, a text file\'s text, a PDF\'s text by page.',
+  summary: 'Read stored text, PDFs, Office, Apple iWork and OpenDocument files.',
   label: 'Read Attachment',
   description:
     'Read a stored file the person you act for may open: one sent in a ' +
     'conversation, a ticket\'s file, a download from browser_download or a ' +
     'mail attachment saved with gmail_attachment_save. Returns its details; ' +
-    'a bounded text-file range (8,000 characters by default, at most 12,000; ' +
+    'a bounded text or document range (8,000 characters by default, at most 12,000; ' +
     'continue with the returned offset); and a PDF\'s text page by page, up to 40 ' +
-    'pages, saying where it stopped — or that the PDF has no text layer (a ' +
-    'scan), which a person must read. Images and other files return details only.',
+    'pages, saying where it stopped. Scanned or partly unreadable PDFs use Mistral OCR 4.1. ' +
+    'Word, Excel, PowerPoint, Pages, Numbers, Keynote, OpenDocument, RTF and EPUB are extracted locally. ' +
+    'An incomplete OCR read is marked explicitly; retry before relying on the whole document. ' +
+    'Images and unsupported files return details only.',
   parameters: {
     type: 'object',
     properties: {
       id: { type: 'string', description: 'The attachment id to read' },
       offset: { type: 'integer', minimum: 0,
-        description: 'Text files only: zero-based Unicode character offset (default 0)' },
+        description: 'Text and Office documents: zero-based Unicode character offset (default 0)' },
       limit: { type: 'integer', minimum: 1, maximum: 12000,
-        description: 'Text files only: maximum characters returned (default 8000)' },
+        description: 'Text and Office documents: maximum characters returned (default 8000)' },
     },
     required: ['id'],
   },
