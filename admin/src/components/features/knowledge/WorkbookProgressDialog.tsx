@@ -42,7 +42,10 @@ export const WorkbookProgressDialog = ({ page, sheet, versionId, current, linked
     <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('workbook.progressHelp')}</p>
     <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('workbook.progressColumns')}</p>
     <KnowledgeDocumentPicker label={t('workbook.progressSpreadsheet')} mode="spreadsheet"
-      onSelect={({ page: chosen, spaceId }) => { setError(false); setSelected(chosen ? { pageId: chosen.id, spaceId } : undefined) }}
+      onSelect={({ page: chosen, spaceId }) => {
+        setError(false)
+        setSelected(chosen ? { pageId: chosen.id, spaceId } : undefined)
+      }}
       selectedId={selected?.pageId} selectedSpaceId={selected?.spaceId} />
     {error ? <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{t('workbook.progressSaveError')}</p> : null}
   </Dialog>
