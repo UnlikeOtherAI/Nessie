@@ -115,8 +115,8 @@ export const renderAnnotatedWorkbook = async (
         for (let gap = lastRow + 1; gap < row.number; gap++) await write(gap, [])
         const values = Array.from({ length: row.cellCount }, (_, index) => {
           const value = taskSetExcelValue(row.getCell(index + 1))
-          if (value && typeof value === 'object' && 'formula' in value) return value.value
-          if (value && typeof value === 'object' && 'hyperlink' in value) return value.text
+          if (value && typeof value === 'object' && 'formula' in value && 'value' in value) return value.value
+          if (value && typeof value === 'object' && 'hyperlink' in value && 'text' in value) return value.text
           return value
         })
         await write(row.number, values)
