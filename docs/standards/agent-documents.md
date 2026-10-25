@@ -145,12 +145,20 @@ described individually only when the resolved run actually has them.
 `kb_folder_create` creates or reuses one exact named live folder in an accessible
 Documents space and optional parent. Its parent, sibling privacy and space gates
 apply before returning an existing folder too. Concurrent calls serialize through
-the canonical knowledge tree lock; conflicting files or duplicate live folders are
-refused. The node is the normal published Documents folder, with no content version.
+an exact-name admission lock before taking page rows, then the canonical knowledge
+tree lock. A busy tree produces an explicit retry conflict rather than waiting
+behind a tree-first transfer while holding a parent row. Conflicting files or
+duplicate live folders are refused. The node is the normal published Documents
+folder, with no content version. Because its title has no protected version, the
+tool checks source publication against the destination audience before writing
+it; private conversation lineage and unproven private sources cannot enter the
+name. The prepared destination scope/member key is checked again under the
+canonical space lock. A folder without source provenance cannot be model-written.
 Its returned named link and pageId let `kb_document_compose` save a dossier inside
 it. This is a machine-facing adapter to the existing Documents folder surface, with
-no separate store or UI. A
-spreadsheet-capable run also receives its existing home id; this does not imply
+no separate store or UI.
+
+A spreadsheet-capable run also receives its existing home id; this does not imply
 that prose-reading, editing, spreadsheet inspection or restore tools are
 enabled. Guidance is derived from actual resolved tool ids, never the presence
 of an unrelated write tool. When a task needs tracking across runs, the prompt
@@ -223,8 +231,8 @@ spaces. Existing uploads, folder trees, document previews and history reuse the
 shared Knowledge components rather than an agent-only browser.
 
 A folder remains a page of kind `folder`. `ensureTaskFolder` creates one and
-finds it again by `(kind: 'folder', metadata.taskId)`; it has no version, is
-never published and is never indexed. No writer or reader may revive the
+finds it again by `(kind: 'folder', metadata.taskId)`; it is a published node with
+no content version or publication step, and is never indexed. No writer or reader may revive the
 retired `metadata.folder` flag or infer folder-ness merely from having
 children.
 

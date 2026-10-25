@@ -332,7 +332,7 @@ export type { TaskSetArtifactRow, TaskSetArtifactFormat } from './task-set-outpu
 export { validateTaskSetArtifactRow } from './task-set-output-render.js'
 
 export { resolveKnowledgeFileVersionSource } from './document-version-source.js'
-export { ensureKnowledgeFolder } from './ensure-folder.js'
+export { ensureKnowledgeFolder, knowledgeFolderAudienceKey } from './ensure-folder.js'
 
 export { lockNativePage } from './native-page-lock.js'
 

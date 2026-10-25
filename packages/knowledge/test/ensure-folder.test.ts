@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
-import { PrismaClient } from '@prisma/client'
-import { ensureKnowledgeFolder, createNativeKnowledgeProvider, type SpaceViewer } from '../src/index.js'
+import { PrismaClient, type Prisma } from '@prisma/client'
+import { ensureKnowledgeFolder, createNativeKnowledgeProvider, applyTransferMove,
+  lockKnowledgeSpaceTrees, loadTransferSpaceScope, knowledgeFolderAudienceKey, type SpaceViewer } from '../src/index.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const fixture = async (t: TestContext) => {
@@ -54,6 +55,11 @@ dbTest('concurrent folder retries reuse one canonical published node without a v
   assert.equal(await f.prisma.knowledgePageVersion.count({ where: { pageId: page.id } }), 0)
   assert.equal(await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id,
     title: input.title, parentPageId: parent.id, deletedAt: null } }), 1)
+  const rootResults = await Promise.all(Array.from({ length: 4 }, () => ensureKnowledgeFolder(f.prisma, {
+    ...f.input, title: 'Concurrent root folder',
+  })))
+  assert.equal(new Set(rootResults.map(result => result.page.id)).size, 1)
+  assert.equal(rootResults.filter(result => !result.reused).length, 1)
   f.markSuccessful()
 })
 
@@ -94,5 +100,72 @@ dbTest('folder creation refuses ambiguous siblings, file collisions and invalid 
   const deletedParent = await f.create('Deleted parent')
   await f.prisma.knowledgePage.update({ where: { id: deletedParent.id }, data: { deletedAt: new Date() } })
   await assert.rejects(ensureKnowledgeFolder(f.prisma, { ...f.input, parentPageId: deletedParent.id }), /not accessible/)
+  f.markSuccessful()
+})
+
+dbTest('folder admission refuses a tree-first transfer conflict without waiting while holding its parent row', async t => {
+  const f = await fixture(t)
+  const parent = await f.create('Company research')
+  const destination = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id,
+    projectId: f.space.projectId, teamId: f.space.teamId, name: 'Moved research',
+    visibility: 'organization', createdBy: f.agent.id } })
+  let treeHeld!: () => void, parentHeld!: () => void, updateAttempted!: () => void
+  const treeReady = new Promise<void>(resolve => { treeHeld = resolve })
+  const parentReady = new Promise<void>(resolve => { parentHeld = resolve })
+  const transferReady = new Promise<void>(resolve => { updateAttempted = resolve })
+  const transfer = f.prisma.$transaction(async tx => {
+    await lockKnowledgeSpaceTrees(tx, [f.space.id, destination.id])
+    treeHeld()
+    await parentReady
+    const scope = await loadTransferSpaceScope(tx, f.org.id, destination.id)
+    assert.ok(scope)
+    const observed = new Proxy(tx, { get(client, key) {
+      if (key !== '$executeRaw') return Reflect.get(client, key)
+      return (...args: Parameters<typeof client.$executeRaw>) => {
+        if ((args[0] as Prisma.Sql).sql?.includes('UPDATE knowledge_pages')) updateAttempted()
+        return client.$executeRaw(...args)
+      }
+    } })
+    return applyTransferMove(observed, { organizationId: f.org.id, pageIds: [parent.id], rootIds: [parent.id],
+      targetSpace: scope, parentPageId: null, startPosition: 0 })
+  }, { timeout: 15_000 })
+  await treeReady
+  const observed = new Proxy(f.prisma, { get(client, key) {
+    if (key !== '$transaction') return Reflect.get(client, key)
+    return (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => client.$transaction(tx => work(
+      new Proxy(tx, { get(transaction, operation) {
+        if (operation !== '$queryRaw') return Reflect.get(transaction, operation)
+        return async (...args: Parameters<typeof transaction.$queryRaw>) => {
+          const value = await transaction.$queryRaw(...args)
+          if ((args[0] as Prisma.Sql).sql?.includes('FOR NO KEY UPDATE')) {
+            parentHeld()
+            await transferReady
+          }
+          return value
+        }
+      } })), { timeout: 15_000 })
+  } })
+  await assert.rejects(ensureKnowledgeFolder(observed, {
+    ...f.input, parentPageId: parent.id, title: 'Company — source-123',
+  }), /folders are changing/)
+  assert.equal((await transfer).pagesMoved, 1)
+  assert.equal(await f.prisma.knowledgePage.count({ where: { parentPageId: parent.id } }), 0)
+  const retry = await ensureKnowledgeFolder(f.prisma, {
+    ...f.input, spaceId: destination.id, parentPageId: parent.id, title: 'Company — source-123',
+  })
+  assert.equal(retry.page.spaceId, destination.id)
+  assert.equal(retry.reused, false)
+  f.markSuccessful()
+})
+
+dbTest('a changed folder audience invalidates a prepared publication check before any mutation', async t => {
+  const f = await fixture(t)
+  const before = await createNativeKnowledgeProvider(f.prisma).getSpace(f.org.id, f.space.id)
+  assert.ok(before)
+  await f.prisma.knowledgeSpace.update({ where: { id: f.space.id }, data: { visibility: 'project' } })
+  await assert.rejects(ensureKnowledgeFolder(f.prisma, {
+    ...f.input, expectedAudience: knowledgeFolderAudienceKey(before),
+  }), /access changed/)
+  assert.equal(await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id } }), 0)
   f.markSuccessful()
 })

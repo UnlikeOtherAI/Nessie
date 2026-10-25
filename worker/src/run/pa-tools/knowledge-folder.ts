@@ -1,11 +1,13 @@
 import { z } from 'zod'
-import { ensureKnowledgeFolder } from '@nessie/knowledge'
+import { canReadSpace, canWriteSpace, createNativeKnowledgeProvider,
+  ensureKnowledgeFolder, knowledgeFolderAudienceKey } from '@nessie/knowledge'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildSpaceViewerPrincipal } from './access.js'
 import { resolveKnowledgeAccessViewers } from './knowledge-access-viewers.js'
 import { websiteChatSpaceRefusal } from './knowledge-website-chat-scope.js'
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import { recordKnowledgeSpaceRead } from './knowledge-basis.js'
+import { assertFolderNamePublication } from './knowledge-folder-publication.js'
 
 const FolderInput = z.object({
   spaceId: z.string().uuid(), parentPageId: z.string().uuid().optional(), title: z.string().trim().min(1).max(200),
@@ -22,11 +24,17 @@ export const runKbFolderCreateTool = async (
     throw new Error('Automatic email replies cannot create Documents folders.')
   }
   const { viewer } = await resolveKnowledgeAccessViewers(context)
+  const destination = await createNativeKnowledgeProvider(context.prisma).getSpace(
+    String(context.channel.organizationId), args.spaceId)
+  if (!destination || !canReadSpace(destination, viewer) || !canWriteSpace(destination, viewer)) {
+    throw new Error('The folder or its Documents space is not accessible.')
+  }
+  await assertFolderNamePublication(context, destination)
   const principal = buildSpaceViewerPrincipal(context)
   if (principal.actorType === 'service') throw new Error('Folder creation requires a person or an agent.')
   const { page, space, reused } = await ensureKnowledgeFolder(context.prisma, {
     ...args, organizationId: String(context.channel.organizationId), createdBy: context.agentId,
-    viewer, principal,
+    viewer, principal, expectedAudience: knowledgeFolderAudienceKey(destination),
   })
   recordKnowledgeSpaceRead(context, [space])
   const link = formatNessieResourceLink({ kind: 'document', name: page.title,
