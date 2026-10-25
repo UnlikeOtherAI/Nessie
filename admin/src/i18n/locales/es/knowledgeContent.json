@@ -241,7 +241,7 @@
     "worksheet": "Hoja",
     "goToRow": "Ir a la fila",
     "go": "Ir",
-    "originalHelp": "Aquí puede ver el archivo original. Procese las filas con un trabajo por lotes para guardar el progreso y los resultados de la investigación. La descarga siempre conserva el libro que subió.",
+    "originalHelp": "Aquí puede ver el libro subido. Vincule una hoja de progreso para ver los avances de la investigación o elija Procesar filas para crear un trabajo por lotes. El archivo original no cambia.",
     "loadError": "No se pudo abrir el libro. Inténtelo de nuevo.",
     "retry": "Reintentar",
     "range": "Filas {{first}}–{{last}} de {{total}}",
@@ -262,7 +262,8 @@
     "crm": "CRM",
     "dossier": "Perfil",
     "open": "Abrir",
-    "preparingCopy": "Preparando copia…"
+    "preparingCopy": "Preparando copia…",
+    "progressColumns": "Source row es el número de fila en el Excel original, incluida la fila de encabezados 1. Research status admite Not started, Researching, Completed, Duplicate, Retry, Blocked o Skipped."
   },
   "documentPicker": {
     "loadError": "No se pudieron cargar los documentos.",

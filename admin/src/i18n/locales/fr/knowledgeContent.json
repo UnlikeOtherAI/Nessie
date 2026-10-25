@@ -241,7 +241,7 @@
     "worksheet": "Feuille",
     "goToRow": "Aller à la ligne",
     "go": "Aller",
-    "originalHelp": "Parcourez ici le fichier original. Un traitement par lot permet de conserver la progression et les résultats de recherche. Le téléchargement fournit toujours le classeur déposé.",
+    "originalHelp": "Parcourez ici le classeur déposé. Liez un tableau de suivi pour voir les recherches avancer, ou choisissez Traiter les lignes pour créer un traitement par lot. Le fichier original reste inchangé.",
     "loadError": "Impossible d’ouvrir ce classeur. Réessayez.",
     "retry": "Réessayer",
     "range": "Lignes {{first}}–{{last}} sur {{total}}",
@@ -262,7 +262,8 @@
     "crm": "CRM",
     "dossier": "Profil",
     "open": "Ouvrir",
-    "preparingCopy": "Préparation de la copie…"
+    "preparingCopy": "Préparation de la copie…",
+    "progressColumns": "Source row est le numéro de ligne du fichier Excel original, y compris la ligne d’en-tête 1. Research status accepte Not started, Researching, Completed, Duplicate, Retry, Blocked ou Skipped."
   },
   "documentPicker": {
     "loadError": "Les documents n'ont pas pu être chargés.",
