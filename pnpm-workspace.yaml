@@ -17,3 +17,6 @@ packages:
 # linker gives Metro the flat tree it expects while staying a single pnpm
 # workspace. See mobile/metro.config.js.
 nodeLinker: hoisted
+
+patchedDependencies:
+  exceljs@4.4.0: patches/exceljs@4.4.0.patch

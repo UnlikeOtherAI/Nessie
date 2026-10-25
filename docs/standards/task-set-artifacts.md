@@ -153,6 +153,10 @@ at most 100 rows and 4 MiB of cell text, and repeat the page, exact-version and 
 disclosure checks used by downloading the same file. Original bytes are unchanged.
 The shared reader carries partial UTF-8 characters between inflater chunks before
 handing text to ExcelJS, preserving non-ASCII values at every chunk boundary.
+The pinned ExcelJS patch removes two redundant streaming-reader XML decodes:
+Saxes already decoded these values, so decoding them again corrupts literal
+entity text on each read/export. Shared, inline and cached-formula text have
+round-trip regressions; no alternate spreadsheet parser is introduced.
 
 ## Annotated original columns
 
