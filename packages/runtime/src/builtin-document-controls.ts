@@ -12,7 +12,7 @@ export const DOCUMENT_READ_CONTROL_PROPERTIES: BuiltinToolDefinition['parameters
 
 export const DOCUMENT_READ_CONTROL_DESCRIPTION =
   ' For the entire file, use action=read and section=0, then follow nextSection. '
-  + 'action=search searches every prepared section. action=research reads all sections with the configured '
+  + 'action=search searches every prepared section. action=research reads all sections with an eligible '
   + 'low-cost document helper, saves page/section evidence and combines notes in stages. '
   + 'Repeat with the returned researchId until complete=true; action=notes pages through all saved findings '
   + 'using researchId and section as its note cursor. For substantial whole-file work, use '
