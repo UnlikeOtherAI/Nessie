@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
@@ -12,6 +13,7 @@ import { teamsAcrossAccounts, teamsFromMe } from '../../lib/teams'
 import { useTeamAvatarRevision } from '../../facades/team/hooks'
 import { useAcceptTeamInvitation } from '../../facades/team/invitations'
 import { TeamAvatar } from '../../components/shared/TeamAvatar'
+import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { startExternalSignIn } from '../../lib/external-auth'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
@@ -63,6 +65,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const activeTeamId = me?.context.teamId ?? null
   const {
     busyTeamKey,
+    openingTeam,
     error: switchError,
     select: handleSelect,
     setError: setSwitchError,
@@ -297,12 +300,18 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         onAddTeam={handleAddTeam}
         onClose={closeMenu}
         onSelect={(team) => void handleSelect(team)}
-        open={open}
+        open={open && !openingTeam}
         ssoProviderId={ssoProviderId}
         token={token}
         teams={teams}
         placement={nativeTablet ? 'bottom-end' : 'right'}
       />
+      {openingTeam ? createPortal(
+        <div className="team-opening-overlay">
+          <TeamOpeningCard name={openingTeam.name} imageUrl={openingTeam.imageUrl}
+            message={t('tenantPortal.openingTeam')} />
+        </div>, document.body,
+      ) : null}
       <CreateTeamDialog
         canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}
         onClose={() => setCreateOpen(false)}
