@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
 import { initializeTestLocalization } from './support/localization-assertions.js'
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 
 const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Promise<void> => {
   await act(async () => {
@@ -57,7 +58,14 @@ test('web callbacks keep ordinary sign-in completion separate from continuous te
   const previousFetch = globalThis.fetch
 
   try {
-    await act(async () => root.render(h(RouterProvider, { router })))
+    const session = { me: { uoaTeams: [
+      { organizationId: 'old', teamId: 'source', label: 'Previous team', active: true },
+      { organizationId: 'other', teamId: 'design', label: 'Wrong organisation', active: false },
+      { organizationId: 'acme', teamId: 'design', label: 'Design', active: false },
+    ] } } as AuthSessionContextValue
+    await act(async () => root.render(
+      h(AuthSessionContext.Provider, { value: session }, h(RouterProvider, { router })),
+    ))
     await settle(act)
 
     assert.equal(router.state.location.pathname, '/login/completing')
@@ -80,6 +88,7 @@ test('web callbacks keep ordinary sign-in completion separate from continuous te
     assert.match(container.textContent ?? '', /Opening your team…/)
     assert.doesNotMatch(container.textContent ?? '', /Finishing sign-in|Connecting to Nessie|Secure sign-in/)
     assert.equal(container.querySelectorAll('button').length, 0)
+    assert.equal(container.querySelector('.team-opening__card h1'), null, 'a return alone supplies no team name')
 
     await act(async () => { await router.navigate('/before') })
     dom.window.sessionStorage.removeItem('nessie.tenant-return')
@@ -90,6 +99,8 @@ test('web callbacks keep ordinary sign-in completion separate from continuous te
     await settle(act)
     assert.match(container.textContent ?? '', /Opening your team…/)
     assert.doesNotMatch(container.textContent ?? '', /Finishing sign-in|Connecting to Nessie/)
+    assert.equal(container.querySelector('.team-opening__card h1')?.textContent, 'Design')
+    assert.doesNotMatch(container.textContent ?? '', /Previous team|Wrong organisation/)
   } finally {
     globalThis.fetch = previousFetch
     clearPendingExternalAuth()
