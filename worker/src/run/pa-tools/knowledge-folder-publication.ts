@@ -4,7 +4,7 @@ import { isAdminRole } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { assertProjectWriteDestination } from './ticket-context.js'
-import { readPublicationTeamAudience } from './publication-audience.js'
+import { readPublicationTeamAudience, publicationAudienceCanReadAgent } from './publication-audience.js'
 
 type FolderAudience = Awaited<ReturnType<typeof loadKnowledgeFolderAudience>>
 
@@ -40,12 +40,12 @@ export const assertFolderNamePublication = async (
   const implied = [{ scopeType: 'organization', scopeId: space.organizationId },
     { scopeType: 'team', scopeId: teamId }]
   const remaining = subtractImpliedScopes(context.consumedSources.list(), implied)
-  // A team-visible shared agent's instructions are already readable to every
-  // possible reader of a Documents space inside that same selected team.
+  const readers = await readPublicationTeamAudience(context, space.organizationId, teamId)
+  // Agent visibility includes channel reach and live stewardship, not merely
+  // the stored visibility flag. Use the shared publication predicate.
   for (const scope of remaining) {
-    if (scope.scopeType !== 'agent' || !await context.prisma.agent.count({ where: {
-      id: scope.scopeId, organizationId: space.organizationId, teamId, visibility: 'team',
-      agentKind: 'shared', deletedAt: null, systemManaged: false,
-    } })) throw refuse()
+    if (scope.scopeType !== 'agent' || !await publicationAudienceCanReadAgent(context, {
+      organizationId: space.organizationId, teamId, agentId: scope.scopeId, readers,
+    })) throw refuse()
   }
 }
