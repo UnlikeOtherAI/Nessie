@@ -143,7 +143,10 @@ regions apply. Unknown prices are never treated as zero.
 can pin an eligible, priced pair. Discovery happens on the first research call
 and the choice is pinned for that physical run on the existing utility inference path. It reads three
 sections per step, saves findings and actual model/provider/run receipts, then
-combines at most six saved notes per step. Repeat with the returned research ID
+combines at most six saved notes per step. Intermediate replies carry progress;
+the main agent receives the combined result when complete, avoiding repeated
+reads of every helper note. Explicit `notes` access retains all saved findings.
+Repeat with the returned research ID
 until complete; `notes` pages through the underlying findings. This supports
 summaries and structured extraction, with section references and explicit
 coverage. A summary can omit detail; exact source sections and notes remain

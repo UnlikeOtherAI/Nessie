@@ -111,6 +111,12 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   let output = await researchDocumentStep(context, row, DocumentReadControlsSchema.parse({ action: 'research',
     question: 'Vyhledej fakturu a shrň celý dokument.' }))
   const researchId = /researchId=([^\n]+)/.exec(output)![1]!
+  assert.ok(!output.includes('Recorded findings'), 'the main agent needs progress, not every intermediate note')
+  const notesOutput = await researchDocumentStep(context, row,
+    DocumentReadControlsSchema.parse({ action: 'notes', researchId }))
+  assert.match(notesOutput, /Recorded findings/)
+  assert.match(notesOutput, /complete=false/)
+  assert.equal(mapRanges.length, 1, 'paging saved notes must not call the model again')
   for (let i = 0; i < 40 && !output.includes('complete=true'); i++) {
     output = await researchDocumentStep(context, row, DocumentReadControlsSchema.parse({ action: 'research', researchId }))
   }

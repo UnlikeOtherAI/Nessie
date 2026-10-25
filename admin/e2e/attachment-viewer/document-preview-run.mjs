@@ -13,7 +13,7 @@ const browser = await launchBrowser()
 const id = '10000000-0000-4000-8000-000000000070'
 const payload = (section, state = 'ready', query = '') => ({ extractionId: id, status: state,
   error: state === 'failed' ? 'Reader interrupted' : null, totalPages: null, processedPages: 0,
-  totalSections: 5, complete: state === 'ready', nextSection: section < 4 ? section + 1 : null,
+  totalSections: state === 'queued' ? 0 : 5, complete: state === 'ready', nextSection: section < 4 ? section + 1 : null,
   totalMatches: query ? query === 'invoice' ? 1 : 0 : null,
   sections: state === 'queued' || state === 'empty' || query && query !== 'invoice' ? [] : [{ index: section,
     page: null, start: section * 6000, end: section * 6000 + 52,
@@ -42,6 +42,7 @@ try {
         if (url.searchParams.get('retry') === '1') { retryRequests++; pendingRetryPolls = 2; state = 'queued' }
         else if (pendingRetryPolls && !--pendingRetryPolls) state = 'ready'
         const data = payload(Number(url.searchParams.get('section') ?? 0), state, url.searchParams.get('query') ?? '')
+        if (pendingRetryPolls) { data.totalSections = 5; data.sections = payload(0, 'processing').sections }
         if (state === 'empty') { data.status = 'ready'; data.complete = true; data.totalSections = 0; data.nextSection = null }
         if (url.searchParams.get('query') === 'invoice') {
           data.sections[0].index = 4
@@ -110,7 +111,10 @@ try {
       await shot(mode)
       if (mode === 'failed') {
         await page.getByRole('button', { name: 'Retry preparation', exact: true }).click()
+        const preparing = page.getByText('Preparing this file', { exact: false })
+        await preparing.waitFor()
         await page.getByText('First paragraph.', { exact: false }).waitFor()
+        await preparing.waitFor({ state: 'hidden' })
         await shot('recovered')
         assert.equal(retryRequests, 1, 'polling must not repeat explicit retry admission')
       }
