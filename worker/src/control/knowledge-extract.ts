@@ -16,6 +16,7 @@ import {
 import { extractOfficeText } from '../documents/office-text.js'
 import { extractPdfDocument } from '../documents/pdf-extraction.js'
 import { createDocumentOcr } from '../documents/mistral-ocr.js'
+import { readDocumentBytes } from '../documents/source.js'
 import { enqueueQueueJob } from '../queue.js'
 
 // `knowledge.extract` worker handler — deterministic text extraction for
@@ -51,14 +52,6 @@ const normalizeExtractedText = (text: string): string =>
     .trim()
     .slice(0, MAX_EXTRACTED_CHARS)
 
-const readStreamFully = async (stream: Readable): Promise<Buffer> => {
-  const chunks: Buffer[] = []
-  for await (const chunk of stream) {
-    chunks.push(chunk as Buffer)
-  }
-  return Buffer.concat(chunks)
-}
-
 // Plain-text sources can be arbitrarily long even under the byte cap (a dense
 // 20 MiB text file is nowhere near 500k characters), so stop reading as soon
 // as enough bytes have accumulated to safely cover MAX_EXTRACTED_CHARS.
@@ -87,12 +80,16 @@ export type DocxTextExtractor = (buffer: Buffer) => Promise<{ value: string }>
 const extractText = async (
   kind: ExtractKind,
   stream: Readable,
-  parsers: { parsePdf: PdfParser; extractDocxText: DocxTextExtractor; extractDocument: (bytes: Buffer) => Promise<string> },
+  parsers: {
+    parsePdf: PdfParser
+    extractDocxText: DocxTextExtractor
+    extractDocument: (bytes: Buffer) => Promise<string>
+  },
 ): Promise<string> => {
   if (kind === 'text') {
     return readTextStreamCapped(stream)
   }
-  const buffer = await readStreamFully(stream)
+  const buffer = await readDocumentBytes(stream)
   if (kind === 'pdf') {
     const parsed = await parsers.parsePdf(buffer)
     return parsed.text
@@ -186,6 +183,7 @@ export const executeKnowledgeExtractJob = async (
   const rawText = await extractText(kind, opened.stream, {
     parsePdf: deps.parsePdf ?? (async bytes => {
       const pdf = await extractPdfDocument(bytes, async (buffer, indexes) => {
+        if (!payload.origin.uoaIdentity) throw new Error('Document OCR requires the originating UOA session identity.')
         if (page.teamId !== payload.origin.teamId) throw new Error('Document OCR origin does not match the page team.')
         const admitted = await deps.prisma.$transaction(tx => admitKnowledgeEmbeddingSourceInTransaction(tx, payload))
         if (!admitted) throw new Error('This private document cannot be sent to an external OCR service.')
