@@ -46,6 +46,7 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string, opti
   const data = query.data
   const selected = data?.sheets.find(candidate => candidate.name === data.sheet)
   const total = selected?.rows
+  const worksheetEmpty = total === 0 || Boolean(data && firstRow === 1 && !data.hasMore && data.rows.length === 0)
   const page = Math.floor((firstRow - 1) / pageSize)
   const pageCount = total ? Math.max(1, Math.ceil(total / pageSize)) : page + (data?.hasMore ? 2 : 1)
   const change = (patch: { sheet?: string | null; firstRow?: number; pageSize?: number }) => {
@@ -102,11 +103,11 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string, opti
             change({ firstRow: positiveInteger(rowInput, firstRow, total ?? 1_048_576) })
           }}>
             <FormField label={t('workbook.goToRow')}>
-              <Input className="w-28" disabled={total === 0} inputMode="numeric" max={total ?? 1_048_576} min={1}
+              <Input className="w-28" disabled={worksheetEmpty} inputMode="numeric" max={total ?? 1_048_576} min={1}
                 onChange={event => setRowInput(event.target.value)} placeholder={String(firstRow)}
                 type="number" value={rowInput} />
             </FormField>
-            <button className="admin-button admin-button-secondary" disabled={total === 0} type="submit">{t('workbook.go')}</button>
+            <button className="admin-button admin-button-secondary" disabled={worksheetEmpty} type="submit">{t('workbook.go')}</button>
           </form>
         </div>
       ) : null}
@@ -154,7 +155,7 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string, opti
   ) : null
   const footer = data && pageId && versionId ? (
     <PaginationFooter canNext={data.hasMore} canPrevious={firstRow > 1}
-      label={total === 0 ? t('workbook.empty') : t(total ? 'workbook.range' : 'workbook.rangeUnknown', {
+      label={worksheetEmpty ? t('workbook.empty') : t(total ? 'workbook.range' : 'workbook.rangeUnknown', {
         first: firstRow, last: total ? Math.min(total, firstRow + pageSize - 1) : firstRow + pageSize - 1, total,
       })}
       maxPageSize={100} onPageChange={next => change({ firstRow: Math.max(1, next * pageSize + 1) })}
