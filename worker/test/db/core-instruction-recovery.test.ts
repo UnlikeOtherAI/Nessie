@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import type { Prisma } from '@prisma/client'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { createNativeKnowledgeProvider, ensureCanonicalAgentCore } from '@nessie/knowledge'
+import { runDatabaseTest } from './support.js'
+
+process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
+process.env['NESSIE_MODEL_API_KEY'] = 'mock-token'
+process.env['OPENAI_API_KEY'] = 'mock-token'
+process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
+
+runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a nonempty loss fails visibly before inference', async () => {
+  const storageRoot = await mkdtemp(join(tmpdir(), 'nessie-core-recovery-'))
+  process.env['NESSIE_STORAGE_LOCAL_PATH'] = storageRoot
+  const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
+  const server = await createMockLlmServer({ scenario: parseScenario({ name: 'core-recovery',
+    turns: Array.from({ length: 12 }, () => ({ text: 'The request is complete.', latencyMs: 0 })) }) })
+  process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
+  const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
+  const { executeRunJob } = await import('../../src/run/execute.js')
+  const { fileServiceFor } = await import('../../src/run/file-service.js')
+  const { recoverUnstartedCoreRuns } = await import('../../src/run/core-instruction-recovery.js')
+  const { sweepPendingThreadMessages } = await import('../../src/run/thread-serialization.js')
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const { prisma } = pipeline
+  const scope = await seedScope(prisma, 'core-source-recovery')
+  const runIds: string[] = []
+  const files = fileServiceFor(prisma)
+  const provider = createNativeKnowledgeProvider(prisma, {
+    readMarkdownAttachment: async (id, org) => (await files.openStream(id, org))?.stream ?? null,
+  })
+  const attribution = { organizationId: scope.organizationId, actorId: scope.userId,
+    actorType: 'user' as const, userId: scope.userId }
+  const requests = () => Object.values(server.stats().turnCounts).reduce((sum, count) => sum + count, 0)
+  try {
+    const core = await ensureCanonicalAgentCore(prisma, provider, files, {
+      agentId: scope.agentId, organizationId: scope.organizationId,
+      authorId: scope.userId, authorType: 'user', uploaderId: scope.userId, attribution,
+    })
+    assert.ok(core)
+    const empty = core.documents.find(document => document.role === 'working_rules')!
+    const emptyVersion = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: empty.versionId } })
+    await files.delete(emptyVersion.attachmentId!, scope.organizationId, attribution)
+    const pending = await seedRun(prisma, scope, 'Finish the original authorized request.')
+    runIds.push(pending.runId)
+    const oldJob = await prisma.queueJob.create({ data: { topic: 'run.execute', payload: pending.payload,
+      status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+    const before = await prisma.run.findUniqueOrThrow({ where: { id: pending.runId } })
+    const excluded: string[] = []
+    const conditions: Array<{ label: string; data: Prisma.RunUpdateInput; live?: boolean }> = [
+      { label: 'already started', data: { startedAt: new Date(), executorToken: randomUUID() } },
+      { label: 'stop requested', data: { cancelRequestedAt: new Date(),
+        cancelDeadlineAt: new Date(Date.now() + 35_000) } },
+      { label: 'already admitted', data: { coreDocumentsAdmittedAt: new Date() } },
+      { label: 'already terminal', data: { status: 'failed' } },
+      { label: 'live job', data: {}, live: true },
+    ]
+    for (const condition of conditions) {
+      const other = await seedRun(prisma, scope, condition.label)
+      runIds.push(other.runId)
+      excluded.push(other.runId)
+      await prisma.run.update({ where: { id: other.runId }, data: condition.data })
+      await prisma.queueJob.create({ data: { topic: 'run.execute', payload: other.payload,
+        status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+      if (condition.live) await prisma.queueJob.create({ data: { topic: 'run.execute', payload: other.payload } })
+    }
+    await Promise.all([sweepPendingThreadMessages(prisma), sweepPendingThreadMessages(prisma)])
+    const recovered = await prisma.queueJob.findMany({ where: {
+      idempotencyKey: `run-core-source-recovery:${pending.runId}`,
+    } })
+    assert.equal(recovered.length, 1)
+    for (const id of excluded) assert.equal(await prisma.queueJob.count({ where: {
+      idempotencyKey: `run-core-source-recovery:${id}`,
+    } }), 0, 'a live, started, admitted, stopping or terminal request cannot be replayed')
+    assert.deepEqual(recovered[0]!.payload, oldJob.payload)
+    assert.equal(requests(), 0, 'the sweep never performs research or inference')
+    assert.equal((await prisma.queueJob.findUniqueOrThrow({ where: { id: oldJob.id } })).status, 'dead')
+    assert.equal(await recoverUnstartedCoreRuns(prisma), 0)
+    await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(recovered[0]!.payload),
+      { attempt: 1, maxAttempts: 3 })
+    const finished = await prisma.run.findUniqueOrThrow({ where: { id: pending.runId } })
+    assert.equal(finished.status, 'completed')
+    assert.deepEqual(finished.authorizationOrigin, before.authorizationOrigin)
+    assert.ok(requests() > 0)
+    const repaired = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: empty.pageId },
+      include: { publishedVersion: true } })
+    assert.equal(repaired.publishedVersion?.versionNumber, 2)
+    assert.equal(repaired.publishedVersion?.sourceContentHash, emptyVersion.sourceContentHash)
+    const completedRequests = requests()
+    await executeRunJob(pipeline.deps, pending.payload, { attempt: 2, maxAttempts: 3 })
+    assert.equal(requests(), completedRequests, 'a completed recovered run is never replayed')
+
+    const identity = core.documents.find(document => document.role === 'identity')!
+    const identityVersion = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: identity.versionId } })
+    await files.delete(identityVersion.attachmentId!, scope.organizationId, attribution)
+    const failing = await seedRun(prisma, scope, 'This cannot run without its approved instructions.')
+    runIds.push(failing.runId)
+    await assert.rejects(executeRunJob(pipeline.deps, { ...failing.payload, interactive: true },
+      { attempt: 3, maxAttempts: 3 }), /Markdown attachment bytes not found/)
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: failing.runId } })).status, 'failed')
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: failing.taskId } })).status, 'failed')
+    const notice = await prisma.message.findFirst({ where: { threadId: failing.threadId, role: 'assistant' } })
+    assert.ok(notice, 'the person sees a failure instead of an indefinitely pending request')
+    assert.equal(requests(), completedRequests, 'missing approved instructions cannot reach the model')
+  } finally {
+    await cleanupScope(prisma, pipeline.pool, scope, runIds)
+    await pipeline.stop()
+    await server.close()
+    await rm(storageRoot, { recursive: true, force: true })
+  }
+})

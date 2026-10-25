@@ -1,10 +1,11 @@
 import { createWorkerHumanAuthority } from '../human-authority.js'
+import { admitContextAgentCore } from './agent-core-admission.js'
 import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
 import { admitReplyCheckpoint } from './reply-checkpoint-admission.js'
 import { completeModelReplacementProbe } from './model-replacement-probe.js'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { parseProjectId, type RunExecuteJobPayload } from '@nessie/schemas'
 import {
   createDeepWaterHandoffGuard,
   DeepWaterHandoffInvariantError,
@@ -73,6 +74,13 @@ const runJobUnderFence = async (
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
   const { context, message } = admitted
+  // Project routes this physical turn; it is not part of the human authority
+  // receipt. Keep the actor (and its opaque receipt) while replacing only the
+  // ambient session project before funding, provider headers and usage writes.
+  payload.actorContext.tenant = {
+    ...payload.actorContext.tenant,
+    projectId: context.channel.projectId ? parseProjectId(context.channel.projectId) : undefined,
+  }
   context.assertHumanAuthority = assertHumanAuthority
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
 
@@ -105,6 +113,7 @@ const runJobUnderFence = async (
     await assertHumanAuthority()
     await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload, deps.humanAuthorityAdmission)
     assertGlobalAgentRunPlacement(context)
+    await admitContextAgentCore(deps.prisma, payload, context)
     // External-agent turns bypass the inference loop entirely: the driver
     // proxies the message to the external product. Placement is still checked
     // first so a malformed private binding cannot reach any provider.

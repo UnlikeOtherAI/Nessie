@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:core-recovery": "node --test --test-concurrency=1 --import tsx test/db/core-instruction-recovery.test.ts test/db/run-thread-serialization.test.ts src/run/execute/lifecycle-disclosure.test.ts",
     "test:document-extraction": "node --test --test-concurrency=1 --import tsx test/document-extraction.test.ts test/document-ocr.test.ts test/knowledge-document-reading.test.ts test/pdf-text.test.ts test/knowledge-extract.test.ts src/run/pa-tools/attachment-pdf.test.ts src/run/pa-tools/attachment-text.test.ts src/run/pa-tools/knowledge.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx src/run/mention-people.test.ts test/mention-alerts.test.ts test/db/run-completion-recovery.test.ts",
     "test:calls": "node --test --test-concurrency=1 --import tsx test/call-ring-dispatch.test.ts test/db/call-lifecycle.test.ts test/db/call-agent-tools.test.ts",
@@ -37,7 +38,7 @@
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-arrival-matching.test.ts test/db/email-trigger-reply.test.ts test/db/email-trigger-reply-context.test.ts test/db/email-trigger-reply-delivery.test.ts test/db/email-trigger-setup-dispatch.test.ts src/run/project-operator-admission.test.ts test/identity-delegation.test.ts",
     "test:clients-questions": "node --test --test-concurrency=1 --import tsx test/db/clients-email.test.ts test/db/clients-explicit-email.test.ts test/db/clients-reply-wake.test.ts test/clients-send-gate.test.ts test/comms-crm-suggestion-review.test.ts src/run/execute/context-assignment.test.ts",
     "test:agent-email-identity": "node --test --test-concurrency=1 --import tsx src/run/execute/agent-mailbox-tools.test.ts test/live-acting-member.test.ts test/db/project-delete-tool.test.ts",
-    "test:run-billing-origin": "node --test --test-concurrency=1 --import tsx test/db/clients-email-billing.test.ts",
+    "test:run-billing-origin": "node --test --test-concurrency=1 --import tsx test/human-authority.test.ts test/db/clients-email-billing.test.ts test/db/run-billing-project-routing.test.ts",
     "test:channel-scope": "node --test --test-concurrency=1 --import tsx src/run/channel-scope.test.ts src/run/channel-tools.test.ts src/run/channel-reference.test.ts src/run/deepcrm-fixture-scope.test.ts src/run/pa-tools/provisioning.test.ts src/run/pa-tools/agent-placement.test.ts src/run/pa-tools/agent-trigger-provisioning.test.ts src/run/pa-tools/delegated-read-basis.test.ts src/run/schedule-tools.test.ts test/db/channel-find-visibility.test.ts test/db/designer-team-structure.test.ts test/db/designer-agent-placement.test.ts",
     "test:owned-catalog": "node --test --test-concurrency=1 --import tsx test/registry-sync-sweep.test.ts",
     "test:agent-email": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/email-send-gate.test.ts test/db/agent-mailbox-create.test.ts",
