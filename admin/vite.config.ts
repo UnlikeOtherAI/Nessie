@@ -100,7 +100,9 @@ export default defineConfig(({ command, mode }) => {
           || !['download-pending', 'download-error'].includes(scene ?? '')) return next()
         const timer = setTimeout(() => {
           response.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-          response.end(JSON.stringify({ error: { code: 'FIXTURE_DOWNLOAD_REFUSED', message: 'Fixture download refusal' } }))
+          response.end(JSON.stringify({ error: {
+            code: 'FIXTURE_DOWNLOAD_REFUSED', message: 'Fixture download refusal',
+          } }))
         }, scene === 'download-pending' ? 10_000 : 0)
         response.once('close', () => clearTimeout(timer))
       })
