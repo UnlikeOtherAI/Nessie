@@ -33,28 +33,35 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
   const landInTeam = useTeamSwitchNavigation()
   const { signInTheme } = useTheme()
   const navigate = useOpenRoute()
-  const { openingTeam, begin, complete } = useTeamOpening()
+  const { openingTeam, begin, complete, isCurrent: isAttemptCurrent } = useTeamOpening()
   const [error, setError] = useState<string | null>(null)
 
-  const land = useCallback(async (team: Team): Promise<TeamDeparture> => {
+  const land = useCallback(async (team: Team, attempt: number): Promise<TeamDeparture | undefined> => {
+    const slot = readCurrentAccountSlot()
+    const userId = readCurrentUserId()
+    const isCurrent = () => isAttemptCurrent(attempt)
+      && readCurrentAccountSlot() === slot && readCurrentUserId() === userId
+    if (!isCurrent()) return
     // On a deployment that routes tenants by hostname the address bar has to
     // follow the switch, otherwise somebody lands in a different team while
     // the URL still names the old one and copying that link sends a colleague
     // to the wrong place. A local session has no tenant address to follow and
     // cannot be on a tenant host, so it simply routes.
     if (team.uoaTeam) {
-      const departure = await landInTeam(team.teamId)
+      const departure = await landInTeam(team.teamId, undefined, isCurrent)
+      if (!departure || !isCurrent()) return
       onDone()
       return departure
     }
     void navigate('/channels', { replace: true })
     onDone()
     return 'route'
-  }, [landInTeam, navigate, onDone])
+  }, [isAttemptCurrent, landInTeam, navigate, onDone, readCurrentAccountSlot, readCurrentUserId])
 
   const switchTeam = useCallback(async (
-    team: Team, providerId: string | undefined, sourceUserId: string | undefined,
+    team: Team, providerId: string | undefined, sourceUserId: string | undefined, attempt: number,
   ): Promise<TeamDeparture | undefined> => {
+    if (!isAttemptCurrent(attempt)) return
     const sourceSlot = readCurrentAccountSlot()
     try {
       if (team.uoaTeam) {
@@ -66,8 +73,10 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
           teamId: team.teamId,
         })
       }
-      return await land(team)
+      if (!isAttemptCurrent(attempt)) return
+      return await land(team, attempt)
     } catch (switchError) {
+      if (!isAttemptCurrent(attempt)) return
       const recovery = await recoverTeamSwitchFailure({
         currentTeam: null,
         error: switchError,
@@ -75,9 +84,10 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         targetTeam: team,
         translate: (key, values) => t(key, values),
       })
+      if (!isAttemptCurrent(attempt)) return
       if (recovery.outcome === 'switched') {
         // The switch had in fact landed: the same arrival as the happy path.
-        return land(team)
+        return land(team, attempt)
       }
       if (recovery.outcome === 'failed') {
         setError(recovery.message)
@@ -96,7 +106,8 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         return
       }
       try {
-        const isCurrent = () => readCurrentAccountSlot() === sourceSlot && readCurrentUserId() === sourceUserId
+        const isCurrent = () => isAttemptCurrent(attempt)
+          && readCurrentAccountSlot() === sourceSlot && readCurrentUserId() === sourceUserId
         await startTeamSwitchReauthorization({
           providerId,
           sourceUserId,
@@ -108,10 +119,10 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         onDone()
         return isNativeShell() ? 'route' : 'document'
       } catch {
-        setError(reauthenticate)
+        if (isAttemptCurrent(attempt)) setError(reauthenticate)
       }
     }
-  }, [land, onDone, readCurrentAccountSlot, readCurrentUserId, reconcileSession,
+  }, [isAttemptCurrent, land, onDone, readCurrentAccountSlot, readCurrentUserId, reconcileSession,
     signInTheme, switchContext, switchUoaTeam, t])
 
   const select = useCallback(async (team: Team): Promise<void> => {
@@ -132,27 +143,30 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
     let departure: TeamDeparture | undefined
     try {
       if (!team.account) {
-        departure = await switchTeam(team, me?.auth.providerId, me?.user.id)
+        departure = await switchTeam(team, me?.auth.providerId, me?.user.id, attempt)
         return
       }
       try {
         await switchAccount(team.account.slot)
       } catch {
-        setError(t('accounts.switchFailed', { email: team.account.email }))
+        if (isAttemptCurrent(attempt)) setError(t('accounts.switchFailed', { email: team.account.email }))
         return
       }
+      if (!isAttemptCurrent(attempt)) return
       if (team.account.landsHere) {
-        departure = await land(team)
+        departure = await land(team, attempt)
         return
       }
-      departure = await switchTeam({ ...team, account: undefined }, team.account.providerId, team.account.userId)
+      departure = await switchTeam(
+        { ...team, account: undefined }, team.account.providerId, team.account.userId, attempt,
+      )
     } catch {
-      setError(teamSwitchFailureMessage({ state: 'unknown', targetTeam: team.label,
+      if (isAttemptCurrent(attempt)) setError(teamSwitchFailureMessage({ state: 'unknown', targetTeam: team.label,
         translate: (key, values) => t(key, values) }))
     } finally {
       complete(attempt, departure)
     }
-  }, [activeTeamId, begin, complete, land, me?.auth.providerId, me?.user.id,
+  }, [activeTeamId, begin, complete, isAttemptCurrent, land, me?.auth.providerId, me?.user.id,
     onDone, sessionMode, switchAccount, switchTeam, t])
 
   return { busyTeamKey: openingTeam?.key ?? null, openingTeam, error, select, setError }
