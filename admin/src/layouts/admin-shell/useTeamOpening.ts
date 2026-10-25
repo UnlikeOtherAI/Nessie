@@ -9,13 +9,14 @@ export const useTeamOpening = () => {
   const [openingTeam, setOpeningTeam] = useState<{ key: string; name: string; imageUrl: string | null } | null>(null)
   const pending = useRef(false)
   const generation = useRef(0)
+  const mounted = useRef(true)
   const clear = useCallback(() => {
     generation.current += 1
     pending.current = false
-    setOpeningTeam(null)
+    if (mounted.current) setOpeningTeam(null)
   }, [])
   const begin = useCallback((team: Team): number | null => {
-    if (pending.current) return null
+    if (!mounted.current || pending.current) return null
     pending.current = true
     generation.current += 1
     setOpeningTeam({ key: teamKey(team), name: team.label, imageUrl: team.avatarImageUrl ?? null })
@@ -25,11 +26,18 @@ export const useTeamOpening = () => {
     if (attempt !== generation.current) return
     if (departure !== 'document') clear()
   }, [clear])
-  const isCurrent = useCallback((attempt: number): boolean => pending.current && attempt === generation.current, [])
+  const isCurrent = useCallback((attempt: number): boolean =>
+    mounted.current && pending.current && attempt === generation.current, [])
   useEffect(() => {
+    mounted.current = true
     const returned = (event: PageTransitionEvent) => { if (event.persisted) clear() }
     window.addEventListener('pageshow', returned)
-    return () => window.removeEventListener('pageshow', returned)
+    return () => {
+      window.removeEventListener('pageshow', returned)
+      mounted.current = false
+      pending.current = false
+      generation.current += 1
+    }
   }, [clear])
   return { openingTeam, begin, complete, isCurrent }
 }
