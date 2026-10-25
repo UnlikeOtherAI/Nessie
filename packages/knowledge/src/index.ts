@@ -337,3 +337,9 @@ export { lockNativePage } from './native-page-lock.js'
 
 export * from './project-body-disclosure.js'
 export { releasedPublishedPage, releasedProjectBodyProjection } from './project-body-projection.js'
+
+export { readWorkbookPreview } from './workbook-preview.js'
+
+export { renderAnnotatedWorkbook } from './annotated-workbook.js'
+export type { OriginalWorkbook, WorkbookRowProgress } from './annotated-workbook.js'
+export { readWorkbookProgress, WORKBOOK_PROGRESS_FIELDS } from './workbook-progress.js'

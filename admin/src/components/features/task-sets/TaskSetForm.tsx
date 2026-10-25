@@ -188,7 +188,7 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, saveAsItChange
       <Section title={t('form.output')}>
         <TaskSetOutputFields columnsText={draft.resultColumnsText}
           onColumnsTextChange={(resultColumnsText) => type({ resultColumnsText })}
-          onChange={(output) => type({ output })} value={draft.output} />
+          onChange={(output) => type({ output })} source={draft.source} value={draft.output} />
         <FormError>{errorFor('output')}</FormError>
       </Section>
       <Section title={t('form.receiverOptional')}>

@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import {
   personalAssistantHomeKey, TaskSetCreateSchema, TaskSetUpdateSchema, TaskSetProcessorSchema,
+  TaskSetOutputSchema, TaskSetSourceSchema, type TaskSetSource, type TaskSetOutput,
   type AuthorizedActionContext, type TaskSetCreate, type TaskSetUpdate, type TaskSetDisclosure,
 } from '@nessie/schemas'
 import { mergeTaskSetDisclosure } from './task-set-disclosure.js'
@@ -12,6 +13,15 @@ import {
 } from './task-set-access.js'
 import { taskSetRecord } from './task-set-read.js'
 import { authorizeTaskSetSource, authorizeTaskSetOutput } from './task-set-documents.js'
+
+
+const validateOutputSource = (source: TaskSetSource | null | undefined, output: TaskSetOutput): void => {
+  if (output.kind === 'spreadsheet' && output.appendToSource && (source?.format !== 'xlsx'
+    || !source.selection.sheet || !source.selection.headerRow)) {
+    throw new TaskSetError('TASK_SET_OUTPUT_SOURCE',
+      'Choose an Excel file, worksheet and header row before keeping the original columns.')
+  }
+}
 
 export const validateTaskSetReceiver = async (
   prisma: TaskSetModelDeps['prisma'], actor: AuthorizedActionContext, receiver: TaskSetCreate['receiver'],
@@ -31,6 +41,7 @@ export const createTaskSetForActor = async (
   disclosure?: TaskSetDisclosure,
 ) => {
   const input = TaskSetCreateSchema.parse(raw)
+  validateOutputSource(input.source, input.output)
   const { userId } = await assertTaskSetActor(deps.prisma, actor)
   const processor = await resolveTaskSetProcessor(deps, actor, input.processor)
   const source = input.source ? await authorizeTaskSetSource(deps.prisma, actor, input.source) : null
@@ -86,6 +97,9 @@ export const updateTaskSetForActor = async (
 ) => {
   const previous = await getTaskSetForActor(deps.prisma, actor, id)
   const patch = TaskSetUpdateSchema.parse(raw)
+  validateOutputSource(patch.source === undefined
+    ? previous.source ? TaskSetSourceSchema.parse(previous.source) : null : patch.source,
+  patch.output ?? TaskSetOutputSchema.parse(previous.output))
   const source = patch.source ? await authorizeTaskSetSource(deps.prisma, actor, patch.source) : null
   if (patch.output && patch.output.kind !== 'journal') await authorizeTaskSetOutput(deps.prisma, actor, patch.output)
   const processor = patch.processor

@@ -94,6 +94,8 @@ export const buildAgentDocumentsBlock = (
     kb_search: 'Search your files with `kb_search`; use publishedOnly=true to avoid pending draft metadata.',
     kb_page_read: 'Read files with `kb_page_read`; use publishedOnly=true for a published amendment base. '
       + 'Continue long files with the returned versionId and nextOffset.',
+    kb_workbook_read: 'Read original Excel files with `kb_workbook_read`. Discover headers first, then select '
+      + 'only the required business columns. Pin the returned versionId/worksheet and keep original Excel row numbers.',
     kb_draft_write: 'Amend an existing rich-text page (kind=document) with `kb_draft_write`, supplying its pageId '
       + 'and the complete revised HTML body. For a project amendment, read its published version and pass '
       + 'publishedVersionId as baseVersionId; do not read or inherit another pending draft. '

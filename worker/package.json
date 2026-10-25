@@ -133,7 +133,8 @@
     "test:site-agents": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/agent-placement.test.ts",
     "test:chat-attachments": "node --test --test-concurrency=1 --import tsx src/run/message-attachments.test.ts src/run/pa-tools/attachment-text.test.ts src/run/pa-tools/attachment-pdf.test.ts src/run/execute/prompt-history.test.ts test/db/attachment-evidence.test.ts",
     "test:personal-sms": "node --test --test-concurrency=1 --import tsx src/control/personal-sms-reply.test.ts src/control/personal-sms-owner-run.test.ts src/control/personal-sms-guest-turn.test.ts src/run/execute/tool-standing-consent.test.ts",
-    "test:telephone": "node --test --test-concurrency=1 --import tsx src/run/execute/tool-standing-consent.test.ts"
+    "test:telephone": "node --test --test-concurrency=1 --import tsx src/run/execute/tool-standing-consent.test.ts",
+    "test:workbook-read": "node --test --test-concurrency=1 --import tsx test/db/workbook-read.test.ts test/tool-policy.test.ts src/run/execute/agent-documents.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",

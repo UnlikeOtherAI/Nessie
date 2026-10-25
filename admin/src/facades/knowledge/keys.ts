@@ -69,6 +69,9 @@ export const knowledgeKeys = {
   spreadsheet: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'spreadsheet'] as const,
   spreadsheetFilter: (pageId?: string, sheet?: number) =>
     ['knowledge-page', pageId ?? 'none', 'spreadsheet', 'filter', sheet ?? 'all'] as const,
+  workbookPreview: (pageId: string | undefined, versionId: string | undefined, sheet: string | undefined,
+    firstRow: number, limit: number) =>
+    ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', sheet ?? 'first', firstRow, limit] as const,
   storageUsage: (scopeType: string, scopeId?: string) =>
     ['knowledge-storage-usage', scopeType, scopeId ?? 'self'] as const,
   versions: (pageId?: string) => ['knowledge-versions', pageId ?? 'none'] as const,

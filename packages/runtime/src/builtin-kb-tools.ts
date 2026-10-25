@@ -78,6 +78,31 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: true,
 }
 
+export const KB_WORKBOOK_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_workbook_read', category: 'knowledge', label: 'KB Workbook Read', safe: true,
+  summary: 'Read selected original Excel rows without importing the workbook.',
+  description: 'Read a saved original XLSX file through the Documents preview reader. Omit columns to discover '
+    + 'worksheet/header names only; no data cells are returned until you explicitly choose columns. '
+    + 'Choose only fields needed for the task; do not select credentials or token-bearing links. '
+    + 'Pass the returned versionId and worksheet on subsequent calls. Excel row numbers include the header row. '
+    + 'This reads literal/cached values, never evaluates formulas or follows cell links.',
+  parameters: {
+    type: 'object', required: ['pageId'], properties: {
+      pageId: { type: 'string', description: 'Documents page id of the original XLSX file.' },
+      versionId: { type: 'string', description: 'Exact saved version. Omit only on the first call to pin the latest.' },
+      worksheet: { type: 'string', description: 'Exact worksheet name; omitted discovery starts at the first sheet.' },
+      headerRow: { type: 'integer', minimum: 1, maximum: 1048576,
+        description: 'Excel row containing field names (default 1).' },
+      firstRow: { type: 'integer', minimum: 1, maximum: 1048576,
+        description: 'Original one-based Excel row (default 1).' },
+      limit: { type: 'integer', minimum: 1, maximum: 25, description: 'Maximum original rows to read (default 5).' },
+      columns: { type: 'array', minItems: 1, maxItems: 16,
+        items: { anyOf: [{ type: 'string' }, { type: 'integer', minimum: 1, maximum: 512 }] },
+        description: 'Explicit exact header names or one-based indices, up to 16. Omit for header discovery only.' },
+    },
+  },
+}
+
 export const KB_PAGE_DIFF_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_page_diff',
   category: 'knowledge',
@@ -345,6 +370,7 @@ export const KB_PUBLISH_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const KB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   KB_SEARCH_TOOL_DEFINITION,
   KB_PAGE_READ_TOOL_DEFINITION,
+  KB_WORKBOOK_READ_TOOL_DEFINITION,
   KB_PAGE_DIFF_TOOL_DEFINITION,
   KB_LIST_TOOL_DEFINITION,
   KB_DRAFT_WRITE_TOOL_DEFINITION,

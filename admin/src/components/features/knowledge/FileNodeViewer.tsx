@@ -13,6 +13,7 @@ import { MessageMarkdown } from '../channels/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
 import { isArchiveFilename, isMarkdownFilename, isSpreadsheetSourceFilename, previewKindForFilename } from '../../shared/file-icons'
 import { KnowledgePane } from './KnowledgePane'
+import { useWorkbookFilePreview } from './WorkbookFilePreview'
 import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
 import { ArchiveContentsDialog } from './ArchiveContentsDialog'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
@@ -64,6 +65,9 @@ export const FileNodeViewer = ({
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const version = page.latestVersion
+  const workbookFile = /\.xlsx$/i.test(page.title) && !version?.sourceContentHash
+  const workbookPreview = useWorkbookFilePreview(workbookFile ? page.id : undefined,
+    workbookFile ? version?.id : undefined, { page, canWrite })
   const titlePreviewKind = previewKindForFilename(page.title)
   // A verified canonical projection is authoritative even after the display
   // title is renamed to another extension (or has no extension).
@@ -169,7 +173,16 @@ export const FileNodeViewer = ({
           title: t('editTextFile'),
         } satisfies PageHeaderAction]
       : []),
-    ...(version && taskSetSourceFormat(page.title)
+    ...(version && workbookFile
+      ? [{
+          icon: 'spreadsheet',
+          id: 'process-workbook',
+          label: t('workbook.process'),
+          onSelect: () => navigate(taskSetCreatePath({ pageId: page.id, versionId: version.id, format: 'xlsx' })),
+          priority: 90,
+        } satisfies PageHeaderAction]
+      : []),
+    ...(version && !workbookFile && taskSetSourceFormat(page.title)
       ? [{
           compact: true,
           icon: 'ellipsis',
@@ -203,6 +216,7 @@ export const FileNodeViewer = ({
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
       hideNavigation={hideNavigation}
+      footer={workbookPreview.footer}
       onBack={onBack}
       screen={screen}
       title={page.title}
@@ -216,7 +230,7 @@ export const FileNodeViewer = ({
             <PdfPreview title={page.title} url={previewUrl} />
           </div>
         ) : (
-        <div className="mx-auto my-8 w-full max-w-4xl px-4">
+        <div className={`mx-auto my-8 w-full px-4 ${workbookFile ? '' : 'max-w-4xl'}`}>
         {version ? (
           <p className="mb-4 text-xs text-[color:var(--tx3)]">{t('versionNumber', { number: version.versionNumber })}</p>
         ) : null}
@@ -224,7 +238,7 @@ export const FileNodeViewer = ({
         <div className="mt-6">
           {!version?.attachmentId ? (
             <EmptyState>{t('fileNoContent')}</EmptyState>
-          ) : previewKind === 'image' && previewUrl ? (
+          ) : workbookFile ? workbookPreview.body : previewKind === 'image' && previewUrl ? (
             <img
               alt={page.title}
               className="mx-auto max-h-[70vh] rounded-lg border border-[color:var(--sep)] object-contain"
