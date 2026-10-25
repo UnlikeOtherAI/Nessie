@@ -172,7 +172,9 @@
     "resultColumns": "Sloupce výsledků",
     "columnsHelp": "Jeden výstupní sloupec na řádek: název sloupce = výsledkové pole. Procesor musí tato pole vrátit.",
     "retention": "Každý výsledek se zde uchová před uložením do cíle.",
-    "folder": "Výstupní složka"
+    "folder": "Výstupní složka",
+    "originalColumns": "Zachovat původní sloupce",
+    "originalHelp": "Vyžaduje zdroj Excel, list a řádek záhlaví. Zkopíruje všechny řádky a jejich hodnoty do nového sešitu a přidá stav průzkumu a sloupce výsledků. Ostatní listy, formátování a vzorce se nekopírují. Nahraný soubor zůstane beze změny."
   },
   "documentPicker": {
     "loadError": "Dokumenty nelze načíst.",

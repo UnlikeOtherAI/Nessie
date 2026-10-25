@@ -172,7 +172,9 @@
     "resultColumns": "Colonne dei risultati",
     "columnsHelp": "Una colonna di output per riga: nome colonna = campo risultato. Il processore deve restituire questi campi.",
     "retention": "Ogni risultato viene conservato qui prima di essere salvato nella destinazione.",
-    "folder": "Cartella di destinazione"
+    "folder": "Cartella di destinazione",
+    "originalColumns": "Mantieni le colonne originali",
+    "originalHelp": "Richiede un file Excel, un foglio e una riga di intestazione. Copia tutte le righe e i valori in una nuova cartella di lavoro, aggiungendo lo stato della ricerca e le colonne dei risultati. Non copia altri fogli, formattazione o formule. Il file caricato resta invariato."
   },
   "documentPicker": {
     "loadError": "Impossibile caricare i documenti.",

@@ -172,7 +172,9 @@
     "resultColumns": "Ergebnisspalten",
     "columnsHelp": "Eine Ausgabespalte pro Zeile: Spaltenname = Ergebnisfeld. Der Prozessor muss diese Felder zurückgeben.",
     "retention": "Jedes Ergebnis wird hier gespeichert, bevor es am Ziel gespeichert wird.",
-    "folder": "Ausgabeordner"
+    "folder": "Ausgabeordner",
+    "originalColumns": "Originalspalten beibehalten",
+    "originalHelp": "Erfordert eine Excel-Datei, ein Tabellenblatt und eine Kopfzeile. Kopiert alle Zeilen und Werte in eine neue Arbeitsmappe und ergänzt den Recherchestatus sowie Ergebnisspalten. Andere Blätter, Formatierungen und Formeln werden nicht kopiert. Die hochgeladene Datei bleibt unverändert."
   },
   "documentPicker": {
     "loadError": "Dokumente konnten nicht geladen werden.",

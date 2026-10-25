@@ -172,7 +172,9 @@
     "resultColumns": "Result columns",
     "columnsHelp": "One output column per line: column name = result field. The processor must return these fields.",
     "retention": "Each result is retained here before it is saved to the destination.",
-    "folder": "Output folder"
+    "folder": "Output folder",
+    "originalColumns": "Keep original columns",
+    "originalHelp": "Requires an Excel source, worksheet and header row. Copies every row and its values into a new workbook, then adds Research status and your result columns. Other worksheets, formatting and formulas are not copied. The uploaded file is unchanged."
   },
   "documentPicker": {
     "loadError": "Documents could not be loaded.",

@@ -21,7 +21,8 @@
     "test:document-links": "node --test --test-concurrency=1 --import tsx test/version-disclosure.test.ts test/version-disclosure-where.test.ts test/native-search.test.ts test/native-search-hybrid.test.ts",
     "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/platform-skills.test.ts test/agent-skill-policy.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
-    "test:agent-store": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/provisioning.test.ts"
+    "test:agent-store": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/provisioning.test.ts",
+    "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-sources.test.ts test/task-set-workbooks.test.ts test/task-set-artifacts.test.ts test/task-set-annotated-workbook.test.ts test/workbook-preview.test.ts"
   },
   "dependencies": {
     "@chonkiejs/core": "0.0.11",

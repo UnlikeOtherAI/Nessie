@@ -149,3 +149,28 @@ These are parser admission budgets, not editable-workbook limits. A selected row
 range stops the reader when it reaches the range's end. Preview responses contain
 at most 100 rows and 4 MiB of cell text, and repeat the page, exact-version and source
 disclosure checks used by downloading the same file. Original bytes are unchanged.
+
+## Annotated original columns
+
+Spreadsheet output can set `appendToSource: true` (the **Keep original columns**
+switch in Batch Job output). It requires a pinned XLSX source, selected worksheet
+and header row. Finalization reopens that exact authorized original, streams all
+its rows in order, copies every source column as literal values, and appends
+`Research status` and the mapped result columns. Completed/skipped source rows
+are matched by their persisted original worksheet locator; every other source
+row says `Not started`. It is a full copy of the selected worksheet, including
+rows outside this job's selected input range. It is not an aggregate of results
+from other jobs.
+
+The deterministic writer reads source columns omitted from `selection.fields`
+only while rendering the output. They are not added to the processor's input or
+sent to a model. Source and result disclosure are unioned into the artifact, and
+current source/destination/processing-agent authority is rechecked throughout
+rendering. Missing or out-of-order row matches refuse finalization rather than
+silently losing a result. The normal stored receipt and deterministic page key
+still own recovery, so a retry does not make a second output.
+
+This new workbook copies cell values from the chosen worksheet, using cached
+formula results and literal text. It does not copy other worksheets, original
+formatting, macros or executable formulas. The original uploaded file and its
+version remain unchanged and downloadable with full original fidelity.

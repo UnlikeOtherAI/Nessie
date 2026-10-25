@@ -47,6 +47,12 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   const unknown = await f.app.inject({ url: url.replace(page.latestVersion!.id, randomUUID()) })
   assert.equal(unknown.statusCode, 404)
   assert.equal(reads, 1)
+  const privateScope = await f.prisma.knowledgePageVersionBasisScope.create({ data: {
+    organizationId: f.org.id, versionId: page.latestVersion!.id, scopeType: 'user', scopeId: randomUUID(),
+  } })
+  assert.equal((await f.app.inject({ url })).statusCode, 404, 'a private exact version never opens its bytes')
+  assert.equal(reads, 1)
+  await f.prisma.knowledgePageVersionBasisScope.delete({ where: { id: privateScope.id } })
   f.actor.tenant.teamId = randomUUID()
   assert.equal((await f.app.inject({ url })).statusCode, 404)
   assert.equal(reads, 1)

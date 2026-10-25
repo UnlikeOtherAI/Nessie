@@ -172,7 +172,9 @@
     "resultColumns": "Columnas de resultados",
     "columnsHelp": "Una columna de salida por línea: nombre de columna = campo de resultado. El procesador debe devolver estos campos.",
     "retention": "Cada resultado se conserva aquí antes de guardarlo en el destino.",
-    "folder": "Carpeta de destino"
+    "folder": "Carpeta de destino",
+    "originalColumns": "Conservar columnas originales",
+    "originalHelp": "Requiere un archivo Excel, una hoja y una fila de encabezados. Copia todas las filas y sus valores en un libro nuevo y añade el estado de investigación y las columnas de resultados. No copia otras hojas, formatos ni fórmulas. El archivo subido no cambia."
   },
   "documentPicker": {
     "loadError": "No se pudieron cargar los documentos.",
