@@ -7,6 +7,19 @@ const require = createRequire(import.meta.url)
 /** Local readers never execute macros, follow links, or call an OCR/LLM provider. */
 const extractOfficeText = async (buffer: Buffer, filename: string, mime: string): Promise<string> => {
   const resolved = documentMime(filename, mime)
+  if (['application/x-iwork-numbers-sffnumbers', 'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-excel.sheet.macroEnabled.12', 'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+    'application/vnd.oasis.opendocument.spreadsheet'].includes(resolved)) {
+    const xlsx = require('xlsx') as typeof import('xlsx')
+    const workbook = xlsx.read(buffer, { type: 'buffer', dense: true, sheetRows: 10_001,
+      cellFormula: false, cellHTML: false, bookVBA: false })
+    return workbook.SheetNames.map(name => {
+      const sheet = workbook.Sheets[name]!
+      return `# ${name}\n${xlsx.utils.sheet_to_csv(sheet)}`
+        + (sheet['!fullref'] ? '\n[Sheet extraction stopped at 10001 rows.]' : '')
+    }).join('\n\n')
+  }
   if (resolved === 'application/msword') {
     const WordExtractor = require('word-extractor') as new () => {
       extract: (bytes: Buffer) => Promise<{

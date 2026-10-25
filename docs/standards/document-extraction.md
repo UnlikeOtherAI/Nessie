@@ -10,7 +10,8 @@ are opened. There is no separate document-upload surface or identity store.
 
 PDF text is extracted page by page with the shared `worker/src/pdf-text.ts`
 reader. DOCX uses Mammoth. Legacy Word uses `word-extractor`, including headers,
-footers, notes and text boxes. Kreuzberg 4.10.2 supplies the other local readers:
+footers, notes and text boxes. SheetJS 0.20.3 reads spreadsheets, including
+Numbers cell values. Kreuzberg 4.10.2 supplies the remaining local readers:
 
 | Family | Extensions |
 | --- | --- |
@@ -34,7 +35,8 @@ complete extractions. Embedded illustrations in non-PDF formats are not OCR'd.
 Local Office/iWork readers run in a disposable child process with a 30-second
 hard deadline, a 256 MiB JavaScript heap and no persistent extraction cache.
 The heap limit does not bound the native library's allocations. Input is capped
-at 20 MiB; output at 500,000 characters. Attachment document text supports the
+at 20 MiB; output at 500,000 characters. Spreadsheet sheets read up to
+10,001 rows and mark a truncated sheet; formulas are not executed. Attachment document text supports the
 same Unicode character offset/limit as ordinary text files. PDFs show at most
 the first 40 pages and the existing tool text budget; indexing accepts at most
 1,000 PDF pages and the existing 500,000-character chunking cap.
