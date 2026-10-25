@@ -10,6 +10,7 @@ import { useAttachmentViewer } from '../../src/components/shared/AttachmentViewe
 import { ChannelMessageRow } from '../../src/components/features/channels/ChannelMessageRow'
 import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
 import { FileNodeViewer } from '../../src/components/features/knowledge/FileNodeViewer'
+import { FinderRow } from '../../src/components/features/knowledge/finder/FinderRow'
 import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
@@ -58,6 +59,14 @@ const documentPage: KnowledgePageRecord = {
 const Fixture = () => {
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const [activeActions, setActiveActions] = useState<string | null>(null)
+  if (new URLSearchParams(location.search).has('indexing')) return (
+    <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
+      <h1 className="mb-4 text-xl">Documents</h1>
+      <FinderRow columnActive id={documentPage.id} kind="file" title="report.docx" variant="item"
+        indexing={{ state: 'not_indexed', reason: 'too_large' }} indexingFamilyLabel="Word document"
+        meta="160 MB" onOpen={() => { location.search = '?documents=1&filename=report.docx' }} />
+    </main>
+  )
   if (new URLSearchParams(location.search).has('documents')) return (
     <KnowledgeProvider spaceId={documentPage.spaceId}><div className="h-screen"><FileNodeViewer screen canWrite={false} onOpenHistory={() => undefined}
       onUploadVersion={() => undefined} page={documentPage} /></div></KnowledgeProvider>

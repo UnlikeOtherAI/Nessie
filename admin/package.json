@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:document-workflow": "node scripts/run-tests.mjs unit test/indexing-copy.test.ts test/query-key-invariants.test.ts",
     "test:product-usage": "node scripts/run-tests.mjs unit test/product-usage.test.ts test/product-usage-browser.test.ts test/entry-document-csp.test.ts",
     "test:e2e:product-usage": "node e2e/product-usage/run.mjs",
     "test:agent-install-draft": "node scripts/run-tests.mjs unit test/agent-store-install-view.test.ts",
