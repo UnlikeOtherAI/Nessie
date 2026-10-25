@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { createApiClient } from '@nessie/client-core'
 import { getBaseUrl, createApiClient as createSessionClient } from '../../lib/api-client'
 import { useTheme } from '../../providers/ThemeProvider'
+import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { startExternalSignIn } from '../../lib/external-auth'
 import { hasWebExternalAuthCallback } from '../../lib/external-auth-callback'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
@@ -17,6 +18,7 @@ import {
   readTenantReturn,
   rememberTenantReturn,
   TENANT_RETURN_PARAM,
+  TEAM_REAUTHORIZATION_INTENT,
 } from '../../lib/tenant-return'
 import { isNativeShell, tenantReturnDestination } from '../../lib/tenant-navigation'
 import { prepareTenantDocumentNavigation, readIncomingTenantSession } from '../../lib/tenant-session-handoff'
@@ -50,17 +52,25 @@ import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const location = useLocation()
   const { signInTheme } = useTheme()
-  const { me, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
+  const { me, readCurrentAccountSlot, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
   const [arrivingWithSession] = useState(() => Boolean(readIncomingTenantSession(window.location.href)))
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
   const [checkedReturn, setCheckedReturn] = useState<string | null>(null)
-  const leaving = useRef(false)
+  const leaving = useRef<string | null>(null)
+  const [openingTeam, setOpeningTeam] = useState<{ name?: string; imageUrl?: string } | null>(null)
   const [failed, setFailed] = useState(false)
   const { t } = useTranslation('shell')
   const parameters = new URLSearchParams(location.search)
   const candidate = parameters.get('intent') === 'add-account' ? null
     : parseTenantReturn(parameters.get(TENANT_RETURN_PARAM), window.location.origin)?.href ?? null
   const checkingReturn = Boolean(candidate && checkedReturn !== candidate)
+  const navigationKey = JSON.stringify([location.pathname, location.search, validatedReturn, sessionState, me?.user.id])
+  const currentNavigation = useRef<string | null>(navigationKey)
+  currentNavigation.current = navigationKey
+  useEffect(() => {
+    currentNavigation.current = navigationKey
+    return () => { if (currentNavigation.current === navigationKey) currentNavigation.current = null }
+  }, [navigationKey])
 
   useEffect(() => {
     const parameters = new URLSearchParams(location.search)
@@ -100,7 +110,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     if (checkingReturn) return
     if (new URLSearchParams(location.search).get('intent') === 'add-account') return
     if (hasWebExternalAuthCallback(location.search)) return
-    if (leaving.current) return
+    if (leaving.current === navigationKey) return
     const stored = readTenantReturn()
     if (!stored) return
     // Re-check the shape at the moment of use. Nothing cross-origin can write
@@ -117,7 +127,10 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     // Keep the return through interactive authorization, then consume it
     // immediately before leaving with the target session.
     if (!target) { forgetTenantReturn(); return }
-    leaving.current = true
+    leaving.current = navigationKey
+    setFailed(false)
+    const sourceSlot = readCurrentAccountSlot()
+    const isCurrent = () => currentNavigation.current === navigationKey && readCurrentAccountSlot() === sourceSlot
     void (async () => {
       // Resolve membership and enter the target on the registered OAuth
       // origin. A tenant cannot complete an interactive UOA callback itself.
@@ -125,31 +138,55 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
       const { team } = await createSessionClient(readCurrentToken()).get<{ team: TenantTeam | null }>(
         tenantTeamQuery(address.hostname, teamPathSegment(address.pathname)),
       )
-      if (team && tenantTeamSwitchNeeded(me, team)) {
-        try {
-          await switchUoaTeam({ organizationId: team.externalOrgId, teamId: team.externalTeamId })
-        } catch (error) {
-          if (classifyTeamSwitchFailure(error) !== 'reauthorize' || !me?.auth.providerId) throw error
+      if (!isCurrent()) return null
+      if (!team) throw new Error('The team address could not be verified for this account.')
+      const directoryTeam = me?.uoaTeams?.find((entry) => entry.organizationId === team.externalOrgId
+        && entry.teamId === team.externalTeamId)
+      setOpeningTeam({ name: directoryTeam?.label, imageUrl: directoryTeam?.avatarImageUrl })
+      if (tenantTeamSwitchNeeded(me, team)) {
+        const reauthorize = async () => {
+          if (!me?.auth.providerId || !isCurrent()) return
           await startExternalSignIn(me.auth.providerId, signInTheme, {
             targetTeam: { organizationId: team.externalOrgId, teamId: team.externalTeamId },
+            sourceUserId: me.user.id,
+            isCurrent,
             teamHint: team.externalTeamId,
             returnPath: '/channels',
           })
+        }
+        // Only an explicit source handoff can skip the decision already made
+        // on the tenant. The URL grants no access; membership and fresh target
+        // authorization still happen on the canonical origin.
+        const requestedReauthorization = arrivingWithSession && candidate === stored
+          && new URLSearchParams(location.search).get('intent') === TEAM_REAUTHORIZATION_INTENT
+        if (requestedReauthorization) {
+          if (!me?.auth.providerId) throw new Error('The sign-in provider is unavailable.')
+          await reauthorize()
+          return null
+        }
+        try {
+          await switchUoaTeam({ organizationId: team.externalOrgId, teamId: team.externalTeamId })
+        } catch (error) {
+          if (!isCurrent()) return null
+          if (classifyTeamSwitchFailure(error) !== 'reauthorize' || !me?.auth.providerId) throw error
+          await reauthorize()
           return null
         }
       }
+      if (!isCurrent()) return null
       const destination = await prepareTenantDocumentNavigation(target, readCurrentToken())
+      if (!isCurrent()) return null
       forgetTenantReturn()
       return destination
     })()
-      .then((target) => { if (target) window.location.assign(target) })
+      .then((target) => { if (target && isCurrent()) window.location.assign(target) })
       .catch(() => {
         // Keep the return for retry; never substitute an unsigned redirect or
         // leave the shared entry waiting indefinitely after a refused handoff.
-        leaving.current = false
-        setFailed(true)
+        if (isCurrent()) setFailed(true)
       })
-  }, [location.search, me, readCurrentToken, sessionState, signInTheme, switchUoaTeam, validatedReturn, checkingReturn])
+  }, [location.search, me, readCurrentAccountSlot, readCurrentToken, sessionState, signInTheme, switchUoaTeam,
+    validatedReturn, checkingReturn, navigationKey, arrivingWithSession, candidate])
 
   if (failed) return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
@@ -168,6 +205,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const returning = Boolean(readTenantReturn()) && !isNativeShell()
     && !hasWebExternalAuthCallback(location.search)
     && (sessionState === 'authenticated' || (sessionState === 'loading' && arrivingWithSession))
-  if (checkingReturn || returning) return <main className="p-6" role="status">{t('tenantPortal.openingTeam')}</main>
+  if (checkingReturn || returning) return <TeamOpeningCard name={openingTeam?.name}
+    imageUrl={openingTeam?.imageUrl} message={t('tenantPortal.openingTeam')} />
   return <>{children}</>
 }

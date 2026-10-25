@@ -22,6 +22,9 @@
  */
 
 export const TENANT_RETURN_PARAM = 'return'
+// Navigation intent only. The canonical entry still restores the source and
+// resolves the exact target through the authenticated membership endpoint.
+export const TEAM_REAUTHORIZATION_INTENT = 'reauthorize-team'
 
 const STORAGE_KEY = 'nessie.tenant-return'
 
