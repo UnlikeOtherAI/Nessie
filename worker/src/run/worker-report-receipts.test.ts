@@ -20,7 +20,9 @@ test('completed persistence receipts reach the tool transcript while provider pa
   })
   const messages: ProviderMessage[] = []
   appendClosedToolExchange(messages, batch.results)
-  assert.equal(messages[0]?.toolCallId, providerId, 'the provider call/result pair cannot be renamed')
+  const toolMessage = messages[0]
+  assert.ok(toolMessage?.role === 'tool')
+  assert.equal(toolMessage.toolCallId, providerId, 'the provider call/result pair cannot be renamed')
   assert.equal(batch.results[0]?.toolCallRecordId, persistedId)
   assert.match(messages[0]?.content ?? '', new RegExp(`Persisted successful tool_call id: ${persistedId}`))
   const failed: ProviderMessage[] = []
