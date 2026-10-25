@@ -96,7 +96,8 @@ organisation root holding multiple teams. Its membership resolver deliberately
 answers `{ team: null }`: this is a valid portal destination, not a missing team
 path or a reauthorization target. It must receive one source-bound handoff and
 show both held teams without starting SSO. Screenshots capture its Sign in door,
-the authenticated portal and a reload that needs no further handoff.
+the authenticated portal and a reload that needs no further handoff, in both
+the base and final UI.
 
 The homepage-to-app regression runs both actual applications, with synthetic
 answers only at the HTTP API/provider boundary:
