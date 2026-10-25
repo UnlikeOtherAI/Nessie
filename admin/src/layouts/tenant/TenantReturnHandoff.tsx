@@ -140,11 +140,22 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         tenantTeamQuery(address.hostname, teamPathSegment(address.pathname)),
       )
       if (!isCurrent()) return null
-      if (!team) throw new Error('The team address could not be verified for this account.')
-      const directoryTeam = me?.uoaTeams?.find((entry) => entry.organizationId === team.externalOrgId
+      if (!team) {
+        // An organisation root with several held teams opens its picker. An
+        // explicit team path/reauthorization must never fall back to a portal.
+        if (teamPathSegment(address.pathname)
+          || new URLSearchParams(location.search).get('intent') === TEAM_REAUTHORIZATION_INTENT) {
+          throw new Error('The team address could not be verified for this account.')
+        }
+        const host = await createApiClient({ baseUrl: getBaseUrl(), token: null })
+          .get<{ kind: string | null }>(`/api/hosts/resolve?host=${encodeURIComponent(address.hostname)}`)
+        if (!isCurrent()) return null
+        if (host.kind !== 'organisation') throw new Error('The organisation address could not be verified.')
+      }
+      const directoryTeam = team && me?.uoaTeams?.find((entry) => entry.organizationId === team.externalOrgId
         && entry.teamId === team.externalTeamId)
       setOpeningTeam({ name: directoryTeam?.label, imageUrl: directoryTeam?.avatarImageUrl })
-      if (tenantTeamSwitchNeeded(me, team)) {
+      if (team && tenantTeamSwitchNeeded(me, team)) {
         const reauthorize = async () => {
           if (!me?.auth.providerId || !isCurrent()) return
           await startExternalSignIn(me.auth.providerId, signInTheme, {
