@@ -5,6 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { runTeamSwitchFlow, TEAM_SWITCH_SCENARIOS } from './team-switch-flow.mjs'
 
 // Real admin, isolated HTTPS origins, source-only storage and two HttpOnly
 // API cookies. The API boundary answers synthetic fixtures; proof security
@@ -458,11 +459,13 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
-    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation', 'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled']
+    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation',
+      'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled', ...TEAM_SWITCH_SCENARIOS]
   const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
   assert.ok(widths.length > 0 && widths.every((width) => [1280, 390].includes(width)), 'choose desktop or phone widths')
   for (const width of widths) for (const scenario of scenarios) {
-    await run(browser, scenario, width)
+    if (TEAM_SWITCH_SCENARIOS.includes(scenario)) await runTeamSwitchFlow(browser, scenario, width, SHOTS)
+    else await run(browser, scenario, width)
     console.log(`Tenant handoff: ${scenario} at ${width}px passed.`)
   }
   console.log(`Tenant handoff: ${scenarios.length * widths.length} tenant-session browser scenarios passed.`)
