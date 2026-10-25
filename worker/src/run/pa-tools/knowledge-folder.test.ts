@@ -118,6 +118,19 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
   assert.equal((await dispatchKbTool('kb_folder_create', {
     ...args, title: 'Public-source control',
   }, context, ''))?.success, true, 'the ordinary protected Sales project remains usable')
+  await prisma.project.update({ where: { id: project.id }, data: { visibility: 'public' } })
+  context.consumedSources = createConsumedSourceSink()
+  context.consumedSources.add({ scopeType: 'agent', scopeId: privateAgent.id })
+  assert.equal((await dispatchKbTool('kb_folder_create', {
+    ...args, title: 'Public project private fact',
+  }, context, ''))?.success, false, 'a public project includes team readers outside ProjectMember')
+  assert.equal(await prisma.knowledgePage.count({ where: {
+    spaceId: space.id, title: 'Public project private fact',
+  } }), 0)
+  context.consumedSources = publicSources()
+  assert.equal((await dispatchKbTool('kb_folder_create', {
+    ...args, title: 'Public project safe control',
+  }, context, ''))?.success, true, 'public project sources and team-visible agents remain usable')
   context.consumedSources = publicSources()
   context.actorContext = JSON.parse(JSON.stringify(actor))
   const denied = await dispatchKbTool('kb_folder_create', { ...args, title: 'No proof' }, context, '')
