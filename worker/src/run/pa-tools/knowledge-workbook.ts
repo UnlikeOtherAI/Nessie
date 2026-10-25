@@ -8,6 +8,7 @@ import { buildSpaceViewerPrincipal } from './access.js'
 import { openReadablePage, loadReadableVersion, resolveKnowledgeAccessViewers } from './knowledge-page-gate.js'
 import { recordKnowledgeVersionRead } from './knowledge-basis.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
+import { requireConsumedSources } from './tool-message-basis.js'
 
 const MAX_WORKBOOK_RESULT_CHARS = MAX_TOOL_RESULT_CHARS - 4_000
 
@@ -17,6 +18,7 @@ export const runKbWorkbookReadTool = async (
   dependencies: { files?: Pick<FileService, 'openStream'> } = {},
 ): Promise<ToolExecutionResult> => {
   const query = WorkbookAgentReadSchema.parse(input)
+  const sink = requireConsumedSources(context)
   const answer = (value: unknown): ToolExecutionResult => ({
     toolName: 'kb_workbook_read', inputSummary: `pageId=${query.pageId} firstRow=${query.firstRow}`,
     outputPreview: JSON.stringify(value),
@@ -44,9 +46,9 @@ export const runKbWorkbookReadTool = async (
       viewer: access.viewer, disclosureViewer: access.disclosureViewer,
     }, { pageId: query.pageId, versionId })
     recordKnowledgeVersionRead(context, version)
-    context.consumedSources?.addAll(source.disclosure.basisScopes)
+    sink.addAll(source.disclosure.basisScopes)
     for (const author of source.disclosure.disclosureSources) {
-      context.consumedSources?.addPrivateConversationSource(author)
+      sink.addPrivateConversationSource(author)
     }
     const files = dependencies.files ?? fileServiceFor(context.prisma)
     const read = async (firstRow: number, limit: number, sheet?: string) => {
