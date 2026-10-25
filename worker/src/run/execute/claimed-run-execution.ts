@@ -19,7 +19,7 @@ import { prepareRunExecution, runArmToolIds } from './run-setup.js'
 import { steeringProbeOf } from './run-steering.js'
 import { WIND_DOWN_INSTRUCTION } from './run-stop.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
-import { resolveUtilityModel } from './utility-model.js'
+import { resolveDocumentResearchModel, resolveUtilityModel } from './utility-model.js'
 
 /** Execute a claimed run through the sole setup, inference, loop and outcome path. */
 export const executeClaimedRun = async (
@@ -100,6 +100,9 @@ export const executeClaimedRun = async (
   // outcome's own handover — a paused run's checkpoint — is never cut short.
   let control: RunControlWatch | undefined
   const inference = createRunInference(executionDeps, payload, context, {
+    documentResearchModel: subscriptionBinding || localLane.kind === 'local' ? null
+      : await resolveDocumentResearchModel(deps.prisma, { organizationId: context.channel.organizationId,
+        providerKey: budgetGate.modelOverride?.provider ?? context.agent.provider }).catch(() => null),
     budgetModelOverride: budgetGate.modelOverride,
     controlSignal: () => control?.current(),
     local: localLane.kind === 'local'

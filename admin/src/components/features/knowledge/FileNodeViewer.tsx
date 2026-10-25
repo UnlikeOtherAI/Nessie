@@ -20,6 +20,9 @@ import { HtmlFileViewer } from './HtmlFileViewer'
 import { useKnowledge } from './KnowledgeProvider'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
+import { classifyUpload } from '@nessie/schemas'
+import { useDocumentContentController } from '../../../facades/knowledge/document-content'
+import { ReadableFilePagination, ReadableFilePreview } from './ReadableFilePreview'
 
 // Which filenames can become a workbook is `file-icons.ts`'s answer, because
 // the Finder's file-row menu asks the same question and two spellings of it
@@ -68,6 +71,10 @@ export const FileNodeViewer = ({
   // A verified canonical projection is authoritative even after the display
   // title is renamed to another extension (or has no extension).
   const previewKind = version?.sourceContentHash ? 'text' : titlePreviewKind
+  const documentKind = classifyUpload(page.title, 'application/octet-stream')
+  const documentPreview = !version?.sourceContentHash && (documentKind === 'docx' || documentKind === 'document'
+    || previewKind === null && !isArchiveFilename(page.title))
+  const readableFile = useDocumentContentController(page.id, version?.id, documentPreview)
   // A `.md` file node is a document that happens to be stored as a file — a
   // streamed document saves exactly this way — so it renders as markdown
   // through the message renderer (not TipTap, which owns *editing* documents).
@@ -200,6 +207,7 @@ export const FileNodeViewer = ({
 
   return (
     <KnowledgePane
+      footer={documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
       hideNavigation={hideNavigation}
@@ -224,6 +232,8 @@ export const FileNodeViewer = ({
         <div className="mt-6">
           {!version?.attachmentId ? (
             <EmptyState>{t('fileNoContent')}</EmptyState>
+          ) : documentPreview ? (
+            <ReadableFilePreview controller={readableFile} fallback={<EmptyState>{t('noInlinePreview')}</EmptyState>} />
           ) : previewKind === 'image' && previewUrl ? (
             <img
               alt={page.title}

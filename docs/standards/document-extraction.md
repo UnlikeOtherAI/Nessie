@@ -1,7 +1,7 @@
 # Reading uploaded documents
 
 Documents owns uploaded files. Its existing upload/version flow queues
-`knowledge.extract` for indexing; agents read the same stored files through
+`document.index` for indexing (older queued `knowledge.extract` jobs retain their original receipts); agents read the same stored files through
 `attachment_read` from chat, ticket files, downloads and saved mail attachments.
 `kb_page_read` opens an admitted file version directly through these same readers,
 with its existing character ranges and continuation offset. It never sends a
@@ -29,21 +29,21 @@ HWPX sections. Kreuzberg 4.10.2 supplies the remaining local readers:
 | Hangul | hwp, hwpx |
 
 Text/source formats keep their streaming reader. A single shared classifier in
-`@nessie/knowledge` controls upload admission, indexing and the attachment tool.
+`@nessie/schemas` controls upload admission, indexing and the attachment tool.
 RTF is parsed before the generic `text/*` branch, so its control words never
 masquerade as the document's text. Readers return document text and tables;
 they do not execute macros or open document links. Password-protected,
 unsupported and malformed documents can still fail and are never advertised as
 complete extractions. Embedded illustrations in non-PDF formats are not OCR'd.
 
-Local Office/iWork readers run in a disposable child process with a 30-second
-hard deadline, a 256 MiB JavaScript heap and no persistent extraction cache.
+Local Office/iWork readers run in a disposable child process with a 60-second
+hard deadline, a 512 MiB JavaScript heap for direct small-file reads.
 The heap limit does not bound the native library's allocations. Input is capped
 at 20 MiB; output at 500,000 characters. Spreadsheet sheets read up to
 10,001 rows and mark a truncated sheet; formulas are not executed. Attachment document text supports the
 same Unicode character offset/limit as ordinary text files. PDFs show at most
-the first 40 pages and the existing tool text budget; indexing accepts at most
-1,000 PDF pages and the existing 500,000-character chunking cap.
+the first 40 pages and the existing tool text budget; legacy indexing accepts at most
+1,000 PDF pages and the existing 500,000-character chunking cap. Larger sources and explicit section reads use the process below.
 
 ## Mistral OCR 4.1
 
@@ -63,8 +63,7 @@ Ledger must grant the Nessie product key the exact `mistral-ocr` service,
 `mistral-ocr-4-1` model and `ocr` endpoint. Ledger owns provider credentials,
 commercial admission and page metering; Nessie never accepts a Mistral API key
 or invents a page price. Bytes are inline data, never a public download URL.
-The original PDF bytes accompany the page selection; Mistral receives the
-whole file, even though only selected pages are processed. Batches contain at
+Direct reads and legacy jobs send the original PDF bytes with the page selection. The new section pipeline physically copies one selected page into a separate PDF before dispatch, preserving the original page number in its cache. Batches contain at
 most 50 pages, have stable dispatch identifiers, refuse redirects, use a
 90-second deadline and cap each response at 8 MiB.
 
@@ -103,3 +102,61 @@ does not provide. Every backend image build runs
 `node scripts/check-document-readers.mjs` against its compiled worker and real
 document fixtures. This catches missing bindings and incompatible system
 libraries before the image can be promoted.
+
+## Whole-file reading and research
+
+`attachment_read` and `kb_page_read` accept `action=read|search|research|notes`,
+`section`, `query`, `question`, `researchId` and explicit `retry`. Files above the
+20 MiB direct-read bound automatically prepare sections. Smaller files can use
+these controls to read beyond the direct 40-page or 500,000-character preview.
+Follow `nextSection` until preparation is complete and the cursor is null;
+partial sections never certify that the whole file has been read.
+
+The shared pipeline accepts sources up to 128 MiB, 25,000 PDF pages and
+50 million extracted Unicode characters. Sections contain at most 6,000 Unicode
+characters. A disposable reader uses a 512 MiB JavaScript heap, a 180-second
+per-step deadline and IPC backpressure. Source bytes are buffered within the
+128 MiB cap; native allocations are not bounded by the JavaScript heap.
+Office containers retain the ZIP expansion safeguards of their readers.
+
+`document.extract` persists each acknowledged PDF page or Office batch. A
+claim token fences an older worker; retries resume after the saved prefix.
+The immutable attachment metadata and reader revision identify the cache.
+OCR dispatch IDs include the extraction and original page, so resume keeps the
+same paid-operation identity. Unsupported, encrypted, oversized or damaged
+content fails explicitly while preserving completed sections. Stop requests
+are checked between steps. Personal/local inference never authorizes external
+OCR or indexing recovery merely by asking for section access.
+
+Literal `search` scans every prepared section and reports whether preparation
+is complete. Research uses the exact requested question with a configured,
+approved low-cost model (`NESSIE_DOCUMENT_RESEARCH_MODEL`, falling back to
+`NESSIE_UTILITY_MODEL`) on the existing utility inference path. It reads three
+sections per step, saves findings and actual model/provider/run receipts, then
+combines at most six saved notes per step. Repeat with the returned research ID
+until complete; `notes` pages through the underlying findings. This supports
+summaries and structured extraction, with section references and explicit
+coverage. A summary can omit detail; exact source sections and notes remain
+available. Substantial background work uses the existing `spawn_subtask` worker
+and continuation contract. Generic workers still inherit their parent's model.
+Personal and local inference keep their own inference lane.
+
+Every API or agent read rechecks the original version/attachment access before
+returning cached derivatives. Research is also scoped to its organisation,
+conversation, agent and effective human principal. No new tool grant or human
+identity store is introduced. New file indexing shares this cache; the global
+knowledge semantic index retains its normalized 500,000-character projection.
+Full-file section search/research is the path for content beyond that projection.
+Failed indexing dependencies can recover through new normal queue jobs after
+preparation succeeds; old failed receipts are retained.
+
+## Documents viewer
+
+The existing Documents file viewer owns readable Office, iWork, OpenDocument,
+book, mail and Hangul previews. The file row and version history remain the
+entry points. It shows preparation, failure/retry, empty and oversized states,
+full-file literal search, section navigation and the original download action.
+Readable text and tables may differ from the original layout; embedded
+non-PDF illustrations are not promised. Existing PDF, image, audio, video,
+HTML, Markdown and plain-text viewers keep their renderers. Unsupported binary
+formats retain download access rather than claiming a readable preview.

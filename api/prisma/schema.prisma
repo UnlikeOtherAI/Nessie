@@ -9371,6 +9371,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  documentExtractions DocumentExtraction[]
   emailSignatureImages EmailSignatureImage[]
   smsDocuments SmsDocument[]
   id                 String   @id @default(uuid()) @db.Uuid
@@ -9460,6 +9461,81 @@ model Attachment {
   @@index([organizationId, createdAt])
   @@unique([executorCommandId, contentDigest])
   @@map("attachments")
+}
+
+// Derived, version-pinned text. These rows never grant access to their source;
+// every viewer/tool rechecks the attachment or exact Knowledge version first.
+model DocumentExtraction {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  attachmentId String @map("attachment_id") @db.Uuid
+  sourceKey String @map("source_key")
+  revision String
+  status String @default("queued")
+  error String? @db.Text
+  claimToken String? @map("claim_token")
+  totalPages Int? @map("total_pages")
+  processedPages Int @default(0) @map("processed_pages")
+  totalSections Int @default(0) @map("total_sections")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  sections DocumentSection[]
+  researches DocumentResearch[]
+  @@unique([attachmentId, sourceKey, revision])
+  @@index([organizationId, attachmentId])
+  @@map("document_extractions")
+}
+
+model DocumentSection {
+  extractionId String @map("extraction_id") @db.Uuid
+  sectionIndex Int @map("section_index")
+  pageNumber Int? @map("page_number")
+  startOffset Int @map("start_offset")
+  endOffset Int @map("end_offset")
+  content String @db.Text
+  contentHash String @map("content_hash")
+  extraction DocumentExtraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+  @@id([extractionId, sectionIndex])
+  @@map("document_sections")
+}
+
+model DocumentResearch {
+  id String @id @default(uuid()) @db.Uuid
+  extractionId String @map("extraction_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  threadId String @map("thread_id") @db.Uuid
+  ownerAgentId String @map("owner_agent_id") @db.Uuid
+  principalUserId String? @map("principal_user_id") @db.Uuid
+  question String @db.Text
+  status String @default("reading")
+  nextSection Int @default(0) @map("next_section")
+  reduceLevel Int @default(1) @map("reduce_level")
+  reduceIndex Int @default(0) @map("reduce_index")
+  claimToken String? @map("claim_token")
+  claimExpiresAt DateTime? @map("claim_expires_at")
+  summary String? @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  extraction DocumentExtraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+  notes DocumentResearchNote[]
+  @@index([organizationId, threadId])
+  @@map("document_research")
+}
+
+model DocumentResearchNote {
+  researchId String @map("research_id") @db.Uuid
+  level Int
+  noteIndex Int @map("note_index")
+  firstSection Int @map("first_section")
+  lastSection Int @map("last_section")
+  content String @db.Text
+  model String
+  provider String?
+  runId String @map("run_id") @db.Uuid
+  research DocumentResearch @relation(fields: [researchId], references: [id], onDelete: Cascade)
+  @@id([researchId, level, noteIndex])
+  @@map("document_research_notes")
 }
 
 // In-app user feedback. Each row is one submission; when GitHub is configured

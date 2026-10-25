@@ -23,6 +23,8 @@ export type PaginationFooterProps = {
   pageCount: number
   pageSize: number
   maxPageSize?: number
+  showPageSize?: boolean
+  positionLabel?: string
 }
 
 /**
@@ -45,6 +47,7 @@ export const PaginationFooter = ({
   pageCount,
   pageSize,
   maxPageSize,
+  showPageSize = true, positionLabel,
 }: PaginationFooterProps) => {
   const { t } = useTranslation('common')
   // Nothing to page: every row is already on screen, so the strip would be two
@@ -76,7 +79,7 @@ export const PaginationFooter = ({
         </button>
         {!compact ? (
           <span aria-live="polite" className="text-sm tabular-nums text-[color:var(--tx2)]">
-            {t('pagination.pageOf', { page: page + 1, total: pageCount })}
+            {positionLabel ?? t('pagination.pageOf', { page: page + 1, total: pageCount })}
           </span>
         ) : null}
         <button
@@ -92,7 +95,7 @@ export const PaginationFooter = ({
 
       {compact ? (
         <span aria-live="polite" className="text-center text-sm tabular-nums text-[color:var(--tx2)]">
-          {t('pagination.pageOf', { page: page + 1, total: pageCount })}
+          {positionLabel ?? t('pagination.pageOf', { page: page + 1, total: pageCount })}
         </span>
       ) : null}
 
@@ -101,7 +104,7 @@ export const PaginationFooter = ({
         : 'flex flex-wrap items-center justify-end gap-x-4 gap-y-2'}
       >
         <span className="text-xs tabular-nums text-[color:var(--tx3)]">{label}</span>
-        <label className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
+        {showPageSize ? <label className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
           <span>{t('pagination.itemsPerPage')}</span>
           <Select
             aria-label={t('pagination.itemsPerPage')}
@@ -112,7 +115,7 @@ export const PaginationFooter = ({
             {PAGE_SIZE_OPTIONS.filter((size) => !maxPageSize || size <= maxPageSize)
               .map((size) => <option key={size} value={size}>{size}</option>)}
           </Select>
-        </label>
+        </label> : null}
       </div>
     </div>
   )

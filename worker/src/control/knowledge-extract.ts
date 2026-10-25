@@ -10,7 +10,7 @@ import {
 } from '@nessie/knowledge'
 import {
   KNOWLEDGE_EMBED_TOPIC,
-  KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES,
+  DIRECT_DOCUMENT_READ_MAX_BYTES,
   type KnowledgeExtractJobPayload,
 } from '@nessie/schemas'
 import { extractOfficeText } from '../documents/office-text.js'
@@ -32,7 +32,9 @@ import { enqueueQueueJob } from '../queue.js'
 // number lives in @nessie/schemas because the API answers "why is this file not
 // indexed?" from the same one; a local copy that drifted would make that answer
 // wrong for every file between the two values.
-const MAX_ATTACHMENT_BYTES = KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES
+// Retained only for already-enqueued legacy jobs, with their original paid OCR
+// dispatch identities. New saves use document.index and the shared section cache.
+const MAX_ATTACHMENT_BYTES = DIRECT_DOCUMENT_READ_MAX_BYTES
 // Bounds how much plain text ever reaches the chunker, independent of the
 // source attachment's byte size (a 20 MiB plain-text file still has far more
 // than 500k characters worth of useful index content).
