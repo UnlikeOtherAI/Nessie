@@ -246,6 +246,31 @@
     "retry": "Reintentar",
     "range": "Filas {{first}}–{{last}} de {{total}}",
     "rangeUnknown": "Filas {{first}}–{{last}}",
-    "process": "Procesar filas"
+    "process": "Procesar filas",
+    "linkProgress": "Vincular hoja de progreso",
+    "unlinkProgress": "Desvincular progreso",
+    "progressSpreadsheet": "Hoja de progreso",
+    "progressHelp": "Elija la hoja donde sus agentes registran la investigación completada. Guarde una versión después de actualizarla. La primera hoja necesita las columnas Source row y Research status.",
+    "progressSaveError": "No se pudo vincular el progreso. Revise los encabezados, guarde una versión e inténtelo de nuevo.",
+    "openProgress": "Abrir progreso: {{title}}",
+    "downloadProgress": "Descargar copia anotada",
+    "refreshProgress": "Actualizar progreso",
+    "progressUnavailable": "El progreso no está disponible. Compruebe el acceso a la hoja vinculada y a su versión guardada.",
+    "progressDownloadError": "No se pudo descargar la copia anotada. Inténtelo de nuevo.",
+    "progressCopyHelp": "La copia conserva los valores de esta hoja y añade el progreso. El formato, las fórmulas y las demás hojas se conservan en la descarga original.",
+    "researchStatus": "Estado de investigación",
+    "crm": "CRM",
+    "dossier": "Perfil",
+    "open": "Abrir",
+    "preparingCopy": "Preparando copia…"
+  },
+  "documentPicker": {
+    "loadError": "No se pudieron cargar los documentos.",
+    "loadingSpaces": "Cargando documentos…",
+    "loadingDocuments": "Cargando documentos…",
+    "chooseSpace": "Elija un espacio de Documentos",
+    "space": "Espacio {{label}}",
+    "spaceRoot": "raíz espacial",
+    "chooseFile": "Elige un archivo"
   }
 }

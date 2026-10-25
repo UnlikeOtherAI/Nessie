@@ -176,15 +176,6 @@
     "originalColumns": "Keep original columns",
     "originalHelp": "Requires an Excel source, worksheet and header row. Copies every row and its values into a new workbook, then adds Research status and your result columns. Other worksheets, formatting and formulas are not copied. The uploaded file is unchanged."
   },
-  "documentPicker": {
-    "loadError": "Documents could not be loaded.",
-    "loadingSpaces": "Loading Documents…",
-    "loadingDocuments": "Loading documents…",
-    "chooseSpace": "Choose a Documents space",
-    "space": "{{label}} space",
-    "spaceRoot": "Space root",
-    "chooseFile": "Choose a file"
-  },
   "statuses": {
     "draft": "Draft",
     "importing": "Importing",

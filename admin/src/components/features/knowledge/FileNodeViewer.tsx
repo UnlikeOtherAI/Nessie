@@ -67,7 +67,7 @@ export const FileNodeViewer = ({
   const version = page.latestVersion
   const workbookFile = /\.xlsx$/i.test(page.title) && !version?.sourceContentHash
   const workbookPreview = useWorkbookFilePreview(workbookFile ? page.id : undefined,
-    workbookFile ? version?.id : undefined)
+    workbookFile ? version?.id : undefined, { page, canWrite })
   const titlePreviewKind = previewKindForFilename(page.title)
   // A verified canonical projection is authoritative even after the display
   // title is renamed to another extension (or has no extension).

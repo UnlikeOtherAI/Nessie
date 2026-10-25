@@ -1,9 +1,8 @@
 import { createHash } from 'node:crypto'
 import { TaskSetDisclosureSchema, type TaskSetDisclosure } from '@nessie/schemas'
 import { taskSetCanonicalJson } from './task-set-records.js'
-import type { TaskSetArtifactRow, TaskSetArtifactFormat } from './task-set-output-render.js'
 
-export const taskSetArtifactEvidence = (output: TaskSetArtifactFormat, baseDisclosure: TaskSetDisclosure) => {
+export const taskSetArtifactEvidence = (output: unknown, baseDisclosure: TaskSetDisclosure) => {
   const digest = createHash('sha256').update(taskSetCanonicalJson(output))
   const scopes = new Map<string, TaskSetDisclosure['basisScopes'][number]>()
   const authors = new Map<string, TaskSetDisclosure['disclosureSources'][number]>()
@@ -17,7 +16,7 @@ export const taskSetArtifactEvidence = (output: TaskSetArtifactFormat, baseDiscl
   digest.update(taskSetCanonicalJson(base))
   return {
     add,
-    row: (row: TaskSetArtifactRow) => {
+    row: (row: { disclosure: unknown }) => {
       const basis = add(row.disclosure)
       digest.update(taskSetCanonicalJson({ ...row, disclosure: basis })).update('\n')
     },

@@ -246,6 +246,31 @@
     "retry": "Riprova",
     "range": "Righe {{first}}–{{last}} di {{total}}",
     "rangeUnknown": "Righe {{first}}–{{last}}",
-    "process": "Elabora righe"
+    "process": "Elabora righe",
+    "linkProgress": "Collega il foglio di avanzamento",
+    "unlinkProgress": "Scollega avanzamento",
+    "progressSpreadsheet": "Foglio di avanzamento",
+    "progressHelp": "Scelga il foglio in cui gli agenti registrano le ricerche completate. Salvi una versione dopo gli aggiornamenti. Il primo foglio deve contenere le colonne Source row e Research status.",
+    "progressSaveError": "Impossibile collegare l’avanzamento. Controlli le intestazioni, salvi una versione e riprovi.",
+    "openProgress": "Apri avanzamento: {{title}}",
+    "downloadProgress": "Scarica copia annotata",
+    "refreshProgress": "Aggiorna avanzamento",
+    "progressUnavailable": "L’avanzamento non è disponibile. Controlli l’accesso al foglio collegato e alla versione salvata.",
+    "progressDownloadError": "Impossibile scaricare la copia annotata. Riprovi.",
+    "progressCopyHelp": "La copia conserva i valori di questo foglio e aggiunge l’avanzamento. Formattazione, formule e altri fogli restano nel download originale.",
+    "researchStatus": "Stato della ricerca",
+    "crm": "CRM",
+    "dossier": "Profilo",
+    "open": "Apri",
+    "preparingCopy": "Preparazione della copia…"
+  },
+  "documentPicker": {
+    "loadError": "Impossibile caricare i documenti.",
+    "loadingSpaces": "Caricamento documenti...",
+    "loadingDocuments": "Caricamento documenti…",
+    "chooseSpace": "Scegli uno spazio Documenti",
+    "space": "Spazio {{label}}",
+    "spaceRoot": "Radice spaziale",
+    "chooseFile": "Scegli un file"
   }
 }

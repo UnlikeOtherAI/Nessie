@@ -246,6 +246,31 @@
     "retry": "Zkusit znovu",
     "range": "Řádky {{first}}–{{last}} z {{total}}",
     "rangeUnknown": "Řádky {{first}}–{{last}}",
-    "process": "Zpracovat řádky"
+    "process": "Zpracovat řádky",
+    "linkProgress": "Propojit tabulku postupu",
+    "unlinkProgress": "Zrušit propojení",
+    "progressSpreadsheet": "Tabulka postupu",
+    "progressHelp": "Vyberte tabulku, do které agenti zapisují dokončený průzkum. Po úpravě uložte verzi. První list musí mít sloupce Source row a Research status.",
+    "progressSaveError": "Postup se nepodařilo propojit. Zkontrolujte záhlaví, uložte verzi a zkuste to znovu.",
+    "openProgress": "Otevřít postup: {{title}}",
+    "downloadProgress": "Stáhnout kopii s postupem",
+    "refreshProgress": "Obnovit postup",
+    "progressUnavailable": "Postup není dostupný. Zkontrolujte přístup k propojené tabulce a její uložené verzi.",
+    "progressDownloadError": "Kopii s postupem se nepodařilo stáhnout. Zkuste to znovu.",
+    "progressCopyHelp": "Kopie zachová hodnoty tohoto listu a přidá postup. Formátování, vzorce a další listy zůstanou v původním souboru ke stažení.",
+    "researchStatus": "Stav průzkumu",
+    "crm": "CRM",
+    "dossier": "Profil",
+    "open": "Otevřít",
+    "preparingCopy": "Příprava kopie…"
+  },
+  "documentPicker": {
+    "loadError": "Dokumenty nelze načíst.",
+    "loadingSpaces": "Načítání dokumentů…",
+    "loadingDocuments": "Načítání dokumentů…",
+    "chooseSpace": "Vyberte prostor pro dokumenty",
+    "space": "Prostor {{label}}",
+    "spaceRoot": "Kořen prostoru",
+    "chooseFile": "Vyberte soubor"
   }
 }

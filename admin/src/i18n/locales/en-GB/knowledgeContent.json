@@ -246,6 +246,31 @@
     "retry": "Try again",
     "range": "Rows {{first}}–{{last}} of {{total}}",
     "rangeUnknown": "Rows {{first}}–{{last}}",
-    "process": "Process rows"
+    "process": "Process rows",
+    "linkProgress": "Link progress spreadsheet",
+    "unlinkProgress": "Unlink progress",
+    "progressSpreadsheet": "Progress spreadsheet",
+    "progressHelp": "Choose the spreadsheet where your agents record completed research. Save a version after updating it. Its first worksheet needs Source row and Research status columns.",
+    "progressSaveError": "Could not link progress. Check the spreadsheet headers, save a version, and try again.",
+    "openProgress": "Open progress: {{title}}",
+    "downloadProgress": "Download annotated copy",
+    "refreshProgress": "Refresh progress",
+    "progressUnavailable": "Progress is unavailable. Check access to the linked spreadsheet and its saved version.",
+    "progressDownloadError": "Could not download the annotated copy. Try again.",
+    "progressCopyHelp": "The annotated copy keeps this worksheet’s values and adds progress. Formatting, formulas and other worksheets stay in the original download.",
+    "researchStatus": "Research status",
+    "crm": "CRM",
+    "dossier": "Dossier",
+    "open": "Open",
+    "preparingCopy": "Preparing copy…"
+  },
+  "documentPicker": {
+    "loadError": "Documents could not be loaded.",
+    "loadingSpaces": "Loading Documents…",
+    "loadingDocuments": "Loading documents…",
+    "chooseSpace": "Choose a Documents space",
+    "space": "{{label}} space",
+    "spaceRoot": "Space root",
+    "chooseFile": "Choose a file"
   }
 }

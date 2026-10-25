@@ -176,15 +176,6 @@
     "originalColumns": "Conserver les colonnes originales",
     "originalHelp": "Nécessite une source Excel, une feuille et une ligne d’en-tête. Copie toutes les lignes et leurs valeurs dans un nouveau classeur, puis ajoute le statut de recherche et les colonnes de résultats. Les autres feuilles, la mise en forme et les formules ne sont pas copiées. Le fichier déposé reste inchangé."
   },
-  "documentPicker": {
-    "loadError": "Les documents n'ont pas pu être chargés.",
-    "loadingSpaces": "Chargement de documents…",
-    "loadingDocuments": "Chargement des documents…",
-    "chooseSpace": "Choisissez un espace Documents",
-    "space": "Espace {{label}}",
-    "spaceRoot": "Racine spatiale",
-    "chooseFile": "Choisissez un fichier"
-  },
   "statuses": {
     "draft": "Brouillon",
     "importing": "Importation",
