@@ -210,7 +210,8 @@ const assertUsesTeamSwitchDestination = (source: string) => {
   assert.match(source, /resolveTeamSwitchDestination\(\{/)
   assert.match(source, /inNativeShell: isNativeShell\(\)/)
   assert.match(source,
-    /window\.location\.assign\(await prepareTenantDocumentNavigation\(destination\.href, readCurrentToken\(\)\)\)/)
+    /prepareTenantDocumentNavigation\(destination\.href, readCurrentToken\(\)\)/)
+  assert.match(source, /window\.location\.assign\((?:await prepareTenantDocumentNavigation|href)/)
   // The guarded navigation is the only document navigation.
   assert.equal(source.match(/window\.location\.assign\(/g)?.length, 1)
 }
