@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:core-recovery": "node --test --test-concurrency=1 --import tsx test/knowledge-attachment-source-delete.test.ts",
     "test:tenant-organization": "node --test --test-concurrency=1 --import tsx test/uoa-organization-sign-in.test.ts test/uoa-auth.test.ts test/uoa-session-refresh.test.ts test/auth-login-team-target.test.ts",
     "test:chat-attachment-docs": "node --test --test-concurrency=1 --import tsx test/knowledge-attachment-save.test.ts test/knowledge-creation-recovery.test.ts test/knowledge-file-store.test.ts",
     "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-session-handoff.test.ts test/site-agent-frame-session-db.test.ts test/site-agent-installation-origin.test.ts test/site-agent-installations-db.test.ts test/site-agent-pilot-config.test.ts test/site-agent-model-contract.test.ts test/site-agent-pilot-db.test.ts test/site-agent-capability-version-db.test.ts test/site-agent-publication-context-db.test.ts test/site-agent-procedure-review.test.ts test/site-agent-procedure-wire.test.ts test/site-agent-member-billing-wire.test.ts test/uoa-request-authorization.test.ts test/agent-documents-route.test.ts test/agent-avatar.test.ts",

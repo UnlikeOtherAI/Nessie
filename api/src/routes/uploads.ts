@@ -10,6 +10,7 @@ import {
   FileTooLargeError,
   type LedgerAttribution,
   QuotaExceededError,
+  ReferencedAttachmentError,
   recordStorageTransferUsage,
 } from '@nessie/runtime'
 
@@ -134,6 +135,10 @@ const isForeignKeyViolation = (error: unknown): boolean =>
 
 // Map FileService errors to HTTP. Returns true when it handled the error.
 export const sendFileServiceError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof ReferencedAttachmentError) {
+    sendApiError(reply, 409, 'ATTACHMENT_IN_USE', error.message)
+    return true
+  }
   if (error instanceof QuotaExceededError) {
     sendApiError(reply, 507, 'STORAGE_QUOTA_EXCEEDED', error.message)
     return true
@@ -381,6 +386,8 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         id,
         organizationId,
         attributionFromActorContext(actorContext),
+        undefined,
+        { onlyUnreferenced: true },
       )
       if (!deleted) {
         sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
