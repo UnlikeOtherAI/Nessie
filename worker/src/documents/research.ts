@@ -53,13 +53,6 @@ export const researchDocumentStep = async (
   if (input.question !== undefined && input.question !== research.question) {
     throw new Error('This research has a different task. Start a new research without researchId for the new task.')
   }
-  if (input.action === 'notes') {
-    const notes = await prisma.documentResearchNote.findMany({ where: { researchId: research.id,
-      level: 0, noteIndex: { gte: input.section } }, orderBy: { noteIndex: 'asc' }, take: 3 })
-    return [`researchId=${research.id}`, `nextSection=${notes[2]?.noteIndex ?? 'none'}`,
-      ...notes.slice(0, 2).map(note => `--- sections ${note.firstSection}–${note.lastSection} ---\n${note.content}`),
-    ].join('\n')
-  }
   const status = (summary?: string): string => [
     `researchId=${research!.id}`, `complete=${research!.status === 'complete'}`,
     `sectionsRead=${research!.nextSection} sectionsPrepared=${Math.max(extraction.totalSections, research!.nextSection)} preparation=${extraction.status}`,
@@ -67,6 +60,14 @@ export const researchDocumentStep = async (
       : 'PARTIAL: continue this researchId. Do not present this as a whole-file result.',
     ...(summary ? [summary] : []),
   ].join('\n')
+  if (input.action === 'notes') {
+    const notes = await prisma.documentResearchNote.findMany({ where: { researchId: research.id,
+      level: 0, noteIndex: { gte: input.section } }, orderBy: { noteIndex: 'asc' }, take: 3 })
+    return [status(), `nextSection=${notes[2]?.noteIndex ?? 'none'}`,
+      'This is one page of saved findings. Follow nextSection to read the remaining notes.',
+      ...notes.slice(0, 2).map(note => `--- sections ${note.firstSection}–${note.lastSection} ---\n${note.content}`),
+    ].join('\n')
+  }
   if (research.status === 'complete') return status(research.summary ?? '')
   if (extraction.status === 'failed') return status(`Preparation needs retry: ${extraction.error ?? 'extraction failed'}`)
   if (!context.documentUtility) throw new Error('The admitted document helper is unavailable; saved findings remain intact.')
@@ -137,7 +138,7 @@ export const researchDocumentStep = async (
             : { reduceIndex: research!.reduceIndex + 1 } })
       }
     })
-    return status(research.summary ?? `${text}\nhelperModel=${inference.model}`)
+    return status(research.summary ?? `Saved findings for sections ${first}–${last}; helperModel=${inference.model}.`)
   } finally {
     await prisma.documentResearch.updateMany({ where: { id: research.id, claimToken },
       data: { claimToken: null, claimExpiresAt: null } })
