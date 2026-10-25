@@ -8,7 +8,8 @@ import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
   agentNoticePreservesContent, readAgentMessageNoticeForMessage, type AgentMessageNotice,
   parseRunId, parseUserId,
-  type AuthorizedActionContext, type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,
+  type AuthorizedActionContext, type ActiveRunStatus, type AgentConversationRecord, type RunOutcome,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { loadLastMessageAtByThread, loadUnreadCountsByThread } from './channel-records.js'
 import { buildViewerThreadWhere } from './agent-conversation-access.js'
