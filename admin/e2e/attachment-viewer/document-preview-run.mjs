@@ -49,7 +49,9 @@ try {
     const open = async (filename, nextState = 'ready') => {
       state = nextState
       await page.goto(`${ADMIN_URL}/e2e/attachment-viewer/index.html?documents=1&filename=${filename}`)
-      await page.getByText(filename, { exact: true }).first().waitFor()
+      await page.getByText(filename, { exact: true }).first().waitFor().catch(async error => {
+        throw new Error(`${error.message}\n${errors.join(' | ')}\n${await page.locator('body').innerText()}`)
+      })
     }
     const shot = async name => {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} overflows`)
