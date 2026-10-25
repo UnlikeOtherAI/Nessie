@@ -67,7 +67,7 @@ export const ReadableFilePreview = ({ controller, fallback }: {
           {contents.sections.map(part => <div key={part.index}>
             <button className="admin-button admin-button-secondary mb-2" type="button"
               onClick={() => controller.openPart(part.index)}>{t('readablePreview.openPart', { number: part.index + 1 })}</button>
-            <p className="whitespace-pre-wrap break-words text-sm text-[color:var(--tx2)]">{excerpt(part.text, selection.query)}</p>
+            <p className="whitespace-pre-wrap break-words text-sm text-[color:var(--tx2)]">{part.matchExcerpt ?? excerpt(part.text, selection.query)}</p>
           </div>)}
         </div> : contents.sections.map(part => <article className="kb-reader break-words [&_p]:whitespace-pre-wrap" key={part.index}>
           <MessageMarkdown allowRemoteImages={false} renderInlineText={inline => inline}>{part.text}</MessageMarkdown>

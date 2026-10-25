@@ -23,6 +23,7 @@ export type DocumentExtractJobPayload = z.infer<typeof DocumentExtractJobPayload
 export const DocumentSectionSchema = z.object({
   index: z.number().int().nonnegative(), page: z.number().int().positive().nullable(),
   start: z.number().int().nonnegative(), end: z.number().int().nonnegative(), text: z.string(),
+  matchExcerpt: z.string().max(1_000).optional(),
 })
 export type DocumentSection = z.infer<typeof DocumentSectionSchema>
 export const DocumentContentsSchema = z.object({

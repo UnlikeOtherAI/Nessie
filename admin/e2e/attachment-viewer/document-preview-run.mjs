@@ -43,7 +43,11 @@ try {
         else if (pendingRetryPolls && !--pendingRetryPolls) state = 'ready'
         const data = payload(Number(url.searchParams.get('section') ?? 0), state, url.searchParams.get('query') ?? '')
         if (state === 'empty') { data.status = 'ready'; data.complete = true; data.totalSections = 0; data.nextSection = null }
-        if (url.searchParams.get('query') === 'invoice') data.sections[0].index = 4
+        if (url.searchParams.get('query') === 'invoice') {
+          data.sections[0].index = 4
+          data.sections[0].matchExcerpt = data.sections[0].text
+          data.sections[0].text = 'Original section ends in inv'
+        }
         return route.fulfill({ json: { data } })
       }
       return route.fulfill({ json: { data: [] } })

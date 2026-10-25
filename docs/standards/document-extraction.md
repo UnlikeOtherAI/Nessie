@@ -133,7 +133,8 @@ content fails explicitly while preserving completed sections. Stop requests
 are checked between steps. Personal/local inference never authorizes external
 OCR or indexing recovery merely by asking for section access.
 
-Literal `search` scans every prepared section and reports whether preparation
+Literal `search` scans every prepared section, including phrases crossing a
+section boundary within the same page, and reports whether preparation
 is complete. Research uses the exact requested question with the cheapest eligible helper
 from the signed live Ledger catalogue, ranked by its published USD token rates
 (three input units to one output unit). Organisation/team exclusions and hosting
