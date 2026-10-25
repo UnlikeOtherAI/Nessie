@@ -25,10 +25,11 @@ export const useTeamOpening = () => {
     if (attempt !== generation.current) return
     if (departure !== 'document') clear()
   }, [clear])
+  const isCurrent = useCallback((attempt: number): boolean => pending.current && attempt === generation.current, [])
   useEffect(() => {
     const returned = (event: PageTransitionEvent) => { if (event.persisted) clear() }
     window.addEventListener('pageshow', returned)
     return () => window.removeEventListener('pageshow', returned)
   }, [clear])
-  return { openingTeam, begin, complete }
+  return { openingTeam, begin, complete, isCurrent }
 }
