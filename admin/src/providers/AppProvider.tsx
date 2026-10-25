@@ -7,7 +7,7 @@ import { createAppRouter } from '../router'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { appRoutePath, configureTeamPath, teamPathSegment } from '../lib/team-path'
 import { isNativeShell } from '../lib/tenant-navigation'
-import { readIncomingTenantSession } from '../lib/tenant-session-handoff'
+import { TeamOpeningCard } from '../components/primitives/TeamOpeningCard'
 import { registerServiceWorker } from '../lib/web-push'
 import { ApiClientProvider } from './ApiClientProvider'
 import { AuthSessionProvider } from './AuthSessionProvider'
@@ -35,7 +35,6 @@ const TenantRouterBootstrap = () => {
   const { t } = useTranslation('shell')
   const host = useTenantHost()
   const [expired, setExpired] = useState(false)
-  const [explicitEntry] = useState(() => Boolean(readIncomingTenantSession(window.location.href)))
   useEffect(() => {
     if (!host.isLoading) return
     const timer = window.setTimeout(() => setExpired(true), 30_000)
@@ -44,7 +43,7 @@ const TenantRouterBootstrap = () => {
   if (host.isError || (host.isLoading && expired)) {
     return <TenantRoutingUnavailable retry={() => window.location.reload()} />
   }
-  if (host.isLoading) return <main className="p-6">{t(explicitEntry ? 'tenantPortal.openingTeam' : 'loadingTeam')}</main>
+  if (host.isLoading) return <TeamOpeningCard message={t('tenantPortal.openingTeam')} />
   const segment = host.data?.kind === 'organisation' && !isNativeShell()
     ? teamPathSegment(window.location.pathname) : null
   return <RoutedProviders basename={segment ? `/${segment}` : '/'} entryOrigin={host.data?.signInOrigin ?? null} />
