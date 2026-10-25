@@ -107,6 +107,17 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   assert.equal(hidden.json().data.rows[0].progress, undefined)
   assert.notEqual((await f.app.inject({ url: downloadUrl })).statusCode, 200)
   await f.prisma.knowledgePageVersionBasisScope.delete({ where: { id: restricted.id } })
+  await f.prisma.knowledgePageVersion.create({ data: { pageId: progressPage.id, versionNumber: 2,
+    attachmentId: ledgerBytes.attachment.id, authorId: f.user.id, authorType: 'user' } })
+  const privateHistory = await f.prisma.knowledgePageVersionBasisScope.create({ data: {
+    organizationId: f.org.id, versionId: progressPage.latestVersion!.id, scopeType: 'user', scopeId: randomUUID(),
+  } })
+  const historical = await f.app.inject({ url: `${url}?sheet=Sheet1&firstRow=2&limit=1` })
+  assert.equal(historical.json().data.progress.state, 'unavailable',
+    'an accessible latest rendition cannot reveal mutable ledger metadata across private history')
+  assert.equal(historical.json().data.progress.title, undefined)
+  assert.notEqual((await f.app.inject({ url: downloadUrl })).statusCode, 200)
+  await f.prisma.knowledgePageVersionBasisScope.delete({ where: { id: privateHistory.id } })
   const otherProject = await f.prisma.project.create({ data: { organizationId: f.org.id, name: 'Other team' } })
   const otherTeam = await f.prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team' } })
   await f.prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeam.id } })

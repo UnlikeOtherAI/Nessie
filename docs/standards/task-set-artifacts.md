@@ -222,6 +222,8 @@ links. The focused real-database gate is `test:workbook-read` on `@nessie/worker
 The original's paged preview overlays status and CRM/dossier links from the
 latest authorized saved ledger version. Refresh reads a new exact version;
 missing access shows progress unavailable while the original remains readable.
+The ledger title and Open link also require its native page's retained-history
+metadata authority; an accessible latest rendition cannot expose private history.
 **Download annotated copy** pins both exact versions, rechecks their independent
 source permissions during rendering, and feeds the same deterministic value-copy
 writer used by Batch Job output. It retains every original row and column in the

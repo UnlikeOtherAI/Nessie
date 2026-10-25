@@ -26,11 +26,17 @@ export const createWorkbookProgressAccess = (deps: KnowledgeRouteDeps) => {
     if (!space || !isSpaceInViewerTeam(space, viewer)) {
       throw new TaskSetSourceError('source_unavailable', 'The progress spreadsheet is unavailable.')
     }
+    const disclosureViewer = access.buildDisclosureViewer(viewer) ?? { kind: 'denied' as const }
+    // Its mutable title and Open link have the same all-retained-version gate
+    // as the native Documents page; an exact rendition alone cannot name it.
+    if (!await access.canReadPageVersionsWithViewer(page, disclosureViewer)) {
+      throw new TaskSetSourceError('source_unavailable', 'The progress spreadsheet is unavailable.')
+    }
     const chosenVersionId = versionId ?? page.latestVersion.id
     const resolved = await resolveKnowledgeFileVersionSource({
       prisma: deps.prisma, organizationId: actor.tenant.organizationId,
       actorType: actor.actor.actorType === 'agent' ? 'agent' : 'user', viewer,
-      disclosureViewer: access.buildDisclosureViewer(viewer) ?? { kind: 'denied' },
+      disclosureViewer,
     }, { pageId: page.id, versionId: chosenVersionId })
     return { disclosure: resolved.disclosure, attachmentId: resolved.attachmentId,
       reference: { state: 'ready' as const, pageId: page.id, spaceId: page.spaceId,
