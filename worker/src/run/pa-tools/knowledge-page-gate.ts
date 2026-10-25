@@ -124,8 +124,8 @@ export type PageReadDependencies = { files?: Parameters<typeof readMarkdownAttac
 
 /**
  * A version as the plain text a model reads: a Markdown file's own bytes
- * through FileService, a rich-text body as plain text, or — for a file with no
- * extracted text — a sentence saying so. Call only after the version passed
+ * through FileService, a rich-text body as plain text, or the shared file
+ * reader's extracted contents. Call only after the version passed
  * `loadReadableVersion` and was recorded in the sink.
  */
 export const versionPlainText = async (
