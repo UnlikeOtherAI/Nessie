@@ -66,7 +66,9 @@ export const KnowledgePane = ({
         backLabel={screen ? undefined : back?.label}
         title={title} titleAside={titleAside} />
       <div className={bottomActions?.length && !footer ? 'admin-page-body min-h-0 flex-1 overflow-y-auto pb-24' : 'admin-page-body min-h-0 flex-1 overflow-y-auto'}>{children}</div>
-      {footer ? <div className={bottomActions?.length ? 'shrink-0 pb-24' : 'shrink-0'}><PageFooter>{footer}</PageFooter></div> : null}
+      {footer ? <PageFooter className={bottomActions?.length ? '[--page-footer-extra-clearance:6rem]' : undefined}>
+        {footer}
+      </PageFooter> : null}
       {bottomActions?.length ? (
         <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} {...pageHeaderRenderProps(bottomActions, navigate)} title={title} />
       ) : null}
