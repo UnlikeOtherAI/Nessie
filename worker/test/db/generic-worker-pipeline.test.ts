@@ -13,11 +13,10 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let scenario: MockScenario = parseScenario({ name: 'idle', turns: [{ text: 'Ready.' }] })
   let reportedToolId: string | undefined
+  let scheduledProviderCallId: string | undefined
   const server = await createMockLlmServer({ scenario, mainScenarioResolver: ({ messages, isMain }) => {
     if (isMain) {
-      const scheduledCall = messages.filter(message => message.role === 'assistant')
-        .flatMap(message => message.toolCalls ?? []).find(call => call.toolName === 'schedule_task')
-      const result = messages.find(message => message.role === 'tool' && message.toolCallId === scheduledCall?.toolCallId)
+      const result = messages.find(message => message.role === 'tool' && message.toolCallId === scheduledProviderCallId)
       const receipt = result?.content?.match(/\[Persisted successful tool_call id: ([a-f0-9-]+)\]/)?.[1]
       const report = scenario.turns.flatMap(turn => turn.toolCalls ?? []).find(call => call.toolName === 'worker_report')
       if (receipt && report) {
@@ -77,13 +76,15 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     assert.equal(admitted.task, 'Nastav přesně jednu připomínku na 2031-01-01 a vrať doklad.')
     await prisma.agent.update({ where: { id: assignment.targetAgentId },
       data: { model: 'edited-after-admission', provider: 'openai', effort: 'none', contextStrategy: 'standard' } })
+    const scheduleCall = call('schedule_task', { name: 'Generic worker reminder', instructions: 'Post the fixture reminder.',
+      schedule: { at: '2031-01-01T09:00:00Z', kind: 'once' } })
+    scheduledProviderCallId = scheduleCall.toolCalls[0]!.toolCallId
     await execute(assignment.targetRunId, [call('tool_catalog', { action: 'list' }),
       { ...call('tool_catalog', { action: 'list' }), toolCalls: Array.from({ length: 20 }, (_, cursor) =>
         call('tool_catalog', { action: 'list', cursor, limit: 1 }).toolCalls[0]) },
       call('tool_catalog', { action: 'open', capabilityId: 'conversation' }),
       call('tool_catalog', { action: 'load', operationIds: ['schedule_task', 'worker_report'] }),
-      call('schedule_task', { name: 'Generic worker reminder', instructions: 'Post the fixture reminder.',
-        schedule: { at: '2031-01-01T09:00:00Z', kind: 'once' } }),
+      scheduleCall,
       call('worker_report', { version: 1, state: 'complete', summary: 'One reminder persisted.',
         evidence: [{ kind: 'run', id: assignment.targetRunId }] }), ...answer('One reminder persisted.')])
     const discovery = await prisma.toolCall.findFirstOrThrow({ where: { runId: assignment.targetRunId,
