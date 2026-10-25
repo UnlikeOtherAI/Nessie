@@ -68,6 +68,15 @@ source switch wait, source handoff wait, canonical source restoration, canonical
 team opening, provider, callback team opening, destination team opening, target
 app and reload. Refusal, cancellation, missing membership, address failure and
 stale lookup capture their terminal screens in place of the successful tail.
+
+Selecting a row immediately covers the source with the shared opening card,
+using that row's label and picture snapshot through the switch, address lookup
+and handoff wait. A failure releases the card and leaves the existing picker
+error usable. Document navigation keeps the card through departure; an in-app
+or native route releases it. Browser Back clears the abandoned card without
+letting an older completion dismiss a newer attempt. The local UI regression
+`team-opening-lifecycle.test.ts` covers these presentation ownership rules;
+the browser journey verifies them with real source and destination screens.
 Automatic recovery begins at the tenant curtain because the previous team's app
 must never mount there. Final loading messages must be centered in the viewport;
 baseline captures retain the actual earlier layout. Files include explicit
