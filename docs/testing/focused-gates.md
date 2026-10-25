@@ -10,6 +10,17 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Worker receipts
+
+Worker report evidence and strict completion-review repair use
+`pnpm exec turbo run test:worker-receipts --filter=@nessie/worker --concurrency=2`
+with an exclusive migrated `DATABASE_URL` and the hosted test encryption ring.
+This includes the real worker/delegation pipeline: the model fixture reads a
+successful persisted tool id from its actual transcript, returns that receipt,
+and the parent receives it beside the verified fixture effect. It also checks
+foreign-evidence refusal and content-free schema diagnostics. These fixtures
+do not replace the signed-in direct-provider journey.
+
 ## Canonical instruction sources
 
 Export a dedicated migrated `DATABASE_URL` and run `pnpm exec turbo run

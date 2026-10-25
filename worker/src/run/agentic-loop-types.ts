@@ -121,7 +121,7 @@ export type AgenticLoopInput = {
    */
   reviewCompletion?: (
     messages: ProviderMessage[], outputText: string,
-    options?: Pick<CompletionReviewOptions, 'malformedOutput'> & { tools?: ToolSchemaDescriptor[] },
+    options?: Pick<CompletionReviewOptions, 'malformedOutput' | 'malformedIssues'> & { tools?: ToolSchemaDescriptor[] },
   ) => Promise<FollowUpDecision>
   runInference: (
     messages: ProviderMessage[],

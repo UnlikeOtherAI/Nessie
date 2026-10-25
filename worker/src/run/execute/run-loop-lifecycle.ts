@@ -213,6 +213,7 @@ export const createRunLoopLifecycle = (
           currentRunId: context.run.id,
           status: 'thinking',
         })
+        return recordedId
       },
       onTextDelta: async (delta) => {
         if (input.inference.consumeStreamedFlag() || context.mailAutomation

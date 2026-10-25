@@ -44,7 +44,10 @@ export const appendClosedToolExchange = (messages: ProviderMessage[], toolResult
       // detected and not re-applied); MCP and delegate results have no other
       // cap, so this is what bounds them (audit F1).
       messages.push(coverProviderInputComponent({
-        content: truncateToolResult(tr.output) + (tr.evidenceRef ? `\n[Retained evidence: ${tr.evidenceRef}]` : ''),
+        content: truncateToolResult(tr.output)
+          + (tr.evidenceRef ? `\n[Retained evidence: ${tr.evidenceRef}]` : '')
+          + (tr.success && tr.toolCallRecordId
+            ? `\n[Persisted successful tool_call id: ${tr.toolCallRecordId}]` : ''),
         role: 'tool',
         toolCallId: tr.toolCallId!,
       }, 'tool_result'))
