@@ -19,7 +19,10 @@ const page = () => ({ id: ids.page, spaceId: ids.space, title: 'Hospitality comp
   latestVersion: { id: ids.version, pageId: ids.page, versionNumber: 1, body: null, bodyRef: null,
     attachmentId: ids.version, sourceContentHash: null, authorType: 'user', authorId: 'viewer', createdAt: now,
     basisScopes: [], disclosureSources: [], trust: 'unverified_import', origin: 'user_authored', changeComment: null },
-  publishedVersionId: null, publishedVersion: null,
+  publishedVersionId: null, publishedVersion: null, childPageIds: [],
+  organizationId: '10000000-0000-4000-8000-000000000099', projectId: '10000000-0000-4000-8000-000000000098',
+  taskId: null, deletedAt: null, visibility: 'organization', sensitivityTier: 'normal',
+  sourceRef: 'fixture', visibilityReason: 'fixture', policyChainTrace: [],
 })
 const space = { id: ids.space, name: 'Sales', description: null, metadata: null, createdBy: 'viewer',
   ownerAgentId: null, writeRestricted: false, memberUserIds: ['viewer'], memberAgentIds: [], deletedAt: null,
@@ -28,7 +31,7 @@ const progressPage = { ...page(), id: ids.progress, title: 'Sales research progr
 
 const response = (path: string) => {
   if (path.includes('/workbook?')) {
-    if (failures-- > 0) throw new ApiClientError(503, 'WORKBOOK_PREVIEW_FAILED', 'Temporary preview refusal')
+    if (failures-- > 0) throw new ApiClientError('Temporary preview refusal', 'WORKBOOK_PREVIEW_FAILED', 503)
     const query = new URLSearchParams(path.split('?')[1])
     const sheet = query.get('sheet') ?? 'outlets'
     const first = Number(query.get('firstRow') ?? 1)
@@ -59,7 +62,7 @@ const response = (path: string) => {
   if (path.includes('/api/knowledge-base/spaces?')) return { data: [space], pagination: { total: 1, limit: 25,
     offset: 0, page: 1, pageSize: 25, pageCount: 1, nextCursor: null, prevCursor: null } }
   if (path === `/api/knowledge-base/spaces/${ids.space}`) return space
-  if (path.startsWith(`/api/knowledge-base/spaces/${ids.space}/pages`)) return [page(), progressPage]
+  if (path.startsWith(`/api/knowledge-base/spaces/${ids.space}/page`)) return [page(), progressPage]
   if (path === `/api/knowledge-base/pages/${ids.page}`) return page()
   if (path === `/api/knowledge-base/pages/${ids.progress}`) return progressPage
   if (/\/(annotations|attachments|comments|labels)(\?|$)/.test(path)) return []
@@ -82,7 +85,12 @@ const post = async (path: string, body: unknown) => {
   }
   return taskSetClient.post(path, body)
 }
-export const workbookClient = { ...taskSetClient, get, post } as unknown as ApiClient
+export const workbookClient = { ...taskSetClient, get, post, getPage: async (path: string) => {
+  if (path.startsWith('/api/knowledge-base/spaces')) return { data: [space], meta: {
+    limit: 25, total: 1, hasMore: false, nextCursor: null, prevCursor: null,
+  } }
+  return taskSetClient.getPage(path)
+} } as unknown as ApiClient
 
 const File = () => {
   const query = useKnowledgePage(ids.page)
