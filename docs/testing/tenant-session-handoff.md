@@ -137,8 +137,11 @@ destination HTML is not evidence of authenticated entry.
 Use this worktree's normal `NESSIE_ADMIN_PORT`/`NESSIE_API_PORT` resolver and
 an available pair. It starts the actual Vite admin, verifies readiness and
 stops its own server afterward. Synthetic HTTPS origins serve that actual
-admin through intercepted requests; the API boundary supplies fixtures. Two
-modern HttpOnly cookies exist only at the synthetic API origin. Initial
+admin through intercepted requests; the API boundary supplies fixtures.
+The shared asset proxy bounds source requests separately from Vite's optimized
+dependencies, whose responses may wait for the source crawl. Failure reports
+include pending and failed resource origins/paths without query values.
+Two modern HttpOnly cookies exist only at the synthetic API origin. Initial
 bearer/slot storage is injected only at the canonical source origin except for
 the explicit stale-session and wrong-account cases at the destination.
 
