@@ -100,6 +100,11 @@ export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps
     if (!page) return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
     const viewer = await buildViewer(actorContext)
     if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
+    // Saved sources use their exact version download, which rechecks that
+    // version's disclosure. The drawer cannot become a less restricted door.
+    if (await prisma.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
+      return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
+    }
     const download = await fileService.openDownload(
       attachmentId,
       actorContext.tenant.organizationId,

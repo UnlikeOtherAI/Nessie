@@ -45,6 +45,8 @@ dbTest('drawer files exclude saved sources and deleting a source returns a usefu
   const listing = await app.inject({ url: `/api/knowledge-base/pages/${page.id}/attachments` })
   assert.equal(listing.statusCode, 200, listing.body)
   assert.deepEqual(listing.json().data.map((row: { id: string }) => row.id), [drawer.id])
+  const sourceDownload = await app.inject({ url: `/api/knowledge-base/attachments/${source.id}/download` })
+  assert.equal(sourceDownload.statusCode, 404, 'saved sources use their version-authorized download')
   const protectedSource = await app.inject({ method: 'DELETE',
     url: `/api/knowledge-base/attachments/${source.id}` })
   assert.equal(protectedSource.statusCode, 409, protectedSource.body)
