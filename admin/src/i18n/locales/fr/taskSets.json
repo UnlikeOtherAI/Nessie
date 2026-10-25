@@ -172,7 +172,9 @@
     "resultColumns": "Colonnes de résultats",
     "columnsHelp": "Une colonne de sortie par ligne : nom de la colonne = champ de résultat. Le processeur doit renvoyer ces champs.",
     "retention": "Chaque résultat est conservé ici avant d'être enregistré dans la destination.",
-    "folder": "Dossier de destination"
+    "folder": "Dossier de destination",
+    "originalColumns": "Conserver les colonnes originales",
+    "originalHelp": "Nécessite une source Excel, une feuille et une ligne d’en-tête. Copie toutes les lignes et leurs valeurs dans un nouveau classeur, puis ajoute le statut de recherche et les colonnes de résultats. Les autres feuilles, la mise en forme et les formules ne sont pas copiées. Le fichier déposé reste inchangé."
   },
   "documentPicker": {
     "loadError": "Les documents n'ont pas pu être chargés.",

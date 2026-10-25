@@ -25,8 +25,9 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string) => {
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const sheet = params.get('workbookSheet') ?? undefined
-  const firstRow = positiveInteger(params.get('workbookRow'), 1, 1_048_576)
+  const requestedRow = positiveInteger(params.get('workbookRow'), 1, 1_048_576)
   const pageSize = positiveInteger(params.get('workbookRows'), 25, 100)
+  const firstRow = Math.floor((requestedRow - 1) / pageSize) * pageSize + 1
   const [rowInput, setRowInput] = useState('')
   const query = useWorkbookPreview(pageId, versionId, { sheet, firstRow, limit: pageSize })
   const data = query.data
@@ -46,7 +47,7 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string) => {
       return next
     }, { replace: true, state: location.state })
   }
-  const width = Math.max(selected?.columns ?? 0, ...data?.rows.map(row => row.cells.length) ?? [0])
+  const width = Math.min(512, Math.max(selected?.columns ?? 0, ...(data?.rows.map(row => row.cells.length) ?? [0])))
   type Row = WorkbookPreview['rows'][number]
   const columns: DataTableColumn<Row>[] = [{
     key: 'row', header: t('workbook.row'), width: '5rem', render: row => row.number,

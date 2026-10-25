@@ -11,10 +11,13 @@ export const readWorkbookPreview = async (
 ): Promise<WorkbookPreview> => {
   for await (const preview of withTaskSetSourceFile(input, async function* (path) {
     await assertWorkbookBudget(path)
-    const sheets = await readExcelWorksheetInfo(path)
+    const sheets = await readExcelWorksheetInfo(path, options.sheet)
     const selected = options.sheet ?? sheets[0]?.name
     if (!selected || !sheets.some(sheet => sheet.name === selected)) {
       throw new TaskSetSourceError('invalid_mapping', 'Choose a worksheet from this file.')
+    }
+    if ((sheets.find(sheet => sheet.name === selected)?.columns ?? 0) > TASK_SET_SOURCE_LIMITS.columns) {
+      throw new TaskSetSourceError('input_too_large', 'The worksheet has too many columns to preview.')
     }
     const rows: WorkbookPreview['rows'] = []
     let bytes = 0

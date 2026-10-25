@@ -85,7 +85,8 @@
     "test:voice-provider": "node --test --test-concurrency=1 --import tsx test/sms-voice-calls.test.ts test/uoa-team-phone-visibility.test.ts test/voice-dialing-permissions.test.ts test/phone-voice-binding-db.test.ts",
     "test:voice-intent": "node --test --test-concurrency=1 --import tsx test/phone-call-intent-db.test.ts",
     "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts",
-    "test:telephone": "node --test --test-concurrency=1 --import tsx test/personal-voice-guest.test.ts test/sms-personal-resume.test.ts"
+    "test:telephone": "node --test --test-concurrency=1 --import tsx test/personal-voice-guest.test.ts test/sms-personal-resume.test.ts",
+    "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-disclosure.test.ts test/task-set-output-source.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

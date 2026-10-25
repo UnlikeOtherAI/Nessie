@@ -59,14 +59,15 @@ const openExcelReader = async (path: string) => {
   return { entries, parser, expanded }
 }
 
-export const readExcelWorksheetInfo = async (path: string) => {
+export const readExcelWorksheetInfo = async (path: string, selectedSheet?: string) => {
   const { parser, entries } = await openExcelReader(path)
   const sheets = []
+  const dimensionSheet = selectedSheet ?? parser.model?.sheets?.[0]?.name
   for (const sheet of parser.model?.sheets ?? []) {
     const target = parser.workbookRels?.find(relation => relation.Id === sheet.rId)?.Target
     const entry = target ? entries.get(`xl/${target}`) : undefined
     let prefix = ''
-    if (entry) {
+    if (entry && sheet.name === dimensionSheet) {
       const stream = entry.stream()
       try {
         for await (const chunk of stream) {
@@ -78,7 +79,10 @@ export const readExcelWorksheetInfo = async (path: string) => {
     const dimension = prefix.match(/<dimension\b[^>]*\bref=["']([^"']+)["']/)?.[1]
     const end = dimension?.split(':').at(-1)?.match(/^([A-Z]+)([0-9]+)$/)
     const columns = end?.[1] ? [...end[1]].reduce((value, char) => value * 26 + char.charCodeAt(0) - 64, 0) : null
-    sheets.push({ name: sheet.name, rows: end?.[2] ? Number(end[2]) : null, columns })
+    const rows = end?.[2] ? Number(end[2]) : null
+    sheets.push({ name: sheet.name,
+      rows: rows && rows <= 1_048_576 ? rows : null,
+      columns: columns && columns <= 16_384 ? columns : null })
   }
   return sheets
 }

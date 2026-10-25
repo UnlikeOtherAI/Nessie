@@ -61,3 +61,9 @@ The browser contract is documented in
 tests cover revoked inputs, complete read observation and idempotent lineage;
 worker tool tests cover identity rejection, missing sinks and complete paged
 result reconstruction.
+
+Spreadsheet outputs may set `appendToSource: true` to copy all rows and columns
+from the pinned XLSX worksheet and append Research status plus mapped result
+columns. This requires an explicit worksheet and header row. The new artifact
+keeps source values omitted from model input without sending them to inference;
+it is a value copy, not a copy of formatting, formulas or other worksheets.

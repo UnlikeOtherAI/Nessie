@@ -22,6 +22,8 @@ const makeWorkbook = async (t: TestContext) => {
   sheet.getCell('A4').value = { formula: '2+2' }
   sheet.getCell('B4').value = { error: '#DIV/0!' }
   sheet.getCell('EQ4').value = 'last original column'
+  workbook.addWorksheet('Empty')
+  workbook.addWorksheet('Wide').getCell('TT1').value = 'outside preview columns'
   await workbook.xlsx.writeFile(path)
   return path
 }
@@ -30,7 +32,7 @@ test('a paged original XLSX preview lists worksheets and retains original row/co
   const path = await makeWorkbook(t)
   const first = await readWorkbookPreview(createReadStream(path), { firstRow: 1, limit: 25 })
   assert.equal(first.sheet, 'First')
-  assert.deepEqual(first.sheets.map(sheet => sheet.name), ['First', 'Outlets'])
+  assert.deepEqual(first.sheets.map(sheet => sheet.name), ['First', 'Outlets', 'Empty', 'Wide'])
   const source = createReadStream(path)
   const page = await readWorkbookPreview(source, { sheet: 'Outlets', firstRow: 2, limit: 1 })
   assert.equal(source.destroyed, true)
@@ -43,6 +45,11 @@ test('a paged original XLSX preview lists worksheets and retains original row/co
   assert.equal(end.rows[0]?.cells[1], '#DIV/0!')
   assert.equal(end.rows[0]?.cells[146], 'last original column')
   assert.equal(end.hasMore, false)
+  const empty = await readWorkbookPreview(createReadStream(path), { sheet: 'Empty', firstRow: 1, limit: 25 })
+  assert.deepEqual(empty.rows, [])
+  assert.equal(empty.hasMore, false)
+  await assert.rejects(readWorkbookPreview(createReadStream(path), { sheet: 'Wide', firstRow: 1, limit: 25 }),
+    /too many columns/)
   await assert.rejects(readWorkbookPreview(createReadStream(path), { sheet: 'Missing', firstRow: 1, limit: 25 }),
     /Choose a worksheet/)
 })
