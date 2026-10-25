@@ -115,10 +115,11 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
   const navigated: string[] = []
   let failures = 0
   let exchanges = 0
-  let navigation: ReturnType<typeof useExternalAuthNavigation> = null
+  const navigation: { current: ReturnType<typeof useExternalAuthNavigation> } = { current: null }
   const Harness = () => {
-    navigation = useExternalAuthNavigation()
-    React.useEffect(() => navigation?.registerNavigate(path => navigated.push(path)), [])
+    const value = useExternalAuthNavigation()
+    navigation.current = value
+    React.useEffect(() => value?.registerNavigate(path => navigated.push(path)), [value])
     return null
   }
   const context = { sessionState: 'authenticated',
@@ -139,9 +140,9 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
     rememberTenantReturn(tenantReturn)
     await act(async () => root.render(h(AuthSessionContext.Provider, { value: context },
       h(ExternalAuthProvider, null, h(Harness)))))
-    assert.ok(navigation)
+    assert.ok(navigation.current)
     await act(async () => {
-      navigation?.handleWebLocation('https://nessie.works/login?code=old&state=old-state', 'https://nessie.works')
+      navigation.current?.handleWebLocation('https://nessie.works/login?code=old&state=old-state', 'https://nessie.works')
       await new Promise(resolve => setTimeout(resolve, 0))
     })
     assert.deepEqual(readPendingExternalAuth(), pending)
@@ -152,7 +153,7 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
     assert.equal(dom.window.document.querySelector('[role="alert"]'), null)
     // Matching cancellation still owns terminal cleanup and never exchanges.
     await act(async () => {
-      navigation?.handleWebLocation(`https://nessie.works/login?error=access_denied&state=${pending.state}`, 'https://nessie.works')
+      navigation.current?.handleWebLocation(`https://nessie.works/login?error=access_denied&state=${pending.state}`, 'https://nessie.works')
       await new Promise(resolve => setTimeout(resolve, 0))
     })
     assert.equal(readPendingExternalAuth(), null)
