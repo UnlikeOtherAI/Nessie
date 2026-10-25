@@ -124,7 +124,7 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
   }, [isAttemptCurrent, land, onDone, reconcileSession, signInTheme, sourceMatches, switchContext, switchUoaTeam, t])
 
   const select = useCallback(async (team: Team): Promise<void> => {
-    const source = { userId: me?.user.id, slot: readCurrentAccountSlot() }
+    const source: TeamSelectionSource = { userId: me?.user.id, slot: readCurrentAccountSlot() }
     if (!team.account && !sourceMatches(source)) return
     const isCurrent = !team.account && (team.active || team.teamId === activeTeamId)
     if (isCurrent) {
