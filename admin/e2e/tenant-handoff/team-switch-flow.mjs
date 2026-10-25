@@ -85,6 +85,13 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
   }
   try {
     const automatic = scenario === 'tenant-switch-hostgate'
+    const assertSourceOpening = async () => {
+      await assertCenteredOpening()
+      if (before || automatic) return
+      await page.locator('.team-opening-overlay .team-opening__card').waitFor()
+      await page.getByRole('heading', { name: TARGET.label, exact: true }).waitFor()
+      assert.equal(await page.getByRole('menu').isVisible(), false, 'opening hides the source picker')
+    }
     await page.goto(automatic ? TARGET_URL : SOURCE_URL, { waitUntil: 'domcontentloaded' })
     await page.bringToFront()
     if (!automatic) {
@@ -97,10 +104,16 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
       await page.getByRole('menu').getByRole('button', { name: TARGET.label, exact: true }).click()
     }
     await waitForGate(fixture.gates.switch, 'source switch')
+    await assertSourceOpening()
     await shot('source-opening')
     fixture.gates.switch.finish.release()
     if (scenario === 'tenant-switch-address-null') {
       await page.getByRole('alert').waitFor()
+      if (!before) {
+        await page.locator('.team-opening-overlay').waitFor({ state: 'detached' })
+        await page.getByRole('menu').waitFor()
+        assert.equal(await page.getByRole('menu').getByRole('button', { name: TARGET.label, exact: true }).isEnabled(), true)
+      }
       await shot('source-address-unavailable')
       await assertSource()
       assert.equal(fixture.counters.sourceHandoffs, 0)
@@ -123,6 +136,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
       return
     }
     await waitForGate(fixture.gates.sourceMint, 'source handoff')
+    await assertSourceOpening()
     await shot('source-handoff-opening')
     fixture.gates.sourceMint.finish.release()
     await waitForGate(fixture.gates.source, 'canonical source restoration')
