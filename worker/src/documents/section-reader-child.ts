@@ -18,6 +18,7 @@ const read = async (input: Input): Promise<void> => {
       : await readOfficeFormat(input.bytes, input.filename, input.mime,
         { maxCharacters: DOCUMENT_MAX_CHARACTERS, allRows: true })
     if (text.length > DOCUMENT_MAX_CHARACTERS) throw new Error('Document text exceeds the processing limit.')
+    if (!text.trim()) { await emit({ kind: 'done' }); return }
     let sections: Array<{ text: string; index: number; start: number; end: number }> = []
     for (const section of documentTextSections(text)) {
       if (section.sectionIndex < input.skipSections) continue

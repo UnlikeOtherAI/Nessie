@@ -101,3 +101,13 @@ test('research chooses a listed helper by published rates and never treats unkno
   assert.equal(chooseDocumentResearchModel(models.filter(model => model.model !== 'cheap'), rates)?.model, 'expensive')
   assert.equal(chooseDocumentResearchModel(models, rates, 'cheap', 'blocked'), null)
 })
+
+
+test('blank Word paragraphs and whitespace-only files report no extracted text', async () => {
+  const blank = await readFile(new URL('./fixtures/documents/blank.docx', import.meta.url))
+  for (const [bytes, filename] of [[blank, 'blank.docx'], [Buffer.from(' \n\t'), 'blank.txt']] as const) {
+    const messages = await collect(bytes, filename)
+    assert.equal(messages.some(message => message.kind === 'sections'), false)
+    assert.equal(messages.at(-1)!.kind, 'done')
+  }
+})
