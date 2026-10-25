@@ -150,7 +150,7 @@
     "recordPathHelp": "Laissez vide pour un tableau de niveau supérieur.",
     "recordExample": "entreprises",
     "headerRow": "Ligne d'en-tête",
-    "headerHelp": "Laissez vide pour utiliser la première ligne comme noms de champs.",
+    "headerHelp": "Indiquez la ligne contenant les noms des champs, généralement 1. Laissez vide en l’absence d’en-tête.",
     "firstRow": "Première rangée",
     "firstHelp": "Laissez vide pour commencer par le premier enregistrement de données.",
     "lastRow": "Dernière ligne",

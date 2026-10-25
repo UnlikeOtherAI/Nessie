@@ -150,7 +150,7 @@
     "recordPathHelp": "Für ein Array der obersten Ebene leer lassen.",
     "recordExample": "Unternehmen",
     "headerRow": "Kopfzeile",
-    "headerHelp": "Lassen Sie das Feld leer, um die erste Zeile als Feldnamen zu verwenden.",
+    "headerHelp": "Geben Sie die Zeile mit den Feldnamen ein, normalerweise 1. Ohne Kopfzeile leer lassen.",
     "firstRow": "Erste Reihe",
     "firstHelp": "Lassen Sie das Feld leer, um mit dem ersten Datensatz zu beginnen.",
     "lastRow": "Letzte Reihe",

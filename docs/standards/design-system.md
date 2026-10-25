@@ -760,6 +760,8 @@ reserves the native dock and home clearance; the sibling body does not reserve
 that clearance twice. Columns and knowledge panes expose a footer below their
 own scroller. A bounded picker or a list inside a distinct subsection keeps its
 pager at that owning surface’s bottom.
+When a knowledge pane has both a footer and floating document actions, the
+footer owns the action-bar clearance so both pagination rows stay visible.
 
 A pager is drawn only when there is something to page. A list whose rows all
 fit on one page has no strip at all; it stays for a single page only while the

@@ -150,7 +150,7 @@
     "recordPathHelp": "Lascia vuoto per un array di primo livello.",
     "recordExample": "aziende",
     "headerRow": "Riga di intestazione",
-    "headerHelp": "Lascia vuoto per utilizzare la prima riga come nomi di campo.",
+    "headerHelp": "Inserisci la riga con i nomi dei campi, di solito 1. Lascia vuoto se non è presente un’intestazione.",
     "firstRow": "Prima fila",
     "firstHelp": "Lasciare vuoto per iniziare con il primo record di dati.",
     "lastRow": "Ultima riga",
