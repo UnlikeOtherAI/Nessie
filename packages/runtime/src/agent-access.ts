@@ -5,6 +5,7 @@ import {
 } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
+import { matchesCapturedHumanAuthority } from './captured-human-authority.js'
 
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
@@ -99,17 +100,17 @@ export class AgentAccessUnavailableError extends Error {
  */
 export const resolveAgentReadEntitlements = async (
   prisma: Parameters<typeof resolveLiveEntitlementDecision>[0],
-  input: Parameters<typeof resolveLiveEntitlementDecision>[1] & { sourceActor?: AuthorizedActionContext },
+  input: Parameters<typeof resolveLiveEntitlementDecision>[1] & {
+    sourceActor?: AuthorizedActionContext; teamId?: string
+  },
   deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<LiveEntitlements> => {
   const actor = input.sourceActor
   if (actor?.actionContext.uoaIdentity) {
-    const human = actor.actionContext.effectiveUserId
-      ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : undefined)
-    if (human !== input.userId || actor.tenant.organizationId !== input.organizationId
-      || (input.uoaIdentity && JSON.stringify(input.uoaIdentity) !== JSON.stringify(actor.actionContext.uoaIdentity))) {
-      return { kind: 'denied' }
-    }
+    if (!matchesCapturedHumanAuthority({ actor: { actorType: 'user', actorId: input.userId },
+      tenant: { organizationId: input.organizationId, teamId: input.teamId ?? actor.tenant.teamId },
+      actionContext: { requestId: 'agent-read', uoaIdentity: input.uoaIdentity ?? actor.actionContext.uoaIdentity },
+    }, actor)) return { kind: 'denied' }
     const current = await consumeActorHumanAuthority(prisma as PrismaClient, actor)
     if (current.status === 'unavailable') throw new AgentAccessUnavailableError()
     return current.status === 'allowed' ? current.entitlements : { kind: 'denied' }
@@ -140,6 +141,7 @@ export const isAgentAccessibleToActor = async (
   if (!teamId) return false
   const entitlements = verifiedEntitlements ?? await resolveAgentReadEntitlements(prisma, {
     sourceActor: actorContext,
+    teamId,
     organizationId: actorContext.tenant.organizationId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     userId: actorContext.actor.actorId,
