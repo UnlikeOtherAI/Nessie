@@ -5,7 +5,7 @@ import { verifySessionToken } from '../auth/session.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readAccountSlot, readRefreshCookie } from '../lib/refresh-cookie.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
-import { readLiveRefreshSession } from '../services/signed-in-scope.js'
+import { readReplayableRefreshSession } from '../services/signed-in-scope.js'
 import { issueTenantSessionHandoff } from '../services/tenant-session-handoff.js'
 import { parseTenantHost } from '../services/tenant-host-parser.js'
 import { readActorUoaTeams } from '../services/tenant-host-team-access.js'
@@ -40,7 +40,10 @@ export const registerAuthTenantHandoffRoute = (
     const bearer = deps.getAuthorizationToken(request)
     const verified = bearer ? (await verifySessionToken(bearer, deps.authSecret)) : null
     const raw = readRefreshCookie(request)
-    const record = raw ? await readLiveRefreshSession(deps.prisma, raw, new Date()) : null
+    // Another tab may have rotated after this request captured its cookie.
+    // Inspect only the exact replay chain ordinary refresh would accept;
+    // issuance never rotates, extends replay protection or revokes a family.
+    const record = raw ? await readReplayableRefreshSession(deps.prisma, raw, deps.authSecret, new Date()) : null
     if (!verified?.ok || !record || record.userId !== verified.claims.sub
       || record.userId !== actor.actor.actorId || record.sessionId !== verified.claims.sid
       || record.providerId !== verified.claims.providerId || record.providerType !== verified.claims.providerType) {

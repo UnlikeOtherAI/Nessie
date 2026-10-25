@@ -3,6 +3,7 @@ import { appDocumentPath, appRoutePath, sharedBrowserOrigin, teamAddressPath } f
 import { createApiClient } from './api-client'
 import { loadStoredToken } from './storage'
 import { prepareTenantDocumentNavigation } from './tenant-session-handoff'
+import { TEAM_REAUTHORIZATION_INTENT } from './tenant-return'
 import type { PendingExternalAuthTarget } from '@nessie/client-core'
 import type { SignInTheme } from './theme-storage'
 import { isDesktopApp } from './desktop'
@@ -35,6 +36,9 @@ export type ExternalSignInOptions = {
   returnPath?: string
   // Exact external team a reauthorization flow must land on.
   targetTeam?: PendingExternalAuthTarget
+  sourceUserId?: string
+  // Async navigation must still belong to the account and destination that launched it.
+  isCurrent?: () => boolean
   teamHint?: string
   ssoIntent?: string
 }
@@ -72,6 +76,9 @@ export const startExternalSignIn = async (
   theme: SignInTheme,
   options: ExternalSignInOptions = {},
 ): Promise<void> => {
+  if (options.targetTeam && !options.sourceUserId) throw new Error('The source account could not be verified.')
+  const isCurrent = options.isCurrent ?? (() => true)
+  if (!isCurrent()) return
   const shared = sharedBrowserOrigin()
   if (!isDesktopApp() && !isReactNativeWebView() && shared && shared !== window.location.origin) {
     const route = options.returnPath ?? appRoutePath(`${window.location.pathname}${window.location.search}`)
@@ -81,6 +88,7 @@ export const startExternalSignIn = async (
         `/api/hosts/address?teamId=${encodeURIComponent(options.targetTeam.teamId)}&shape=path`,
       )
       if (!url) throw new Error('The team address could not be verified.')
+      if (!isCurrent()) return
       const team = new URL(url)
       returnUrl = new URL(teamAddressPath(team, '/channels'), team.origin)
     }
@@ -89,9 +97,11 @@ export const startExternalSignIn = async (
     // into the previous account's team after authorization.
     if (!options.addAccount) entry.searchParams.set('return', returnUrl.href)
     if (options.addAccount) entry.searchParams.set('intent', 'add-account')
+    else if (options.targetTeam) entry.searchParams.set('intent', TEAM_REAUTHORIZATION_INTENT)
     if (options.ssoIntent) entry.searchParams.set('sso_intent', options.ssoIntent)
-    window.location.assign(loadStoredToken()
-      ? await prepareTenantDocumentNavigation(entry.href, loadStoredToken()) : entry.href)
+    const destination = loadStoredToken()
+      ? await prepareTenantDocumentNavigation(entry.href, loadStoredToken()) : entry.href
+    if (isCurrent()) window.location.assign(destination)
     return
   }
   if (options.ssoIntent && (isDesktopApp() || isReactNativeWebView())) {
@@ -107,6 +117,7 @@ export const startExternalSignIn = async (
   // makes a browser or desktop app that lost its callback recoverable without
   // weakening the PKCE single-flight rule.
   const replacePendingState = readPendingExternalAuth()?.state
+  if (!isCurrent()) return
   const { authorizeUrl, state: launchedState } = await beginExternalAuth({
     ...(options.addAccount ? { addAccount: true } : {}),
     providerId,
@@ -115,11 +126,16 @@ export const startExternalSignIn = async (
     redirectUri,
     ...(options.returnPath ? { returnPath: options.returnPath } : {}),
     ...(options.targetTeam ? { targetTeam: options.targetTeam } : {}),
+    ...(options.sourceUserId ? { sourceUserId: options.sourceUserId } : {}),
     ...(options.teamHint ? { teamHint: options.teamHint } : {}),
     ...(options.ssoIntent ? { ssoIntent: options.ssoIntent } : {}),
     theme,
   })
   try {
+    if (!isCurrent()) {
+      if (launchedState) clearPendingExternalAuthMatching(launchedState)
+      return
+    }
     await openAuthorizeUrl(authorizeUrl, launchedState)
   } catch (error) {
     if (launchedState) clearPendingExternalAuthMatching(launchedState)
@@ -148,11 +164,15 @@ export const startAddAccount = async (input: {
 
 export const startTeamSwitchReauthorization = async (input: {
   providerId: string
+  sourceUserId: string
+  isCurrent?: () => boolean
   targetTeam: PendingExternalAuthTarget
   theme: SignInTheme
 }): Promise<void> =>
   startExternalSignIn(input.providerId, input.theme, {
     returnPath: appRoutePath(window.location.pathname + window.location.search),
     targetTeam: input.targetTeam,
+    sourceUserId: input.sourceUserId,
+    isCurrent: input.isCurrent,
     teamHint: input.targetTeam.teamId,
   })

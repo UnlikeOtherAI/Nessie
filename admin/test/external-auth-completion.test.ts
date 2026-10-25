@@ -36,6 +36,7 @@ const seedPending = async (input: {
     providerId: 'uoa',
     redirectUri: 'nessie://auth/callback',
     theme: 'dark',
+    ...(input.targetTeam ? { sourceUserId: 'user-a' } : {}),
     ...input,
   })
   const pending = readPendingExternalAuth()
@@ -415,4 +416,49 @@ test('callback preserves the organization bound into the authorize config URL', 
   })
   assert.equal(result.outcome, 'completed')
   assert.equal((exchanged as { organizationId: string }).organizationId, 'org-acme')
+})
+
+
+test('target launch without its source account fails before reserving state or requesting authorization', async () => {
+  let requests = 0
+  globalThis.fetch = async () => { requests += 1; throw new Error('must not request') }
+  await assert.rejects(async () => beginExternalAuth({
+    origin: 'https://nessie.works', providerId: 'uoa', redirectUri: 'https://nessie.works/login',
+    theme: 'light', targetTeam: { organizationId: 'org', teamId: 'team' },
+  }), /source UOA account/)
+  assert.equal(requests, 0)
+  assert.equal(readPendingExternalAuth(), null)
+})
+
+test('target completion forwards the launch account reference rather than deriving it from ambient state', async () => {
+  const state = await seedPending({ targetTeam: { organizationId: 'org', teamId: 'team' } })
+  let source: string | undefined
+  const result = await completeExternalAuthCallback({
+    addAccount: async () => assert.fail('must not add an account'),
+    envelope: envelope('code', state),
+    login: async () => assert.fail('must not perform ordinary login'),
+    recoveryExchange: async (_input, _target, sourceUserId) => { source = sourceUserId; return payload() },
+    waitForSessionReady: async () => 'authenticated',
+  })
+  assert.equal(result.outcome, 'completed')
+  assert.equal(source, 'user-a')
+})
+
+
+test('replacement during source restoration keeps the newer attempt and does not exchange the old code', async () => {
+  const state = await seedPending({ targetTeam: { organizationId: 'org', teamId: 'team' } })
+  let release: ((state: AuthSessionState) => void) | undefined
+  const restored = new Promise<AuthSessionState>(resolve => { release = resolve })
+  let recoveries = 0
+  const completing = complete({ callback: envelope('old-code', state).callback, ready: () => restored,
+    recovery: async () => { recoveries += 1; return payload() } })
+  await new Promise(resolve => setImmediate(resolve))
+  clearPendingExternalAuth()
+  await seedPending({ targetTeam: { organizationId: 'org', teamId: 'new-team' } })
+  const newer = readPendingExternalAuth()
+  release?.('authenticated')
+  const result = await completing
+  assert.equal(result.claimed, false)
+  assert.equal(recoveries, 0)
+  assert.deepEqual(readPendingExternalAuth(), newer)
 })

@@ -18,7 +18,9 @@ import { currentTeamPath } from '../lib/team-path'
  * Address reads use the newly selected bearer. The organisation portal calls
  * the same policy directly because it renders above the router.
  */
-export const useTeamSwitchNavigation = (): ((teamId: string, landingPath?: string) => Promise<void>) => {
+export const useTeamSwitchNavigation = (): (
+  (teamId: string, landingPath?: string, isCurrent?: () => boolean) => Promise<'document' | 'route' | undefined>
+) => {
   // The address is read with the bearer the switch just produced, not the one
   // this render was given: after a switch to another signed-in account, the
   // previous account's bearer cannot look up the new account's team.
@@ -28,7 +30,9 @@ export const useTeamSwitchNavigation = (): ((teamId: string, landingPath?: strin
   // team, so a switch to any other team has to leave it.
   const { data: tenantHost } = useTenantHost()
 
-  return useCallback(async (teamId: string, landingPath = TEAM_LANDING_PATH): Promise<void> => {
+  return useCallback(async (teamId: string, landingPath = TEAM_LANDING_PATH, isCurrent = () => true):
+    Promise<'document' | 'route' | undefined> => {
+    if (!isCurrent()) return
     const destination = await resolveTeamSwitchDestination({
       // Only meaningful on a tenant host — on the canonical origin the app is
       // already where it belongs and nothing needs an origin to leave for.
@@ -41,11 +45,15 @@ export const useTeamSwitchNavigation = (): ((teamId: string, landingPath?: strin
       inNativeShell: isNativeShell(),
       landingPath,
     })
+    if (!isCurrent()) return
     if (destination.kind === 'document') {
-      window.location.assign(await prepareTenantDocumentNavigation(destination.href, readCurrentToken()))
-      return
+      const href = await prepareTenantDocumentNavigation(destination.href, readCurrentToken())
+      if (!isCurrent()) return
+      window.location.assign(href)
+      return 'document'
     }
     if (destination.kind === 'none') throw new Error('The team address is unavailable.')
     void navigate(destination.path, { replace: true })
+    return 'route'
   }, [navigate, readCurrentToken, tenantHost])
 }
