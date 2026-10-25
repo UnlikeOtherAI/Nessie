@@ -23,6 +23,13 @@ test('worker result rejects fabricated or out-of-assignment evidence before pers
   await assert.rejects(runWorkerReportTool(context, { version: 1, state: 'complete', summary: 'Done',
     evidence: [{ kind: 'tool_call', id: randomUUID() }] }), /unavailable in this assignment/)
   assert.equal(writes, 0)
+  await assert.rejects(runWorkerReportTool(context, { version: 1, state: 'partial', summary: 'Research done.' }),
+    error => {
+      assert.ok(error instanceof Error)
+      assert.match(error.message, /evidence array/)
+      assert.ok(error.message.includes(JSON.stringify({ kind: 'run', id: f.context.run.id })))
+      return true
+    })
   await assert.rejects(runWorkerReportTool(context, { version: 1, state: 'waiting', summary: 'Need login',
     evidence: [] }), /Register the exact/)
   assert.equal(writes, 0)
