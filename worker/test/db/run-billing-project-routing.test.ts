@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { parseProjectId } from '@nessie/schemas'
 import { runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -67,7 +68,7 @@ runDatabaseTest('physical channel projects reach paid headers and usage without 
       const receiptSymbols = Object.getOwnPropertySymbols(actor)
       const receipts = receiptSymbols.map(symbol => Reflect.get(actor, symbol))
       assert.ok(receiptSymbols.length > 0, 'the fixture carries a real opaque authority receipt')
-      actor.tenant.projectId = ambientProject.id
+      actor.tenant.projectId = parseProjectId(ambientProject.id)
       const expectedProject = projectFree ? null : scope.projectId
       const run = await prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })
       await prisma.runBillingOrigin.create({ data: { runId: seeded.runId, budgetRunId: seeded.runId,
