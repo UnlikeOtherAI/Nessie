@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:document-workflow": "node --test --test-concurrency=1 --import tsx test/indexing-status.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx test/spreadsheet-person-displays.test.ts test/spreadsheet-versions.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts",
     "test:documents-provider-fixture": "node --test --test-concurrency=1 --import tsx test/provider.test.ts",

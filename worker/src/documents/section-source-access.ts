@@ -14,7 +14,7 @@ export const assertDocumentRequestActive = async (
   const run = await prisma.run.findFirst({
     where: { id, thread: { channel: { organizationId: payload.organizationId } } },
     select: { cancelRequestedAt: true, pauseRequestedAt: true, status: true } })
-  if (!run || run.cancelRequestedAt || run.pauseRequestedAt || run.status === 'cancelled') {
+  if (!run || run.cancelRequestedAt || run.pauseRequestedAt || run.status === 'cancelled' || run.status === 'failed') {
     throw new DocumentRequestStopped('The requesting task stopped or paused. Resume it and retry preparation to continue.')
   }
 }

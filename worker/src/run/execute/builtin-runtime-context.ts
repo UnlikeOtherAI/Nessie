@@ -55,7 +55,8 @@ export const createBuiltinToolExecutor = ({
     ) => {
       if (!context.admitProviderContext) throw new Error('Document analysis requires admitted source context.')
       const admitted = await context.admitProviderContext(messages)
-      const result = await inference.documentUtility!.run(admitted, [], { signal, utilityPurpose: 'utility' })
+      const result = await inference.documentUtility!.run(admitted, [],
+        { signal, utilityPurpose: 'utility', responseFormat: { type: 'json_object' } })
       invocationSink?.push(...result.invocations)
       const actual = result.invocations.at(-1)
       if (!actual) throw new Error('Document analysis did not return model provenance.')

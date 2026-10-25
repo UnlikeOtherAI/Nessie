@@ -89,11 +89,11 @@ bytes off the external OCR provider and report that limitation explicitly.
 
 ## Verification
 
-Run `pnpm exec turbo run test:document-extraction --filter=@nessie/worker
+Run `pnpm exec turbo run test:document-workflow test:document-extraction --filter=@nessie/worker
 --concurrency=2` with `DATABASE_URL` exported. The focused gate covers real PDFs,
 iWork containers, Word/RTF/OpenDocument readers, mixed-page recovery, incomplete
 results, receipt validation and signed Ledger requests with a recording transport.
-It makes no live provider calls. The worker must be rebuilt after changing this
+It makes no live provider calls. The `test:document-workflow` task on API and knowledge covers the contents route, team/version boundaries and indexing state. Run the headless admin `test:e2e:document-preview` journey locally for viewer evidence. The worker must be rebuilt after changing this
 pipeline because local mode loads its `dist`.
 
 The backend image uses `node:22-trixie-slim`: Kreuzberg's Linux native binding
