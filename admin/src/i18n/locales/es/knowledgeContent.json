@@ -264,7 +264,8 @@
     "open": "Abrir",
     "preparingCopy": "Preparando copia…",
     "progressColumns": "Source row es el número de fila en el Excel original, incluida la fila de encabezados 1. Research status admite Not started, Researching, Completed, Duplicate, Retry, Blocked o Skipped.",
-    "empty": "Esta hoja está vacía."
+    "empty": "Esta hoja está vacía.",
+    "emptyRange": "No hay filas en este intervalo."
   },
   "documentPicker": {
     "loadError": "No se pudieron cargar los documentos.",
