@@ -150,7 +150,7 @@
     "recordPathHelp": "Für ein Array der obersten Ebene leer lassen.",
     "recordExample": "Unternehmen",
     "headerRow": "Kopfzeile",
-    "headerHelp": "Lassen Sie das Feld leer, um die erste Zeile als Feldnamen zu verwenden.",
+    "headerHelp": "Geben Sie die Zeile mit den Feldnamen ein, normalerweise 1. Ohne Kopfzeile leer lassen.",
     "firstRow": "Erste Reihe",
     "firstHelp": "Lassen Sie das Feld leer, um mit dem ersten Datensatz zu beginnen.",
     "lastRow": "Letzte Reihe",
@@ -172,16 +172,9 @@
     "resultColumns": "Ergebnisspalten",
     "columnsHelp": "Eine Ausgabespalte pro Zeile: Spaltenname = Ergebnisfeld. Der Prozessor muss diese Felder zurückgeben.",
     "retention": "Jedes Ergebnis wird hier gespeichert, bevor es am Ziel gespeichert wird.",
-    "folder": "Ausgabeordner"
-  },
-  "documentPicker": {
-    "loadError": "Dokumente konnten nicht geladen werden.",
-    "loadingSpaces": "Dokumente werden geladen…",
-    "loadingDocuments": "Dokumente werden geladen…",
-    "chooseSpace": "Wählen Sie einen Dokumentenbereich",
-    "space": "Bereich {{label}}",
-    "spaceRoot": "Raumwurzel",
-    "chooseFile": "Wählen Sie eine Datei"
+    "folder": "Ausgabeordner",
+    "originalColumns": "Originalspalten beibehalten",
+    "originalHelp": "Erfordert eine Excel-Datei, ein Tabellenblatt und eine Kopfzeile. Kopiert alle Zeilen und Werte in eine neue Arbeitsmappe und ergänzt den Recherchestatus sowie Ergebnisspalten. Andere Blätter, Formatierungen und Formeln werden nicht kopiert. Die hochgeladene Datei bleibt unverändert."
   },
   "statuses": {
     "draft": "Entwurf",

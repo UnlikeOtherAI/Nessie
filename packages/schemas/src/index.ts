@@ -320,3 +320,5 @@ export * from './site-agent-routes.js'
 export * from './knowledge-directory.js'
 export * from './comms-directory.js'
 export * from './model-customer-pricing.js'
+
+export * from './workbook-preview.js'

@@ -13,6 +13,7 @@ import {
   runKbPageReadTool,
   runKbPublishRequestTool,
   runKbSearchTool,
+  runKbWorkbookReadTool,
 } from './pa-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
@@ -30,6 +31,8 @@ export const dispatchKbTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   switch (toolName) {
+    case 'kb_workbook_read':
+      return wrapTool(inputSummary, () => runKbWorkbookReadTool(context, args))
     case 'kb_comments_list':
       return wrapTool(inputSummary, () =>
         runKbCommentsListTool(context, {

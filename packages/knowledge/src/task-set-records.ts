@@ -4,6 +4,8 @@ import type { TaskSetSource } from '@nessie/schemas'
 /** Parser budgets are separate from the model context budget. No record is truncated. */
 export const TASK_SET_SOURCE_LIMITS = {
   bytes: 256 * 1024 * 1024,
+  expandedBytes: 1024 * 1024 * 1024,
+  workbookMetadataBytes: 32 * 1024 * 1024,
   recordBytes: 1024 * 1024,
   columns: 512,
   depth: 64,
