@@ -52,7 +52,7 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
       idempotencyKey: `run-core-source-recovery:${pending.runId}`,
     } })
     assert.equal(recovered.length, 1)
-    assert.deepEqual(recovered[0]!.payload, pending.payload)
+    assert.deepEqual(recovered[0]!.payload, oldJob.payload)
     assert.equal(requests(), 0, 'the sweep never performs research or inference')
     assert.equal((await prisma.queueJob.findUniqueOrThrow({ where: { id: oldJob.id } })).status, 'dead')
     assert.equal(await recoverUnstartedCoreRuns(prisma), 0)
