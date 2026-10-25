@@ -204,3 +204,9 @@ writer used by Batch Job output. It retains every original row and column in the
 selected worksheet and appends the combined ledger's statuses and fields. It
 does not copy formatting, executable formulas or other worksheets. Original bytes
 and the agent-editable native ledger remain unchanged by this download.
+
+The opt-in attachment-viewer fixture's `?workbook=1` scenario exercises the raw
+workbook pane. `scene=linked`, `unavailable`, `error`, and `loading` expose its
+saved-ledger and recovery states without real customer data. Browser evaluation
+uses this fixture at desktop and phone widths, plus the API's real-database
+version/authority and annotated-file tests; it is never a CI browser job.
