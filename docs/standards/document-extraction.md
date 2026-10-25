@@ -96,3 +96,10 @@ iWork containers, Word/RTF/OpenDocument readers, mixed-page recovery, incomplete
 results, receipt validation and signed Ledger requests with a recording transport.
 It makes no live provider calls. The worker must be rebuilt after changing this
 pipeline because local mode loads its `dist`.
+
+The backend image uses `node:22-trixie-slim`: Kreuzberg's Linux native binding
+requires glibc 2.39 and `GLIBCXX_3.4.31`, which Node 22's default Bookworm slim
+does not provide. Every backend image build runs
+`node scripts/check-document-readers.mjs` against its compiled worker and real
+document fixtures. This catches missing bindings and incompatible system
+libraries before the image can be promoted.
