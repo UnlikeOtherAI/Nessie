@@ -46,7 +46,7 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
   const agent = await prisma.agent.create({ data: { organizationId: org.id, projectId: project.id,
     teamId: team.id, name: 'Sales coordinator', visibility: 'team' } })
   const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
-    owningTeamId: team.id, name: 'Sales research', visibility: 'public', type: 'standard' } })
+    teamId: team.id, label: 'Sales research', visibility: 'public', type: 'standard' } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const space = await prisma.knowledgeSpace.create({ data: { organizationId: org.id, projectId: project.id,
     teamId: team.id, visibility: 'project', name: 'Sales Docs', createdBy: user.id } })
