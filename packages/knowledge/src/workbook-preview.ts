@@ -1,0 +1,51 @@
+import type { Readable } from 'node:stream'
+import type { WorkbookPreview } from '@nessie/schemas'
+import { TaskSetSourceError, TASK_SET_SOURCE_LIMITS } from './task-set-records.js'
+import { assertWorkbookBudget, withTaskSetSourceFile } from './task-set-source-file.js'
+import { readExcelWorksheetInfo, readTaskSetExcelRows } from './task-set-xlsx.js'
+
+/** Inspect immutable uploaded bytes without constructing or evaluating a whole workbook. */
+export const readWorkbookPreview = async (
+  input: Readable,
+  options: { sheet?: string; firstRow: number; limit: number },
+): Promise<WorkbookPreview> => {
+  for await (const preview of withTaskSetSourceFile(input, async function* (path) {
+    await assertWorkbookBudget(path)
+    const sheets = await readExcelWorksheetInfo(path)
+    const selected = options.sheet ?? sheets[0]?.name
+    if (!selected || !sheets.some(sheet => sheet.name === selected)) {
+      throw new TaskSetSourceError('invalid_mapping', 'Choose a worksheet from this file.')
+    }
+    const rows: WorkbookPreview['rows'] = []
+    let bytes = 0
+    let hasMore = false
+    for await (const row of readTaskSetExcelRows(path, selected)) {
+      if (row.number < options.firstRow) continue
+      if (row.number >= options.firstRow + options.limit) { hasMore = true; break }
+      if (row.cellCount > TASK_SET_SOURCE_LIMITS.columns) {
+        throw new TaskSetSourceError('input_too_large', 'The worksheet has too many columns to preview.')
+      }
+      const cells = Array.from({ length: row.cellCount }, (_, index) => {
+        const cell = row.getCell(index + 1)
+        const value = cell.value
+        if (value === null || value === undefined) return ''
+        if (value instanceof Date) return value.toISOString()
+        if (typeof value !== 'object') return String(value)
+        if ('richText' in value) return value.richText.map(part => part.text).join('')
+        if ('formula' in value || 'sharedFormula' in value) {
+          return value.result === undefined ? `=${cell.formula}` : String(value.result)
+        }
+        if ('hyperlink' in value) return value.text
+        if ('error' in value) return value.error
+        return cell.text
+      })
+      bytes += Buffer.byteLength(JSON.stringify(cells))
+      if (bytes > 4 * 1024 * 1024) {
+        throw new TaskSetSourceError('input_too_large', 'This preview is too large. Choose fewer rows.')
+      }
+      rows.push({ number: row.number, cells })
+    }
+    yield { sheets, sheet: selected, rows, hasMore }
+  })) return preview
+  throw new TaskSetSourceError('invalid_input', 'The workbook could not be read.')
+}

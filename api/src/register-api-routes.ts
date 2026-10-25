@@ -136,6 +136,7 @@ import { registerIterationRoutes } from './routes/iterations.js'
 import { registerKnowledgeBaseRoutes } from './routes/knowledge-base.js'
 import { registerKnowledgeAttachmentSaveRoutes } from './routes/knowledge-attachment-save.js'
 import { registerKnowledgeBaseFileRoutes } from './routes/knowledge-base-files.js'
+import { registerKnowledgeWorkbookPreviewRoutes } from './routes/knowledge-workbook-preview.js'
 import { registerKnowledgeArchiveRoutes } from './routes/knowledge-archives.js'
 import { registerKnowledgeCommentRoutes } from './routes/knowledge-comments.js'
 import { registerKnowledgeDocumentTriggerRoutes } from './routes/knowledge-document-triggers.js'
@@ -423,6 +424,7 @@ export const registerApiRoutes = (
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
   registerKnowledgeAttachmentSaveRoutes(app, deps)
   registerKnowledgeBaseFileRoutes(app, deps)
+  registerKnowledgeWorkbookPreviewRoutes(app, deps)
   registerKnowledgeArchiveRoutes(app, deps)
   registerKnowledgeCommentRoutes(app, deps)
   registerKnowledgeDocumentTriggerRoutes(app, deps)

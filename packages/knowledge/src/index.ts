@@ -337,3 +337,5 @@ export { lockNativePage } from './native-page-lock.js'
 
 export * from './project-body-disclosure.js'
 export { releasedPublishedPage, releasedProjectBodyProjection } from './project-body-projection.js'
+
+export { readWorkbookPreview } from './workbook-preview.js'

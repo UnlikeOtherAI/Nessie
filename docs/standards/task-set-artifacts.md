@@ -40,8 +40,8 @@ the input only when parsing finishes successfully.
   name; strings beginning `/` use JSON Pointer (`/company/name`). A numeric
   selector is a one-based column/array position. Nothing guesses flattening.
 
-The byte limit is 256 MiB per source, also applied to declared expanded XLSX
-ZIP content. Selected records are at most 1 MiB with nesting depth at most 64;
+The compressed byte limit is 256 MiB per source. XLSX ZIP content has a
+separate 1 GiB expansion budget and 32 MiB metadata budget. Selected records are at most 1 MiB with nesting depth at most 64;
 tabular records have at most 512 columns. These parser admission limits are
 not model-context guarantees. Overflow refuses the input without truncation.
 XLSX caches its shared-string/style tables but streams worksheet rows; its
@@ -129,3 +129,23 @@ lost, so each delivery runs under its own owner and `task-set:<id>`
 correlation.
 Database regressions cover completion gates, replica takeover, receipt recovery,
 destination/source refusal, and mailbox lineage through real run enqueueing.
+
+## Original workbook previews
+
+An uploaded `.xlsx` remains a Documents file, with its exact original download
+and version history. Opening it displays the selected worksheet in bounded row
+pages, with Excel row and column positions, a worksheet picker and a row jump.
+The pane's **Process rows** action opens the existing Batch Job setup pinned to
+that exact page/version; importing into an editable IronCalc workbook remains a
+separate action with its own smaller limits. Previewing never evaluates a formula,
+runs a macro, opens a cell link or contacts an external data source. Cached formula
+values are displayed; formulas without a cached result are shown as formula text.
+
+Preview and Batch Job ingestion share the same temporary-file owner and streaming
+Excel row reader. Compressed source bytes remain limited to 256 MiB; expanded XLSX
+entries have a separate 1 GiB declared and actual byte budget, and workbook metadata
+(shared strings, styles and workbook relationships) is separately capped at 32 MiB.
+These are parser admission budgets, not editable-workbook limits. A selected row
+range stops the reader when it reaches the range's end. Preview responses contain
+at most 100 rows and 4 MiB of cell text, and repeat the page, exact-version and source
+disclosure checks used by downloading the same file. Original bytes are unchanged.

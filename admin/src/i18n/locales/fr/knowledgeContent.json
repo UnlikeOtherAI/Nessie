@@ -234,5 +234,18 @@
   "unarchiveFolderExists": "Un dossier nommé « {{title}} » existe déjà ici. Renommez-le ou déplacez-le, puis réessayez.",
   "preview": "Aperçu",
   "hidePreview": "Masquer l’aperçu",
-  "previewArchiveEntry": "Aperçu de {{title}}"
+  "previewArchiveEntry": "Aperçu de {{title}}",
+  "workbook": {
+    "preview": "Aperçu du classeur",
+    "row": "Ligne",
+    "worksheet": "Feuille",
+    "goToRow": "Aller à la ligne",
+    "go": "Aller",
+    "originalHelp": "Parcourez ici le fichier original. Un traitement par lot permet de conserver la progression et les résultats de recherche. Le téléchargement fournit toujours le classeur déposé.",
+    "loadError": "Impossible d’ouvrir ce classeur. Réessayez.",
+    "retry": "Réessayer",
+    "range": "Lignes {{first}}–{{last}} sur {{total}}",
+    "rangeUnknown": "Lignes {{first}}–{{last}}",
+    "process": "Traiter les lignes"
+  }
 }

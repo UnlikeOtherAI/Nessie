@@ -234,5 +234,18 @@
   "unarchiveFolderExists": "Složka „{{title}}“ zde už existuje. Přejmenujte ji nebo přesuňte a zkuste to znovu.",
   "preview": "Náhled",
   "hidePreview": "Skrýt náhled",
-  "previewArchiveEntry": "Zobrazit náhled {{title}}"
+  "previewArchiveEntry": "Zobrazit náhled {{title}}",
+  "workbook": {
+    "preview": "Náhled sešitu",
+    "row": "Řádek",
+    "worksheet": "List",
+    "goToRow": "Přejít na řádek",
+    "go": "Přejít",
+    "originalHelp": "Zde procházíte původní soubor. Dávková úloha zpracuje řádky a uchová postup i výsledky průzkumu. Stažením vždy získáte nahraný sešit.",
+    "loadError": "Sešit se nepodařilo otevřít. Zkuste to znovu.",
+    "retry": "Zkusit znovu",
+    "range": "Řádky {{first}}–{{last}} z {{total}}",
+    "rangeUnknown": "Řádky {{first}}–{{last}}",
+    "process": "Zpracovat řádky"
+  }
 }

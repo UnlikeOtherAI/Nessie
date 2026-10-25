@@ -19,13 +19,14 @@ type EntryParser = {
   _parseWorksheet: (entry: Readable, sheetNumber: string) => Iterable<{ value: AsyncIterable<ExcelJS.Row> }>
 }
 
-export async function* readTaskSetExcelRows(path: string, selectedSheet: string): AsyncGenerator<ExcelJS.Row> {
+const openExcelReader = async (path: string) => {
   const directory = await Unzipper.Open.file(path)
   const entries = new Map(directory.files.map((entry) => [entry.path, entry]))
   if (entries.size !== directory.files.length) {
     throw new TaskSetSourceError('invalid_input', 'The workbook contains duplicate ZIP entries.')
   }
   let expanded = 0
+  let metadataBytes = 0
   const read = async <T>(name: string, consume: (input: Readable) => Promise<T>): Promise<T> => {
     const entry = entries.get(name)
     if (!entry) throw new TaskSetSourceError('invalid_input', `The workbook is missing ${name}.`)
@@ -34,7 +35,11 @@ export async function* readTaskSetExcelRows(path: string, selectedSheet: string)
       for await (const chunk of raw) {
         const bytes = Buffer.from(chunk as Uint8Array)
         expanded += bytes.length
-        if (expanded > TASK_SET_SOURCE_LIMITS.bytes) {
+        metadataBytes += bytes.length
+        if (metadataBytes > TASK_SET_SOURCE_LIMITS.workbookMetadataBytes) {
+          throw new TaskSetSourceError('input_too_large', 'The workbook metadata exceeds the supported limit.')
+        }
+        if (expanded > TASK_SET_SOURCE_LIMITS.expandedBytes) {
           throw new TaskSetSourceError('input_too_large', 'The expanded workbook exceeds the source byte limit.')
         }
         yield bytes
@@ -51,6 +56,36 @@ export async function* readTaskSetExcelRows(path: string, selectedSheet: string)
   if (entries.has('xl/sharedStrings.xml')) await read('xl/sharedStrings.xml', async (input) => {
     for await (const ignored of parser._parseSharedStrings(input)) { void ignored }
   })
+  return { entries, parser, expanded }
+}
+
+export const readExcelWorksheetInfo = async (path: string) => {
+  const { parser, entries } = await openExcelReader(path)
+  const sheets = []
+  for (const sheet of parser.model?.sheets ?? []) {
+    const target = parser.workbookRels?.find(relation => relation.Id === sheet.rId)?.Target
+    const entry = target ? entries.get(`xl/${target}`) : undefined
+    let prefix = ''
+    if (entry) {
+      const stream = entry.stream()
+      try {
+        for await (const chunk of stream) {
+          prefix += Buffer.from(chunk as Uint8Array).toString('utf8')
+          if (prefix.includes('<sheetData') || prefix.length >= 65_536) break
+        }
+      } finally { stream.destroy() }
+    }
+    const dimension = prefix.match(/<dimension\b[^>]*\bref=["']([^"']+)["']/)?.[1]
+    const end = dimension?.split(':').at(-1)?.match(/^([A-Z]+)([0-9]+)$/)
+    const columns = end?.[1] ? [...end[1]].reduce((value, char) => value * 26 + char.charCodeAt(0) - 64, 0) : null
+    sheets.push({ name: sheet.name, rows: end?.[2] ? Number(end[2]) : null, columns })
+  }
+  return sheets
+}
+
+export async function* readTaskSetExcelRows(path: string, selectedSheet: string): AsyncGenerator<ExcelJS.Row> {
+  const { entries, parser, expanded: metadataSize } = await openExcelReader(path)
+  let expanded = metadataSize
   const matches = parser.model?.sheets?.filter((sheet) => sheet.name === selectedSheet) ?? []
   if (matches.length !== 1) {
     throw new TaskSetSourceError('invalid_mapping', 'The selected worksheet does not exist or is ambiguous.')
@@ -69,7 +104,7 @@ export async function* readTaskSetExcelRows(path: string, selectedSheet: string)
     for await (const chunk of raw) {
       const bytes = Buffer.from(chunk as Uint8Array)
       expanded += bytes.length
-      if (expanded > TASK_SET_SOURCE_LIMITS.bytes) {
+      if (expanded > TASK_SET_SOURCE_LIMITS.expandedBytes) {
         throw new TaskSetSourceError('input_too_large', 'The expanded workbook exceeds the source byte limit.')
       }
       yield bytes
