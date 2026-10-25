@@ -34,7 +34,7 @@ export const renderAnnotatedWorkbook = async (
   const { source } = original
   const sheetName = source.selection.sheet
   const header = source.selection.headerRow
-  if (source.format !== 'xlsx' || !sheetName || !header) {
+  if (source.format !== 'xlsx' || !sheetName || !header || sheetName.length > 31 || /[\\/*?:[\]]/.test(sheetName)) {
     original.stream.destroy()
     throw new TaskSetSourceError('invalid_output', 'Copying source columns needs an XLSX source with a worksheet and header row.')
   }
