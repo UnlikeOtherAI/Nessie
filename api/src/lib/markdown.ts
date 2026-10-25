@@ -1,6 +1,8 @@
 import type { Readable } from 'node:stream'
 
-// Read a stream into a buffer, bailing (null) once it exceeds `maxBytes`.
+// Retain at most maxBytes and drain an oversized stream before refusing it.
+// Destroying a multipart file stream strands the parser before its boundary;
+// the browser then waits forever for a refusal while its upload stops mid-file.
 // Callers use this only where full bytes are unavoidable (zip inspection and
 // the upload cap); canonical Markdown projection reads through @nessie/knowledge.
 export const readStreamCapped = async (
@@ -9,14 +11,17 @@ export const readStreamCapped = async (
 ): Promise<Buffer | null> => {
   const chunks: Buffer[] = []
   let total = 0
+  let exceeded = false
   for await (const chunk of stream) {
+    if (exceeded) continue
     const buf = chunk as Buffer
     total += buf.length
     if (total > maxBytes) {
-      stream.destroy()
-      return null
+      exceeded = true
+      chunks.length = 0
+      continue
     }
     chunks.push(buf)
   }
-  return Buffer.concat(chunks)
+  return exceeded ? null : Buffer.concat(chunks)
 }

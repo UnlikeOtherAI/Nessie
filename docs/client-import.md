@@ -1,5 +1,12 @@
 # Add contacts: by hand, import, and pasted text
 
+The separate Documents spreadsheet importer accepts compressed workbooks up to
+16 MiB and declared uncompressed contents up to 256 MiB. A larger original can
+remain a file in Documents, with a smaller linked progress workbook when only
+source identifiers and research status need editing. Oversized multipart files
+are drained without retaining their bytes so the browser receives the size
+refusal; the parser must not be destroyed mid-upload.
+
 **Clients → Contacts → Add contacts** is the one way people are brought in.
 It is the page's header button, and **Add contacts** under the **+** beside
 Contacts in the Clients menu, which opens it over whatever screen the person

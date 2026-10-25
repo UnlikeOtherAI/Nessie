@@ -25,6 +25,12 @@ substitute for the team's own row.
 
 ## Live reads
 
+Agent detail reads pass the original admitted actor to the same entitlement
+reader as the agent list. A stable user or owner reference alone cannot read
+a UOA-bound agent. The selected team, current custody and revocation checks
+remain in that reader; opening an agent must not replace its original proof
+with a reconstructed actor or local membership row.
+
 `readCurrentUoaTeamDirectory` reads the canonical `/org/me` hierarchy through
 Nessie's existing shared UOA request boundary. It never substitutes local
 membership rows, persisted profile fields or an earlier successful directory
