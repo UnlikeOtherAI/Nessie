@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { agentBoundProjectWhere, channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
+import { projectContentReadLevel } from './project-read-policy.js'
 import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
 import { resolveMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
 import {
@@ -134,7 +135,7 @@ const userScopes = async (
       prisma.projectMember.findMany({
         where: {
           userId,
-          project: { organizationId, ...projectInTeamWhere(teamId) },
+          project: { organizationId, deletedAt: null, ...projectInTeamWhere(teamId) },
         },
         select: { projectId: true },
       }),
@@ -146,6 +147,32 @@ const userScopes = async (
       }),
     ])
   const knownChannelIds = new Set(channels.map((row) => row.channelId))
+  // A reply may cite a public project or one an org administrator can read
+  // without joining it. Match the direct project reader for just these cited
+  // projects; neither another team's project nor discovery-only access grants
+  // its content. Explicit memberships above remain useful for uncited scopes.
+  const projectIds = new Set(projects.map(row => row.projectId))
+  const requiredProjectIds = [...new Set(requiredScopes
+    .filter(scope => scope.scopeType === 'project' && !projectIds.has(scope.scopeId))
+    .map(scope => scope.scopeId))]
+  if (teamId && requiredProjectIds.length > 0) {
+    const localMember = uoa ? null : await prisma.organizationMember.findFirst({
+      where: { organizationId, userId, deactivatedAt: null }, select: { role: true },
+    })
+    const role = uoa ? entitlements.organizationRole : localMember?.role
+    const candidates = await prisma.project.findMany({
+      where: { id: { in: requiredProjectIds }, organizationId, deletedAt: null,
+        AND: [projectInTeamWhere(teamId)] },
+      select: { id: true, visibility: true,
+        members: { where: { userId }, select: { id: true }, take: 1 } },
+    })
+    for (const project of candidates) {
+      if (projectContentReadLevel({ visibility: project.visibility,
+        isMember: project.members.length > 0, isOrganizationAdmin: role === 'owner' || role === 'admin' }) === 'full') {
+        projectIds.add(project.id)
+      }
+    }
+  }
   const mailScopes = teamId && teams.length > 0 ? await resolveMailboxDisclosureScopes(prisma, {
     organizationId, userId, teamId, entitlements,
     requiredScopes: requiredScopes.filter((scope) => scope.scopeType !== 'channel'
@@ -159,7 +186,7 @@ const userScopes = async (
       ...mailScopes,
       ...channels.map((row) => ({ scopeId: row.channelId, scopeType: 'channel' })),
       ...teams.map((row) => ({ scopeId: row.teamId, scopeType: 'team' })),
-      ...projects.map((row) => ({ scopeId: row.projectId, scopeType: 'project' })),
+      ...[...projectIds].map((scopeId) => ({ scopeId, scopeType: 'project' })),
       ...visibleAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
       { scopeId: organizationId, scopeType: 'organization' },
     ],

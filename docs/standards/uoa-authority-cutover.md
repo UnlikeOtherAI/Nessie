@@ -30,6 +30,10 @@ reader as the agent list. A stable user or owner reference alone cannot read
 a UOA-bound agent. The selected team, current custody and revocation checks
 remain in that reader; opening an agent must not replace its original proof
 with a reconstructed actor or local membership row.
+Replies citing a project use the direct project's content-read policy for the
+exact cited projects in the selected team. Public content and an administrator's
+read access do not require an explicit project membership. Protected-project
+discovery, another team and a removed project never grant their content.
 
 `readCurrentUoaTeamDirectory` reads the canonical `/org/me` hierarchy through
 Nessie's existing shared UOA request boundary. It never substitutes local
