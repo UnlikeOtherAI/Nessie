@@ -52,7 +52,8 @@ import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const location = useLocation()
   const { signInTheme } = useTheme()
-  const { me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
+  const { me, readCurrentAccountSlot, readCurrentUserId,
+    readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
   const [arrivingWithSession] = useState(() => Boolean(readIncomingTenantSession(window.location.href)))
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
   const [checkedReturn, setCheckedReturn] = useState<string | null>(null)
@@ -197,8 +198,9 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         // leave the shared entry waiting indefinitely after a refused handoff.
         if (isCurrent()) setFailed(true)
       })
-  }, [location.search, me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken, sessionState, signInTheme, switchUoaTeam,
-    validatedReturn, checkingReturn, navigationKey, arrivingWithSession, candidate])
+  }, [location.search, me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken,
+    sessionState, signInTheme, switchUoaTeam, validatedReturn,
+    checkingReturn, navigationKey, arrivingWithSession, candidate])
 
   if (failed) return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">

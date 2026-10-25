@@ -127,7 +127,8 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
         setSwitchState('failed')
       },
     )
-  }, [data, me, readCurrentAccountSlot, readCurrentUserId, recoveryHref, team, switchUoaTeam, token, focusGeneration, signInTheme])
+  }, [data, me, readCurrentAccountSlot, readCurrentUserId, recoveryHref,
+    team, switchUoaTeam, token, focusGeneration, signInTheme])
 
   // Not the same question as `switchState`: the effect above runs after this
   // render, so on the first paint the switch is needed and has not started.
