@@ -304,7 +304,7 @@ export const KB_FOLDER_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
     spaceId: { type: 'string', description: 'Documents space id' },
     parentPageId: { type: 'string', description: 'Optional existing parent folder id; omitted means space root' },
     title: { type: 'string', minLength: 1, maxLength: 200, description: 'One folder name without path separators' },
-  }, required: ['spaceId', 'title'], additionalProperties: false },
+  }, required: ['spaceId', 'title'] },
   safe: false,
 }
 

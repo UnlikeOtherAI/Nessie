@@ -64,7 +64,7 @@ export const ensureKnowledgeFolder = async (
       return { page, space, reused: true }
     }
     const sensitivity = ['normal', 'sensitive', 'restricted'] as const
-    const sensitivityTier = sensitivity[Math.max(sensitivity.indexOf(space.sensitivityTier),
+    const sensitivityTier = sensitivity[Math.max(sensitivity.indexOf(space.sensitivityTier ?? 'normal'),
       parent ? sensitivity.indexOf(parent.sensitivityTier) : 0)]!
     const page = await createPageInTransaction(tx, {}, {
       organizationId: input.organizationId, projectId: space.projectId, spaceId: space.id,
