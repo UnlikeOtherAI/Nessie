@@ -192,7 +192,9 @@ Rows are sparse: unlisted source rows remain `Not started`. Optional columns are
 Source row is the one-based original Excel row, including the header. Accepted
 statuses are `Not started`, `Researching`, `Completed`, `Duplicate`, `Retry`,
 `Blocked`, and `Skipped`. Duplicate source rows, invalid statuses, and mismatching
-`sharpgrid_id` values are refused. Agents use the existing spreadsheet write and
+`sharpgrid_id` values are refused. A nonempty key requires the original sheet
+to have a matching `sharpgrid_id` column; omit this optional key for row-only
+progress on another workbook. Agents use the existing spreadsheet write and
 save-version tools; a saved XLSX version is the immutable read boundary.
 
 The original's paged preview overlays status and CRM/dossier links from the

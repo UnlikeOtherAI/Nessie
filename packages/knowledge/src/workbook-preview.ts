@@ -24,6 +24,9 @@ export const readWorkbookPreview = async (
     let hasMore = false
     let keyColumn: number | undefined
     for await (const row of readTaskSetExcelRows(path, selected)) {
+      if (row.cellCount > TASK_SET_SOURCE_LIMITS.columns) {
+        throw new TaskSetSourceError('input_too_large', 'The worksheet has too many columns to preview.')
+      }
       if (row.number === 1) {
         const index = Array.from({ length: row.cellCount }, (_, index) => row.getCell(index + 1).text)
           .findIndex(value => value === 'sharpgrid_id')
@@ -37,21 +40,20 @@ export const readWorkbookPreview = async (
       const cells = Array.from({ length: row.cellCount }, (_, index) => {
         const cell = row.getCell(index + 1)
         const value = cell.value
-        if (value === null || value === undefined) return ''
-        if (value instanceof Date) return value.toISOString()
-        if (typeof value !== 'object') return String(value)
-        if ('richText' in value) return value.richText.map(part => part.text).join('')
-        if ('formula' in value || 'sharedFormula' in value) {
-          return value.result === undefined ? `=${cell.formula}` : String(value.result)
+        const text = value === null || value === undefined ? ''
+          : value instanceof Date ? value.toISOString()
+            : typeof value !== 'object' ? String(value)
+              : 'richText' in value ? value.richText.map(part => part.text).join('')
+                : 'formula' in value || 'sharedFormula' in value
+                  ? value.result === undefined ? `=${cell.formula}` : String(value.result)
+                  : 'hyperlink' in value ? value.text : 'error' in value ? value.error : cell.text
+        if (text.length > 32_767) throw new TaskSetSourceError('input_too_large', 'A preview cell exceeds the Excel text limit.')
+        bytes += Buffer.byteLength(JSON.stringify(text))
+        if (bytes > 4 * 1024 * 1024) {
+          throw new TaskSetSourceError('input_too_large', 'This preview is too large. Choose fewer rows.')
         }
-        if ('hyperlink' in value) return value.text
-        if ('error' in value) return value.error
-        return cell.text
+        return text
       })
-      bytes += Buffer.byteLength(JSON.stringify(cells))
-      if (bytes > 4 * 1024 * 1024) {
-        throw new TaskSetSourceError('input_too_large', 'This preview is too large. Choose fewer rows.')
-      }
       rows.push({ number: row.number, cells })
     }
     yield { sheets, sheet: selected, rows, hasMore, ...(keyColumn === undefined ? {} : { keyColumn }) }
