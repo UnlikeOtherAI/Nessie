@@ -19,4 +19,4 @@ packages:
 nodeLinker: hoisted
 
 patchedDependencies:
-  exceljs@4.4.0: patches/exceljs@4.4.0.patch
+  exceljs@4.4.0: packages/knowledge/patches/exceljs@4.4.0.patch
