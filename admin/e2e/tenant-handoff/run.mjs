@@ -255,13 +255,6 @@ const run = async (browser, scenario, width) => {
       await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
       await page.screenshot({ path: resolve(SHOTS, `organisation-root-sign-in-${width}.png`) })
       await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-      if (process.env.NESSIE_TEAM_SWITCH_BEFORE === '1') {
-        await page.getByText('This address could not be opened with your current session.', { exact: true }).waitFor()
-        assert.equal(new URL(page.url()).origin, APP)
-        assert.deepEqual([handoffs, redemptions, authorizations, exchanges], [0, 0, 0, 0])
-        await page.screenshot({ path: resolve(SHOTS, `organisation-root-canonical-unavailable-${width}.png`) })
-        return
-      }
       await portalTeam(TARGET.label).waitFor()
       await portalTeam(SOURCE.label).waitFor()
       assert.equal(new URL(page.url()).origin, TENANT)
