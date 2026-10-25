@@ -3,10 +3,13 @@ import { readWorkbookPreview, resolveKnowledgeFileVersionSource, TaskSetSourceEr
 import type { FileService } from '@nessie/runtime'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { MAX_TOOL_RESULT_CHARS } from '../tool-util.js'
 import { buildSpaceViewerPrincipal } from './access.js'
 import { openReadablePage, loadReadableVersion, resolveKnowledgeAccessViewers } from './knowledge-page-gate.js'
 import { recordKnowledgeVersionRead } from './knowledge-basis.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
+
+const MAX_WORKBOOK_RESULT_CHARS = MAX_TOOL_RESULT_CHARS - 4_000
 
 /** Read the original file through the same bounded parser as Documents; expose only explicitly selected cells. */
 export const runKbWorkbookReadTool = async (
@@ -55,7 +58,9 @@ export const runKbWorkbookReadTool = async (
     if (!query.columns) {
       const result = { ...common, columns: available, rows: [],
         next: 'Choose columns by exact header name or one-based index, then pass versionId and worksheet back.' }
-      if (JSON.stringify(result).length > 48_000) return answer({ error: 'The header is too large to return safely.' })
+      if (JSON.stringify(result).length > MAX_WORKBOOK_RESULT_CHARS) {
+        return answer({ error: 'The header is too large to return safely.' })
+      }
       return answer(result)
     }
     const selected = query.columns.map(column => {
@@ -73,8 +78,8 @@ export const runKbWorkbookReadTool = async (
       rows: preview.rows.map(row => ({ number: row.number,
         cells: selected.map(column => row.cells[column.index - 1] ?? '') })),
       hasMore: preview.hasMore, nextRow: preview.hasMore ? query.firstRow + query.limit : null }
-    if (JSON.stringify(result).length > 48_000) {
-      return answer({ ...common,
+    if (JSON.stringify(result).length > MAX_WORKBOOK_RESULT_CHARS) {
+      return answer({ pageId: query.pageId, versionId, worksheet: header.sheet,
         error: 'The selected cells exceed the tool response limit. Choose fewer rows or columns.' })
     }
     return answer(result)

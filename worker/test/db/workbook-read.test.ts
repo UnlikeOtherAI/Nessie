@@ -8,6 +8,7 @@ import { createEmptyWorkbook, createNativeKnowledgeProvider, exportXlsxBytes } f
 import { attributionFromActorContext, createFileService, getStorage } from '@nessie/runtime'
 import { runKbWorkbookReadTool } from '../../src/run/pa-tools/knowledge-workbook.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { MAX_TOOL_RESULT_CHARS, wrapTool } from '../../src/run/tool-util.js'
 import { seedSpreadsheetRun, answerOf } from './spreadsheet-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -54,13 +55,19 @@ runDatabaseTest('original workbook reads require explicit columns and pin exact 
   assert.doesNotMatch(selected.outputPreview, /private-cell-must-not-reach-default-result/)
   assert.ok(context.consumedSources.list().some(scope => scope.scopeType === 'project' && scope.scopeId === f.projectId))
   assert.ok(context.consumedSources.admittedVersions?.().some(version => version.id === first.versionId))
-  workbook.model.setUserInput(0, 2, 2, 'Newer business name')
+  workbook.model.setUserInput(0, 2, 1, 'x'.repeat(18_000))
+  workbook.model.setUserInput(0, 2, 2, 'y'.repeat(18_000))
   const newerBytes = await store()
   await f.prisma.knowledgePageVersion.create({ data: { pageId: page.id, versionNumber: 2,
     attachmentId: newerBytes.attachment.id, authorId: f.agentId, authorType: 'agent' } })
   const pinned = await runKbWorkbookReadTool(context, { ...input, versionId: first.versionId,
     firstRow: 2, limit: 1, columns: ['name'] }, dependencies)
   assert.deepEqual(answerOf<{ rows: unknown[] }>(pinned).rows, [{ number: 2, cells: ['Original business'] }])
+  const oversized = await wrapTool('bounded selected range', () => runKbWorkbookReadTool(context,
+    { ...input, firstRow: 2, limit: 1, columns: [1, 2] }, dependencies))
+  assert.match(answerOf<{ error: string }>(oversized).error, /fewer rows or columns/)
+  assert.ok(oversized.output.length < MAX_TOOL_RESULT_CHARS)
+  assert.doesNotMatch(oversized.output, /truncated|x{20}|y{20}/)
   const before = reads
   const denied = await f.prisma.knowledgePageVersionBasisScope.create({ data: {
     organizationId: f.organizationId, versionId: first.versionId, scopeType: 'user', scopeId: randomUUID(),
