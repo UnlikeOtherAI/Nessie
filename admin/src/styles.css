@@ -7213,12 +7213,16 @@ select.admin-input.admin-input-compact {
   overflow-wrap: anywhere;
 }
 
-.team-switch-curtain {
+.team-switch-curtain,
+.team-opening-overlay {
   position: fixed;
   z-index: 9000;
   overflow: auto;
   background: var(--main);
   inset: 0;
+}
+
+.team-switch-curtain {
   opacity: 1;
   transition: opacity 300ms ease;
 }
