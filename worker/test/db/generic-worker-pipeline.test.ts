@@ -104,7 +104,8 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     const effects = await prisma.agentTrigger.findMany({ where: { agentId: assignment.targetAgentId } })
     assert.equal(effects.length, 1, 'the worker must create exactly one actual fixture reminder')
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
-    const receipt = stored.workerResult as { state: string; summary: string; evidence: Array<{ kind: string; id: string }>;
+    const receipt = stored.workerResult as { state: string; summary: string;
+      evidence: Array<{ kind: string; id: string }>;
       provenance: { runId: string };
       usage: Array<{ invocationCount: number }> }
     assert.equal(receipt.state, 'complete')
