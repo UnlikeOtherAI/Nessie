@@ -135,7 +135,7 @@ test('team-switch errors make the retained team explicit', () => {
 
 test('session ownership wraps the app inside the shared tenant query cache', () => {
   const appProvider = readFileSync(`${sourceRoot}/providers/AppProvider.tsx`, 'utf8')
-  assert.match(appProvider, /<QueryProvider>\s*<TenantRouterBootstrap \/>\s*<\/QueryProvider>/)
+  assert.match(appProvider, /<QueryProvider>\s*<TenantRouterBootstrap\b[^>]*\/>\s*<\/QueryProvider>/)
   assert.match(appProvider, /return <RoutedProviders basename=/)
   assert.match(
     appProvider,

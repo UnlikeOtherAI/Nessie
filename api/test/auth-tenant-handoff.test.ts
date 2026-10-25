@@ -69,7 +69,8 @@ const appFor = async (input: FixtureOptions = {}) => {
     prisma: {
       // No mutation methods: any rotation, replay extension or revocation is a test failure.
       refreshToken: { findUnique: async ({ where }: { where: { tokenHash?: string; id?: string } }) =>
-        input.missingCookie ? null : records.find(row => row.tokenHash === where.tokenHash || row.id === where.id) ?? null },
+        input.missingCookie ? null
+          : records.find(row => row.tokenHash === where.tokenHash || row.id === where.id) ?? null },
       authSession: { findUnique: async () => input.revokedSession ? { revokedAt: new Date() } : null },
     },
   } as never, {
