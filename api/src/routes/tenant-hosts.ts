@@ -11,6 +11,7 @@ import { actorHoldsUoaTeam, readActorUoaTeams } from '../services/tenant-host-te
 import { parseTenantHost } from '../services/tenant-host-parser.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 
 const ResolveHostQuerySchema = z.object({
   host: z.string().trim().min(1).max(253),
@@ -143,10 +144,12 @@ export const registerTenantHostRoutes = (
     }
   })
 
-  app.get('/api/hosts/team', async (request, reply) => {
+  app.get('/api/hosts/team', { config: { reuseUoaRead: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
+
+    const requestDirectoryDeps = { ...directoryDeps, uoaReadScope: requestUoaReadOf(actorContext) }
 
     const query = parseInput(TeamHostQuerySchema, request.query, reply)
     if (!query) return reply
@@ -164,7 +167,7 @@ export const registerTenantHostRoutes = (
       if (parsed.kind === 'organisation') {
         // Their own teams first: somebody with none can be in no team here, and
         // that answer needs no round trip to UOA.
-        const teams = await readActorUoaTeams(prisma, actor, directoryDeps)
+        const teams = await readActorUoaTeams(prisma, actor, requestDirectoryDeps)
         if (teams.length === 0) return createApiResponse({ team: null })
 
         if (query.team !== undefined) {
@@ -194,7 +197,7 @@ export const registerTenantHostRoutes = (
       )
       if (!team) return createApiResponse({ team: null })
 
-      const mayLearn = await actorHoldsUoaTeam(prisma, { ...actor, team }, directoryDeps)
+      const mayLearn = await actorHoldsUoaTeam(prisma, { ...actor, team }, requestDirectoryDeps)
       return createApiResponse({ team: mayLearn ? team : null })
     } catch (error) {
       if (error instanceof UoaRosterUnavailableError) {
@@ -205,7 +208,7 @@ export const registerTenantHostRoutes = (
     }
   })
 
-  app.get('/api/hosts/address', async (request, reply) => {
+  app.get('/api/hosts/address', { config: { reuseUoaRead: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -231,7 +234,7 @@ export const registerTenantHostRoutes = (
           identity: actorContext.actionContext.uoaIdentity,
           organizationId: actorContext.tenant.organizationId,
           userId: actorContext.actor.actorId,
-        }, directoryDeps)
+        }, { ...directoryDeps, uoaReadScope: requestUoaReadOf(actorContext) })
         return createApiResponse({
           url: tenantTeamOrigin({
             baseDomain: teamHostBaseDomain,

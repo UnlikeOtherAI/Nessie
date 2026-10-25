@@ -89,7 +89,7 @@ test('team pictures prefer the team relay and accept the UOA public fallback', (
   assert.match(menu, /<Popover/)
   assert.doesNotMatch(menu, /transition-\[opacity,transform\]/)
   assert.doesNotMatch(switcher, /setMenuMounted/)
-  assert.match(switcher, /open=\{open\}/)
+  assert.match(switcher, /open=\{open && !openingTeam\}/)
 })
 
 test('UOA team rows switch inside Nessie while Add Team keeps hosted sign-in', () => {
@@ -135,7 +135,7 @@ test('team-switch errors make the retained team explicit', () => {
 
 test('session ownership wraps the app inside the shared tenant query cache', () => {
   const appProvider = readFileSync(`${sourceRoot}/providers/AppProvider.tsx`, 'utf8')
-  assert.match(appProvider, /<QueryProvider>\s*<TenantRouterBootstrap \/>\s*<\/QueryProvider>/)
+  assert.match(appProvider, /<QueryProvider>\s*<TenantRouterBootstrap\b[^>]*\/>\s*<\/QueryProvider>/)
   assert.match(appProvider, /return <RoutedProviders basename=/)
   assert.match(
     appProvider,

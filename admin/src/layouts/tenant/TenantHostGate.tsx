@@ -14,7 +14,7 @@ import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { OrgPortal } from './OrgPortal'
 import { TeamHostSignIn } from './TeamHostSignIn'
 import { TeamSwitchCurtain, useCurtainReveal } from './TeamSwitchCurtain'
-import { TenantBrandFrame, TenantSignInButton, startTenantSignIn } from './tenant-brand'
+import { TenantBrandFrame, TenantSignInButton } from './tenant-brand'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
@@ -127,7 +127,8 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
         setSwitchState('failed')
       },
     )
-  }, [data, me, readCurrentAccountSlot, readCurrentUserId, recoveryHref, team, switchUoaTeam, token, focusGeneration, signInTheme])
+  }, [data, me, readCurrentAccountSlot, readCurrentUserId, recoveryHref,
+    team, switchUoaTeam, token, focusGeneration, signInTheme])
 
   // Not the same question as `switchState`: the effect above runs after this
   // render, so on the first paint the switch is needed and has not started.

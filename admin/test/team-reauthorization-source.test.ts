@@ -47,7 +47,9 @@ test('target recovery checks the launch source after callback restoration and ag
   let reopened = 0
   const applied: string[] = []
   const coordinator = createSessionMutationCoordinator({
-    applySession: payload => { meRef.current = payload.me; tokenRef.current = payload.token; applied.push(payload.me.user.id) },
+    applySession: payload => {
+      meRef.current = payload.me; tokenRef.current = payload.token; applied.push(payload.me.user.id)
+    },
     clearSession: () => assert.fail('a different current account must not be cleared'),
     refresh: async () => { refreshes += 1; return session('account-b') },
   })
@@ -71,7 +73,8 @@ test('target recovery checks the launch source after callback restoration and ag
     tokenRef.current = session('account-b').token
     await assert.rejects(recovery.recoveryExchange(exchange, target, 'account-a'))
     assert.equal(meRef.current.user.id, 'account-b')
-    assert.deepEqual({ requests, refreshes, reopened, applied }, { requests: 0, refreshes: 0, reopened: 0, applied: [] })
+    assert.deepEqual({ requests, refreshes, reopened, applied },
+      { requests: 0, refreshes: 0, reopened: 0, applied: [] })
 
     // A was still current at enqueue; an earlier queued mutation selects B.
     meRef.current = session('account-a').me
