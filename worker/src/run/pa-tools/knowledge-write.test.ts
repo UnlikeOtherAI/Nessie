@@ -172,7 +172,16 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // Every worker save announces its version to the document triggers of its
     // page's project; this fake's project has none.
     agentTrigger: { findMany: async () => [] },
-    project: { findMany: async () => [{ id: 'project-1' }] },
+    project: {
+      findMany: async () => [{ id: 'project-1' }],
+      findUnique: async (args: unknown) => {
+        assert.deepEqual(args, { where: { id: 'project-1' }, select: { teamId: true, teams: {
+          where: { systemManaged: false }, select: { id: true },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 1,
+        } } })
+        return { teamId: 'team-1', teams: [] }
+      },
+    },
     agent: {
       findUnique: async (args: { where: { id: string } }) => {
         const agent = agents.find((candidate) => candidate.id === args.where.id)
@@ -286,7 +295,15 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       },
     },
     knowledgeSpace: {
-      findFirst: async () => options.space ?? null,
+      findFirst: async (args: { select?: unknown; where: unknown }) => {
+        if (!args.select) return options.space ?? null
+        assert.deepEqual(args, { where: { id: options.space?.id ?? 'space-1', organizationId: 'org-1' },
+          select: { ownerAgent: { select: { teamId: true } },
+            project: { select: { channelRoot: true } }, projectId: true } })
+        return options.space ? { projectId: options.space.projectId,
+          ownerAgent: options.space.ownerAgentId ? { teamId: 'team-1' } : null,
+          project: { channelRoot: false } } : null
+      },
     },
     // A personal assistant delegated to a person resolves that person's live
     // entitlement: an unbound local organisation with an active membership.
@@ -523,6 +540,7 @@ test('kb_draft_write binds a newly created page to its ticket via taskId', async
   assert.equal(result.toolName, 'kb_draft_write')
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['taskId'], 'task-1')
+  assert.equal(createPageCalls[0]?.['teamId'], 'team-1', 'legacy space inherits its project’s team')
   assert.equal(createPageCalls[0]?.['position'], 8, 'append after the highest live sibling position')
   assert.match(result.outputPreview, /Created draft page "Design notes"/)
 })
@@ -556,6 +574,7 @@ test('kb_draft_write defaults taskId to null on a new page when not supplied', a
 
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['taskId'], null)
+  assert.equal(createPageCalls[0]?.['teamId'], 'team-1')
   assert.equal(createPageCalls[0]?.['position'], 8)
 })
 
@@ -584,6 +603,7 @@ test('a delegating personal assistant writes with user access but agent authorsh
 
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['createdBy'], 'agent-1')
+  assert.equal(createPageCalls[0]?.['teamId'], 'team-1', 'agent home retains its owner’s team')
   assert.equal(createPageCalls[0]?.['position'], 8)
   assert.equal(createVersionCalls.length, 1)
   assert.equal(createVersionCalls[0]?.['authorType'], 'agent')
