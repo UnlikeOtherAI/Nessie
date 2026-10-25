@@ -6,6 +6,9 @@ remain a file in Documents, with a smaller linked progress workbook when only
 source identifiers and research status need editing. Oversized multipart files
 are drained without retaining their bytes so the browser receives the size
 refusal; the parser must not be destroyed mid-upload.
+New pages in older project-owned spaces derive the owning team from the space's
+canonical project or agent when the space has no direct team reference. This
+keeps spreadsheet imports and their captured inference origin in the same team.
 
 **Clients → Contacts → Add contacts** is the one way people are brought in.
 It is the page's header button, and **Add contacts** under the **+** beside
