@@ -1,0 +1,43 @@
+{
+  "scenario": "tenant-switch-hostgate",
+  "width": 390,
+  "before": false,
+  "passed": true,
+  "documents": [
+    "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+    "https://nessie.test/login",
+    "https://identity.nessie.test/signin",
+    "https://nessie.test/login",
+    "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+    "https://unlikeotherai.nessie.test/unlikeotherai/channels"
+  ],
+  "counters": {
+    "sourceSwitches": 1,
+    "canonicalSwitches": 0,
+    "sourceHandoffs": 1,
+    "targetHandoffs": 1,
+    "sourceRedemptions": 1,
+    "targetRedemptions": 1,
+    "authorizations": 1,
+    "exchanges": 1,
+    "unrelatedReads": 0,
+    "revocations": 0,
+    "wrongTeamReads": 0,
+    "prematureTargetHandoffs": 0
+  },
+  "screenshots": [
+    "tenant-switch-hostgate-after-source-opening-390.png",
+    "tenant-switch-hostgate-after-source-handoff-opening-390.png",
+    "tenant-switch-hostgate-after-canonical-restoring-source-390.png",
+    "tenant-switch-hostgate-after-canonical-opening-team-390.png",
+    "tenant-switch-hostgate-after-provider-390.png",
+    "tenant-switch-hostgate-after-callback-opening-team-390.png",
+    "tenant-switch-hostgate-after-destination-opening-team-390.png",
+    "tenant-switch-hostgate-after-destination-app-390.png",
+    "tenant-switch-hostgate-after-destination-reload-390.png"
+  ],
+  "pendingResources": [],
+  "failedResources": [
+    "403 https://api.nessie.test/api/auth/uoa/team"
+  ]
+}
