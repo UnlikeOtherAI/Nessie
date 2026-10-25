@@ -152,8 +152,11 @@ duplicate live folders are refused. The node is the normal published Documents
 folder, with no content version. Because its title has no protected version, the
 tool checks source publication against the destination audience before writing
 it; private conversation lineage and unproven private sources cannot enter the
-name. The prepared destination scope/member key is checked again under the
-canonical space lock. A folder without source provenance cannot be model-written.
+name. The prepared destination scope/member key, creator, project membership and share
+presence are checked again under the canonical space lock. The project-source
+exception requires its extra Documents readers to be proved project readers;
+unknown creator/member audiences or shares use the conservative team-wide source
+floor. A folder without source provenance cannot be model-written.
 Its returned named link and pageId let `kb_document_compose` save a dossier inside
 it. This is a machine-facing adapter to the existing Documents folder surface, with
 no separate store or UI.

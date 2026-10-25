@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { ensureKnowledgeFolder, createNativeKnowledgeProvider, applyTransferMove,
-  lockKnowledgeSpaceTrees, loadTransferSpaceScope, knowledgeFolderAudienceKey, type SpaceViewer } from '../src/index.js'
+  lockKnowledgeSpaceTrees, loadTransferSpaceScope, loadKnowledgeFolderAudience, type SpaceViewer } from '../src/index.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const fixture = async (t: TestContext) => {
@@ -29,7 +29,8 @@ const fixture = async (t: TestContext) => {
     agentIds: new Set([agent.id, otherAgent.id]) }, baseEntitled: true, bypass: false,
     organizationRole: null, uoaMembershipVerified: false, userId: null, projectIds: new Set([project.id]),
     visibleAgentIds: new Set([agent.id]), agent: { id: agent.id, parentAgentId: null, orgBound: true,
-      channelIds: new Set(), teamIds: new Set([team.id]), projectIds: new Set([project.id]), memberSpaceIds: new Set() } }
+      channelIds: new Set(), teamIds: new Set([team.id]),
+      projectIds: new Set([project.id]), memberSpaceIds: new Set() } }
   const input = { organizationId: org.id, spaceId: space.id, title: 'Company research',
     createdBy: agent.id, viewer, principal: { actorType: 'agent' as const, actorId: agent.id } }
   const provider = createNativeKnowledgeProvider(prisma)
@@ -73,7 +74,9 @@ dbTest('folder reuse never bypasses team, restricted space, or private parent ac
   await assert.rejects(ensureKnowledgeFolder(f.prisma, f.input), /not accessible/)
   await f.prisma.knowledgeSpace.update({ where: { id: f.space.id }, data: { sensitivityTier: 'normal' } })
   const privateParent = await f.create('Another agent private folder', { privateToAgentId: f.otherAgent.id })
-  await assert.rejects(ensureKnowledgeFolder(f.prisma, { ...f.input, parentPageId: privateParent.id }), /not accessible/)
+  await assert.rejects(ensureKnowledgeFolder(f.prisma, {
+    ...f.input, parentPageId: privateParent.id,
+  }), /not accessible/)
   await f.prisma.knowledgePage.update({ where: { id: existing.id }, data: { privateToAgentId: f.otherAgent.id } })
   await assert.rejects(ensureKnowledgeFolder(f.prisma, f.input), /not accessible/)
   await f.prisma.knowledgePage.update({ where: { id: existing.id }, data: {
@@ -99,7 +102,9 @@ dbTest('folder creation refuses ambiguous siblings, file collisions and invalid 
   await assert.rejects(ensureKnowledgeFolder(f.prisma, { ...f.input, parentPageId: parent.id }), /read-only/)
   const deletedParent = await f.create('Deleted parent')
   await f.prisma.knowledgePage.update({ where: { id: deletedParent.id }, data: { deletedAt: new Date() } })
-  await assert.rejects(ensureKnowledgeFolder(f.prisma, { ...f.input, parentPageId: deletedParent.id }), /not accessible/)
+  await assert.rejects(ensureKnowledgeFolder(f.prisma, {
+    ...f.input, parentPageId: deletedParent.id,
+  }), /not accessible/)
   f.markSuccessful()
 })
 
@@ -162,9 +167,10 @@ dbTest('a changed folder audience invalidates a prepared publication check befor
   const f = await fixture(t)
   const before = await createNativeKnowledgeProvider(f.prisma).getSpace(f.org.id, f.space.id)
   assert.ok(before)
+  const audience = await loadKnowledgeFolderAudience(f.prisma, before)
   await f.prisma.knowledgeSpace.update({ where: { id: f.space.id }, data: { visibility: 'project' } })
   await assert.rejects(ensureKnowledgeFolder(f.prisma, {
-    ...f.input, expectedAudience: knowledgeFolderAudienceKey(before),
+    ...f.input, expectedAudience: audience.key,
   }), /access changed/)
   assert.equal(await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id } }), 0)
   f.markSuccessful()

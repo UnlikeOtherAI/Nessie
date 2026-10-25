@@ -12,9 +12,27 @@ import type { KnowledgeSpaceRecord } from './types.js'
 /** Request-local race check; never a grant or a persisted audience copy. */
 export const knowledgeFolderAudienceKey = (space: KnowledgeSpaceRecord): string => JSON.stringify([
   space.organizationId, space.projectId, space.teamId, space.channelId, space.userId, space.visibility,
-  space.ownerAgentId, space.privateToAgentId, space.sensitivityTier,
+  space.ownerAgentId, space.privateToAgentId, space.sensitivityTier, space.createdBy,
   [...space.memberUserIds].sort(), [...space.memberAgentIds].sort(),
 ])
+
+/** Extra Documents readers must be proved before a project-source title is public metadata. */
+export const loadKnowledgeFolderAudience = async (
+  db: Pick<PrismaClient, 'project' | 'knowledgePageShare'>, space: KnowledgeSpaceRecord,
+) => {
+  const [project, shareCount] = await Promise.all([
+    db.project.findFirst({ where: { id: space.projectId, organizationId: space.organizationId, deletedAt: null },
+      select: { visibility: true, members: { select: { userId: true }, orderBy: { userId: 'asc' }, take: 501 } } }),
+    // Any retained share makes the extra audience unproved. This deliberately
+    // includes ancestor-folder shares and avoids guessing their recipients.
+    db.knowledgePageShare.count({ where: { organizationId: space.organizationId, spaceId: space.id } }),
+  ])
+  if (!project) throw new KnowledgeConflictError('The Documents project is unavailable.')
+  const projectMemberIds = project.members.map(member => member.userId)
+  return { projectVisibility: project.visibility, projectMemberIds,
+    complete: project.members.length <= 500, hasShares: shareCount > 0,
+    key: JSON.stringify([knowledgeFolderAudienceKey(space), project.visibility, projectMemberIds, shareCount > 0]) }
+}
 
 const inaccessible = () => new KnowledgeConflictError('The folder or its Documents space is not accessible.')
 const assertPageAccess = (
@@ -58,7 +76,8 @@ export const ensureKnowledgeFolder = async (
     const privateToAgentId = parent?.privateToAgentId ?? space.privateToAgentId
     await admitCreationSpace(tx, { ...input, privateToAgentId })
     space = await loadSpace()
-    if (input.expectedAudience !== undefined && input.expectedAudience !== knowledgeFolderAudienceKey(space)) {
+    if (input.expectedAudience !== undefined
+      && input.expectedAudience !== (await loadKnowledgeFolderAudience(tx, space)).key) {
       throw new KnowledgeConflictError('Documents access changed. Retry the folder operation.')
     }
     if (!await tryLockKnowledgeTreeMoves(tx, input.spaceId)) {

@@ -27,16 +27,17 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `folder-tool-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@folder.test`, displayName: 'Folder writer' } })
+  const userIds = [user.id]
   let successful = false
   t.after(async () => {
     try {
       if (successful) {
         await prisma.organization.delete({ where: { id: org.id } })
-        await prisma.user.delete({ where: { id: user.id } })
+        await prisma.user.deleteMany({ where: { id: { in: userIds } } })
       } else t.diagnostic(`Retained folder tool fixture organization: ${org.id}`)
     } finally { await prisma.$disconnect() }
   })
-  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Sales' } })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Sales', visibility: 'protected' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Sales team' } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
@@ -85,6 +86,38 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
   assert.equal(privateConversation?.success, false, 'private conversation authors remain private')
   assert.equal(await prisma.knowledgePage.count({ where: { spaceId: space.id,
     title: { in: ['Private draft fact', 'Private conversation fact'] } } }), 0)
+  const extraReader = await prisma.user.create({ data: {
+    email: `${randomUUID()}@folder.test`, displayName: 'Former project member',
+  } })
+  userIds.push(extraReader.id)
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: extraReader.id, role: 'member' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: extraReader.id, role: 'member' } })
+  const privateAgent = await prisma.agent.create({ data: { organizationId: org.id, projectId: project.id,
+    teamId: team.id, name: 'Private source', visibility: 'private', ownerUserId: user.id } })
+  await prisma.knowledgeSpace.update({ where: { id: space.id }, data: { createdBy: extraReader.id } })
+  for (const source of ['project', 'agent'] as const) {
+    context.consumedSources = createConsumedSourceSink()
+    context.consumedSources.add({ scopeType: source, scopeId: source === 'project' ? project.id : privateAgent.id })
+    const refused = await dispatchKbTool('kb_folder_create', {
+      ...args, title: `Former member ${source} fact`,
+    }, context, '')
+    assert.equal(refused?.success, false, 'a space creator outside the project remains an extra document reader')
+  }
+  await prisma.knowledgeSpace.update({ where: { id: space.id }, data: { createdBy: user.id } })
+  const inheritedShare = await prisma.knowledgePageShare.create({ data: { organizationId: org.id,
+    pageId: parent.id, spaceId: space.id, granteeUserId: extraReader.id, grantedByUserId: user.id, access: 'view' } })
+  context.consumedSources = publicSources()
+  assert.equal((await dispatchKbTool('kb_folder_create', {
+    ...args, title: 'Inherited share project fact',
+  }, context, ''))?.success, false, 'an inherited folder share cannot bypass the publication audience')
+  assert.equal(await prisma.knowledgePage.count({ where: { spaceId: space.id, title: { in: [
+    'Former member project fact', 'Former member agent fact', 'Inherited share project fact',
+  ] } } }), 0)
+  await prisma.knowledgePageShare.delete({ where: { id: inheritedShare.id } })
+  context.consumedSources = publicSources()
+  assert.equal((await dispatchKbTool('kb_folder_create', {
+    ...args, title: 'Public-source control',
+  }, context, ''))?.success, true, 'the ordinary protected Sales project remains usable')
   context.consumedSources = publicSources()
   context.actorContext = JSON.parse(JSON.stringify(actor))
   const denied = await dispatchKbTool('kb_folder_create', { ...args, title: 'No proof' }, context, '')
