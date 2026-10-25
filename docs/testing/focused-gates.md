@@ -475,6 +475,11 @@ reauthorization and reload.
 Organisation subdomains, team paths, homepage entry and foreground-tab recovery use
 `test:tenant-paths` on API and admin through Turbo; the local browser journeys and
 frontend hosting checks follow [tenant paths](tenant-paths.md).
+The API gate includes the database-backed `uoa-request-read` regression: each
+host GET retains independent original-proof admission, shares only its exact
+request's directory answer, retires the scope at response completion, and
+observes revocation on the next request. Export a migrated `DATABASE_URL` so
+this coverage runs rather than skips.
 
 ## Mail and Clients
 

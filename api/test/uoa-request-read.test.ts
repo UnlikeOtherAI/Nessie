@@ -16,6 +16,7 @@ import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../
 import { registerAuthMeRoute } from '../src/routes/auth-me.js'
 import { registerAgentConversationRoutes } from '../src/routes/agent-conversations.js'
 import { admitsUoaSelectedTeam } from '../src/services/uoa-selected-team-admission.js'
+import { registerTenantHostRoutes } from '../src/routes/tenant-hosts.js'
 
 const id = randomUUID()
 const encryption = 'request-authority-isolated-proof-key'
@@ -43,6 +44,7 @@ databaseTest('HTTP read reuse retires after response while independent admission
   const extraProofIds: string[] = []
   let revoked = false
   let teamMember = true
+  let addressReads = 0
   const transport = { resolveHost: async () => ['93.184.216.34'], fetchImpl: (async (url: URL) => {
     if (url.pathname === '/org/assurance/validate') {
       assuranceCalls += 1
@@ -51,6 +53,19 @@ databaseTest('HTTP read reuse retires after response while independent admission
         policy_generation: 1, expires_at: new Date(Date.now() + 600_000).toISOString(),
         recheck_by: new Date(Date.now() + 60_000).toISOString() }), { status: 200 })
     }
+    if (url.pathname.startsWith('/domain/')) {
+      addressReads += 1
+      const body = url.pathname === '/domain/organisations/resolve'
+        ? { ok: true, org_id: identity.organizationId, org_name: 'Acme', org_slug: 'acme' }
+        : url.pathname === '/domain/teams/resolve'
+          ? { ok: true, org_id: identity.organizationId, team_id: identity.teamId }
+          : url.pathname === `/domain/teams/${identity.teamId}/address`
+            ? { ok: true, team_slug: 'design', org_slug: 'acme', team_name: 'Design', org_name: 'Acme' }
+            : null
+      assert.ok(body, `unexpected address request: ${url.pathname}`)
+      return new Response(JSON.stringify(body), { status: 200 })
+    }
+    assert.equal(url.pathname, '/org/me')
     if (unavailable) return new Response('{}', { status: 503 })
     calls += 1
     return new Response(JSON.stringify(revoked ? { code: 'ACCESS_DENIED' } : {
@@ -151,6 +166,17 @@ databaseTest('HTTP read reuse retires after response while independent admission
     requireActorContext: (request: { actorContext?: unknown }) => request.actorContext,
     requireUserActor: () => true,
   } as never)
+  let hostScope: UoaOrgMeRequestScope | undefined
+  app.addHook('onSend', async (request, _reply, payload) => {
+    if (request.url.startsWith('/api/hosts/') && request.actorContext) {
+      hostScope = requestUoaReadOf(request.actorContext)
+    }
+    return payload
+  })
+  registerTenantHostRoutes(app, { prisma, teamHostBaseDomain: 'nessie.test',
+    requireActorContext: (request: { actorContext?: unknown }) => request.actorContext,
+    requireUserActor: () => true,
+  } as never, upstream, upstream)
   app.get('/api/organization/current', { config: { sessionAuthority: 'organization', reuseUoaRead: true } },
     async (request) => {
       assert.ok(request.actorContext)
@@ -264,6 +290,38 @@ databaseTest('HTTP read reuse retires after response while independent admission
   const conversations = await app.inject({ url: `/api/agents/${agent.id}/conversation-summaries`, headers })
   assert.equal(conversations.statusCode, 200, conversations.body)
   assert.deepEqual(conversations.json().data, [])
+  for (const url of [
+    '/api/hosts/team?host=acme.nessie.test&team=design',
+    '/api/hosts/team?host=design.acme.nessie.test',
+    '/api/hosts/team?host=acme.nessie.test',
+    `/api/hosts/address?teamId=${identity.teamId}`,
+    `/api/hosts/address?teamId=${identity.teamId}&shape=path`,
+  ]) {
+    const before = { calls, assuranceCalls }
+    hostScope = undefined
+    const response = await app.inject({ url, headers })
+    assert.equal(response.statusCode, 200, response.body)
+    assert.equal(calls - before.calls, 2, `${url}: fresh factory read plus one request read; no duplicate hydration/directory read`)
+    assert.equal(assuranceCalls - before.assuranceCalls, 1, 'every request validates original assurance independently')
+    if (url.startsWith('/api/hosts/team')) {
+      assert.deepEqual(response.json().data.team, {
+        externalOrgId: identity.organizationId, externalTeamId: identity.teamId,
+      })
+    } else assert.equal(response.json().data.url, `https://acme.nessie.test${url.includes('shape=path') ? '/design' : ''}`)
+    assert.ok(hostScope)
+    assert.throws(() => readUoaOrgMe(settings, identity, upstream, hostScope), UoaOrgMeRequestScopeError,
+      'the actual host route scope retires at response completion')
+  }
+  const beforeHostRevocation = { calls, addressReads }
+  revoked = true
+  const refusedHost = await app.inject({ url: '/api/hosts/team?host=acme.nessie.test&team=design', headers })
+  assert.equal(refusedHost.statusCode, 403, refusedHost.body)
+  assert.equal(calls, beforeHostRevocation.calls + 1, 'the next host request rechecks live authority')
+  assert.equal(addressReads, beforeHostRevocation.addressReads, 'revocation prevents even address resolution')
+  revoked = false
+  const recoveredHost = await app.inject({ url: '/api/hosts/team?host=acme.nessie.test&team=design', headers })
+  assert.equal(recoveredHost.statusCode, 200, recoveredHost.body)
+  assert.equal(calls, beforeHostRevocation.calls + 3, 'a later recovery also starts fresh')
   await prisma.uoaAssuranceCredential.update({ where: { id: identity.assuranceCredentialId },
     data: { revokedAt: new Date() } })
   assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 403)
