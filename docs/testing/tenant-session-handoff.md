@@ -36,7 +36,9 @@ pnpm --filter @nessie/admin test:e2e:tenant-handoff
 ```
 
 The `tenant-switch*` cases drive an authenticated browser from Rafiki's tenant
-through canonical authorization into UnlikeOtherAI's tenant. Account A starts
+through canonical authorization into UnlikeOtherAI's tenant in a different UOA
+organisation, with distinct local org, project and team IDs throughout the
+destination's fixture data and session claims. Account A starts
 on the source while canonical storage holds unrelated account B. The fixture
 answers `/me` from the actual presented bearer, never from a global team flag.
 It asserts one source switch refusal and no repeated canonical switch, the
@@ -72,6 +74,13 @@ baseline captures retain the actual earlier layout. Files include explicit
 `before` or `after` and viewport labels. JSON evidence contains only scenario,
 document origins/paths, counters and screenshot names, with no query strings,
 fragments, browser storage, headers, OAuth material or tokens.
+
+The separate `organisation-root` case returns a signed-in account to an
+organisation root holding multiple teams. Its membership resolver deliberately
+answers `{ team: null }`: this is a valid portal destination, not a missing team
+path or a reauthorization target. It must receive one source-bound handoff and
+show both held teams without starting SSO. Screenshots capture its Sign in door,
+the authenticated portal and a reload that needs no further handoff.
 
 The homepage-to-app regression runs both actual applications, with synthetic
 answers only at the HTTP API/provider boundary:
@@ -133,7 +142,7 @@ modern HttpOnly cookies exist only at the synthetic API origin. Initial
 bearer/slot storage is injected only at the canonical source origin except for
 the explicit stale-session and wrong-account cases at the destination.
 
-At desktop and phone widths the twenty-six scenarios prove: a team-picker switch
+At desktop and phone widths the original handoff scenarios prove: a team-picker switch
 reaches the verified tenant; a signed-out tenant's Sign in action returns via
 the already authenticated canonical origin; and an invalid incoming proof
 never restores an unrelated account saved at the destination, including after
