@@ -263,7 +263,8 @@
     "dossier": "Dossier",
     "open": "Open",
     "preparingCopy": "Preparing copy…",
-    "progressColumns": "Source row is the row number in the original Excel file, including header row 1. Research status accepts Not started, Researching, Completed, Duplicate, Retry, Blocked or Skipped."
+    "progressColumns": "Source row is the row number in the original Excel file, including header row 1. Research status accepts Not started, Researching, Completed, Duplicate, Retry, Blocked or Skipped.",
+    "empty": "This worksheet is empty."
   },
   "documentPicker": {
     "loadError": "Documents could not be loaded.",

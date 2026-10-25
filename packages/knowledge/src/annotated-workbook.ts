@@ -44,7 +44,9 @@ export const renderAnnotatedWorkbook = async (
   const destination = createWriteStream(path, { flags: 'wx', mode: 0o600 })
   const done = finished(destination)
   void done.catch(() => undefined)
-  const workbook = new ExcelJS.stream.xlsx.WorkbookWriter({ stream: destination, useSharedStrings: false, useStyles: false })
+  const workbook = new ExcelJS.stream.xlsx.WorkbookWriter({
+    stream: destination, useSharedStrings: false, useStyles: false,
+  })
   const sheet = workbook.addWorksheet(sheetName)
   const results = rows[Symbol.asyncIterator]()
   let current: IteratorResult<WorkbookRowProgress> = { done: true, value: undefined }
