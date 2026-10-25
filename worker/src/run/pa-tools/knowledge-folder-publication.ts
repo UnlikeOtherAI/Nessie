@@ -1,18 +1,34 @@
 import { subtractImpliedScopes } from '@nessie/runtime'
-import type { KnowledgeSpaceRecord } from '@nessie/knowledge'
+import type { KnowledgeSpaceRecord, loadKnowledgeFolderAudience } from '@nessie/knowledge'
+import { isAdminRole } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { assertProjectWriteDestination } from './ticket-context.js'
+import { readPublicationTeamAudience } from './publication-audience.js'
+
+type FolderAudience = Awaited<ReturnType<typeof loadKnowledgeFolderAudience>>
+
+const projectAudienceProved = async (
+  context: BuiltinToolRuntimeContext, space: KnowledgeSpaceRecord, audience: FolderAudience,
+): Promise<boolean> => {
+  if (space.ownerAgentId || space.visibility !== 'project' || !audience.complete
+    || audience.hasShares || space.memberAgentIds.length > 0) return false
+  const team = await readPublicationTeamAudience(context, space.organizationId, resolveRunTeamId(context))
+  const projectMembers = new Set(audience.projectMemberIds)
+  const readers = new Set(team.filter(member => audience.projectVisibility === 'public'
+    || isAdminRole(member.role) || projectMembers.has(member.userId)).map(member => member.userId))
+  return [space.createdBy, ...space.memberUserIds].every(id => readers.has(id))
+}
 
 /** Folder names are immediately visible metadata: they have no protected version body. */
 export const assertFolderNamePublication = async (
-  context: BuiltinToolRuntimeContext, space: KnowledgeSpaceRecord,
+  context: BuiltinToolRuntimeContext, space: KnowledgeSpaceRecord, audience: FolderAudience,
 ): Promise<void> => {
   const refuse = () => new Error('This research contains private sources that cannot be put in a folder name here. '
     + 'Use an appropriate private document, or start from sources this Documents audience can read.')
   if (!context.consumedSources) throw new Error('Folder names require the run’s current document source provenance.')
   if (context.consumedSources.privateConversationSources().length) throw refuse()
-  if (!space.ownerAgentId && space.visibility === 'project') {
+  if (await projectAudienceProved(context, space, audience)) {
     await assertProjectWriteDestination(context, { organizationId: space.organizationId, projectId: space.projectId })
     return
   }

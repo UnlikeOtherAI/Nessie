@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { canReadSpace, canWriteSpace, createNativeKnowledgeProvider,
-  ensureKnowledgeFolder, knowledgeFolderAudienceKey } from '@nessie/knowledge'
+  ensureKnowledgeFolder, loadKnowledgeFolderAudience } from '@nessie/knowledge'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildSpaceViewerPrincipal } from './access.js'
 import { resolveKnowledgeAccessViewers } from './knowledge-access-viewers.js'
@@ -29,12 +29,13 @@ export const runKbFolderCreateTool = async (
   if (!destination || !canReadSpace(destination, viewer) || !canWriteSpace(destination, viewer)) {
     throw new Error('The folder or its Documents space is not accessible.')
   }
-  await assertFolderNamePublication(context, destination)
+  const audience = await loadKnowledgeFolderAudience(context.prisma, destination)
+  await assertFolderNamePublication(context, destination, audience)
   const principal = buildSpaceViewerPrincipal(context)
   if (principal.actorType === 'service') throw new Error('Folder creation requires a person or an agent.')
   const { page, space, reused } = await ensureKnowledgeFolder(context.prisma, {
     ...args, organizationId: String(context.channel.organizationId), createdBy: context.agentId,
-    viewer, principal, expectedAudience: knowledgeFolderAudienceKey(destination),
+    viewer, principal, expectedAudience: audience.key,
   })
   recordKnowledgeSpaceRead(context, [space])
   const link = formatNessieResourceLink({ kind: 'document', name: page.title,
