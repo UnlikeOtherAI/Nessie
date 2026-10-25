@@ -18,7 +18,8 @@ test:core-recovery --filter=@nessie/knowledge --filter=@nessie/api
 recovery, stale repair versus a newer edit, preservation of nonempty sources,
 saved-source deletion refusal, the drawer HTTP contract, and a real worker
 pipeline recovering a dead preclaim request before making a model call. It also
-verifies an unrecoverable instruction loss becomes a visible failed run. These
+verifies the existing pending-thread sweep and an unrecoverable instruction
+loss becoming a visible failed run. These
 are fixture proofs; the signed-in production journey is verified separately.
 
 ## Optional product counts

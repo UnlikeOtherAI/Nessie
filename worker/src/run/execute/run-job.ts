@@ -74,6 +74,13 @@ const runJobUnderFence = async (
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
   const { context, message } = admitted
+  // Project routes this physical turn; it is not part of the human authority
+  // receipt. Keep the actor (and its opaque receipt) while replacing only the
+  // ambient session project before funding, provider headers and usage writes.
+  payload.actorContext.tenant = {
+    ...payload.actorContext.tenant,
+    projectId: context.channel.projectId ?? undefined,
+  }
   context.assertHumanAuthority = assertHumanAuthority
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
 

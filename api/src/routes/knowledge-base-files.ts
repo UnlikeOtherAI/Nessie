@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { attributionFromActorContext, recordStorageTransferUsage } from '@nessie/runtime'
+import { attributionFromActorContext } from '@nessie/runtime'
 import {
   coreDocumentFilename,
   isAgentCoreDocumentPage,
