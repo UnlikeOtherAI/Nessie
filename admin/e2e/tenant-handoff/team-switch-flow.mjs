@@ -30,6 +30,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
   const errors = []
   const documents = []
   const screenshots = []
+  let failed = false
   const pending = new Map()
   const failedResources = []
   const safeAddress = request => { const url = new URL(request.url()); return url.origin + url.pathname }
@@ -236,13 +237,14 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     assert.equal(fixture.counters.targetRedemptions, 1)
     await shot('destination-reload')
   } catch (error) {
+    failed = true
     await shot('failure').catch(() => undefined)
     throw error
   } finally {
     // Deliberately omit addresses with queries/fragments, bodies, headers,
     // browser storage and bearer/cookie/proof values from durable evidence.
     await writeFile(resolve(output, `${scenario}-${before ? 'before' : 'after'}-${width}.json`), JSON.stringify({
-      scenario, width, before, documents, counters: fixture.counters, screenshots,
+      scenario, width, before, passed: !failed, documents, counters: fixture.counters, screenshots,
       pendingResources: [...pending.values()], failedResources,
     }, null, 2))
     fixture.close()
