@@ -1,3 +1,4 @@
+import { searchDocumentSections, type DocumentSectionHit } from './document-search.js'
 import { createHash } from 'node:crypto'
 import type { Attachment, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
@@ -85,13 +86,12 @@ export const readDocumentSections = async (
     status: { in: ['pending', 'processing'] },
   } }) > 0
   const take = Math.max(1, Math.min(input.take ?? 1, 10))
-  const where = { extractionId, sectionIndex: { gte: input.section ?? 0 },
-    ...(input.query ? { content: { contains: input.query.replace(/[\\%_]/g, '\\$&'),
-      mode: 'insensitive' as const } } : {}) }
-  const [rows, totalMatches] = await Promise.all([
-    prisma.documentSection.findMany({ where, orderBy: { sectionIndex: 'asc' }, take: take + 1, skip: input.skip ?? 0 }),
-    input.query ? prisma.documentSection.count({ where }) : Promise.resolve(null),
-  ])
+  const where = { extractionId, sectionIndex: { gte: input.section ?? 0 } }
+  const { rows, totalMatches }: { rows: DocumentSectionHit[]; totalMatches: number | null } = input.query
+    ? await searchDocumentSections(prisma, { extractionId, query: input.query, section: input.section ?? 0,
+      take, skip: input.skip ?? 0 })
+    : { rows: await prisma.documentSection.findMany({ where, orderBy: { sectionIndex: 'asc' },
+      take: take + 1, skip: input.skip ?? 0 }), totalMatches: null }
   const visible = rows.slice(0, take)
   const nextSection = rows.length > take ? rows[take]!.sectionIndex
     : extraction.status === 'ready' ? null : (visible.at(-1)?.sectionIndex ?? (input.section ?? 0) - 1) + 1
@@ -100,6 +100,7 @@ export const readDocumentSections = async (
     totalPages: extraction.totalPages, processedPages: extraction.processedPages,
     totalSections: extraction.totalSections, complete: extraction.status === 'ready', nextSection, totalMatches,
     sections: visible.map(row => ({ index: row.sectionIndex, page: row.pageNumber,
-      start: row.startOffset, end: row.endOffset, text: row.content })),
+      start: row.startOffset, end: row.endOffset, text: row.content,
+      ...(row.matchExcerpt ? { matchExcerpt: row.matchExcerpt } : {}) })),
   })
 }

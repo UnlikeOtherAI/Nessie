@@ -165,6 +165,19 @@ runDatabaseTest('normalized indexing matches the legacy projection across Unicod
     await prisma.documentSection.create({ data: { ...section, extractionId: extraction.id } })
     offset = section.endOffset
   }
+  const boundary = await prisma.documentExtraction.create({ data: { organizationId: org.id,
+    attachmentId: file.id, sourceKey: randomUUID(), revision: 'boundary', status: 'ready', totalSections: 2 } })
+  const boundaryText = `${'x'.repeat(5_997)}invoice 100%_Číslo tail`
+  await prisma.documentSection.createMany({ data: [...documentTextSections(boundaryText)].map(section =>
+    ({ ...section, extractionId: boundary.id })) })
+  const crossed = await readDocumentSections(prisma, boundary.id, { query: 'invoice 100%_Číslo' })
+  assert.equal(crossed.totalMatches, 1)
+  assert.equal(crossed.sections[0]!.index, 0)
+  assert.match(crossed.sections[0]!.matchExcerpt!, /invoice 100%_Číslo/)
+  assert.equal(crossed.sections[0]!.text, boundaryText.slice(0, 6_000), 'search must retain exact original section text')
+  const nextOnly = await readDocumentSections(prisma, boundary.id, { query: '100%_Číslo' })
+  assert.equal(nextOnly.totalMatches, 1, 'a match wholly in the next section must not count twice')
+  assert.equal(nextOnly.sections[0]!.index, 1)
   const normalized = fragments.join('').replace(/\r\n?/g, '\n').replace(/[\t\f\v ]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n').trim()
   for (const max of [1, 5, 9, 500_000]) {
