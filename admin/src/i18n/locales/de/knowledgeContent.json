@@ -234,5 +234,18 @@
   "unarchiveFolderExists": "Ein Ordner namens „{{title}}“ ist hier bereits vorhanden. Benenne ihn um oder verschiebe ihn und versuche es erneut.",
   "preview": "Vorschau",
   "hidePreview": "Vorschau schließen",
-  "previewArchiveEntry": "Vorschau von {{title}}"
+  "previewArchiveEntry": "Vorschau von {{title}}",
+  "workbook": {
+    "preview": "Arbeitsmappenvorschau",
+    "row": "Zeile",
+    "worksheet": "Tabellenblatt",
+    "goToRow": "Gehe zu Zeile",
+    "go": "Los",
+    "originalHelp": "Hier sehen Sie die Originaldatei. Ein Stapelauftrag verarbeitet die Zeilen und speichert Fortschritt und Rechercheergebnisse. Beim Herunterladen erhalten Sie immer die hochgeladene Arbeitsmappe.",
+    "loadError": "Die Arbeitsmappe konnte nicht geöffnet werden. Versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "range": "Zeilen {{first}}–{{last}} von {{total}}",
+    "rangeUnknown": "Zeilen {{first}}–{{last}}",
+    "process": "Zeilen verarbeiten"
+  }
 }

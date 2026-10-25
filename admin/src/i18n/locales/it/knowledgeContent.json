@@ -234,5 +234,18 @@
   "unarchiveFolderExists": "Qui esiste già una cartella chiamata «{{title}}». Rinominala o spostala e riprova.",
   "preview": "Anteprima",
   "hidePreview": "Nascondi anteprima",
-  "previewArchiveEntry": "Anteprima di {{title}}"
+  "previewArchiveEntry": "Anteprima di {{title}}",
+  "workbook": {
+    "preview": "Anteprima della cartella di lavoro",
+    "row": "Riga",
+    "worksheet": "Foglio",
+    "goToRow": "Vai alla riga",
+    "go": "Vai",
+    "originalHelp": "Qui può sfogliare il file originale. Elabori le righe con un processo batch per conservare avanzamento e risultati della ricerca. Il download restituisce sempre la cartella di lavoro caricata.",
+    "loadError": "Impossibile aprire la cartella di lavoro. Riprovi.",
+    "retry": "Riprova",
+    "range": "Righe {{first}}–{{last}} di {{total}}",
+    "rangeUnknown": "Righe {{first}}–{{last}}",
+    "process": "Elabora righe"
+  }
 }

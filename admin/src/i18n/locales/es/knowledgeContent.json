@@ -234,5 +234,18 @@
   "unarchiveFolderExists": "Ya hay una carpeta llamada «{{title}}» aquí. Cámbiale el nombre o muévela y vuelve a intentarlo.",
   "preview": "Vista previa",
   "hidePreview": "Ocultar vista previa",
-  "previewArchiveEntry": "Vista previa de {{title}}"
+  "previewArchiveEntry": "Vista previa de {{title}}",
+  "workbook": {
+    "preview": "Vista previa del libro",
+    "row": "Fila",
+    "worksheet": "Hoja",
+    "goToRow": "Ir a la fila",
+    "go": "Ir",
+    "originalHelp": "Aquí puede ver el archivo original. Procese las filas con un trabajo por lotes para guardar el progreso y los resultados de la investigación. La descarga siempre conserva el libro que subió.",
+    "loadError": "No se pudo abrir el libro. Inténtelo de nuevo.",
+    "retry": "Reintentar",
+    "range": "Filas {{first}}–{{last}} de {{total}}",
+    "rangeUnknown": "Filas {{first}}–{{last}}",
+    "process": "Procesar filas"
+  }
 }

@@ -234,5 +234,18 @@
   "unarchiveFolderExists": "A folder called “{{title}}” already exists here. Rename or move it, then try again.",
   "preview": "Preview",
   "hidePreview": "Hide preview",
-  "previewArchiveEntry": "Preview {{title}}"
+  "previewArchiveEntry": "Preview {{title}}",
+  "workbook": {
+    "preview": "Workbook preview",
+    "row": "Row",
+    "worksheet": "Worksheet",
+    "goToRow": "Go to row",
+    "go": "Go",
+    "originalHelp": "Browse the original file here. Process rows with a Batch Job to keep progress and research results. Download always gives you the uploaded workbook.",
+    "loadError": "Could not open this workbook. Try again.",
+    "retry": "Try again",
+    "range": "Rows {{first}}–{{last}} of {{total}}",
+    "rangeUnknown": "Rows {{first}}–{{last}}",
+    "process": "Process rows"
+  }
 }
