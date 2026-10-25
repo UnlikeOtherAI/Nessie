@@ -1,0 +1,228 @@
+import assert from 'node:assert/strict'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+
+export const APP = 'https://nessie.test'
+export const SOURCE_ORIGIN = 'https://rafiki.nessie.test'
+export const TARGET_ORIGIN = 'https://unlikeotherai.nessie.test'
+export const SOURCE_URL = `${SOURCE_ORIGIN}/rafiki/channels`
+export const TARGET_URL = `${TARGET_ORIGIN}/unlikeotherai/channels`
+export const API = 'https://api.nessie.test'
+export const PROVIDER = 'https://identity.nessie.test'
+export const SLOT_A = '0123456789abcdef'
+const SLOT_B = 'fedcba9876543210'
+export const USER_A = ids.user
+const USER_B = ids.maya
+const LOCAL_TARGET = '99999999-9999-4999-8999-999999999999'
+const SOURCE = { organizationId: 'org-fixture', teamId: 'team-rafiki', label: 'Rafiki' }
+export const TARGET = { organizationId: 'org-fixture', teamId: 'team-unlikeotherai', label: 'UnlikeOtherAI' }
+const token = (sub, team) => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
+  sub, team, exp: Math.floor(Date.now() / 1000) + 3600,
+})).toString('base64url')}.fixture`
+const SOURCE_TOKEN = token(USER_A, ids.team)
+const TARGET_TOKEN = token(USER_A, LOCAL_TARGET)
+const OTHER_TOKEN = token(USER_B, ids.billingTeam)
+const deferred = () => {
+  let release
+  const promise = new Promise(resolve => { release = resolve })
+  return { promise, release }
+}
+
+/** Real documents and UI; only the API and provider boundary are synthetic. */
+export const installTeamSwitchFixture = async ({ context, scenario, before, proxy }) => {
+  const counters = { sourceSwitches: 0, canonicalSwitches: 0, sourceHandoffs: 0, targetHandoffs: 0,
+    sourceRedemptions: 0, targetRedemptions: 0, authorizations: 0, exchanges: 0,
+    unrelatedReads: 0, revocations: 0, wrongTeamReads: 0, prematureTargetHandoffs: 0 }
+  const gates = Object.fromEntries(['switch', 'sourceMint', 'source', 'targetLookup', 'exchange', 'target']
+    .map(name => [name, { started: deferred(), finish: deferred() }]))
+  const hold = async name => { gates[name].started.release(); await gates[name].finish.promise }
+  let authorized = false
+  let closing = false
+  const sourceProof = 'synthetic-source-handoff'
+  const targetProof = 'synthetic-target-handoff'
+  const productFor = (team, other = false) => createSidebarMenuFixtures({ session: me => ({ ...me,
+    auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
+    user: { ...me.user, id: other ? USER_B : USER_A, displayName: other ? 'Other account' : 'Selected person' },
+    context: { ...me.context, teamId: team === 'target' ? LOCAL_TARGET : ids.team },
+    uoaTeams: other ? [{ organizationId: 'other-org', teamId: 'other-team', label: 'Other team', active: true }]
+      : [{ ...SOURCE, active: team === 'source' }, { ...TARGET, active: team === 'target' }],
+  }) })
+  const sourceProduct = productFor('source')
+  const targetProduct = productFor('target')
+  const otherProduct = productFor('source', true)
+  const payload = target => ({ token: target ? TARGET_TOKEN : SOURCE_TOKEN,
+    me: (target ? targetProduct : sourceProduct).me(), accountSlot: SLOT_A })
+  const cors = request => ({ 'access-control-allow-origin': request.headers().origin ?? APP,
+    'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'authorization,content-type,x-nessie-account-slot',
+    'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS' })
+  const json = (route, data) => route.fulfill({ json: { data }, headers: cors(route.request()) })
+  const refuse = (route, code = 'INTERACTION_REQUIRED', status = 403) => route.fulfill({ status,
+    json: { error: { code, message: 'This team could not be opened.' } }, headers: cors(route.request()) })
+  const sourceRequest = headers => {
+    assert.ok(headers.authorization === `Bearer ${SOURCE_TOKEN}`, 'request must retain the selected source bearer')
+    assert.equal(headers['x-nessie-account-slot'], SLOT_A)
+    assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=source-family-cookie`), 'selected source cookie is required')
+  }
+  await context.addCookies([SLOT_A, SLOT_B].map((slot, index) => ({ name: `nessie_refresh_${slot}`,
+    value: index ? 'other-family-cookie' : 'source-family-cookie', domain: 'api.nessie.test', path: '/api/auth',
+    secure: true, httpOnly: true, sameSite: 'None' })))
+  await context.addInitScript(({ app, source, target, a, b, slotA, slotB, automatic }) => {
+    if (sessionStorage.getItem('team-switch-fixture-seeded')) return
+    sessionStorage.setItem('team-switch-fixture-seeded', '1')
+    const held = location.origin === app ? { token: b, slot: slotB }
+      : location.origin === source || automatic && location.origin === target ? { token: a, slot: slotA } : null
+    if (!held) return
+    localStorage.setItem('nessie.admin.token', held.token)
+    localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token: held.token, mode: 'renewable' }))
+    localStorage.setItem('nessie.admin.account-slot', JSON.stringify(held))
+  }, { app: APP, source: SOURCE_ORIGIN, target: TARGET_ORIGIN, a: SOURCE_TOKEN, b: OTHER_TOKEN,
+    slotA: SLOT_A, slotB: SLOT_B, automatic: scenario === 'tenant-switch-hostgate' })
+  await context.route('**/*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin === API) {
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(request) })
+      const headers = await request.allHeaders()
+      const path = url.pathname
+      if (request.method() === 'DELETE' && path.startsWith('/api/auth/') || /\/auth\/(logout|.*session-end)$/.test(path)) {
+        counters.revocations++
+        return refuse(route, 'UNEXPECTED_SOURCE_REVOCATION')
+      }
+      if (headers.authorization === `Bearer ${OTHER_TOKEN}`) counters.unrelatedReads++
+      if (path === '/api/auth/me') {
+        if (headers.authorization === `Bearer ${SOURCE_TOKEN}`) return json(route, sourceProduct.me())
+        if (headers.authorization === `Bearer ${TARGET_TOKEN}`) return json(route, targetProduct.me())
+        if (headers.authorization === `Bearer ${OTHER_TOKEN}`) return json(route, otherProduct.me())
+        return refuse(route, 'AUTH_REQUIRED', 401)
+      }
+      if (path === '/api/auth/uoa/team') {
+        sourceRequest(headers)
+        assert.deepEqual(request.postDataJSON(), { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        if (headers.origin === APP) counters.canonicalSwitches++
+        else { counters.sourceSwitches++; await hold('switch') }
+        return refuse(route)
+      }
+      if (path === '/api/auth/tenant-handoff') {
+        const destination = request.postDataJSON().targetOrigin
+        if (headers.authorization === `Bearer ${OTHER_TOKEN}`) return refuse(route, 'HANDOFF_TARGET_UNAVAILABLE')
+        if (destination === APP) {
+          sourceRequest(headers)
+          counters.sourceHandoffs++
+          await hold('sourceMint')
+          return json(route, { proof: sourceProof })
+        }
+        assert.equal(destination, TARGET_ORIGIN)
+        if (!authorized) { counters.prematureTargetHandoffs++; return refuse(route, 'HANDOFF_TARGET_UNAVAILABLE') }
+        assert.ok(headers.authorization === `Bearer ${TARGET_TOKEN}`, 'target handoff requires the fresh target bearer')
+        assert.equal(headers['x-nessie-account-slot'], SLOT_A)
+        assert.equal(authorized, true)
+        counters.targetHandoffs++
+        return json(route, { proof: targetProof })
+      }
+      if (path === '/api/auth/refresh') {
+        const body = request.postDataJSON()
+        if (body?.handoff === sourceProof) {
+          assert.equal(headers.origin, APP)
+          assert.equal(headers['x-nessie-account-slot'], undefined)
+          assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=source-family-cookie`))
+          assert.equal(new URL(request.frame().url()).hash, '')
+          counters.sourceRedemptions++
+          await hold('source')
+          return json(route, payload(false))
+        }
+        if (body?.handoff === targetProof) {
+          assert.equal(headers.origin, TARGET_ORIGIN)
+          assert.equal(headers['x-nessie-account-slot'], undefined)
+          assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=source-family-cookie`))
+          assert.equal(authorized, true)
+          assert.equal(new URL(request.frame().url()).hash, '')
+          counters.targetRedemptions++
+          await hold('target')
+          return json(route, payload(true))
+        }
+        return refuse(route, 'UNEXPECTED_AMBIENT_REFRESH', 401)
+      }
+      if (path === '/api/auth/providers/uoa/authorize') {
+        assert.equal(headers.origin, APP)
+        assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
+        assert.equal(url.searchParams.get('teamHint'), TARGET.teamId)
+        assert.equal(url.searchParams.get('redirectUri'), `${APP}/login`)
+        if (!before) {
+          const pinned = await request.frame().evaluate(() => {
+            const held = JSON.parse(sessionStorage.getItem('nessie.pendingExternalAuth'))
+            return { sourceUserId: held?.sourceUserId, targetTeam: held?.targetTeam }
+          })
+          assert.equal(pinned.sourceUserId, USER_A, 'PKCE must pin the selected person before leaving')
+          assert.deepEqual(pinned.targetTeam, { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        }
+        counters.authorizations++
+        return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
+      }
+      if (path === '/api/auth/session') {
+        sourceRequest(headers)
+        assert.deepEqual(request.postDataJSON().expectedTeam, { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        counters.exchanges++
+        await hold('exchange')
+        if (scenario === 'tenant-switch-refused') return refuse(route, 'TEAM_SWITCH_ACCOUNT_MISMATCH')
+        authorized = true
+        return json(route, payload(true))
+      }
+      if (path === '/api/hosts/resolve') {
+        const hostname = url.searchParams.get('host')
+        return json(route, hostname === new URL(APP).hostname ? { kind: null, signInOrigin: APP }
+          : { kind: 'organisation', signInOrigin: APP, teamHostBaseDomain: 'nessie.test', organisation: {
+            externalOrgId: SOURCE.organizationId, name: hostname === new URL(SOURCE_ORIGIN).hostname ? SOURCE.label : TARGET.label,
+            slug: hostname === new URL(SOURCE_ORIGIN).hostname ? 'rafiki' : 'unlikeotherai' } })
+      }
+      if (path === '/api/hosts/team') {
+        const target = url.searchParams.get('host') === new URL(TARGET_ORIGIN).hostname
+        if (target && headers.origin === APP && !authorized && headers.authorization === `Bearer ${SOURCE_TOKEN}`) {
+          await hold('targetLookup')
+        }
+        const unavailable = target && headers.origin === APP && scenario === 'tenant-switch-no-membership'
+        const held = headers.authorization === `Bearer ${OTHER_TOKEN}` || unavailable ? null : target ? TARGET : SOURCE
+        return json(route, { team: held ? { externalOrgId: held.organizationId, externalTeamId: held.teamId } : null })
+      }
+      if (path === '/api/hosts/address') {
+        if (scenario === 'tenant-switch-address-null') return json(route, { url: null })
+        return json(route, { url: `${TARGET_ORIGIN}/unlikeotherai` })
+      }
+      if (headers.origin === TARGET_ORIGIN && /\/api\/(channels|projects|threads)(\/|$)/.test(path)
+        && headers.authorization !== `Bearer ${TARGET_TOKEN}`) counters.wrongTeamReads++
+      const product = headers.authorization === `Bearer ${TARGET_TOKEN}` ? targetProduct : sourceProduct
+      return product.respond({ request: () => request, fulfill: options => route.fulfill({ ...options,
+        headers: { ...options.headers, ...cors(request) } }) })
+    }
+    if (url.origin === PROVIDER) {
+      const params = new URLSearchParams({ state: url.searchParams.get('state') })
+      params.set(scenario === 'tenant-switch-cancel' ? 'error' : 'code',
+        scenario === 'tenant-switch-cancel' ? 'access_denied' : 'fixture-code')
+      return route.fulfill({ contentType: 'text/html', body:
+        `<h1>Identity provider fixture</h1><a href="${APP}/login?${params}">Continue</a>` })
+    }
+    if ([APP, SOURCE_ORIGIN, TARGET_ORIGIN].includes(url.origin)) {
+      try { return await proxy(route) } catch (error) {
+        if (!closing) throw error
+        return route.abort().catch(() => undefined)
+      }
+    }
+    return route.abort()
+  })
+  return { counters, gates,
+    waitForSourceTargetReply: page => page.waitForResponse(response => {
+      const url = new URL(response.url())
+      return url.pathname === '/api/hosts/team' && response.request().headers().authorization === `Bearer ${SOURCE_TOKEN}`
+        && response.request().headers().origin === APP
+    }),
+    adoptOtherAccount: page => page.evaluate(({ token, slot }) => {
+      const oldValue = localStorage.getItem('nessie.admin.token')
+      localStorage.setItem('nessie.admin.account-slot', JSON.stringify({ token, slot }))
+      localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token, mode: 'renewable' }))
+      localStorage.setItem('nessie.admin.token', token)
+      window.dispatchEvent(new StorageEvent('storage', { key: 'nessie.admin.token', oldValue,
+        newValue: token, storageArea: localStorage }))
+    }, { token: OTHER_TOKEN, slot: SLOT_B }),
+    close: () => {
+      closing = true
+      for (const gate of Object.values(gates)) gate.finish.release()
+    } }
+}
