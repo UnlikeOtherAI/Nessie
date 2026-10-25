@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream'
+import { StringDecoder } from 'node:string_decoder'
 import ExcelJS from 'exceljs'
 import Unzipper from 'unzipper'
 import { TASK_SET_SOURCE_LIMITS, TaskSetSourceError } from './task-set-records.js'
@@ -31,6 +32,7 @@ const openExcelReader = async (path: string) => {
     const entry = entries.get(name)
     if (!entry) throw new TaskSetSourceError('invalid_input', `The workbook is missing ${name}.`)
     const raw = entry.stream()
+    const decoder = new StringDecoder('utf8')
     const input = Readable.from((async function* () {
       for await (const chunk of raw) {
         const bytes = Buffer.from(chunk as Uint8Array)
@@ -42,8 +44,10 @@ const openExcelReader = async (path: string) => {
         if (expanded > TASK_SET_SOURCE_LIMITS.expandedBytes) {
           throw new TaskSetSourceError('input_too_large', 'The expanded workbook exceeds the source byte limit.')
         }
-        yield bytes
+        yield decoder.write(bytes)
       }
+      const tail = decoder.end()
+      if (tail) yield tail
     })())
     try { return await consume(input) } finally { input.destroy(); raw.destroy() }
   }
@@ -105,6 +109,9 @@ export async function* readTaskSetExcelRows(path: string, selectedSheet: string)
   const entry = entries.get(`xl/${target}`)
   if (!entry) throw new TaskSetSourceError('invalid_input', 'The selected worksheet XML is missing.')
   const raw = entry.stream()
+  // ExcelJS decodes each Buffer independently. Carry incomplete UTF-8 between
+  // inflater chunks ourselves so a multibyte character never becomes U+FFFD.
+  const decoder = new StringDecoder('utf8')
   const input = Readable.from((async function* () {
     for await (const chunk of raw) {
       const bytes = Buffer.from(chunk as Uint8Array)
@@ -115,8 +122,10 @@ export async function* readTaskSetExcelRows(path: string, selectedSheet: string)
       if (expanded - rowStart > TASK_SET_SOURCE_LIMITS.recordBytes) {
         throw new TaskSetSourceError('input_too_large', 'A worksheet row exceeds the source text limit.')
       }
-      yield bytes
+      yield decoder.write(bytes)
     }
+    const tail = decoder.end()
+    if (tail) yield tail
   })(), { highWaterMark: 1 })
   try {
     const sheet = parser._parseWorksheet(input, number)[Symbol.iterator]().next().value

@@ -151,6 +151,8 @@ These are parser admission budgets, not editable-workbook limits. A selected row
 range stops the reader when it reaches the range's end. Preview responses contain
 at most 100 rows and 4 MiB of cell text, and repeat the page, exact-version and source
 disclosure checks used by downloading the same file. Original bytes are unchanged.
+The shared reader carries partial UTF-8 characters between inflater chunks before
+handing text to ExcelJS, preserving non-ASCII values at every chunk boundary.
 
 ## Annotated original columns
 
