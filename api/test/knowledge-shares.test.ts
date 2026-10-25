@@ -420,6 +420,7 @@ dbTest('the share routes refuse what is not a personal document, not a member, o
       url: `/api/knowledge-base/spaces/${seeded.personalSpaceId}/pages`,
       payload: { title: 'Notes', body: '<p>Mine</p>' },
     })
+    assert.equal(personal.statusCode, 201, personal.body)
     const personalId = dataOf<{ id: string }>(personal).id
 
     const projectPage = await as('owner', {
