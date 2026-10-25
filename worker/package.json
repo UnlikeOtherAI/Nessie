@@ -14,7 +14,7 @@
     }
   },
   "scripts": {
-    "test:document-extraction": "node --test --test-concurrency=1 --import tsx test/document-extraction.test.ts test/document-ocr.test.ts test/pdf-text.test.ts test/knowledge-extract.test.ts src/run/pa-tools/attachment-pdf.test.ts src/run/pa-tools/attachment-text.test.ts",
+    "test:document-extraction": "node --test --test-concurrency=1 --import tsx test/document-extraction.test.ts test/document-ocr.test.ts test/pdf-text.test.ts test/knowledge-extract.test.ts src/run/pa-tools/attachment-pdf.test.ts src/run/pa-tools/attachment-text.test.ts src/run/pa-tools/knowledge.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx src/run/mention-people.test.ts test/mention-alerts.test.ts test/db/run-completion-recovery.test.ts",
     "test:calls": "node --test --test-concurrency=1 --import tsx test/call-ring-dispatch.test.ts test/db/call-lifecycle.test.ts test/db/call-agent-tools.test.ts",
     "test:board-source-authority": "node --test --test-concurrency=1 --import tsx test/board-source-attempt-state-db.test.ts test/board-source-sync-activity.test.ts test/board-source-managed-schema.test.ts test/board-source-contention.test.ts test/board-source-webhook-secrets.test.ts test/db/board-source-worker-lifecycle.test.ts test/db/board-source-scheduling.test.ts",

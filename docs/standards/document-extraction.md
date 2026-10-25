@@ -3,6 +3,9 @@
 Documents owns uploaded files. Its existing upload/version flow queues
 `knowledge.extract` for indexing; agents read the same stored files through
 `attachment_read` from chat, ticket files, downloads and saved mail attachments.
+`kb_page_read` opens an admitted file version directly through these same readers,
+with its existing character ranges and continuation offset. It never sends a
+knowledge file through the generic attachment route, which denies space-owned bytes.
 The existing attachment admission and source-provenance checks run before bytes
 are opened. There is no separate document-upload surface or identity store.
 
