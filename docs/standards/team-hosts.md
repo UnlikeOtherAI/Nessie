@@ -453,6 +453,14 @@ Ordinary canonical login without a tenant return stays unscoped. The saved confi
 URL remains valid for renewal; a later deliberate team switch remains available.
 Enterprise intents keep their exact registered configuration and owning UOA scope.
 
+The authenticated `GET /api/hosts/team` and `GET /api/hosts/address` routes use
+the existing identity-bound HTTP request read scope. Admission still validates
+original assurance and current selected-team authority; profile hydration and
+the handler's directory read reuse that request's exact UOA `/org/me` answer.
+The scope retires when the response ends. A later request checks UOA again,
+including after revocation; POST requests and handoff issuance gain no reuse.
+Public address resolution remains separate from membership admission.
+
 Targeted reauthorization pins the existing source account's stable user reference
 beside the target in pending PKCE state. The reference is local attempt state,
 never an authorize parameter, credential, profile copy or replacement for API
