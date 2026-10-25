@@ -11,7 +11,9 @@ export const createAdminProxy = context => {
     if (source && active >= 8) await new Promise(done => waiting.push(done))
     if (source) active++
     try {
-      const response = await context.request.get(`${ADMIN_URL}${url.pathname}${url.search}`, { timeout: 120_000 })
+      const response = await context.request.get(`${ADMIN_URL}${url.pathname}${url.search}`, {
+        timeout: 120_000, maxRetries: 2,
+      })
       return await route.fulfill({ response })
     } finally { if (source) { active--; waiting.shift()?.() } }
   }
