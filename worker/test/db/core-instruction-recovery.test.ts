@@ -23,7 +23,8 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
   const { fileServiceFor } = await import('../../src/run/file-service.js')
-  const { recoverUnstartedCoreRuns } = await import('../../src/control/core-instruction-recovery.js')
+  const { recoverUnstartedCoreRuns } = await import('../../src/run/core-instruction-recovery.js')
+  const { sweepPendingThreadMessages } = await import('../../src/run/thread-serialization.js')
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
   const scope = await seedScope(prisma, 'core-source-recovery')
@@ -67,7 +68,7 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
         status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
       if (condition.live) await prisma.queueJob.create({ data: { topic: 'run.execute', payload: other.payload } })
     }
-    await Promise.all([recoverUnstartedCoreRuns(prisma), recoverUnstartedCoreRuns(prisma)])
+    await Promise.all([sweepPendingThreadMessages(prisma), sweepPendingThreadMessages(prisma)])
     const recovered = await prisma.queueJob.findMany({ where: {
       idempotencyKey: `run-core-source-recovery:${pending.runId}`,
     } })

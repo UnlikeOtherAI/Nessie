@@ -77,7 +77,7 @@ from HTML, a model, or legacy text. Instruction admission runs inside the run
 job's normal failure boundary before any model or tool dispatch, so an
 unrecoverable source produces a failed run and its normal notice.
 
-The worker automatically readmits each historical pending run once when its
+The existing worker pending-thread sweep readmits each historical pending run once when its
 original `run.execute` job died on a missing Markdown attachment before any
 executor claim or core snapshot. It keeps the dead job, original payload,
 authority and model lane. Existing live jobs, started runs, Stop requests and

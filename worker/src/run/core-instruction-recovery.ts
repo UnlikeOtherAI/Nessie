@@ -48,18 +48,3 @@ export const recoverUnstartedCoreRuns = async (prisma: PrismaClient, limit = 20)
   return recovered
 }
 
-export const startCoreInstructionRecoverySweep = (deps: {
-  prisma: PrismaClient; abortSignal: AbortSignal
-}): (() => void) => {
-  let inFlight = false
-  const tick = async () => {
-    if (inFlight || deps.abortSignal.aborted) return
-    inFlight = true
-    try { await recoverUnstartedCoreRuns(deps.prisma) }
-    catch (error) { console.error('[worker.core-source-recovery] failed', error) }
-    finally { inFlight = false }
-  }
-  const timer = setInterval(() => { void tick() }, 60_000)
-  void tick()
-  return () => clearInterval(timer)
-}
