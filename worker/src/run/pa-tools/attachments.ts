@@ -8,9 +8,9 @@ import { markUnknownPrivateConversationChannels } from '../execute/private-conve
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildVisibleChannelWhere, resolveRunTeamId } from './access.js'
 import { readPdfContent } from './attachment-pdf.js'
-import { createDocumentOcr } from '../../documents/mistral-ocr.js'
 import { extractOfficeText } from '../../documents/office-text.js'
 import { readDocumentBytes } from '../../documents/source.js'
+import { toolDocumentOcr } from './document-ocr.js'
 import { parseAttachmentTextRange, readAttachmentText, type AttachmentTextRange } from './attachment-text.js'
 import { admitAttachmentRead } from './attachment-read-access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
@@ -234,20 +234,7 @@ export const runAttachmentReadTool = async (
   }
   if (isPdf) {
     const bytes = await readDocumentBytes(opened.stream)
-    const ocr = createDocumentOcr({
-      attribution: attributionFromActorContext(context.actorContext, {
-        agentId: context.agentId, agentKind: context.agentKind, runId: context.run.id,
-      }),
-      ledgerIdentity: context.ledgerIdentity,
-      toolCallId: context.toolCallId ?? '',
-      signal: context.signal,
-    })
-    return answer(await readPdfContent(bytes, async (source, pages) => {
-      if (context.runContext?.run.personalInferenceSnapshot != null) {
-        throw new Error('This private inference source cannot send document bytes to external OCR.')
-      }
-      return ocr(source, pages)
-    }), bytes.byteLength)
+    return answer(await readPdfContent(bytes, toolDocumentOcr(context)), bytes.byteLength)
   }
   if (isDocument) {
     const bytes = await readDocumentBytes(opened.stream)
