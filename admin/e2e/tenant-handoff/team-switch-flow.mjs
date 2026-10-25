@@ -117,6 +117,9 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
       assert.ok(fixture.counters.unrelatedReads > 0, 'base automatic entry loses source-account provenance')
       assert.equal(fixture.counters.sourceHandoffs, 0)
       assert.equal(fixture.counters.authorizations, 0)
+      assert.equal(fixture.counters.revocations, 0)
+      assert.equal(fixture.counters.wrongTeamReads, 0)
+      assert.deepEqual(errors, [])
       return
     }
     await waitForGate(fixture.gates.sourceMint, 'source handoff')
@@ -153,6 +156,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
       assert.equal(fixture.counters.targetHandoffs, 0)
       assert.equal(fixture.counters.revocations, 0)
       assert.equal(fixture.counters.wrongTeamReads, 0)
+      assert.deepEqual(errors, [])
       await shot('stale-target-answer-ignored')
       return
     }
