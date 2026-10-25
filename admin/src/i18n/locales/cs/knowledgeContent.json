@@ -263,7 +263,8 @@
     "dossier": "Profil",
     "open": "Otevřít",
     "preparingCopy": "Příprava kopie…",
-    "progressColumns": "Source row je číslo řádku v původním souboru Excel včetně záhlaví na řádku 1. Research status přijímá hodnoty Not started, Researching, Completed, Duplicate, Retry, Blocked nebo Skipped."
+    "progressColumns": "Source row je číslo řádku v původním souboru Excel včetně záhlaví na řádku 1. Research status přijímá hodnoty Not started, Researching, Completed, Duplicate, Retry, Blocked nebo Skipped.",
+    "empty": "Tento list je prázdný."
   },
   "documentPicker": {
     "loadError": "Dokumenty nelze načíst.",

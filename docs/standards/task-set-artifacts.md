@@ -135,6 +135,8 @@ destination/source refusal, and mailbox lineage through real run enqueueing.
 An uploaded `.xlsx` remains a Documents file, with its exact original download
 and version history. Opening it displays the selected worksheet in bounded row
 pages, with Excel row and column positions, a worksheet picker and a row jump.
+Changing worksheet or page clears the row-jump draft. Empty worksheets show an
+explicit empty state and disable the row jump.
 The pane's **Process rows** action opens the existing Batch Job setup pinned to
 that exact page/version; importing into an editable IronCalc workbook remains a
 separate action with its own smaller limits. Previewing never evaluates a formula,

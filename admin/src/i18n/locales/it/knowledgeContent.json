@@ -263,7 +263,8 @@
     "dossier": "Profilo",
     "open": "Apri",
     "preparingCopy": "Preparazione della copia…",
-    "progressColumns": "Source row indica il numero di riga nel file Excel originale, inclusa la riga di intestazione 1. Research status accetta Not started, Researching, Completed, Duplicate, Retry, Blocked o Skipped."
+    "progressColumns": "Source row indica il numero di riga nel file Excel originale, inclusa la riga di intestazione 1. Research status accetta Not started, Researching, Completed, Duplicate, Retry, Blocked o Skipped.",
+    "empty": "Questo foglio è vuoto."
   },
   "documentPicker": {
     "loadError": "Impossibile caricare i documenti.",
