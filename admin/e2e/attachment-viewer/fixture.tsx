@@ -8,6 +8,7 @@ import { MessageAttachments } from '../../src/components/shared/MessageAttachmen
 import { EmailMessageAttachments } from '../../src/components/features/mailbox/EmailMessageAttachments'
 import { useAttachmentViewer } from '../../src/components/shared/AttachmentViewer'
 import { ChannelMessageRow } from '../../src/components/features/channels/ChannelMessageRow'
+import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
 import { FileNodeViewer } from '../../src/components/features/knowledge/FileNodeViewer'
 import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
@@ -58,8 +59,8 @@ const Fixture = () => {
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const [activeActions, setActiveActions] = useState<string | null>(null)
   if (new URLSearchParams(location.search).has('documents')) return (
-    <div className="h-screen"><FileNodeViewer canWrite={false} onOpenHistory={() => undefined}
-      onUploadVersion={() => undefined} page={documentPage} /></div>
+    <KnowledgeProvider spaceId={documentPage.spaceId}><div className="h-screen"><FileNodeViewer screen canWrite={false} onOpenHistory={() => undefined}
+      onUploadVersion={() => undefined} page={documentPage} /></div></KnowledgeProvider>
   )
   return (
     <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
