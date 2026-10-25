@@ -241,7 +241,7 @@
     "worksheet": "Tabellenblatt",
     "goToRow": "Gehe zu Zeile",
     "go": "Los",
-    "originalHelp": "Hier sehen Sie die Originaldatei. Ein Stapelauftrag verarbeitet die Zeilen und speichert Fortschritt und Rechercheergebnisse. Beim Herunterladen erhalten Sie immer die hochgeladene Arbeitsmappe.",
+    "originalHelp": "Hier sehen Sie die hochgeladene Arbeitsmappe. Verknüpfen Sie eine Fortschrittstabelle, um Recherchefortschritte zu sehen, oder wählen Sie Zeilen verarbeiten für einen Stapelauftrag. Die Originaldatei bleibt unverändert.",
     "loadError": "Die Arbeitsmappe konnte nicht geöffnet werden. Versuchen Sie es erneut.",
     "retry": "Erneut versuchen",
     "range": "Zeilen {{first}}–{{last}} von {{total}}",
@@ -262,7 +262,8 @@
     "crm": "CRM",
     "dossier": "Profil",
     "open": "Öffnen",
-    "preparingCopy": "Kopie wird vorbereitet…"
+    "preparingCopy": "Kopie wird vorbereitet…",
+    "progressColumns": "Source row ist die Zeilennummer in der Originaldatei, einschließlich Kopfzeile 1. Research status akzeptiert Not started, Researching, Completed, Duplicate, Retry, Blocked oder Skipped."
   },
   "documentPicker": {
     "loadError": "Dokumente konnten nicht geladen werden.",

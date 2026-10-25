@@ -241,7 +241,7 @@
     "worksheet": "List",
     "goToRow": "Přejít na řádek",
     "go": "Přejít",
-    "originalHelp": "Zde procházíte původní soubor. Dávková úloha zpracuje řádky a uchová postup i výsledky průzkumu. Stažením vždy získáte nahraný sešit.",
+    "originalHelp": "Zde procházíte nahraný sešit. Propojte tabulku postupu, abyste viděli průběh průzkumu, nebo zvolte Zpracovat řádky a vytvořte dávkovou úlohu. Původní soubor zůstává beze změny.",
     "loadError": "Sešit se nepodařilo otevřít. Zkuste to znovu.",
     "retry": "Zkusit znovu",
     "range": "Řádky {{first}}–{{last}} z {{total}}",
@@ -262,7 +262,8 @@
     "crm": "CRM",
     "dossier": "Profil",
     "open": "Otevřít",
-    "preparingCopy": "Příprava kopie…"
+    "preparingCopy": "Příprava kopie…",
+    "progressColumns": "Source row je číslo řádku v původním souboru Excel včetně záhlaví na řádku 1. Research status přijímá hodnoty Not started, Researching, Completed, Duplicate, Retry, Blocked nebo Skipped."
   },
   "documentPicker": {
     "loadError": "Dokumenty nelze načíst.",

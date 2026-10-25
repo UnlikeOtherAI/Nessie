@@ -241,7 +241,7 @@
     "worksheet": "Worksheet",
     "goToRow": "Go to row",
     "go": "Go",
-    "originalHelp": "Browse the original file here. Process rows with a Batch Job to keep progress and research results. Download always gives you the uploaded workbook.",
+    "originalHelp": "Browse the uploaded workbook here. Link a progress spreadsheet to see research updates, or choose Process rows to create a Batch Job. The original file stays unchanged.",
     "loadError": "Could not open this workbook. Try again.",
     "retry": "Try again",
     "range": "Rows {{first}}–{{last}} of {{total}}",
@@ -262,7 +262,8 @@
     "crm": "CRM",
     "dossier": "Dossier",
     "open": "Open",
-    "preparingCopy": "Preparing copy…"
+    "preparingCopy": "Preparing copy…",
+    "progressColumns": "Source row is the row number in the original Excel file, including header row 1. Research status accepts Not started, Researching, Completed, Duplicate, Retry, Blocked or Skipped."
   },
   "documentPicker": {
     "loadError": "Documents could not be loaded.",

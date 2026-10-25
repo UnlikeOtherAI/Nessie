@@ -241,7 +241,7 @@
     "worksheet": "Foglio",
     "goToRow": "Vai alla riga",
     "go": "Vai",
-    "originalHelp": "Qui può sfogliare il file originale. Elabori le righe con un processo batch per conservare avanzamento e risultati della ricerca. Il download restituisce sempre la cartella di lavoro caricata.",
+    "originalHelp": "Qui può sfogliare la cartella di lavoro caricata. Colleghi un foglio di avanzamento per vedere gli aggiornamenti della ricerca oppure scelga Elabora righe per creare un processo batch. Il file originale resta invariato.",
     "loadError": "Impossibile aprire la cartella di lavoro. Riprovi.",
     "retry": "Riprova",
     "range": "Righe {{first}}–{{last}} di {{total}}",
@@ -262,7 +262,8 @@
     "crm": "CRM",
     "dossier": "Profilo",
     "open": "Apri",
-    "preparingCopy": "Preparazione della copia…"
+    "preparingCopy": "Preparazione della copia…",
+    "progressColumns": "Source row indica il numero di riga nel file Excel originale, inclusa la riga di intestazione 1. Research status accetta Not started, Researching, Completed, Duplicate, Retry, Blocked o Skipped."
   },
   "documentPicker": {
     "loadError": "Impossibile caricare i documenti.",
