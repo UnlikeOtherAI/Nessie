@@ -8,6 +8,7 @@ import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 import { dispatchKbTool } from '../kb-tool-dispatch.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { builtinCatalogOperations, createRunToolCatalog } from '../tool-catalog-adapter.js'
+import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 
 test('folder creation is a discoverable effectful Documents operation', () => {
   const definition = BUILTIN_TOOL_DEFINITIONS.find(tool => tool.id === 'kb_folder_create')!
@@ -51,11 +52,13 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
     actionContext: { requestId: 'folder-test' },
   }))
   const context = { prisma, actorContext: actor, agentId: agent.id,
+    consumedSources: createConsumedSourceSink(),
     channel: { id: randomUUID(), organizationId: org.id, projectId: project.id, owningTeamId: team.id },
     run: { id: randomUUID(), threadId: randomUUID(), originatingUserId: user.id },
   } as unknown as BuiltinToolRuntimeContext
   const root = await dispatchKbTool('kb_folder_create', { spaceId: space.id, title: 'Company research' }, context, '')
   assert.equal(root?.success, true, JSON.stringify(root))
+  assert.ok(context.consumedSources?.list().some(scope => scope.scopeType === 'project' && scope.scopeId === project.id))
   const parent = await prisma.knowledgePage.findFirstOrThrow({ where: { spaceId: space.id, title: 'Company research' } })
   const args = { spaceId: space.id, parentPageId: parent.id, title: 'Wellness — CZ_1079439' }
   const created = await dispatchKbTool('kb_folder_create', args, context, '')

@@ -24,7 +24,13 @@ are fixture proofs; the signed-in production journey is verified separately.
 
 ## Documents folders for agents
 
-With an exclusive migrated `DATABASE_URL` and `TZ=UTC`, run `pnpm exec turbo run test:knowledge-folders --filter=@nessie/knowledge --filter=@nessie/worker --concurrency=2`. The real PostgreSQL cases cover concurrent exact-folder reuse, native published/no-version properties, team/private/restricted and collision refusals, plus worker dispatch, discoverability and original-admission custody. The existing canonical creation lock-order and version-writer tests run in the same gate. No browser or native build is needed for this machine-only adapter.
+With an exclusive migrated `DATABASE_URL` and `TZ=UTC`, run `pnpm exec turbo run
+test:knowledge-folders --filter=@nessie/knowledge --filter=@nessie/worker
+--concurrency=2`. The real PostgreSQL cases cover concurrent exact-folder reuse,
+native published/no-version properties, team/private/restricted and collision
+refusals, plus worker dispatch, discoverability and original-admission custody. The
+existing canonical creation lock-order and version-writer tests run in the same
+gate. No browser or native build is needed for this machine-only adapter.
 
 ## Optional product counts
 
