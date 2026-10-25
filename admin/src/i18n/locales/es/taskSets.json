@@ -150,7 +150,7 @@
     "recordPathHelp": "Déjelo en blanco para una matriz de nivel superior.",
     "recordExample": "empresas",
     "headerRow": "fila de encabezado",
-    "headerHelp": "Déjelo en blanco para utilizar la primera fila como nombres de campo.",
+    "headerHelp": "Indica la fila con los nombres de los campos, normalmente 1. Déjalo vacío si no hay encabezado.",
     "firstRow": "Primera fila",
     "firstHelp": "Déjelo en blanco para comenzar con el primer registro de datos.",
     "lastRow": "Última fila",

@@ -150,7 +150,7 @@
     "recordPathHelp": "Pro pole nejvyšší úrovně ponechte prázdné.",
     "recordExample": "společnosti",
     "headerRow": "Řádek záhlaví",
-    "headerHelp": "Chcete-li jako názvy polí použít první řádek, ponechte prázdné.",
+    "headerHelp": "Zadejte řádek s názvy polí, obvykle 1. Pokud soubor nemá záhlaví, nechte prázdné.",
     "firstRow": "První řada",
     "firstHelp": "Nechte prázdné, chcete-li začít prvním datovým záznamem.",
     "lastRow": "Poslední řada",

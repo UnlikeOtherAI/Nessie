@@ -150,7 +150,7 @@
     "recordPathHelp": "Leave blank for a top-level array.",
     "recordExample": "companies",
     "headerRow": "Header row",
-    "headerHelp": "Leave blank to use the first row as field names.",
+    "headerHelp": "Enter the row containing field names, usually 1. Leave blank if the worksheet has no header.",
     "firstRow": "First row",
     "firstHelp": "Leave blank to start with the first data record.",
     "lastRow": "Last row",
