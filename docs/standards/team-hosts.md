@@ -462,4 +462,6 @@ mutation queue before exchanging the code. Selecting another account during the
 provider round trip or while recovery waits cannot turn that callback into a
 switch for the new account. A renewed bearer for the same account remains valid.
 Unclaimed callbacks leave newer PKCE state, tenant return, notices and navigation
-untouched; only the matching attempt owns terminal cleanup.
+untouched; only the matching attempt owns terminal cleanup. An orphan callback
+with neither pending state nor a saved return shows the expired sign-in notice
+and returns to ordinary login instead of waiting indefinitely.

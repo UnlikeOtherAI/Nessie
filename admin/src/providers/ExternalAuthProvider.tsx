@@ -17,7 +17,7 @@ import { isReactNativeWebView } from '../lib/native-shell'
 import { NATIVE_EXTERNAL_AUTH_EVENT } from '../lib/native-external-auth'
 import { useAuthSession } from './AuthSessionProvider'
 import { createExternalAuthCallbackHub } from '../lib/external-auth-callback'
-import { forgetTenantReturn } from '../lib/tenant-return'
+import { forgetTenantReturn, readTenantReturn } from '../lib/tenant-return'
 import {
   ExternalAuthNavigationContext,
   type ExternalAuthNavigation,
@@ -78,7 +78,14 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         },
       })
       // An old callback does not own the current return, notices, or route.
-      if (!result.claimed) return false
+      if (!result.claimed) {
+        // An orphan link still needs a terminal screen. Do not mistake a
+        // newer launch (including its pre-PKCE return) for an expired flow.
+        if (result.outcome === 'ignored' && !readPendingExternalAuth() && !readTenantReturn()) {
+          publishTerminalResult(result.messageKey, result.returnPath)
+        }
+        return false
+      }
       if (result.outcome === 'completed') {
         navigateRef.current(result.returnPath)
       } else {
@@ -90,7 +97,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       }
       return result.claimed
     }, completedExternalAuthCallbackCache, async () => {
-      if (readPendingExternalAuth()) return
+      if (readPendingExternalAuth() || readTenantReturn()) return
       publishTerminalResult('expired', '/login')
     })
   }, [])
