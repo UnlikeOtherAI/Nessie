@@ -5,6 +5,7 @@ import { buildSpaceViewerPrincipal } from './access.js'
 import { resolveKnowledgeAccessViewers } from './knowledge-access-viewers.js'
 import { websiteChatSpaceRefusal } from './knowledge-website-chat-scope.js'
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
+import { recordKnowledgeSpaceRead } from './knowledge-basis.js'
 
 const FolderInput = z.object({
   spaceId: z.string().uuid(), parentPageId: z.string().uuid().optional(), title: z.string().trim().min(1).max(200),
@@ -23,10 +24,11 @@ export const runKbFolderCreateTool = async (
   const { viewer } = await resolveKnowledgeAccessViewers(context)
   const principal = buildSpaceViewerPrincipal(context)
   if (principal.actorType === 'service') throw new Error('Folder creation requires a person or an agent.')
-  const { page, reused } = await ensureKnowledgeFolder(context.prisma, {
+  const { page, space, reused } = await ensureKnowledgeFolder(context.prisma, {
     ...args, organizationId: String(context.channel.organizationId), createdBy: context.agentId,
     viewer, principal,
   })
+  recordKnowledgeSpaceRead(context, [space])
   const link = formatNessieResourceLink({ kind: 'document', name: page.title,
     spaceId: page.spaceId, id: page.id })
   return { toolName: 'kb_folder_create', inputSummary: `spaceId=${args.spaceId}`,
