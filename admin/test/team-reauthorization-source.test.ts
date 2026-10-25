@@ -56,8 +56,8 @@ test('target recovery checks the launch source after callback restoration and ag
     recovery = useTeamSessionRecovery({ meRef, tokenRef, sessionMutations: coordinator,
       importedSessionTokenRef: { current: null },
       ambientRefreshGate: { reopen: () => { reopened += 1 } } as AmbientRefreshGateHost,
-      authApi: { recoverTeamSession: async () => { requests += 1; return session('account-a', true) } }
-        as unknown as Parameters<typeof useTeamSessionRecovery>[0]['authApi'],
+      authApi: { recoverTeamSession: async () => { requests += 1; return session('account-a', true) } } as unknown as
+        Parameters<typeof useTeamSessionRecovery>[0]['authApi'],
     })
     return null
   }
