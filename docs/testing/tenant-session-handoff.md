@@ -23,6 +23,11 @@ Explicit entry accepts a recent predecessor only through the ordinary refresh
 validator's cryptographic replacement chain and 60-second grace. It never finds
 an arbitrary live family row to authenticate with. Temporary authority and
 address lookup failures retain the selector for retry without rotating cookies.
+Handoff issuance uses that same read-only replay validation when a concurrent
+refresh leaves its request carrying the predecessor. The bearer must still match
+the verified descendant's user, session and provider, and tenant membership is
+checked as before. Issuance neither rotates nor extends replay protection or
+revokes a family; outside-grace and invalid chains receive no handoff.
 
 The local headless browser journey is:
 
