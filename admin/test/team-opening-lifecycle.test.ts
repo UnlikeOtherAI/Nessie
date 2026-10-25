@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { JSDOM } from 'jsdom'
+import { JSDOM, VirtualConsole } from 'jsdom'
 
 import type { Team } from '../src/lib/teams'
 import type { useTeamOpening } from '../src/layouts/admin-shell/useTeamOpening'
 
 test('source opening owns the chosen identity until route completion, failure or browser return', async () => {
-  const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://rafiki.nessie.works/' })
+  const browserErrors: string[] = []
+  const console = new VirtualConsole()
+  console.on('jsdomError', error => browserErrors.push(error.message))
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+    url: 'https://rafiki.nessie.works/', virtualConsole: console,
+  })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator,
     localStorage: dom.window.localStorage,
@@ -15,12 +20,13 @@ test('source opening owns the chosen identity until route completion, failure or
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
     Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
   }
-  const { act, createElement: h } = await import('react')
+  const { act, createElement: h, StrictMode, useEffect } = await import('react')
   const { createRoot } = await import('react-dom/client')
   const { useTeamOpening: useOpening } = await import('../src/layouts/admin-shell/useTeamOpening')
   const { TeamOpeningCard } = await import('../src/components/primitives/TeamOpeningCard')
   const { startTeamSwitchReauthorization } = await import('../src/lib/external-auth')
   const { configureTeamPath } = await import('../src/lib/team-path')
+  const { storeToken } = await import('../src/lib/storage')
   const previousFetch = globalThis.fetch
   let opening: ReturnType<typeof useTeamOpening> | undefined
   const Harness = () => {
@@ -89,6 +95,55 @@ test('source opening owns the chosen identity until route completion, failure or
     await act(async () => opening!.complete(failedAttempt!, undefined))
     assert.equal(dom.window.document.querySelector('[role="status"]'), null, 'a failed or stale launch releases its card')
     assert.ok(dom.window.document.querySelector('button'))
+
+    storeToken('source-bearer')
+    for (const stage of ['address', 'handoff'] as const) {
+      let attempt: number | null = null
+      await act(async () => { attempt = opening!.begin(selected) })
+      const owner = opening
+      let release: ((response: Response) => void) | undefined
+      let started: (() => void) | undefined
+      const held = new Promise<Response>(resolve => { release = resolve })
+      const boundary = new Promise<void>(resolve => { started = resolve })
+      const paths: string[] = []
+      globalThis.fetch = async input => {
+        const path = new URL(String(input), 'https://api.nessie.works').pathname
+        paths.push(path)
+        if (path === (stage === 'address' ? '/api/hosts/address' : '/api/auth/tenant-handoff')) {
+          started?.()
+          return held
+        }
+        return Response.json({ data: { url: 'https://target.nessie.works/target' } })
+      }
+      const launch = startTeamSwitchReauthorization({ providerId: 'uoa', sourceUserId: 'same-user',
+        targetTeam: { organizationId: 'target-org', teamId: 'target-team' }, theme: 'light',
+        isCurrent: () => owner!.isCurrent(attempt!) })
+      await boundary
+      await act(async () => root.render(null))
+      assert.equal(owner!.isCurrent(attempt!), false, `unmount retires a pending ${stage}`)
+      assert.equal(owner!.begin(selected), null, 'an unmounted owner cannot start work or update React state')
+      release?.(Response.json({ data: stage === 'address'
+        ? { url: 'https://target.nessie.works/target' } : { proof: 'unused-after-unmount' } }))
+      await launch
+      assert.deepEqual(browserErrors, [], 'an unmounted owner cannot attempt document navigation')
+      assert.equal(paths.length, stage === 'address' ? 1 : 2, 'no request or navigation follows the retired boundary')
+      await act(async () => root.render(h(Harness)))
+    }
+
+    await act(async () => root.render(null))
+    const replayed: Array<{ attempt: number; current: (attempt: number) => boolean }> = []
+    const StrictHarness = () => {
+      const { begin: beginOpening, isCurrent: currentOpening } = useOpening()
+      useEffect(() => {
+        const attempt = beginOpening(selected)
+        if (attempt !== null) replayed.push({ attempt, current: currentOpening })
+      }, [beginOpening, currentOpening])
+      return null
+    }
+    await act(async () => root.render(h(StrictMode, null, h(StrictHarness))))
+    assert.equal(replayed.length, 2)
+    assert.equal(replayed[0]!.current(replayed[0]!.attempt), false, 'StrictMode replay cannot revive the first owner')
+    assert.equal(replayed[1]!.current(replayed[1]!.attempt), true)
   } finally {
     globalThis.fetch = previousFetch
     configureTeamPath('')
