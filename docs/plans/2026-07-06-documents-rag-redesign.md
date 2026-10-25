@@ -178,9 +178,9 @@ save/restore version ──► chunk (Chonkie, exists) ──► diff by content
   DOCX via `mammoth` — streams capped at a sane extraction limit (default
   20 MB / 500k chars), then feeds the same chunk → embed path with
   `KnowledgePageChunk.pageId` pointing at the file node. Non-extractable types
-  (images, archives, binaries) index title + labels only. **No OCR / no
-  vision-model calls** in v1 — that is exactly the expensive path we avoid;
-  it can become an opt-in per-org toggle later.
+  (images, archives, binaries) index title + labels only. The original v1 excluded OCR. The current pipeline adds broad local document
+  readers and Mistral OCR 4.1 recovery for unreadable PDF pages through Ledger;
+  see [document extraction](../standards/document-extraction.md).
 
 ### 4.2 Retrieval (hybrid, scope-filtered in SQL)
 
@@ -352,7 +352,7 @@ rather than editing published pages directly.
 | `search.summary` | cheap completion | opt-in per call; k ≤ 8 chunks; output token cap |
 | Librarian runs | cheap completion (per-agent model) | standard loop budget + org `Budget` gate; interactive-only by default (no scheduled sweeps in v1) |
 | Re-embed sweeps (model change) | embedding | background job, rate-limited, resumable |
-| OCR / vision extraction | — | **not in v1**; future per-org opt-in |
+| OCR / document extraction | Signed Ledger Mistral OCR 4.1 plus local document readers | [Current contract](../standards/document-extraction.md) |
 
 Worst realistic case: a 100k-word org wiki ≈ 130k tokens ≈ **$0.003** to embed
 end-to-end with `text-embedding-3-small`. Embedding cost is a rounding error;

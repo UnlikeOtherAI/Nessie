@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import type { FileService } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { computeReplyBasis, createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { mergeCurrentWorkerVersionDisclosure } from './knowledge-provider.js'
@@ -144,10 +145,11 @@ test('kb_page_read explains when a stored file has no readable extraction', asyn
     space: buildSpaceRow({ visibility: 'organization' }),
     agentBindings: [{ channelId: 'channel-1', channel: { teamId: 'team-1', projectId: 'project-1' } }],
   })
-  const result = await runKbPageReadTool(makeContext(prisma), { pageId: 'page-1' })
+  const result = await runKbPageReadTool(makeContext(prisma), { pageId: 'page-1' }, {
+    files: { openStream: async () => null } as unknown as FileService,
+  })
 
-  assert.match(result.outputPreview, /No extracted text is available for brief\.pdf/)
-  assert.match(result.outputPreview, /file-specific tool|text-readable version/)
+  assert.match(result.outputPreview, /Document attachment bytes are unavailable/)
 })
 
 test('kb_page_read lets a subtask child read its parent agent\'s space only', async () => {

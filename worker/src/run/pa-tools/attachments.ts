@@ -1,13 +1,16 @@
 import { Readable } from 'node:stream'
 
 import { classifyUpload } from '@nessie/knowledge'
-import { attributionFromActorContext, collectStream } from '@nessie/runtime'
+import { attributionFromActorContext } from '@nessie/runtime'
 import { KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildVisibleChannelWhere, resolveRunTeamId } from './access.js'
 import { readPdfContent } from './attachment-pdf.js'
+import { extractOfficeText } from '../../documents/office-text.js'
+import { readDocumentBytes } from '../../documents/source.js'
+import { toolDocumentOcr } from './document-ocr.js'
 import { parseAttachmentTextRange, readAttachmentText, type AttachmentTextRange } from './attachment-text.js'
 import { admitAttachmentRead } from './attachment-read-access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
@@ -211,13 +214,14 @@ export const runAttachmentReadTool = async (
   // The same classification Knowledge extracts uploads by: a type or a name.
   const kind = classifyUpload(attachment.filename, attachment.mime)
   const isPdf = kind === 'pdf'
-  if (isPdf && Number(attachment.sizeBytes) > KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES) {
+  const isDocument = isPdf || kind === 'docx' || kind === 'document'
+  if (isDocument && Number(attachment.sizeBytes) > KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES) {
     return answer([
-      `content=(this PDF is too large to read here: PDFs are read up to ${KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES} `
+      `content=(this document is too large to read here: documents are read up to ${KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES} `
       + 'bytes. Ask the person for a smaller copy.)',
     ])
   }
-  if (!isPdf && kind !== 'text' && !isTextLikeMime(attachment.mime)) {
+  if (!isDocument && kind !== 'text' && !isTextLikeMime(attachment.mime)) {
     return answer(['content=(binary file; metadata only)'])
   }
 
@@ -229,8 +233,14 @@ export const runAttachmentReadTool = async (
     return answer(['content=(stored bytes missing)'])
   }
   if (isPdf) {
-    const bytes = await collectStream(opened.stream)
-    return answer(await readPdfContent(bytes), bytes.byteLength)
+    const bytes = await readDocumentBytes(opened.stream)
+    return answer(await readPdfContent(bytes, toolDocumentOcr(context)), bytes.byteLength)
+  }
+  if (isDocument) {
+    const bytes = await readDocumentBytes(opened.stream)
+    const extracted = await extractOfficeText(bytes, attachment.filename, attachment.mime)
+    const text = await readAttachmentText(Readable.from([extracted]), textRange)
+    return answer(text.lines, bytes.byteLength)
   }
   const text = await readAttachmentText(opened.stream, textRange)
   return answer(text.lines, text.downloadedBytes)
