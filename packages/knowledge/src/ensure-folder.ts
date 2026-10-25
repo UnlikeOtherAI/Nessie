@@ -43,9 +43,10 @@ export const ensureKnowledgeFolder = async (
       throw inaccessible()
     }
     if (parent) assertPageAccess(parent, input.principal)
-    const space = await loadSpace()
+    let space = await loadSpace()
     const privateToAgentId = parent?.privateToAgentId ?? space.privateToAgentId
     await admitCreationSpace(tx, { ...input, privateToAgentId })
+    space = await loadSpace()
     await lockKnowledgeTreeMoves(tx, input.spaceId)
     const matches = await tx.knowledgePage.findMany({ where: {
       organizationId: input.organizationId, spaceId: input.spaceId, parentPageId: input.parentPageId ?? null,
@@ -60,7 +61,7 @@ export const ensureKnowledgeFolder = async (
       if (!page || page.kind !== 'folder' || page.parentPageId !== (input.parentPageId ?? null)
         || page.title !== title || page.status === 'archived') throw inaccessible()
       assertPageAccess(page, input.principal)
-      return { page, reused: true }
+      return { page, space, reused: true }
     }
     const sensitivity = ['normal', 'sensitive', 'restricted'] as const
     const sensitivityTier = sensitivity[Math.max(sensitivity.indexOf(space.sensitivityTier),
@@ -71,6 +72,6 @@ export const ensureKnowledgeFolder = async (
       authorId: input.createdBy, authorType: input.principal.actorType,
       privateToAgentId, sensitivityTier,
     })
-    return { page, reused: false }
+    return { page, space, reused: false }
   })
 }
