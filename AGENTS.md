@@ -155,6 +155,8 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 
 ## Build (production / CI)
 
+- The backend image's Linux document-reader ABI and fixture smoke check follow [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
+
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
 - macOS personal custody packages use the native helper, immutable release and separate signed Installer payload described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
