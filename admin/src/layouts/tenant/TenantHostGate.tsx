@@ -19,6 +19,7 @@ import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 import { Notice } from '../../components/primitives/Notice'
+import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { createApiClient } from '../../lib/api-client'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
 import { prepareTenantDocumentNavigation, readTenantHandoff } from '../../lib/tenant-session-handoff'
@@ -227,7 +228,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
 
 const HostResolutionPending = () => {
   const { t } = useTranslation('shell')
-  return <main className="flex min-h-screen items-center justify-center p-6">{t('loadingTeam')}</main>
+  return <TeamOpeningCard message={t('loadingTeam')} />
 }
 
 /** Keep a known tenant’s sign-in doorway reachable after a bounded wait. */
