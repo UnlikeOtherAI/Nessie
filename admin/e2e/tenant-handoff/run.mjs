@@ -276,6 +276,7 @@ const run = async (browser, scenario, width) => {
         await page.goto(`${TENANT}${path}`)
         await page.getByText('Opening your team…', { exact: true }).waitFor()
         if (throttled) await throttled
+        if (!before) await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
       }
       await openWaitingEntry(scenario === 'entry-stalled' ? '/' : recoveryPath)
       assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), before ? 0 : 1)
