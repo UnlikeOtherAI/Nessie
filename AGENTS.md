@@ -631,7 +631,7 @@ when one changes, the same turn updates it, not this section.
 - **Sequential task sets** use deterministic import, scheduling and output;
   native agent tools share the UI's authority, and configured Ollama search
   stays on the selected executor. Read
-  [docs/standards/task-sets.md](docs/standards/task-sets.md) before changing them. Original workbook previews, linked progress ledgers and `appendToSource` outputs follow [task-set artifacts](docs/standards/task-set-artifacts.md).
+  [docs/standards/task-sets.md](docs/standards/task-sets.md) before changing them. Original workbook previews, linked progress ledgers, `appendToSource` outputs and opt-in `test:workbook-file` checks follow [task-set artifacts](docs/standards/task-set-artifacts.md).
 - **A capability that can stop working owns the way a person finds out.**
   Classify the failure into a state that names its remedy, persist the reason,
   and alert exactly once per transition; recovery is explicit, never

@@ -212,3 +212,12 @@ workbook pane. `scene=linked`, `unavailable`, `error`, and `loading` expose its
 saved-ledger and recovery states without real customer data. Browser evaluation
 uses this fixture at desktop and phone widths, plus the API's real-database
 version/authority and annotated-file tests; it is never a CI browser job.
+
+The opt-in `test:workbook-file` Turbo task on `@nessie/knowledge` accepts
+`NESSIE_WORKBOOK_CHECK_INPUT`, `NESSIE_WORKBOOK_CHECK_OUTPUT`, and
+`NESSIE_WORKBOOK_CHECK_SHEET`. It reaches the final original row, renders a
+local verification-only annotated copy, hashes all original cell values/row
+positions in both files, and confirms the original byte hash is unchanged.
+It prints counts, sizes, timing and hashes-as-booleans only, never source cells
+or credential-bearing links. This local file proof makes no model calls and
+never counts a source row as production research.
