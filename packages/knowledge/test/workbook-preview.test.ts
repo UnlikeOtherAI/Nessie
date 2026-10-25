@@ -59,3 +59,17 @@ test('invalid originals fail without retaining their input stream', async () => 
   await assert.rejects(readWorkbookPreview(input, { firstRow: 1, limit: 25 }), /not an XLSX/)
   assert.equal(input.destroyed, true)
 })
+
+test('Unicode text survives UTF-8 inflater boundaries in shared and inline strings', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-workbook-unicode-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const text = '漢č🙂'.repeat(6_000)
+  for (const useSharedStrings of [true, false]) {
+    const path = join(directory, `${useSharedStrings}.xlsx`)
+    const workbook = new ExcelJS.Workbook()
+    workbook.addWorksheet('Unicode').addRow([text, text])
+    await workbook.xlsx.writeFile(path, { useSharedStrings })
+    const preview = await readWorkbookPreview(createReadStream(path), { firstRow: 1, limit: 1 })
+    assert.deepEqual(preview.rows[0]?.cells, [text, text])
+  }
+})
