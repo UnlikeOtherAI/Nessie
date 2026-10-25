@@ -197,7 +197,7 @@ export const registerContentIndexingSubscriptions = (
     KNOWLEDGE_EXTRACT_TOPIC,
     async (job) => {
       const payload = KnowledgeExtractJobPayloadSchema.parse(job.payload)
-      await executeKnowledgeExtractJob({ fileService, modelClient, prisma }, payload)
+      await executeKnowledgeExtractJob({ fileService, ledgerIdentity, modelClient, prisma }, payload)
     },
     { signal: abortSignal },
   )

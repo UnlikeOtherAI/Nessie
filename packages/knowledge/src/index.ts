@@ -258,6 +258,8 @@ export { KnowledgePageRevisionConflictError } from './types.js'
 export type { VersionIntent } from './version-collapse.js'
 export {
   classifyUpload,
+  documentMime,
+  DOCUMENT_MIME_BY_EXTENSION,
   DOCX_MIME,
   EXTRACTABLE_TEXT_EXTENSIONS,
   isExtractableUpload,
