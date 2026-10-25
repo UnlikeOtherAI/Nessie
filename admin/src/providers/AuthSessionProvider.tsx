@@ -392,6 +392,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   }, [switchAccount])
 
   const readCurrentAccountSlot = useCallback(() => accountSlotRef.current, [])
+  const readCurrentUserId = useCallback(() => meRef.current?.user.id ?? null, [])
   const readCurrentToken = useCallback((): string | null => tokenRef.current, [])
 
   const setUoaLocale = useCallback(async (locale: string): Promise<void> => {
@@ -435,6 +436,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       logout,
       me,
       readCurrentAccountSlot,
+      readCurrentUserId,
       readCurrentToken,
       reconcileSession,
       recoveryExchange,
@@ -462,6 +464,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       logout,
       me,
       readCurrentAccountSlot,
+      readCurrentUserId,
       readCurrentToken,
       reconcileSession,
       recoveryExchange,

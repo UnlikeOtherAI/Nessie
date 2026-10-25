@@ -19,6 +19,7 @@ import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 import { Notice } from '../../components/primitives/Notice'
+import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { createApiClient } from '../../lib/api-client'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
 import { prepareTenantDocumentNavigation, readTenantHandoff } from '../../lib/tenant-session-handoff'
@@ -30,10 +31,8 @@ import { prepareTenantDocumentNavigation, readTenantHandoff } from '../../lib/te
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError: hostFailed } = useTenantHost()
-  const { me, readCurrentAccountSlot, sessionState, switchUoaTeam, token } = useAuthSession()
+  const { me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token } = useAuthSession()
   const { signInTheme } = useTheme()
-  const currentUserId = useRef(me?.user.id)
-  currentUserId.current = me?.user.id
   const switched = useRef<string | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
   const [waitExpired, setWaitExpired] = useState(false)
@@ -103,7 +102,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
 
     setSwitchState('switching')
     const sourceSlot = readCurrentAccountSlot()
-    const isCurrent = () => currentUserId.current === me.user.id && readCurrentAccountSlot() === sourceSlot
+    const isCurrent = () => readCurrentUserId() === me.user.id && readCurrentAccountSlot() === sourceSlot
     void switchUoaTeam({
       organizationId: team.externalOrgId,
       teamId: team.externalTeamId,
@@ -128,7 +127,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
         setSwitchState('failed')
       },
     )
-  }, [data, me, readCurrentAccountSlot, recoveryHref, team, switchUoaTeam, token, focusGeneration, signInTheme])
+  }, [data, me, readCurrentAccountSlot, readCurrentUserId, recoveryHref, team, switchUoaTeam, token, focusGeneration, signInTheme])
 
   // Not the same question as `switchState`: the effect above runs after this
   // render, so on the first paint the switch is needed and has not started.
@@ -227,7 +226,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
 
 const HostResolutionPending = () => {
   const { t } = useTranslation('shell')
-  return <main className="flex min-h-screen items-center justify-center p-6">{t('loadingTeam')}</main>
+  return <TeamOpeningCard message={t('loadingTeam')} />
 }
 
 /** Keep a known tenant’s sign-in doorway reachable after a bounded wait. */

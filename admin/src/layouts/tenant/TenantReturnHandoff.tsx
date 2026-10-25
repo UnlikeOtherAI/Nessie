@@ -52,7 +52,7 @@ import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const location = useLocation()
   const { signInTheme } = useTheme()
-  const { me, readCurrentAccountSlot, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
+  const { me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
   const [arrivingWithSession] = useState(() => Boolean(readIncomingTenantSession(window.location.href)))
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
   const [checkedReturn, setCheckedReturn] = useState<string | null>(null)
@@ -131,6 +131,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     setFailed(false)
     const sourceSlot = readCurrentAccountSlot()
     const isCurrent = () => currentNavigation.current === navigationKey && readCurrentAccountSlot() === sourceSlot
+      && readCurrentUserId() === me?.user.id
     void (async () => {
       // Resolve membership and enter the target on the registered OAuth
       // origin. A tenant cannot complete an interactive UOA callback itself.
@@ -139,11 +140,22 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         tenantTeamQuery(address.hostname, teamPathSegment(address.pathname)),
       )
       if (!isCurrent()) return null
-      if (!team) throw new Error('The team address could not be verified for this account.')
-      const directoryTeam = me?.uoaTeams?.find((entry) => entry.organizationId === team.externalOrgId
+      if (!team) {
+        // An organisation root with several held teams opens its picker. An
+        // explicit team path/reauthorization must never fall back to a portal.
+        if (teamPathSegment(address.pathname)
+          || new URLSearchParams(location.search).get('intent') === TEAM_REAUTHORIZATION_INTENT) {
+          throw new Error('The team address could not be verified for this account.')
+        }
+        const host = await createApiClient({ baseUrl: getBaseUrl(), token: null })
+          .get<{ kind: string | null }>(`/api/hosts/resolve?host=${encodeURIComponent(address.hostname)}`)
+        if (!isCurrent()) return null
+        if (host.kind !== 'organisation') throw new Error('The organisation address could not be verified.')
+      }
+      const directoryTeam = team && me?.uoaTeams?.find((entry) => entry.organizationId === team.externalOrgId
         && entry.teamId === team.externalTeamId)
       setOpeningTeam({ name: directoryTeam?.label, imageUrl: directoryTeam?.avatarImageUrl })
-      if (tenantTeamSwitchNeeded(me, team)) {
+      if (team && tenantTeamSwitchNeeded(me, team)) {
         const reauthorize = async () => {
           if (!me?.auth.providerId || !isCurrent()) return
           await startExternalSignIn(me.auth.providerId, signInTheme, {
@@ -185,7 +197,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         // leave the shared entry waiting indefinitely after a refused handoff.
         if (isCurrent()) setFailed(true)
       })
-  }, [location.search, me, readCurrentAccountSlot, readCurrentToken, sessionState, signInTheme, switchUoaTeam,
+  }, [location.search, me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken, sessionState, signInTheme, switchUoaTeam,
     validatedReturn, checkingReturn, navigationKey, arrivingWithSession, candidate])
 
   if (failed) return (

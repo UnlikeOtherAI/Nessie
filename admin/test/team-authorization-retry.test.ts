@@ -11,7 +11,7 @@ afterEach(() => { clearPendingExternalAuth(); clearTeamAuthorizationRetry(intent
 
 const launch = async (requests: URL[], targetTeam = intent.targetTeam) => {
   await beginExternalAuth({ origin: 'https://nessie.works', providerId: intent.providerId,
-    redirectUri: 'https://nessie.works/login', targetTeam, organizationId: targetTeam.organizationId,
+    redirectUri: 'https://nessie.works/login', sourceUserId: 'user-a', targetTeam, organizationId: targetTeam.organizationId,
     teamHint: targetTeam.teamId, theme: 'light', returnPath: '/projects/source' })
   assert.ok(requests.length)
   const pending = readPendingExternalAuth()

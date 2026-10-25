@@ -36,6 +36,7 @@ export type AuthSessionContextValue = {
    * within one handler: `token` is the value of the render that started it.
    */
   readCurrentAccountSlot: () => string | null
+  readCurrentUserId: () => string | null
   readCurrentToken: () => string | null
   reconcileSession: () => Promise<SessionPayload | null>
   /**
@@ -48,6 +49,7 @@ export type AuthSessionContextValue = {
   recoveryExchange: (
     input: ExternalLoginInput,
     expectedTeam: ExpectedTeamTarget,
+    sourceUserId: string,
   ) => Promise<SessionPayload>
   refreshAccessToken: (expected?: SessionCredentialSnapshot) => Promise<string | null>
   refreshSession: () => Promise<void>
