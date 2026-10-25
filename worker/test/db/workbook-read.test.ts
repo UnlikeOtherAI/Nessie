@@ -42,6 +42,9 @@ runDatabaseTest('original workbook reads require explicit columns and pin exact 
     return files.openStream(...args)
   } } }
   const input = { pageId: page.id, worksheet: 'Sheet1' }
+  await assert.rejects(runKbWorkbookReadTool({ ...context, consumedSources: undefined }, input, dependencies),
+    /provenance sink/)
+  assert.equal(reads, 0, 'a missing provenance sink refuses the read before opening original bytes')
   const discovery = await runKbWorkbookReadTool(context, input, dependencies)
   const first = answerOf<{ versionId: string; rows: unknown[]; columns: { index: number; name: string }[] }>(discovery)
   assert.equal(first.versionId, page.latestVersion!.id)
