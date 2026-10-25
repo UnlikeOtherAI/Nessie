@@ -201,6 +201,16 @@ to have a matching `sharpgrid_id` column; omit this optional key for row-only
 progress on another workbook. Agents use the existing spreadsheet write and
 save-version tools; a saved XLSX version is the immutable read boundary.
 
+Ordinary agents read the original file through `kb_workbook_read`, which uses
+this same preview parser, FileService and exact-version authority. A call without
+`columns` returns worksheet/header discovery only. Subsequent calls select up to
+16 exact header names or one-based column indices and at most 25 original Excel
+rows, pinning the returned version and worksheet. Responses are bounded to
+48,000 characters and record the exact admitted version, home scope and retained
+disclosure in the run's consumed sources. Unselected original columns never reach
+the model; agents should select business fields and exclude credential-bearing
+links. The focused real-database gate is `test:workbook-read` on `@nessie/worker`.
+
 The original's paged preview overlays status and CRM/dossier links from the
 latest authorized saved ledger version. Refresh reads a new exact version;
 missing access shows progress unavailable while the original remains readable.
