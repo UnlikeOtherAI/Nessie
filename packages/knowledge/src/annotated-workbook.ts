@@ -74,6 +74,14 @@ export const renderAnnotatedWorkbook = async (
         if (number % 200 === 1) await revalidate()
         if (values.length > width) throw new TaskSetSourceError('invalid_output', 'The original worksheet column count changed.')
         const sourceValues = Array.from({ length: width }, (_, index) => values[index] ?? '')
+        let rowBytes = 0
+        for (const value of sourceValues) {
+          const literal = taskSetExcelText(value)
+          rowBytes += Buffer.byteLength(JSON.stringify(literal))
+          if (rowBytes > TASK_SET_SOURCE_LIMITS.recordBytes) {
+            throw new TaskSetSourceError('input_too_large', 'An original worksheet row exceeds the supported text limit.')
+          }
+        }
         evidence.source({ number, values: sourceValues })
         let appended: unknown[] = []
         if (number === header) {
@@ -92,7 +100,7 @@ export const renderAnnotatedWorkbook = async (
           }
           if (!current.done && current.value.sourceRow === number) {
             const row = current.value
-            if (row.sourceKey && sourceKeyColumn >= 0 && String(sourceValues[sourceKeyColumn]) !== row.sourceKey) {
+            if (row.sourceKey && (sourceKeyColumn < 0 || String(sourceValues[sourceKeyColumn]) !== row.sourceKey)) {
               throw new TaskSetSourceError('invalid_output', 'A progress identifier does not match the original source row.')
             }
             evidence.row(row)

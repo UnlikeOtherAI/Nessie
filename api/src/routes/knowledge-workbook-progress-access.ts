@@ -61,7 +61,7 @@ export const applyWorkbookRowProgress = (
   rows: { number: number; cells: string[] }[], progress: Map<number, WorkbookRowProgress>, keyColumn: number | undefined,
 ) => rows.map(row => {
   const entry = progress.get(row.number)
-  if (entry?.sourceKey && keyColumn !== undefined && entry.sourceKey !== row.cells[keyColumn]) {
+  if (entry?.sourceKey && (keyColumn === undefined || entry.sourceKey !== row.cells[keyColumn])) {
     throw new TaskSetSourceError('invalid_input', 'A progress identifier does not match the original source row.')
   }
   return { ...row, ...(row.number > 1 ? { progress: {

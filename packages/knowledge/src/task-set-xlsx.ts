@@ -90,6 +90,7 @@ export const readExcelWorksheetInfo = async (path: string, selectedSheet?: strin
 export async function* readTaskSetExcelRows(path: string, selectedSheet: string): AsyncGenerator<ExcelJS.Row> {
   const { entries, parser, expanded: metadataSize } = await openExcelReader(path)
   let expanded = metadataSize
+  let rowStart = expanded
   const matches = parser.model?.sheets?.filter((sheet) => sheet.name === selectedSheet) ?? []
   if (matches.length !== 1) {
     throw new TaskSetSourceError('invalid_mapping', 'The selected worksheet does not exist or is ambiguous.')
@@ -111,12 +112,18 @@ export async function* readTaskSetExcelRows(path: string, selectedSheet: string)
       if (expanded > TASK_SET_SOURCE_LIMITS.expandedBytes) {
         throw new TaskSetSourceError('input_too_large', 'The expanded workbook exceeds the source byte limit.')
       }
+      if (expanded - rowStart > TASK_SET_SOURCE_LIMITS.recordBytes) {
+        throw new TaskSetSourceError('input_too_large', 'A worksheet row exceeds the source text limit.')
+      }
       yield bytes
     }
-  })())
+  })(), { highWaterMark: 1 })
   try {
     const sheet = parser._parseWorksheet(input, number)[Symbol.iterator]().next().value
     if (!sheet) throw new TaskSetSourceError('invalid_input', 'The selected worksheet could not be read.')
-    yield* sheet.value
+    for await (const row of sheet.value) {
+      rowStart = expanded
+      yield row
+    }
   } finally { input.destroy(); raw.destroy() }
 }
