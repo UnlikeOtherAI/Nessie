@@ -22,7 +22,9 @@ export const taskSetArtifactEvidence = (output: unknown, baseDisclosure: TaskSet
     },
     source: (row: unknown) => { digest.update(taskSetCanonicalJson(row)).update('\n') },
     result: () => ({ contentHash: digest.digest('hex'),
-      disclosure: { classified: true as const, basisScopes: [...scopes.values()], disclosureSources: [...authors.values()] },
+      disclosure: {
+        classified: true as const, basisScopes: [...scopes.values()], disclosureSources: [...authors.values()],
+      },
     }),
   }
 }
