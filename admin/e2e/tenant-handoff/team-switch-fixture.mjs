@@ -173,7 +173,8 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
       }
       if (path === '/api/auth/session') {
         sourceRequest(headers)
-        assert.deepEqual(request.postDataJSON().expectedTeam, { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        assert.deepEqual(request.postDataJSON().expectedTeam,
+          { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
         counters.exchanges++
         await hold('exchange')
         if (scenario === 'tenant-switch-refused') return refuse(route, 'TEAM_SWITCH_ACCOUNT_MISMATCH')
