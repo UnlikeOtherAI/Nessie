@@ -320,7 +320,7 @@ export const KB_DOCUMENT_EDIT_TOOL_DEFINITION: BuiltinToolDefinition = {
 
 export const KB_FOLDER_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_folder_create', category: 'knowledge', label: 'Create Documents Folder',
-  summary: 'Create or reuse one named Documents folder for research dossiers and other files.',
+  summary: 'Create or reuse one named Documents folder.',
   description: 'Create one folder inside an accessible Documents space or parent folder. Reuses the exact same '
     + 'live folder name in that parent on retries. Resolve space and parent ids with kb_list; supply one folder '
     + 'name, not a path. Returns pageId to use as parentPageId in kb_document_compose. '
