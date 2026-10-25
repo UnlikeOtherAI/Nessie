@@ -10,6 +10,7 @@ import {
   resolveDisclosureViewer, viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import { createAgentRecord, listAgentsPage } from '@nessie/team-admin'
+import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -82,6 +83,15 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   const prepared = await prepareActorHumanAuthority(admission, source)
   assert.ok(prepared.actorContext)
   const originalActor = prepared.actorContext
+  const space = await prisma.knowledgeSpace.create({ data: {
+    organizationId: organization.id, projectId: project.id, teamId: null,
+    name: 'Legacy project documents', createdBy: user.id,
+  } })
+  const progress = await createNativeKnowledgeProvider(prisma).createPage({
+    organizationId: organization.id, projectId: project.id, spaceId: space.id,
+    title: 'Research progress', kind: 'spreadsheet', authorType: 'user', authorId: user.id, createdBy: user.id,
+  })
+  assert.equal(progress.teamId, team.id)
   const agent = await createAgentRecord(prisma, {
     name: 'The Sales Guy', role: 'researcher', organizationId: organization.id, teamId: team.id,
     ownerUserId: user.id, sourceActor: originalActor,

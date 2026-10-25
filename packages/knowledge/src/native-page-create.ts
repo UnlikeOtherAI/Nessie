@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { lockKnowledgeSourcePolicyAgentIdsInTransaction } from '@nessie/db'
+import { lockKnowledgeSourcePolicyAgentIdsInTransaction, resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { KnowledgeConflictError } from './errors.js'
 import { assertFolderHasNoContent } from './document-primitives.js'
 import { replaceLabels } from './native-labels.js'
@@ -81,6 +81,12 @@ export const createPageInTransaction = async (
     throw new KnowledgeConflictError('Knowledge source ownership changed; retry the create')
   }
   space = currentSpace
+  // Older project-owned spaces can have no direct team reference. Their
+  // project still owns a team, which a new spreadsheet must retain for its
+  // inference origin instead of treating the admitted team write as unscoped.
+  const teamId = input.teamId ?? space.teamId ?? await resolveKnowledgeSpaceTeamId(tx, {
+    organizationId: input.organizationId, spaceId: space.id,
+  })
   await assertTaskBelongsToSpaceProject(tx, input.organizationId, space.projectId, input.taskId)
   if (input.parentPageId) {
     const parent = await tx.knowledgePage.findFirst({
@@ -111,7 +117,7 @@ export const createPageInTransaction = async (
       position,
       organizationId: input.organizationId,
       projectId: space.projectId,
-      teamId: input.teamId ?? space.teamId,
+      teamId,
       channelId: input.channelId ?? space.channelId,
       threadId: input.threadId ?? space.threadId,
       userId: input.userId ?? space.userId,
