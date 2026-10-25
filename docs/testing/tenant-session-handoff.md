@@ -70,9 +70,11 @@ app and reload. Refusal, cancellation, missing membership, address failure and
 stale lookup capture their terminal screens in place of the successful tail.
 Automatic recovery begins at the tenant curtain because the previous team's app
 must never mount there. Final loading messages must be centered in the viewport;
+manual source waits also show the chosen team's heading and hide the picker.
+An address refusal removes that card and restores an enabled team choice.
 baseline captures retain the actual earlier layout. Files include explicit
 `before` or `after` and viewport labels. JSON evidence contains only scenario,
-document origins/paths, counters and screenshot names, with no query strings,
+the pass/fail result, document/resource origins/paths, counters and screenshot names, with no query strings,
 fragments, browser storage, headers, OAuth material or tokens.
 
 The separate `organisation-root` case returns a signed-in account to an
