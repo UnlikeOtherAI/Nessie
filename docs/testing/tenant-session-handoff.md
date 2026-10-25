@@ -77,6 +77,10 @@ or native route releases it. Browser Back clears the abandoned card without
 letting an older completion dismiss a newer attempt. The local UI regression
 `team-opening-lifecycle.test.ts` covers these presentation ownership rules;
 the browser journey verifies them with real source and destination screens.
+The source card uses the shared blocking overlay owner for modal accessibility,
+focus trapping and focus restoration. Retiring an opening also invalidates its
+asynchronous address, handoff and authorization navigation, even if the selected
+account has not changed.
 Automatic recovery begins at the tenant curtain because the previous team's app
 must never mount there. Final loading messages must be centered in the viewport;
 baseline captures retain the actual earlier layout. Files include explicit

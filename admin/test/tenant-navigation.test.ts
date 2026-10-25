@@ -240,8 +240,10 @@ test('every in-app switch lands through the one hook', () => {
   // is already on the team — goes through its one `land`, and `land` is the hook.
   const select = readSource('../src/layouts/admin-shell/useTeamSelect.ts')
   assert.match(select, /useTeamSwitchNavigation\(\)/)
-  assert.equal(select.match(/await landInTeam\(team\.teamId\)/g)?.length, 1)
-  assert.equal(select.match(/await land\(team\)/g)?.length, 3)
+  assert.equal(select.match(/\blandInTeam\s*\(\s*team\.teamId\b/g)?.length, 1)
+  // Awaiting a disposition assignment and returning the helper's promise
+  // are the same owning path; argument lists may also carry a lifetime guard.
+  assert.equal(select.match(/\bland\s*\(\s*team\b/g)?.length, 3)
 })
 
 test('OrgPortal leaves the portal host through the shared policy', () => {
