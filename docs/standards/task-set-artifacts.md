@@ -213,7 +213,8 @@ this same preview parser, FileService and exact-version authority. A call withou
 `columns` returns worksheet/header discovery only. Subsequent calls select up to
 16 exact header names or one-based column indices and at most 25 original Excel
 rows, pinning the returned version and worksheet. Responses are bounded to
-48,000 characters and record the exact admitted version, home scope and retained
+28,000 characters (below the shared 32,000-character transcript limit) and record
+the exact admitted version, home scope and retained
 disclosure in the run's consumed sources. Unselected original columns never reach
 the model; agents should select business fields and exclude credential-bearing
 links. The focused real-database gate is `test:workbook-read` on `@nessie/worker`.
