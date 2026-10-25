@@ -40,6 +40,7 @@ export const canReadCommunicationAgent = async (
     select: { id: true },
   })
   return Boolean(systemAgent) && await isAgentVisibleForConversations(prisma, {
+      sourceActor: actor,
       agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
       userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
     })

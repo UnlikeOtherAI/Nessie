@@ -1,7 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   canUserReadRunBasis, resolveDisclosureViewer, viewerSatisfiesBasis, type BasisScopeRow,
-  commsActivityChannelWhere, resolveCommsActivityRoomAccess, resolveAgentReadEntitlements, type LiveEntitlements,
+  commsActivityChannelWhere, resolveCommsActivityRoomAccess, resolveAgentReadEntitlements,
+  liveEntitlementsMatchReader, type LiveEntitlements,
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
@@ -348,6 +349,8 @@ export const loadConversationRecordForUser = async (
     userId: string
   },
 ): Promise<AgentConversationRecord | null> => {
+  const liveEntitlements = await resolveAgentReadEntitlements(prisma, input)
+  if (!liveEntitlementsMatchReader(liveEntitlements, input.organizationId, input.userId, input.teamId)) return null
   const row = await prisma.thread.findFirst({
     where: {
       id: input.threadId,
@@ -361,7 +364,7 @@ export const loadConversationRecordForUser = async (
     && !(await resolveCommsActivityRoomAccess(prisma, { ...input, channelId: row.channel.id }))) return null
 
   const [record] = await buildConversationRecords(prisma, {
-    liveEntitlements: await resolveAgentReadEntitlements(prisma, input),
+    liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     organizationId: input.organizationId,
     rows: [row],

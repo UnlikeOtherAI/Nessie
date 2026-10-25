@@ -9,7 +9,8 @@ import {
   prepareActorHumanAuthority, toEncryptionKeyRing,
   resolveDisclosureViewer, viewerSatisfiesBasis, isAgentAccessibleToActor,
 } from '@nessie/runtime'
-import { createAgentRecord, listAgentsPage, listAgentConversationsForUser } from '@nessie/team-admin'
+import { createAgentRecord, listAgentsPage, listAgentConversationsForUser,
+  loadConversationForUser, startAgentConversation } from '@nessie/team-admin'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
 
@@ -100,6 +101,20 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
     name: 'Other team', role: 'researcher', organizationId: organization.id, teamId: otherTeam.id,
     projectId: project.id,
   } })
+  const systemAgent = await prisma.agent.create({ data: {
+    name: 'Agent Designer', role: 'assistant', systemManaged: true,
+    organizationId: organization.id, teamId: team.id, projectId: project.id,
+  } })
+  const home = await prisma.channel.create({ data: {
+    organizationId: organization.id, projectId: project.id, teamId: team.id,
+    label: 'Private designer', type: 'dm', visibility: 'private',
+    members: { create: { userId: user.id } }, agentBindings: { create: { agentId: systemAgent.id } },
+  } })
+  const homeThread = await prisma.thread.create({ data: {
+    channelId: home.id, agentId: systemAgent.id, startedByUserId: user.id, title: 'Private research setup',
+  } })
+  const systemReader = { agentId: systemAgent.id, organizationId: organization.id,
+    teamId: team.id, userId: user.id, uoaIdentity: identity }
   const listed = await listAgentsPage(prisma, {
     userId: user.id, organizationId: organization.id, teamId: team.id, includeUnbound: true,
     sourceActor: originalActor,
@@ -120,6 +135,20 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
     sourceActor: originalActor, uoaIdentity: identity,
   })
   assert.deepEqual(conversations?.data, [], 'a visible unbound agent has an empty conversation list, not a UOA outage')
+  assert.ok(await listAgentConversationsForUser(prisma, { ...systemReader, sourceActor: originalActor }),
+    'the admitted person can open their own system-agent conversation list')
+  assert.equal((await loadConversationForUser(prisma, {
+    ...systemReader, sourceActor: originalActor, threadId: homeThread.id,
+  }))?.id, homeThread.id)
+  const refuseSystemConversation = async (sourceActor: typeof originalActor) => {
+    assert.equal(await listAgentConversationsForUser(prisma, { ...systemReader, sourceActor }), null,
+      'a retained product DM membership cannot replace live human admission')
+    assert.equal(await loadConversationForUser(prisma, { ...systemReader, sourceActor, threadId: homeThread.id }), null,
+      'the direct conversation read also withholds its title and run metadata')
+    assert.deepEqual(await startAgentConversation(prisma, { ...systemReader,
+      sourceActor, startedByUserId: user.id, channelId: home.id,
+    }), { kind: 'agent_not_found' }, 'a known home DM cannot admit a new conversation without authority')
+  }
   assert.equal(await listAgentConversationsForUser(prisma, {
     agentId: agent.id, organizationId: organization.id, teamId: otherTeam.id, userId: user.id,
     sourceActor: originalActor, uoaIdentity: identity,
@@ -142,6 +171,7 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal(viewerSatisfiesBasis([basis[2]!], memberViewer), true, 'public content does not require joining')
   assert.equal((await app.inject({ url: `/api/agents/${foreignAgent.id}` })).statusCode, 404)
   actor = JSON.parse(JSON.stringify(originalActor))
+  await refuseSystemConversation(actor)
   assert.equal(await isAgentAccessibleToActor(prisma, actor, agent.id), false)
   assert.equal(await listAgentConversationsForUser(prisma, {
     agentId: agent.id, organizationId: organization.id, teamId: team.id, userId: user.id,
@@ -150,6 +180,7 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
   actor = originalActor
   await prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: new Date() } })
+  await refuseSystemConversation(originalActor)
   assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
   assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
   assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
