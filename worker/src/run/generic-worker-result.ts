@@ -13,7 +13,8 @@ export const runWorkerReportTool = async (
   requireConsumedSources(context)
   const parsed = GenericWorkerResultSchema.safeParse(args)
   if (!parsed.success) {
-    throw new Error(`Invalid worker_report structure. ${workerReportEvidenceInstruction(context.run.id)}`)
+    const issues = parsed.error.issues.map(issue => `${issue.path.join('.') || 'root'}:${issue.code}`).join(', ')
+    throw new Error(`Invalid worker_report structure (${issues}). ${workerReportEvidenceInstruction(context.run.id)}`)
   }
   const result = parsed.data
   const record = await context.prisma.agentDelegation.findFirstOrThrow({
