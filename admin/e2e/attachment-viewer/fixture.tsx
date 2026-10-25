@@ -42,7 +42,7 @@ activateTeamContent({ apiOrigin: location.origin, userId: 'viewer', organization
 
 const documentPage: KnowledgePageRecord = {
   id: '10000000-0000-4000-8000-000000000020', spaceId: '10000000-0000-4000-8000-000000000021',
-  title: 'report.pdf', summary: null, kind: 'file', metadata: null, parentPageId: null,
+  title: new URLSearchParams(location.search).get('filename') ?? 'report.pdf', summary: null, kind: 'file', metadata: null, parentPageId: null,
   position: 0, status: 'published', labels: [], publishedVersionId: '10000000-0000-4000-8000-000000000022',
   latestVersion: {
     id: '10000000-0000-4000-8000-000000000022', pageId: '10000000-0000-4000-8000-000000000020',
