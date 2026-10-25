@@ -8,16 +8,16 @@ import { readPublicationTeamAudience } from './publication-audience.js'
 
 type FolderAudience = Awaited<ReturnType<typeof loadKnowledgeFolderAudience>>
 
-const projectAudienceProved = async (
+const provedProjectReaders = async (
   context: BuiltinToolRuntimeContext, space: KnowledgeSpaceRecord, audience: FolderAudience,
-): Promise<boolean> => {
+): Promise<string[] | undefined> => {
   if (space.ownerAgentId || space.visibility !== 'project' || !audience.complete
-    || audience.hasShares || space.memberAgentIds.length > 0) return false
+    || audience.hasShares || space.memberAgentIds.length > 0) return undefined
   const team = await readPublicationTeamAudience(context, space.organizationId, resolveRunTeamId(context))
   const projectMembers = new Set(audience.projectMemberIds)
   const readers = new Set(team.filter(member => audience.projectVisibility === 'public'
     || isAdminRole(member.role) || projectMembers.has(member.userId)).map(member => member.userId))
-  return [space.createdBy, ...space.memberUserIds].every(id => readers.has(id))
+  return [space.createdBy, ...space.memberUserIds].every(id => readers.has(id)) ? [...readers] : undefined
 }
 
 /** Folder names are immediately visible metadata: they have no protected version body. */
@@ -28,8 +28,10 @@ export const assertFolderNamePublication = async (
     + 'Use an appropriate private document, or start from sources this Documents audience can read.')
   if (!context.consumedSources) throw new Error('Folder names require the run’s current document source provenance.')
   if (context.consumedSources.privateConversationSources().length) throw refuse()
-  if (await projectAudienceProved(context, space, audience)) {
-    await assertProjectWriteDestination(context, { organizationId: space.organizationId, projectId: space.projectId })
+  const projectReaders = await provedProjectReaders(context, space, audience)
+  if (projectReaders) {
+    await assertProjectWriteDestination(context, { organizationId: space.organizationId,
+      projectId: space.projectId, taskUserIds: projectReaders })
     return
   }
   const teamId = resolveRunTeamId(context)
