@@ -35,7 +35,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   })
   await prisma.agentBinding.deleteMany({ where: { agentId: s.agentId } })
   await prisma.agent.update({ where: { id: s.agentId }, data: { visibility: 'private', ownerUserId: s.editorId } })
-  await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
+  await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId, visibility: 'public' } })
   const home = await prisma.project.create({ data: { organizationId: s.organizationId, teamId: s.teamId, name: 'Home' } })
   await prisma.team.update({ where: { id: s.teamId }, data: { projectId: home.id } })
   const channel = await prisma.channel.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
@@ -218,6 +218,10 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   })
   const revokedSource = RunExecuteJobPayloadSchema.parse(autoJob.payload)
   const revokedCheckpointId = await checkpoint(auto.id, revokedSource.taskId)
+  const derivedRead = { organizationId: s.organizationId, runId: auto.id,
+    userId: s.editorId, uoaIdentity: undefined }
+  assert.equal(await canUserReadRunDerivedRecord(prisma, derivedRead), true)
+  assert.equal(await canUserReadRunDerivedRecord(prisma, { ...derivedRead, userId: s.outsiderId }), false)
   await prisma.projectMember.deleteMany({ where: { projectId: s.projectId, userId: s.editorId } })
   assert.equal(await resolvePrivateTicketWorkAuthority(prisma, authorityInput), null)
   assert.equal(await startAutoContinuation(prisma, { ...continuation, checkpointId: revokedCheckpointId,
@@ -232,10 +236,20 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   })))
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: auto.id } })).status, 'waiting_approval')
   await assert.rejects(runTicketReadTool(context, { ticketId: task.id }))
-  const viewer = await resolveDisclosureViewer(prisma, s.organizationId, s.editorId, { teamId: s.teamId })
   const kickoffBasis = basis.map(row => ({ scopeId: row.scopeId, scopeType: row.scopeType }))
-  assert.equal(viewerSatisfiesBasis(kickoffBasis, viewer), false)
-  assert.equal(await canUserReadRunDerivedRecord(prisma, { organizationId: s.organizationId,
-    runId: auto.id, userId: s.editorId, uoaIdentity: undefined }), false)
-
+  const viewer = await resolveDisclosureViewer(prisma, s.organizationId, s.editorId, {
+    teamId: s.teamId, requiredScopes: kickoffBasis,
+  })
+  assert.equal(viewerSatisfiesBasis(kickoffBasis, viewer), true, 'ordinary public project content stays readable')
+  assert.equal(await canUserReadRunDerivedRecord(prisma, derivedRead), false,
+    'public project reading cannot replace the private work owner’s explicit project grant')
+  await prisma.projectMember.create({ data: { projectId: s.projectId, userId: s.editorId } })
+  assert.equal(await canUserReadRunDerivedRecord(prisma, derivedRead), true, 'the intact owner grant still works')
+  await prisma.projectMember.deleteMany({ where: { projectId: s.projectId, userId: s.editorId } })
+  await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'protected' } })
+  const protectedViewer = await resolveDisclosureViewer(prisma, s.organizationId, s.editorId, {
+    teamId: s.teamId, requiredScopes: kickoffBasis,
+  })
+  assert.equal(viewerSatisfiesBasis(kickoffBasis, protectedViewer), false)
+  assert.equal(await canUserReadRunDerivedRecord(prisma, derivedRead), false)
 })

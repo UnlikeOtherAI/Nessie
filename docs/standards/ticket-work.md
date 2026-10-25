@@ -226,6 +226,9 @@ read both the historical work project and the ticket’s current canonical proje
 in the selected team. This applies after work ends and when the ticket moves or
 is renamed. The request’s live UOA authority is used on hosted installations;
 private-home membership alone does not preserve revoked project access.
+Run-derived tasks, plans and child summaries use that same private owner/project
+grant. Removing the owner's explicit project membership closes private-work
+material even when the project's ordinary public content remains readable.
 
 An uncertain ticket publication is never automatically sent again. After its
 existing deadline, it stops blocking route changes but retains the approved

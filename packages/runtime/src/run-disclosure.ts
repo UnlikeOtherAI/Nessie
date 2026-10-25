@@ -3,7 +3,8 @@ import { channelInTeamWhere } from '@nessie/db'
 import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 import { canReadAgentMailbox } from './agent-mailbox-access.js'
-import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { parsePrivateAgentHomeKey, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
+import { canReadPrivateTicketWorkSource } from './private-ticket-work-read.js'
 
 import {
   canUserReadDisclosureBasis,
@@ -97,9 +98,11 @@ export const canUserReadRunDerivedRecord = async (
     },
     select: {
       agentId: true,
+      agent: { select: { teamId: true, visibility: true } },
       id: true,
+      ticketWork: { select: { projectId: true, task: { select: { organizationId: true, projectId: true } } } },
       thread: { select: { channelId: true, channel: { select: {
-        systemChannelType: true, agentMailbox: { select: { id: true, teamId: true } },
+        dmKey: true, systemChannelType: true, agentMailbox: { select: { id: true, teamId: true } },
       } }, emailConversation: { select: { id: true } } } },
       triggerMessage: {
         select: {
@@ -111,6 +114,16 @@ export const canUserReadRunDerivedRecord = async (
     },
   })
   if (!run) return false
+  const home = parsePrivateAgentHomeKey(run.thread.channel?.dmKey)
+  if (run.ticketWork && (home || run.agent.visibility === 'private')) {
+    const work = run.ticketWork
+    const privateTeamId = teamId ?? run.agent.teamId
+    if (!home || home.organizationId !== input.organizationId || home.agentId !== run.agentId
+      || !privateTeamId || !work.task.projectId || work.task.organizationId !== input.organizationId
+      || !await canReadPrivateTicketWorkSource(prisma, { ...input, teamId: privateTeamId,
+        ownerUserId: home.ownerUserId, agentId: run.agentId,
+        projectIds: [work.projectId, work.task.projectId] })) return false
+  }
   const mailbox = run.thread.channel?.agentMailbox
   const mailThread = run.thread.channel?.systemChannelType === 'agent_email' || run.thread.emailConversation
   if (mailbox && mailThread && !await canReadAgentMailbox(prisma as PrismaClient, {
