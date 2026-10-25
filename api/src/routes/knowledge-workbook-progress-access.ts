@@ -58,7 +58,8 @@ export const createWorkbookProgressAccess = (deps: KnowledgeRouteDeps) => {
 }
 
 export const applyWorkbookRowProgress = (
-  rows: { number: number; cells: string[] }[], progress: Map<number, WorkbookRowProgress>, keyColumn: number | undefined,
+  rows: { number: number; cells: string[] }[], progress: Map<number, WorkbookRowProgress>,
+  keyColumn: number | undefined,
 ) => rows.map(row => {
   const entry = progress.get(row.number)
   if (entry?.sourceKey && (keyColumn === undefined || entry.sourceKey !== row.cells[keyColumn])) {
