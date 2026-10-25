@@ -96,6 +96,22 @@ dbTest('a concurrent instruction edit wins over stale empty-source recovery with
   assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 2)
 })
 
+dbTest('a lost publication acknowledgement never cleans up a source its committed version owns', async t => {
+  const f = await fixture(t)
+  await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
+  const update = f.provider.updateAgentCoreDocuments!.bind(f.provider)
+  f.provider.updateAgentCoreDocuments = async input => {
+    const published = await update(input)
+    assert.equal(published.kind, 'updated')
+    throw new Error('Publication acknowledgement was lost')
+  }
+  await assert.rejects(ensureCanonicalAgentCore(f.prisma, f.provider, f.files, f.input), /acknowledgement was lost/)
+  const current = await readCanonicalAgentCore(f.prisma, f.files, f.input)
+  assert.equal(current?.speakingStyle, '')
+  assert.equal(current?.documents.find(document => document.role === 'working_rules')?.versionNumber, 2)
+  assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 2)
+})
+
 dbTest('normal attachment deletion preserves saved version sources while ordinary drawer files remain removable', async t => {
   const f = await fixture(t)
   await assert.rejects(f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution,
