@@ -25,7 +25,11 @@ export const readWorkbookProgress = async (
     let bytes = 0
     for await (const row of readTaskSetExcelRows(path, sheet)) {
       if (row.cellCount > 512) throw new TaskSetSourceError('input_too_large', 'The progress spreadsheet has too many columns.')
-      const values = Array.from({ length: row.cellCount }, (_, index) => row.getCell(index + 1).text)
+      const values = Array.from({ length: row.cellCount }, (_, index) => {
+        const text = row.getCell(index + 1).text
+        if (text.length > 32_767) throw new TaskSetSourceError('input_too_large', 'A progress cell exceeds the Excel text limit.')
+        return text
+      })
       if (row.number === 1) {
         headers = values
         if (new Set(headers).size !== headers.length || !headers.includes('Source row') || !headers.includes('Research status')) {
