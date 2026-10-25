@@ -70,6 +70,13 @@ production build (`pnpm --filter @nessie/admin build` first).
 
 ## Lint gates and generation ordering
 
+The backend image pins Node 22's Debian Trixie slim variant for the local
+document reader's glibc/C++ ABI. After compiling, it runs
+`node scripts/check-document-readers.mjs` inside that same image against Word,
+iWork and OpenDocument fixtures. Keep this runtime check: a native package can
+install and typecheck on Bookworm while failing to load at extraction time.
+See [document extraction](document-extraction.md).
+
 The executor macOS native build runs strict SwiftLint on its source and tests
 before runtime preparation or compilation. Both the direct app script and DMG
 producer use this gate; the release runner installs SwiftLint alongside XcodeGen.
