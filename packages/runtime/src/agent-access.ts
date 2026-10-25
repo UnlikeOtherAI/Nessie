@@ -4,6 +4,7 @@ import {
   agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, channelInTeamWhere,
 } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { consumeActorHumanAuthority } from './actor-human-authority.js'
 
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
@@ -98,9 +99,21 @@ export class AgentAccessUnavailableError extends Error {
  */
 export const resolveAgentReadEntitlements = async (
   prisma: Parameters<typeof resolveLiveEntitlementDecision>[0],
-  input: Parameters<typeof resolveLiveEntitlementDecision>[1],
+  input: Parameters<typeof resolveLiveEntitlementDecision>[1] & { sourceActor?: AuthorizedActionContext },
   deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<LiveEntitlements> => {
+  const actor = input.sourceActor
+  if (actor?.actionContext.uoaIdentity) {
+    const human = actor.actionContext.effectiveUserId
+      ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : undefined)
+    if (human !== input.userId || actor.tenant.organizationId !== input.organizationId
+      || (input.uoaIdentity && JSON.stringify(input.uoaIdentity) !== JSON.stringify(actor.actionContext.uoaIdentity))) {
+      return { kind: 'denied' }
+    }
+    const current = await consumeActorHumanAuthority(prisma as PrismaClient, actor)
+    if (current.status === 'unavailable') throw new AgentAccessUnavailableError()
+    return current.status === 'allowed' ? current.entitlements : { kind: 'denied' }
+  }
   const decision = await resolveLiveEntitlementDecision(prisma, input, deps)
   if (decision.status === 'unavailable') throw new AgentAccessUnavailableError()
   return decision.status === 'allowed' ? decision.entitlements : { kind: 'denied' }
@@ -126,6 +139,7 @@ export const isAgentAccessibleToActor = async (
   const teamId = actorContext.tenant.teamId ?? null
   if (!teamId) return false
   const entitlements = verifiedEntitlements ?? await resolveAgentReadEntitlements(prisma, {
+    sourceActor: actorContext,
     organizationId: actorContext.tenant.organizationId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     userId: actorContext.actor.actorId,

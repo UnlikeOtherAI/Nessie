@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { buildViewerThreadWhere, type PrismaLike } from './agent-conversation-access.js'
 import { DEFAULT_CONVERSATION_TITLE } from './agent-conversation-records.js'
@@ -27,6 +28,7 @@ export const startAgentConversation = async (
   prisma: PrismaLike,
   input: {
     agentId: string
+    sourceActor?: AuthorizedActionContext
     channelId?: string | undefined
     /**
      * Used only to derive a title when none was given; never written as a
@@ -62,6 +64,7 @@ export const startAgentConversation = async (
     // room-shaped answer for a room-shaped mistake.
     const visible = await isAgentVisibleForConversations(prisma, {
       agentId: input.agentId,
+      sourceActor: input.sourceActor,
       organizationId: input.organizationId,
       teamId: input.teamId,
       userId: input.startedByUserId,

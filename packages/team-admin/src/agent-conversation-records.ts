@@ -1,13 +1,13 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   canUserReadRunBasis, resolveDisclosureViewer, viewerSatisfiesBasis, type BasisScopeRow,
-  commsActivityChannelWhere, resolveCommsActivityRoomAccess, type LiveEntitlements,
+  commsActivityChannelWhere, resolveCommsActivityRoomAccess, resolveAgentReadEntitlements, type LiveEntitlements,
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
   agentNoticePreservesContent, readAgentMessageNoticeForMessage, type AgentMessageNotice,
   parseRunId, parseUserId,
-  type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,
+  type AuthorizedActionContext, type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { loadLastMessageAtByThread, loadUnreadCountsByThread } from './channel-records.js'
 import { buildViewerThreadWhere } from './agent-conversation-access.js'
@@ -342,6 +342,7 @@ export const loadConversationRecordForUser = async (
     organizationId: string
     teamId: string
     threadId: string
+    sourceActor?: AuthorizedActionContext
     /** The caller's live UOA assertion, when the request carried one. */
     uoaIdentity?: UoaSessionIdentity | undefined
     userId: string
@@ -360,6 +361,7 @@ export const loadConversationRecordForUser = async (
     && !(await resolveCommsActivityRoomAccess(prisma, { ...input, channelId: row.channel.id }))) return null
 
   const [record] = await buildConversationRecords(prisma, {
+    liveEntitlements: await resolveAgentReadEntitlements(prisma, input),
     uoaIdentity: input.uoaIdentity,
     organizationId: input.organizationId,
     rows: [row],

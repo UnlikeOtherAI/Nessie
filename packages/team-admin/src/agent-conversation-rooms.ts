@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import type { LiveEntitlements } from '@nessie/runtime'
 import { canReadOrdinaryConversationAgent } from './agent-conversation-agent-access.js'
 import { AGENT_CONVERSATION_CANDIDATE_LIMIT, type PrismaLike } from './agent-conversation-access.js'
@@ -98,7 +98,7 @@ export const resolveCallerHomeDm = async (
 export const isAgentVisibleForConversations = async (
   prisma: PrismaLike,
   input: { agentId: string; organizationId: string; teamId: string; userId: string;
-    liveEntitlements?: LiveEntitlements; uoaIdentity?: UoaSessionIdentity },
+    sourceActor?: AuthorizedActionContext; liveEntitlements?: LiveEntitlements; uoaIdentity?: UoaSessionIdentity },
 ): Promise<boolean> => {
   if (await canReadOrdinaryConversationAgent(prisma, input)) return true
   const systemAgent = await prisma.agent.findFirst({
