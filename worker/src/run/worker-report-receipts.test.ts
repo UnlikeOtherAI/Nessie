@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import type { ProviderMessage } from '@nessie/runtime'
+import { ToolCircuitBreaker } from './circuit-breaker.js'
+import { executeToolBatch } from './tool-batch.js'
+import { appendClosedToolExchange } from './loop-working-context.js'
+import { buildModelPrompt } from './execute/prompt.js'
+import { makeContext } from './execute/prompt.fixture.js'
+import type { RunContext } from './execute/types.js'
+
+test('completed persistence receipts reach the tool transcript while provider pairing stays exact', async () => {
+  const persistedId = randomUUID()
+  const providerId = 'provider-call-not-a-database-id'
+  const batch = await executeToolBatch({
+    callbacks: { onToolCallStart: async () => {}, onToolCallEnd: async () => persistedId },
+    circuitBreaker: new ToolCircuitBreaker(), signatureCounts: new Map(),
+    executeTool: async () => ({ success: true, inputSummary: 'Observed fixture', output: 'Observed value.' }),
+    toolCalls: [{ toolCallId: providerId, toolName: 'web_fetch', arguments: {} }],
+  })
+  const messages: ProviderMessage[] = []
+  appendClosedToolExchange(messages, batch.results)
+  assert.equal(messages[0]?.toolCallId, providerId, 'the provider call/result pair cannot be renamed')
+  assert.equal(batch.results[0]?.toolCallRecordId, persistedId)
+  assert.match(messages[0]?.content ?? '', new RegExp(`Persisted successful tool_call id: ${persistedId}`))
+  const failed: ProviderMessage[] = []
+  appendClosedToolExchange(failed, [{ ...batch.results[0]!, success: false }])
+  assert.doesNotMatch(failed[0]?.content ?? '', /Persisted successful/)
+})
+
+test('generic worker run evidence is reachable without changing the shared prompt anchor', () => {
+  const context = makeContext('Research helper')
+  context.run.id = randomUUID()
+  const ordinary = buildModelPrompt([], context, 'Research the company.', null)
+  context.workerAssignment = {} as RunContext['workerAssignment']
+  const worker = buildModelPrompt([], context, 'Research the company.', null)
+  assert.equal(worker[0]?.content, ordinary[0]?.content)
+  const facts = worker.find(message => message.content?.includes('Your current run evidence is'))
+  assert.ok(facts)
+  assert.ok(facts.content?.includes(JSON.stringify({ kind: 'run', id: context.run.id })))
+  assert.match(facts.content ?? '', /provider tool-call ids are different/)
+  assert.match(facts.content ?? '', /does not itself verify an external effect/)
+})

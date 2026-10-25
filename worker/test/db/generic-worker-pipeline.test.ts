@@ -12,7 +12,21 @@ process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 runDatabaseTest('generic worker executes a real effect and returns its scoped receipt to the parent', async () => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let scenario: MockScenario = parseScenario({ name: 'idle', turns: [{ text: 'Ready.' }] })
-  const server = await createMockLlmServer({ scenario, mainScenarioResolver: () => scenario })
+  let reportedToolId: string | undefined
+  const server = await createMockLlmServer({ scenario, mainScenarioResolver: ({ messages, isMain }) => {
+    if (isMain) {
+      const scheduledCall = messages.filter(message => message.role === 'assistant')
+        .flatMap(message => message.toolCalls ?? []).find(call => call.toolName === 'schedule_task')
+      const result = messages.find(message => message.role === 'tool' && message.toolCallId === scheduledCall?.toolCallId)
+      const receipt = result?.content?.match(/\[Persisted successful tool_call id: ([a-f0-9-]+)\]/)?.[1]
+      const report = scenario.turns.flatMap(turn => turn.toolCalls ?? []).find(call => call.toolName === 'worker_report')
+      if (receipt && report) {
+        reportedToolId = receipt
+        report.arguments['evidence'] = [{ kind: 'tool_call', id: receipt }]
+      }
+    }
+    return scenario
+  } })
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
@@ -94,7 +108,9 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
       usage: Array<{ invocationCount: number }> }
     assert.equal(receipt.state, 'complete')
     assert.equal(receipt.summary, 'One reminder persisted.')
-    assert.deepEqual(receipt.evidence, [{ kind: 'run', id: assignment.targetRunId }])
+    assert.ok(reportedToolId, 'the provider must receive a successful persisted receipt without a database lookup')
+    assert.deepEqual(receipt.evidence, [{ kind: 'tool_call', id: reportedToolId }])
+    assert.equal((await prisma.toolCall.findUniqueOrThrow({ where: { id: reportedToolId } })).toolName, 'schedule_task')
     assert.equal(receipt.provenance.runId, assignment.targetRunId)
     assert(receipt.usage.length > 0, 'usage must come from physical provider ledger rows')
     await sweepAgentDelegations(prisma)
