@@ -81,10 +81,11 @@ Automatic recovery begins at the tenant curtain because the previous team's app
 must never mount there. Final loading messages must be centered in the viewport;
 manual source waits also show the chosen team's heading and hide the picker.
 An address refusal removes that card and restores an enabled team choice.
-baseline captures retain the actual earlier layout. Files include explicit
+Baseline captures retain the actual earlier layout. Files include explicit
 `before` or `after` and viewport labels. JSON evidence contains only scenario,
-the pass/fail result, document/resource origins/paths, counters and screenshot names, with no query strings,
-fragments, browser storage, headers, OAuth material or tokens.
+the pass/fail result, document/resource origins/paths, counters and screenshot
+names, with no query strings, fragments, browser storage, headers, OAuth material
+or tokens.
 
 The separate `organisation-root` case returns a signed-in account to an
 organisation root holding multiple teams. Its membership resolver deliberately
@@ -191,6 +192,9 @@ keep the previous team unmounted, and finish canonical sign-in with the same
 organisation and destination. Reloading the destination and reopening the
 tenant root then need no further sign-in. The same before-mode flag captures
 the base UI without either action.
+
+`NESSIE_TENANT_RECOVERY_BEFORE` is independent of `NESSIE_TEAM_SWITCH_BEFORE`:
+use the recovery flag only for a base that lacks the tenant Sign in action.
 
 Screenshots default to `tmp/tenant-handoff-ui`. Set
 `NESSIE_TENANT_HANDOFF_EVIDENCE` to an absolute durable directory before worktree
