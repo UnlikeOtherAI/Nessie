@@ -1,6 +1,6 @@
-import { isPdfPasswordError, readPdfPages, type PdfPages } from '../pdf-text.js'
+import { readPdfPages, type PdfPages } from '../pdf-text.js'
 
-export type DocumentOcr = (bytes: Buffer, pageIndexes?: number[]) => Promise<Map<number, string>>
+export type DocumentOcr = (bytes: Buffer, pageIndexes: number[]) => Promise<Map<number, string>>
 
 export class DocumentOcrError extends Error {
   constructor(readonly partial: PdfPages | null, options: ErrorOptions) {
@@ -12,22 +12,9 @@ export class DocumentOcrError extends Error {
 export const extractPdfDocument = async (
   bytes: Buffer, ocr: DocumentOcr, maxPages = 1_000,
 ): Promise<PdfPages> => {
-  let pdf: PdfPages
-  try {
-    pdf = await readPdfPages(bytes, maxPages, true)
-  } catch (error) {
-    if (isPdfPasswordError(error)) throw error
-    // A PDF unsupported by the local parser can still be understood by OCR.
-    let recovered: Map<number, string>
-    try {
-      recovered = await ocr(bytes)
-    } catch (cause) {
-      throw new DocumentOcrError(null, { cause })
-    }
-    const last = Math.max(-1, ...recovered.keys())
-    return { pageCount: last + 1,
-      pages: Array.from({ length: Math.min(maxPages, last + 1) }, (_, index) => recovered.get(index) ?? '') }
-  }
+  // Establish a page count before any paid call. Damaged/encrypted files fail
+  // locally rather than opening an unbounded whole-document OCR request.
+  const pdf = await readPdfPages(bytes, maxPages, true)
   if (pdf.pageCount > maxPages && maxPages === 1_000) {
     throw new Error('Document extraction supports up to 1000 PDF pages; split this document into smaller files.')
   }

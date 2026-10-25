@@ -38,7 +38,7 @@ export const DOCUMENT_MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
   dotm: 'application/vnd.ms-word.template.macroEnabled.12',
   rtf: 'application/rtf',
   odt: 'application/vnd.oasis.opendocument.text',
-  ott: 'application/vnd.oasis.opendocument.text-template',
+  ott: 'application/vnd.oasis.opendocument.text',
   ods: 'application/vnd.oasis.opendocument.spreadsheet',
   odp: 'application/vnd.oasis.opendocument.presentation',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -63,6 +63,7 @@ export const DOCUMENT_MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
 const documentMimes = new Set([
   ...Object.values(DOCUMENT_MIME_BY_EXTENSION).map(value => value.toLowerCase()),
   'text/rtf', 'application/vnd.apple.pages', 'application/vnd.apple.numbers', 'application/vnd.apple.keynote',
+  'application/vnd.oasis.opendocument.text-template',
 ])
 
 const mimeAliases: Readonly<Record<string, string>> = {
@@ -70,6 +71,7 @@ const mimeAliases: Readonly<Record<string, string>> = {
   'application/vnd.apple.numbers': DOCUMENT_MIME_BY_EXTENSION.numbers!,
   'application/vnd.apple.keynote': DOCUMENT_MIME_BY_EXTENSION.key!,
   'text/rtf': 'application/rtf',
+  'application/vnd.oasis.opendocument.text-template': 'application/vnd.oasis.opendocument.text',
 }
 
 export const documentMime = (filename: string, mime: string): string =>

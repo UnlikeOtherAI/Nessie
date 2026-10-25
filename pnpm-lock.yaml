@@ -1549,6 +1549,12 @@ importers:
       pdf-parse:
         specifier: 1.1.1
         version: 1.1.1
+      saxes:
+        specifier: 6.0.0
+        version: 6.0.0
+      unzipper:
+        specifier: 0.12.3
+        version: 0.12.3
       word-extractor:
         specifier: 1.0.4
         version: 1.0.4
@@ -1571,6 +1577,9 @@ importers:
       '@types/pdf-parse':
         specifier: ^1.1.5
         version: 1.1.5
+      '@types/unzipper':
+        specifier: 0.10.11
+        version: 0.10.11
 
 packages:
 
