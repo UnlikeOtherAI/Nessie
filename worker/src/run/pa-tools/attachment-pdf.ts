@@ -1,4 +1,5 @@
 import { isPdfPasswordError, readPdfPages, type PdfPages } from '../../pdf-text.js'
+import { DocumentOcrError, extractPdfDocument, type DocumentOcr } from '../../documents/pdf-extraction.js'
 import { MAX_TOOL_RESULT_CHARS } from '../tool-util.js'
 
 /**
@@ -72,11 +73,20 @@ export const renderPdfPages = (
 }
 
 /** Read a PDF's bytes into content lines, or a line saying why it cannot be read. */
-export const readPdfContent = async (bytes: Buffer): Promise<string[]> => {
+export const readPdfContent = async (bytes: Buffer, ocr?: DocumentOcr): Promise<string[]> => {
   let pdf: PdfPages
   try {
-    pdf = await readPdfPages(bytes, PDF_READ_MAX_PAGES)
+    pdf = ocr ? await extractPdfDocument(bytes, ocr, PDF_READ_MAX_PAGES)
+      : await readPdfPages(bytes, PDF_READ_MAX_PAGES)
   } catch (error) {
+    if (error instanceof DocumentOcrError) {
+      return [
+        'contentNote=INCOMPLETE: some pages need OCR, which could not finish. '
+        + 'Do not treat the text below as the complete document; retry this read.',
+        ...(error.cause instanceof Error ? [`ocrError=${error.cause.message.slice(0, 300)}`] : []),
+        ...(error.partial ? renderPdfPages(error.partial) : ['content=(no text could be extracted locally)']),
+      ]
+    }
     return [isPdfPasswordError(error)
       ? 'content=(this PDF is password-protected, so it cannot be read here. Ask the person for a copy without a password.)'
       : 'content=(this file could not be read as a PDF: it may be damaged. Ask the person to check it.)']

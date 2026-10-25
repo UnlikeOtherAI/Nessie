@@ -18,6 +18,7 @@ import { buildSpaceViewerPrincipal } from './access.js'
 import { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-access-viewers.js'
 export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-access-viewers.js'
 import { readMarkdownAttachmentContent } from './knowledge-document-io.js'
+import { readKnowledgeDocumentContent } from './knowledge-document-content.js'
 import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeSpaceAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 import { websiteChatSpaceRefusal } from './knowledge-website-chat-scope.js'
 
@@ -123,19 +124,19 @@ export type PageReadDependencies = { files?: Parameters<typeof readMarkdownAttac
 
 /**
  * A version as the plain text a model reads: a Markdown file's own bytes
- * through FileService, a rich-text body as plain text, or — for a file with no
- * extracted text — a sentence saying so. Call only after the version passed
+ * through FileService, a rich-text body as plain text, or the shared file
+ * reader's extracted contents. Call only after the version passed
  * `loadReadableVersion` and was recorded in the sink.
  */
 export const versionPlainText = async (
   context: BuiltinToolRuntimeContext,
-  version: Pick<ReadableVersion, 'attachmentId' | 'body'>,
+  version: Pick<ReadableVersion, 'attachmentId' | 'body' | 'id'>,
   dependencies: PageReadDependencies = {},
 ): Promise<string> => {
   const organizationId = String(context.channel.organizationId)
   const attachment = version.attachmentId
     ? await context.prisma.attachment.findUnique({
-        where: { id: version.attachmentId },
+        where: { id: version.attachmentId, organizationId },
         select: { filename: true, mime: true, organizationId: true },
       })
     : null
@@ -151,8 +152,11 @@ export const versionPlainText = async (
     return markdown ?? '(Markdown attachment bytes are unavailable.)'
   }
   if (version.body === null && attachment) {
-    return `No extracted text is available for ${attachment.filename} (${attachment.mime}). `
-      + 'Use its file-specific tool when available, or ask a person to provide a text-readable version.'
+    if (attachment.organizationId !== organizationId) return '(Document attachment is unavailable.)'
+    return readKnowledgeDocumentContent(context, {
+      attachmentId: version.attachmentId!, versionId: version.id,
+      filename: attachment.filename, mime: attachment.mime,
+    }, dependencies.files ?? fileServiceFor(context.prisma))
   }
   return htmlToPlainText(version.body ?? '')
 }
