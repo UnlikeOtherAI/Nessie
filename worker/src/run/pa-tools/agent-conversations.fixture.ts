@@ -162,9 +162,12 @@ export const makeFixture = (options: FixtureOptions = {}) => {
         findUniqueOrThrow: async () => destination,
       },
       // The requester's own room resolves their disclosure viewer inside the
-      // transaction: a local organisation with no membership row.
+      // transaction: the same active local membership as the outer client.
       organization: { findUnique: async () => ({ externalOrgId: null }) },
-      organizationMember: { findFirst: async () => ({ id: 'local-member' }) },
+      organizationMember: {
+        findFirst: async () => ({ id: 'local-member', role: 'member', deactivatedAt: null }),
+        findUnique: async () => ({ id: 'local-member', role: 'member', deactivatedAt: null }),
+      },
       user: { findUnique: async () => ({ uoaSub: null }) },
       channelMember: { findMany: async () => [{ channelId: DESTINATION_CHANNEL_ID }] },
       teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
