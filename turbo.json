@@ -176,6 +176,7 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:tenant-organization": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
+    "test:ui:team-reauthorization": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:tenant-paths": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:tenant-handoff": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:executor-pairing": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

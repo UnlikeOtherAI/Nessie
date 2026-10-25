@@ -48,6 +48,7 @@ export type AuthSessionContextValue = {
   recoveryExchange: (
     input: ExternalLoginInput,
     expectedTeam: ExpectedTeamTarget,
+    sourceUserId: string,
   ) => Promise<SessionPayload>
   refreshAccessToken: (expected?: SessionCredentialSnapshot) => Promise<string | null>
   refreshSession: () => Promise<void>
