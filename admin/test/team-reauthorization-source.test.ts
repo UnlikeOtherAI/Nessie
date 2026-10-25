@@ -110,7 +110,7 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
   const { ExternalAuthProvider } = await import('../src/providers/ExternalAuthProvider')
   const { useExternalAuthNavigation } = await import('../src/providers/external-auth-navigation')
   const { beginExternalAuth, clearPendingExternalAuth, readPendingExternalAuth } = await import('../src/lib/pkce')
-  const { rememberTenantReturn, readTenantReturn } = await import('../src/lib/tenant-return')
+  const { forgetTenantReturn, rememberTenantReturn, readTenantReturn } = await import('../src/lib/tenant-return')
   const realFetch = globalThis.fetch
   const navigated: string[] = []
   let failures = 0
@@ -160,6 +160,24 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
     assert.equal(readTenantReturn(), null)
     assert.deepEqual(navigated, ['/channels'])
     assert.equal(failures, 1)
+    assert.equal(exchanges, 0)
+    // A newer entry can own its return before it has reserved PKCE state.
+    rememberTenantReturn(tenantReturn)
+    await act(async () => {
+      navigation.current?.handleWebLocation('https://nessie.works/login?code=unclaimed-entry&state=expired', 'https://nessie.works')
+      await new Promise(resolve => setTimeout(resolve, 0))
+    })
+    assert.equal(readTenantReturn(), tenantReturn)
+    assert.deepEqual(navigated, ['/channels'])
+    assert.equal(failures, 1)
+    // With no current launch or return, an expired link must stop waiting.
+    forgetTenantReturn()
+    await act(async () => {
+      navigation.current?.handleWebLocation('https://nessie.works/login?code=orphan&state=expired', 'https://nessie.works')
+      await new Promise(resolve => setTimeout(resolve, 0))
+    })
+    assert.deepEqual(navigated, ['/channels', '/login'])
+    assert.equal(failures, 2)
     assert.equal(exchanges, 0)
   } finally {
     await act(async () => root.unmount())
