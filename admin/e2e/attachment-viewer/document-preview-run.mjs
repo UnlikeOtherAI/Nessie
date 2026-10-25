@@ -39,6 +39,7 @@ try {
         if (url.searchParams.get('retry') === '1') state = 'ready'
         const data = payload(Number(url.searchParams.get('section') ?? 0), state, url.searchParams.get('query') ?? '')
         if (state === 'empty') { data.status = 'ready'; data.complete = true; data.totalSections = 0; data.nextSection = null }
+        if (url.searchParams.get('query') === 'invoice') data.sections[0].index = 4
         return route.fulfill({ json: { data } })
       }
       return route.fulfill({ json: { data: [] } })
@@ -60,7 +61,7 @@ try {
     // Each family enters through the real Documents file viewer and shared classifier.
     for (const extension of ['docx', 'xlsx', 'pptx', 'pages', 'numbers', 'key', 'odt', 'epub', 'eml', 'hwpx']) {
       await open(`report.${extension}`)
-      if (baseline) await page.getByText('Preview is not available for this file.', { exact: false }).waitFor()
+      if (baseline) await page.getByText('No inline preview for this file type.', { exact: false }).waitFor()
       else {
         await page.getByTestId('readable-file-preview').getByText('First paragraph.', { exact: false }).waitFor()
         await page.getByRole('table').waitFor()
@@ -75,7 +76,7 @@ try {
     await page.getByRole('button', { name: 'Search', exact: true }).click()
     await page.getByText('Final invoice INV-501:', { exact: false }).waitFor()
     await shot('search')
-    await page.getByRole('button', { name: 'Read part 1', exact: true }).click()
+    await page.getByRole('button', { name: 'Read part 5', exact: true }).click()
     await page.getByRole('spinbutton').fill('5')
     await page.getByRole('button', { name: 'Go', exact: true }).click()
     await page.getByText('Final invoice INV-501:', { exact: false }).waitFor()
@@ -85,7 +86,7 @@ try {
     await page.getByText('No matches', { exact: false }).waitFor()
     await shot('no-matches')
     for (const [mode, label] of [['queued', 'Preparing'], ['failed', 'couldn’t finish'],
-      ['empty', 'No readable text'], ['unsupported', 'Preview is not available'],
+      ['empty', 'No readable text'], ['unsupported', 'No inline preview'],
       ['too-large', '128'], ['http-error', 'Couldn’t load']]) {
       await open('report.docx', mode)
       await page.getByText(label, { exact: false }).first().waitFor()
