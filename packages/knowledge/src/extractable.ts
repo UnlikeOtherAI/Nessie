@@ -49,9 +49,9 @@ export const DOCUMENT_MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
   ppt: 'application/vnd.ms-powerpoint',
   pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
   ppsx: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
-  pages: 'application/vnd.apple.pages',
-  numbers: 'application/vnd.apple.numbers',
-  key: 'application/vnd.apple.keynote',
+  pages: 'application/x-iwork-pages-sffpages',
+  numbers: 'application/x-iwork-numbers-sffnumbers',
+  key: 'application/x-iwork-keynote-sffkey',
   epub: 'application/epub+zip',
   fb2: 'application/x-fictionbook+xml',
   eml: 'message/rfc822',
@@ -62,12 +62,19 @@ export const DOCUMENT_MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
 
 const documentMimes = new Set([
   ...Object.values(DOCUMENT_MIME_BY_EXTENSION).map(value => value.toLowerCase()),
-  'text/rtf', 'application/x-iwork-pages-sffpages',
-  'application/x-iwork-numbers-sffnumbers', 'application/x-iwork-keynote-sffkey',
+  'text/rtf', 'application/vnd.apple.pages', 'application/vnd.apple.numbers', 'application/vnd.apple.keynote',
 ])
 
+const mimeAliases: Readonly<Record<string, string>> = {
+  'application/vnd.apple.pages': DOCUMENT_MIME_BY_EXTENSION.pages!,
+  'application/vnd.apple.numbers': DOCUMENT_MIME_BY_EXTENSION.numbers!,
+  'application/vnd.apple.keynote': DOCUMENT_MIME_BY_EXTENSION.key!,
+  'text/rtf': 'application/rtf',
+}
+
 export const documentMime = (filename: string, mime: string): string =>
-  DOCUMENT_MIME_BY_EXTENSION[extensionOf(filename) ?? ''] ?? mime.split(';')[0]!.trim().toLowerCase()
+  DOCUMENT_MIME_BY_EXTENSION[extensionOf(filename) ?? '']
+    ?? mimeAliases[mime.split(';')[0]!.trim().toLowerCase()] ?? mime.split(';')[0]!.trim().toLowerCase()
 
 const extensionOf = (filename: string): string | undefined =>
   filename.includes('.') ? filename.split('.').pop()?.toLowerCase() : undefined

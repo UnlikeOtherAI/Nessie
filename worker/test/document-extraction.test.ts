@@ -94,3 +94,11 @@ test('legacy Word is read and oversized source streams stop before parsing', asy
   await assert.rejects(readDocumentBytes(stream), /20 MiB extraction limit/)
   assert.equal(stream.destroyed, true)
 })
+
+test('Apple Numbers cells are decoded as values rather than protobuf bytes', async () => {
+  const bytes = await readFile(new URL('./fixtures/documents/sample.numbers', import.meta.url))
+  const text = await extractOfficeText(bytes, 'sample.numbers', 'application/vnd.apple.numbers')
+  assert.match(text, /^# /)
+  assert.doesNotMatch(text, /\u0000/)
+  assert.match(text, /\d/)
+})
