@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { createAdminProxy } from './admin-proxy.mjs'
 import { APP, SOURCE_ORIGIN, SOURCE_URL, TARGET_ORIGIN, TARGET_URL, PROVIDER,
   SLOT_A, USER_A, TARGET, TARGET_LOCAL_ORG, TARGET_LOCAL_PROJECT, installTeamSwitchFixture } from './team-switch-fixture.mjs'
 
@@ -17,27 +17,12 @@ const waitForGate = async (gate, name) => {
   } finally { clearTimeout(timer) }
 }
 
-const proxyFor = context => {
-  let active = 0
-  const waiting = []
-  return async route => {
-    if (active >= 8) await new Promise(done => waiting.push(done))
-    active++
-    try {
-      const request = route.request()
-      const url = new URL(request.url())
-      const response = await context.request.get(`${ADMIN_URL}${url.pathname}${url.search}`, { timeout: 120_000 })
-      return await route.fulfill({ response })
-    } finally { active--; waiting.shift()?.() }
-  }
-}
-
 export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
   assert.ok(TEAM_SWITCH_SCENARIOS.includes(scenario), 'choose a declared team-switch scenario')
   const before = process.env.NESSIE_TEAM_SWITCH_BEFORE === '1'
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 },
     locale: 'en-GB', reducedMotion: 'reduce' })
-  const fixture = await installTeamSwitchFixture({ context, scenario, before, proxy: proxyFor(context) })
+  const fixture = await installTeamSwitchFixture({ context, scenario, before, proxy: createAdminProxy(context) })
   const page = await context.newPage()
   page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(120_000)
@@ -45,6 +30,15 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
   const errors = []
   const documents = []
   const screenshots = []
+  const pending = new Map()
+  const failedResources = []
+  const safeAddress = request => { const url = new URL(request.url()); return url.origin + url.pathname }
+  page.on('request', request => pending.set(request, safeAddress(request)))
+  page.on('requestfinished', request => pending.delete(request))
+  page.on('requestfailed', request => { failedResources.push(safeAddress(request)); pending.delete(request) })
+  page.on('response', response => {
+    if (response.status() >= 400) failedResources.push(`${response.status()} ${safeAddress(response.request())}`)
+  })
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => {
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
@@ -90,7 +84,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
   }
   try {
     const automatic = scenario === 'tenant-switch-hostgate'
-    await page.goto(automatic ? TARGET_URL : SOURCE_URL)
+    await page.goto(automatic ? TARGET_URL : SOURCE_URL, { waitUntil: 'domcontentloaded' })
     await page.bringToFront()
     if (!automatic) {
       await page.locator('.admin-shell').waitFor()
@@ -249,6 +243,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     // browser storage and bearer/cookie/proof values from durable evidence.
     await writeFile(resolve(output, `${scenario}-${before ? 'before' : 'after'}-${width}.json`), JSON.stringify({
       scenario, width, before, documents, counters: fixture.counters, screenshots,
+      pendingResources: [...pending.values()], failedResources,
     }, null, 2))
     fixture.close()
     await context.unrouteAll({ behavior: 'ignoreErrors' })
