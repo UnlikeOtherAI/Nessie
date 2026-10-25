@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:knowledge-folders": "node --test --test-concurrency=1 --import tsx test/ensure-folder.test.ts test/native-create-policy-order.test.ts test/provider-version-writer.test.ts",
     "test:core-recovery": "node --test --test-concurrency=1 --import tsx test/agent-core-source-recovery.test.ts test/agent-core-documents.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx test/spreadsheet-person-displays.test.ts test/spreadsheet-versions.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts",
