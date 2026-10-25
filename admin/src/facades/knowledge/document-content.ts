@@ -4,6 +4,7 @@ import { DocumentContentsSchema } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useRef, useState } from 'react'
+import { knowledgeKeys } from './keys'
 
 export const useDocumentContents = (pageId: string, versionId: string | undefined,
   input: { section: number; query: string; searchPage: number; retry: number; enabled: boolean }) => {
@@ -12,7 +13,8 @@ export const useDocumentContents = (pageId: string, versionId: string | undefine
   const pendingRetry = useRef<string | null>(null)
   const fileKey = `${scope.generation}:${pageId}:${versionId}`
   const query = useQuery({
-    queryKey: ['knowledge-document-contents', scope.generation, pageId, versionId, input.section, input.query, input.searchPage],
+    queryKey: knowledgeKeys.documentContents(pageId, scope.generation, versionId,
+      input.section, input.query, input.searchPage),
     enabled: input.enabled && Boolean(versionId), retry: false, staleTime: 0, gcTime: 0,
     queryFn: async () => {
       const params = new URLSearchParams({ section: String(input.query ? 0 : input.section),

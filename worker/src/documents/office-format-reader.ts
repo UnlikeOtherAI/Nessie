@@ -57,4 +57,3 @@ export const readOfficeFormat = async (
   })
   return result.content
 }
-

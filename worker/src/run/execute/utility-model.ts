@@ -37,4 +37,3 @@ export const resolveUtilityModel = async (
 
   return { model, provider: input.providerKey }
 }
-
