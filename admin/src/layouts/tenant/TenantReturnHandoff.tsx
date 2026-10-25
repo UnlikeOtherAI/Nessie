@@ -52,7 +52,7 @@ import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const location = useLocation()
   const { signInTheme } = useTheme()
-  const { me, readCurrentAccountSlot, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
+  const { me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
   const [arrivingWithSession] = useState(() => Boolean(readIncomingTenantSession(window.location.href)))
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
   const [checkedReturn, setCheckedReturn] = useState<string | null>(null)
@@ -131,6 +131,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     setFailed(false)
     const sourceSlot = readCurrentAccountSlot()
     const isCurrent = () => currentNavigation.current === navigationKey && readCurrentAccountSlot() === sourceSlot
+      && readCurrentUserId() === me?.user.id
     void (async () => {
       // Resolve membership and enter the target on the registered OAuth
       // origin. A tenant cannot complete an interactive UOA callback itself.
@@ -185,7 +186,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         // leave the shared entry waiting indefinitely after a refused handoff.
         if (isCurrent()) setFailed(true)
       })
-  }, [location.search, me, readCurrentAccountSlot, readCurrentToken, sessionState, signInTheme, switchUoaTeam,
+  }, [location.search, me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken, sessionState, signInTheme, switchUoaTeam,
     validatedReturn, checkingReturn, navigationKey, arrivingWithSession, candidate])
 
   if (failed) return (

@@ -36,6 +36,7 @@ export type AuthSessionContextValue = {
    * within one handler: `token` is the value of the render that started it.
    */
   readCurrentAccountSlot: () => string | null
+  readCurrentUserId: () => string | null
   readCurrentToken: () => string | null
   reconcileSession: () => Promise<SessionPayload | null>
   /**
