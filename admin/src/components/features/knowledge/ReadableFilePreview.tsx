@@ -69,7 +69,7 @@ export const ReadableFilePreview = ({ controller, fallback }: {
               onClick={() => controller.openPart(part.index)}>{t('readablePreview.openPart', { number: part.index + 1 })}</button>
             <p className="whitespace-pre-wrap break-words text-sm text-[color:var(--tx2)]">{excerpt(part.text, selection.query)}</p>
           </div>)}
-        </div> : contents.sections.map(part => <article className="kb-reader whitespace-pre-wrap break-words" key={part.index}>
+        </div> : contents.sections.map(part => <article className="kb-reader break-words [&_p]:whitespace-pre-wrap" key={part.index}>
           <MessageMarkdown allowRemoteImages={false} renderInlineText={inline => inline}>{part.text}</MessageMarkdown>
         </article>)}
       </section>
@@ -83,7 +83,7 @@ export const ReadableFilePagination = ({ controller }: { controller: DocumentCon
   if (!result.data || result.unsupported) return null
   const count = selection.query ? Math.ceil((result.data.totalMatches ?? 0) / 10) : result.data.totalSections
   const page = selection.query ? selection.searchPage : selection.section
-  return <PaginationFooter canNext={page + 1 < count} canPrevious={page > 0}
+  return <PaginationFooter className="mb-24" canNext={page + 1 < count} canPrevious={page > 0}
     label={selection.query ? t('readablePreview.matchCount', { count: result.data.totalMatches ?? 0 }) : ''}
     positionLabel={selection.query ? undefined : t('readablePreview.partPosition', { number: page + 1, count })}
     page={page} pageCount={Math.max(1, count)} pageSize={selection.query ? 10 : 1} showPageSize={false}

@@ -26,6 +26,8 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width === 390 })
     let state = 'ready'
     let reads = 0
+    let retryRequests = 0
+    let pendingRetryPolls = 0
     const errors = []
     await context.route('**/api/**', async route => {
       const url = new URL(route.request().url())
@@ -36,7 +38,8 @@ try {
         if (state === 'unsupported' || state === 'too-large') return route.fulfill({ status: state === 'unsupported' ? 415 : 413,
           json: { error: { code: state === 'unsupported' ? 'DOCUMENT_PREVIEW_UNSUPPORTED' : 'DOCUMENT_PROCESSING_LIMIT',
             message: 'Download this document.' } } })
-        if (url.searchParams.get('retry') === '1') state = 'ready'
+        if (url.searchParams.get('retry') === '1') { retryRequests++; pendingRetryPolls = 2; state = 'queued' }
+        else if (pendingRetryPolls && !--pendingRetryPolls) state = 'ready'
         const data = payload(Number(url.searchParams.get('section') ?? 0), state, url.searchParams.get('query') ?? '')
         if (state === 'empty') { data.status = 'ready'; data.complete = true; data.totalSections = 0; data.nextSection = null }
         if (url.searchParams.get('query') === 'invoice') data.sections[0].index = 4
@@ -56,6 +59,12 @@ try {
     }
     const shot = async name => {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} overflows`)
+      const next = page.getByRole('button', { name: 'Next page', exact: true })
+      if (await next.count()) {
+        const bounds = await next.boundingBox()
+        const toolbar = await page.getByTestId('knowledge-detail-action-bar').boundingBox()
+        assert.ok(bounds.y + bounds.height <= toolbar.y, 'floating file actions cover section navigation')
+      }
       await page.screenshot({ path: resolve(evidence, `${baseline ? 'before' : 'after'}-${width}-${name}.png`) })
     }
     // Each family enters through the real Documents file viewer and shared classifier.
@@ -95,6 +104,7 @@ try {
         await page.getByRole('button', { name: 'Retry preparation', exact: true }).click()
         await page.getByText('First paragraph.', { exact: false }).waitFor()
         await shot('recovered')
+        assert.equal(retryRequests, 1, 'polling must not repeat explicit retry admission')
       }
     }
     assert.ok(reads > 10)

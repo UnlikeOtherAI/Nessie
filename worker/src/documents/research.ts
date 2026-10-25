@@ -76,6 +76,9 @@ export const researchDocumentStep = async (
     data: { claimToken, claimExpiresAt: new Date(Date.now() + 5 * 60_000) } })
   if (!claimed.count) return status('Another step is still running. Wait for it before continuing.')
   try {
+    // Another step may have committed between our initial read and this claim.
+    research = await prisma.documentResearch.findFirstOrThrow({ where: { id: research.id, claimToken } })
+    if (research.status === 'complete') return status(research.summary ?? '')
     const reducing = research.status === 'reducing'
     const sections = !reducing ? await prisma.documentSection.findMany({ where: {
       extractionId: extraction.id, sectionIndex: { gte: research.nextSection },
@@ -94,11 +97,11 @@ export const researchDocumentStep = async (
     if (!excerpts.length) {
       if (extraction.status !== 'ready') return status('More sections are being prepared; continue when they are available.')
       if (!extraction.totalSections) {
-        research = await prisma.documentResearch.update({ where: { id: research.id },
+        research = await prisma.documentResearch.update({ where: { id: research.id, claimToken },
           data: { status: 'complete', summary: 'This file contains no extracted text.' } })
         return status(research.summary!)
       }
-      research = await prisma.documentResearch.update({ where: { id: research.id },
+      research = await prisma.documentResearch.update({ where: { id: research.id, claimToken },
         data: { status: 'reducing', reduceLevel: 1, reduceIndex: 0 } })
       return status('Every section is read. Continue to combine the saved findings.')
     }
@@ -109,8 +112,9 @@ export const researchDocumentStep = async (
     if (answer.citations.some(index => index < first || index > last)) throw new Error('The helper returned a citation outside its evidence.')
     const text = `${answer.text}\nSources: ${answer.citations.map(index => `[section ${index}]`).join(', ') || '(no matching evidence)'}`
     await prisma.$transaction(async tx => {
-      const held = await tx.documentResearch.count({ where: { id: research!.id, claimToken } })
-      if (!held) throw new Error('Document research continued on another worker; saved findings were retained.')
+      const held = await tx.documentResearch.updateMany({ where: { id: research!.id, claimToken },
+        data: { claimExpiresAt: new Date(Date.now() + 5 * 60_000) } })
+      if (!held.count) throw new Error('Document research continued on another worker; saved findings were retained.')
       await tx.documentResearchNote.upsert({ where: { researchId_level_noteIndex: {
         researchId: research!.id, level: reducing ? research!.reduceLevel : 0,
         noteIndex: reducing ? research!.reduceIndex : Math.floor(research!.nextSection / MAP_SECTIONS),
