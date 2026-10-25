@@ -452,3 +452,16 @@ code result selecting a different organisation before creating its session.
 Ordinary canonical login without a tenant return stays unscoped. The saved config
 URL remains valid for renewal; a later deliberate team switch remains available.
 Enterprise intents keep their exact registered configuration and owning UOA scope.
+
+Targeted reauthorization pins the existing source account's stable user reference
+beside the target in pending PKCE state. The reference is local attempt state,
+never an authorize parameter, credential, profile copy or replacement for API
+identity checks. The browser requires it before launch; a callback missing it
+fails closed. Recovery compares it to the live account inside the session
+mutation queue before exchanging the code. Selecting another account during the
+provider round trip or while recovery waits cannot turn that callback into a
+switch for the new account. A renewed bearer for the same account remains valid.
+Unclaimed callbacks leave newer PKCE state, tenant return, notices and navigation
+untouched; only the matching attempt owns terminal cleanup. An orphan callback
+with neither pending state nor a saved return shows the expired sign-in notice
+and returns to ordinary login instead of waiting indefinitely.
