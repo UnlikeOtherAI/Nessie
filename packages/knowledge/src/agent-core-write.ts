@@ -44,7 +44,8 @@ const deleteStaged = async (
   organizationId: string,
   attribution: LedgerAttribution,
 ): Promise<void> => {
-  await Promise.all(ids.map((id) => files.delete(id, organizationId, attribution).catch(() => undefined)))
+  await Promise.all(ids.map((id) => files.delete(id, organizationId, attribution,
+    undefined, { onlyUnreferenced: true }).catch(() => undefined)))
 }
 
 const stage = async (

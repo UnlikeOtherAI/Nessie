@@ -70,7 +70,7 @@ export const recoverEmptyAgentCoreSources = async (
   } finally {
     if (!committed) {
       await Promise.all(drafts.map(draft => files.delete(
-        draft.attachmentId, input.organizationId, input.attribution,
+        draft.attachmentId, input.organizationId, input.attribution, undefined, { onlyUnreferenced: true },
       ).catch(() => undefined)))
     }
   }
