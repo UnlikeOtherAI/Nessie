@@ -7,6 +7,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import {
   createUoaAssuranceResolver, createUoaHumanAdmission, encryptWithKeyRing,
   prepareActorHumanAuthority, toEncryptionKeyRing,
+  resolveDisclosureViewer, viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import { createAgentRecord, listAgentsPage } from '@nessie/team-admin'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
@@ -30,12 +31,21 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
   })
-  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Sales' } })
+  const project = await prisma.project.create({ data: {
+    organizationId: organization.id, name: 'Sales', visibility: 'protected',
+  } })
   const team = await prisma.team.create({ data: {
     projectId: project.id, externalOrgId: organization.externalOrgId, externalTeamId: randomUUID(), name: null,
   } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const otherTeam = await prisma.team.create({ data: {
     projectId: project.id, externalOrgId: organization.externalOrgId, externalTeamId: randomUUID(), name: null,
+  } })
+  const otherProject = await prisma.project.create({ data: {
+    organizationId: organization.id, teamId: otherTeam.id, name: 'Other team project', visibility: 'public',
+  } })
+  const publicProject = await prisma.project.create({ data: {
+    organizationId: organization.id, teamId: team.id, name: 'Public sales research', visibility: 'public',
   } })
   const identity = {
     subject: user.uoaSub!, organizationId: organization.externalOrgId!, teamId: team.externalTeamId!,
@@ -51,6 +61,7 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
     clientDomain: settings.sourceDomain, expiresAt: new Date(Date.now() + 600_000),
     ...encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', 'confidential-reference'),
   } })
+  let organizationRole = 'admin'
   const admission = createUoaHumanAdmission(prisma, {
     settings, assuranceResolver: createUoaAssuranceResolver(prisma, encryption),
     resolveHost: async () => ['93.184.216.34'],
@@ -59,7 +70,7 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
       expires_at: new Date(Date.now() + 600_000).toISOString(),
       recheck_by: new Date(Date.now() + 60_000).toISOString(),
     } : { org: {
-      org_id: identity.organizationId, org_role: 'admin', teams: [identity.teamId],
+      org_id: identity.organizationId, org_role: organizationRole, teams: [identity.teamId],
       team_roles: { [identity.teamId]: 'member' },
     } }), { status: 200 }),
   })
@@ -92,6 +103,22 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal(detail.statusCode, 200, detail.body)
   assert.equal(detail.json().data.id, agent.id)
   assert.equal(detail.json().data.name, 'The Sales Guy')
+  const basis = [project, otherProject, publicProject].map(row => ({ scopeType: 'project', scopeId: row.id }))
+  const viewer = await resolveDisclosureViewer(prisma, organization.id, user.id, {
+    sourceActor: originalActor, teamId: team.id, requiredScopes: basis,
+  })
+  assert.equal(await prisma.projectMember.count({ where: { projectId: project.id, userId: user.id } }), 0)
+  assert.equal(viewerSatisfiesBasis([basis[0]!], viewer), true,
+    'an administrator can read a reply based on an accessible project without joining it')
+  assert.equal(viewerSatisfiesBasis([basis[1]!], viewer), false, 'another team remains outside the reader')
+  organizationRole = 'member'
+  const memberActor = await prepareActorHumanAuthority(admission, source, { fresh: true })
+  assert.ok(memberActor.actorContext)
+  const memberViewer = await resolveDisclosureViewer(prisma, organization.id, user.id, {
+    sourceActor: memberActor.actorContext, teamId: team.id, requiredScopes: basis,
+  })
+  assert.equal(viewerSatisfiesBasis([basis[0]!], memberViewer), false, 'discovery cannot read protected content')
+  assert.equal(viewerSatisfiesBasis([basis[2]!], memberViewer), true, 'public content does not require joining')
   assert.equal((await app.inject({ url: `/api/agents/${foreignAgent.id}` })).statusCode, 404)
   actor = JSON.parse(JSON.stringify(originalActor))
   assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
