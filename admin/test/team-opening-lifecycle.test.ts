@@ -9,6 +9,7 @@ test('source opening owns the chosen identity until route completion, failure or
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://rafiki.nessie.works/' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator,
+    localStorage: dom.window.localStorage,
     IS_REACT_ACT_ENVIRONMENT: true }
   for (const [key, value] of Object.entries(globals)) {
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
@@ -18,6 +19,9 @@ test('source opening owns the chosen identity until route completion, failure or
   const { createRoot } = await import('react-dom/client')
   const { useTeamOpening: useOpening } = await import('../src/layouts/admin-shell/useTeamOpening')
   const { TeamOpeningCard } = await import('../src/components/primitives/TeamOpeningCard')
+  const { startTeamSwitchReauthorization } = await import('../src/lib/external-auth')
+  const { configureTeamPath } = await import('../src/lib/team-path')
+  const previousFetch = globalThis.fetch
   let opening: ReturnType<typeof useTeamOpening> | undefined
   const Harness = () => {
     opening = useOpening()
@@ -43,6 +47,22 @@ test('source opening owns the chosen identity until route completion, failure or
     assert.equal(opening.begin(selected), null, 'a duplicate press cannot start another opening')
     await act(async () => opening!.complete(documentAttempt!, 'document'))
     assert.ok(dom.window.document.querySelector('[role="status"]'), 'document assignment keeps its card until departure')
+    assert.equal(opening.isCurrent(documentAttempt!), true)
+    // The user remains the same, but Back retires this opening while its
+    // source address lookup is unanswered. It must not launch OAuth afterward.
+    configureTeamPath('/rafiki', 'https://nessie.works')
+    let releaseAddress: ((response: Response) => void) | undefined
+    const address = new Promise<Response>(resolve => { releaseAddress = resolve })
+    const requests: string[] = []
+    globalThis.fetch = async input => {
+      requests.push(new URL(String(input), 'https://api.nessie.works').pathname)
+      return address
+    }
+    const retiredLaunch = startTeamSwitchReauthorization({ providerId: 'uoa', sourceUserId: 'same-user',
+      targetTeam: { organizationId: 'target-org', teamId: 'target-team' }, theme: 'light',
+      isCurrent: () => opening!.isCurrent(documentAttempt!) })
+    await new Promise(resolve => setTimeout(resolve, 0))
+    assert.equal(requests.length, 1)
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.PageTransitionEvent('pageshow', { persisted: false }))
     })
@@ -52,6 +72,10 @@ test('source opening owns the chosen identity until route completion, failure or
     })
     assert.equal(dom.window.document.querySelector('[role="status"]'), null, 'Back restores a usable source')
     assert.ok(dom.window.document.querySelector('button'))
+    assert.equal(opening.isCurrent(documentAttempt!), false)
+    releaseAddress?.(Response.json({ data: { url: 'https://target.nessie.works/target' } }))
+    await retiredLaunch
+    assert.deepEqual(requests, ['/api/hosts/address'], 'same-account retirement cannot mint a handoff or navigate')
 
     let routeAttempt: number | null = null
     await act(async () => { routeAttempt = opening!.begin(selected) })
@@ -65,6 +89,57 @@ test('source opening owns the chosen identity until route completion, failure or
     await act(async () => opening!.complete(failedAttempt!, undefined))
     assert.equal(dom.window.document.querySelector('[role="status"]'), null, 'a failed or stale launch releases its card')
     assert.ok(dom.window.document.querySelector('button'))
+  } finally {
+    globalThis.fetch = previousFetch
+    configureTeamPath('')
+    await act(async () => root.unmount())
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else Reflect.deleteProperty(globalThis, key)
+    }
+    dom.window.close()
+  }
+})
+
+test('the source waiting card owns modal focus and restores source controls when it ends', async () => {
+  const dom = new JSDOM('<!doctype html><html><body><button>Source action</button><div id="app"></div></body></html>', {
+    url: 'https://rafiki.nessie.works/', pretendToBeVisual: true,
+  })
+  Object.defineProperty(dom.window, 'matchMedia', { value: () => ({ matches: true,
+    addEventListener: () => undefined, removeEventListener: () => undefined }) })
+  const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator,
+    Element: dom.window.Element, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node,
+    MutationObserver: dom.window.MutationObserver, getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+    IS_REACT_ACT_ENVIRONMENT: true }
+  const previous = new Map<string, PropertyDescriptor | undefined>()
+  for (const [key, value] of Object.entries(globals)) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
+  }
+  const { act, createElement: h } = await import('react')
+  const { createRoot } = await import('react-dom/client')
+  const { TeamOpeningOverlay } = await import('../src/layouts/admin-shell/TeamOpeningOverlay')
+  const source = dom.window.document.querySelector('button')!
+  source.focus()
+  const root = createRoot(dom.window.document.getElementById('app')!)
+  try {
+    await act(async () => root.render(h(TeamOpeningOverlay, {
+      name: 'UnlikeOtherAI', imageUrl: null, message: 'Opening your team…',
+    })))
+    const panel = dom.window.document.querySelector<HTMLElement>('[role="dialog"]')!
+    assert.equal(panel.getAttribute('aria-modal'), 'true', 'assistive technology stays within the waiting surface')
+    assert.equal(dom.window.document.activeElement, panel)
+    assert.equal(panel.querySelectorAll('button').length, 0, 'waiting adds no action or dismiss control')
+    const tab = new dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+    panel.dispatchEvent(tab)
+    assert.equal(tab.defaultPrevented, true, 'Tab cannot reach the covered source controls')
+    assert.equal(dom.window.document.activeElement, panel)
+    const escape = new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    panel.dispatchEvent(escape)
+    assert.equal(escape.defaultPrevented, true)
+    assert.ok(dom.window.document.querySelector('[role="dialog"]'), 'Escape cannot dismiss an active mutation')
+    await act(async () => root.render(null))
+    assert.equal(dom.window.document.activeElement, source)
   } finally {
     await act(async () => root.unmount())
     for (const [key, descriptor] of previous) {
