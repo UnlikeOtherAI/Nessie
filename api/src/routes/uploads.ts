@@ -394,6 +394,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         return reply
       }
     } catch (error) {
+      if (sendFileServiceError(reply, error)) return reply
       if (isForeignKeyViolation(error)) {
         sendApiError(reply, 409, 'ATTACHMENT_IN_USE', 'Attachment is still referenced')
         return reply
