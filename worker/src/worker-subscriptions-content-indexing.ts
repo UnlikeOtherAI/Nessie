@@ -75,7 +75,8 @@ export const registerContentIndexingSubscriptions = (
       DocumentExtractJobPayloadSchema.parse(job.payload))
   }, { signal: abortSignal, concurrency: 1 })
   subscribe(DOCUMENT_INDEX_TOPIC, async job => {
-    await executeDocumentIndexJob({ prisma, modelClient, signal: abortSignal }, KnowledgeExtractJobPayloadSchema.parse(job.payload))
+    await executeDocumentIndexJob({ prisma, modelClient, signal: abortSignal },
+      KnowledgeExtractJobPayloadSchema.parse(job.payload))
   }, { signal: abortSignal })
   subscribe(SYSTEM_TOOL_FEEDBACK_EMBED_TOPIC, async (job) => {
     if (!modelClient) throw new Error('Feedback embeddings require a configured model client.')

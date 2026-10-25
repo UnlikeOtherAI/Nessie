@@ -29,7 +29,8 @@ export const readPreparedDocument = async (
     ...(contents.error ? [`INCOMPLETE: ${contents.error}. Retry preparation with retry=true.`] : []),
     ...contents.sections.map(section => `--- section ${section.index}${section.page ? `; page ${section.page}` : ''}`
       + `; characters ${section.start}–${section.end} ---\n`
-      + (input.action === 'search' ? `${section.text.slice(0, 1000)}\n(snippet; read section=${section.index} for its full contents)`
+      + (input.action === 'search' ? `${section.text.slice(Math.max(0, section.text.toLowerCase().indexOf(input.query!.toLowerCase()) - 200),
+        Math.max(0, section.text.toLowerCase().indexOf(input.query!.toLowerCase()) - 200) + 1000)}\n(snippet; read section=${section.index} for its full contents)`
         : section.text)),
     ...(!contents.sections.length && !contents.complete
       ? ['Preparation is running in the background. Wait before continuing; do not claim the document is empty or complete.'] : []),

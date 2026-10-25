@@ -2,7 +2,9 @@ import { setTimeout } from 'node:timers/promises'
 import type { PrismaClient } from '@prisma/client'
 import { DOCUMENT_EXTRACT_TOPIC } from '@nessie/schemas'
 
-export const waitForDocumentPreparation = async (prisma: PrismaClient, id: string, signal?: AbortSignal): Promise<void> => {
+export const waitForDocumentPreparation = async (
+  prisma: PrismaClient, id: string, signal?: AbortSignal,
+): Promise<void> => {
   while (true) {
     signal?.throwIfAborted()
     const row = await prisma.documentExtraction.findUniqueOrThrow({ where: { id } })
@@ -15,7 +17,9 @@ export const waitForDocumentPreparation = async (prisma: PrismaClient, id: strin
 }
 
 /** Same normalize/trim/slice projection as the bounded library index, without buffering the whole extracted file. */
-export const readNormalizedDocumentPrefix = async (prisma: PrismaClient, extractionId: string, max = 500_000): Promise<string> => {
+export const readNormalizedDocumentPrefix = async (
+  prisma: PrismaClient, extractionId: string, max = 500_000,
+): Promise<string> => {
   let output = ''
   let pending = ''
   let previousCr = false

@@ -6,10 +6,13 @@ import { admitAttachmentRead } from '../run/pa-tools/attachment-read-access.js'
 import { createDocumentOcr } from './mistral-ocr.js'
 
 export class DocumentRequestStopped extends Error {}
-export const assertDocumentRequestActive = async (prisma: PrismaClient, payload: DocumentExtractJobPayload): Promise<void> => {
+export const assertDocumentRequestActive = async (
+  prisma: PrismaClient, payload: DocumentExtractJobPayload,
+): Promise<void> => {
   const id = payload.source.kind === 'attachment' ? payload.source.runId : payload.source.requestRunId
   if (!id) return
-  const run = await prisma.run.findFirst({ where: { id, organizationId: payload.organizationId },
+  const run = await prisma.run.findFirst({
+    where: { id, thread: { channel: { organizationId: payload.organizationId } } },
     select: { cancelRequestedAt: true, pauseRequestedAt: true, status: true } })
   if (!run || run.cancelRequestedAt || run.pauseRequestedAt || run.status === 'cancelled') {
     throw new DocumentRequestStopped('The requesting task stopped or paused. Resume it and retry preparation to continue.')
