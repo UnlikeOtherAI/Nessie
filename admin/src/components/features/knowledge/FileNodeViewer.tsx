@@ -109,6 +109,14 @@ export const FileNodeViewer = ({
     // scripts, so they keep the server's media type for correct codec selection.
     previewMime,
   )
+  const unavailablePreview = (
+    <EmptyState action={
+      <button className="admin-button admin-button-secondary admin-button-compact"
+        onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)} type="button">
+        {t('downloadToView')}
+      </button>
+    }>{t('noInlinePreview')}</EmptyState>
+  )
   const detailActions: PageHeaderAction[] = [
     ...(htmlPreview && downloadPath
       ? [{
@@ -233,7 +241,7 @@ export const FileNodeViewer = ({
           {!version?.attachmentId ? (
             <EmptyState>{t('fileNoContent')}</EmptyState>
           ) : documentPreview ? (
-            <ReadableFilePreview controller={readableFile} fallback={<EmptyState>{t('noInlinePreview')}</EmptyState>} />
+            <ReadableFilePreview controller={readableFile} fallback={unavailablePreview} />
           ) : previewKind === 'image' && previewUrl ? (
             <img
               alt={page.title}
@@ -311,19 +319,7 @@ export const FileNodeViewer = ({
             // in-flight load — see the knowledge content-kit migration report.
             <p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('loadingPreview')}</p>
           ) : (
-            <EmptyState
-              action={
-                <button
-                  className="admin-button admin-button-secondary admin-button-compact"
-                  onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)}
-                  type="button"
-                >
-                  {t('downloadToView')}
-                </button>
-              }
-            >
-              {t('noInlinePreview')}
-            </EmptyState>
+            unavailablePreview
           )}
         </div>
 

@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import { documentTextSections, prepareDocumentSections, readDocumentSections } from '@nessie/knowledge'
 import { DocumentReadControlsSchema, type DocumentSource } from '@nessie/schemas'
+import { executeDocumentIndexJob } from '../../src/control/document-index.js'
 import { executeDocumentExtractJob } from '../../src/control/document-extract.js'
 import { researchDocumentStep } from '../../src/documents/research.js'
 import { readNormalizedDocumentPrefix } from '../../src/documents/index-prefix.js'
@@ -22,7 +23,7 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
       runId: randomUUID(), actorId: 'document-test', actorType: 'system', requestId: randomUUID() } }
   const extraction = await prepareDocumentSections(prisma, file, source)
   t.after(async () => {
-    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: `document-extract:${extraction.id}` } } })
+    await prisma.queueJob.deleteMany({ where: { payload: { path: ['organizationId'], equals: org.id } } })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.$disconnect()
   })
@@ -54,6 +55,44 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   assert.equal((await readDocumentSections(prisma, extraction.id, { query: '100%%' })).totalMatches, 0)
   assert.equal(await readNormalizedDocumentPrefix(prisma, extraction.id),
     [...firstPages, ...Array.from({ length: 25 }, (_, i) => `Page ${i + 40}`), last].join('\n\n'))
+
+  const originalPreparation = await prisma.queueJob.findUniqueOrThrow({
+    where: { idempotencyKey: `document-extract:${extraction.id}` } })
+  await prisma.queueJob.update({ where: { id: originalPreparation.id }, data: { status: 'dead' } })
+  await prisma.documentExtraction.update({ where: { id: extraction.id },
+    data: { status: 'processing', claimToken: 'lost-final-lease' } })
+  assert.equal((await prepareDocumentSections(prisma, file, source)).status, 'failed')
+  const resumed = await prepareDocumentSections(prisma, file, source, true)
+  assert.equal(resumed.status, 'queued')
+  assert.equal(resumed.totalSections, 65)
+  await executeDocumentExtractJob({ prisma, fileService }, { extractionId: extraction.id,
+    organizationId: org.id, source })
+  assert.equal((await readDocumentSections(prisma, extraction.id)).complete, true)
+  assert.equal((await prisma.queueJob.findUniqueOrThrow({ where: { id: originalPreparation.id } })).status, 'dead')
+
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Index retry' } })
+  const team = await prisma.team.create({ data: { id: source.origin.teamId, projectId: project.id, name: 'Documents' } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const scope = { organizationId: org.id, projectId: project.id, teamId: team.id, createdBy: source.origin.userId }
+  const space = await prisma.knowledgeSpace.create({ data: { ...scope, name: 'Document index' } })
+  const page = await prisma.knowledgePage.create({ data: { ...scope, spaceId: space.id, kind: 'file', title: file.filename } })
+  const version = await prisma.knowledgePageVersion.create({ data: { pageId: page.id, attachmentId: file.id,
+    authorType: 'user', authorId: source.origin.userId, versionNumber: 1 } })
+  const indexPayload = { organizationId: org.id, pageId: page.id, versionId: version.id,
+    attachmentId: file.id, origin: source.origin }
+  await executeDocumentIndexJob({ prisma, jobId: randomUUID() }, indexPayload)
+  const chunks = await prisma.knowledgePageChunk.findMany({ where: { versionId: version.id }, select: { id: true } })
+  assert.ok(chunks.length)
+  const originalEmbed = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'knowledge.embed',
+    payload: { path: ['versionId'], equals: version.id } } })
+  await prisma.queueJob.update({ where: { id: originalEmbed.id }, data: { status: 'dead' } })
+  await executeDocumentIndexJob({ prisma, jobId: randomUUID() }, indexPayload)
+  const retainedChunks = await prisma.knowledgePageChunk.findMany({
+    where: { versionId: version.id }, select: { id: true } })
+  assert.deepEqual(retainedChunks, chunks)
+  assert.equal(await prisma.queueJob.count({ where: { topic: 'knowledge.embed', status: 'pending',
+    payload: { path: ['versionId'], equals: version.id } } }), 1)
+  assert.equal((await prisma.queueJob.findUniqueOrThrow({ where: { id: originalEmbed.id } })).status, 'dead')
 
   const principal = randomUUID()
   const mapRanges: string[] = []
