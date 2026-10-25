@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:worker-receipts": "node --test --test-concurrency=1 --import tsx src/run/worker-report-receipts.test.ts src/run/completion-review-diagnostics.test.ts src/run/generic-worker-result.test.ts src/run/generic-worker-persistence.test.ts src/run/follow-up-review.test.ts src/run/execute/run-inference.test.ts src/run/execute/completion-review-lanes.test.ts src/run/execute/prompt.test.ts test/db/generic-worker-pipeline.test.ts",
     "test:core-recovery": "node --test --test-concurrency=1 --import tsx test/db/core-instruction-recovery.test.ts test/db/run-thread-serialization.test.ts src/run/execute/lifecycle-disclosure.test.ts",
     "test:document-extraction": "node --test --test-concurrency=1 --import tsx test/document-extraction.test.ts test/document-ocr.test.ts test/knowledge-document-reading.test.ts test/pdf-text.test.ts test/knowledge-extract.test.ts src/run/pa-tools/attachment-pdf.test.ts src/run/pa-tools/attachment-text.test.ts src/run/pa-tools/knowledge.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx src/run/mention-people.test.ts test/mention-alerts.test.ts test/db/run-completion-recovery.test.ts",
