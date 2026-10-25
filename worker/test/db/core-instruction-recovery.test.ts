@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import type { Prisma } from '@prisma/client'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -47,11 +49,32 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     const oldJob = await prisma.queueJob.create({ data: { topic: 'run.execute', payload: pending.payload,
       status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
     const before = await prisma.run.findUniqueOrThrow({ where: { id: pending.runId } })
+    const excluded: string[] = []
+    const conditions: Array<{ label: string; data: Prisma.RunUpdateInput; live?: boolean }> = [
+      { label: 'already started', data: { startedAt: new Date(), executorToken: randomUUID() } },
+      { label: 'stop requested', data: { cancelRequestedAt: new Date(),
+        cancelDeadlineAt: new Date(Date.now() + 35_000) } },
+      { label: 'already admitted', data: { coreDocumentsAdmittedAt: new Date() } },
+      { label: 'already terminal', data: { status: 'failed' } },
+      { label: 'live job', data: {}, live: true },
+    ]
+    for (const condition of conditions) {
+      const other = await seedRun(prisma, scope, condition.label)
+      runIds.push(other.runId)
+      excluded.push(other.runId)
+      await prisma.run.update({ where: { id: other.runId }, data: condition.data })
+      await prisma.queueJob.create({ data: { topic: 'run.execute', payload: other.payload,
+        status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+      if (condition.live) await prisma.queueJob.create({ data: { topic: 'run.execute', payload: other.payload } })
+    }
     await Promise.all([recoverUnstartedCoreRuns(prisma), recoverUnstartedCoreRuns(prisma)])
     const recovered = await prisma.queueJob.findMany({ where: {
       idempotencyKey: `run-core-source-recovery:${pending.runId}`,
     } })
     assert.equal(recovered.length, 1)
+    for (const id of excluded) assert.equal(await prisma.queueJob.count({ where: {
+      idempotencyKey: `run-core-source-recovery:${id}`,
+    } }), 0, 'a live, started, admitted, stopping or terminal request cannot be replayed')
     assert.deepEqual(recovered[0]!.payload, oldJob.payload)
     assert.equal(requests(), 0, 'the sweep never performs research or inference')
     assert.equal((await prisma.queueJob.findUniqueOrThrow({ where: { id: oldJob.id } })).status, 'dead')
