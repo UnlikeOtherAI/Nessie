@@ -7,6 +7,7 @@ import {
   runKbDocumentEditTool,
   runKbDraftWriteTool,
   runKbFileTool,
+  runKbFolderCreateTool,
   runKbListTool,
   runKbNoteAddTool,
   runKbPageDiffTool,
@@ -151,6 +152,8 @@ export const dispatchKbTool = (
           pageId: typeof args.pageId === 'string' ? args.pageId : undefined,
         }),
       )
+    case 'kb_folder_create':
+      return wrapTool(inputSummary, () => runKbFolderCreateTool(context, args))
     case 'kb_file':
       return wrapTool(inputSummary, () =>
         runKbFileTool(context, {

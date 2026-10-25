@@ -318,6 +318,21 @@ export const KB_DOCUMENT_EDIT_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+export const KB_FOLDER_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_folder_create', category: 'knowledge', label: 'Create Documents Folder',
+  summary: 'Create or reuse one named Documents folder for research dossiers and other files.',
+  description: 'Create one folder inside an accessible Documents space or parent folder. Reuses the exact same '
+    + 'live folder name in that parent on retries. Resolve space and parent ids with kb_list; supply one folder '
+    + 'name, not a path. Returns pageId to use as parentPageId in kb_document_compose. '
+    + 'Conflicting files or duplicate folders require resolution in Documents.',
+  parameters: { type: 'object', properties: {
+    spaceId: { type: 'string', description: 'Documents space id' },
+    parentPageId: { type: 'string', description: 'Optional existing parent folder id; omitted means space root' },
+    title: { type: 'string', minLength: 1, maxLength: 200, description: 'One folder name without path separators' },
+  }, required: ['spaceId', 'title'] },
+  safe: false,
+}
+
 export const KB_FILE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_file',
   category: 'knowledge',
@@ -376,6 +391,7 @@ export const KB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   KB_DRAFT_WRITE_TOOL_DEFINITION,
   KB_DOCUMENT_COMPOSE_TOOL_DEFINITION,
   KB_DOCUMENT_EDIT_TOOL_DEFINITION,
+  KB_FOLDER_CREATE_TOOL_DEFINITION,
   KB_FILE_TOOL_DEFINITION,
   KB_PUBLISH_REQUEST_TOOL_DEFINITION,
 ]

@@ -853,6 +853,8 @@ Read [DeepTest native adapters](docs/standards/deeptest-native-adapter.md) befor
 Every ordinary agent has canonical `AGENTS.md` and `personality.md` versions
 in its one `@nessie/knowledge` home; run admission pins and authorizes them,
 while the remaining files stay available through the ordinary read tools.
+`kb_folder_create` uses the same Documents folder tree and gates, reusing an exact
+sibling on retries; its contract is in the agent-documents standard.
 Read [`docs/standards/agent-documents.md`](docs/standards/agent-documents.md)
 before writing code here.
 

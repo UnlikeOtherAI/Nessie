@@ -33,6 +33,21 @@ verifies the existing pending-thread sweep and an unrecoverable instruction
 loss becoming a visible failed run. These
 are fixture proofs; the signed-in production journey is verified separately.
 
+## Documents folders for agents
+
+With an exclusive migrated `DATABASE_URL` and `TZ=UTC`, run `pnpm exec turbo run
+test:knowledge-folders --filter=@nessie/knowledge --filter=@nessie/worker
+--concurrency=2`. The real PostgreSQL cases cover concurrent exact-folder reuse,
+native published/no-version properties, team/private/restricted and collision
+refusals, plus worker dispatch, discoverability and original-admission custody. The
+gate also interleaves a real transfer with folder creation, checks changed audiences
+and refuses private-source publication in versionless titles, including former
+project members who still own a space, inherited folder shares and public-project
+readers outside its membership. Agent-source fixtures distinguish public-channel
+reach from an unbound visibility flag. Existing ticket publication, canonical
+creation lock-order and version-writer tests run in the same gate. No browser or
+native build is needed for this machine-only adapter.
+
 ## Optional product counts
 
 `pnpm exec turbo run test:product-usage --filter=@nessie/admin --concurrency=2`
