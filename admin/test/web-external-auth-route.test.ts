@@ -94,7 +94,7 @@ test('web callbacks keep ordinary sign-in completion separate from continuous te
     dom.window.sessionStorage.removeItem('nessie.tenant-return')
     globalThis.fetch = async () => Response.json({ data: { authorizeUrl: 'https://identity.example/auth' } })
     await beginExternalAuth({ origin: 'https://app.example', providerId: 'uoa', redirectUri: 'https://app.example/login',
-      targetTeam: { organizationId: 'acme', teamId: 'design' }, teamHint: 'design', theme: 'light' })
+      sourceUserId: 'user-a', targetTeam: { organizationId: 'acme', teamId: 'design' }, teamHint: 'design', theme: 'light' })
     await act(async () => { await router.navigate('/login?code=recovery-flow&state=recovery-state') })
     await settle(act)
     assert.match(container.textContent ?? '', /Opening your team…/)

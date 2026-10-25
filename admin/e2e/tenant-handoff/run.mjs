@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { runTeamSwitchFlow, TEAM_SWITCH_SCENARIOS } from './team-switch-flow.mjs'
+import { createAdminProxy } from './admin-proxy.mjs'
 
 // Real admin, isolated HTTPS origins, source-only storage and two HttpOnly
 // API cookies. The API boundary answers synthetic fixtures; proof security
@@ -64,11 +66,7 @@ const run = async (browser, scenario, width) => {
   const validationGate = new Promise((resolve) => { releaseValidation = resolve })
   let validationStarted
   const validationRequested = new Promise((resolve) => { validationStarted = resolve })
-  // Proxying HTTPS fixture origins into warm Vite can fan thousands of
-  // locale/module requests into loopback at once. Bound this fixture's proxy
-  // rather than exhaust the Windows listener's connection backlog.
-  let fetchingAssets = 0
-  const assetWaiters = []
+  const proxy = createAdminProxy(context)
   const json = (route, data, status = 200) => route.fulfill({ status, json: { data }, headers: cors(route.request()) })
   const error = (route) => route.fulfill({ status: 401, json: {
     error: { code: 'HANDOFF_INVALID', message: 'This sign-in could not be restored.' },
@@ -209,6 +207,7 @@ const run = async (browser, scenario, width) => {
           : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
             signInOrigin: APP })
       }
+      if (path === '/api/hosts/team' && scenario === 'organisation-root') return json(route, { team: null })
       if (path === '/api/hosts/team') return json(route, { team: { externalOrgId: TARGET.organizationId,
         externalTeamId: TARGET.teamId } })
       if (path === '/api/hosts/address') {
@@ -231,17 +230,11 @@ const run = async (browser, scenario, width) => {
         `<h1>Identity provider fixture</h1><a href="${APP}/login?${params}">Continue</a>` })
     }
     if (url.origin === APP || url.origin === TENANT) {
-      if (fetchingAssets >= 8) await new Promise((ready) => assetWaiters.push(ready))
-      fetchingAssets += 1
       try {
-        const response = await route.fetch({ url: `${ADMIN_URL}${url.pathname}${url.search}`, timeout: 120_000, maxRetries: 2 })
-        return await route.fulfill({ response })
+        return await proxy(route)
       } catch (error) {
         if (!closing) throw error
         return route.abort().catch(() => undefined)
-      } finally {
-        fetchingAssets -= 1
-        assetWaiters.shift()?.()
       }
     }
     return route.abort()
@@ -254,6 +247,27 @@ const run = async (browser, scenario, width) => {
   page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(120_000)
   try {
+    if (scenario === 'organisation-root') {
+      const portalTeam = label => page.getByRole('button').filter({ has: page.getByText(label, { exact: true }) })
+      await page.goto(`${APP}/channels`)
+      await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
+      await page.goto(TENANT)
+      await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(SHOTS, `organisation-root-sign-in-${width}.png`) })
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+      await portalTeam(TARGET.label).waitFor()
+      await portalTeam(SOURCE.label).waitFor()
+      assert.equal(new URL(page.url()).origin, TENANT)
+      assert.equal(await page.locator('.admin-shell').count(), 0, 'multiple held teams open the organisation portal')
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('nessie.admin.account-slot')).slot), SLOT_A)
+      assert.deepEqual([handoffs, redemptions, authorizations, exchanges], [1, 1, 0, 0])
+      await page.screenshot({ path: resolve(SHOTS, `organisation-root-portal-${width}.png`) })
+      await page.reload()
+      await portalTeam(TARGET.label).waitFor()
+      assert.deepEqual([handoffs, redemptions, authorizations, exchanges], [1, 1, 0, 0])
+      await page.screenshot({ path: resolve(SHOTS, `organisation-root-reload-${width}.png`) })
+      return
+    }
     if (entryFailure) {
       const openWaitingEntry = async (path) => {
         const throttled = scenario === 'entry-throttled'
@@ -458,11 +472,13 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
-    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation', 'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled']
+    ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation',
+      'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled', 'organisation-root', ...TEAM_SWITCH_SCENARIOS]
   const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
   assert.ok(widths.length > 0 && widths.every((width) => [1280, 390].includes(width)), 'choose desktop or phone widths')
   for (const width of widths) for (const scenario of scenarios) {
-    await run(browser, scenario, width)
+    if (TEAM_SWITCH_SCENARIOS.includes(scenario)) await runTeamSwitchFlow(browser, scenario, width, SHOTS)
+    else await run(browser, scenario, width)
     console.log(`Tenant handoff: ${scenario} at ${width}px passed.`)
   }
   console.log(`Tenant handoff: ${scenarios.length * widths.length} tenant-session browser scenarios passed.`)

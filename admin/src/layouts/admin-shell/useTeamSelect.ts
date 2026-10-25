@@ -26,8 +26,8 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
   onDone: () => void
 }) => {
   const { t } = useTranslation('shell')
-  const { me, reconcileSession, sessionMode, switchAccount, switchContext, switchUoaTeam } =
-    useAuthSession()
+  const { me, readCurrentAccountSlot, readCurrentUserId, reconcileSession,
+    sessionMode, switchAccount, switchContext, switchUoaTeam } = useAuthSession()
   const landInTeam = useTeamSwitchNavigation()
   const { signInTheme } = useTheme()
   const navigate = useOpenRoute()
@@ -47,7 +47,10 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
     void navigate('/channels', { replace: true })
   }, [landInTeam, navigate])
 
-  const switchTeam = useCallback(async (team: Team, providerId: string | undefined) => {
+  const switchTeam = useCallback(async (
+    team: Team, providerId: string | undefined, sourceUserId: string | undefined,
+  ) => {
+    const sourceSlot = readCurrentAccountSlot()
     try {
       if (team.uoaTeam) {
         await switchUoaTeam({ organizationId: team.organizationId, teamId: team.teamId })
@@ -86,13 +89,15 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         targetTeam: team.label,
         translate: (key, values) => t(key, values),
       })
-      if (!providerId) {
+      if (!providerId || !sourceUserId) {
         setError(reauthenticate)
         return
       }
       try {
         await startTeamSwitchReauthorization({
           providerId,
+          sourceUserId,
+          isCurrent: () => readCurrentAccountSlot() === sourceSlot && readCurrentUserId() === sourceUserId,
           targetTeam: { organizationId: team.organizationId, teamId: team.teamId },
           theme: signInTheme,
         })
@@ -101,7 +106,8 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         setError(reauthenticate)
       }
     }
-  }, [land, onDone, reconcileSession, signInTheme, switchContext, switchUoaTeam, t])
+  }, [land, onDone, readCurrentAccountSlot, readCurrentUserId, reconcileSession,
+    signInTheme, switchContext, switchUoaTeam, t])
 
   const select = useCallback(async (team: Team): Promise<void> => {
     const isCurrent = !team.account && (team.active || team.teamId === activeTeamId)
@@ -119,7 +125,7 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
     setBusyTeamKey(teamKey(team))
     try {
       if (!team.account) {
-        await switchTeam(team, me?.auth.providerId)
+        await switchTeam(team, me?.auth.providerId, me?.user.id)
         return
       }
       try {
@@ -133,11 +139,11 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         await land(team)
         return
       }
-      await switchTeam({ ...team, account: undefined }, team.account.providerId)
+      await switchTeam({ ...team, account: undefined }, team.account.providerId, team.account.userId)
     } finally {
       setBusyTeamKey(null)
     }
-  }, [activeTeamId, land, me?.auth.providerId, onDone, sessionMode, switchAccount, switchTeam, t])
+  }, [activeTeamId, land, me?.auth.providerId, me?.user.id, onDone, sessionMode, switchAccount, switchTeam, t])
 
   return { busyTeamKey, error, select, setError }
 }
