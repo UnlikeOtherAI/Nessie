@@ -33,10 +33,14 @@ export const runKbWorkbookReadTool = async (
   }
   const version = await loadReadableVersion(context, readable, versionId)
   if ('refused' in version) return answer({ error: version.refused })
+  const principal = buildSpaceViewerPrincipal(context)
+  if (principal.actorType !== 'user' && principal.actorType !== 'agent') {
+    return answer({ error: 'This workbook read requires an admitted user or agent.' })
+  }
   try {
     const source = await resolveKnowledgeFileVersionSource({
       prisma: context.prisma, organizationId: String(context.channel.organizationId),
-      actorType: buildSpaceViewerPrincipal(context).actorType,
+      actorType: principal.actorType,
       viewer: access.viewer, disclosureViewer: access.disclosureViewer,
     }, { pageId: query.pageId, versionId })
     recordKnowledgeVersionRead(context, version)
