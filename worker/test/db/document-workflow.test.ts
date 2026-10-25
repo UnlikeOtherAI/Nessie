@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import { PrismaClient } from '@prisma/client'
+import type { FileService } from '@nessie/runtime'
+import { documentTextSections, prepareDocumentSections, readDocumentSections } from '@nessie/knowledge'
+import { DocumentReadControlsSchema, type DocumentSource } from '@nessie/schemas'
+import { executeDocumentExtractJob } from '../../src/control/document-extract.js'
+import { researchDocumentStep } from '../../src/documents/research.js'
+import { readNormalizedDocumentPrefix } from '../../src/documents/index-prefix.js'
+import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { buildPdf } from '../pdf-fixture.js'
+import { runDatabaseTest } from './support.js'
+
+runDatabaseTest('document cache resumes PDF pages, searches literal text and records complete research coverage', async t => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `document-workflow-${randomUUID()}` } })
+  const file = await prisma.attachment.create({ data: { organizationId: org.id,
+    storageKey: randomUUID(), filename: 'long.pdf', mime: 'application/pdf', sizeBytes: 1000, kind: 'file' } })
+  const source: DocumentSource = { kind: 'knowledge', pageId: randomUUID(), versionId: randomUUID(),
+    allowExternalProcessing: false, origin: { userId: randomUUID(), teamId: randomUUID(), agentId: randomUUID(),
+      runId: randomUUID(), actorId: 'document-test', actorType: 'system', requestId: randomUUID() } }
+  const extraction = await prepareDocumentSections(prisma, file, source)
+  t.after(async () => {
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: `document-extract:${extraction.id}` } } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.$disconnect()
+  })
+  assert.equal((await prepareDocumentSections(prisma, file, source)).id, extraction.id)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `document-extract:${extraction.id}` } }), 1)
+  const firstPages = Array.from({ length: 39 }, (_, i) => `Page ${i + 1}`)
+  let offset = 0
+  for (let i = 0; i < firstPages.length; i++) {
+    const section = [...documentTextSections(firstPages[i]!, i, offset, i + 1)][0]!
+    await prisma.documentSection.create({ data: { ...section, extractionId: extraction.id } })
+    offset = section.endOffset
+  }
+  await prisma.documentExtraction.update({ where: { id: extraction.id },
+    data: { processedPages: 39, totalSections: 39, status: 'failed', error: 'Simulated worker restart' } })
+  const last = 'Last page 65: invoice 100%_exact value'
+  const bytes = buildPdf([...firstPages, ...Array.from({ length: 25 }, (_, i) => `Page ${i + 40}`), last])
+  const fileService = { openStream: async () => ({ stream: Readable.from([bytes]) }) } as unknown as FileService
+  await executeDocumentExtractJob({ prisma, fileService }, { extractionId: extraction.id,
+    organizationId: org.id, source })
+  const complete = await readDocumentSections(prisma, extraction.id, { section: 64 })
+  assert.equal(complete.complete, true)
+  assert.equal(complete.processedPages, 65)
+  assert.equal(complete.totalSections, 65)
+  assert.equal(complete.nextSection, null)
+  assert.equal(complete.sections[0]!.text, last)
+  const search = await readDocumentSections(prisma, extraction.id, { query: '100%_exact' })
+  assert.equal(search.totalMatches, 1)
+  assert.equal(search.sections[0]!.page, 65)
+  assert.equal((await readDocumentSections(prisma, extraction.id, { query: '100%%' })).totalMatches, 0)
+  assert.equal(await readNormalizedDocumentPrefix(prisma, extraction.id),
+    [...firstPages, ...Array.from({ length: 25 }, (_, i) => `Page ${i + 40}`), last].join('\n\n'))
+
+  const principal = randomUUID()
+  const mapRanges: string[] = []
+  // Real database state; only the metered model boundary is a recording transport.
+  const context = { prisma, agentId: randomUUID(), channel: { organizationId: org.id },
+    run: { id: randomUUID(), threadId: randomUUID() }, actorContext: {
+      actionContext: { effectiveUserId: principal }, actor: { actorId: principal, actorType: 'user' },
+    }, documentUtility: async (messages: Array<{ content?: unknown }>) => {
+      const evidence = String(messages[1]!.content)
+      const ranges = [...evidence.matchAll(/\[sections (\d+)–(\d+)\]/g)]
+      mapRanges.push(ranges.map(match => `${match[1]}-${match[2]}`).join(','))
+      return { text: JSON.stringify({ text: 'Recorded findings', citations: ranges.map(match => Number(match[1])) }),
+        model: 'approved-cheap-reader', provider: 'recording' }
+    } } as unknown as BuiltinToolRuntimeContext
+  const row = await prisma.documentExtraction.findUniqueOrThrow({ where: { id: extraction.id } })
+  let output = await researchDocumentStep(context, row, DocumentReadControlsSchema.parse({ action: 'research',
+    question: 'Vyhledej fakturu a shrň celý dokument.' }))
+  const researchId = /researchId=([^\n]+)/.exec(output)![1]!
+  for (let i = 0; i < 40 && !output.includes('complete=true'); i++) {
+    output = await researchDocumentStep(context, row, DocumentReadControlsSchema.parse({ action: 'research', researchId }))
+  }
+  assert.match(output, /complete=true/)
+  assert.match(output, /sectionsRead=65/)
+  assert.equal(await prisma.documentResearchNote.count({ where: { researchId, level: 0 } }), 22)
+  const tail = await prisma.documentResearchNote.findFirstOrThrow({ where: { researchId, level: 0 },
+    orderBy: { noteIndex: 'desc' } })
+  assert.equal(tail.lastSection, 64)
+  assert.equal(tail.model, 'approved-cheap-reader')
+  const calls = mapRanges.length
+  await researchDocumentStep(context, row, DocumentReadControlsSchema.parse({ action: 'research', researchId }))
+  assert.equal(mapRanges.length, calls, 'completed research must reuse its durable result')
+  await assert.rejects(researchDocumentStep({ ...context, agentId: randomUUID() }, row,
+    DocumentReadControlsSchema.parse({ action: 'notes', researchId })), /not found/)
+  await assert.rejects(researchDocumentStep({ ...context, run: { ...context.run, threadId: randomUUID() } }, row,
+    DocumentReadControlsSchema.parse({ action: 'research', researchId })), /not found/)
+})
+
+runDatabaseTest('normalized indexing matches the legacy projection across Unicode and whitespace boundaries', async t => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `document-prefix-${randomUUID()}` } })
+  t.after(async () => { await prisma.organization.delete({ where: { id: org.id } }); await prisma.$disconnect() })
+  const file = await prisma.attachment.create({ data: { organizationId: org.id, storageKey: randomUUID(),
+    filename: 'text.txt', mime: 'text/plain', sizeBytes: 1, kind: 'file' } })
+  const extraction = await prisma.documentExtraction.create({ data: { organizationId: org.id,
+    attachmentId: file.id, sourceKey: randomUUID(), revision: 'test' } })
+  const fragments = [' \r', '\n\tA  \t', ' B\r', '\n\n\n', 'C 😀\u00a0', ' \n\n\n']
+  let offset = 0
+  for (const [i, text] of fragments.entries()) {
+    const section = [...documentTextSections(text, i, offset)][0]!
+    await prisma.documentSection.create({ data: { ...section, extractionId: extraction.id } })
+    offset = section.endOffset
+  }
+  const normalized = fragments.join('').replace(/\r\n?/g, '\n').replace(/[\t\f\v ]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n').trim()
+  for (const max of [1, 5, 9, 500_000]) {
+    assert.equal(await readNormalizedDocumentPrefix(prisma, extraction.id, max), normalized.slice(0, max))
+  }
+})

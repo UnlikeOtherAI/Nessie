@@ -232,3 +232,5 @@ the existing Goal/root locks and sole physical continuation claim serialize
 that return, without creating a synthetic checkpoint. Lock order remains Goal,
 delegation root, then checkpoint; a consumed checkpoint refuses another return. Continuations use the
 shared persisted model/context/root projection, with no credential grant copy.
+
+Bounded document map/reduce analysis uses the metered utility inference path and saved section notes, not a second worker scheduler. `NESSIE_DOCUMENT_RESEARCH_MODEL` can select an approved cheaper helper on the existing provider route. Generic task workers retain the parent model snapshot and existing continuation rules. See [document extraction](document-extraction.md).
