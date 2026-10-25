@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { enqueueQueueJob, linkedRunJobLiveSql } from '@nessie/db'
+import { enqueueQueueJob, runOrphanedSql } from '@nessie/db'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 const RECOVERY_PREFIX = 'run-core-source-recovery:'
@@ -15,7 +15,7 @@ export const recoverUnstartedCoreRuns = async (prisma: PrismaClient, limit = 20)
     SELECT r.id::text AS id FROM runs r
     WHERE r.status = 'pending' AND r.started_at IS NULL AND r.executor_token IS NULL
       AND r.core_documents_admitted_at IS NULL AND r.cancel_requested_at IS NULL
-      AND NOT ${linkedRunJobLiveSql('r')}
+      AND ${runOrphanedSql('r')}
       AND EXISTS (SELECT 1 FROM queue_jobs q WHERE q.run_id = r.id
         AND q.topic = 'run.execute' AND q.status = 'dead'
         AND q.error_message = 'Markdown attachment bytes not found')
@@ -32,7 +32,7 @@ export const recoverUnstartedCoreRuns = async (prisma: PrismaClient, limit = 20)
         WHERE r.id = ${candidate.id}::uuid AND r.status = 'pending'
           AND r.started_at IS NULL AND r.executor_token IS NULL
           AND r.core_documents_admitted_at IS NULL AND r.cancel_requested_at IS NULL
-          AND NOT ${linkedRunJobLiveSql('r')}
+          AND ${runOrphanedSql('r')}
           AND q.topic = 'run.execute' AND q.status = 'dead'
           AND q.error_message = 'Markdown attachment bytes not found'
         ORDER BY q.enqueued_at DESC, q.id DESC LIMIT 1

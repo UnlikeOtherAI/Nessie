@@ -295,7 +295,14 @@ export const admitContextAgentCore = async (
     organizationId: context.channel.organizationId,
     payload,
     prisma,
-    run: { ...run, agent: context.agent },
+    run: { ...run, agent: {
+      agentKind: context.agent.agentKind,
+      id: context.agent.id,
+      ownerUserId: context.agent.ownerUserId ?? null,
+      parentAgentId: context.agent.parentAgentId,
+      systemManaged: context.agent.systemManaged === true,
+      teamId: context.agent.teamId ?? null,
+    } },
     consumedSources: context.consumedSources,
   })
   context.coreDocuments = admitted.coreDocuments
