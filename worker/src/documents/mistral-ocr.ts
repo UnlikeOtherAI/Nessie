@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import type { LedgerAttribution, LedgerIdentityService } from '@nessie/runtime'
+import { completeLedgerAttribution, type LedgerAttribution, type LedgerIdentityService } from '@nessie/runtime'
+import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime/url-safety'
 import { z } from 'zod'
 import type { DocumentOcr } from './pdf-extraction.js'
 
@@ -7,7 +8,7 @@ export const DOCUMENT_OCR_MODEL = 'mistral-ocr-4-1'
 const MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 const OCR_BATCH_PAGES = 50
 const OcrResponse = z.object({
-  pages: z.array(z.object({ index: z.number().int().min(0).max(999), markdown: z.string() })).max(1_000),
+  pages: z.array(z.object({ index: z.number().int().min(0).max(999), markdown: z.string() })).min(1).max(1_000),
 })
 
 export type DocumentOcrOptions = {
@@ -16,7 +17,8 @@ export type DocumentOcrOptions = {
   toolCallId: string
   signal?: AbortSignal
   env?: NodeJS.ProcessEnv
-  fetchImpl?: typeof fetch
+  fetchImpl?: PinnedFetch
+  resolveHost?: ResolveHost
 }
 
 const responseJson = async (response: Response): Promise<unknown> => {
@@ -59,7 +61,7 @@ export const createDocumentOcr = (options: DocumentOcrOptions): DocumentOcr => a
     const digest = createHash('sha256').update(bytes).update(JSON.stringify(batch) ?? 'all').digest('hex')
     const toolCallId = `${options.toolCallId}:${digest.slice(0, 16)}`
     const identity = await options.ledgerIdentity.requestHeaders(
-      { ...options.attribution, toolCallId }, { toolCallId },
+      completeLedgerAttribution({ ...options.attribution, toolCallId }), { toolCallId, requireUoaIdentity: true },
     )
     const headers = new Headers({
       Authorization: `Bearer ${env.LEDGER_PROXY_TOKEN}`,
@@ -71,8 +73,11 @@ export const createDocumentOcr = (options: DocumentOcrOptions): DocumentOcr => a
       }
       headers.set(name, value)
     }
+    if (!headers.has('x-nessie-context') || !headers.has('x-uoa-delegation')) {
+      throw new Error('Document OCR requires signed user and team attribution.')
+    }
     const timeout = AbortSignal.timeout(90_000)
-    const response = await (options.fetchImpl ?? fetch)(endpoint, {
+    const response = await safeFetch(endpoint, {
       method: 'POST', headers, redirect: 'error',
       signal: options.signal ? AbortSignal.any([options.signal, timeout]) : timeout,
       body: JSON.stringify({
@@ -81,12 +86,15 @@ export const createDocumentOcr = (options: DocumentOcrOptions): DocumentOcr => a
         ...(batch ? { pages: batch } : {}),
         include_image_base64: false,
       }),
-    })
+    }, { fetchImpl: options.fetchImpl, resolveHost: options.resolveHost, redirectPolicy: 'none' })
     if (!response.ok) {
       await response.body?.cancel()
       throw new Error(`Document OCR failed (HTTP ${response.status}); retry the document read.`)
     }
     const result = OcrResponse.parse(await responseJson(response))
+    if (!batch && result.pages.some((_page, index) => !result.pages.some(page => page.index === index))) {
+      throw new Error('Document OCR omitted pages from the full-document receipt.')
+    }
     for (const page of result.pages) {
       if ((batch && !batch.includes(page.index)) || output.has(page.index)) {
         throw new Error('Document OCR returned unexpected or duplicate pages.')

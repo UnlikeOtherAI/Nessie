@@ -41,7 +41,9 @@ const extractOfficeText = async (buffer: Buffer, filename: string, mime: string)
 // cannot crash the queue consumer or outlive the parent's hard deadline.
 process.once('message', (message: { bytes: Buffer; filename: string; mime: string }) => {
   void extractOfficeText(message.bytes, message.filename, message.mime).then(
-    text => process.send?.({ text: text.slice(0, 500_000) }, () => process.exit(0)),
+    text => process.send?.({ text: text.slice(0, 500_000) + (text.length > 500_000
+      ? '\n[Extraction stopped at 500000 characters; split this document to read the remainder.]' : '') },
+    () => process.exit(0)),
     () => process.send?.({ error: 'This document could not be extracted; check its format or password.' },
       () => process.exit(1)),
   )

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { Readable } from 'node:stream'
 import { classifyUpload } from '@nessie/knowledge'
 import { extractOfficeText } from '../src/documents/office-text.js'
 import { DocumentOcrError, extractPdfDocument } from '../src/documents/pdf-extraction.js'
 import { readPdfContent } from '../src/run/pa-tools/attachment-pdf.js'
 import { buildPdf } from './pdf-fixture.js'
+import { readDocumentBytes } from '../src/documents/source.js'
 
 test('document types are admitted by filename and MIME, including RTF before text/*', () => {
   for (const extension of ['doc', 'docx', 'xlsx', 'xls', 'pptx', 'ppt', 'odt', 'ods', 'odp',
@@ -49,6 +51,20 @@ test('reads only the requested PDF prefix for an attachment', async () => {
   assert.deepEqual(pdf.pages, ['Local', 'OCR page two'])
 })
 
+test('an image-heavy page with native text is OCRd; a small logo stays local', async () => {
+  const original = 'Native heading above scanned content'
+  const bytes = buildPdf([original, 'Local text with logo'], {
+    0: { width: 468, height: 648 }, 1: { width: 20, height: 20 },
+  })
+  const pdf = await extractPdfDocument(bytes, async (_source, pages) => {
+    assert.deepEqual(pages, [0])
+    return new Map([[0, 'Scanned body text']])
+  })
+  assert.match(pdf.pages[0]!, /Native heading above scanned content/)
+  assert.match(pdf.pages[0]!, /Scanned body text/)
+  assert.equal(pdf.pages[1], 'Local text with logo')
+})
+
 test('real Apple Pages and Keynote containers are extracted locally', async () => {
   for (const [extension, expected] of [['pages', 'Hello World from Pages'], ['key', 'Hello World from Keynote']]) {
     const bytes = await readFile(new URL(`./fixtures/documents/sample.${extension}`, import.meta.url))
@@ -61,4 +77,20 @@ test('RTF is decoded rather than returned as binary or raw control words', async
   assert.match(text, /readable/)
   assert.match(text, /document/)
   assert.doesNotMatch(text, /\\rtf1/)
+})
+
+test('Word and OpenDocument paragraphs and tables are read from real containers', async () => {
+  for (const [extension, expected] of [['docx', 'Table value 42'], ['odt', 'OpenDocument readable paragraph']]) {
+    const bytes = await readFile(new URL(`./fixtures/documents/sample.${extension}`, import.meta.url))
+    assert.match(await extractOfficeText(bytes, `sample.${extension}`, 'application/octet-stream'), new RegExp(expected!))
+  }
+})
+
+test('legacy Word is read and oversized source streams stop before parsing', async () => {
+  const bytes = await readFile(new URL('./fixtures/documents/sample.doc', import.meta.url))
+  const text = await extractOfficeText(bytes, 'sample.doc', 'application/msword')
+  assert.match(text, /[A-Za-z]{3}/)
+  const stream = Readable.from([Buffer.alloc(20 * 1024 * 1024), Buffer.alloc(1)])
+  await assert.rejects(readDocumentBytes(stream), /20 MiB extraction limit/)
+  assert.equal(stream.destroyed, true)
 })

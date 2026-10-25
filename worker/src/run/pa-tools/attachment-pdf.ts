@@ -83,6 +83,7 @@ export const readPdfContent = async (bytes: Buffer, ocr?: DocumentOcr): Promise<
       return [
         'contentNote=INCOMPLETE: some pages need OCR, which could not finish. '
         + 'Do not treat the text below as the complete document; retry this read.',
+        ...(error.cause instanceof Error ? [`ocrError=${error.cause.message.slice(0, 300)}`] : []),
         ...(error.partial ? renderPdfPages(error.partial) : ['content=(no text could be extracted locally)']),
       ]
     }

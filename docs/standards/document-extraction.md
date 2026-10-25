@@ -75,6 +75,8 @@ re-indexed by this change; upload a new version to run the current pipeline.
 Before indexing sends bytes to OCR, it checks the saved page's team against the
 captured origin and uses the existing knowledge-source admission gate. A private
 source omitted from deployment inference cannot be sent to external OCR.
+Attachment reads on a captured personal inference source also keep document
+bytes off the external OCR provider and report that limitation explicitly.
 
 ## Verification
 

@@ -4,10 +4,12 @@ import { createDocumentOcr, DOCUMENT_OCR_MODEL } from '../src/documents/mistral-
 import type { DocumentOcrOptions } from '../src/documents/mistral-ocr.js'
 
 const options = (overrides: Partial<DocumentOcrOptions> = {}): DocumentOcrOptions => ({
-  attribution: { organizationId: 'org', actorId: 'person', teamId: 'selected-team' },
+  attribution: { organizationId: 'org', actorId: 'person', userId: 'person', teamId: 'selected-team',
+    agentId: 'agent', runId: 'run' },
   env: { LEDGER_PUBLIC_URL: 'https://ledger.example/', LEDGER_PROXY_TOKEN: 'test-product-token' },
   ledgerIdentity: { requestHeaders: async () => ({ 'x-nessie-context': 'signed', 'x-uoa-delegation': 'delegated' }) },
   toolCallId: 'document-read-1',
+  resolveHost: async () => ['8.8.8.8'],
   ...overrides,
 })
 
@@ -25,7 +27,7 @@ test('OCR uses the exact 4.1 model, signed Ledger path, zero-based pages and inl
       assert.deepEqual(body.pages, [0, 2])
       assert.equal(body.document.document_url, 'data:application/pdf;base64,cHJpdmF0ZSBwZGY=')
       assert.equal(new Headers(init!.headers).get('x-uoa-delegation'), 'delegated')
-      assert.equal(init!.redirect, 'error')
+      assert.equal(init!.redirect, 'manual')
       return Response.json({ pages: [{ index: 2, markdown: 'Third' }, { index: 0, markdown: 'First' }] })
     },
   }))(Buffer.from('private pdf'), [2, 0, 2])
@@ -62,7 +64,10 @@ test('OCR rejects missing, unexpected and duplicate page receipts and provider f
 test('large OCR selections are batched, with stable distinct dispatch IDs', async () => {
   const ids: unknown[] = []
   const ocr = createDocumentOcr(options({
-    ledgerIdentity: { requestHeaders: async (attribution) => { ids.push(attribution.toolCallId); return {} } },
+    ledgerIdentity: { requestHeaders: async (attribution) => {
+      ids.push(attribution.toolCallId)
+      return { 'x-nessie-context': 'signed', 'x-uoa-delegation': 'delegated' }
+    } },
     fetchImpl: async (_url, init) => {
       const { pages } = JSON.parse(init!.body as string) as { pages: number[] }
       assert.ok(pages.length <= 50)
