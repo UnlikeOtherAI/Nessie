@@ -120,6 +120,10 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
     sourceActor: originalActor, uoaIdentity: identity,
   })
   assert.deepEqual(conversations?.data, [], 'a visible unbound agent has an empty conversation list, not a UOA outage')
+  assert.equal(await listAgentConversationsForUser(prisma, {
+    agentId: agent.id, organizationId: organization.id, teamId: otherTeam.id, userId: user.id,
+    sourceActor: originalActor, uoaIdentity: identity,
+  }), null, 'a conversation reader cannot borrow the receipt in another selected team')
   const basis = [project, otherProject, publicProject].map(row => ({ scopeType: 'project', scopeId: row.id }))
   const viewer = await resolveDisclosureViewer(prisma, organization.id, user.id, {
     sourceActor: originalActor, teamId: team.id, requiredScopes: basis,
