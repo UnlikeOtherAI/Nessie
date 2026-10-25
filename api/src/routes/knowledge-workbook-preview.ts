@@ -3,9 +3,11 @@ import { WorkbookPreviewQuerySchema } from '@nessie/schemas'
 import { readWorkbookPreview, TaskSetSourceError, TASK_SET_SOURCE_LIMITS } from '@nessie/knowledge'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
+import { applyWorkbookRowProgress, createWorkbookProgressAccess } from './knowledge-workbook-progress-access.js'
 
 /** Original file preview uses the same page, version and disclosure gates as its download. */
 export const registerKnowledgeWorkbookPreviewRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
+  const progress = createWorkbookProgressAccess(deps)
   const { provider, buildViewer, accessPageSpace, canReadVersion } = createKnowledgeAccess(deps)
   app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/workbook', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -32,7 +34,14 @@ export const registerKnowledgeWorkbookPreviewRoutes = (app: FastifyInstance, dep
     try {
       const result = await readWorkbookPreview(opened.stream, query)
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(result)
+      try {
+        const linked = await progress.resolve(actor, page, versionId, result.sheet,
+          { first: query.firstRow, last: query.firstRow + query.limit - 1 })
+        return createApiResponse({ ...result, progress: linked?.reference ?? { state: 'none' },
+          rows: linked ? applyWorkbookRowProgress(result.rows, linked.rows, result.keyColumn) : result.rows })
+      } catch {
+        return createApiResponse({ ...result, progress: { state: 'unavailable' } })
+      }
     } catch (error) {
       if (error instanceof TaskSetSourceError) {
         return sendApiError(reply, error.code === 'input_too_large' ? 413 : 400, error.code, error.message)

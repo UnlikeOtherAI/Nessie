@@ -246,6 +246,31 @@
     "retry": "Réessayer",
     "range": "Lignes {{first}}–{{last}} sur {{total}}",
     "rangeUnknown": "Lignes {{first}}–{{last}}",
-    "process": "Traiter les lignes"
+    "process": "Traiter les lignes",
+    "linkProgress": "Lier le tableau de suivi",
+    "unlinkProgress": "Délier le suivi",
+    "progressSpreadsheet": "Tableau de suivi",
+    "progressHelp": "Choisissez le tableau dans lequel vos agents consignent les recherches terminées. Enregistrez une version après chaque mise à jour. La première feuille doit contenir les colonnes Source row et Research status.",
+    "progressSaveError": "Impossible de lier le suivi. Vérifiez les en-têtes, enregistrez une version et réessayez.",
+    "openProgress": "Ouvrir le suivi : {{title}}",
+    "downloadProgress": "Télécharger la copie annotée",
+    "refreshProgress": "Actualiser le suivi",
+    "progressUnavailable": "Le suivi est indisponible. Vérifiez l’accès au tableau lié et à sa version enregistrée.",
+    "progressDownloadError": "Impossible de télécharger la copie annotée. Réessayez.",
+    "progressCopyHelp": "La copie conserve les valeurs de cette feuille et ajoute le suivi. La mise en forme, les formules et les autres feuilles restent dans le téléchargement original.",
+    "researchStatus": "Statut de recherche",
+    "crm": "CRM",
+    "dossier": "Profil",
+    "open": "Ouvrir",
+    "preparingCopy": "Préparation de la copie…"
+  },
+  "documentPicker": {
+    "loadError": "Les documents n'ont pas pu être chargés.",
+    "loadingSpaces": "Chargement de documents…",
+    "loadingDocuments": "Chargement des documents…",
+    "chooseSpace": "Choisissez un espace Documents",
+    "space": "Espace {{label}}",
+    "spaceRoot": "Racine spatiale",
+    "chooseFile": "Choisissez un fichier"
   }
 }

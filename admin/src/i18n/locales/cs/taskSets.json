@@ -176,15 +176,6 @@
     "originalColumns": "Zachovat původní sloupce",
     "originalHelp": "Vyžaduje zdroj Excel, list a řádek záhlaví. Zkopíruje všechny řádky a jejich hodnoty do nového sešitu a přidá stav průzkumu a sloupce výsledků. Ostatní listy, formátování a vzorce se nekopírují. Nahraný soubor zůstane beze změny."
   },
-  "documentPicker": {
-    "loadError": "Dokumenty nelze načíst.",
-    "loadingSpaces": "Načítání dokumentů…",
-    "loadingDocuments": "Načítání dokumentů…",
-    "chooseSpace": "Vyberte prostor pro dokumenty",
-    "space": "Prostor {{label}}",
-    "spaceRoot": "Kořen prostoru",
-    "chooseFile": "Vyberte soubor"
-  },
   "statuses": {
     "draft": "Koncept",
     "importing": "Importuje se",

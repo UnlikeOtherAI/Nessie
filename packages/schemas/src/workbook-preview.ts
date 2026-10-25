@@ -6,13 +6,29 @@ export const WorkbookPreviewQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(25),
 }).strict()
 
+export const WorkbookProgressLinkSchema = z.object({
+  sourceVersionId: z.string().uuid(), sheet: z.string().min(1).max(512), progressPageId: z.string().uuid(),
+}).strict()
+export const WorkbookProgressUpdateSchema = WorkbookProgressLinkSchema.extend({
+  progressPageId: z.string().uuid().nullable(), expectedRevision: z.number().int().nonnegative(),
+})
+export const WorkbookProgressReferenceSchema = z.discriminatedUnion('state', [
+  z.object({ state: z.literal('ready'), pageId: z.string().uuid(), spaceId: z.string().uuid(),
+    versionId: z.string().uuid(), title: z.string() }),
+  z.object({ state: z.literal('unavailable') }),
+  z.object({ state: z.literal('none') }),
+])
+
 export const WorkbookPreviewSchema = z.object({
   sheets: z.array(z.object({
     name: z.string(), rows: z.number().int().positive().nullable(), columns: z.number().int().positive().nullable(),
   })),
   sheet: z.string(),
-  rows: z.array(z.object({ number: z.number().int().positive(), cells: z.array(z.string()) })),
+  rows: z.array(z.object({ number: z.number().int().positive(), cells: z.array(z.string()),
+    progress: z.object({ status: z.string(), fields: z.record(z.unknown()) }).optional() })),
   hasMore: z.boolean(),
+  keyColumn: z.number().int().nonnegative().optional(),
+  progress: WorkbookProgressReferenceSchema.optional(),
 })
 
 export type WorkbookPreview = z.infer<typeof WorkbookPreviewSchema>

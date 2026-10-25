@@ -16,7 +16,7 @@ import { FormActions, FormError } from '../../../shared/FormActions'
 import { Textarea } from '../../../shared/FormControls'
 import { QueryState } from '../../../shared/QueryState'
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../shared/SettingsRows'
-import { TaskSetDocumentPicker } from '../../task-sets/TaskSetDocumentPicker'
+import { KnowledgeDocumentPicker } from '../../task-sets/KnowledgeDocumentPicker'
 import { useNewsletterRefusal } from './newsletter-errors'
 import { picturesFolderLabel } from './newsletter-format'
 import { EMAIL_ADDRESSES_PATH } from './newsletter-model'
@@ -99,7 +99,7 @@ const PicturesFolderDialog = ({ current, onClose }: {
     <Dialog description={t('settings.pictures.dialogLead')} dismissDisabled={update.isPending} onClose={onClose} open
       title={t('settings.pictures.dialogTitle')}>
       <div className="grid gap-4 pt-3">
-        <TaskSetDocumentPicker
+        <KnowledgeDocumentPicker
           label={t('settings.pictures.dialogTitle')}
           mode="folder"
           onSelect={({ page, spaceId }) => setChoice({ pageId: page?.id ?? null, spaceId })}

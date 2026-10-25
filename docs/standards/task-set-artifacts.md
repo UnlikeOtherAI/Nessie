@@ -174,3 +174,33 @@ This new workbook copies cell values from the chosen worksheet, using cached
 formula results and literal text. It does not copy other worksheets, original
 formatting, macros or executable formulas. The original uploaded file and its
 version remain unchanged and downloadable with full original fidelity.
+
+## Sales agents and a linked progress ledger
+
+An ordinary saved agent that writes CRM records uses a native Documents
+spreadsheet as its editable progress ledger. This is distinct from a Batch Job
+processor's research results. The original Excel file's **Link progress
+spreadsheet** action selects the native sheet through the shared Documents
+picker. The reference is tied to the original file version and selected
+worksheet. It grants no access to either document. A new original file version
+requires an explicit link; old row annotations are never silently applied to it.
+
+The ledger's first worksheet has `Source row` and `Research status` headers.
+Rows are sparse: unlisted source rows remain `Not started`. Optional columns are
+`sharpgrid_id`, `CRM record URL`, `Research dossier URL`, `Researched at`,
+`Completed day`, `Coordinator`, `Claimed at`, `Lease expires at`, and `Retry note`.
+Source row is the one-based original Excel row, including the header. Accepted
+statuses are `Not started`, `Researching`, `Completed`, `Duplicate`, `Retry`,
+`Blocked`, and `Skipped`. Duplicate source rows, invalid statuses, and mismatching
+`sharpgrid_id` values are refused. Agents use the existing spreadsheet write and
+save-version tools; a saved XLSX version is the immutable read boundary.
+
+The original's paged preview overlays status and CRM/dossier links from the
+latest authorized saved ledger version. Refresh reads a new exact version;
+missing access shows progress unavailable while the original remains readable.
+**Download annotated copy** pins both exact versions, rechecks their independent
+source permissions during rendering, and feeds the same deterministic value-copy
+writer used by Batch Job output. It retains every original row and column in the
+selected worksheet and appends the combined ledger's statuses and fields. It
+does not copy formatting, executable formulas or other worksheets. Original bytes
+and the agent-editable native ledger remain unchanged by this download.

@@ -22,7 +22,13 @@ export const readWorkbookPreview = async (
     const rows: WorkbookPreview['rows'] = []
     let bytes = 0
     let hasMore = false
+    let keyColumn: number | undefined
     for await (const row of readTaskSetExcelRows(path, selected)) {
+      if (row.number === 1) {
+        const index = Array.from({ length: row.cellCount }, (_, index) => row.getCell(index + 1).text)
+          .findIndex(value => value === 'sharpgrid_id')
+        if (index >= 0) keyColumn = index
+      }
       if (row.number < options.firstRow) continue
       if (row.number >= options.firstRow + options.limit) { hasMore = true; break }
       if (row.cellCount > TASK_SET_SOURCE_LIMITS.columns) {
@@ -48,7 +54,7 @@ export const readWorkbookPreview = async (
       }
       rows.push({ number: row.number, cells })
     }
-    yield { sheets, sheet: selected, rows, hasMore }
+    yield { sheets, sheet: selected, rows, hasMore, ...(keyColumn === undefined ? {} : { keyColumn }) }
   })) return preview
   throw new TaskSetSourceError('invalid_input', 'The workbook could not be read.')
 }

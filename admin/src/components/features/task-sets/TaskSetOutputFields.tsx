@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { TaskSetOutput, TaskSetSource } from '@nessie/schemas'
 import { FormField } from '../../shared/FormField'
 import { Select, Textarea } from '../../shared/FormControls'
-import { TaskSetDocumentPicker } from './TaskSetDocumentPicker'
+import { KnowledgeDocumentPicker } from '../knowledge/KnowledgeDocumentPicker'
 import { SwitchRow } from '../../shared/SwitchRow'
 
 export const TaskSetOutputFields = ({ value, source, onChange, columnsText, onColumnsTextChange }: {
@@ -27,7 +27,7 @@ export const TaskSetOutputFields = ({ value, source, onChange, columnsText, onCo
         <option value="spreadsheet">{t('output.spreadsheet')}</option>
       </Select>
     </FormField>
-    {value.kind !== 'journal' ? <TaskSetDocumentPicker label={t('output.folder')} mode="folder"
+    {value.kind !== 'journal' ? <KnowledgeDocumentPicker label={t('output.folder')} mode="folder"
       onSelect={({ spaceId, page }) => onChange({ ...value, spaceId, parentId: page?.id })}
       selectedId={value.parentId} selectedSpaceId={value.spaceId} /> : null}
     {value.kind === 'documents' ? <FormField label={t('output.format')}>

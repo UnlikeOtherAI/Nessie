@@ -176,15 +176,6 @@
     "originalColumns": "Conservar columnas originales",
     "originalHelp": "Requiere un archivo Excel, una hoja y una fila de encabezados. Copia todas las filas y sus valores en un libro nuevo y añade el estado de investigación y las columnas de resultados. No copia otras hojas, formatos ni fórmulas. El archivo subido no cambia."
   },
-  "documentPicker": {
-    "loadError": "No se pudieron cargar los documentos.",
-    "loadingSpaces": "Cargando documentos…",
-    "loadingDocuments": "Cargando documentos…",
-    "chooseSpace": "Elija un espacio de Documentos",
-    "space": "Espacio {{label}}",
-    "spaceRoot": "raíz espacial",
-    "chooseFile": "Elige un archivo"
-  },
   "statuses": {
     "draft": "Borrador",
     "importing": "Importando",

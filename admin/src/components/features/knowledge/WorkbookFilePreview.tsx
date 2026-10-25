@@ -3,6 +3,12 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { WorkbookPreview } from '@nessie/schemas'
 import { useWorkbookPreview } from '../../../facades/knowledge/workbook-preview'
+import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { downloadAuthedPath } from '../../../lib/uploads'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Link } from 'react-router-dom'
+import { WorkbookProgressDialog } from './WorkbookProgressDialog'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { FormField } from '../../shared/FormField'
 import { Input, Select } from '../../shared/FormControls'
@@ -20,8 +26,15 @@ const columnName = (index: number): string => {
 }
 
 /** The file pane owns the preview and its fixed footer; URL state preserves the selected sheet and rows. */
-export const useWorkbookFilePreview = (pageId?: string, versionId?: string) => {
+export const useWorkbookFilePreview = (pageId?: string, versionId?: string, options?: {
+  page: KnowledgePageRecord; canWrite: boolean
+}) => {
   const { t } = useTranslation('knowledgeContent')
+  const { token } = useAuthSession()
+  const navigate = useOpenRoute()
+  const [progressOpen, setProgressOpen] = useState(false)
+  const [downloadPending, setDownloadPending] = useState(false)
+  const [downloadError, setDownloadError] = useState(false)
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const sheet = params.get('workbookSheet') ?? undefined
@@ -49,13 +62,31 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string) => {
   }
   const width = Math.min(512, Math.max(selected?.columns ?? 0, ...(data?.rows.map(row => row.cells.length) ?? [0])))
   type Row = WorkbookPreview['rows'][number]
-  const columns: DataTableColumn<Row>[] = [{
-    key: 'row', header: t('workbook.row'), width: '5rem', render: row => row.number,
-  }, ...Array.from({ length: width }, (_, index) => ({
-    key: String(index), header: columnName(index), width: '12rem',
+  const progressColumns: DataTableColumn<Row>[] = [
+    ...(data?.progress?.state === 'ready' ? [{
+      key: 'progress', header: t('workbook.researchStatus'), width: '10rem', render: (row: Row) => row.progress?.status ?? '',
+    }, ...(['CRM record URL', 'Research dossier URL'] as const).map((field, index) => ({
+      key: field, header: t(index === 0 ? 'workbook.crm' : 'workbook.dossier'), width: '9rem',
+      render: (row: Row) => {
+        const value = row.progress?.fields[field]
+        if (typeof value !== 'string' || !value) return null
+        let url: URL
+        try { url = new URL(value, window.location.origin) } catch { return null }
+        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null
+        return url.origin === window.location.origin
+          ? <button className="admin-link text-sm" onClick={() => navigate(url.pathname + url.search + url.hash)} type="button">{t('workbook.open')}</button>
+          : <a className="admin-link text-sm" href={url.href} rel="noopener noreferrer" target="_blank">{t('workbook.open')}</a>
+      },
+    }))] : []),
+  ]
+  const sourceColumns: DataTableColumn<Row>[] = Array.from({ length: width }, (_, index) => ({
+    key: String(index), header: columnName(index), width: index === 0 ? '8rem' : '12rem',
     render: (row: Row) => <span className="block max-w-72 truncate">{row.cells[index] ?? ''}</span>,
     title: (row: Row) => row.cells[index] ?? '',
-  }))]
+  }))
+  const columns: DataTableColumn<Row>[] = [{
+    key: 'row', header: t('workbook.row'), width: '5rem', render: row => row.number,
+  }, ...sourceColumns.slice(0, 2), ...progressColumns, ...sourceColumns.slice(2)]
   const body = pageId && versionId ? (
     <section aria-label={t('workbook.preview')} className="grid gap-4">
       {data ? (
@@ -78,7 +109,33 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string) => {
           </form>
         </div>
       ) : null}
+      <div className="flex flex-wrap items-center gap-3">
+        {data?.progress?.state === 'ready' ? <>
+          <Link className="admin-link text-sm" to={`/knowledge-base/spaces/${data.progress.spaceId}/items/${data.progress.pageId}`}>
+            {t('workbook.openProgress', { title: data.progress.title })}
+          </Link>
+          <button className="admin-button admin-button-secondary" disabled={downloadPending} onClick={() => {
+            if (!data || !pageId || !versionId) return
+            setDownloadError(false)
+            setDownloadPending(true)
+            void downloadAuthedPath(`/api/knowledge-base/pages/${pageId}/versions/${versionId}/workbook-progress/download?sheet=${encodeURIComponent(data.sheet)}`,
+              `${options?.page.title.replace(/\.xlsx$/i, '') ?? 'Workbook'}-research-progress.xlsx`, token)
+              .catch(() => setDownloadError(true)).finally(() => setDownloadPending(false))
+          }} type="button">{t(downloadPending ? 'workbook.preparingCopy' : 'workbook.downloadProgress')}</button>
+        </> : null}
+        {options?.canWrite && data ? <button className="admin-button admin-button-secondary"
+          onClick={() => setProgressOpen(true)} type="button">{t('workbook.linkProgress')}</button> : null}
+        {data?.progress?.state === 'ready' || data?.progress?.state === 'unavailable' ?
+          <button className="admin-button admin-button-secondary" onClick={() => void query.refetch()}
+            type="button">{t('workbook.refreshProgress')}</button> : null}
+      </div>
+      {data?.progress?.state === 'unavailable' ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('workbook.progressUnavailable')}</p> : null}
+      {downloadError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('workbook.progressDownloadError')}</p> : null}
       <p className="text-sm text-[color:var(--tx3)]">{t('workbook.originalHelp')}</p>
+      {data?.progress?.state === 'ready' ? <p className="text-xs text-[color:var(--tx3)]">{t('workbook.progressCopyHelp')}</p> : null}
+      {progressOpen && options && versionId && data ? <WorkbookProgressDialog page={options.page} sheet={data.sheet}
+        versionId={versionId} onClose={() => setProgressOpen(false)}
+        linked={Boolean(options.page.metadata?.workbookProgress)} current={data.progress?.state === 'ready' ? data.progress : undefined} /> : null}
       {query.isError ? (
         <div className="flex flex-wrap items-center gap-3" role="alert">
           <p className="text-sm text-[color:var(--danger-text)]">{t('workbook.loadError')}</p>

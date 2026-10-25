@@ -246,6 +246,31 @@
     "retry": "Erneut versuchen",
     "range": "Zeilen {{first}}–{{last}} von {{total}}",
     "rangeUnknown": "Zeilen {{first}}–{{last}}",
-    "process": "Zeilen verarbeiten"
+    "process": "Zeilen verarbeiten",
+    "linkProgress": "Fortschrittstabelle verknüpfen",
+    "unlinkProgress": "Verknüpfung aufheben",
+    "progressSpreadsheet": "Fortschrittstabelle",
+    "progressHelp": "Wählen Sie die Tabelle, in der Ihre Agenten abgeschlossene Recherchen erfassen. Speichern Sie nach Änderungen eine Version. Das erste Blatt benötigt die Spalten Source row und Research status.",
+    "progressSaveError": "Der Fortschritt konnte nicht verknüpft werden. Prüfen Sie die Spaltenüberschriften, speichern Sie eine Version und versuchen Sie es erneut.",
+    "openProgress": "Fortschritt öffnen: {{title}}",
+    "downloadProgress": "Kommentierte Kopie herunterladen",
+    "refreshProgress": "Fortschritt aktualisieren",
+    "progressUnavailable": "Der Fortschritt ist nicht verfügbar. Prüfen Sie den Zugriff auf die verknüpfte Tabelle und ihre gespeicherte Version.",
+    "progressDownloadError": "Die kommentierte Kopie konnte nicht heruntergeladen werden. Versuchen Sie es erneut.",
+    "progressCopyHelp": "Die Kopie behält die Werte dieses Blatts und ergänzt den Fortschritt. Formatierungen, Formeln und andere Blätter bleiben im Originaldownload.",
+    "researchStatus": "Recherchestatus",
+    "crm": "CRM",
+    "dossier": "Profil",
+    "open": "Öffnen",
+    "preparingCopy": "Kopie wird vorbereitet…"
+  },
+  "documentPicker": {
+    "loadError": "Dokumente konnten nicht geladen werden.",
+    "loadingSpaces": "Dokumente werden geladen…",
+    "loadingDocuments": "Dokumente werden geladen…",
+    "chooseSpace": "Wählen Sie einen Dokumentenbereich",
+    "space": "Bereich {{label}}",
+    "spaceRoot": "Raumwurzel",
+    "chooseFile": "Wählen Sie eine Datei"
   }
 }

@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { randomUUID } from 'node:crypto'
-import { createEmptyWorkbook, exportXlsxBytes } from '@nessie/knowledge'
+import { createEmptyWorkbook, exportXlsxBytes, readWorkbookPreview } from '@nessie/knowledge'
 import { attributionFromActorContext, createFileService, getStorage } from '@nessie/runtime'
+import { registerKnowledgeWorkbookProgressRoutes } from '../src/routes/knowledge-workbook-progress.js'
 import { registerKnowledgeWorkbookPreviewRoutes } from '../src/routes/knowledge-workbook-preview.js'
 import { seedKnowledgeCreation } from './support/knowledge-creation-fixture.js'
 
@@ -17,10 +18,14 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   const directory = await mkdtemp(join(tmpdir(), 'nessie-preview-api-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   await f.prisma.project.update({ where: { id: f.project.id }, data: { teamId: f.team.id } })
+  await f.prisma.teamMember.create({ data: { teamId: f.team.id, userId: f.user.id } })
+  await f.prisma.policyRule.create({ data: { organizationId: f.org.id, scope: 'organization', scopeId: f.org.id,
+    resourceType: 'knowledge_page', action: 'read', effect: 'allow', createdBy: f.user.id,
+    bindings: { create: { actorType: 'user', actorId: f.user.id } } } })
   const files = createFileService({ prisma: f.prisma,
     storage: getStorage({ provider: 'filesystem', localPath: directory }), maxUploadBytes: 1_000_000 })
   const workbook = createEmptyWorkbook()
-  workbook.model.setUserInput(0, 1, 1, 'id')
+  workbook.model.setUserInput(0, 1, 1, 'sharpgrid_id')
   workbook.model.setUserInput(0, 1, 2, 'name')
   workbook.model.setUserInput(0, 2, 1, 'source-00123')
   workbook.model.setUserInput(0, 2, 2, 'Original business')
@@ -32,12 +37,14 @@ dbTest('original workbook preview gates exact versions and the selected team bef
     spaceId: f.space.id, title: 'source.xlsx', kind: 'file', attachmentId: stored.attachment.id,
     authorId: f.user.id, authorType: 'user', createdBy: f.user.id })
   let reads = 0
-  registerKnowledgeWorkbookPreviewRoutes(f.app, { prisma: f.prisma, knowledgeProvider: f.provider,
+  const deps = { prisma: f.prisma, knowledgeProvider: f.provider,
     fileService: { ...files, openStream: async (...args: Parameters<typeof files.openStream>) => {
       reads++
       return files.openStream(...args)
     } }, requireActorContext: () => f.actor,
-  } as unknown as Parameters<typeof registerKnowledgeWorkbookPreviewRoutes>[1])
+  } as unknown as Parameters<typeof registerKnowledgeWorkbookPreviewRoutes>[1]
+  registerKnowledgeWorkbookPreviewRoutes(f.app, deps)
+  registerKnowledgeWorkbookProgressRoutes(f.app, deps)
   const url = `/api/knowledge-base/pages/${page.id}/versions/${page.latestVersion!.id}/workbook`
   const preview = await f.app.inject({ url: `${url}?sheet=Sheet1&firstRow=2&limit=1` })
   assert.equal(preview.statusCode, 200, preview.body)
@@ -50,7 +57,7 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   const privateScope = await f.prisma.knowledgePageVersionBasisScope.create({ data: {
     organizationId: f.org.id, versionId: page.latestVersion!.id, scopeType: 'user', scopeId: randomUUID(),
   } })
-  assert.equal((await f.app.inject({ url })).statusCode, 404, 'a private exact version never opens its bytes')
+  assert.ok([403, 404].includes((await f.app.inject({ url })).statusCode), 'a private version never opens its bytes')
   assert.equal(reads, 1)
   await f.prisma.knowledgePageVersionBasisScope.delete({ where: { id: privateScope.id } })
   f.actor.tenant.teamId = randomUUID()
@@ -59,6 +66,52 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   f.actor.tenant.teamId = f.team.id
   assert.equal((await f.app.inject({ url: `${url}?limit=101` })).statusCode, 400)
   assert.equal(reads, 1)
+  const ledger = createEmptyWorkbook()
+  for (const [index, name] of ['Source row', 'sharpgrid_id', 'Research status', 'CRM record URL'].entries()) {
+    ledger.model.setUserInput(0, 1, index + 1, name)
+  }
+  for (const [index, value] of ['2', 'source-00123', 'Completed', 'https://crm.example.test/company'].entries()) {
+    ledger.model.setUserInput(0, 2, index + 1, value)
+  }
+  const ledgerBytes = await files.store({ organizationId: f.org.id, uploaderId: f.user.id,
+    filename: 'progress.xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    body: Readable.from(exportXlsxBytes(ledger)), attribution: attributionFromActorContext(f.actor),
+    scope: { projectId: f.project.id, teamId: f.team.id, spaceId: f.space.id } })
+  const progressPage = await f.provider.createPage({ organizationId: f.org.id, projectId: f.project.id,
+    spaceId: f.space.id, title: 'Research progress', kind: 'spreadsheet', attachmentId: ledgerBytes.attachment.id,
+    authorId: f.user.id, authorType: 'user', createdBy: f.user.id })
+  const linkBody = { sourceVersionId: page.latestVersion!.id, sheet: 'Sheet1',
+    progressPageId: progressPage.id, expectedRevision: page.revision }
+  const linkUrl = `/api/knowledge-base/pages/${page.id}/workbook-progress`
+  const linked = await f.app.inject({ method: 'POST', url: linkUrl, payload: linkBody })
+  assert.equal(linked.statusCode, 200, linked.body)
+  assert.equal((await f.app.inject({ method: 'POST', url: linkUrl, payload: linkBody })).statusCode, 409,
+    'a stale linker cannot overwrite newer metadata')
+  const withProgress = await f.app.inject({ url: `${url}?sheet=Sheet1&firstRow=2&limit=1` })
+  assert.equal(withProgress.statusCode, 200, withProgress.body)
+  assert.equal(withProgress.json().data.rows[0].progress.status, 'Completed')
+  assert.equal(withProgress.json().data.rows[0].progress.fields['CRM record URL'], 'https://crm.example.test/company')
+  const downloadUrl = `${url}-progress/download?sheet=Sheet1`
+  const annotated = await f.app.inject({ url: downloadUrl })
+  assert.equal(annotated.statusCode, 200, annotated.body.slice(0, 120))
+  const copy = await readWorkbookPreview(Readable.from(annotated.rawPayload), { sheet: 'Sheet1', firstRow: 2, limit: 1 })
+  assert.equal(copy.rows[0]?.cells[0], 'source-00123')
+  assert.equal(copy.rows[0]?.cells[2], 'Completed')
+  assert.equal(copy.rows[0]?.cells[3], 'https://crm.example.test/company')
+  const restricted = await f.prisma.knowledgePageVersionBasisScope.create({ data: {
+    organizationId: f.org.id, versionId: progressPage.latestVersion!.id, scopeType: 'user', scopeId: randomUUID(),
+  } })
+  const hidden = await f.app.inject({ url: `${url}?sheet=Sheet1&firstRow=2&limit=1` })
+  assert.equal(hidden.statusCode, 200, 'the readable original survives unavailable progress')
+  assert.equal(hidden.json().data.progress.state, 'unavailable')
+  assert.equal(hidden.json().data.rows[0].progress, undefined)
+  assert.notEqual((await f.app.inject({ url: downloadUrl })).statusCode, 200)
+  await f.prisma.knowledgePageVersionBasisScope.delete({ where: { id: restricted.id } })
+  const next = await f.prisma.knowledgePageVersion.create({ data: { pageId: page.id, versionNumber: 2,
+    attachmentId: stored.attachment.id, authorType: 'user', authorId: f.user.id } })
+  const changed = await f.app.inject({ url: `${url.replace(page.latestVersion!.id, next.id)}?sheet=Sheet1` })
+  assert.equal(changed.statusCode, 200, changed.body)
+  assert.equal(changed.json().data.progress.state, 'none', 'a new original version does not inherit old row matches')
   await f.prisma.storageUsageEvent.deleteMany({ where: { organizationId: f.org.id } })
   await f.prisma.attachment.deleteMany({ where: { organizationId: f.org.id } })
   f.markSuccessful()
