@@ -49,16 +49,15 @@ export const createDocumentOcr = (options: DocumentOcrOptions): DocumentOcr => a
   const base = new URL(env.LEDGER_PUBLIC_URL)
   if (!['https:', 'http:'].includes(base.protocol)) throw new Error('Invalid Ledger OCR URL.')
   const endpoint = new URL('/v1/mistral-ocr/ocr', base.origin)
-  const pages = pageIndexes === undefined ? undefined : [...new Set(pageIndexes)].sort((a, b) => a - b)
-  if (pages?.some(page => !Number.isInteger(page) || page < 0 || page > 999)) {
+  const pages = [...new Set(pageIndexes)].sort((a, b) => a - b)
+  if (pages.some(page => !Number.isInteger(page) || page < 0 || page > 999)) {
     throw new Error('Invalid document OCR page range.')
   }
-  const batches = pages === undefined ? [undefined]
-    : Array.from({ length: Math.ceil(pages.length / OCR_BATCH_PAGES) }, (_, index) =>
-      pages.slice(index * OCR_BATCH_PAGES, (index + 1) * OCR_BATCH_PAGES))
+  const batches = Array.from({ length: Math.ceil(pages.length / OCR_BATCH_PAGES) }, (_, index) =>
+    pages.slice(index * OCR_BATCH_PAGES, (index + 1) * OCR_BATCH_PAGES))
   const output = new Map<number, string>()
   for (const batch of batches) {
-    const digest = createHash('sha256').update(bytes).update(JSON.stringify(batch) ?? 'all').digest('hex')
+    const digest = createHash('sha256').update(bytes).update(JSON.stringify(batch)).digest('hex')
     const toolCallId = `${options.toolCallId}:${digest.slice(0, 16)}`
     const identity = await options.ledgerIdentity.requestHeaders(
       completeLedgerAttribution({ ...options.attribution, toolCallId }), { toolCallId, requireUoaIdentity: true },
@@ -83,7 +82,7 @@ export const createDocumentOcr = (options: DocumentOcrOptions): DocumentOcr => a
       body: JSON.stringify({
         model: DOCUMENT_OCR_MODEL,
         document: { type: 'document_url', document_url: `data:application/pdf;base64,${bytes.toString('base64')}` },
-        ...(batch ? { pages: batch } : {}),
+        pages: batch,
         include_image_base64: false,
       }),
     }, { fetchImpl: options.fetchImpl, resolveHost: options.resolveHost, redirectPolicy: 'none' })
@@ -92,16 +91,13 @@ export const createDocumentOcr = (options: DocumentOcrOptions): DocumentOcr => a
       throw new Error(`Document OCR failed (HTTP ${response.status}); retry the document read.`)
     }
     const result = OcrResponse.parse(await responseJson(response))
-    if (!batch && result.pages.some((_page, index) => !result.pages.some(page => page.index === index))) {
-      throw new Error('Document OCR omitted pages from the full-document receipt.')
-    }
     for (const page of result.pages) {
-      if ((batch && !batch.includes(page.index)) || output.has(page.index)) {
+      if (!batch.includes(page.index) || output.has(page.index)) {
         throw new Error('Document OCR returned unexpected or duplicate pages.')
       }
       output.set(page.index, page.markdown)
     }
-    if (batch?.some(page => !output.has(page))) throw new Error('Document OCR omitted requested pages.')
+    if (batch.some(page => !output.has(page))) throw new Error('Document OCR omitted requested pages.')
   }
   return output
 }

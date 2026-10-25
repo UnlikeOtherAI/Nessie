@@ -102,3 +102,11 @@ test('Apple Numbers cells are decoded as values rather than protobuf bytes', asy
   assert.doesNotMatch(text, /\u0000/)
   assert.match(text, /\d/)
 })
+
+test('OpenDocument slides, text templates and HWPX sections are readable', async () => {
+  for (const [extension, fixture, expected] of [['odp', 'odp', 'OpenDocument slide'],
+    ['ott', 'odt', 'OpenDocument readable paragraph'], ['hwpx', 'hwpx', 'HWPX section text']]) {
+    const bytes = await readFile(new URL(`./fixtures/documents/sample.${fixture}`, import.meta.url))
+    assert.match(await extractOfficeText(bytes, `sample.${extension}`, 'application/octet-stream'), new RegExp(expected!))
+  }
+})

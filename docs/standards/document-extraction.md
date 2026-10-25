@@ -11,7 +11,8 @@ are opened. There is no separate document-upload surface or identity store.
 PDF text is extracted page by page with the shared `worker/src/pdf-text.ts`
 reader. DOCX uses Mammoth. Legacy Word uses `word-extractor`, including headers,
 footers, notes and text boxes. SheetJS 0.20.3 reads spreadsheets, including
-Numbers cell values. Kreuzberg 4.10.2 supplies the remaining local readers:
+Numbers cell values. Bounded ZIP/XML readers handle OpenDocument slides and
+HWPX sections. Kreuzberg 4.10.2 supplies the remaining local readers:
 
 | Family | Extensions |
 | --- | --- |
@@ -66,13 +67,17 @@ most 50 pages, have stable dispatch identifiers, refuse redirects, use a
 
 Native text remains in page order. On an OCR'd page its native text is retained
 alongside the recognized content. Page indexes are validated; unexpected,
-duplicate or missing page receipts fail the extraction. If the local PDF
-parser cannot open a non-encrypted document, OCR attempts the bounded file as
-a whole; a password refusal is never sent to OCR. With no OCR configuration or
+duplicate or missing page receipts fail the extraction. Damaged or encrypted
+files that the local parser cannot open are refused before provider dispatch;
+a verified page count bounds every paid call. With no OCR configuration or
 a provider failure, attachment reads mark the result **INCOMPLETE** and retain
 any local text. Knowledge jobs throw so queue retry can recover; they do not
 silently index a successful partial result. Existing files are not automatically
 re-indexed by this change; upload a new version to run the current pipeline.
+
+The live Nessie runtime key was granted only the `mistral-ocr-4-1` model and
+`ocr` endpoint on 25 October 2026 through Ledger's audited token-service writer;
+all other saved scopes were verified unchanged.
 
 Before indexing sends bytes to OCR, it checks the saved page's team against the
 captured origin and uses the existing knowledge-source admission gate. A private

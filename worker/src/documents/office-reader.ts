@@ -1,12 +1,15 @@
 import { createRequire } from 'node:module'
 import { documentMime } from '@nessie/knowledge'
 import mammoth from 'mammoth'
+import { extractXmlDocument } from './xml-document-text.js'
 
 const require = createRequire(import.meta.url)
 
 /** Local readers never execute macros, follow links, or call an OCR/LLM provider. */
 const extractOfficeText = async (buffer: Buffer, filename: string, mime: string): Promise<string> => {
   const resolved = documentMime(filename, mime)
+  if (resolved === 'application/vnd.oasis.opendocument.presentation') return extractXmlDocument(buffer, 'odp')
+  if (resolved === 'application/vnd.hancom.hwpx') return extractXmlDocument(buffer, 'hwpx')
   if (['application/x-iwork-numbers-sffnumbers', 'application/vnd.ms-excel',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     'application/vnd.ms-excel.sheet.macroEnabled.12', 'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
