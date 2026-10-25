@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { runTeamSwitchFlow, TEAM_SWITCH_SCENARIOS } from './team-switch-flow.mjs'
+import { createAdminProxy } from './admin-proxy.mjs'
 
 // Real admin, isolated HTTPS origins, source-only storage and two HttpOnly
 // API cookies. The API boundary answers synthetic fixtures; proof security
@@ -65,11 +66,7 @@ const run = async (browser, scenario, width) => {
   const validationGate = new Promise((resolve) => { releaseValidation = resolve })
   let validationStarted
   const validationRequested = new Promise((resolve) => { validationStarted = resolve })
-  // Proxying HTTPS fixture origins into warm Vite can fan thousands of
-  // locale/module requests into loopback at once. Bound this fixture's proxy
-  // rather than exhaust the Windows listener's connection backlog.
-  let fetchingAssets = 0
-  const assetWaiters = []
+  const proxy = createAdminProxy(context)
   const json = (route, data, status = 200) => route.fulfill({ status, json: { data }, headers: cors(route.request()) })
   const error = (route) => route.fulfill({ status: 401, json: {
     error: { code: 'HANDOFF_INVALID', message: 'This sign-in could not be restored.' },
@@ -233,17 +230,11 @@ const run = async (browser, scenario, width) => {
         `<h1>Identity provider fixture</h1><a href="${APP}/login?${params}">Continue</a>` })
     }
     if (url.origin === APP || url.origin === TENANT) {
-      if (fetchingAssets >= 8) await new Promise((ready) => assetWaiters.push(ready))
-      fetchingAssets += 1
       try {
-        const response = await route.fetch({ url: `${ADMIN_URL}${url.pathname}${url.search}`, timeout: 120_000, maxRetries: 2 })
-        return await route.fulfill({ response })
+        return await proxy(route)
       } catch (error) {
         if (!closing) throw error
         return route.abort().catch(() => undefined)
-      } finally {
-        fetchingAssets -= 1
-        assetWaiters.shift()?.()
       }
     }
     return route.abort()
