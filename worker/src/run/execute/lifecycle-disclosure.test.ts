@@ -14,10 +14,9 @@ const contextPayload = RunExecuteJobPayloadSchema.parse({
     actionContext: { requestId: 'captured-context-reader' } },
 })
 
-// Core-instruction admission runs inside `loadRunContext`: these fixtures are
-// code-managed agents, so their read-only projected files bypass tenant core
-// mappings and record an empty durable snapshot. These suites cover bindings
-// and mailboxes only.
+// This is structural context loading. Instruction admission happens inside the
+// job's failure boundary, before dispatch; these fixtures cover bindings and
+// mailboxes without opening any instruction bytes.
 const coreDocumentAdmissionDelegates = {
   // Context projection reads the run's captured source; it does not prepare a new execution grant.
   $queryRaw: async (query: { values: unknown[] }) => {

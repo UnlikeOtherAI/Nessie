@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { lockAttachmentOwnershipInTransaction } from '@nessie/db'
 
 import type { Attachment, PrismaClient } from '@prisma/client'
 
@@ -12,9 +13,9 @@ import {
   checkStorageQuota,
   withStorageAdmission,
 } from '../storage-quota.js'
-import { FileTooLargeError, QuotaExceededError, kindFromMime,
+import { FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
   type FileScope, type FileService, type StoreFileInput } from './file-service-contract.js'
-export { FileTooLargeError, QuotaExceededError, kindFromMime,
+export { FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
   type FileScope, type StoreFileInput, type FileService } from './file-service-contract.js'
 import type { Storage } from '../storage/index.js'
 import {
@@ -353,6 +354,7 @@ export const createFileService = (deps: {
     organizationId,
     attribution,
     scope,
+    options,
   ) => {
     const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
     if (!attachment || attachment.organizationId !== organizationId) {
@@ -363,7 +365,20 @@ export const createFileService = (deps: {
     // (best-effort — a missing object is harmless), then the negative deltas.
     // The thumbnail is freed here and nowhere else: every caller that deletes
     // attachment bytes goes through this function, so one place covers them all.
-    await prisma.attachment.delete({ where: { id: attachment.id } })
+    if (options?.onlyUnreferenced) {
+      const deleted = await prisma.$transaction(async tx => {
+        const [locked] = await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
+        if (!locked) return false
+        if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
+          throw new ReferencedAttachmentError()
+        }
+        await tx.attachment.delete({ where: { id: attachmentId } })
+        return true
+      })
+      if (!deleted) return false
+    } else {
+      await prisma.attachment.delete({ where: { id: attachment.id } })
+    }
     await storage.delete(attachment.storageKey).catch(() => undefined)
     if (attachment.thumbnailKey) {
       await storage.delete(attachment.thumbnailKey).catch(() => undefined)

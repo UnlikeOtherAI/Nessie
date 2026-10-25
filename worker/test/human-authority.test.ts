@@ -3,7 +3,7 @@ import { startHumanAuthorityMonitor } from '../src/run/human-authority-monitor.j
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference, parseProjectId } from '@nessie/schemas'
 import { consumeActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError, assertHumanRunScope } from '../src/run/human-authority.js'
 
@@ -18,6 +18,7 @@ const allowed = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 6
 
 test('every worker boundary prepares only its original captured proof and carries live roles', async () => {
   const actor = original()
+  actor.tenant.projectId = parseProjectId(id)
   let calls = 0
   const admission = Object.assign(async () => allowed, {
     prepare: async (scope: { uoaIdentity?: unknown }) => {
@@ -29,9 +30,15 @@ test('every worker boundary prepares only its original captured proof and carrie
   const assertAuthority = createWorkerHumanAuthority({ prisma: {} as PrismaClient,
     humanAuthorityAdmission: admission }, actor)
   await assertAuthority()
+  const physicalProject = parseProjectId('00000000-0000-4000-8000-000000000002')
+  actor.tenant = { ...actor.tenant, projectId: physicalProject }
   actor.actionContext.uoaIdentity = { ...actor.actionContext.uoaIdentity!, assuranceCredentialId: 'new-login' }
   await assertAuthority()
-  assert.equal(calls, 2)
+  assert.equal(actor.tenant.projectId, physicalProject, 'proof refresh retains the physical run project')
+  actor.tenant = { ...actor.tenant, projectId: undefined }
+  await assertAuthority()
+  assert.equal(actor.tenant.projectId, undefined, 'a project-free run stays project-free after refresh')
+  assert.equal(calls, 3)
   assert.equal(actor.actionContext.uoaIdentity?.assuranceCredentialId, id)
   assert.deepEqual(actor.actor.roles, ['member'])
   assert.equal((await consumeActorHumanAuthority({} as PrismaClient, actor)).status, 'allowed')

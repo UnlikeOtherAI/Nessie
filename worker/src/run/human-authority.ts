@@ -25,6 +25,15 @@ export type WorkerHumanAuthorityDeps = {
   uoaAssuranceResolver?: UoaAssuranceResolver
 }
 
+/** Refresh captured identity proof without restoring ambient project routing. */
+const refreshActorAuthority = (
+  actor: AuthorizedActionContext, prepared: AuthorizedActionContext,
+): void => {
+  const projectId = actor.tenant.projectId
+  Object.assign(actor, prepared)
+  actor.tenant = { ...actor.tenant, projectId }
+}
+
 /** Pure product-owned machine bindings only; no human proof preparation or HTTP. */
 export const assertWorkerMachineAuthority = async (
   prisma: Pick<PrismaClient, 'agent' | 'agentReminder'>, actorContext: AuthorizedActionContext,
@@ -79,7 +88,7 @@ export const createWorkerHumanAuthority = (
         if (prepared.status !== 'allowed' || !prepared.actorContext) {
           throw new HumanAuthorityDeferredError(prepared.status === 'unavailable' ? 'unavailable' : 'denied')
         }
-        Object.assign(actorContext, prepared.actorContext)
+        refreshActorAuthority(actorContext, prepared.actorContext)
         return { status: 'machine' }
       }
       return assertWorkerMachineAuthority(deps.prisma, actorContext)
@@ -92,7 +101,7 @@ export const createWorkerHumanAuthority = (
     // Same attempt-owned object is used by trusted tool adapters. Symbol
     // propagation survives their object spreads, but never JSON persistence.
     const decision = prepared.decision
-    Object.assign(actorContext, prepared.actorContext)
+    refreshActorAuthority(actorContext, prepared.actorContext)
     if (decision.entitlements.kind === 'uoa') {
       actorContext.actor = { ...actorContext.actor, roles: [decision.entitlements.organizationRole] }
       actorContext.actionContext = { ...actorContext.actionContext,
