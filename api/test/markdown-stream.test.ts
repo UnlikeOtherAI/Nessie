@@ -15,8 +15,11 @@ test('a capped read preserves an exact-limit file and drains an oversized source
       yield Buffer.alloc(1024)
     }
   }
-  assert.equal(await readStreamCapped(Readable.from(chunks()), 1024), null)
+  assert.equal(await readStreamCapped(Readable.from(chunks()), 1024, { drain: true }), null)
   assert.equal(consumed, 8, 'the multipart parser must be allowed to reach the closing boundary')
+  consumed = 0
+  assert.equal(await readStreamCapped(Readable.from(chunks(), { highWaterMark: 1 }), 1024), null)
+  assert.ok(consumed < 8, 'archive and storage reads still stop when their byte budget is exceeded')
 })
 
 test('an oversized multipart upload returns its refusal and the next upload still works', { timeout: 5000 }, async t => {
@@ -26,7 +29,7 @@ test('an oversized multipart upload returns its refusal and the next upload stil
   app.post('/import', async (request, reply) => {
     const file = await request.file()
     assert.ok(file)
-    const bytes = await readStreamCapped(file.file, 1024)
+    const bytes = await readStreamCapped(file.file, 1024, { drain: true })
     if (!bytes) return reply.code(413).send({ error: 'FILE_TOO_LARGE' })
     return { bytes: bytes.length }
   })
