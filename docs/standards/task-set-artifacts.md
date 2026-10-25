@@ -157,6 +157,9 @@ The pinned ExcelJS patch removes two redundant streaming-reader XML decodes:
 Saxes already decoded these values, so decoding them again corrupts literal
 entity text on each read/export. Shared, inline and cached-formula text have
 round-trip regressions; no alternate spreadsheet parser is introduced.
+The patch belongs to `packages/knowledge/patches`; partial frozen-install image
+contexts must include that workspace-declared dependency patch even when they do
+not build the knowledge package.
 
 ## Annotated original columns
 
