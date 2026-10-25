@@ -289,20 +289,15 @@ export const admitContextAgentCore = async (
 ): Promise<void> => {
   const run = await prisma.run.findUniqueOrThrow({
     where: { id: context.run.id },
-    select: { id: true, coreDocumentCount: true, coreDocumentsAdmittedAt: true },
+    select: { id: true, coreDocumentCount: true, coreDocumentsAdmittedAt: true,
+      agent: { select: { agentKind: true, id: true, ownerUserId: true,
+        parentAgentId: true, systemManaged: true, teamId: true } } },
   })
   const admitted = await admitRunAgentCore({
     organizationId: context.channel.organizationId,
     payload,
     prisma,
-    run: { ...run, agent: {
-      agentKind: context.agent.agentKind,
-      id: context.agent.id,
-      ownerUserId: context.agent.ownerUserId ?? null,
-      parentAgentId: context.agent.parentAgentId,
-      systemManaged: context.agent.systemManaged === true,
-      teamId: context.agent.teamId ?? null,
-    } },
+    run,
     consumedSources: context.consumedSources,
   })
   context.coreDocuments = admitted.coreDocuments
