@@ -35,6 +35,44 @@ The local headless browser journey is:
 pnpm --filter @nessie/admin test:e2e:tenant-handoff
 ```
 
+The `tenant-switch*` cases drive an authenticated browser from Rafiki's tenant
+through canonical authorization into UnlikeOtherAI's tenant. Account A starts
+on the source while canonical storage holds unrelated account B. The fixture
+answers `/me` from the actual presented bearer, never from a global team flag.
+It asserts one source switch refusal and no repeated canonical switch, the
+selected source bearer and slot on recovery, a source-user pin in pending PKCE,
+fresh exact-target authorization and one destination handoff. A reload must keep
+the same person, slot and target team. Every case rejects source revocation.
+
+Select these cases with `NESSIE_TENANT_HANDOFF_SCENARIOS`: `tenant-switch`,
+`tenant-switch-cancel`, `tenant-switch-refused`, `tenant-switch-no-membership`,
+`tenant-switch-hostgate`, `tenant-switch-address-null` and
+`tenant-switch-stale-lookup`. Cancellation and exchange refusal retain A without
+restarting authorization. Missing membership prevents authorization and handoff;
+an unavailable address fails on the source. Automatic host-gate recovery also
+preserves A across canonical entry. The stale-lookup case adopts B through the
+real storage-event recovery path while A's target lookup is held, then verifies
+that its delayed answer cannot authorize or restore A over the new selection.
+
+For matching baseline captures, run the same harness and API fixtures against
+the base UI with `NESSIE_TEAM_SWITCH_BEFORE=1`; this flag changes expectations,
+not the served application. Successful baseline switches must show the extra
+canonical refusal. Base automatic host recovery instead captures its lost-source
+account error. A base null-membership return attempts a refused premature
+handoff; the final UI must make no such attempt.
+
+Both 1280px and 390px runs capture the source app and picker where present,
+source switch wait, source handoff wait, canonical source restoration, canonical
+team opening, provider, callback team opening, destination team opening, target
+app and reload. Refusal, cancellation, missing membership, address failure and
+stale lookup capture their terminal screens in place of the successful tail.
+Automatic recovery begins at the tenant curtain because the previous team's app
+must never mount there. Final loading messages must be centered in the viewport;
+baseline captures retain the actual earlier layout. Files include explicit
+`before` or `after` and viewport labels. JSON evidence contains only scenario,
+document origins/paths, counters and screenshot names, with no query strings,
+fragments, browser storage, headers, OAuth material or tokens.
+
 The homepage-to-app regression runs both actual applications, with synthetic
 answers only at the HTTP API/provider boundary:
 
