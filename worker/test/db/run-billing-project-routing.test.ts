@@ -42,6 +42,10 @@ runDatabaseTest('physical channel projects reach paid headers and usage without 
   // Signing is the hermetic seam: the actual immutable origin check still runs
   // against PostgreSQL. UOA exchange itself has independent authority coverage.
   pipeline.deps.ledgerIdentity = { requestHeaders: async (attribution) => {
+    const admitted = await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: attribution.runId! } })
+    assert.deepEqual({ organizationId: attribution.organizationId, teamId: attribution.teamId,
+      projectId: attribution.projectId }, { organizationId: admitted.organizationId,
+      teamId: admitted.teamId, projectId: admitted.projectId }, 'paid attribution matches the physical room')
     const proof = await loadRunBillingOrigin(prisma, { ...attribution, uoaIdentity }, subject)
     assert.equal(proof['run_owner_sub'], subject)
     return { 'X-Fixture-Run': attribution.runId!,
