@@ -31,8 +31,11 @@ native published/no-version properties, team/private/restricted and collision
 refusals, plus worker dispatch, discoverability and original-admission custody. The
 gate also interleaves a real transfer with folder creation, checks changed audiences
 and refuses private-source publication in versionless titles, including former
-project members who still own a space and inherited folder shares. Existing canonical creation lock-order and version-writer tests run in the same
-gate. No browser or native build is needed for this machine-only adapter.
+project members who still own a space, inherited folder shares and public-project
+readers outside its membership. Agent-source fixtures distinguish public-channel
+reach from an unbound visibility flag. Existing ticket publication, canonical
+creation lock-order and version-writer tests run in the same gate. No browser or
+native build is needed for this machine-only adapter.
 
 ## Optional product counts
 
