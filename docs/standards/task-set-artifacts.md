@@ -234,6 +234,11 @@ workbook pane. `scene=linked`, `unavailable`, `error`, and `loading` expose its
 saved-ledger and recovery states without real customer data. Browser evaluation
 uses this fixture at desktop and phone widths, plus the API's real-database
 version/authority and annotated-file tests; it is never a CI browser job.
+`scene=link-error` refuses one link save before a successful retry;
+`download-pending` and `download-error` exercise the real download helper through
+an opt-in Vite-only fixture route, gated to the exact fixture IDs and bearer.
+The pending request refuses after ten seconds; these states never generate a
+fake successful export or intercept another document's downloads.
 
 The opt-in `test:workbook-file` Turbo task on `@nessie/knowledge` accepts
 `NESSIE_WORKBOOK_CHECK_INPUT`, `NESSIE_WORKBOOK_CHECK_OUTPUT`, and
