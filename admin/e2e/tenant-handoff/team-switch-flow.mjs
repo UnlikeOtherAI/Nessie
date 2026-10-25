@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { APP, SOURCE_ORIGIN, SOURCE_URL, TARGET_ORIGIN, TARGET_URL, PROVIDER,
-  SLOT_A, USER_A, TARGET, installTeamSwitchFixture } from './team-switch-fixture.mjs'
+  SLOT_A, USER_A, TARGET, TARGET_LOCAL_ORG, TARGET_LOCAL_PROJECT, installTeamSwitchFixture } from './team-switch-fixture.mjs'
 
 export const TEAM_SWITCH_SCENARIOS = ['tenant-switch', 'tenant-switch-cancel', 'tenant-switch-refused',
   'tenant-switch-no-membership', 'tenant-switch-hostgate', 'tenant-switch-address-null', 'tenant-switch-stale-lookup']
@@ -63,6 +63,10 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     return { userId: claims?.sub, slot: JSON.parse(localStorage.getItem('nessie.admin.account-slot'))?.slot }
   })
   const assertSource = async () => assert.deepEqual(await identity(), { userId: USER_A, slot: SLOT_A })
+  const assertTargetScope = async () => assert.deepEqual(await page.evaluate(() => {
+    const claims = JSON.parse(atob(localStorage.getItem('nessie.admin.token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return { organizationId: claims.org, projectId: claims.proj }
+  }), { organizationId: TARGET_LOCAL_ORG, projectId: TARGET_LOCAL_PROJECT })
   const assertCenteredOpening = async () => {
     if (before) return
     const message = page.getByText('Opening your team…', { exact: true }).first()
@@ -218,6 +222,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     const teamButton = page.getByRole('button', { name: 'Switch team', exact: true })
     assert.equal(await teamButton.getAttribute('title'), `Team: ${TARGET.label}`)
     await assertSource()
+    await assertTargetScope()
     await shot('destination-app')
     assertCounters()
     assert.equal(fixture.counters.authorizations, 1)
@@ -232,6 +237,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
     assert.equal(await teamButton.getAttribute('title'), `Team: ${TARGET.label}`)
     await assertSource()
+    await assertTargetScope()
     assertCounters()
     assert.equal(fixture.counters.targetRedemptions, 1)
     await shot('destination-reload')

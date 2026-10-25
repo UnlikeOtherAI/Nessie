@@ -13,13 +13,24 @@ const SLOT_B = 'fedcba9876543210'
 export const USER_A = ids.user
 const USER_B = ids.maya
 const LOCAL_TARGET = '99999999-9999-4999-8999-999999999999'
-const SOURCE = { organizationId: 'org-fixture', teamId: 'team-rafiki', label: 'Rafiki' }
-export const TARGET = { organizationId: 'org-fixture', teamId: 'team-unlikeotherai', label: 'UnlikeOtherAI' }
-const token = (sub, team) => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
-  sub, team, exp: Math.floor(Date.now() / 1000) + 3600,
+export const TARGET_LOCAL_ORG = '77777777-7777-4777-8777-777777777777'
+export const TARGET_LOCAL_PROJECT = '88888888-8888-4888-8888-888888888888'
+const SOURCE = { organizationId: 'org-rafiki', teamId: 'team-rafiki', label: 'Rafiki' }
+export const TARGET = { organizationId: 'org-unlikeotherai', teamId: 'team-unlikeotherai', label: 'UnlikeOtherAI' }
+const targetIds = new Map([[ids.org, TARGET_LOCAL_ORG], [ids.delivery, TARGET_LOCAL_PROJECT], [ids.team, LOCAL_TARGET]])
+// Reuse the product fixture with one consistent target org/project/team graph.
+const targetData = value => {
+  if (typeof value === 'string') return targetIds.get(value) ?? value
+  if (Array.isArray(value)) return value.map(targetData)
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value)
+    .map(([key, entry]) => [targetIds.get(key) ?? key, targetData(entry)]))
+  return value
+}
+const token = (sub, team, org = ids.org, proj = ids.delivery) => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
+  sub, team, org, proj, exp: Math.floor(Date.now() / 1000) + 3600,
 })).toString('base64url')}.fixture`
 const SOURCE_TOKEN = token(USER_A, ids.team)
-const TARGET_TOKEN = token(USER_A, LOCAL_TARGET)
+const TARGET_TOKEN = token(USER_A, LOCAL_TARGET, TARGET_LOCAL_ORG, TARGET_LOCAL_PROJECT)
 const OTHER_TOKEN = token(USER_B, ids.billingTeam)
 const deferred = () => {
   let release
@@ -39,13 +50,16 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
   let closing = false
   const sourceProof = 'synthetic-source-handoff'
   const targetProof = 'synthetic-target-handoff'
-  const productFor = (team, other = false) => createSidebarMenuFixtures({ session: me => ({ ...me,
+  const productFor = (team, other = false) => createSidebarMenuFixtures({ session: me => {
+    const scoped = { ...me,
     auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
     user: { ...me.user, id: other ? USER_B : USER_A, displayName: other ? 'Other account' : 'Selected person' },
     context: { ...me.context, teamId: team === 'target' ? LOCAL_TARGET : ids.team },
     uoaTeams: other ? [{ organizationId: 'other-org', teamId: 'other-team', label: 'Other team', active: true }]
       : [{ ...SOURCE, active: team === 'source' }, { ...TARGET, active: team === 'target' }],
-  }) })
+    }
+    return team === 'target' ? targetData(scoped) : scoped
+  } })
   const sourceProduct = productFor('source')
   const targetProduct = productFor('target')
   const otherProduct = productFor('source', true)
@@ -168,9 +182,10 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
       }
       if (path === '/api/hosts/resolve') {
         const hostname = url.searchParams.get('host')
+        const organization = hostname === new URL(SOURCE_ORIGIN).hostname ? SOURCE : TARGET
         return json(route, hostname === new URL(APP).hostname ? { kind: null, signInOrigin: APP }
           : { kind: 'organisation', signInOrigin: APP, teamHostBaseDomain: 'nessie.test', organisation: {
-            externalOrgId: SOURCE.organizationId, name: hostname === new URL(SOURCE_ORIGIN).hostname ? SOURCE.label : TARGET.label,
+            externalOrgId: organization.organizationId, name: organization.label,
             slug: hostname === new URL(SOURCE_ORIGIN).hostname ? 'rafiki' : 'unlikeotherai' } })
       }
       if (path === '/api/hosts/team') {
@@ -189,7 +204,12 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
       if (headers.origin === TARGET_ORIGIN && /\/api\/(channels|projects|threads)(\/|$)/.test(path)
         && headers.authorization !== `Bearer ${TARGET_TOKEN}`) counters.wrongTeamReads++
       const product = headers.authorization === `Bearer ${TARGET_TOKEN}` ? targetProduct : sourceProduct
-      return product.respond({ request: () => request, fulfill: options => route.fulfill({ ...options,
+      const isTarget = product === targetProduct
+      let fixtureUrl = request.url()
+      if (isTarget) for (const [original, target] of targetIds) fixtureUrl = fixtureUrl.replaceAll(target, original)
+      return product.respond({ request: () => ({ url: () => fixtureUrl, method: () => request.method(),
+        postDataJSON: () => request.postDataJSON() }), fulfill: options => route.fulfill({ ...options,
+        ...(isTarget && options.json ? { json: targetData(options.json) } : {}),
         headers: { ...options.headers, ...cors(request) } }) })
     }
     if (url.origin === PROVIDER) {

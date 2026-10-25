@@ -210,6 +210,7 @@ const run = async (browser, scenario, width) => {
           : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
             signInOrigin: APP })
       }
+      if (path === '/api/hosts/team' && scenario === 'organisation-root') return json(route, { team: null })
       if (path === '/api/hosts/team') return json(route, { team: { externalOrgId: TARGET.organizationId,
         externalTeamId: TARGET.teamId } })
       if (path === '/api/hosts/address') {
@@ -255,6 +256,27 @@ const run = async (browser, scenario, width) => {
   page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(120_000)
   try {
+    if (scenario === 'organisation-root') {
+      const portalTeam = label => page.getByRole('button').filter({ has: page.getByText(label, { exact: true }) })
+      await page.goto(`${APP}/channels`)
+      await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
+      await page.goto(TENANT)
+      await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(SHOTS, `organisation-root-sign-in-${width}.png`) })
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+      await portalTeam(TARGET.label).waitFor()
+      await portalTeam(SOURCE.label).waitFor()
+      assert.equal(new URL(page.url()).origin, TENANT)
+      assert.equal(await page.locator('.admin-shell').count(), 0, 'multiple held teams open the organisation portal')
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('nessie.admin.account-slot')).slot), SLOT_A)
+      assert.deepEqual([handoffs, redemptions, authorizations, exchanges], [1, 1, 0, 0])
+      await page.screenshot({ path: resolve(SHOTS, `organisation-root-portal-${width}.png`) })
+      await page.reload()
+      await portalTeam(TARGET.label).waitFor()
+      assert.deepEqual([handoffs, redemptions, authorizations, exchanges], [1, 1, 0, 0])
+      await page.screenshot({ path: resolve(SHOTS, `organisation-root-reload-${width}.png`) })
+      return
+    }
     if (entryFailure) {
       const openWaitingEntry = async (path) => {
         const throttled = scenario === 'entry-throttled'
@@ -460,7 +482,7 @@ const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
     ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation',
-      'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled', ...TEAM_SWITCH_SCENARIOS]
+      'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled', 'organisation-root', ...TEAM_SWITCH_SCENARIOS]
   const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
   assert.ok(widths.length > 0 && widths.every((width) => [1280, 390].includes(width)), 'choose desktop or phone widths')
   for (const width of widths) for (const scenario of scenarios) {
