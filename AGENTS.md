@@ -169,7 +169,7 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 - The Linux desktop workflow generates Prisma, builds `@nessie/executor` with
   its workspace dependencies, and prepares the packaged runtime before Tauri
   builds; keep that ordering aligned with the Windows desktop workflow.
-- Everything else — desktop and App Store bundles, signing, lint-gated root
+- Everything else — backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
   builds, Prisma generation ordering, migration immutability:
   [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
 
