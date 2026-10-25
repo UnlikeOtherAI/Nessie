@@ -19,16 +19,27 @@ export const prepareDocumentSections = async (
     throw new Error('This document exceeds the 128 MiB processing limit. Split it into smaller files.')
   }
   return prisma.$transaction(async tx => {
-    const extraction = await tx.documentExtraction.upsert({
+    let extraction = await tx.documentExtraction.upsert({
       where: { attachmentId_sourceKey_revision: { attachmentId: file.id,
         sourceKey: documentSourceKey(file), revision: DOCUMENT_READER_REVISION } },
       create: { organizationId: file.organizationId, attachmentId: file.id,
         sourceKey: documentSourceKey(file), revision: DOCUMENT_READER_REVISION }, update: {},
     })
-    const pending = extraction.status === 'failed' ? await tx.queueJob.count({ where: {
+    const pending = extraction.status !== 'ready' ? await tx.queueJob.count({ where: {
       topic: DOCUMENT_EXTRACT_TOPIC, idempotencyKey: { startsWith: `document-extract:${extraction.id}` },
       status: { in: ['pending', 'processing'] },
     } }) : 0
+    if (!pending && (extraction.status === 'processing' || extraction.status === 'queued')) {
+      const previous = await tx.queueJob.findFirst({ where: { topic: DOCUMENT_EXTRACT_TOPIC,
+        idempotencyKey: { startsWith: `document-extract:${extraction.id}` } }, select: { id: true } })
+      if (previous || extraction.status === 'processing') {
+        // A final lease can die without reaching the handler's catch. Preserve its prefix and expose recovery.
+        await tx.documentExtraction.updateMany({ where: { id: extraction.id, updatedAt: extraction.updatedAt,
+          status: extraction.status }, data: { status: 'failed', claimToken: null,
+          error: 'Document preparation stopped before completion. Retry to continue from the saved parts.' } })
+        extraction = await tx.documentExtraction.findUniqueOrThrow({ where: { id: extraction.id } })
+      }
+    }
     const recovery = retry && extraction.status === 'failed' && !pending
       ? await tx.documentExtraction.updateMany({ where: { id: extraction.id, status: 'failed',
         updatedAt: extraction.updatedAt }, data: { status: 'queued', error: null } }) : null

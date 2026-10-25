@@ -75,7 +75,7 @@ export const registerContentIndexingSubscriptions = (
       DocumentExtractJobPayloadSchema.parse(job.payload))
   }, { signal: abortSignal, concurrency: 1 })
   subscribe(DOCUMENT_INDEX_TOPIC, async job => {
-    await executeDocumentIndexJob({ prisma, modelClient, signal: abortSignal },
+    await executeDocumentIndexJob({ prisma, modelClient, signal: abortSignal, jobId: job.id },
       KnowledgeExtractJobPayloadSchema.parse(job.payload))
   }, { signal: abortSignal })
   subscribe(SYSTEM_TOOL_FEEDBACK_EMBED_TOPIC, async (job) => {

@@ -74,8 +74,9 @@ files that the local parser cannot open are refused before provider dispatch;
 a verified page count bounds every paid call. With no OCR configuration or
 a provider failure, attachment reads mark the result **INCOMPLETE** and retain
 any local text. Knowledge jobs throw so queue retry can recover; they do not
-silently index a successful partial result. Existing files are not automatically
-re-indexed by this change; upload a new version to run the current pipeline.
+silently index a successful partial result. Existing files are not swept for a backfill. Opening a readable preview or
+requesting sections prepares them on demand; retry indexing or upload a new
+version to run the shared indexing pipeline.
 
 The live Nessie runtime key was granted only the `mistral-ocr-4-1` model and
 `ocr` endpoint on 25 October 2026 through Ledger's audited token-service writer;
@@ -121,6 +122,8 @@ Office containers retain the ZIP expansion safeguards of their readers.
 
 `document.extract` persists each acknowledged PDF page or Office batch. A
 claim token fences an older worker; retries resume after the saved prefix.
+A final worker lease that dies without a handler receipt is detected from the
+queue state and exposes retry instead of leaving a permanent Preparing screen.
 The immutable attachment metadata and reader revision identify the cache.
 OCR dispatch IDs include the extraction and original page, so resume keeps the
 same paid-operation identity. Unsupported, encrypted, oversized or damaged

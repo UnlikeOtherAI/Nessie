@@ -409,7 +409,10 @@ export const createRunInference = (
       configured: Boolean(options.resolveDocumentResearchModel || options.local || options.subscription),
       run: async (messages, tools, utilityOptions) => {
         documentModel ??= options.resolveDocumentResearchModel?.() ?? Promise.resolve(null)
-        const model = options.local || options.subscription ? runModel : await documentModel
+        const model = options.local || options.subscription ? runModel : await documentModel.catch(error => {
+          documentModel = undefined
+          throw error
+        })
         if (!model) throw new Error('No priced document helper is available within this team’s model permissions.')
         return call(
           { ...utilityOptions, utilityPurpose: 'utility', invocationMetadata: () => ({ work: 'document-research' }) },
