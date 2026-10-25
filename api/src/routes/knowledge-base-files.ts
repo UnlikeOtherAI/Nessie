@@ -29,6 +29,8 @@ import {
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
 import { enqueueKnowledgeExtract } from './knowledge-base-file-extract.js'
 import { sendAttachmentDownload, sendFileServiceError } from './uploads.js'
+import { canReadKnowledgeFileVersion } from './knowledge-base-file-access.js'
+import { registerKnowledgeDocumentContentRoutes } from './knowledge-document-content.js'
 
 const CreateFileNodeQuerySchema = z.object({
   parentPageId: z.string().uuid().optional(),
@@ -83,6 +85,7 @@ export const registerKnowledgeBaseFileRoutes = (
 ): void => {
   const { prisma, requireActorContext, fileService } = deps
   const { provider, buildViewer, accessSpace, accessPageSpace, canReadVersion } = createKnowledgeAccess(deps)
+  registerKnowledgeDocumentContentRoutes(app, deps)
 
   const canReadRequestedVersion = async (
     organizationId: string,
@@ -90,9 +93,7 @@ export const registerKnowledgeBaseFileRoutes = (
     pageId: string,
     versionId: string,
   ): Promise<boolean> => {
-    const version = (await provider.listVersions(organizationId, pageId))
-      .find((candidate) => candidate.id === versionId)
-    return version !== undefined && canReadVersion(viewer, version)
+    return canReadKnowledgeFileVersion({ provider, canReadVersion }, organizationId, viewer, pageId, versionId)
   }
 
   const requireFilePart = async (request: FastifyRequest, reply: FastifyReply) => {

@@ -88,6 +88,9 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  documentUtility?: (messages: import('@nessie/runtime').ProviderMessage[], signal?: AbortSignal) => Promise<{
+    text: string; model: string; provider: string | null
+  }>
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   personalInferenceConfig?: import('@nessie/config').NessieConfig
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver

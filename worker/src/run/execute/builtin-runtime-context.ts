@@ -4,6 +4,8 @@ import { executeBuiltinTool } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './tool-authorization.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import type { RunInference } from './run-inference.js'
+import type { InvocationRecord } from '@nessie/runtime'
 
 /**
  * Execution-only authority added by the authorization chokepoint. These flags
@@ -23,6 +25,8 @@ type BuiltinRuntimeContextInput = {
   payload: RunExecuteJobPayload
   context: RunContext
   resolvedBuiltinToolIds: ReadonlySet<string>
+  inference?: RunInference
+  invocationSink?: InvocationRecord[]
 }
 
 /**
@@ -36,6 +40,7 @@ export const createBuiltinToolExecutor = ({
   payload,
   context,
   resolvedBuiltinToolIds,
+  inference, invocationSink,
 }: BuiltinRuntimeContextInput) => {
   const buildContext = (
     toolActorContext: ToolActorContext,
@@ -45,6 +50,17 @@ export const createBuiltinToolExecutor = ({
     // Resolve only after the abort check; captured source owns every builtin model call.
     const personal = context.run.personalInferenceSnapshot != null
     return ({
+    ...(inference?.documentUtility?.configured ? { documentUtility: async (
+      messages: import('@nessie/runtime').ProviderMessage[], signal?: AbortSignal,
+    ) => {
+      if (!context.admitProviderContext) throw new Error('Document analysis requires admitted source context.')
+      const admitted = await context.admitProviderContext(messages)
+      const result = await inference.documentUtility!.run(admitted, [], { signal, utilityPurpose: 'utility' })
+      invocationSink?.push(...result.invocations)
+      const actual = result.invocations.at(-1)
+      if (!actual) throw new Error('Document analysis did not return model provenance.')
+      return { text: result.outputText, model: actual.model, provider: actual.provider }
+    } } : {}),
     personDisplays: deps.personDisplays,
     uoaAssuranceResolver: deps.uoaAssuranceResolver,
     humanAuthorityAdmission: deps.humanAuthorityAdmission, personalInferenceConfig: deps.personalInferenceConfig,

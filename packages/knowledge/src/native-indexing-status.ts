@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  DOCUMENT_INDEX_TOPIC,
   KNOWLEDGE_EMBED_TOPIC,
   KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES,
   KNOWLEDGE_EXTRACT_TOPIC,
@@ -92,7 +93,7 @@ export const latestKnowledgeExtractJob = async (
   const rows = await prisma.$queryRaw<Array<{ status: string; attempt: number }>>(Prisma.sql`
     SELECT j.status, j.attempt
     FROM queue_jobs j
-    WHERE j.topic = ${KNOWLEDGE_EXTRACT_TOPIC}
+    WHERE j.topic IN (${KNOWLEDGE_EXTRACT_TOPIC}, ${DOCUMENT_INDEX_TOPIC})
       AND j.idempotency_key LIKE ${`${knowledgeExtractJobKey(pageId, versionId)}%`}
     ORDER BY j.enqueued_at DESC, j.id DESC
     LIMIT 1
@@ -105,7 +106,7 @@ export const latestKnowledgeExtractJob = async (
 // from anything a caller supplies.
 const jobStatusByPrefix = async (
   prisma: PrismaClient,
-  topic: string,
+  topic: string | string[],
   prefixes: string[],
 ): Promise<Map<string, string>> => {
   if (prefixes.length === 0) return new Map()
@@ -113,7 +114,7 @@ const jobStatusByPrefix = async (
     SELECT DISTINCT ON (k.prefix) k.prefix AS "prefix", j.status AS "status"
     FROM unnest(${prefixes}::text[]) AS k(prefix)
     JOIN queue_jobs j
-      ON j.topic = ${topic}
+      ON j.topic = ANY(${Array.isArray(topic) ? topic : [topic]}::text[])
      AND j.idempotency_key LIKE k.prefix || '%'
     ORDER BY k.prefix, j.enqueued_at DESC, j.id DESC
   `)
@@ -284,7 +285,7 @@ const fileState = (
   if (extract === 'pending' || extract === 'processing') {
     return { state: 'pending', stage: 'extract' }
   }
-  if (extract === 'dead') return { state: 'failed', stage: 'extract' }
+  if (extract === 'dead' && !chunks.get(version.versionId)?.total) return { state: 'failed', stage: 'extract' }
   return stateFromChunks(
     version.versionId,
     chunks.get(version.versionId),
@@ -385,7 +386,7 @@ export const indexingStatesFor = async (
     }
   }
   const [extractJobs, embedJobs] = await Promise.all([
-    jobStatusByPrefix(prisma, KNOWLEDGE_EXTRACT_TOPIC, extractPrefixes),
+    jobStatusByPrefix(prisma, [KNOWLEDGE_EXTRACT_TOPIC, DOCUMENT_INDEX_TOPIC], extractPrefixes),
     jobStatusByPrefix(prisma, KNOWLEDGE_EMBED_TOPIC, embedPrefixes),
   ])
 
