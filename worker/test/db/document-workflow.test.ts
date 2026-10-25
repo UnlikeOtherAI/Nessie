@@ -85,6 +85,26 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   const calls = mapRanges.length
   await researchDocumentStep(context, row, DocumentReadControlsSchema.parse({ action: 'research', researchId }))
   assert.equal(mapRanges.length, calls, 'completed research must reuse its durable result')
+  // Hold a second caller after its initial read; the first commits before that caller claims.
+  const race = await prisma.documentResearch.create({ data: { organizationId: org.id, extractionId: row.id,
+    threadId: context.run.threadId, ownerAgentId: context.agentId, principalUserId: principal, question: 'Race coverage' } })
+  let release!: () => void
+  let entered!: () => void
+  const waiting = new Promise<void>(resolve => { entered = resolve })
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const delayed = prisma.$extends({ query: { documentResearch: { async updateMany({ args, query }) {
+    if (typeof args.data.claimToken === 'string') { entered(); await gate }
+    return query(args)
+  } } } })
+  const controls = DocumentReadControlsSchema.parse({ action: 'research', researchId: race.id })
+  const second = researchDocumentStep({ ...context, prisma: delayed as unknown as PrismaClient }, row, controls)
+  await waiting
+  await researchDocumentStep(context, row, controls)
+  release()
+  await second
+  const raced = await prisma.documentResearch.findUniqueOrThrow({ where: { id: race.id } })
+  assert.equal(raced.nextSection, 6, 'a later claim must continue after the committed prefix')
+  assert.equal(await prisma.documentResearchNote.count({ where: { researchId: race.id, level: 0 } }), 2)
   await assert.rejects(researchDocumentStep({ ...context, agentId: randomUUID() }, row,
     DocumentReadControlsSchema.parse({ action: 'notes', researchId })), /not found/)
   await assert.rejects(researchDocumentStep({ ...context, run: { ...context.run, threadId: randomUUID() } }, row,
