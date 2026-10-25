@@ -80,11 +80,15 @@ export const beginExternalAuth = (input: {
   redirectUri: string
   returnPath?: string
   targetTeam?: PendingExternalAuthTarget
+  sourceUserId?: string
   organizationId?: string
   teamHint?: string
   ssoIntent?: string
   theme: SignInTheme
 }): Promise<BeginExternalAuthResult> => {
+  if (input.targetTeam && (!input.sourceUserId || input.providerId !== 'uoa')) {
+    throw new Error('A targeted reauthorization requires its source UOA account reference.')
+  }
   const origin = input.origin
     ?? (typeof window === 'undefined' ? undefined : window.location.origin)
   return coreBeginExternalAuth({
@@ -98,6 +102,7 @@ export const beginExternalAuth = (input: {
     ...(input.returnPath ? { returnPath: input.returnPath } : {}),
     storage,
     ...(input.targetTeam ? { targetTeam: input.targetTeam } : {}),
+    ...(input.sourceUserId !== undefined ? { sourceUserId: input.sourceUserId } : {}),
     ...(input.teamHint ? { teamHint: input.teamHint } : {}),
     ...(input.organizationId ? { organizationId: input.organizationId } : {}),
     ...(input.ssoIntent ? { ssoIntent: input.ssoIntent } : {}),

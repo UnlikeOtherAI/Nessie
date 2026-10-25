@@ -84,6 +84,8 @@ export type PendingExternalAuth = {
   state: string
   ssoIntent?: string
   targetTeam?: PendingExternalAuthTarget
+  /** Existing account reference at launch; never a credential or profile copy. */
+  sourceUserId?: string
   organizationId?: string
   teamHint?: string
   theme?: string
@@ -127,6 +129,7 @@ export type BeginExternalAuthInput = {
   storage: PkceStorage
   ssoIntent?: string
   targetTeam?: PendingExternalAuthTarget
+  sourceUserId?: string
   organizationId?: string
   teamHint?: string
   theme?: string
@@ -164,6 +167,7 @@ export const beginExternalAuth = async ({
   storage,
   ssoIntent,
   targetTeam,
+  sourceUserId,
   organizationId,
   teamHint,
   theme,
@@ -194,6 +198,9 @@ export const beginExternalAuth = async ({
   if (addAccount && targetTeam) {
     throw new Error('Adding an account cannot also reauthorize a team switch.')
   }
+  if (sourceUserId !== undefined && (!targetTeam || !isBoundedId(sourceUserId))) {
+    throw new Error('The team-switch source must be a bounded account reference.')
+  }
 
   const existing = readPendingExternalAuth(storage)
   if (existing) {
@@ -219,6 +226,7 @@ export const beginExternalAuth = async ({
       state,
       ...(ssoIntent ? { ssoIntent } : {}),
       ...(targetTeam ? { targetTeam } : {}),
+      ...(sourceUserId ? { sourceUserId } : {}),
       ...(organizationId ? { organizationId } : {}),
       ...(sanitizedTeamHint ? { teamHint: sanitizedTeamHint } : {}),
       ...(sanitizedTheme ? { theme } : {}),
@@ -398,6 +406,9 @@ const isUsablePending = (value: unknown): value is PendingExternalAuth => {
     ) {
       return false
     }
+  }
+  if (pending.sourceUserId !== undefined && (!pending.targetTeam || !isBoundedId(pending.sourceUserId))) {
+    return false
   }
   return true
 }

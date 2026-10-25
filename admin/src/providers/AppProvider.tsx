@@ -1,5 +1,5 @@
 import { RouterProvider } from 'react-router-dom'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TenantHostGate } from '../layouts/tenant/TenantHostGate'
 import { DesktopWindowFrame } from '../layouts/DesktopWindowFrame'
@@ -7,7 +7,6 @@ import { createAppRouter } from '../router'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { appRoutePath, configureTeamPath, teamPathSegment } from '../lib/team-path'
 import { isNativeShell } from '../lib/tenant-navigation'
-import { TeamOpeningCard } from '../components/primitives/TeamOpeningCard'
 import { registerServiceWorker } from '../lib/web-push'
 import { ApiClientProvider } from './ApiClientProvider'
 import { AuthSessionProvider } from './AuthSessionProvider'
@@ -23,15 +22,17 @@ import { ThemeProvider } from './ThemeProvider'
 // Windows and Linux shells the window controls and the resize border have to
 // exist on the sign-in screen too, and every route the shell can land on. It
 // renders `children` untouched on macOS and on the web.
-export const AppProvider = () => (
+type TeamOpeningRenderer = { renderTeamOpening: (message: string) => ReactNode }
+
+export const AppProvider = ({ renderTeamOpening }: TeamOpeningRenderer) => (
   <ShellEnvironmentProvider>
     <QueryProvider>
-      <TenantRouterBootstrap />
+      <TenantRouterBootstrap renderTeamOpening={renderTeamOpening} />
     </QueryProvider>
   </ShellEnvironmentProvider>
 )
 
-const TenantRouterBootstrap = () => {
+const TenantRouterBootstrap = ({ renderTeamOpening }: TeamOpeningRenderer) => {
   const { t } = useTranslation('shell')
   const host = useTenantHost()
   const [expired, setExpired] = useState(false)
@@ -43,7 +44,7 @@ const TenantRouterBootstrap = () => {
   if (host.isError || (host.isLoading && expired)) {
     return <TenantRoutingUnavailable retry={() => window.location.reload()} />
   }
-  if (host.isLoading) return <TeamOpeningCard message={t('tenantPortal.openingTeam')} />
+  if (host.isLoading) return renderTeamOpening(t('tenantPortal.openingTeam'))
   const segment = host.data?.kind === 'organisation' && !isNativeShell()
     ? teamPathSegment(window.location.pathname) : null
   return <RoutedProviders basename={segment ? `/${segment}` : '/'} entryOrigin={host.data?.signInOrigin ?? null} />

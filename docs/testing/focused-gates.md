@@ -475,6 +475,11 @@ reauthorization and reload.
 Organisation subdomains, team paths, homepage entry and foreground-tab recovery use
 `test:tenant-paths` on API and admin through Turbo; the local browser journeys and
 frontend hosting checks follow [tenant paths](tenant-paths.md).
+The API gate includes the database-backed `uoa-request-read` regression: each
+host GET retains independent original-proof admission, shares only its exact
+request's directory answer, retires the scope at response completion, and
+observes revocation on the next request. Export a migrated `DATABASE_URL` so
+this coverage runs rather than skips.
 
 ## Mail and Clients
 
@@ -852,6 +857,14 @@ for `@nessie/api`, `@nessie/admin` and `@nessie/client-core`, with `DATABASE_URL
 exported. It covers host validation, signed config/code-exchange continuity, PKCE
 binding and stored refresh URL validation. Browser verification uses the tenant
 handoff journey and UOA's organisation chooser journey on desktop and phone.
+
+Targeted reauthorization also uses the local-only
+`test:ui:team-reauthorization --filter=@nessie/admin --concurrency=2` Turbo gate,
+with `DATABASE_URL` exported. It exercises the actual callback provider's stale
+state handling and the recovery hook with an account change before callback
+restoration or while the recovery mutation waits in the session queue. It never
+runs in CI. The unit `test:tenant-organization` gate covers launch-source storage,
+validation, exact-target completion and explicit retry account selection.
 
 ## UI source catalog
 
