@@ -156,7 +156,9 @@ name. The prepared destination scope/member key, creator, project membership and
 presence are checked again under the canonical space lock. The project-source
 exception requires its extra Documents readers to be proved project readers;
 unknown creator/member audiences or shares use the conservative team-wide source
-floor. A folder without source provenance cannot be model-written.
+floor. Agent-source checks use canonical channel reach and stewardship for every
+proved reader, including nonmembers of public projects. A folder without source
+provenance cannot be model-written.
 Its returned named link and pageId let `kb_document_compose` save a dossier inside
 it. This is a machine-facing adapter to the existing Documents folder surface, with
 no separate store or UI.

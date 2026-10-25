@@ -45,6 +45,9 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
   await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'admin' } })
   const agent = await prisma.agent.create({ data: { organizationId: org.id, projectId: project.id,
     teamId: team.id, name: 'Sales coordinator', visibility: 'team' } })
+  const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
+    owningTeamId: team.id, name: 'Sales research', visibility: 'public', type: 'standard' } })
+  await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const space = await prisma.knowledgeSpace.create({ data: { organizationId: org.id, projectId: project.id,
     teamId: team.id, visibility: 'project', name: 'Sales Docs', createdBy: user.id } })
   const actor = await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
@@ -54,7 +57,7 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
   }))
   const context = { prisma, actorContext: actor, agentId: agent.id,
     consumedSources: createConsumedSourceSink(),
-    channel: { id: randomUUID(), organizationId: org.id, projectId: project.id, owningTeamId: team.id },
+    channel: { id: channel.id, organizationId: org.id, projectId: project.id, owningTeamId: team.id },
     run: { id: randomUUID(), threadId: randomUUID(), originatingUserId: user.id },
   } as unknown as BuiltinToolRuntimeContext
   const publicSources = () => {
@@ -131,6 +134,20 @@ dbTest('folder dispatch keeps original human authority and returns a real nested
   assert.equal((await dispatchKbTool('kb_folder_create', {
     ...args, title: 'Public project safe control',
   }, context, ''))?.success, true, 'public project sources and team-visible agents remain usable')
+  const unboundAgent = await prisma.agent.create({ data: { organizationId: org.id, projectId: project.id,
+    teamId: team.id, name: 'Unbound team source', visibility: 'team' } })
+  await prisma.knowledgeSpace.update({ where: { id: space.id }, data: { visibility: 'organization' } })
+  context.consumedSources = createConsumedSourceSink()
+  context.consumedSources.add({ scopeType: 'agent', scopeId: unboundAgent.id })
+  assert.equal((await dispatchKbTool('kb_folder_create', {
+    ...args, title: 'Unbound agent fact',
+  }, context, ''))?.success, false, 'the conservative floor also checks actual agent reach')
+  assert.equal(await prisma.knowledgePage.count({ where: { spaceId: space.id, title: 'Unbound agent fact' } }), 0)
+  context.consumedSources = createConsumedSourceSink()
+  context.consumedSources.add({ scopeType: 'agent', scopeId: agent.id })
+  assert.equal((await dispatchKbTool('kb_folder_create', {
+    ...args, title: 'Reachable agent floor control',
+  }, context, ''))?.success, true, 'public channel reach proves the conservative team audience')
   context.consumedSources = publicSources()
   context.actorContext = JSON.parse(JSON.stringify(actor))
   const denied = await dispatchKbTool('kb_folder_create', { ...args, title: 'No proof' }, context, '')
