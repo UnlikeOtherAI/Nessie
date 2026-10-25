@@ -341,3 +341,27 @@ test('organization-scoped sign-in binds the exact organization to authorize and 
     }
   })
 })
+
+
+test('launch source is bounded local state and never sent to the authorize endpoint', async () => {
+  const storage = memoryStorage()
+  const requests: URL[] = []
+  await withMockFetch(async input => {
+    requests.push(new URL(String(input)))
+    return Response.json({ data: { authorizeUrl: 'https://idp.example.com/auth' } })
+  }, async () => {
+    await beginExternalAuth({ ...beginInput(storage), sourceUserId: 'account-a',
+      targetTeam: { organizationId: 'org', teamId: 'team' } })
+    assert.equal(readPendingExternalAuth(storage)?.sourceUserId, 'account-a')
+    assert.equal(requests[0].searchParams.has('sourceUserId'), false)
+    for (const sourceUserId of ['', 'x'.repeat(257), 'account\\evil']) {
+      await assert.rejects(beginExternalAuth({ ...beginInput(memoryStorage()), sourceUserId,
+        targetTeam: { organizationId: 'org', teamId: 'team' } }), /bounded account/)
+    }
+    await assert.rejects(beginExternalAuth({ ...beginInput(memoryStorage()), sourceUserId: 'account-a' }), /bounded account/)
+    const pending = readPendingExternalAuth(storage)
+    assert.ok(pending)
+    storage.entries.set('nessie.pendingExternalAuth', JSON.stringify({ ...pending, sourceUserId: 42 }))
+    assert.equal(readPendingExternalAuth(storage), null)
+  })
+})
