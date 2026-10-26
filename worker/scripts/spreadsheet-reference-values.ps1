@@ -1,6 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$Source, [string]$Rows='1,2,36790,73580')
 $ErrorActionPreference='Stop'
-Add-Type -ReferencedAssemblies System.IO.Compression,System.IO.Compression.FileSystem -TypeDefinition @'
+Add-Type -ReferencedAssemblies System.IO.Compression,System.IO.Compression.FileSystem,System.Xml,System.Core -TypeDefinition @'
 using System;
 using System.IO.Compression;
 using System.Collections.Generic;

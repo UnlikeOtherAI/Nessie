@@ -138,7 +138,8 @@ Relationships are resolved only to internal ZIP parts; links are never opened.
 Duplicate/unsafe paths, encrypted parts, DOCTYPE, malformed indexes and cell/row
 order fail explicitly. Archives admit at most 10,000 entries, 2 GiB declared
 expansion and 1 GiB per part; streamed actual bytes must also match those bounds.
-XML tokens/cell values are capped at 128 KiB and one row's values at 4 MiB.
+XML tokens/cell values are capped at 128 KiB, nesting at 256 elements, and one
+row's decoded values at 4 MiB.
 These are processing/disk bounds, not permission to expand them into memory.
 Other Office containers retain their existing ZIP expansion safeguards.
 
