@@ -103,8 +103,11 @@ try {
       window.WebSocket = QuietWebSocket
     })
     await context.route('**/api/**', (route, request) => data.respond(route, request))
-    const page = await context.newPage(); const errors = []
+    const page = await context.newPage(); const errors = []; const network = []; const consoleErrors = []
     page.on('pageerror', error => errors.push(String(error)))
+    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+    page.on('response', response => { if (response.status() >= 400) network.push([response.status(), new URL(response.url()).pathname]) })
+    page.on('requestfailed', request => network.push([request.failure()?.errorText, new URL(request.url()).pathname]))
     page.setDefaultTimeout(30000)
     try {
       await page.goto(`${adminUrl}/comms/businesses`, { waitUntil: 'domcontentloaded' })
@@ -225,7 +228,7 @@ try {
       console.log(`passed ${width}: record doorway, create, separate reminder, reschedule, cancel without reason, Mine, overdue, assignee, done and history`)
     } catch (error) {
       await page.screenshot({ path: resolve(shots, `failure-${width}.png`), fullPage: true })
-      console.error(JSON.stringify({ url: page.url(), errors, text: (await page.locator('body').innerText()).slice(0, 5000) }))
+      console.error(JSON.stringify({ url: page.url(), errors, consoleErrors, network, text: (await page.locator('body').innerText()).slice(0, 5000) }))
       throw error
     } finally { await context.close() }
   }
