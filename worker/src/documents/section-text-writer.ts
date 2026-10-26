@@ -32,6 +32,6 @@ export const createSectionTextWriter = (
         if (length === DOCUMENT_SECTION_CHARACTERS) await section()
       }
     },
-    async finish(): Promise<void> { if (content.trim()) await section(); await flush() },
+    async finish(): Promise<void> { if (content && (index > 0 || content.trim())) await section(); await flush() },
   }
 }

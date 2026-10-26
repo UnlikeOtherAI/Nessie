@@ -205,3 +205,15 @@ test('spreadsheet date and number styles match the existing formatter while text
     .flatMap(message => message.kind === 'sections' ? message.sections.map(section => section.text) : []).join('')
   assert.equal(output, '# Česká data\n000123,2024-01-01,"1,234.50",000123\n\n')
 })
+
+test('incremental text sections preserve a whitespace tail and enforce the configured total output quota', async () => {
+  const { createSectionTextWriter } = await import('../src/documents/section-text-writer.js')
+  const sections: Array<{ text: string }> = []
+  const writer = createSectionTextWriter(0, async batch => { sections.push(...batch) }, 6003)
+  await writer.write('a'.repeat(6000))
+  await writer.write(' \n\t')
+  await writer.finish()
+  assert.equal(sections.map(part => part.text).join(''), `${'a'.repeat(6000)} \n\t`)
+  const limited = createSectionTextWriter(0, async () => undefined, 4)
+  await assert.rejects(limited.write('😀😀😀😀😀'), /processing limit/)
+})
