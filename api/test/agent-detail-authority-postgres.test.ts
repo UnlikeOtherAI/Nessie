@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
+import { registerBrowserCloudConnectionRoutes } from '../src/routes/browser-cloud-connections.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createCanonicalUoaAuthorityFixture } from './fixtures/canonical-uoa-authority.js'
 
@@ -50,6 +51,17 @@ databaseTest('a listed UOA agent opens with original authority; copied, revoked 
   t.after(() => app.close())
   registerAgentIndexRoutes(app, { prisma, personDisplays: authority.personDisplays,
     requireActorContext: () => actor } as unknown as RouteDeps)
+  registerBrowserCloudConnectionRoutes(app, { prisma,
+    requireActorContext: () => actor } as unknown as RouteDeps)
+  const browserAccount = await prisma.cloudBrowserConnection.create({ data: {
+    organizationId: organization.id, scope: 'team', teamId: team.id,
+    createdByUserId: user.id, apiKeyRef: `fixture-${randomUUID()}`,
+  } })
+  await prisma.cloudBrowserConnection.create({ data: {
+    organizationId: organization.id, scope: 'team', teamId: otherTeam.id,
+    createdByUserId: user.id, apiKeyRef: `fixture-${randomUUID()}`,
+  } })
+  const browsers = () => app.inject({ method: 'GET', url: '/api/browser-cloud/connections' })
   const read = (id: string) => app.inject({ method: 'GET', url: `/api/agents/${id}` })
   const listed = await app.inject({ method: 'GET', url: '/api/agents?listTab=shared' })
   assert.equal(listed.statusCode, 200, listed.body)
@@ -58,16 +70,22 @@ databaseTest('a listed UOA agent opens with original authority; copied, revoked 
   assert.equal(detail.statusCode, 200, detail.body)
   assert.equal(detail.json().data.id, agent.id)
   assert.equal(detail.json().data.browserEnabled, false)
+  const connections = await browsers()
+  assert.equal(connections.statusCode, 200, connections.body)
+  assert.deepEqual(connections.json().data.connections.map((row: { id: string }) => row.id), [browserAccount.id])
+  assert.ok(!connections.body.includes('apiKeyRef'), 'connection discovery never returns stored credential references')
   assert.equal((await read(privateAgent.id)).statusCode, 200, 'the original owner can open their private agent')
   assert.equal((await read(foreignAgent.id)).statusCode, 404, 'administrator access stays inside the selected team')
   assert.equal((await read(randomUUID())).statusCode, 404)
   assert.equal((await app.inject({ method: 'GET', url: '/api/agents/not-a-uuid' })).statusCode, 400)
   actor = JSON.parse(JSON.stringify(actor))
   assert.equal((await read(agent.id)).statusCode, 404, 'a serialized actor has no original custody')
+  assert.equal((await browsers()).statusCode, 500, 'copied authority cannot disclose browser accounts')
   actor = prepared.actorContext
   await prisma.uoaAssuranceCredential.update({ where: { id: identity.assuranceCredentialId },
     data: { revokedAt: new Date() } })
   assert.equal((await read(agent.id)).statusCode, 404, 'revocation closes a previously readable agent')
+  assert.equal((await browsers()).statusCode, 500, 'revocation closes browser account discovery too')
   assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
   assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
 })
