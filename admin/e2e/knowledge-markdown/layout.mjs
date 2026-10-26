@@ -156,7 +156,8 @@ try {
       await editor.fill('A stale draft')
       await editor.blur()
       await dialog.getByText('Updated by someone else just now', { exact: true }).waitFor()
-      await page.waitForFunction(expected => document.querySelector('textarea')?.value === expected, source)
+      await page.waitForFunction(expected =>
+        document.querySelector('textarea[aria-label="Markdown source"]')?.value === expected, source)
       await shot('10-conflict')
       mode = 'ready'
       await close()
@@ -164,7 +165,7 @@ try {
       console.log(`Markdown layout ${width}px passed${baseline ? ' (baseline capture)' : ''}`)
     } catch (error) {
       await shot('failure')
-      console.error(await page.locator('[role=dialog]').innerText().catch(() => 'No dialog'))
+      console.error(await page.locator('[role=dialog]').allTextContents())
       throw error
     } finally {
       releaseRead?.()
