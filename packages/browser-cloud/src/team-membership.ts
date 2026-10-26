@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { AgentAccessUnavailableError, consumeActorHumanAuthority,
-  type HumanAuthorityAdmissionDb } from '@nessie/runtime'
+  resolveLiveEntitlementDecision, type HumanAuthorityAdmissionDb } from '@nessie/runtime'
 
 export type BrowserTeamMembershipDatabase = HumanAuthorityAdmissionDb & Pick<PrismaClient, 'teamMember'>
 
@@ -20,6 +20,8 @@ export const hasBrowserTeamMembership = async (
   if (!organization) return false
   if (!organization.externalOrgId) {
     if (actor?.actionContext.uoaIdentity) return false
+    const current = await resolveLiveEntitlementDecision(prisma, input)
+    if (current.status !== 'allowed' || current.entitlements.kind !== 'local') return false
     return (await prisma.teamMember.count({ where: { teamId: input.teamId, userId: input.userId,
       team: { project: { organizationId: input.organizationId } } } })) > 0
   }

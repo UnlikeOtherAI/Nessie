@@ -34,6 +34,8 @@ try {
     })
   }
   const me = await call('/api/auth/me', { token: seed.token })
+  const self = await call(`/api/dm/${me.user.id}`, { token: seed.token, method: 'POST', body: {} })
+  assert.ok(self.defaultThreadId)
   for (const [device, width, height] of [['desktop', 1280, 900], ['phone', 390, 844]]) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height } })
     await context.addInitScript(token => {
@@ -92,6 +94,17 @@ try {
     await capture('team-browser-key')
     await page.getByRole('button', { name: 'Connect', exact: true }).scrollIntoViewIfNeeded()
     await capture('team-browser-key-end')
+
+    await page.goto(`${ADMIN_URL}/channels/${self.id}/threads/${self.defaultThreadId}`)
+    await page.getByRole('button', { name: 'Browser', exact: true }).click()
+    const directRead = page.waitForResponse(response => response.request().method() === 'GET'
+      && response.url().includes(`/api/threads/${self.defaultThreadId}/browser/direct?session=team`))
+    await page.getByRole('radio', { name: 'Team', exact: true }).click()
+    assert.ok((await directRead).ok(), 'the selected team browser is readable in the person’s own conversation')
+    await page.getByText('The team browser. Sites you sign in to here are shared with the whole team:',
+      { exact: false }).waitFor()
+    assert.ok(await page.getByRole('button', { name: 'Open browser', exact: true }).isEnabled())
+    await capture('direct-team-browser')
     assert.deepEqual(errors, [])
     await context.close()
   }
