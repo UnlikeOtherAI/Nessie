@@ -91,7 +91,8 @@ export const registerWorkerClientsSubscriptions = (
       modelProvider: deps.config.model.provider }, payload.receiptId)
   }, { signal: abortSignal, concurrency: 1 })
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {
-    const payload = z.object({ receiptId: z.string().uuid(), recoverInbox: z.literal(true).optional() }).strict().parse(job.payload)
+    const payload = z.object({ receiptId: z.string().uuid(), recoverInbox: z.literal(true).optional() })
+      .strict().parse(job.payload)
     const source = await prisma.smsReceipt.findUnique({ where: { id: payload.receiptId },
       select: { allocation: { select: { endpointId: true } } } })
     const authority = source?.allocation && !payload.recoverInbox

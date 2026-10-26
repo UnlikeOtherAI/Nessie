@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { CommsAgentMode, CommsAutomation, CommsAutomationState } from '@nessie/schemas'
-import { listChannelResponders } from '@nessie/team-admin'
+import { listChannelResponders, SmsE164 } from '@nessie/team-admin'
 
 /*
  * Whether an agent answers a Clients conversation, derived on read
@@ -102,7 +102,8 @@ export const loadCommsAutomationContext = async (
 }
 
 type AutomationConversation = CommsAutomationFacts['conversation'] & {
-  streams: ReadonlyArray<{ stream: { endpointId: string; endpoint: { roomChannelId: string | null } } }>
+  streams: ReadonlyArray<{ stream: { endpointId: string; customerAddress?: string;
+    endpoint: { roomChannelId: string | null; provider?: string } } }>
 }
 
 /** One conversation's `automation`, from a page's loaded context. */
@@ -111,8 +112,9 @@ export const commsConversationAutomation = (
   context: Awaited<ReturnType<typeof loadCommsAutomationContext>>,
   viewerCanHandle: boolean,
 ): CommsAutomation => {
-  const answered = conversation.streams.find(({ stream }) => context.responderOf(stream.endpointId))
-    ?? conversation.streams[0]
+  const eligible = conversation.streams.filter(({ stream }) => stream.endpoint.provider !== 'sms'
+    || SmsE164.safeParse(stream.customerAddress).success)
+  const answered = eligible.find(({ stream }) => context.responderOf(stream.endpointId)) ?? eligible[0]
   return deriveCommsAutomation({
     conversation,
     responder: answered ? context.responderOf(answered.stream.endpointId) : null,
