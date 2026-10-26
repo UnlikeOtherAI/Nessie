@@ -13,10 +13,14 @@ import { PrismaClient } from '@prisma/client'
 const repoRoot = process.env.AGENT_DOCUMENT_NAMES_REPO_ROOT ?? fileURLToPath(new URL('../../../', import.meta.url))
 const fromRoot = path => import(pathToFileURL(resolve(repoRoot, path)).href)
 const apiRequire = createRequire(resolve(repoRoot, 'api/package.json'))
+const { default: pg } = await import(pathToFileURL(apiRequire.resolve('pg')).href)
 const { default: Fastify } = await import(pathToFileURL(apiRequire.resolve('fastify')).href)
 const { collectStream, createFileService, prepareActorHumanAuthority, createUoaHumanAdmission } =
   await import(pathToFileURL(apiRequire.resolve('@nessie/runtime')).href)
 const { ensureCanonicalAgentCore, readCanonicalAgentCore, writeCanonicalAgentCore } = await fromRoot('packages/knowledge/src/agent-core-write.ts')
+const { updateAgentRecord } = await fromRoot('packages/team-admin/src/agent-update.ts')
+const { registerKnowledgeDirectoryRoutes } = await fromRoot('api/src/routes/knowledge-directory.ts')
+const { createKnowledgeAccess } = await fromRoot('api/src/routes/knowledge-base-access.ts')
 const { registerAgentDocumentRoutes } = await fromRoot('api/src/routes/agent-documents.ts')
 const { registerKnowledgeBaseFileRoutes } = await fromRoot('api/src/routes/knowledge-base-files.ts')
 const { createNativeKnowledgeProvider } = await fromRoot('packages/knowledge/src/native-provider.ts')
@@ -33,6 +37,8 @@ const prisma = new PrismaClient()
 let organizationId
 let ownerId
 let wire
+let listener
+const sockets = new Set()
 let server
 let browser
 try {
@@ -71,17 +77,29 @@ try {
     actionContext: { requestId: randomUUID(), effectiveUserId: owner.id } }))
   assert.equal(admission.decision.status, 'allowed')
   const actor = admission.actorContext
-  for (const action of ['read', 'edit']) await prisma.policyRule.create({ data: {
-    organizationId, scope: 'organization', scopeId: organizationId, resourceType: 'knowledge_page',
+  for (const [resourceType, action] of [['knowledge_page', 'read'], ['knowledge_page', 'edit'], ['knowledge_space', 'view']]) await prisma.policyRule.create({ data: {
+    organizationId, scope: 'organization', scopeId: organizationId, resourceType,
     action, effect: 'allow', createdBy: owner.id, bindings: { create: { actorType: 'user', actorId: owner.id } } } })
   wire = Fastify()
   const deps = { prisma, fileService: files, knowledgeProvider: provider, requireActorContext: () => actor,
     isAgentAccessibleToActor: async (_actor, id) => id === agentId }
+  registerKnowledgeDirectoryRoutes(wire, deps, createKnowledgeAccess(deps))
   registerAgentDocumentRoutes(wire, deps)
   registerKnowledgeBaseFileRoutes(wire, deps)
   let coreMode = false
   let failRead = false
   let denyRead = false
+  listener = new pg.Client({ connectionString: process.env.DATABASE_URL })
+  await listener.connect()
+  await listener.query('LISTEN nessie_realtime')
+  listener.on('notification', notice => {
+    try {
+      const event = JSON.parse(notice.payload ?? '').message
+      if (event?.event === 'directory.updated' && [agentId, agentSpaceId].includes(event.data.id)) {
+        for (const socket of sockets) socket.send(JSON.stringify(event))
+      }
+    } catch { /* Non-directory notifications are outside this synthetic transport. */ }
+  })
   const home = await provider.getSpace(organizationId, agentSpaceId)
   assert.equal(home.name, `${expected} — Documents`)
   await mkdir(output, { recursive: true })
@@ -90,7 +108,17 @@ try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
-    const fixture = await installDocumentFixtures(context)
+    const fixture = await installDocumentFixtures(context, { liveUpdates: true })
+    await context.routeWebSocket('**/api/activity*', socket => {
+      sockets.add(socket)
+      socket.onClose(() => sockets.delete(socket))
+      socket.onMessage(raw => {
+        const message = JSON.parse(String(raw))
+        if (message.type === 'set_subscriptions') socket.send(JSON.stringify({
+          type: 'subscribed', scopes: message.scopes, snapshot: { agents: [] } }))
+        if (message.type === 'ping') socket.send(JSON.stringify({ type: 'pong', ts: new Date().toISOString() }))
+      })
+    })
     const rootHome = { ...fixture.documentFixture.visibleSpace, ...home, spaceId: home.id,
       canRead: true, canWrite: true, canManageAccess: true, projectName: 'Sales' }
     const stamp = '2026-10-26T12:00:00.000Z'
@@ -100,12 +128,14 @@ try {
       createdAt: stamp, updatedAt: stamp, channelIds: [fixture.ids.channel], teamId: fixture.ids.team })
     await context.route('**/api/**', async route => {
       const path = new URL(route.request().url()).pathname
+      const currentHome = await provider.getSpace(organizationId, agentSpaceId)
+      const currentRoot = { ...rootHome, ...currentHome }
       const json = data => route.fulfill({ json: { data } })
       if (path === '/api/knowledge-base/root') return json({
         myDocuments: fixture.documentFixture.visibleSpace, projects: [], shared: [],
-        agentHomes: [rootHome], agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
+        agentHomes: [currentRoot], agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
       })
-      if (path === `/api/knowledge-base/spaces/${agentSpaceId}`) return json(rootHome)
+      if (path === `/api/knowledge-base/spaces/${agentSpaceId}`) return json(currentRoot)
       if (path === `/api/agents/${agentId}/docs`) {
         if (!coreMode) return json({ space: { id: home.id, name: home.name, canRead: true } })
         if (denyRead) return json({ space: { canRead: false } })
@@ -123,7 +153,7 @@ try {
             ...(input.speakingStyle === undefined ? {} : { speakingStyle: input.speakingStyle }),
             versionIntent: input.instructionsVersion ? 'version' : 'autosave' })
         }
-        return json(agentRecord)
+        return json({ ...agentRecord, name: (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).name })
       }
       if (path === '/api/agents') return json([agentRecord])
       if (path.includes('/model-funding')) return json({ current: null, sharedDefault: null, version: null, canRevoke: false, options: [] })
@@ -131,6 +161,13 @@ try {
         visibility: 'private', scope: undefined, dmUserId: null, isGroupDm: false }
       if (path === '/api/channels') return json([dm])
       if (path === `/api/channels/${fixture.ids.channel}`) return json({ access: 'full', channel: dm, viewerIsMember: true })
+      if (path.startsWith('/api/knowledge-base/directory/')) {
+        const response = await wire.inject({ url: path })
+        return route.fulfill({ status: response.statusCode, contentType: 'application/json', body: response.body })
+      }
+      if (path === '/api/mcp/tools') return json([])
+      if (path === '/api/integrations/products/deep-crm/agent-tools') return json({ teams: [] })
+      if (path === '/api/inference/routing-profiles/offered') return json([])
       if (path === '/api/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
       if (path.includes('/models') || path === '/api/tools') return json([])
@@ -160,6 +197,15 @@ try {
     await page.goto(`${ADMIN_URL}/knowledge-base/agents/${agentId}?view=tree`, { waitUntil: 'domcontentloaded' })
     await page.getByText(expected, { exact: true }).first().waitFor()
     await capture('tree')
+    const homeRow = page.locator(`[data-finder-tree-row][data-finder-row="${agentSpaceId}"]`).first()
+    await updateAgentRecord(prisma, agentId, { organizationId, userId: owner.id, teamId: team.id, sourceActor: actor },
+      { organizationId, name: 'Research Coordinator' })
+    if (!before) await homeRow.getByText('Research Coordinator', { exact: true }).waitFor()
+    else await page.waitForTimeout(500)
+    await capture('tree-live-rename')
+    await updateAgentRecord(prisma, agentId, { organizationId, userId: owner.id, teamId: team.id, sourceActor: actor },
+      { organizationId, name: 'The Sales Guy' })
+    if (!before) await homeRow.getByText('The Sales Guy', { exact: true }).waitFor()
     await page.goto(`${ADMIN_URL}/knowledge-base/agents/${agentId}/items/${agentPageId}`, { waitUntil: 'domcontentloaded' })
     await page.getByText('Agent notes', { exact: true }).first().waitFor()
     await page.getByText('Laundry options', { exact: true }).first().waitFor()
@@ -230,6 +276,7 @@ try {
 } finally {
   await browser?.close()
   await wire?.close()
+  await listener?.end()
   if (server) await stopProcess(server)
   if (organizationId) await prisma.organization.delete({ where: { id: organizationId } })
   if (ownerId) await prisma.user.delete({ where: { id: ownerId } })
