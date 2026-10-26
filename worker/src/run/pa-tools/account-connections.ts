@@ -24,6 +24,7 @@ export const runAccountConnectionsListTool = async (
     area === 'model_plans' ? Promise.resolve(null) : listCloudBrowserConnectionMetadata(context.prisma, {
       organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
       uoaIdentity: member.actorContext.actionContext.uoaIdentity,
+      sourceActor: member.actorContext,
     }),
     area === 'browser' ? Promise.resolve(null) : listUserSubscriptions({ prisma: context.prisma, secretStore: null }, {
       organizationId: member.organizationId,

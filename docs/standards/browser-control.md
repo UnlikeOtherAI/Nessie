@@ -79,6 +79,15 @@ common operation is available. The shared schema is filtered to backend methods
 and uses the compact catalogue projection, so unsupported Playwright locator grammar
 does not enter Nessie's model schema.
 
+Browser connection discovery uses the requesting person's original admitted
+authority in both the API and conversational account discovery. Reconstructing
+that authority from identity fields loses its private custody resolver and can
+hide the connection form behind a failed account read. The directory checks the
+person, organisation and selected team before consuming that authority; copied
+or revoked custody cannot disclose the accounts. Team keys are connected from
+Company connections with that team selected. An agent receives browser access
+through its existing Access → Browser switch.
+
 Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-control
 --filter=@nessie/worker --filter=@nessie/runtime --filter=@nessie/browser-cloud
 --filter=@nessie/executor --concurrency=1`. It builds the dependency closure and
