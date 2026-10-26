@@ -966,6 +966,7 @@ Local-only `pnpm --filter @nessie/admin test:e2e:model-account-navigation` exerc
 Agent Documents names, canonical empty-source recovery, retained snapshots and
 referenced attachment protection use `DATABASE_URL=… pnpm exec turbo run
 test:agent-document-home --filter=@nessie/knowledge --filter=@nessie/api
+--filter=@nessie/worker
 --concurrency=2` with an exclusive migrated database and the hosted test
 encryption ring. Run the corresponding local headless
 `test:e2e:agent-document-names` for directory, Tree and instruction recovery
