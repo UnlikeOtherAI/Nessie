@@ -130,15 +130,21 @@ const main = async () => {
     assert.equal(await deliverClientTaskReminder(prisma, { taskId: savedTaskId, generation: 2 },
       new Date('2027-11-06T10:00:00Z')), true)
     assert.equal(await prisma.userAlert.count({ where: { taskId: savedTaskId, kind: 'task_due' } }), 1)
+    await ask('Move the Synthetic Prospect Ltd draft to the same time next week, keep the reminder lead time pls',
+      { action: 'reschedule', dueDate: '2027-11-12T10:00:00Z' })
+    const shifted = await prisma.task.findUniqueOrThrow({ where: { id: savedTaskId } })
+    assert.equal(shifted.reminderGeneration, 3)
+    assert.equal(shifted.remindAt?.toISOString(), '2027-11-12T09:45:00.000Z',
+      'chat reschedule without a new reminder preserves the saved 15-minute lead')
     await ask('cancel the Synthetic Prospect Ltd draft followup pls, no reason needed', { action: 'cancel' })
     assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: savedTaskId } })).status, 'cancelled')
-    assert.equal(await deliverClientTaskReminder(prisma, { taskId: savedTaskId, generation: 2 },
-      new Date('2027-11-07T10:00:00Z')), false)
+    assert.equal(await deliverClientTaskReminder(prisma, { taskId: savedTaskId, generation: 3 },
+      new Date('2027-11-13T10:00:00Z')), false)
     assert.equal(await prisma.queueJob.count({ where: { topic: 'client-task.reminder',
-      idempotencyKey: { startsWith: `client-task-reminder:${savedTaskId}:` } } }), 2,
+      idempotencyKey: { startsWith: `client-task-reminder:${savedTaskId}:` } } }), 3,
     'original and replacement queue receipts remain intact')
-    console.log(JSON.stringify({ result: 'passed', messages: 3, clientTaskToolCalls: 12,
-      persistedTasks: 1, durableReminderReceipts: 2, deliveredAlerts: 1, finalStatus: 'cancelled',
+    console.log(JSON.stringify({ result: 'passed', messages: 4, clientTaskToolCalls: 16,
+      persistedTasks: 1, durableReminderReceipts: 3, deliveredAlerts: 1, finalStatus: 'cancelled',
       boundary: 'scripted inference and CRM fixture; real worker tools, HTTP transport, API sponsor, Task service, PostgreSQL queue and alert; zero outbound endpoints' }))
   } finally {
     if (savedTaskId) await prisma.queueJob.deleteMany({ where: { topic: 'client-task.reminder',
