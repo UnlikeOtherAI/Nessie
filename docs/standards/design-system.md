@@ -191,6 +191,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
   the component promises, and `test:e2e:sidebar-menus` sets a menu beside
   what it was.
+  Measured document and folder names fill the available label cell, so
+  narrowing shortens them and widening reveals the name again. Their own
+  shortened text must never determine the next available width.
 - **One icon library.** Those marks come from
   `admin/src/components/primitives/icons`: `<Icon name="…" />` over one
   registry of names (`registry.ts`), drawn from lucide. A caller names the
