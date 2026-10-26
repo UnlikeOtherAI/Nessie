@@ -486,7 +486,9 @@ runDatabaseTest('an internal event delivery is never re-attempted by the retry p
   const seed = await seedFailedDeliveries(prisma, 0)
   try {
     const thread = await prisma.thread.findFirstOrThrow({ where: { channelId: seed.channelId }, select: { id: true } })
-    const agent = await prisma.agentBinding.findFirstOrThrow({ where: { channelId: seed.channelId }, select: { agentId: true } })
+    const agent = await prisma.agentBinding.findFirstOrThrow({
+      where: { channelId: seed.channelId }, select: { agentId: true },
+    })
     const trigger = await prisma.agentTrigger.create({
       data: {
         agentId: agent.agentId,
