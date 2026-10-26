@@ -16,10 +16,12 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 test('the file route owner retains the streamed content doorway and its authentication gate', async t => {
   const app = Fastify()
   t.after(() => app.close())
-  registerKnowledgeBaseFileRoutes(app, { prisma: {}, fileService: {}, requireActorContext: (_request: unknown, reply: FastifyReply) => {
-    reply.code(401).send({ error: { code: 'AUTH_REQUIRED', message: 'Sign in' } })
-    return null
-  } } as unknown as KnowledgeRouteDeps)
+  registerKnowledgeBaseFileRoutes(app, { prisma: {}, fileService: {},
+    requireActorContext: (_request: unknown, reply: FastifyReply) => {
+      reply.code(401).send({ error: { code: 'AUTH_REQUIRED', message: 'Sign in' } })
+      return null
+    },
+  } as unknown as KnowledgeRouteDeps)
   const url = `/api/knowledge-base/pages/${randomUUID()}/versions/${randomUUID()}/contents`
   const response = await app.inject({ url })
   assert.equal(response.statusCode, 401, 'the content route remains registered behind authentication')
