@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:core-run-recovery": "node --test --test-concurrency=1 --import tsx test/db/core-instruction-recovery.test.ts test/db/run-thread-serialization.test.ts test/db/run-completion-recovery.test.ts src/run/execute/lifecycle-disclosure.test.ts",
     "test:client-tasks-chat": "tsx test-harness/client-tasks.ts",
     "test:client-tasks": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/clients-identity-tool.test.ts test/clients-reply-toolset.test.ts src/run/execute/operator-write-gate.test.ts src/run/project-operator-admission.test.ts",
     "test:agent-document-home": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/knowledge-compose.test.ts src/run/pa-tools/knowledge-edit.test.ts",

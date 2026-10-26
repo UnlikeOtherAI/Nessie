@@ -1,5 +1,12 @@
 # Focused verification gates
 
+Abandoned preclaim instruction reads use `turbo run test:core-run-recovery
+--filter=@nessie/worker --concurrency=2` with an exclusive migrated
+`DATABASE_URL` and the test encryption ring exported. It verifies real database
+recovery, concurrent sweeps, Stop while row admission waits, unchanged dead-job
+evidence, current-authority refusal, nonempty-source failure before inference,
+thread draining and completion follow-ups. See [agent documents](../standards/agent-documents.md).
+
 Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
 
 Whole-file preparation, research, source access and indexing recovery use
