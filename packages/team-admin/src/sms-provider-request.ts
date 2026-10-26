@@ -95,6 +95,9 @@ export const smsProviderRequest = async (
 
 export const SmsCountryCode = z.string().regex(/^[A-Z]{2}$/)
 export const SmsE164 = z.string().regex(/^\+[1-9]\d{6,14}$/)
+/** Twilio can deliver texts from phone numbers, short codes, or one-way branded sender names. */
+export const SmsInboundSender = z.union([SmsE164, z.string().regex(/^\d{3,8}$/),
+  z.string().min(1).max(11).regex(/^(?=.*[A-Za-z])[A-Za-z0-9 +_&.-]+$/)])
 export const smsSid = (prefix: string) => z.string().regex(new RegExp(`^${prefix}[a-fA-F0-9]{32}$`))
 
 /** A successful mutation with an unreadable receipt may already have acted. */

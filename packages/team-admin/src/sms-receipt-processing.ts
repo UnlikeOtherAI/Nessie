@@ -10,6 +10,7 @@ import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
 import { resolveContactIdentity } from './comms-contact-identity.js'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
+import { SmsE164 } from './sms-provider-request.js'
 import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 
 export const processSmsReceipt = async (prisma: PrismaClient, input: {
@@ -61,7 +62,8 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
         && !allocation.endedAt && allocation.endpoint.status === 'active'
       if (!admissionReady) {
         if (receipt.senderAdmissionStatus === 'denied'
-          && receipt.personalOwnerSub === allocation.personalOwnerSub && !allocation.endedAt
+          && SmsE164.safeParse(event.From).success && receipt.personalOwnerSub === allocation.personalOwnerSub
+          && !allocation.endedAt
           && allocation.endpoint.status === 'active' && !event.OptOutType
           && (receipt.fields as Record<string, unknown>).nessieRecovered !== 'true') {
           await enqueueQueueJob(tx, { topic: PERSONAL_SMS_REPLY_TOPIC, payload: { receiptId: receipt.id },

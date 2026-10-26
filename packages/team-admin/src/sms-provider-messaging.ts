@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { SmsE164, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
+import { SmsE164, SmsInboundSender, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import { assertSmsRegionNumber } from './sms-provider-region.js'
 import { smsMessageSid } from './sms-provider-media.js'
 
 const Message = z.object({
-  sid: smsSid('SM'), account_sid: smsSid('AC'), from: SmsE164, to: SmsE164,
+  sid: smsSid('SM'), account_sid: smsSid('AC'), from: SmsInboundSender, to: SmsE164,
   status: z.string(), error_code: z.number().int().nullable(),
 })
 export const smsSendText = async (context: SmsProviderContext, input: {
