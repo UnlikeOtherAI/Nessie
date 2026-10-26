@@ -67,6 +67,7 @@ dbTest('an archived required source is read-only until an explicit, idempotent h
   const before = await f.prisma.knowledgePage.findUniqueOrThrow({ where: { id: f.style.pageId } })
   const oldVersions = await f.prisma.knowledgePageVersion.findMany({ where: { pageId: f.style.pageId } })
   const attachments = await f.prisma.attachment.count({ where: { organizationId: f.org.id } })
+  const opening = t.mock.method(f.files, 'openStream')
   await assert.rejects(ensureCanonicalAgentCore(f.prisma, f.provider, f.files, f.input), CoreDocumentArchivedError)
   await assert.rejects(readCanonicalAgentCore(f.prisma, f.files, f.input), CoreDocumentArchivedError)
   const read = await f.read()
@@ -74,6 +75,8 @@ dbTest('an archived required source is read-only until an explicit, idempotent h
   assert.deepEqual(read.json().data.core, { state: 'restore_required', canRestore: true,
     files: [{ filename: 'personality.md', role: 'working_rules', pageId: f.style.pageId, versionId: f.version.id }] })
   assert.equal(read.json().data.coreDocuments, undefined)
+  assert.equal(opening.mock.callCount(), 0, 'archive detection opens neither approved source')
+  opening.mock.restore()
   assert.deepEqual(await f.prisma.knowledgePage.findUniqueOrThrow({ where: { id: f.style.pageId } }), before)
   assert.deepEqual(await f.prisma.knowledgePageVersion.findMany({ where: { pageId: f.style.pageId } }), oldVersions)
   assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), attachments)
