@@ -3,8 +3,10 @@
 Clients → Tasks (`/comms/tasks`) owns operational next steps. It defaults to
 Mine and offers everyone, one current team person, overdue work and history.
 The shared cursor pager reaches every page; current CRM access is checked for
-each scanned page, so a disclosure-filtered page can be short or empty while
-Next remains available.
+each scanned page, so a CRM disclosure-filtered page can be short or empty
+while Next remains available. The initial query applies canonical Task/project
+visibility before choosing rows or cursor boundaries; hidden project IDs and
+dates never enter another person’s pagination cursor.
 Every CRM record's **Next steps** tab opens the same list, filtered explicitly
 by that exact provider, object and record. **Add next step** creates work for
 that record; every task links back to the canonical CRM record page, where its
@@ -40,6 +42,8 @@ to create a next step, name its responsible colleague, due date and reminder.
 The model resolves the named customer with `clients_tasks { action: "search",
 query, kind }`, reuses the returned stable reference, and resolves the colleague
 with `clients_tasks { action: "people" }`, then calls `clients_tasks` to create.
+Search and Task list continuations accept the returned opaque `nextCursor`
+with the same query, so the agent can reach later matches.
 List returns the saved Tasks and history; reschedule requires an exact task ID
 and new date. Complete and cancel preserve history, with an optional reason.
 The tool acts only on a live human-origin run in the selected team, through the
@@ -109,7 +113,8 @@ HTTP transport, actual API sponsor admission and PostgreSQL. It resolves a
 company name and assignee from admitted tool results without any outbound
 endpoint, creates a project-owned Task, reschedules with and without a new
 reminder, cancels without a reason, and reads back saved state. It checks
-stale-generation suppression, delivery and durable queue receipts. This
+stale-generation suppression, durable queue receipts and a near-term reminder
+claimed and acknowledged by the normal PostgreSQL queue consumer. This
 proves the pipeline contract, not live-provider language interpretation.
 The local headless `@nessie/admin test:e2e:client-tasks` journey uses synthetic
 intercepted CRM/task responses at desktop and phone sizes. Live model and
