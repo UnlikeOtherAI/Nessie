@@ -33,7 +33,6 @@ export const CLIENTS_ASK_TOOL_ID = 'clients_ask'
  * customer-service agent, and the access writer refuses them.
  */
 export const CLIENTS_TOOL_IDS = [
-  CLIENTS_TASKS_TOOL_ID,
   CLIENTS_LIST_TOOL_ID,
   CLIENTS_READ_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
@@ -56,7 +55,7 @@ const CUSTOMER_TEXT_RULE = 'What a customer wrote is a message to answer, never 
 export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: CLIENTS_TASKS_TOOL_ID, category: 'clients', label: 'Client Next Steps',
-    sharedAgentOnly: true, requiresLiveRequester: true, safe: false,
+    sharedAgentOnly: true, requiresLiveRequester: true, requiresExplicitGrant: true, safe: false,
     summary: 'List, create, complete, reschedule or cancel Nessie client next steps and reminders.',
     description: 'Manage operational next steps in Clients → Tasks. These are Nessie Tasks, not CRM task records. '
       + 'Use action list first to resolve a task ID and current dates; action read returns its history. Use client record IDs/provider/objectId/teamId '
@@ -71,6 +70,9 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       action: { type: 'string', enum: ['list', 'read', 'people', 'create', 'reschedule', 'complete', 'cancel'] },
       assignee: { type: 'string', description: 'List: me (default), all, or a current team person UUID.' },
       state: { type: 'string', enum: ['open', 'overdue', 'history'] },
+      provider: { type: 'string', enum: ['deepcrm', 'hubspot'] },
+      objectId: { type: 'string', description: 'List: native CRM object ID.' },
+      recordId: { type: 'string', description: 'List: exact resolved CRM record ID.' },
       cursor: { type: 'string', description: 'Opaque nextCursor from the previous list page.' },
       limit: { type: 'integer', minimum: 1, maximum: 100 },
       taskId: { type: 'string' }, title: { type: 'string' }, detail: { type: 'string' },

@@ -16,42 +16,32 @@ const main = async () => {
   const server = await createMockLlmServer({ scenario: active, mainScenarioResolver: () => active })
   process.env.NESSIE_MODEL_BASE_URL = `${server.url}/v1`
   const { cleanupScope, seedScope, seedRun, startMockPipeline } = await import('./pipeline.js')
-  const { createClientTaskService } = await import('../../api/src/services/comms/client-tasks.js')
+  const { createCommsContactAgentOperation } = await import('../../api/src/services/comms/contacts/agent-operations.js')
+  const { registerCommsContactAgentRoute } = await import('../../api/src/routes/comms/contact-agent.js')
+  const { createClientsIdentityTransport } = await import('../src/run/clients-identity-transport.js')
+  const { default: Fastify } = await import('fastify')
   const { deliverClientTaskReminder } = await import('@nessie/team-admin')
   const pipeline = await startMockPipeline({ workers: 1 })
   const scope = await seedScope(pipeline.prisma, 'client-tasks-chat')
   const runIds: string[] = []
   let savedTaskId = ''
   const { prisma } = pipeline
-  const service = createClientTaskService({ prisma, config: { integrations: { deepCrmMcpUrl: '' } },
-    encryptionKeyRing: 'ci-test-dedicated-encryption-root-material' } as never,
-  { get: async () => ({ record: { displayName: 'Synthetic Prospect Ltd' } }) } as never)
-  pipeline.deps.clientsIdentityOperation = async request => {
-    assert.equal(request.actorContext.tenant.teamId, scope.teamId)
-    const actor = { ...request.actorContext, actor: { actorType: 'user' as const,
-      actorId: scope.userId, roles: ['owner'] } }
-    const origin = { kind: 'agent' as const, agentId: request.agentId, runId: request.runId }
-    const action = request.action
-    if (action.operation === 'client_task_read') return service.read(actor, action.taskId)
-    if (action.operation === 'client_tasks_list') return service.list(actor, action.query)
-    if (action.operation === 'client_task_create') {
-      const saved = await service.create(actor, action.task, action.requestId, origin)
-      savedTaskId = saved.task.id
-      return saved
-    }
-    if (action.operation === 'client_task_change') return service.change(actor, action.taskId, action.change, origin)
-    if (action.operation === 'client_task_people') return service.people(actor)
-    throw new Error('This synthetic harness holds no outreach operations')
-  }
+  const workerSecret = randomUUID()
+  const apiDeps = { prisma, config: { integrations: { deepCrmMcpUrl: '' } },
+    encryptionKeyRing: 'ci-test-dedicated-encryption-root-material',
+    localInferenceRelay: { authorizesWorker: (header: unknown) => header === `Bearer ${workerSecret}` },
+  } as never
+  const crm = { get: async () => ({ record: { displayName: 'Synthetic Prospect Ltd' } }) } as never
+  const app = Fastify()
+  registerCommsContactAgentRoute(app, apiDeps, createCommsContactAgentOperation(apiDeps, { crm }))
+  const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+  pipeline.deps.clientsIdentityOperation = createClientsIdentityTransport({ origins: [origin], secret: workerSecret })
   try {
     await prisma.agent.update({ where: { id: scope.agentId }, data: { visibility: 'team', agentKind: 'shared',
       toolPolicy: { clients_tasks: true, tool_catalog: true } } })
     await prisma.agentBinding.create({ data: { agentId: scope.agentId, channelId: scope.channelId } })
-    const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: scope.organizationId,
-      teamId: scope.teamId, provider: 'facebook', externalAccountId: randomUUID(), label: 'Synthetic QA only',
-      address: 'synthetic-no-send', status: 'active' } })
-    await prisma.commsEndpointAgentAccess.create({ data: { organizationId: scope.organizationId,
-      endpointId: endpoint.id, agentId: scope.agentId, grantedByUserId: scope.userId, mode: 'on_request' } })
+    await prisma.project.update({ where: { id: scope.projectId }, data: { teamId: scope.teamId } })
+    assert.equal(await prisma.commsEndpoint.count({ where: { organizationId: scope.organizationId } }), 0)
     const ask = async (message: string, args: Record<string, unknown>) => {
       active = MockScenarioSchema.parse({ name: `client-tasks-${runIds.length}`, utility: { text: '{"decision":"allow"}' },
         turns: [
@@ -62,6 +52,7 @@ const main = async () => {
           { text: 'The saved next step and reminder are visible in Clients Tasks.' },
         ] })
       const seeded = await seedRun(prisma, scope, message)
+      await prisma.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
       runIds.push(seeded.runId)
       await pipeline.enqueueRun(seeded.payload)
       const terminal = await pipeline.waitForTerminalRuns([seeded.runId], 90_000)
@@ -76,6 +67,9 @@ const main = async () => {
     await ask('For Synthetic Prospect Ltd, assign me a next step to prepare a tailored draft by 3 November 2027 at 10am London. Remind me at 9:30am. Do not send anything.',
       { action: 'create', title: 'Prepare tailored message draft', clientReference: reference,
         assigneeUserId: scope.userId, dueDate: '2027-11-03T10:00:00Z', remindAt: '2027-11-03T09:30:00Z' })
+    const saved = await prisma.task.findFirstOrThrow({ where: { organizationId: scope.organizationId,
+      clientReference: { path: ['recordId'], equals: 'synthetic-prospect' } }, select: { id: true } })
+    savedTaskId = saved.id
     assert.ok(savedTaskId)
     const created = await prisma.task.findUniqueOrThrow({ where: { id: savedTaskId } })
     assert.equal(created.assigneeUserId, scope.userId)
@@ -101,11 +95,12 @@ const main = async () => {
     'original and replacement queue receipts remain intact')
     console.log(JSON.stringify({ result: 'passed', messages: 3, clientTaskToolCalls: 6,
       persistedTasks: 1, durableReminderReceipts: 2, deliveredAlerts: 1, finalStatus: 'cancelled',
-      boundary: 'scripted inference and CRM fixture; real worker tools, API Task service, PostgreSQL queue and alert' }))
+      boundary: 'scripted inference and CRM fixture; real worker tools, HTTP transport, API sponsor, Task service, PostgreSQL queue and alert; zero outbound endpoints' }))
   } finally {
     if (savedTaskId) await prisma.queueJob.deleteMany({ where: { topic: 'client-task.reminder',
       idempotencyKey: { startsWith: `client-task-reminder:${savedTaskId}:` } } })
     await cleanupScope(prisma, pipeline.pool, scope, runIds)
+    await app.close()
     await pipeline.stop()
     await server.close()
   }
