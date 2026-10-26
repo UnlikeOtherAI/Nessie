@@ -146,8 +146,9 @@ Other Office containers retain their existing ZIP expansion safeguards.
 The first complete section is acknowledged immediately, then batches contain at
 most 20 sections. The existing viewer fetches one 6,000-character section (or up
 to ten search excerpts); it never fetches the source workbook for text preview.
-The `sections-v2` cache revision prepares a fresh derivative when an old workbook
+The XLSX/XLSM-only `sections-v2` cache revision prepares a fresh derivative when an old workbook
 reader failed, without deleting its extraction, saved sections or source version.
+Other formats retain their existing cache revision, including paid PDF OCR results.
 A v2 retry replays the deterministic stream and skips only its committed prefix.
 The memory probe `node --import tsx worker/scripts/measure-spreadsheet-streaming.mjs
 <source.xlsx>` reports first-section time, section counts, digest and child peak

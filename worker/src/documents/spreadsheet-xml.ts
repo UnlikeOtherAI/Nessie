@@ -2,12 +2,6 @@ import { SaxesParser, type SaxesTagNS } from 'saxes'
 import { Open, type File } from 'unzipper'
 import { posix } from 'node:path'
 
-export const isStreamingSpreadsheet = (filename: string, mime: string): boolean =>
-  /\.(xlsx|xlsm)$/i.test(filename) || [
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.ms-excel.sheet.macroenabled.12',
-  ].includes(mime.split(';')[0]!.trim().toLowerCase())
-
 const MAX_EXPANDED = 2 * 1024 * 1024 * 1024
 const MAX_PART = 1024 * 1024 * 1024
 export const SPREADSHEET_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
