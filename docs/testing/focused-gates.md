@@ -1,5 +1,9 @@
 # Focused verification gates
 
+Inbound SMS delivery, passive sender boundaries and automatic receipt recovery:
+`test:sms-inbox` through Turbo on team-admin, API and admin with an exclusive
+migrated `DATABASE_URL`; see [SMS inbox delivery](sms-inbox-delivery.md).
+
 Required instruction repair and same-run recovery: see the
 [focused server gates and headless journey](agent-core-restore.md).
 

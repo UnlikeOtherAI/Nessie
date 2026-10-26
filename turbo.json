@@ -321,6 +321,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:sms-inbox": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:voice-provider": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],

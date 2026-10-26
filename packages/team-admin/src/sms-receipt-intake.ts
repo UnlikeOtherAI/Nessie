@@ -71,7 +71,7 @@ export const captureSmsReceipt = async (prisma: PrismaClient, input: {
       senderSubject: admitted?.subject ?? null,
       senderTokenVersion: admitted?.tokenVersion ?? null,
       senderAccessScope: admitted?.accessScope ?? null,
-      personalOwnerSub: input.senderAdmission?.ownerSubject ?? null,
+      personalOwnerSub: allocation?.personalOwnerSub ?? null,
     } : {}),
   } })
   await enqueueQueueJob(tx, { topic: SMS_RECEIPT_TOPIC, payload: { receiptId: receipt.id },
