@@ -68,11 +68,13 @@ const main = async () => {
           try { return JSON.parse(message.content.split('\n', 1)[0]!) } catch { return null }
         }
         const company = result('client-task-resolve')?.records[0]?.reference
-        const roster = result('client-task-people')
+        const companyFilter = company ? { provider: company.provider, objectId: company.objectId,
+          recordId: company.recordId } : {}
+        const assignee = result('client-task-people')?.find((person: { id: string }) => person.id === scope.userId)
         const listed = result('client-task-find')?.items[0]?.task
         const actualArgs = args.action === 'create'
           ? { ...args, ...(company ? { clientReference: company } : {}),
-              ...(roster ? { assigneeUserId: roster.find((person: { id: string }) => person.id === scope.userId)?.id } : {}) }
+              ...(assignee ? { assigneeUserId: assignee.id } : {}) }
           : { ...args, ...(listed ? { taskId: listed.id } : {}) }
         const call = (id: string, arguments_: Record<string, unknown>) => ({ toolCalls: [{
           toolName: 'clients_tasks', toolCallId: id, arguments: arguments_,
@@ -83,10 +85,10 @@ const main = async () => {
             call('client-task-resolve', { action: 'search', kind: 'business', query: 'Synthetic Prospect Ltd' }),
             args.action === 'create' ? call('client-task-people', { action: 'people' })
               : call('client-task-find', { action: 'list', assignee: 'me', state: 'open',
-                  ...(company ? { provider: company.provider, objectId: company.objectId, recordId: company.recordId } : {}) }),
+                  ...companyFilter }),
             call(`client-task-action-${runIds.length}`, actualArgs),
             args.action === 'create' ? call('client-task-readback', { action: 'list', assignee: 'me', state: 'open',
-                ...(company ? { provider: company.provider, objectId: company.objectId, recordId: company.recordId } : {}) })
+                ...companyFilter })
               : call('client-task-readback', { action: 'read', ...(listed ? { taskId: listed.id } : {}) }),
             { text: 'The saved next step and reminder are visible in Clients Tasks.' },
           ] })
