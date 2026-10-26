@@ -29,6 +29,7 @@ export const ClientTaskQuerySchema = z.object({
   objectId: z.string().min(1).max(200).optional(), recordId: z.string().min(1).max(200).optional(),
 }).merge(PaginationParamsSchema).strict()
 export const ClientTasksAgentActionSchema = z.discriminatedUnion('operation', [
+  z.object({ operation: z.literal('client_task_read'), taskId: z.string().uuid() }).strict(),
   z.object({ operation: z.literal('client_task_people') }).strict(),
   z.object({ operation: z.literal('client_tasks_list'), query: ClientTaskQuerySchema }).strict(),
   z.object({ operation: z.literal('client_task_create'), task: ClientTaskCreateSchema,

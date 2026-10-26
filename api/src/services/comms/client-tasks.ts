@@ -34,15 +34,15 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
     userId: actor.actor.actorId, isOrganizationAdmin: actor.actor.roles?.some(role => ['owner', 'admin'].includes(role)) ?? false,
   })
-  const read = async (actor: AuthorizedActionContext, id: string, resolveReference = reference) => {
+  const read = async (actor: AuthorizedActionContext, id: string, resolveReference = reference, includeHistory = true) => {
     const task = await getTask(deps.prisma, id, actor.tenant.organizationId, await visibility(actor),
       actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)
     const ref = ClientTaskReferenceSchema.safeParse(task?.clientReference)
     if (!task || !ref.success) throw notFound()
     const client = await resolveReference(actor, ref.data)
-    const history = await deps.prisma.taskEvent.findMany({ where: { taskId: task.id },
+    const history = includeHistory ? await deps.prisma.taskEvent.findMany({ where: { taskId: task.id },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 200,
-      select: { id: true, eventType: true, payload: true, createdAt: true } })
+      select: { id: true, eventType: true, payload: true, createdAt: true } }) : []
     return { task: TaskRecordSchema.parse(task), clientLabel: client.record.displayName,
       history: history.reverse().map(event => ({ ...event, createdAt: event.createdAt.toISOString() })) }
   }
@@ -80,7 +80,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     const items = []
     for (let start = 0; start < scanned.length; start += 5) {
       const batch = await Promise.all(scanned.slice(start, start + 5).map(async row => {
-        try { return await read(actor, row.id, resolveReference) }
+        try { return await read(actor, row.id, resolveReference, false) }
         catch (error) {
           if (error instanceof CrmRecordError && error.status === 404) return null
           throw error
