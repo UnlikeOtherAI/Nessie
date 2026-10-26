@@ -2,6 +2,7 @@
 // service → PostgreSQL proof. No customer/provider send is installed or invoked.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { createRequire } from 'node:module'
 import type { MockScenario } from '@nessie/mock-llm'
 
 process.env.NESSIE_DB_URL ??= process.env.DATABASE_URL
@@ -19,7 +20,7 @@ const main = async () => {
   const { createCommsContactAgentOperation } = await import('../../api/src/services/comms/contacts/agent-operations.js')
   const { registerCommsContactAgentRoute } = await import('../../api/src/routes/comms/contact-agent.js')
   const { createClientsIdentityTransport } = await import('../src/run/clients-identity-transport.js')
-  const { default: Fastify } = await import('fastify')
+  const Fastify = createRequire(new URL('../../api/package.json', import.meta.url))('fastify')
   const { deliverClientTaskReminder } = await import('@nessie/team-admin')
   const pipeline = await startMockPipeline({ workers: 1 })
   const scope = await seedScope(pipeline.prisma, 'client-tasks-chat')

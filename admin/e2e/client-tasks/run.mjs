@@ -21,15 +21,31 @@ const fixture = () => {
   const items = [make('11111111-aaaa-4111-8111-111111111111', 'Prepare the venue proposal', base.ids.user, '2026-01-02T10:00:00Z'),
     make('22222222-aaaa-4222-8222-222222222222', 'Confirm the group contact', base.ids.colleague, '2027-11-04T10:00:00Z')]
   let refuse = false
+  let failSave = false
+  let paged = false
+  let bell = false
   let delay = 0
   const respond = async (route, request) => {
     const url = new URL(request.url()); const path = url.pathname
+    if (bell && path === '/api/alerts/summary') return json(route, { assignedWork: { projects: {}, total: 0 },
+      knowledge: { projects: {}, total: 0 }, unreadCount: 1 })
+    if (bell && path === '/api/alerts') return route.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify({ data: [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', kind: 'task_due',
+        taskId: items[1].task.id, actorDisplayName: null, actorUserId: null, actorAgentId: null,
+        readAt: null, createdAt: new Date().toISOString(), isAnnouncement: false, metadata: null }],
+      meta: { hasMore: false, nextCursor: null, prevCursor: null } }) })
+    if (bell && path === '/api/alerts/read') return json(route, { read: 1, unreadCount: 0 })
     if (!path.startsWith('/api/comms/tasks')) return base.respond(route, request)
     if (delay) await new Promise(resolve => setTimeout(resolve, delay))
     if (refuse) return route.fulfill({ status: 503, contentType: 'application/json',
       body: JSON.stringify({ error: { code: 'CRM_UNAVAILABLE', message: 'CRM_UNAVAILABLE' } }) })
+    if (failSave && request.method() === 'POST') return route.fulfill({ status: 503, contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'UNAVAILABLE', message: 'UNAVAILABLE' } }) })
     if (path === '/api/comms/tasks/people') return json(route, people)
     if (path === '/api/comms/tasks' && request.method() === 'GET') {
+      if (paged) return json(route, url.searchParams.get('cursor') ? { items: [items[1]],
+        meta: { hasMore: false, nextCursor: null, prevCursor: null } } : { items: [],
+        meta: { hasMore: true, nextCursor: 'synthetic-next-page', prevCursor: null } })
       const who = url.searchParams.get('assignee') ?? 'me'
       const state = url.searchParams.get('state') ?? 'open'
       return json(route, { items: items.filter(item => (who === 'all' || item.task.assigneeUserId === (who === 'me' ? base.ids.user : who))
@@ -38,7 +54,7 @@ const fixture = () => {
     }
     if (path === '/api/comms/tasks' && request.method() === 'POST') {
       const body = request.postDataJSON()
-      const item = make('33333333-aaaa-4333-8333-333333333333', body.title, body.assigneeUserId, body.dueDate)
+      const item = make(`${String(items.length + 1).repeat(8)}-aaaa-4333-8333-333333333333`, body.title, body.assigneeUserId, body.dueDate)
       item.task.remindAt = body.remindAt
       items.push(item); return json(route, item)
     }
@@ -55,7 +71,8 @@ const fixture = () => {
     }
     return json(route, item)
   }
-  return { ...base, respond, items, reference, people, setRefuse: value => { refuse = value }, setDelay: value => { delay = value } }
+  return { ...base, respond, items, reference, people, setRefuse: value => { refuse = value }, setDelay: value => { delay = value }, setSaveFailure: value => { failSave = value },
+    setPaging: value => { paged = value }, setBell: value => { bell = value } }
 }
 const take = async (page, width, state) => {
   await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}-${state}.png`), fullPage: true })
@@ -109,6 +126,14 @@ try {
       await page.getByLabel('New date', { exact: true }).fill('2027-11-03T10:00')
       await page.getByLabel('Reminder time', { exact: true }).fill('2027-11-03T09:30')
       await take(page, width, 'create-filled')
+      await page.getByRole('checkbox', { name: 'Set a reminder', exact: true }).uncheck()
+      await take(page, width, 'create-no-reminder')
+      await page.getByRole('checkbox', { name: 'Set a reminder', exact: true }).check()
+      data.setSaveFailure(true)
+      await page.getByRole('button', { name: 'Add next step', exact: true }).click()
+      await page.getByText('The change could not be saved. Try again.', { exact: true }).waitFor()
+      await take(page, width, 'create-save-error')
+      data.setSaveFailure(false)
       await page.getByRole('button', { name: 'Add next step', exact: true }).click()
       await page.getByRole('heading', { name: 'Review the synthetic venue plan', exact: true }).waitFor()
       assert.equal(data.items.at(-1).task.remindAt, '2027-11-03T09:30:00.000Z')
@@ -150,6 +175,33 @@ try {
       await page.goto(`${adminUrl}/comms/tasks?state=history`)
       await page.getByText('Prepare the venue proposal', { exact: true }).waitFor()
       await take(page, width, 'history-list')
+      data.setPaging(true)
+      await page.goto(`${adminUrl}/comms/tasks`)
+      await page.getByRole('button', { name: 'Next page', exact: true }).waitFor()
+      await take(page, width, 'empty-page-with-next')
+      await page.getByRole('button', { name: 'Next page', exact: true }).click()
+      await page.getByText('Confirm the group contact', { exact: true }).waitFor()
+      await take(page, width, 'next-page-reachable')
+      await page.reload()
+      await page.getByText('Confirm the group contact', { exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Previous page', exact: true }).click()
+      await page.getByRole('button', { name: 'Next page', exact: true }).waitFor()
+      data.setPaging(false)
+      data.setBell(true)
+      await page.goto(`${adminUrl}/alerts`)
+      await page.getByText('A task reminder is due', { exact: true }).waitFor()
+      await take(page, width, 'reminder-alerts')
+      const bellButton = page.getByRole('button', { name: 'Alerts, 1 unread', exact: true })
+      if (await bellButton.isVisible()) {
+        await bellButton.click()
+        await page.getByRole('menu', { name: 'Alerts', exact: true }).waitFor()
+        await take(page, width, 'reminder-bell')
+        await page.keyboard.press('Escape')
+      }
+      await page.getByText('A task reminder is due', { exact: true }).click()
+      await page.getByRole('heading', { name: 'Confirm the group contact', exact: true }).waitFor()
+      assert.equal(new URL(page.url()).pathname, `/comms/tasks/${data.items[1].task.id}`)
+      await take(page, width, 'reminder-exact-task')
       data.setRefuse(true)
       await page.goto(`${adminUrl}/comms/tasks?state=open`)
       await page.getByText('Tasks could not be loaded.', { exact: false }).waitFor()
