@@ -1,4 +1,5 @@
 import { readAgentMessageNotice } from '@nessie/schemas'
+import { admitContextAgentCore } from './agent-core-admission.js'
 import {
   parseAgentId,
   parseRunId,
@@ -53,6 +54,7 @@ export const executeRunCompletionFollowup = async (
   if (!context) {
     throw new Error(`completed run ${payload.source.runId} has no execution context`)
   }
+  await admitContextAgentCore(deps.prisma, payload.source, context)
   context.assertHumanAuthority = authority.assertCurrent
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
   if (payload.delivery.kind === 'message' && payload.delivery.reply) {

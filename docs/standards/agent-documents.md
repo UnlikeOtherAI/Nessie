@@ -82,6 +82,17 @@ page/version cleanup semantics.
 An instruction-read failure leaves the agent editor closed with an explicit
 Retry, so it cannot initialize empty fields over an unreadable published core.
 
+Worker instruction admission runs inside the execution failure boundary, before
+dispatch, and preserves the run's existing source provenance. An unrecoverable
+nonempty source fails the run and task visibly without calling a model. Older
+releases could instead leave a never-started pending run beside a dead execution
+job. The existing worker progress sweep admits one normal execution job for
+that exact missing-Markdown error, only when the run has no start, executor,
+admitted core, Stop request or live starter. It locks and rechecks the run,
+preserves the original dead job and typed request, and uses a deterministic
+recovery key. Normal admission revalidates the original author's current
+authority; the sweep grants none. It does not retry work with possible effects.
+
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. On that tab the
 instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —
