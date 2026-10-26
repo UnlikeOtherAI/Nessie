@@ -19,9 +19,9 @@ type Input = { filename: string; mime: string; startPage: number; skipSections: 
 export const readDocumentInSections = async (
   input: Input, consume: (message: DocumentReaderMessage) => Promise<void>, signal?: AbortSignal,
 ): Promise<void> => {
+  signal?.throwIfAborted()
   if (input.bytes) return withDocumentFile(Readable.from([input.bytes]), DOCUMENT_SOURCE_MAX_BYTES,
     path => readDocumentInSections({ ...input, bytes: undefined, path }, consume, signal), signal)
-  signal?.throwIfAborted()
   const extension = import.meta.url.endsWith('.ts') ? 'ts' : 'js'
   const child = fork(new URL(`./section-reader-child.${extension}`, import.meta.url), [], {
     serialization: 'advanced', stdio: ['ignore', 'ignore', 'ignore', 'ipc'],

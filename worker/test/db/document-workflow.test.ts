@@ -226,7 +226,8 @@ runDatabaseTest('spreadsheet preparation keeps its committed prefix through fail
   await assert.rejects(executeDocumentExtractJob({ prisma: failing as unknown as PrismaClient, fileService }, payload),
     /Simulated database interruption/)
   const interrupted = await readDocumentSections(prisma, current.id)
-  assert.equal(interrupted.status, 'failed')
+  assert.equal(interrupted.status, 'queued', 'the existing pending lease still advertises automatic retry')
+  assert.equal((await prisma.documentExtraction.findUniqueOrThrow({ where: { id: current.id } })).status, 'failed')
   assert.equal(interrupted.totalSections, 1)
   assert.equal(interrupted.sections.length, 1)
   const firstHash = (await prisma.documentSection.findFirstOrThrow({ where: { extractionId: current.id } })).contentHash
