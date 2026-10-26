@@ -1,7 +1,7 @@
-import { clientTaskAgentHasAuthority } from '../client-task-agent-authority.js'
+import { clientTaskAgentProject } from '../client-task-agent-authority.js'
 import { createClientTaskService } from '../client-tasks.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
-import { ClientRecordReferenceSchema,
+import { parseProjectId, ClientRecordReferenceSchema,
   type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
 import { openSecret, sealSecret } from '@nessie/runtime'
 import { prepareCommsAgentEndpointAuthority, teamScope } from '@nessie/team-admin'
@@ -109,8 +109,9 @@ Promise<AuthorizedActionContext> => {
   }
   if (!(await visibleCommsTeamIds(deps.prisma, sponsor)).includes(teamId)) throw forbidden()
   if (toolId === 'clients_tasks') {
-    if (!await clientTaskAgentHasAuthority(deps.prisma, request, sponsor, run.threadId)) throw forbidden()
-    return sponsor
+    const projectId = await clientTaskAgentProject(deps.prisma, request, sponsor, run.threadId)
+    if (!projectId) throw forbidden()
+    return { ...sponsor, tenant: { ...sponsor.tenant, projectId: parseProjectId(projectId) } }
   }
   const agentChannels = await deps.prisma.commsEndpointAgentAccess.findMany({ where: {
     agentId, organizationId: sponsor.tenant.organizationId,
@@ -201,7 +202,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps,
     if (action.operation === 'client_task_people') return (await tasks.people(sponsor)).map(person =>
       ({ id: person.id, displayName: person.displayName }))
     if (action.operation === 'client_tasks_list') return tasks.list(sponsor, action.query)
-    if (action.operation === 'client_task_create') return tasks.create(sponsor, action.task, action.requestId, origin)
+    if (action.operation === 'client_task_create') return tasks.create(sponsor, action.task, action.requestId, origin, sponsor.tenant.projectId)
     if (action.operation === 'client_task_change') return tasks.change(sponsor, action.taskId, action.change, origin)
     if (action.operation === 'suggestions_list') {
       if (!await authorizedAgentConversation(deps, request, sponsor, action.conversationId)) {

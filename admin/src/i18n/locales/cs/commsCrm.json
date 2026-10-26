@@ -1138,7 +1138,6 @@
     "empty": "Těmto filtrům neodpovídá žádný úkol.",
     "emptyRecord": "Zatím žádné další kroky. Přidejte první úkol pro tento záznam.",
     "createHint": "Otevřete osobu, firmu, provozovnu nebo obchod a zvolte Další kroky pro přidání úkolu.",
-    "narrow": "Zobrazeno prvních 100 úkolů. Pro další výsledky upřesněte filtry.",
     "loadFailed": "Úkoly se nepodařilo načíst.",
     "saveFailed": "Změnu se nepodařilo uložit. Zkuste to znovu.",
     "openRecord": "Otevřít propojený záznam",

@@ -1124,7 +1124,6 @@
     "empty": "Aucune tâche ne correspond à ces filtres.",
     "emptyRecord": "Aucune prochaine étape. Ajoutez la première action pour cette fiche.",
     "createHint": "Ouvrez une personne, une entreprise, un lieu ou une affaire, puis choisissez Prochaines étapes pour ajouter une action.",
-    "narrow": "Les 100 premières tâches sont affichées. Affinez les filtres pour en voir davantage.",
     "loadFailed": "Impossible de charger les tâches.",
     "saveFailed": "Impossible d’enregistrer la modification. Réessayez.",
     "openRecord": "Ouvrir la fiche liée",

@@ -334,7 +334,8 @@ export const updateProjectTask = async (
           remindAt: previousTiming.remindAt?.toISOString() ?? null },
         to: {
           dueDate: (fields.dueDate === undefined ? previousTiming.dueDate : fields.dueDate)?.toISOString() ?? null,
-          remindAt: (effectiveReminderAt === undefined ? previousTiming.remindAt : effectiveReminderAt)?.toISOString() ?? null },
+          remindAt: (effectiveReminderAt === undefined
+            ? previousTiming.remindAt : effectiveReminderAt)?.toISOString() ?? null },
         ...(fields.reason ? { reason: fields.reason } : {}) }, scope })
     const updated = await tx.task.findFirstOrThrow({
       where: { id: existing.id },

@@ -1124,7 +1124,6 @@
     "empty": "No tasks match these filters.",
     "emptyRecord": "No next steps yet. Add the first action for this record.",
     "createHint": "Open a person, business, location or deal and choose Next steps to add an action.",
-    "narrow": "Showing the first 100 tasks. Narrow the filters to see more.",
     "loadFailed": "Tasks could not be loaded.",
     "saveFailed": "The change could not be saved. Try again.",
     "openRecord": "Open linked record",

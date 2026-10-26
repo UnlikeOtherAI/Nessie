@@ -1124,7 +1124,6 @@
     "empty": "Nessuna attività corrisponde a questi filtri.",
     "emptyRecord": "Nessun prossimo passo. Aggiungi la prima azione per questo record.",
     "createHint": "Apri una persona, un’azienda, una sede o una trattativa e scegli Prossimi passi per aggiungere un’azione.",
-    "narrow": "Sono mostrate le prime 100 attività. Restringi i filtri per vederne altre.",
     "loadFailed": "Impossibile caricare le attività.",
     "saveFailed": "Impossibile salvare la modifica. Riprova.",
     "openRecord": "Apri il record collegato",
