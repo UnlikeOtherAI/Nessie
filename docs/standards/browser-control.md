@@ -94,6 +94,14 @@ current receipt rather than reconstructing a UOA read from identity fields.
 Revoked access is refused; unavailable or expired custody returns a retryable
 503. Unbound local installations retain their live local membership check.
 
+Manual team-browser sign-in lives in the person's conversation with themselves:
+Browser → Team. Opening, viewing and claiming its controls consume that person's
+original UOA authority for the selected team, including the locked sign-in
+recording step. They never require a local copy of UOA team membership. The
+existing explicit confirmation that saved sign-ins are shared with the whole
+team remains required before control is granted. An agent conversation remains
+an observation surface; it does not acquire personal browser controls.
+
 Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-control
 --filter=@nessie/worker --filter=@nessie/runtime --filter=@nessie/browser-cloud
 --filter=@nessie/executor --concurrency=1`. It builds the dependency closure and

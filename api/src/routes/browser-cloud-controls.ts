@@ -92,6 +92,7 @@ app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
   try {
     claimed = await claimSessionControl(prisma, {
       sessionId,
+      sourceActor: actorContext,
       sharedWithTeamConfirmed: body.sharedWithTeamConfirmed === true,
       teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,

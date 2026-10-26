@@ -625,6 +625,13 @@ shared runtime access predicate, including copied-custody 503 and revoked-access
 Browser permission remains the existing Browser switch in
 the agent's Access tab; connection keys live in Apps and connections → Cloud browser
 and the company/team Cloud browsers section of Company connections.
+
+API `test:finance-browser` includes `browser-uoa-direct-authority-postgres.test.ts`:
+the person's own conversation opens the selected team's browser and grants
+manual control only after the existing team-sharing confirmation, with original
+UOA custody and no membership mirrors. It verifies copied, retargeted and revoked
+authority and transaction rollback when sharing is unconfirmed. Run the same
+gate on `@nessie/browser-cloud` for the local-install and control-lifecycle cases.
 Local headless `node admin/e2e/agent-browser-access/run.mjs` checks Settings →
 Access, a real protected browser grant and its persistence after reload, and the
 selected team's editable password-style key field at 1280 and 390 pixels. Export
