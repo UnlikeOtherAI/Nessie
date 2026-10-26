@@ -1,3 +1,4 @@
+import { createClientTaskService } from '../client-tasks.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { ClientRecordReferenceSchema,
   type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
@@ -43,6 +44,10 @@ const AffiliationConfirmation = z.object({
 
 const toolFor = (operation: CommsContactAgentRequest['action']['operation']): string => {
   switch (operation) {
+    case 'client_task_people':
+    case 'client_tasks_list':
+    case 'client_task_create':
+    case 'client_task_change': return 'clients_tasks'
     case 'identity_lookup': return 'clients_identity_lookup'
     case 'crm_search': return 'clients_identity_crm_search'
     case 'assign': return 'clients_identity_assign'
@@ -168,6 +173,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
   const relations = createCrmRelationService({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
+  const tasks = createClientTaskService(deps, crm)
   const crmAccess = createCrmAuthorityAccess({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
@@ -181,6 +187,12 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
     const sponsor = await sponsorFor(deps, request)
     const teamId = sponsor.tenant.teamId!
     const { action } = request
+    const origin = { kind: 'agent' as const, agentId: request.agentId, runId: request.runId }
+    if (action.operation === 'client_task_people') return (await tasks.people(sponsor)).map(person =>
+      ({ id: person.id, displayName: person.displayName }))
+    if (action.operation === 'client_tasks_list') return tasks.list(sponsor, action.query)
+    if (action.operation === 'client_task_create') return tasks.create(sponsor, action.task, action.requestId, origin)
+    if (action.operation === 'client_task_change') return tasks.change(sponsor, action.taskId, action.change, origin)
     if (action.operation === 'suggestions_list') {
       if (!await authorizedAgentConversation(deps, request, sponsor, action.conversationId)) {
         throw forbidden()

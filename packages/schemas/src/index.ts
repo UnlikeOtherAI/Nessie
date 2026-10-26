@@ -324,3 +324,5 @@ export * from './model-customer-pricing.js'
 export * from './document-formats.js'
 export * from './document-reading.js'
 export * from './document-limits.js'
+
+export * from './client-tasks.js'

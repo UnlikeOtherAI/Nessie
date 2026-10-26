@@ -150,6 +150,7 @@ const describeAlert = (
       ? translate('alertRow.approvalBy', { actor: alert.actorDisplayName })
       : translate('alertRow.agentApproval')
   }
+  if (alert.kind === 'task_due') return translate('alertRow.taskDue')
   if (alert.kind === 'task_assigned') return translate('alertRow.taskAssigned', { actor })
   if (alert.kind === 'knowledge_published') return translate('alertRow.knowledgePublished', { actor })
   // Deliberately without the document's title: this row reaches a bell a

@@ -43,6 +43,21 @@ const requestIdFor = (runId: string, toolCallId: string): string => {
 const operation = (toolName: string, args: Record<string, unknown>,
   context: BuiltinToolRuntimeContext) => {
   switch (toolName) {
+    case 'clients_tasks': {
+      const action = args['action']
+      if (action === 'people') return CommsContactAgentOperationSchema.parse({ operation: 'client_task_people' })
+      if (action === 'list') return CommsContactAgentOperationSchema.parse({ operation: 'client_tasks_list',
+        query: { assignee: args['assignee'] ?? 'me', state: args['state'] ?? 'open' } })
+      if (action === 'create') {
+        if (!context.toolCallId) throw new Error('This task has no durable tool call ID.')
+        const { action: _action, ...task } = args
+        return CommsContactAgentOperationSchema.parse({ operation: 'client_task_create', task,
+          requestId: requestIdFor(context.run.id, context.toolCallId) })
+      }
+      const { taskId, action: _action, ...change } = args
+      return CommsContactAgentOperationSchema.parse({ operation: 'client_task_change', taskId,
+        change: { ...change, action } })
+    }
     case 'clients_identity_lookup': return CommsContactAgentOperationSchema.parse({
       operation: 'identity_lookup', ...Lookup.parse(args),
     })

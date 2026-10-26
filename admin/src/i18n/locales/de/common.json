@@ -405,5 +405,8 @@
       "connection": "Die Verbindung wurde unterbrochen. Sende deine Nachricht erneut.",
       "billing": "Die Abrechnung ist vorübergehend nicht verfügbar. Versuche es gleich noch einmal."
     }
+  },
+  "alertRow": {
+    "taskDue": "Eine Aufgabenerinnerung ist fällig"
   }
 }
