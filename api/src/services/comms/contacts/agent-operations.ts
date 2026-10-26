@@ -45,6 +45,7 @@ const AffiliationConfirmation = z.object({
 
 const toolFor = (operation: CommsContactAgentRequest['action']['operation']): string => {
   switch (operation) {
+    case 'client_task_search':
     case 'client_task_read':
     case 'client_task_people':
     case 'client_tasks_list':
@@ -195,6 +196,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps,
     const teamId = sponsor.tenant.teamId!
     const { action } = request
     const origin = { kind: 'agent' as const, agentId: request.agentId, runId: request.runId }
+    if (action.operation === 'client_task_search') return tasks.search(sponsor, action.search)
     if (action.operation === 'client_task_read') return tasks.read(sponsor, action.taskId)
     if (action.operation === 'client_task_people') return (await tasks.people(sponsor)).map(person =>
       ({ id: person.id, displayName: person.displayName }))

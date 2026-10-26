@@ -58,8 +58,8 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     sharedAgentOnly: true, requiresLiveRequester: true, requiresExplicitGrant: true, safe: false,
     summary: 'List, create, complete, reschedule or cancel Nessie client next steps and reminders.',
     description: 'Manage operational next steps in Clients → Tasks. These are Nessie Tasks, not CRM task records. '
-      + 'Use action list first to resolve a task ID and current dates; action read returns its history. Use client record IDs/provider/objectId/teamId '
-      + 'returned by clients_identity_crm_search. The selected team is required. Create requires a title, '
+      + 'Use action list first to resolve a task ID and current dates; action read returns its history. Resolve a named client with action search; use its returned reference unchanged. '
+      + 'No outbound channel is needed. The selected team is required. Create requires a title, '
       + 'assigneeUserId (from action people), dueDate and clientReference. remindAt is an optional ISO time '
       + 'for a private in-app reminder to the assignee; it sends nothing to a customer. Reschedule requires a new '
       + "dueDate, preserves the reminder's lead time unless remindAt is explicitly provided, and accepts an optional "
@@ -67,9 +67,11 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Customer replies/declines should be reviewed by the model to cancel or replan obsolete next steps; do not '
       + 'create another follow-up blindly. No SMS/email send is part of this tool.',
     parameters: { type: 'object', properties: {
-      action: { type: 'string', enum: ['list', 'read', 'people', 'create', 'reschedule', 'complete', 'cancel'] },
+      action: { type: 'string', enum: ['search', 'list', 'read', 'people', 'create', 'reschedule', 'complete', 'cancel'] },
       assignee: { type: 'string', description: 'List: me (default), all, or a current team person UUID.' },
       state: { type: 'string', enum: ['open', 'overdue', 'history'] },
+      query: { type: 'string', description: 'Search by the client/company name before creating a task.' },
+      kind: { type: 'string', enum: ['business', 'person', 'location', 'record'] },
       provider: { type: 'string', enum: ['deepcrm', 'hubspot'] },
       objectId: { type: 'string', description: 'List: native CRM object ID.' },
       recordId: { type: 'string', description: 'List: exact resolved CRM record ID.' },

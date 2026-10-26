@@ -33,8 +33,8 @@ errors. Access to a CRM record does not grant another team's task access.
 
 A person asks a permitted shared Clients agent in an appropriate conversation
 to create a next step, name its responsible colleague, due date and reminder.
-The model resolves the customer through an already-authorized CRM read (or
-`clients_identity_crm_search` when the agent holds that channel capability), the colleague
+The model resolves the named customer with `clients_tasks { action: "search",
+query, kind }`, reuses the returned stable reference, and resolves the colleague
 with `clients_tasks { action: "people" }`, then calls `clients_tasks` to create.
 List returns the saved Tasks and history; reschedule requires an exact task ID
 and new date. Complete and cancel preserve history, with an optional reason.
