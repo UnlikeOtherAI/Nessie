@@ -154,7 +154,8 @@ RSS under the same 512 MiB heap, with source spool time reported separately and
 without printing source values. Add `--legacy` to reproduce the prior whole-workbook
 reader under the same heap. `worker/scripts/check-spreadsheet-value-parity.mjs`
 compares hashed A:C values at selected row numbers against the independent
-ExcelJS streaming reader; it prints counts and hashes only.
+.NET XmlReader streaming reference on the Windows verification host; it prints
+counts and hashes only. That reference checks inline-string first-sheet sources.
 
 `document.extract` persists each acknowledged PDF page or Office batch. A
 claim token fences an older worker; retries resume after the saved prefix.
