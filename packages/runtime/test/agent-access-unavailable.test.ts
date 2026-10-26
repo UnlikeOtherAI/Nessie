@@ -68,10 +68,7 @@ test('identity fields without original custody cannot decide an agent read', asy
 
 test('an authoritative refusal still answers false', async () => {
   const result = await isAgentAccessibleToActor({
-    agent: { count: async () => 1 },
-    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
-    // The captured subject must still bind to the product principal.
-    user: { findUnique: async () => ({ uoaSub: 'another-subject' }) },
+    agent: { count: async () => { assert.fail('a refused read never queries agents') } },
   } as never, actorContext, 'agent-1', { kind: 'denied' })
   assert.equal(result, false)
 })

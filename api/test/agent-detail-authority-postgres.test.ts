@@ -27,7 +27,7 @@ databaseTest('an unbound local installation keeps its live membership browser ac
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Local workspace' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Local team' } })
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: user.id },
+    actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
     tenant: { organizationId: organization.id, teamId: team.id },
     actionContext: { requestId: 'local-browser-directory' },
   })
@@ -37,9 +37,13 @@ databaseTest('an unbound local installation keeps its live membership browser ac
   const response = await app.inject({ method: 'GET', url: '/api/browser-cloud/connections' })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(response.json().data.connections, [])
+  const agent = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
+    visibility: 'team', name: 'Local helper' } })
+  assert.equal(await isAgentAccessibleToActor(prisma, actor, agent.id), true)
   await prisma.organizationMember.delete({ where: { organizationId_userId: {
     organizationId: organization.id, userId: user.id,
   } } })
+  assert.equal(await isAgentAccessibleToActor(prisma, actor, agent.id), false)
   assert.equal((await app.inject({ method: 'GET', url: '/api/browser-cloud/connections' })).statusCode, 500)
 })
 
@@ -96,7 +100,7 @@ databaseTest('a listed UOA agent opens with original authority; copied, revoked 
     organizationId: organization.id, scope: 'team', teamId: team.id,
     createdByUserId: user.id, apiKeyRef: `fixture-${randomUUID()}`,
   } })
-  await prisma.cloudBrowserConnection.create({ data: {
+  const foreignBrowserAccount = await prisma.cloudBrowserConnection.create({ data: {
     organizationId: organization.id, scope: 'team', teamId: otherTeam.id,
     createdByUserId: user.id, apiKeyRef: `fixture-${randomUUID()}`,
   } })
@@ -115,6 +119,18 @@ databaseTest('a listed UOA agent opens with original authority; copied, revoked 
   const browserStatus = await browser(agent.id)
   assert.equal(browserStatus.statusCode, 200, browserStatus.body)
   assert.deepEqual(browserStatus.json().data, { browser: null })
+  const ownBrowser = await prisma.agentBrowser.create({ data: { organizationId: organization.id,
+    teamId: team.id, kind: 'team', connectionId: browserAccount.id, browserbaseContextId: `fixture-${randomUUID()}` } })
+  await prisma.agentBrowser.create({ data: { organizationId: organization.id,
+    teamId: otherTeam.id, kind: 'team', connectionId: foreignBrowserAccount.id,
+    browserbaseContextId: `fixture-${randomUUID()}` } })
+  const populatedStatus = await browser(agent.id)
+  assert.equal(populatedStatus.statusCode, 200, populatedStatus.body)
+  assert.equal(populatedStatus.json().data.browser.id, ownBrowser.id)
+  assert.equal(populatedStatus.json().data.browser.connectionScope, 'team')
+  assert.equal(populatedStatus.json().data.browser.loginStatus, 'unsigned')
+  assert.ok(!populatedStatus.body.includes('browserbaseContextId'))
+  await prisma.agent.update({ where: { id: foreignAgent.id }, data: { toolPolicy: { browser_open: true } } })
   assert.equal((await browser(foreignAgent.id)).statusCode, 404)
   const connections = await browsers()
   assert.equal(connections.statusCode, 200, connections.body)
