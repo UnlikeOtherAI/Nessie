@@ -39,6 +39,8 @@ export const enqueueQueueJob = async (
   prisma: Pick<PrismaClient, '$executeRaw'>,
   input: {
     delayMs?: number
+    /** An exact UTC instant; independent of transaction-start time and application clock skew. */
+    availableAt?: Date
     idempotencyKey?: string
     maxAttempts?: number
     initialStatus?: 'pending' | 'budget_held'
@@ -58,6 +60,12 @@ export const enqueueQueueJob = async (
   const encodedPayload = JSON.stringify(input.payload)
   const maxAttempts = input.maxAttempts ?? 3
   const delayMs = input.delayMs ?? 0
+  if (input.availableAt && input.delayMs !== undefined) {
+    throw new Error('Choose availableAt or delayMs, not both.')
+  }
+  const availableAt = input.availableAt
+    ? Prisma.sql`${input.availableAt}::timestamptz`
+    : Prisma.sql`now() + (${delayMs} * interval '1 millisecond')`
   const initialStatus = input.initialStatus ?? 'pending'
   if (initialStatus === 'budget_held' && input.topic !== 'run.execute') {
     throw new Error('Only a run execution may wait for its credit-budget admission.')
@@ -73,7 +81,7 @@ export const enqueueQueueJob = async (
           ${initialStatus},
           0,
           ${maxAttempts},
-          now() + (${delayMs} * interval '1 millisecond'),
+          ${availableAt},
           ${input.idempotencyKey}
         )
         ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL
@@ -102,7 +110,7 @@ export const enqueueQueueJob = async (
           ${initialStatus},
           0,
           ${maxAttempts},
-          now() + (${delayMs} * interval '1 millisecond'),
+          ${availableAt},
           ${input.idempotencyKey}
         )
         ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
@@ -129,7 +137,7 @@ export const enqueueQueueJob = async (
         ${initialStatus},
         0,
         ${maxAttempts},
-        now() + (${delayMs} * interval '1 millisecond')
+        ${availableAt}
       )
       RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
     `,

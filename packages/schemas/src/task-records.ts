@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ClientTaskReferenceSchema } from './client-tasks.js'
 
 import {
   AgentIdSchema,
@@ -54,6 +55,8 @@ export const TaskRecordSchema = z.object({
   status: TaskStatusSchema,
   priority: TaskPrioritySchema,
   dueDate: TimestampSchema.nullable(),
+  clientReference: ClientTaskReferenceSchema.nullable().default(null),
+  remindAt: TimestampSchema.nullable().default(null),
   archivedAt: TimestampSchema.nullable(),
   title: z.string().nullable(),
   purpose: z.string().nullable(),

@@ -227,6 +227,7 @@ export const getAlertLink = (
   if (alert.kind === 'task_set_health' && alert.taskSetId) {
     return { to: `/admin/automations/batch-jobs/${encodeURIComponent(alert.taskSetId)}` }
   }
+  if (alert.kind === 'task_due') return { to: alert.taskId ? `/comms/tasks/${encodeURIComponent(alert.taskId)}` : '/comms/tasks' }
   if (alert.kind === 'task_assigned' && alert.projectId) {
     return { to: `/projects/${alert.projectId}/board` }
   }

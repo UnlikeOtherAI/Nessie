@@ -1,5 +1,7 @@
+import { clientTaskAgentProject } from '../client-task-agent-authority.js'
+import { createClientTaskService } from '../client-tasks.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
-import { ClientRecordReferenceSchema,
+import { parseProjectId, ClientRecordReferenceSchema,
   type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
 import { openSecret, sealSecret } from '@nessie/runtime'
 import { prepareCommsAgentEndpointAuthority, teamScope } from '@nessie/team-admin'
@@ -43,6 +45,12 @@ const AffiliationConfirmation = z.object({
 
 const toolFor = (operation: CommsContactAgentRequest['action']['operation']): string => {
   switch (operation) {
+    case 'client_task_search':
+    case 'client_task_read':
+    case 'client_task_people':
+    case 'client_tasks_list':
+    case 'client_task_create':
+    case 'client_task_change': return 'clients_tasks'
     case 'identity_lookup': return 'clients_identity_lookup'
     case 'crm_search': return 'clients_identity_crm_search'
     case 'assign': return 'clients_identity_assign'
@@ -100,6 +108,11 @@ Promise<AuthorizedActionContext> => {
     actionContext: { ...actorContext.actionContext, ...(roles ? { uoaTeamRoles: roles } : {}) },
   }
   if (!(await visibleCommsTeamIds(deps.prisma, sponsor)).includes(teamId)) throw forbidden()
+  if (toolId === 'clients_tasks') {
+    const projectId = await clientTaskAgentProject(deps.prisma, request, sponsor, run.threadId)
+    if (!projectId) throw forbidden()
+    return { ...sponsor, tenant: { ...sponsor.tenant, projectId: parseProjectId(projectId) } }
+  }
   const agentChannels = await deps.prisma.commsEndpointAgentAccess.findMany({ where: {
     agentId, organizationId: sponsor.tenant.organizationId,
     endpoint: { teamId, status: { not: 'disconnected' } },
@@ -152,14 +165,15 @@ const authorizedAgentConversation = async (deps: RouteDeps,
 }
 
 /** One API-owned execution path for both the internal route and embedded worker. */
-export const createCommsContactAgentOperation = (deps: RouteDeps) => {
+export const createCommsContactAgentOperation = (deps: RouteDeps,
+  services?: { crm?: ReturnType<typeof createCrmRecordService> }) => {
   const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
     identity: deps.deepCrmMcpIdentity ?? null }
   const contacts = createContactServiceDeps({ personDisplays:deps.personDisplays,prisma: deps.prisma,
     sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm, embeddingModel: null })
-  const crm = createCrmRecordService({ prisma: deps.prisma,
+  const crm = services?.crm ?? createCrmRecordService({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
   const profiles = createCrmProfileSetupService({ prisma: deps.prisma,
@@ -168,6 +182,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
   const relations = createCrmRelationService({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
+  const tasks = createClientTaskService(deps, crm)
   const crmAccess = createCrmAuthorityAccess({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
@@ -181,6 +196,14 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
     const sponsor = await sponsorFor(deps, request)
     const teamId = sponsor.tenant.teamId!
     const { action } = request
+    const origin = { kind: 'agent' as const, agentId: request.agentId, runId: request.runId }
+    if (action.operation === 'client_task_search') return tasks.search(sponsor, action.search)
+    if (action.operation === 'client_task_read') return tasks.read(sponsor, action.taskId)
+    if (action.operation === 'client_task_people') return (await tasks.people(sponsor)).map(person =>
+      ({ id: person.id, displayName: person.displayName }))
+    if (action.operation === 'client_tasks_list') return tasks.list(sponsor, action.query)
+    if (action.operation === 'client_task_create') return tasks.create(sponsor, action.task, action.requestId, origin, sponsor.tenant.projectId)
+    if (action.operation === 'client_task_change') return tasks.change(sponsor, action.taskId, action.change, origin)
     if (action.operation === 'suggestions_list') {
       if (!await authorizedAgentConversation(deps, request, sponsor, action.conversationId)) {
         throw forbidden()

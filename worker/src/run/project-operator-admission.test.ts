@@ -255,7 +255,7 @@ test('the gate admits an operator verb to a shared agent on the operator arm alo
 test('standing work and account discovery run only on a live person\'s turn, on every arm', () => {
   const sharedOnly = ['clients_identity_lookup', 'clients_identity_crm_search', 'clients_identity_assign',
     'clients_affiliation_prepare', 'clients_affiliation_create', 'clients_affiliation_confirm',
-    'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm']
+    'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm', 'clients_tasks']
   const live = ['workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run',
     'ticket_board_column_create', 'ticket_board_column_update', 'kb_space_create', 'account_connections_list',
     'kelpie_browsers', 'kelpie_browser', 'kelpie_collect', 'kelpie_job',
@@ -268,22 +268,24 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   )
   // Designer discovery also needs a live requester, but never opens the PA arm.
   assert.equal(allowed('agent_design_discover', { liveRequester: true }, null, 'personal_assistant'), false)
+  assert.equal(allowed('clients_tasks', { liveRequester: true }), false, 'client tasks need their explicit grant')
   for (const toolId of [...live, ...sharedOnly]) {
+    const policy = toolId === 'clients_tasks' ? { clients_tasks: true } : null
     // Each tool opens only on its own live-requester agent arm.
-    assert.equal(allowed(toolId, { liveRequester: true }, null,
+    assert.equal(allowed(toolId, { liveRequester: true }, policy,
       sharedOnly.includes(toolId) ? 'shared' : 'personal_assistant'), true, toolId)
     if (sharedOnly.includes(toolId)) {
-      assert.equal(allowed(toolId, { liveRequester: true }, null, 'personal_assistant'), false, toolId)
+      assert.equal(allowed(toolId, { liveRequester: true }, policy, 'personal_assistant'), false, toolId)
     }
     assert.deepEqual(
-      authorizeToolCall(toolId, allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant', {}),
+      authorizeToolCall(toolId, allEnabled, BUILTIN_TOOL_DEFINITIONS, policy, null, 'personal_assistant', {}),
       { allowed: false, reason: sharedOnly.includes(toolId)
         ? 'shared_agent_only' : 'live_requester_required' },
       toolId,
     )
     // An identity arm cannot turn a captured requester into a live person.
     assert.deepEqual(
-      authorizeToolCall(toolId, allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'shared', {
+      authorizeToolCall(toolId, allEnabled, BUILTIN_TOOL_DEFINITIONS, policy, null, 'shared', {
         identityToolIds: new Set([toolId]), liveRequester: false,
       }),
       { allowed: false, reason: 'live_requester_required' },

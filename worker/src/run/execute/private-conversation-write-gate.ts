@@ -132,6 +132,8 @@ export const blocksPrivateConversationWrite = (input: {
       (input.isExternal && blocksPrivateMcpDestination({ agentKind: input.context.agent.agentKind,
         consumedSources: input.context.consumedSources, ownerUserId: input.personalMcpOwnerUserId }))
     || UNSCOPED_CONTENT_SINKS.has(input.toolName)
+    || (input.toolName === 'clients_tasks'
+      && ['create', 'reschedule', 'complete', 'cancel'].includes(String(input.args?.['action'])))
     || (input.operatorVerb === true
       && blocksOperatorWrite(input.context, input.toolName, input.requesterUserId ?? null))
   )

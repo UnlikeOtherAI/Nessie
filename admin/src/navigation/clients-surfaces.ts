@@ -3,6 +3,19 @@ import type { Surface } from './page-types'
 /** Clients shares one stack for contact identities, CRM records, fields and conversations. */
 export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Surface[] => [
   {
+    fillsViewport: true, depth: 2, pattern: /^\/comms\/tasks\/([^/]+)$/,
+    identityOf: match => `client-task:${match[1]}`, keyScope: () => 'client-task',
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Tasks', pathname: '/comms/tasks' }),
+    intent: { state: ['provider', 'teamId', 'objectId', 'recordId', 'action'] },
+  },
+  {
+    fillsViewport: true, depth: 1, pattern: /^\/comms\/tasks$/,
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    intent: { state: ['assignee', 'state', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
+  },
+  {
     // The email builder: a flow over its campaign, whose Back is Done.
     fillsViewport: true,
     depth: 3,
@@ -114,7 +127,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     parentOf: (match) => ({ label: 'Back to Records', pathname: `/comms/objects/${match[1]}/${match[2]}/${match[3]}` }),
     intent: { state: ['section', 'relationship', 'related_cursor', 'related_trail', 'related_page', 'related_direction',
       'related_limit', 'related_scope', 'reference_cursor', 'reference_trail', 'reference_page', 'reference_direction',
-      'reference_limit', 'reference_scope'] },
+      'reference_limit', 'reference_scope', 'assignee', 'state', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
   },
   {
     fillsViewport: true,
@@ -143,6 +156,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     keyScope: () => 'comms-business', parent: 'origin',
     parentOf: () => ({ label: 'Back to Businesses', pathname: '/comms/businesses' }),
     pattern: /^\/comms\/businesses\/([^/]+)\/([^/]+)\/([^/]+)$/,
+    intent: { state: ['section', 'assignee', 'state', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
     root: commsRoot, section: 'comms', type: 'detail',
   },
   {
@@ -168,7 +182,8 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     fillsViewport: true,
     depth: 2,
     identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
-    intent: { state: ['section', 'review', 'assign', 'link'] },
+    intent: { state: ['section', 'review', 'assign', 'link', 'assignee', 'state',
+      'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
     keyScope: () => 'comms-customer',
     parent: 'origin',
     parentOf: () => ({ label: 'Back to People', pathname: '/comms/customers' }),
