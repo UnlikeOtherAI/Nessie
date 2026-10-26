@@ -42,7 +42,7 @@ export const createRunAuthorityFixture = (organizationId: string, externalOrgId:
       if (continuation) return row.scope ? [{ ...row.scope, organizationId,
         authorizationOrigin: structuredClone(row.origin), authorityCapturePending: row.pending }] : []
       return [{ authorization_origin: structuredClone(row.origin), external_org_id: externalOrgId,
-        organization_id: organizationId }]
+        organization_id: organizationId, project_id: null }]
     },
   }
 }
