@@ -1125,7 +1125,7 @@
     "due": "Termín",
     "newDate": "Nový termín",
     "reminder": "Připomínka",
-    "remindOnDate": "Připomenout přiřazené osobě v tento den",
+    "remindOnDate": "Nastavit připomínku",
     "none": "Žádná",
     "reason": "Důvod (nepovinný)",
     "done": "Označit jako hotové",
@@ -1156,6 +1156,8 @@
       "cancelled": "Zrušeno",
       "failed": "Selhalo",
       "awaiting_approval": "Čeká na schválení"
-    }
+    },
+    "timezone": "Časy jsou uvedeny v pásmu {{timezone}}",
+    "reminderTime": "Čas připomínky"
   }
 }

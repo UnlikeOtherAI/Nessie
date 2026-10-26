@@ -36,6 +36,8 @@ export const CommsTaskDetailPage = () => {
   const [title, setTitle] = useState('')
   const [due, setDue] = useState('')
   const [reminder, setReminder] = useState(true)
+  const [reminderTime, setReminderTime] = useState('')
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const [assignee, setAssignee] = useState(me?.user.id ?? '')
   const [reason, setReason] = useState('')
   const action = params.get('action')
@@ -45,9 +47,10 @@ export const CommsTaskDetailPage = () => {
     event.preventDefault()
     if (!ref || !due) return
     const dueDate = new Date(due).toISOString()
+    const remindAt = reminder ? new Date(reminderTime || due).toISOString() : null
     const saved = await write.mutateAsync(isNew
-      ? { create: { title, dueDate, remindAt: reminder ? dueDate : null, assigneeUserId: assignee, clientReference: ref } }
-      : { id: taskId!, change: { action: 'reschedule', dueDate, remindAt: reminder ? dueDate : null,
+      ? { create: { title, dueDate, remindAt, assigneeUserId: assignee, clientReference: ref } }
+      : { id: taskId!, change: { action: 'reschedule', dueDate, remindAt,
           ...(reason ? { reason } : {}) } })
     setParams(previous => { const next = new URLSearchParams(previous); next.delete('action'); return next })
     void navigate(clientTaskPath(saved.task.id), { replace: true })
@@ -60,6 +63,7 @@ export const CommsTaskDetailPage = () => {
   return <div className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={isNew ? t('tasks.add') : item?.task.title ?? t('tasks.title')} onBack={back} />
     <PageBody><div className="grid max-w-3xl gap-4">
+      <p className="text-sm text-[color:var(--tx3)]">{t('tasks.timezone', { timezone })}</p>
       {ref ? <Link to={crmRecordPath({ ...ref, kind: 'objects' }, ref.recordId)}>
         {record.data?.record.displayName ?? item?.clientLabel ?? t('tasks.openRecord')}</Link> : null}
       {write.isError ? <Notice tone="danger">{t('tasks.saveFailed')}</Notice> : null}
@@ -71,9 +75,10 @@ export const CommsTaskDetailPage = () => {
           <p>{t('tasks.reminder')}: {item.task.remindAt ? new Date(item.task.remindAt).toLocaleString() : t('tasks.none')}</p>
           {closed ? <p>{t(item.task.status === 'done' ? 'tasks.completed' : 'tasks.cancelled')}</p> :
             !action ? <div className="flex flex-wrap gap-2">
-              <button className="admin-button admin-button-primary" onClick={() => void finish('complete')}>{t('tasks.done')}</button>
+              <button className="admin-button admin-button-primary" onClick={() => void finish('complete').catch(() => undefined)}>{t('tasks.done')}</button>
               <button className="admin-button admin-button-secondary" onClick={() => {
                 setDue(localTime(item.task.dueDate)); setReminder(Boolean(item.task.remindAt))
+                setReminderTime(localTime(item.task.remindAt))
                 setParams(previous => { const next = new URLSearchParams(previous); next.set('action', 'reschedule'); return next })
               }}>{t('tasks.reschedule')}</button>
               <button className="admin-button admin-button-secondary" onClick={() => setParams(previous => {
@@ -82,7 +87,7 @@ export const CommsTaskDetailPage = () => {
             </div> : null}
         </div> : null}
       </QueryState> : null}
-      {editing && ref ? <form className="grid gap-4" onSubmit={event => void save(event)}>
+      {editing && ref ? <form className="grid gap-4" onSubmit={event => void save(event).catch(() => undefined)}>
         {isNew ? <><FormField label={t('tasks.nextStep')}><Input required value={title}
           onChange={event => setTitle(event.target.value)} /></FormField>
           <RecipientBar agents={[]} users={people.data ?? []} token={token} closeAfterSelection
@@ -90,9 +95,11 @@ export const CommsTaskDetailPage = () => {
             recipients={assignee ? [{ kind: 'user', id: assignee }] : []}
             onChange={rows => setAssignee(rows.at(-1)?.id ?? '')} /></> : null}
         <FormField label={t('tasks.newDate')}><Input required type="datetime-local" value={due}
-          onChange={event => setDue(event.target.value)} /></FormField>
+          onChange={event => { setDue(event.target.value); if (!reminderTime) setReminderTime(event.target.value) }} /></FormField>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={reminder}
           onChange={event => setReminder(event.target.checked)} />{t('tasks.remindOnDate')}</label>
+        {reminder ? <FormField label={t('tasks.reminderTime')}><Input required type="datetime-local"
+          value={reminderTime || due} onChange={event => setReminderTime(event.target.value)} /></FormField> : null}
         {!isNew ? <FormField label={t('tasks.reason')}><Textarea value={reason}
           onChange={event => setReason(event.target.value)} /></FormField> : null}
         <button className="admin-button admin-button-primary justify-self-start" disabled={write.isPending || !assignee}>
@@ -100,7 +107,7 @@ export const CommsTaskDetailPage = () => {
       </form> : action === 'cancel' && item && !closed ? <div className="grid gap-3">
         <FormField label={t('tasks.reason')}><Textarea value={reason} onChange={event => setReason(event.target.value)} /></FormField>
         <button className="admin-button admin-button-primary justify-self-start" disabled={write.isPending}
-          onClick={() => void finish('cancel')}>{t('tasks.confirmCancel')}</button>
+          onClick={() => void finish('cancel').catch(() => undefined)}>{t('tasks.confirmCancel')}</button>
       </div> : null}
       {item?.history.length ? <section className="grid gap-2"><h2>{t('tasks.history')}</h2>
         {item.history.filter(event => ['created', 'schedule_changed', 'status_changed'].includes(event.eventType)).map(event =>

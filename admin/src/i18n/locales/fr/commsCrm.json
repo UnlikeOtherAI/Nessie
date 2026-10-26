@@ -1111,7 +1111,7 @@
     "due": "Échéance",
     "newDate": "Nouvelle date",
     "reminder": "Rappel",
-    "remindOnDate": "Rappeler la tâche à la personne assignée à cette date",
+    "remindOnDate": "Définir un rappel",
     "none": "Aucun",
     "reason": "Motif (facultatif)",
     "done": "Marquer comme terminée",
@@ -1142,6 +1142,8 @@
       "cancelled": "Annulée",
       "failed": "Échouée",
       "awaiting_approval": "En attente d’approbation"
-    }
+    },
+    "timezone": "Heures affichées dans le fuseau {{timezone}}",
+    "reminderTime": "Heure du rappel"
   }
 }

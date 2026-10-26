@@ -1111,7 +1111,7 @@
     "due": "Scadenza",
     "newDate": "Nuova data",
     "reminder": "Promemoria",
-    "remindOnDate": "Ricorda l’attività alla persona assegnata in questa data",
+    "remindOnDate": "Imposta un promemoria",
     "none": "Nessuno",
     "reason": "Motivo (facoltativo)",
     "done": "Segna come completata",
@@ -1142,6 +1142,8 @@
       "cancelled": "Annullata",
       "failed": "Non riuscita",
       "awaiting_approval": "In attesa di approvazione"
-    }
+    },
+    "timezone": "Orari nel fuso {{timezone}}",
+    "reminderTime": "Ora del promemoria"
   }
 }
