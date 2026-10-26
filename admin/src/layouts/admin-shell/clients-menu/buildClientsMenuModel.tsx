@@ -403,6 +403,7 @@ export const buildClientsMenuModel = ({
             '/comms/dashboard',
             section === 'dashboard',
           ),
+          page('tasks', t.comms('navigation.tasks'), 'checklist', '/comms/tasks', pathname.startsWith('/comms/tasks')),
         ],
         status: 'ready',
       },

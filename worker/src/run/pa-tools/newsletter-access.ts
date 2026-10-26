@@ -1,3 +1,4 @@
+import { assertTeamWriteDestination } from './team-write-destination.js'
 import { NEWSLETTER_FOLLOW_UP_TOOL_IDS, NEWSLETTER_TOOL_IDS } from '@nessie/runtime'
 import {
   NEWSLETTER_ACTIVITY_EVENT,
@@ -12,7 +13,6 @@ import {
   type NewsletterTeamScope,
 } from '@nessie/team-admin'
 
-import { subtractImpliedScopes } from '../execute/disclosure-basis.js'
 import { internalEventRunOf } from '../execute/internal-event-run-setup.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -147,9 +147,5 @@ export const assertNewsletterWriteDestination = (
   context: BuiltinToolRuntimeContext,
   scope: NewsletterTeamScope,
 ): void => {
-  const beyond = subtractImpliedScopes(context.consumedSources?.list() ?? [], [
-    { scopeId: scope.organizationId, scopeType: 'organization' },
-    { scopeId: scope.teamId, scopeType: 'team' },
-  ])
-  if (beyond.length > 0) throw new Error(NEWSLETTER_RESTRICTED_SOURCES)
+  assertTeamWriteDestination(context, scope, NEWSLETTER_RESTRICTED_SOURCES)
 }

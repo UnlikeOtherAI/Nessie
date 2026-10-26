@@ -9,8 +9,8 @@ import { sendCustomerProviderError } from './customer-read.js'
 import type { RouteDeps } from '../types.js'
 
 /** Internal worker transport. The browser routes retain their human-only gate. */
-export const registerCommsContactAgentRoute = (app: FastifyInstance, deps: RouteDeps): void => {
-  const execute = createCommsContactAgentOperation(deps)
+export const registerCommsContactAgentRoute = (app: FastifyInstance, deps: RouteDeps,
+  execute = createCommsContactAgentOperation(deps)): void => {
   app.post(COMMS_CONTACT_AGENT_INTERNAL_PATH, {
     config: { public: true },
     preValidation: async (request, reply) => {

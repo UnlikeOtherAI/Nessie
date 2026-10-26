@@ -325,3 +325,7 @@ or a team-choice requirement replaces old choices. An access refusal hides
 old choices in every consumer, including dropdowns. A metadata 401, 403 or 404
 shows an access-denied note without Retry, while preserving the disclosure
 doorway. Transient stage failures distinguish a failed refresh from a cold read.
+
+Operational next steps and their person assignments, optional reminders, history,
+Tasks home and per-record doorway follow [client next steps](client-next-steps.md).
+CRM record values remain provider-owned.

@@ -14,6 +14,7 @@ import {
   CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID,
   CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
   CLIENTS_TEXT_TOOL_ID,
+  CLIENTS_TASKS_TOOL_ID,
   CLIENTS_TOOL_IDS,
   TOOL_CATALOG_NAME,
   type ToolCatalog,
@@ -38,7 +39,7 @@ import { resolveAgentTools } from '../src/run/tool-policy.js'
 
 const definitions = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, tool]))
 const allowEverything = Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, true]))
-const personOnlyClients = new Set([CLIENTS_TEXT_TOOL_ID, CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
+const personOnlyClients = new Set([CLIENTS_TASKS_TOOL_ID, CLIENTS_TEXT_TOOL_ID, CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
   CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID, CLIENTS_IDENTITY_ASSIGN_TOOL_ID,
   CLIENTS_AFFILIATION_PREPARE_TOOL_ID, CLIENTS_AFFILIATION_CREATE_TOOL_ID,
   CLIENTS_AFFILIATION_CONFIRM_TOOL_ID, CLIENTS_CRM_SUGGESTIONS_TOOL_ID,
@@ -151,6 +152,7 @@ test('an agent with no Clients channel is offered none of the Clients tools', as
   const { names } = await assemble({ clientsReply: false, clientsChannels: false })
   assert.deepEqual(CLIENTS_TOOL_IDS.filter((id) => names.includes(id)), [])
   assert.ok(names.includes('web_search'), 'only the Clients tools are withheld')
+  assert.ok(names.includes(CLIENTS_TASKS_TOOL_ID), 'explicit internal Task grant needs no outbound channel')
 })
 
 test('authorization refuses by name on a customer\'s wake, whatever view offered the tool', () => {
