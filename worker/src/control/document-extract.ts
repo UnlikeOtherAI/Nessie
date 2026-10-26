@@ -5,6 +5,7 @@ import { documentSourceKey, documentTextSections } from '@nessie/knowledge'
 import { DOCUMENT_MAX_CHARACTERS, DOCUMENT_READER_REVISION, DOCUMENT_SOURCE_MAX_BYTES, type DocumentExtractJobPayload } from '@nessie/schemas'
 import { withDocumentFile } from '../documents/source.js'
 import { readDocumentInSections } from '../documents/section-reader.js'
+import { isStreamingSpreadsheet } from '../documents/spreadsheet-xml.js'
 import { assertDocumentRequestActive, DocumentRequestStopped, documentSectionOcr } from '../documents/section-source-access.js'
 import { recoverPreparedDocumentIndexes } from '../documents/index-recovery.js'
 
@@ -52,7 +53,7 @@ export const executeDocumentExtractJob = async (
     if (file.organizationId !== payload.organizationId || documentSourceKey(file) !== extraction.sourceKey) {
       throw new Error('Document source changed; prepare its current version.')
     }
-    if (/\.(xlsx|xlsm)$/i.test(file.filename) && extraction.revision !== DOCUMENT_READER_REVISION) {
+    if (isStreamingSpreadsheet(file.filename, file.mime) && extraction.revision !== DOCUMENT_READER_REVISION) {
       throw new Error('This spreadsheet preview uses an older reader. Reopen the document to prepare its current preview.')
     }
     const opened = await deps.fileService.openStream(file.id, file.organizationId)
