@@ -70,7 +70,7 @@
     "test:disclosure-authority": "node --test --test-concurrency=1 --import tsx test/disclosure-access.test.ts test/disclosure-grants.test.ts test/saved-actor-authority-postgres.test.ts",
     "test:sso-consumer-fixtures": "node --test --test-concurrency=1 --import tsx test/deepcrm-mcp-identity-agent.test.ts test/private-ticket-owner-grant.test.ts",
     "test:chat-attachment-docs": "node --test --test-concurrency=1 --import tsx test/file-service-transfer.test.ts test/file-service-strip-metadata.test.ts",
-    "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-visibility-db.test.ts test/disclosure-access.test.ts test/disclosure-predicate.test.ts test/disclosure-grants.test.ts test/disclosure-reply-basis.test.ts",
+    "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-visibility-db.test.ts test/agent-access-unavailable.test.ts test/disclosure-access.test.ts test/disclosure-predicate.test.ts test/disclosure-grants.test.ts test/disclosure-reply-basis.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx test/realtime-owner-team.test.ts test/realtime-team-replay-postgres.test.ts test/realtime-replay-truncation.test.ts test/mention-people.test.ts"
   },
   "dependencies": {
