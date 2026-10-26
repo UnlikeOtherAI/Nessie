@@ -6,13 +6,25 @@ import type {
   AgentEffort,
   AgentAvatarBackgroundColor,
   AgentConversationRecord,
+  RestoreAgentCoreDocumentBodySchema,
 } from '@nessie/schemas'
+import type { z } from 'zod'
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from './keys'
 import { refreshAgentRecord } from './record-realtime'
 import { channelKeys } from '../channels/keys'
 import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+
+export const useRestoreAgentCoreDocument = (agentId: string) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: z.infer<typeof RestoreAgentCoreDocumentBodySchema>) =>
+      apiClient.post<void>(`/api/agents/${agentId}/core-documents/restore`, input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: agentKeys.documents(agentId) }),
+  })
+}
 
 export const useCreateAgent = () => {
   const apiClient = useApiClient()

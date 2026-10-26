@@ -79,8 +79,19 @@ Upload, ticket-file and spreadsheet snapshot rollback use that same guard:
 a lost publication acknowledgement must not free a committed source. Explicit
 whole-page purge and compensating transfer/archive removal retain their owned
 page/version cleanup semantics.
-An instruction-read failure leaves the agent editor closed with an explicit
-Retry, so it cannot initialize empty fields over an unreadable published core.
+An instruction-read failure fences only the Instructions editor, with an
+explicit Retry. Navigation, Activity and other tabs remain reachable, and
+settings saves cannot send instruction fields until the canonical pair is read.
+A retained historical archive is a distinct `restore_required` state. The
+Instructions tab offers **Restore required file** only after the ordinary home
+and exact published-version read checks and canonical human field authority.
+`POST /api/agents/:id/core-documents/restore` accepts the role, page ID and
+expected published version. It rechecks the original human authority under
+canonical source-policy/page locks, restores only that archived mapped page,
+and retains its IDs, versions, disclosure lineage and snapshots. Same-version
+repeats are idempotent; stale references conflict. Reads never unarchive a page,
+and soft-deleted pages are not restorable through this action. A subsequent
+normal read can repair a provably empty missing source as described above.
 
 Worker instruction admission runs inside the execution failure boundary, before
 dispatch, and preserves the run's existing source provenance. An unrecoverable
@@ -90,7 +101,8 @@ job. The existing worker progress sweep admits one normal execution job for
 that exact missing-Markdown error, only when the run has no start, executor,
 admitted core, Stop request or live starter. It locks and rechecks the run,
 preserves the original dead job and typed request, and uses a deterministic
-recovery key. Normal admission revalidates the original author's current
+recovery key. Archived/deleted mapped pages and deleted homes, including a
+child’s parent source, leave the recovery key unused until human repair. Normal admission revalidates the original author's current
 authority; the sweep grants none. It does not retry work with possible effects.
 
 An authorized person may edit and publish a core Markdown revision through the
