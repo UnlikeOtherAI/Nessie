@@ -180,7 +180,7 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
     )
   }
 
-  if ((!builtIn && documents.isPending) || (modelOnly && funding.isPending)) {
+  if ((!builtIn && (documents.isPending || documents.isPlaceholderData)) || (modelOnly && funding.isPending)) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <AgentPageHeader agent={agent} builtIn={builtIn} canEdit={canEdit} onBack={onBack} />
