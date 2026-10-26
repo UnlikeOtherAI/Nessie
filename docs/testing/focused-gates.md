@@ -816,14 +816,15 @@ evidence; see [browser suites](browser-suites.md).
 
 ## Conversation project billing scope
 
-Run `test:run-billing-origin` through Turbo on `@nessie/db`, `@nessie/runtime`
-`@nessie/worker` and `@nessie/api` with an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the
-hosted test encryption ring. The database admission cases distinguish the
-session, agent and conversation projects, cover uncapped and capped admissions
-and project-free Clients rooms, refuse five first-admission scope mismatches,
-and preserve actor/UOA authority and restart
-roots. Worker cases cover orchestration, continuations and agent conversation
-launches with the full admission-scope fixture. Runtime cases refuse organization, team, project, UOA-team and owner
-mismatches and prove immutable physical/root origins. API cases exercise the
-existing Restart doorway with an ambient session project and retain the failed
-run; this is new admission, never a replay or rewrite of the terminal queue job.
+Run `test:run-billing-origin` through Turbo on `@nessie/db`, `@nessie/runtime`,
+`@nessie/worker` and `@nessie/api` with an exclusive migrated `DATABASE_URL`,
+`TZ=UTC` and the hosted test encryption ring. The database admission cases
+distinguish session, agent and conversation projects, cover uncapped and capped
+admissions and project-free Clients rooms, and refuse five first-admission
+scope mismatches. They preserve actor/UOA authority and restart roots. Worker
+cases cover orchestration, continuations and agent conversation launches with
+the full admission-scope fixture. Runtime cases refuse organization, team,
+project, UOA-team and owner mismatches and prove immutable physical/root origins.
+API cases exercise the existing Restart doorway with an ambient session project
+and retain the failed run; this is new admission, never a replay or rewrite of
+the terminal queue job.
