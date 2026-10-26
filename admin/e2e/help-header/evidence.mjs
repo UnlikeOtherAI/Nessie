@@ -11,7 +11,7 @@ const before = new Set(await readdir(resolve(root, 'before')))
 const after = (await readdir(resolve(root, 'after'))).filter((name) => /^after-.*\.png$/.test(name))
 const groups = new Map()
 for (const name of after) {
-  const match = /^after-(.*)-(1280|390)-(closed|overflow|open|chat)\.png$/.exec(name)
+  const match = /^after-(.*)-(1280|390)-(closed|overflow|open|chat|loading|refused|help|recovered|reply|closed-again|reopened)\.png$/.exec(name)
   if (!match) continue
   const key = `${match[1]}-${match[2]}`
   if (!groups.has(key)) groups.set(key, { screen: match[1], width: Number(match[2]), states: new Set() })
@@ -21,7 +21,8 @@ const browser = await launchBrowser()
 try {
   for (const [key, { screen, width, states }] of groups) {
     const cells = []
-    for (const state of ['closed', 'overflow', 'open', 'chat'].filter((state) => states.has(state))) {
+    for (const state of ['closed', 'overflow', 'open', 'loading', 'refused', 'help', 'recovered',
+      'chat', 'reply', 'closed-again', 'reopened'].filter((state) => states.has(state))) {
       for (const phase of ['before', 'after']) {
         const name = `${phase}-${screen}-${width}-${state}.png`
         const available = phase === 'after' || before.has(name)

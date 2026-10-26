@@ -901,7 +901,8 @@ content as a drawer with a scrim. Closing it is remembered per page
 the local doorway to `ScreenHeader`, which owns exactly one Help/chat action
 at the far right of its title row. The measured overflow can move it into More
 on narrow bars. Never render another Help button in the body or tabs.
-With the site agent enabled every screen offers Chat; the shared rail shows
+Every admitted application screen offers Chat, including while its helper is
+connecting or needs a retry; availability must never remove the doorway. The shared rail shows
 the Help/Chat switch only when that page supplies written guidance. Pages
 without guidance open Chat directly, without an empty Help panel. The rail is rendered once, in
 whichever home the viewport gives it, so its heading exists a single time in
