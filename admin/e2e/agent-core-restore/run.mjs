@@ -38,6 +38,7 @@ const userIds = []
 let wire
 let server
 let browser
+let currentPage
 try {
   const org = await prisma.organization.create({ data: { name: `Restore browser ${randomUUID()}` } })
   organizationId = org.id
@@ -170,9 +171,10 @@ try {
       return route.fallback()
     })
     const page = await context.newPage()
+    currentPage = page
     page.setDefaultTimeout(20_000)
     const errors = []
-    page.on('pageerror', error => errors.push(String(error)))
+    page.on('pageerror', error => { errors.push(String(error)); console.error(String(error)) })
     const capture = async state => {
       await page.waitForTimeout(300)
       const file = `${label}-${width}-${state}.png`
@@ -247,6 +249,10 @@ try {
   await writeFile(resolve(output, `${label}-manifest.json`), JSON.stringify({ sourceRevision, label,
     baseRevision: '483a1cd044577d389ae346e5b4d22aa60f5e7cab', captures }, null, 2))
 } catch (error) {
+  if (currentPage && !currentPage.isClosed()) {
+    console.error((await currentPage.locator('body').innerText()).slice(0, 4000))
+    await currentPage.screenshot({ path: resolve(output, `${label}-failed.png`), fullPage: true })
+  }
   if (server) console.error(server.output().slice(-3500))
   throw error
 } finally {
