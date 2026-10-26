@@ -156,7 +156,7 @@ test('spreadsheet readers refuse duplicate paths, DOCTYPE, invalid string indexe
     spreadsheetParts(`<row r="1"><c r="A1" t="inlineStr"><is><t>${'x'.repeat(140_000)}</t></is></c></row>`),
   ]
   for (const parts of cases) await assert.rejects(collect(spreadsheetZip(parts), 'invalid.xlsx'),
-    /unsafe|DOCTYPE|Invalid spreadsheet string index|processing limit/)
+    /unsafe|doctype|Invalid spreadsheet string index|processing limit/i)
 })
 
 test('scratch files are outside the checkout and removed after success, rejection and abort', async () => {
