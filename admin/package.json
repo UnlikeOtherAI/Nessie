@@ -161,6 +161,7 @@
     "test:e2e:document-window": "node e2e/document-window/run.mjs",
     "test:e2e:ios-nav-bar": "node e2e/ios-nav-bar/run.mjs",
     "test:e2e:knowledge-markdown": "node e2e/knowledge-markdown/run.mjs",
+    "test:e2e:knowledge-markdown-layout": "node e2e/knowledge-markdown/layout.mjs",
     "test:e2e:knowledge-html": "node e2e/knowledge-html/run.mjs",
     "test:e2e:knowledge-html-visual": "node e2e/knowledge-html/visual.mjs",
     "test:e2e:knowledge-backlinks": "node e2e/knowledge-backlinks/run.mjs",
