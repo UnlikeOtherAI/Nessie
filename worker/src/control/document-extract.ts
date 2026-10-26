@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { FileService, LedgerIdentityService } from '@nessie/runtime'
 import { documentSourceKey, documentTextSections } from '@nessie/knowledge'
-import { DOCUMENT_MAX_CHARACTERS, DOCUMENT_SOURCE_MAX_BYTES, type DocumentExtractJobPayload } from '@nessie/schemas'
+import { DOCUMENT_MAX_CHARACTERS, DOCUMENT_READER_REVISION, DOCUMENT_SOURCE_MAX_BYTES, type DocumentExtractJobPayload } from '@nessie/schemas'
 import { withDocumentFile } from '../documents/source.js'
 import { readDocumentInSections } from '../documents/section-reader.js'
 import { assertDocumentRequestActive, DocumentRequestStopped, documentSectionOcr } from '../documents/section-source-access.js'
@@ -51,6 +51,9 @@ export const executeDocumentExtractJob = async (
   try {
     if (file.organizationId !== payload.organizationId || documentSourceKey(file) !== extraction.sourceKey) {
       throw new Error('Document source changed; prepare its current version.')
+    }
+    if (/\.(xlsx|xlsm)$/i.test(file.filename) && extraction.revision !== DOCUMENT_READER_REVISION) {
+      throw new Error('This spreadsheet preview uses an older reader. Reopen the document to prepare its current preview.')
     }
     const opened = await deps.fileService.openStream(file.id, file.organizationId)
     if (!opened) throw new Error('Stored document bytes are unavailable.')
