@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
+import pg from 'pg'
+import { updateAgentRecord } from '../../packages/team-admin/src/agent-update.js'
+import { ensureAgentDocsSpace } from '@nessie/knowledge'
 import { ReferencedAttachmentError } from '@nessie/runtime'
 import { emailReplyFixture } from '../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { registerKnowledgeBaseAttachmentRoutes } from '../src/routes/knowledge-base-attachments.js'
@@ -55,4 +58,49 @@ dbTest('drawer files exclude saved sources and deleting a source returns a usefu
   const removed = await app.inject({ method: 'DELETE', url: `/api/knowledge-base/attachments/${drawer.id}` })
   assert.equal(removed.statusCode, 204, removed.body)
   assert.deepEqual(deletions, [drawer.id])
+})
+
+dbTest('an authorized agent rename notifies its existing Documents home without changing its audience', async t => {
+  const f = await emailReplyFixture(t)
+  const agent = await f.prisma.agent.create({ data: { organizationId: f.org.id, ownerUserId: f.owner.id,
+    teamId: f.team.id, projectId: f.project.id, name: 'sales agent' } })
+  const { spaceId } = await ensureAgentDocsSpace(f.prisma, { agentId: agent.id, agentName: agent.name,
+    organizationId: f.org.id, projectId: f.project.id })
+  const home = await f.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: spaceId } })
+  const listener = new pg.Client({ connectionString: process.env.DATABASE_URL })
+  await listener.connect()
+  t.after(() => listener.end())
+  await listener.query('LISTEN nessie_realtime')
+  const notices: Array<{ scopes: unknown[]; message: { event: string; data: { kind: string; id: string } } }> = []
+  listener.on('notification', notification => {
+    try {
+      const event = JSON.parse(notification.payload ?? '') as typeof notices[number]
+      if (event.message?.event === 'directory.updated' && event.message.data.kind === 'knowledge-space'
+        && event.message.data.id === spaceId) notices.push(event)
+    } catch { /* A barrier token is not a directory message. */ }
+  })
+  const barrier = async () => {
+    const token = randomUUID()
+    const arrived = new Promise<void>(resolve => {
+      const onNotice = (notice: pg.Notification) => {
+        if (notice.payload !== token) return
+        listener.off('notification', onNotice)
+        resolve()
+      }
+      listener.on('notification', onNotice)
+    })
+    await listener.query('SELECT pg_notify($1,$2)', ['nessie_realtime', token])
+    await arrived
+  }
+  const actor = { organizationId: f.org.id, userId: f.owner.id, teamId: f.team.id, sourceActor: f.actor }
+  await updateAgentRecord(f.prisma, agent.id, actor, { organizationId: f.org.id, name: 'The Sales Guy' })
+  await barrier()
+  assert.equal(notices.length, 1)
+  assert.deepEqual(notices[0].message.data, { kind: 'knowledge-space', id: spaceId })
+  assert.deepEqual(notices[0].scopes, [{ kind: 'team', organizationId: f.org.id, teamId: f.team.id }])
+  const renamed = await f.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: spaceId } })
+  assert.deepEqual(renamed, { ...home, name: 'The Sales Guy — Documents', updatedAt: renamed.updatedAt })
+  await updateAgentRecord(f.prisma, agent.id, actor, { organizationId: f.org.id, name: 'The Sales Guy' })
+  await barrier()
+  assert.equal(notices.length, 1, 'an unchanged name emits no duplicate home event')
 })
