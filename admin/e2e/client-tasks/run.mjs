@@ -213,7 +213,7 @@ try {
       await page.getByText('Reminder: None', { exact: true }).waitFor()
       await take(page, width, 'saved-no-reminder')
       data.setPaging(true)
-      await page.goto(`${adminUrl}/comms/tasks`)
+      await page.goto(`${adminUrl}/comms/tasks?assignee=all`)
       await page.getByRole('button', { name: 'Next page', exact: true }).waitFor()
       await take(page, width, 'empty-page-with-next')
       await page.getByRole('button', { name: 'Next page', exact: true }).click()
