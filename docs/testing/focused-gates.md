@@ -195,6 +195,7 @@ epoch retirement; see [the pilot guide](site-agent-pilot.md). Its unit policy ca
 are included in the admin's existing `test:site-agents` gate.
 Helper availability and origin recovery use API `test:helper-drawer` through
 Turbo and the existing admin `test:site-agents`/`test:ui:site-agents` gates.
+The admin gate includes entry-document CSP and facade query-key invariants.
 `site-agent-surface.test.ts` verifies canonical/tenant origins, unrelated-site
 refusal, tombstones, bootstrap and exact frame policy. The local
 `test:e2e:helper-availability` journey covers header entry, loading, refusal,

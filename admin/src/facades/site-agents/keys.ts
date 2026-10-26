@@ -5,5 +5,6 @@ export const siteAgentKeys = {
   list: (teamId: string) => [...siteAgentKeys.installations(), teamId, 'list'] as const,
   detail: (teamId: string, id: string) => [...siteAgentKeys.installations(), teamId, id] as const,
   pilot: () => [...siteAgentKeys.all, 'pilot'] as const,
-  embed: (publicId: string) => [...siteAgentKeys.all, 'embed', publicId] as const,
+  embed: (publicId: string, hostOrigin?: string | null) =>
+    [...siteAgentKeys.all, 'embed', publicId, hostOrigin ?? null] as const,
 }
