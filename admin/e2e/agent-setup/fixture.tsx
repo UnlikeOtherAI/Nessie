@@ -239,7 +239,7 @@ await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
-      <ApiClientProvider client={params.get('memories') === '1' ? withMemoryAnswers(client)
+      <ApiClientProvider client={params.get('memories') === '1' ? withMemoryAnswers(withModelAccountAnswers(client))
         : navigationJourney ? withModelAccountAnswers(client) : client}>
         <SignedIn>
           <AgentIdentityProvider>
