@@ -4,7 +4,7 @@ import { KnowledgeInferenceOriginSchema } from './content-indexing-jobs.js'
 
 export const DOCUMENT_EXTRACT_TOPIC = 'document.extract'
 export const DOCUMENT_INDEX_TOPIC = 'document.index'
-export const DOCUMENT_READER_REVISION = 'sections-v1'
+export const DOCUMENT_READER_REVISION = 'sections-v2'
 
 export const DocumentSourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('knowledge'), pageId: z.string().uuid(), versionId: z.string().uuid(),

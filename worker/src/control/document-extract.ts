@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { FileService, LedgerIdentityService } from '@nessie/runtime'
 import { documentSourceKey, documentTextSections } from '@nessie/knowledge'
 import { DOCUMENT_MAX_CHARACTERS, DOCUMENT_SOURCE_MAX_BYTES, type DocumentExtractJobPayload } from '@nessie/schemas'
-import { readDocumentBytes } from '../documents/source.js'
+import { withDocumentFile } from '../documents/source.js'
 import { readDocumentInSections } from '../documents/section-reader.js'
 import { assertDocumentRequestActive, DocumentRequestStopped, documentSectionOcr } from '../documents/section-source-access.js'
 import { recoverPreparedDocumentIndexes } from '../documents/index-recovery.js'
@@ -54,9 +54,8 @@ export const executeDocumentExtractJob = async (
     }
     const opened = await deps.fileService.openStream(file.id, file.organizationId)
     if (!opened) throw new Error('Stored document bytes are unavailable.')
-    const bytes = await readDocumentBytes(opened.stream, DOCUMENT_SOURCE_MAX_BYTES)
     const recognize = documentSectionOcr(prisma, payload, file.id, deps.ledgerIdentity, deps.signal)
-    await readDocumentInSections({ bytes, filename: file.filename, mime: file.mime,
+    await withDocumentFile(opened.stream, DOCUMENT_SOURCE_MAX_BYTES, path => readDocumentInSections({ path, filename: file.filename, mime: file.mime,
       startPage: extraction.processedPages, skipSections: extraction.totalSections }, async message => {
       await fence()
       if (message.kind === 'info') {
@@ -83,7 +82,7 @@ export const executeDocumentExtractJob = async (
         await prisma.documentExtraction.updateMany({ where: { id: extraction.id, claimToken },
           data: { status: 'ready', error: null, claimToken: null } })
       }
-    }, deps.signal)
+    }, deps.signal), deps.signal)
     await recoverPreparedDocumentIndexes(prisma, payload, file.id)
   } catch (error) {
     await prisma.documentExtraction.updateMany({ where: { id: extraction.id, claimToken }, data: {

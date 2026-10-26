@@ -1,10 +1,14 @@
 import { PDFDocument } from 'pdf-lib'
+import { readFile } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
 import { documentTextSections } from '@nessie/knowledge'
 import { classifyUpload, DOCUMENT_MAX_CHARACTERS, DOCUMENT_MAX_PAGES } from '@nessie/schemas'
 import { readOfficeFormat } from './office-format-reader.js'
 import { openPdfDocument, renderPageText, substantialPdfImage } from '../pdf-text.js'
+import { readSpreadsheetSections } from './spreadsheet-sections.js'
+import { createSectionTextWriter } from './section-text-writer.js'
 
-type Input = { bytes: Buffer; filename: string; mime: string; startPage: number; skipSections: number }
+type Input = { path: string; filename: string; mime: string; startPage: number; skipSections: number }
 
 const emit = (message: Record<string, unknown>): Promise<void> => new Promise((resolve, reject) => {
   process.once('message', ack => ack === 'continue' ? resolve() : reject(new Error('Reader stopped.')))
@@ -13,9 +17,28 @@ const emit = (message: Record<string, unknown>): Promise<void> => new Promise((r
 
 const read = async (input: Input): Promise<void> => {
   const kind = classifyUpload(input.filename, input.mime)
+  if (/\.(xlsx|xlsm)$/i.test(input.filename) || [
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-excel.sheet.macroEnabled.12',
+  ].includes(input.mime)) {
+    const writer = createSectionTextWriter(input.skipSections, sections => emit({ kind: 'sections', sections }))
+    await readSpreadsheetSections(input.path, writer.write)
+    await writer.finish()
+    await emit({ kind: 'done' })
+    return
+  }
+  if (kind === 'text') {
+    const writer = createSectionTextWriter(input.skipSections, sections => emit({ kind: 'sections', sections }))
+    const decoder = new TextDecoder()
+    for await (const chunk of createReadStream(input.path)) await writer.write(decoder.decode(chunk as Buffer, { stream: true }))
+    await writer.write(decoder.decode())
+    await writer.finish()
+    await emit({ kind: 'done' })
+    return
+  }
+  const bytes = await readFile(input.path)
   if (kind !== 'pdf') {
-    const text = kind === 'text' ? input.bytes.toString('utf8')
-      : await readOfficeFormat(input.bytes, input.filename, input.mime,
+    const text = await readOfficeFormat(bytes, input.filename, input.mime,
         { maxCharacters: DOCUMENT_MAX_CHARACTERS, allRows: true })
     if (text.length > DOCUMENT_MAX_CHARACTERS) throw new Error('Document text exceeds the processing limit.')
     if (!text.trim()) { await emit({ kind: 'done' }); return }
@@ -30,7 +53,7 @@ const read = async (input: Input): Promise<void> => {
     await emit({ kind: 'done' })
     return
   }
-  const pdf = await openPdfDocument(input.bytes)
+  const pdf = await openPdfDocument(bytes)
   let splitter: PDFDocument | undefined
   try {
     if (pdf.numPages > DOCUMENT_MAX_PAGES) throw new Error('PDF exceeds the 25000-page processing limit.')
@@ -44,7 +67,7 @@ const read = async (input: Input): Promise<void> => {
       const ocr = !text.trim() || image || (text.match(/\uFFFD/g)?.length ?? 0) > text.length * 0.05
       let ocrBytes: Buffer | undefined
       if (ocr) {
-        splitter ??= await PDFDocument.load(input.bytes)
+        splitter ??= await PDFDocument.load(bytes)
         const target = await PDFDocument.create()
         target.setCreationDate(new Date(0))
         target.setModificationDate(new Date(0))
