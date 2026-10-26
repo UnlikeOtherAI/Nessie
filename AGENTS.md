@@ -859,7 +859,7 @@ before writing code here.
 ## Agent memories — one view, read as the person looking
 
 What an agent learned lives in remember.ninja and is shown, corrected and
-forgotten beside its documents (Documents | Memories) as the person looking,
+forgotten in its profile’s Memories tab (Admin → Agents) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
 callback answers from the same gate, statelessly. Maintenance fences bind the

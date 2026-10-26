@@ -85,7 +85,8 @@
       "settings": "Its name, role, model, effort, credit budgets, voice, ownership and to-dos.",
       "subAgents": "inspect the specialist structure; continue in chat to design and save a team",
       "todos": "Create, review, and manage this agent’s to-dos and reusable templates.",
-      "skills": "choose the skills this agent may use"
+      "skills": "choose the skills this agent may use",
+      "memories": "What this agent remembers with you or for the team."
     },
     "continueFailedBody": "The draft stays here; try again.",
     "continueFailedTitle": "Could not continue in chat",
@@ -214,7 +215,8 @@
     "settings": "Settings",
     "subAgents": "Sub-agents",
     "todos": "To-dos",
-    "skills": "Skills"
+    "skills": "Skills",
+    "memories": "Memories"
   },
   "proposal": {
     "body": "The assistant changed {{fields}}. Nothing is saved until you apply it.",

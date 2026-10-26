@@ -85,7 +85,8 @@
       "settings": "Il suo nome, ruolo, modello, impegno, budget di crediti, voce, proprietà e cose da fare.",
       "subAgents": "esaminare la struttura degli specialisti; continuare in chat per progettare e salvare un team",
       "todos": "Crea, consulta e gestisci le attività e i modelli riutilizzabili di questo agente.",
-      "skills": "scegliere le competenze che questo agente può usare"
+      "skills": "scegliere le competenze che questo agente può usare",
+      "memories": "Ciò che questo agente ricorda del lavoro con te o per il team."
     },
     "continueFailedBody": "La bozza resta qui; riprova.",
     "continueFailedTitle": "Impossibile continuare nella chat",
@@ -214,7 +215,8 @@
     "settings": "Impostazioni",
     "subAgents": "Sottoagenti",
     "todos": "Attività",
-    "skills": "Competenze"
+    "skills": "Competenze",
+    "memories": "Ricordi"
   },
   "proposal": {
     "body": "L’assistente ha modificato: {{fields}}. Non viene salvato nulla finché non lo applichi.",

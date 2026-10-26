@@ -8,7 +8,6 @@ import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
-import { AgentKnowledgeTabs } from './AgentKnowledgeTabs'
 
 const ProjectedCoreDocuments = ({
   documents,
@@ -126,14 +125,7 @@ const AgentDocumentsContent = ({ agent }: { agent: AgentRecord }) => {
 import { useTranslation } from 'react-i18next'
 
 /**
- * The agent's documents, beside its Memories (`AgentKnowledgeTabs`). A
- * built-in agent's operational reads are closed, its memories included, so it
- * keeps its code-owned files alone.
+ * The agent's documents use the shared Knowledge workspace. Memories have
+ * their own tab on the agent profile.
  */
-export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => agent.systemManaged
-  ? <AgentDocumentsContent agent={agent} />
-  : (
-    <AgentKnowledgeTabs agentId={agent.id}>
-      <AgentDocumentsContent agent={agent} />
-    </AgentKnowledgeTabs>
-  )
+export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => <AgentDocumentsContent agent={agent} />
