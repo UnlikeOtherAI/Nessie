@@ -32,6 +32,8 @@ A second bounded pass finds receipts whose inbox projection is absent, even
 when the former sender-admission gate already marked them processed. It queues
 an idempotent receipt recovery job. The normal receipt worker projects and
 publishes its content-free invalidation; publication failure retries that job.
+Missing projections receive at most one fresh repair job per hour, so exhausted
+attempts do not prevent recovery after a later fix or block the next batch.
 Recovery preserves the original receipt, `processedAt`, sender verdict and
 message ID. It never resets or deletes a failed item, reapplies opt-out events,
 wakes a model or sends an SMS. Unique provider-message and private-message keys

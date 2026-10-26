@@ -104,7 +104,8 @@ test('already-processed denials recover without resetting the receipt or the his
     await Promise.all([1, 2].map(() => sweepSmsInboxRecovery(f.prisma, {
       accountSid: f.number.accountSid, log: (_id, error) => { throw error },
     })))
-    const jobs = await f.prisma.queueJob.findMany({ where: { idempotencyKey: `sms-inbox-recovery:${receipt.id}` } })
+    const jobs = await f.prisma.queueJob.findMany({ where: {
+      idempotencyKey: { startsWith: `sms-inbox-recovery:${receipt.id}:` } } })
     assert.equal(jobs.length, 1)
     await processSmsReceipt(f.prisma, { receiptId: receipt.id, recoverInbox: true,
       onEligibleInbound: async () => { assert.fail('Recovery cannot wake an agent') } })
