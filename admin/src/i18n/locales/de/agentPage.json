@@ -162,6 +162,7 @@
     "openConversationFailed": "Eine Konversation mit diesem Agenten konnte nicht geöffnet werden."
   },
   "instructions": {
+    "loadError": "Die Anweisungen dieses Agenten konnten nicht geladen werden.",
     "allowed": "erlaubt",
     "checklists": "Checklisten",
     "checklistsDescription": "Wiederverwendbare Aufgaben, die dieser Agent bearbeiten kann; man kann es nach einem Zeitplan wiederholen.",

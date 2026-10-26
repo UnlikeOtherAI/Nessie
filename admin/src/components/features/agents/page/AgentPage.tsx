@@ -7,6 +7,7 @@ import { useTabParam } from '../../../../navigation/useTabParam'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { TabBar } from '../../../primitives/TabBar'
 import { PageBody } from '../../../shared/PageBody'
+import { QueryState } from '../../../shared/QueryState'
 import { useCanEditAgent } from '../agent-edit-authority'
 import { AgentTriggerPanel } from '../AgentTriggerPanel'
 import { AgentLearningPane } from '../AgentLearningPane'
@@ -159,6 +160,8 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
  * copy of their own; a built-in agent shows only the tabs that work for it.
  */
 export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () => void }) => {
+  const { t } = useTranslation('agentPage')
+  const { t: common } = useTranslation('common')
   const canEdit = useCanEditAgent(agent)
   const builtIn = isBuiltInAgent(agent)
   // A built-in agent's document read is closed; its instructions come from
@@ -167,7 +170,20 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
   const modelOnly = builtIn || !canEdit
   const funding = useAgentModelFunding(agent.id, agent.teamId ?? undefined, modelOnly)
 
-  if ((!builtIn && documents.isPending) || (modelOnly && funding.isPending)) {
+  if (!builtIn && documents.isError) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <AgentPageHeader agent={agent} builtIn={builtIn} canEdit={canEdit} onBack={onBack} />
+        <PageBody>
+          <QueryState errorLabel={t('instructions.loadError')} loadingLabel={common('loading')} query={documents}>
+            {() => null}
+          </QueryState>
+        </PageBody>
+      </div>
+    )
+  }
+
+  if ((!builtIn && (documents.isPending || documents.isPlaceholderData)) || (modelOnly && funding.isPending)) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <AgentPageHeader agent={agent} builtIn={builtIn} canEdit={canEdit} onBack={onBack} />

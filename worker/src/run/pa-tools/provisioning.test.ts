@@ -7,6 +7,7 @@ import { runAgentCreateTool, runChannelCreateTool } from './provisioning.js'
 
 import {
   ORG_ID, PROJECT_ID, TEAM_ID, USER_ID, THREAD_ID, AGENT_ID, NEW_CHANNEL_ID, buildContext, rejection, buildAgentRow,
+  completedCoreDocuments,
 } from './provisioning-fixture.js'
 
 test('channel_create makes the acting user the owner of a channel in the run team', async () => {
@@ -156,11 +157,7 @@ test('a Designer-built agent that works a board is created holding the board too
         systemPrompt: null,
       }),
     },
-    agentCoreDocumentMigration: {
-      // Core provisioning is covered by its own suites; this catalogue test
-      // starts from an already-complete required document pair.
-      findUnique: async () => ({ documentCount: 2 }),
-    },
+    ...completedCoreDocuments(),
     toolRegistryEntry: { findMany: async () => [] },
   })
 
@@ -214,11 +211,7 @@ test('agent_create runs the shared avatar seam and survives it failing', async (
         systemPrompt: null,
       }),
     },
-    agentCoreDocumentMigration: {
-      // Core provisioning is covered end to end in the knowledge/API suites;
-      // this avatar-seam unit starts from the idempotent completed state.
-      findUnique: async () => ({ documentCount: 2 }),
-    },
+    ...completedCoreDocuments(),
     toolRegistryEntry: { findMany: async () => [] },
   })
 

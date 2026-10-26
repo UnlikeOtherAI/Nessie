@@ -91,7 +91,10 @@ export const useUpdateAgent = () => {
         AgentRecordSchema,
       )
     },
-    onSuccess: (agent) => {
+    onSuccess: (agent, input) => {
+      if (input.systemPrompt !== undefined || input.speakingStyle !== undefined || input.instructionsVersion) {
+        void queryClient.invalidateQueries({ queryKey: agentKeys.documents(agent.id), exact: true })
+      }
       return refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined)
     },
   })

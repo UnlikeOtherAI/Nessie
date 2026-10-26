@@ -20,14 +20,12 @@ export const pageInclude = {
 export type PageRow = Prisma.KnowledgePageGetPayload<{ include: typeof pageInclude }>
 
 export const spaceInclude = {
-  // ownerAgentId is a scalar and Prisma includes it without hydrating the
-  // ownerAgent relation; access only needs the stable id.
+  // The agent owns its home's caption as well as its stable identity. Never
+  // expose the creation-time space name after the agent has been renamed.
+  ownerAgent: { select: { name: true } },
   members: { select: { userId: true, agentId: true } },
 } satisfies Prisma.KnowledgeSpaceInclude
 
-// Prisma includes scalar fields such as `ownerAgentId` alongside relation
-// includes, so the shared row shape carries ownership without loading the
-// Agent relation or creating another visibility lookup here.
 export type SpaceRow = Prisma.KnowledgeSpaceGetPayload<{ include: typeof spaceInclude }>
 
 const toJsonRecord = (value: unknown): Record<string, unknown> | null =>
@@ -99,7 +97,7 @@ export const mapVersion = (version: VersionMappingRow | null): KnowledgePageVers
 
 export const mapSpace = (space: SpaceRow): KnowledgeSpaceRecord => ({
   id: space.id,
-  name: space.name,
+  name: space.ownerAgent ? `${space.ownerAgent.name} — Documents` : space.name,
   description: space.description,
   metadata: toJsonRecord(space.metadata),
   ownerAgentId: space.ownerAgentId,
