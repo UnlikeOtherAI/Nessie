@@ -128,9 +128,11 @@ try {
       mode = 'ready'
       releaseSave()
       await dialog.getByText('Saved', { exact: true }).waitFor()
+      assert.equal(source, sourceText + '\nA saved document-only revision.\n', 'Fixture retains the exact saved source')
       await shot('07-saved')
       await dialog.getByRole('button', { name: 'Done', exact: true }).click()
       await dialog.waitFor({ state: 'hidden' })
+      await page.reload({ waitUntil: 'domcontentloaded' })
       await page.getByTestId('markdown-file-preview').getByText('A saved document-only revision.').waitFor()
       await shot('08-document-saved')
       await open('ready')
