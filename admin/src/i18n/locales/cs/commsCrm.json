@@ -1158,6 +1158,7 @@
       "awaiting_approval": "Čeká na schválení"
     },
     "timezone": "Časy jsou uvedeny v pásmu {{timezone}}",
-    "reminderTime": "Čas připomínky"
+    "reminderTime": "Čas připomínky",
+    "loading": "Načítání úkolů…"
   }
 }

@@ -1144,6 +1144,7 @@
       "awaiting_approval": "In attesa di approvazione"
     },
     "timezone": "Orari nel fuso {{timezone}}",
-    "reminderTime": "Ora del promemoria"
+    "reminderTime": "Ora del promemoria",
+    "loading": "Caricamento attività…"
   }
 }

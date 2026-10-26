@@ -1144,6 +1144,7 @@
       "awaiting_approval": "Pendiente de aprobación"
     },
     "timezone": "Horas en {{timezone}}",
-    "reminderTime": "Hora del recordatorio"
+    "reminderTime": "Hora del recordatorio",
+    "loading": "Cargando tareas…"
   }
 }

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
 import { ClientTaskCreateSchema, ClientTaskChangeSchema, ClientTaskQuerySchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
@@ -8,6 +9,8 @@ import { sendCustomerProviderError } from './customer-read.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import { taskEventOriginFor } from '../../lib/task-event-origin.js'
 import type { RouteDeps } from '../types.js'
+
+const Params = z.object({ taskId: z.string().uuid() })
 
 export const registerClientTaskRoutes = (app: FastifyInstance, deps: RouteDeps) => {
   const service = createClientTaskService(deps)
@@ -34,8 +37,9 @@ export const registerClientTaskRoutes = (app: FastifyInstance, deps: RouteDeps) 
   app.get('/api/comms/tasks/:taskId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    const { taskId } = request.params as { taskId: string }
-    return answer(reply, () => service.read(actor, taskId))
+    const params = parseInput(Params, request.params, reply, 'params')
+    if (!params) return reply
+    return answer(reply, () => service.read(actor, params.taskId))
   })
   app.post('/api/comms/tasks', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -49,7 +53,8 @@ export const registerClientTaskRoutes = (app: FastifyInstance, deps: RouteDeps) 
     const body = parseInput(ClientTaskChangeSchema, request.body, reply)
     if (!actor || !body || !deps.requireUserActor(actor, reply)
       || !requireMailMutationRequest(request, reply, deps)) return reply
-    const { taskId } = request.params as { taskId: string }
-    return answer(reply, () => service.change(actor, taskId, body, taskEventOriginFor(request)))
+    const params = parseInput(Params, request.params, reply, 'params')
+    if (!params) return reply
+    return answer(reply, () => service.change(actor, params.taskId, body, taskEventOriginFor(request)))
   })
 }

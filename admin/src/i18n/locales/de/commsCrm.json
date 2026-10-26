@@ -1144,6 +1144,7 @@
       "awaiting_approval": "Wartet auf Genehmigung"
     },
     "timezone": "Zeiten in {{timezone}}",
-    "reminderTime": "Erinnerungszeit"
+    "reminderTime": "Erinnerungszeit",
+    "loading": "Aufgaben werden geladen…"
   }
 }

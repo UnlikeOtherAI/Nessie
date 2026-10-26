@@ -1144,6 +1144,7 @@
       "awaiting_approval": "Awaiting approval"
     },
     "timezone": "Times shown in {{timezone}}",
-    "reminderTime": "Reminder time"
+    "reminderTime": "Reminder time",
+    "loading": "Loading tasks…"
   }
 }
