@@ -12,6 +12,7 @@ import { labelDirectory } from './paths.mjs'
 
 const baseline = process.env.SIDEBAR_RESIZE_BASELINE === '1'
 const output = labelDirectory(process.env.SIDEBAR_MENUS_LABEL || 'resize')
+const only = process.env.SIDEBAR_RESIZE_ONLY?.split(',')
 const names = new Map([
   ['Handbook', 'Company policies and handbook'],
   ['Contracts', 'Supplier contracts and agreements'],
@@ -76,9 +77,12 @@ const dragTo = async (page, separator, width) => {
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const results = []
+let activePage
 try {
+  assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'), 'the admin uses source hot reload')
   for (const device of ['desktop', 'phone']) {
-    for (const state of states.filter((item) => device === 'desktop' || item.finder)) {
+    for (const state of states.filter((item) => (!only || only.includes(item.name))
+      && (device === 'desktop' || item.finder))) {
       const fixture = createSidebarMenuFixtures()
       const context = await browser.newContext({
         deviceScaleFactor: 1, hasTouch: device === 'phone', locale: 'en-GB',
@@ -94,8 +98,9 @@ try {
         }),
       }))
       const page = await context.newPage()
+      activePage = page
       const errors = []
-      page.on('pageerror', (error) => errors.push(String(error)))
+      page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
       await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
       page.setDefaultTimeout(30_000)
       page.setDefaultNavigationTimeout(180_000)
@@ -147,8 +152,13 @@ try {
       await context.close()
     }
   }
+  assert.ok(results.length, 'at least one resize journey ran')
   if (baseline) assert.ok(results.some((result) => !result.recovered), 'the base revision reproduces the bug')
   await writeFile(resolve(output, 'resize.json'), `${JSON.stringify(results, null, 2)}\n`)
+} catch (error) {
+  await mkdir(output, { recursive: true })
+  await activePage?.screenshot({ path: resolve(output, 'failure.png') }).catch(() => {})
+  throw error
 } finally {
   await browser.close()
   await stopProcess(admin)
