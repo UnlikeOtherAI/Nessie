@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ClientTaskReferenceSchema } from '@nessie/schemas'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
@@ -24,6 +24,7 @@ export const CommsTaskDetailPage = () => {
   const navigate = useOpenRoute()
   const { taskId } = useParams()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
   const { me, token } = useAuthSession()
   const isNew = taskId === 'new'
   const taskQuery = useClientTask(isNew ? '' : taskId ?? '')
@@ -41,6 +42,12 @@ export const CommsTaskDetailPage = () => {
   const [assignee, setAssignee] = useState(me?.user.id ?? '')
   const [reason, setReason] = useState('')
   const action = params.get('action')
+  const setAction = (value: string | null) => setParams(previous => {
+    const next = new URLSearchParams(previous)
+    if (value) next.set('action', value)
+    else next.delete('action')
+    return next
+  }, { replace: true, state: location.state, flushSync: true })
   const closed = item && ['done', 'cancelled', 'failed'].includes(item.task.status)
   const back = () => void navigate('/comms/tasks')
   const save = async (event: React.FormEvent) => {
@@ -52,12 +59,11 @@ export const CommsTaskDetailPage = () => {
       ? { create: { title, dueDate, remindAt, assigneeUserId: assignee, clientReference: ref } }
       : { id: taskId!, change: { action: 'reschedule', dueDate, remindAt,
           ...(reason ? { reason } : {}) } })
-    setParams(previous => { const next = new URLSearchParams(previous); next.delete('action'); return next })
     void navigate(clientTaskPath(saved.task.id), { replace: true })
   }
   const finish = async (nextAction: 'complete' | 'cancel') => {
     await write.mutateAsync({ id: taskId!, change: { action: nextAction, ...(reason ? { reason } : {}) } })
-    setParams(previous => { const next = new URLSearchParams(previous); next.delete('action'); return next })
+    setAction(null)
   }
   const editing = isNew || action === 'reschedule'
   return <div className="flex h-full min-h-0 flex-col">
@@ -80,11 +86,11 @@ export const CommsTaskDetailPage = () => {
               <button className="admin-button admin-button-secondary" onClick={() => {
                 setReason(''); setDue(localTime(item.task.dueDate)); setReminder(Boolean(item.task.remindAt))
                 setReminderTime(localTime(item.task.remindAt))
-                setParams(previous => { const next = new URLSearchParams(previous); next.set('action', 'reschedule'); return next })
+                setAction('reschedule')
               }}>{t('tasks.reschedule')}</button>
               <button className="admin-button admin-button-secondary" onClick={() => {
                 setReason('')
-                setParams(previous => { const next = new URLSearchParams(previous); next.set('action', 'cancel'); return next })
+                setAction('cancel')
               }}>{t('tasks.cancel')}</button>
             </div> : null}
         </div> : null}
