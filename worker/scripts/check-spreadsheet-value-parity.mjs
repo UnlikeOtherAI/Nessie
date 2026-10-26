@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict'
 import { createReadStream } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { createRequire } from 'node:module'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { fileURLToPath } from 'node:url'
 import { readSpreadsheetSections } from '../src/documents/spreadsheet-sections.ts'
 import { withDocumentFile } from '../src/documents/source.ts'
 
-// Independent, streaming ExcelJS reference. Hashes and counts only; never print cell values.
-const require = createRequire(new URL('../../packages/knowledge/package.json', import.meta.url))
-const ExcelJS = require('exceljs')
+// Independent .NET XmlReader reference on Windows. No cell values enter the output.
+if (process.platform !== 'win32') throw new Error('Run this reference comparison on the Windows verification host.')
 const source = process.argv[2]
 if (!source) throw new Error('Pass a local XLSX source path.')
 const requested = new Set((process.argv[3] ?? '1,2,36790,73580').split(',').map(Number))
-const digest = values => createHash('sha256').update(JSON.stringify(values)).digest('hex')
+const digest = values => createHash('sha256')
+  .update(values.map(value => `${Buffer.byteLength(value)}:${value}`).join('')).digest('hex')
 const prefixValues = text => {
   const values = []
   let value = ''
@@ -29,20 +31,13 @@ const prefixValues = text => {
   values.push(value)
   return values.slice(0, 3)
 }
-const expected = new Map()
-let expectedRows = 0
-let sheetIndex = 0
-for await (const sheet of new ExcelJS.stream.xlsx.WorkbookReader(source, {
-  entries: 'emit', sharedStrings: 'cache', styles: 'cache', hyperlinks: 'ignore', worksheets: 'emit',
-})) {
-  sheetIndex++
-  for await (const row of sheet) {
-    if (sheetIndex !== 1) continue
-    expectedRows = row.number
-    if (requested.has(row.number)) expected.set(row.number,
-      digest([1, 2, 3].map(column => row.getCell(column).text)))
-  }
-}
+const { stdout } = await promisify(execFile)('powershell.exe', [
+  '-NoProfile', '-NonInteractive', '-File', fileURLToPath(new URL('./spreadsheet-reference-values.ps1', import.meta.url)),
+  '-Source', source, '-Rows', [...requested].join(','),
+], { maxBuffer: 64 * 1024 })
+const reference = JSON.parse(stdout.trim())
+const expected = new Map(Object.entries(reference.hashes).map(([row, hash]) => [Number(row), hash]))
+const expectedRows = reference.rows
 const actual = new Map()
 let rows = 0
 let actualSheet = 0
@@ -55,4 +50,4 @@ await withDocumentFile(createReadStream(source), 128 * 1024 * 1024, path => read
 assert.equal(rows, expectedRows, 'row count must match independent streaming reference')
 assert.deepEqual(actual, expected, 'safe-column values must match without exposing them')
 console.log(JSON.stringify({ firstSheetRows: rows, checkedRows: [...actual.keys()], safeColumns: 'A:C', allHashesMatch: true,
-  sourcePreserved: true, digest: digest([...actual.entries()]) }))
+  sourcePreserved: true, digest: digest([...actual.entries()].map(entry => JSON.stringify(entry))) }))
