@@ -81,6 +81,7 @@ try {
   registerKnowledgeBaseFileRoutes(wire, deps)
   let coreMode = false
   let failRead = false
+  let denyRead = false
   const home = await provider.getSpace(organizationId, agentSpaceId)
   assert.equal(home.name, `${expected} — Documents`)
   await mkdir(output, { recursive: true })
@@ -96,7 +97,7 @@ try {
     const agentRecord = AgentRecordSchema.parse({ id: agentId, name: 'The Sales Guy', role: 'Research coordinator',
       status: 'idle', visibility: 'team', ownerUserId: fixture.ids.user,
       agentKind: 'shared', systemManaged: false, todosEnabled: false, lastActivityAt: stamp,
-      createdAt: stamp, updatedAt: stamp, channelIds: [], teamId: fixture.ids.team })
+      createdAt: stamp, updatedAt: stamp, channelIds: [fixture.ids.channel], teamId: fixture.ids.team })
     await context.route('**/api/**', async route => {
       const path = new URL(route.request().url()).pathname
       const json = data => route.fulfill({ json: { data } })
@@ -107,6 +108,7 @@ try {
       if (path === `/api/knowledge-base/spaces/${agentSpaceId}`) return json(rootHome)
       if (path === `/api/agents/${agentId}/docs`) {
         if (!coreMode) return json({ space: { id: home.id, name: home.name, canRead: true } })
+        if (denyRead) return json({ space: { canRead: false } })
         if (failRead) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Instructions unavailable' } } })
         const response = await wire.inject({ url: path })
         return route.fulfill({ status: response.statusCode, contentType: 'application/json', body: response.body })
@@ -125,6 +127,10 @@ try {
       }
       if (path === '/api/agents') return json([agentRecord])
       if (path.includes('/model-funding')) return json({ current: null, sharedDefault: null, version: null, canRevoke: false, options: [] })
+      const dm = { ...fixture.channel, type: 'dm', label: 'Research conversation', slug: null,
+        visibility: 'private', scope: undefined, dmUserId: null, isGroupDm: false }
+      if (path === '/api/channels') return json([dm])
+      if (path === `/api/channels/${fixture.ids.channel}`) return json({ access: 'full', channel: dm, viewerIsMember: true })
       if (path === '/api/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
       if (path.includes('/models') || path === '/api/tools') return json([])
@@ -168,6 +174,11 @@ try {
         'Coordinate research using the shared product and workflow guides.')
     }
     await capture('instructions-empty-source')
+    if (before) {
+      await page.goto(`${ADMIN_URL}/channels/${fixture.ids.channel}?tab=agent`, { waitUntil: 'domcontentloaded' })
+      await page.getByTestId('channel-agent-panel').waitFor()
+      await capture('channel-card-published')
+    }
     if (!before) {
       failRead = true
       await page.reload({ waitUntil: 'domcontentloaded' })
@@ -185,6 +196,25 @@ try {
       await page.waitForTimeout(2_500)
       assert.equal((await readCanonicalAgentCore(prisma, files, coreInput)).systemPrompt, amended)
       await capture('instructions-published')
+      await page.goto(`${ADMIN_URL}/channels/${fixture.ids.channel}?tab=agent`, { waitUntil: 'domcontentloaded' })
+      const card = page.getByTestId('channel-agent-panel')
+      await card.getByText(amended, { exact: true }).waitFor()
+      await capture('channel-card-published')
+      denyRead = true
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await card.getByText('You can see this agent, but not its instructions or documents.', { exact: true }).waitFor()
+      assert.equal((await card.innerText()).includes(amended), false)
+      await capture('channel-card-refused')
+      denyRead = false
+      failRead = true
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await card.getByText('Couldn’t load this agent’s instructions.').waitFor()
+      assert.equal((await card.innerText()).includes(amended), false)
+      await capture('channel-card-error')
+      failRead = false
+      await card.getByRole('button', { name: 'Retry', exact: true }).click()
+      await card.getByText(amended, { exact: true }).waitFor()
+      await capture('channel-card-retry')
       await writeCanonicalAgentCore(prisma, provider, files, { agentId, organizationId, userId: owner.id,
         actor: { organizationId, userId: owner.id, teamId: team.id, sourceActor: actor },
         attribution: { actorId: owner.id, actorType: 'user', organizationId },
