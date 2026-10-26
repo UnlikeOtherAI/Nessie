@@ -81,10 +81,9 @@ Retry, so it cannot initialize empty fields over an unreadable published core.
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. On that tab the
 instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —
-when typing rests or the field is left — through the agent's existing PUT, so
-each of those writes appends a version today; collapsing a quiet stretch of
-them into one version is the server's part of
-[the simplification plan](../plans/2026-10-15-clients-ui-simplification.md#7b-agents-channels-projects-triggers-tranche-s2).
+when typing rests or the field is left — through the agent's existing PUT.
+The quiet-session collapse, pinned-version protection and explicit sealing
+rules above apply to both fields.
 What the Design Assistant writes into them is a proposal on the fields until
 the person applies it. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home. The
