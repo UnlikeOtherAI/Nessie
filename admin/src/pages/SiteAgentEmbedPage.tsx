@@ -39,7 +39,7 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
   const requestedOrigin = params.get('hostOrigin')
   const auth = useAuthSession()
   const content = useTeamContentContext()
-  const config = useSiteAgentEmbedConfig(publicId, auth.sessionState === 'authenticated')
+  const config = useSiteAgentEmbedConfig(publicId, auth.sessionState === 'authenticated', requestedOrigin)
   const [transport, setTransport] = useState<SiteAgentFrameTransport | null>(null)
   const [error, setError] = useState<'signIn' | 'connection' | null>(null)
   const [connectionAttempt, setConnectionAttempt] = useState(0)

@@ -20,8 +20,19 @@ The shared screen header owns one trailing assistant doorway, including Inbox
 and connected mail on desktop. It moves into the existing More menu when
 space is tight. Pages with written guidance use the shared Help/Chat `TabBar`;
 switching retains the conversation. Pages without guidance offer Chat directly,
-with no Help option, empty-help notice or segmented control. An installation must be configured
-and admitted by `/api/site-agent/pilot` before the chat doorway appears.
+with no Help option, empty-help notice or segmented control. Every admitted page
+keeps this doorway, including while `/api/site-agent/pilot` is loading or has
+failed. Chat shows the connection status and Retry in the same drawer. Only a
+successful pilot admission starts the protected frame; Retry repeats admission.
+
+The deployment-selected helper follows the canonical admin origin and the
+configured organisation/team host policy. Its stored installation may still
+name an earlier admin hostname: that registration continues to identify the
+agent and fence observations, but does not override deployment browser addresses.
+Bootstrap, frame policy, frame configuration, session handoff and chat resolve
+the same exact parent origin. The frame stays on the canonical admin origin;
+Nginx forwards its `hostOrigin` to the policy endpoint and admits only that parent.
+Other installations remain restricted to their exact persisted website origin.
 
 Help/Chat uses the shared compact `TabBar` variant. Its selected mode remains
 in the existing `assistant` URL parameter, so a full document reload retains it.

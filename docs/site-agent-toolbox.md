@@ -136,13 +136,18 @@ The authenticated standalone document window keeps that same doorway and
 current-page support while remaining outside the full admin shell and sidebar.
 
 The deployment chooses one existing installation through
-`NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID`. Its exact `frontendOrigin` must
-match the configured canonical admin origin (`NESSIE_ADMIN_ORIGIN`, otherwise
-`NESSIE_ADMIN_PUBLIC_URL` or `ADMIN_ORIGIN`; local mode may use its resolved
-worktree admin origin). Request headers cannot choose an installation or origin.
+`NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID`. This configured helper accepts the
+canonical admin origin (`NESSIE_ADMIN_ORIGIN`, otherwise `NESSIE_ADMIN_PUBLIC_URL`
+or `ADMIN_ORIGIN`; local mode may use its resolved worktree origin) and tenant
+origins admitted by `NESSIE_TEAM_HOST_BASE_DOMAIN`. Its stored `frontendOrigin`
+does not need rewriting when the deployment moves. The stored registration
+continues to fence the installation's authority and observations. Request input
+cannot select another helper or add an origin to the deployment policy.
+External installations still require their exact persisted website origin.
 Production Compose already forwards its host-only `.env` through the API's
 `env_file`; setting that variable there and restarting the API enables the
-pilot after migrations. Leaving it unset disables the pilot.
+pilot after migrations. Leaving it unset disables inference; the shared drawer
+remains reachable and shows connection status with Retry.
 
 The installation's team owns its actual agent and published generic procedures.
 Its private instructions, agent knowledge, memories, conversations and connected

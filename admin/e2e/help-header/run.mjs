@@ -87,6 +87,10 @@ try {
       }
       if (path === '/api/site-agent/pilot') return reply({ enabled: true, canTeach: false,
         installationPublicId: publicId, apiOrigin: ADMIN_URL, frameOrigin: ADMIN_URL })
+      if (path === '/api/auth/debug-login/issue') return reply({ token: 'nessie-site-session-v1.fixture', url: ADMIN_URL })
+      if (path === '/api/auth/debug-login/redeem') return reply({ token: 'fixture-redeemed-token',
+        frameRefreshToken: 'f'.repeat(43) })
+      if (path === '/api/auth/site-agent/end') return reply({ ended: true })
       if (path.startsWith('/api/site-agent/')) {
         if (path.endsWith('/bootstrap')) return reply(config)
         if (path.endsWith('/config')) return reply({ ...config, enabled: true, canTeach: false })

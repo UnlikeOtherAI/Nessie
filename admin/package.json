@@ -16,7 +16,7 @@
     "test:e2e:ui-catalog": "node e2e/ui-catalog/run.mjs",
     "test:tenant-organization": "node scripts/run-tests.mjs unit test/tenant-sign-in-organization.test.ts test/team-reauthorization-navigation.test.ts test/external-auth-completion.test.ts test/team-authorization-retry.test.ts test/tenant-navigation.test.ts",
     "test:ui:team-reauthorization": "node scripts/run-tests.mjs ui test/team-reauthorization-source.test.ts",
-    "test:site-agents": "node scripts/run-tests.mjs unit test/page-header-actions.test.ts test/site-agent-frame-refresh.test.ts test/site-agent-failure.test.ts test/site-agent-presentation.test.ts test/site-agent-pilot.test.ts test/site-agent-sign-in.test.ts test/workbook-site-agent.test.ts test/newsletter-site-agent.test.ts test/storage-session-mode.test.ts test/browser-sign-in-navigation.test.ts test/centred-modal-a11y.test.ts test/session-debug-import.test.ts test/session-debug-surface.test.ts test/auth-session-query-reset.test.ts",
+    "test:site-agents": "node scripts/run-tests.mjs unit test/entry-document-csp.test.ts test/query-key-invariants.test.ts test/page-header-actions.test.ts test/site-agent-frame-refresh.test.ts test/site-agent-failure.test.ts test/site-agent-presentation.test.ts test/site-agent-pilot.test.ts test/site-agent-sign-in.test.ts test/workbook-site-agent.test.ts test/newsletter-site-agent.test.ts test/storage-session-mode.test.ts test/browser-sign-in-navigation.test.ts test/centred-modal-a11y.test.ts test/session-debug-import.test.ts test/session-debug-surface.test.ts test/auth-session-query-reset.test.ts",
     "test:ui:site-agents": "node scripts/run-tests.mjs ui test/login-external-auth-recovery.test.ts test/tab-bar-render.test.ts test/site-agent-chat-render.test.ts",
     "test:e2e:help-header": "node e2e/help-header/run.mjs",
     "test:e2e:site-agent-pilot": "node --max-old-space-size=5120 e2e/site-agent-pilot/run.mjs",
@@ -320,7 +320,8 @@
     "test:e2e:knowledge-identity": "node e2e/knowledge-identity/run.mjs",
     "test:e2e:live-directory": "node e2e/live-directory/run.mjs",
     "test:live-directory": "node scripts/run-tests.mjs unit test/live-directory.test.ts test/person-directory.test.ts test/knowledge-directory.test.ts test/clients-directory.test.ts test/task-identity-directory.test.ts test/spreadsheet-directory.test.ts test/spreadsheet-live.test.ts",
-    "test:e2e:clients-directory": "node e2e/clients-directory/run.mjs"
+    "test:e2e:clients-directory": "node e2e/clients-directory/run.mjs",
+    "test:e2e:helper-availability": "node e2e/help-header/availability.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",
