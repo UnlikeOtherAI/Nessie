@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
-import { deliverClientTaskReminder } from '@nessie/team-admin'
+import { QueueRetryAfterError } from '@nessie/runtime'
+import { deliverClientTaskReminder, enqueueClientTaskReminder } from '@nessie/team-admin'
 import { ClientTaskChangeSchema, ClientTaskCreateSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createClientTaskService } from '../src/services/comms/client-tasks.js'
 import { listUserAlerts } from '../src/services/alerts.js'
@@ -63,8 +64,26 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   assert.equal(await prisma.task.count({ where: { id } }), 1)
   const queue = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `client-task-reminder:${id}:1` } })
   assert.deepEqual(queue.payload, { taskId: id, generation: 1 })
-  assert.ok(Math.abs(queue.enqueuedAt.getTime() - new Date(remindAt).getTime()) < 5000)
-  assert.equal(await deliverClientTaskReminder(prisma, { taskId: id, generation: 1 }, new Date('2026-11-03T09:29:59Z')), false)
+  assert.equal(queue.enqueuedAt.getTime(), new Date(remindAt).getTime())
+  await assert.rejects(deliverClientTaskReminder(prisma, { taskId: id, generation: 1 },
+    new Date('2026-11-03T09:29:59Z')), error => error instanceof QueueRetryAfterError && error.delayMs === 1000)
+  const delayedId = randomUUID(); taskIds.push(delayedId)
+  const [clock] = await prisma.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`
+  const exact = new Date(clock!.now.getTime() + 2000)
+  await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_sleep(0.7)`
+    await enqueueClientTaskReminder(tx, { id: delayedId, remindAt: exact, reminderGeneration: 1 })
+  })
+  const timed = await prisma.queueJob.findFirstOrThrow({ where: {
+    idempotencyKey: `client-task-reminder:${delayedId}:1` } })
+  assert.equal(timed.enqueuedAt.getTime(), exact.getTime(), 'transaction age cannot advance the stored deadline')
+  const [early] = await prisma.$queryRaw<{ eligible: boolean }[]>`
+    SELECT enqueued_at <= clock_timestamp() AS eligible FROM queue_jobs WHERE id = ${timed.id}::uuid`
+  assert.equal(early!.eligible, false, 'the actual queue predicate cannot claim a delayed transaction early')
+  await prisma.$executeRaw`SELECT pg_sleep(1.5)`
+  const [due] = await prisma.$queryRaw<{ eligible: boolean }[]>`
+    SELECT enqueued_at <= clock_timestamp() AS eligible FROM queue_jobs WHERE id = ${timed.id}::uuid`
+  assert.equal(due!.eligible, true, 'the same durable receipt becomes eligible at its actual time')
   const moved = await service.change(actor, id, { action: 'reschedule', dueDate: '2026-11-05T10:00:00Z',
     remindAt: '2026-11-05T09:45:00Z', reason: 'Waiting for the venue contact' }, origin)
   assert.equal(moved.task.remindAt, '2026-11-05T09:45:00.000Z')
