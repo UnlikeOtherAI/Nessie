@@ -11,6 +11,8 @@ export const captureRunAuthorityOrigin = async (
   prisma: Db, runId: string, actor: AuthorizedActionContext,
   execution?: { agentId: string; threadId: string },
 ): Promise<AuthorizedActionContext> => {
+  if (actor.tenant.teamId && actor.actionContext.teamId
+    && actor.tenant.teamId !== actor.actionContext.teamId) throw new Error('RUN_EXECUTION_SCOPE_MISMATCH')
   const encoded = JSON.stringify(captureActorAuthorityReference(actor))
   const teamId = actor.tenant.teamId ?? actor.actionContext.teamId ?? null
   await prisma.$executeRaw(Prisma.sql`UPDATE runs
