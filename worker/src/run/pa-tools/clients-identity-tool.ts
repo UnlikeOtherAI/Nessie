@@ -1,3 +1,4 @@
+import { assertTeamWriteDestination } from './team-write-destination.js'
 import { createHash } from 'node:crypto'
 
 import {
@@ -112,6 +113,10 @@ export const runClientsIdentityTool = async (toolName: string,
   }
   if (!context.clientsIdentityOperation) throw new Error('Clients identity tools are unavailable on this server.')
   const action = operation(toolName, args, context)
+  if (toolName === 'clients_tasks' && ['create', 'reschedule', 'complete', 'cancel'].includes(String(args['action']))) {
+    assertTeamWriteDestination(context, { organizationId: context.actorContext.tenant.organizationId, teamId },
+      'This task is shared with the selected team. Restricted conversation or research content cannot be copied into it.')
+  }
   const request: CommsContactAgentRequest = {
     agentId: context.agentId, runId: context.run.id, actorContext: context.actorContext, action,
   }
