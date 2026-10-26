@@ -8,8 +8,29 @@ import { captureSmsReceipt } from '../src/sms-receipt-intake.js'
 import { processSmsReceipt } from '../src/sms-receipt-processing.js'
 import { sweepSmsInboxRecovery } from '../src/sms-inbox-recovery.js'
 import { sendCommsSmsReply } from '../src/comms-sms-reply.js'
+import { setPhoneNumberOwner } from '../src/phone-number-owner.js'
 
 if (!process.env.DATABASE_URL) throw new Error('SMS inbox tests require DATABASE_URL')
+
+test('a late first callback cannot deliver old content to a newly claimed personal owner', async () =>
+  withSmsNumber(async f => {
+    await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
+      teamId: f.teams[0]!.id, name: 'SMS', description: '' })
+    const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id } })
+    await f.prisma.smsAllocation.update({ where: { id: allocation.id },
+      data: { startedAt: new Date(Date.now() - 10000) } })
+    const created = new Date(Date.now() - 5000)
+    await setPhoneNumberOwner(f.deps, f.actor, { numberId: f.number.id, teamId: f.teams[0]!.id,
+      revision: 1, ownerSubject: 'new-owner', authorizeOwner: async () => true,
+      authorizeTeamManagement: async () => true })
+    const sid = 'SM' + randomUUID().replaceAll('-', '')
+    await assert.rejects(captureSmsReceipt(f.prisma, { kind: 'inbound', accountSid: f.number.accountSid,
+      allocationId: allocation.id, readInboundCreation: async () => created, fields: {
+        AccountSid: f.number.accountSid, MessageSid: sid, From: 'Apple', To: f.number.number,
+        Body: 'Synthetic historical private message', NumMedia: '0',
+      } }), { code: 'CALLBACK_ATTRIBUTION_AMBIGUOUS' })
+    assert.equal(await f.prisma.smsReceipt.count({ where: { messageSid: sid } }), 0)
+  }))
 
 test('a UOA-admitted ordinary team sender retains its existing identity and single agent wake', async () =>
   withSmsNumber(async f => {
