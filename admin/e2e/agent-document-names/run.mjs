@@ -137,10 +137,13 @@ try {
       await page.screenshot({ path: resolve(output, `${revision}-${width}-${state}.png`), fullPage: true, animations: 'disabled' })
       console.log(`Captured ${revision} ${width} ${state}`)
     }
-    await page.goto(`${ADMIN_URL}/knowledge-base/agents`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
-    await page.getByRole('option', { name: new RegExp(expected) }).waitFor()
+    await page.goto(`${ADMIN_URL}/knowledge-base/agents?view=columns`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+    await page.getByRole('option', { name: new RegExp(expected) }).waitFor().catch(async error => {
+      console.error((await page.locator('body').innerText()).slice(0, 2200)); console.error(errors)
+      await capture('failed-directory'); throw error
+    })
     await capture('directory')
-    await page.getByRole('option', { name: new RegExp(expected) }).dblclick()
+    await page.getByRole('option', { name: new RegExp(expected) }).click()
     await page.getByText('Agent notes', { exact: true }).first().waitFor()
     await capture('home')
     await page.goto(`${ADMIN_URL}/knowledge-base/agents/${agentId}?view=tree`, { waitUntil: 'domcontentloaded' })
