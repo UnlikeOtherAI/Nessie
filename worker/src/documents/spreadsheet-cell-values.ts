@@ -3,12 +3,12 @@ import type { File } from 'unzipper'
 import { attribute, parseSpreadsheetXml, SPREADSHEET_NS } from './spreadsheet-xml.js'
 
 const require = createRequire(import.meta.url)
-let formatter: typeof import('xlsx').SSF | undefined
 export const decodeSpreadsheetText = (text: string): string => text.replace(/_x([0-9a-f]{4})_/gi,
   (_match, hex: string) => String.fromCharCode(parseInt(hex, 16)))
 
 /** Reuse the existing formatter without constructing SheetJS workbook/cell objects. */
 export const spreadsheetNumberFormats = async (file: File | undefined, date1904: boolean) => {
+  let formatter: typeof import('xlsx').SSF | undefined
   const formats = new Map<number, string>()
   const styles: number[] = []
   let inStyles = false
