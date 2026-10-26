@@ -51,7 +51,7 @@ try {
     await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
     await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id } })
   }
-  const [owner, reader] = people
+  const [owner] = people
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const channel = await prisma.channel.create({ data: { organizationId, projectId: project.id, teamId: team.id,
     label: 'Sales research', slug: `restore-${randomUUID()}`, visibility: 'public' } })
@@ -92,8 +92,11 @@ try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     actor = actors[0]
-    const saved = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: style.pageId }, include: { publishedVersion: true } })
-    if (saved.publishedVersion?.attachmentId) await files.delete(saved.publishedVersion.attachmentId, organizationId, attribution)
+    const saved = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: style.pageId },
+      include: { publishedVersion: true } })
+    if (saved.publishedVersion?.attachmentId) {
+      await files.delete(saved.publishedVersion.attachmentId, organizationId, attribution)
+    }
     await prisma.knowledgePage.update({ where: { id: style.pageId }, data: { status: 'archived' } })
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
     const fixture = await installDocumentFixtures(context)
