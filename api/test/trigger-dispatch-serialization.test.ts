@@ -43,7 +43,9 @@ const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id } })
+  const agent = await prisma.agent.create({ data: {
+    name: 'A', organizationId: org.id, projectId: project.id, teamId: team.id,
+  } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const trigger = await prisma.agentTrigger.create({
     data: {
