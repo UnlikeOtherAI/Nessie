@@ -9,20 +9,29 @@ type Db = Pick<PrismaClient, '$queryRaw' | '$executeRaw'>
 /** First enqueue captures new runs once. Legacy null is never inferred or backfilled. */
 export const captureRunAuthorityOrigin = async (
   prisma: Db, runId: string, actor: AuthorizedActionContext,
+  execution?: { agentId: string; threadId: string },
 ): Promise<AuthorizedActionContext> => {
   const encoded = JSON.stringify(captureActorAuthorityReference(actor))
+  const teamId = actor.tenant.teamId ?? actor.actionContext.teamId ?? null
   await prisma.$executeRaw(Prisma.sql`UPDATE runs
     SET authorization_origin = ${encoded}::jsonb, authority_capture_pending = false
     WHERE id = ${runId}::uuid AND authority_capture_pending = true
       AND EXISTS (SELECT 1 FROM threads t JOIN channels c ON c.id = t.channel_id
-        WHERE t.id = runs.thread_id AND c.organization_id = ${actor.tenant.organizationId}::uuid)`)
+        WHERE t.id = runs.thread_id AND c.organization_id = ${actor.tenant.organizationId}::uuid
+          AND c.team_id IS NOT DISTINCT FROM ${teamId}::uuid)
+      AND (${execution?.agentId ?? null}::uuid IS NULL OR agent_id = ${execution?.agentId ?? null}::uuid)
+      AND (${execution?.threadId ?? null}::uuid IS NULL OR thread_id = ${execution?.threadId ?? null}::uuid)`)
   const rows = await prisma.$queryRaw<Array<{ authorization_origin: Prisma.JsonValue | null;
-    external_org_id: string | null; organization_id: string; project_id: string | null }>>(Prisma.sql`
-    SELECT r.authorization_origin, o.external_org_id, c.organization_id, c.project_id FROM runs r
+    external_org_id: string | null; organization_id: string; project_id: string | null;
+    team_id: string | null; agent_id: string; thread_id: string }>>(Prisma.sql`
+    SELECT r.authorization_origin, o.external_org_id, c.organization_id, c.project_id,
+      c.team_id, r.agent_id, r.thread_id FROM runs r
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
     JOIN organizations o ON o.id = c.organization_id WHERE r.id = ${runId}::uuid`)
   const row = rows[0]
   if (!row || rows.length !== 1 || row.organization_id !== actor.tenant.organizationId) throw new Error('RUN_ORIGINAL_AUTHORITY_MISSING')
+  if (row.team_id !== teamId || (execution && (row.agent_id !== execution.agentId
+    || row.thread_id !== execution.threadId))) throw new Error('RUN_EXECUTION_SCOPE_MISMATCH')
   if (row.authorization_origin === null) {
     if (row.external_org_id) throw new Error('RUN_ORIGINAL_AUTHORITY_REQUIRED')
   } else if (!matchesActorAuthorityReference(row.authorization_origin, actor)) {
