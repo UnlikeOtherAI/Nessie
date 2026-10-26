@@ -24,7 +24,7 @@ const main = async () => {
   const { registerCommsContactAgentRoute } = await import('../../api/src/routes/comms/contact-agent.js')
   const { createClientsIdentityTransport } = await import('../src/run/clients-identity-transport.js')
   const Fastify = createRequire(new URL('../../api/package.json', import.meta.url))('fastify')
-  const { deliverClientTaskReminder } = await import('@nessie/team-admin')
+  const { deliverClientTaskReminder, seedDefaultBoard } = await import('@nessie/team-admin')
   const pipeline = await startMockPipeline({ workers: 1 })
   const scope = await seedScope(pipeline.prisma, 'client-tasks-chat')
   const runIds: string[] = []
@@ -57,12 +57,14 @@ const main = async () => {
       toolPolicy: { clients_tasks: true, tool_catalog: true } } })
     await prisma.agentBinding.create({ data: { agentId: scope.agentId, channelId: scope.channelId } })
     await prisma.project.update({ where: { id: scope.projectId }, data: { teamId: scope.teamId } })
+    await prisma.$transaction(tx => seedDefaultBoard(tx, { id: scope.projectId, organizationId: scope.organizationId }))
     assert.equal(await prisma.commsEndpoint.count({ where: { organizationId: scope.organizationId } }), 0)
     const ask = async (message: string, args: Record<string, unknown>) => {
       resolveScenario = messages => {
         const result = (id: string) => {
           const message = messages.find(message => message.role === 'tool' && message.toolCallId === id)
-          return message && message.role === 'tool' ? JSON.parse(message.content) : null
+          if (!message || message.role !== 'tool') return null
+          try { return JSON.parse(message.content.split('\n', 1)[0]!) } catch { return null }
         }
         const company = result('client-task-resolve')?.records[0]?.reference
         const roster = result('client-task-people')
@@ -94,6 +96,11 @@ const main = async () => {
       runIds.push(seeded.runId)
       await pipeline.enqueueRun(seeded.payload)
       const terminal = await pipeline.waitForTerminalRuns([seeded.runId], 90_000)
+      if (terminal.get(seeded.runId) !== 'completed') {
+        const run = await prisma.run.findUnique({ where: { id: seeded.runId } })
+        console.error(JSON.stringify({ runFailureStatus: run?.status, calls: await prisma.toolCall.findMany({
+          where: { runId: seeded.runId }, select: { toolName: true, success: true, outputPreview: true } }) }))
+      }
       assert.equal(terminal.get(seeded.runId), 'completed')
       const calls = await prisma.toolCall.findMany({ where: { runId: seeded.runId, toolName: 'clients_tasks' } })
       assert.equal(calls.length, 4, 'company/people lookup, action and saved readback use the real tool dispatcher')
@@ -136,6 +143,10 @@ const main = async () => {
   } finally {
     if (savedTaskId) await prisma.queueJob.deleteMany({ where: { topic: 'client-task.reminder',
       idempotencyKey: { startsWith: `client-task-reminder:${savedTaskId}:` } } })
+    const settleDeadline = Date.now() + 10_000
+    while (Date.now() < settleDeadline && await prisma.queueJob.count({ where: {
+      topic: 'run.execute', status: 'processing', OR: runIds.map(runId => ({ payload: { path: ['runId'], equals: runId } })),
+    } })) await new Promise(resolve => setTimeout(resolve, 25))
     await cleanupScope(prisma, pipeline.pool, scope, runIds)
     await app.close()
     await pipeline.stop()
