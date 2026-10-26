@@ -2,7 +2,7 @@ import { PDFDocument } from 'pdf-lib'
 import { readFile } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import { documentTextSections } from '@nessie/knowledge'
-import { classifyUpload, DOCUMENT_MAX_CHARACTERS, DOCUMENT_MAX_PAGES } from '@nessie/schemas'
+import { classifyUpload, DOCUMENT_MAX_CHARACTERS, DOCUMENT_MAX_PAGES, DOCUMENT_STREAM_MAX_CHARACTERS } from '@nessie/schemas'
 import { readOfficeFormat } from './office-format-reader.js'
 import { openPdfDocument, renderPageText, substantialPdfImage } from '../pdf-text.js'
 import { readSpreadsheetSections } from './spreadsheet-sections.js'
@@ -21,14 +21,16 @@ const read = async (input: Input): Promise<void> => {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     'application/vnd.ms-excel.sheet.macroEnabled.12',
   ].includes(input.mime)) {
-    const writer = createSectionTextWriter(input.skipSections, sections => emit({ kind: 'sections', sections }))
+    const writer = createSectionTextWriter(input.skipSections,
+      sections => emit({ kind: 'sections', sections }), DOCUMENT_STREAM_MAX_CHARACTERS)
     await readSpreadsheetSections(input.path, writer.write)
     await writer.finish()
     await emit({ kind: 'done' })
     return
   }
   if (kind === 'text') {
-    const writer = createSectionTextWriter(input.skipSections, sections => emit({ kind: 'sections', sections }))
+    const writer = createSectionTextWriter(input.skipSections,
+      sections => emit({ kind: 'sections', sections }), DOCUMENT_STREAM_MAX_CHARACTERS)
     const decoder = new TextDecoder()
     for await (const chunk of createReadStream(input.path)) {
       await writer.write(decoder.decode(chunk as Buffer, { stream: true }))

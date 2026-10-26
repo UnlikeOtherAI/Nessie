@@ -4,6 +4,7 @@ import { createReadStream } from 'node:fs'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
 import { withDocumentFile } from '../src/documents/source.ts'
+import { DOCUMENT_STREAM_MAX_CHARACTERS } from '@nessie/schemas'
 
 // Run with node --import tsx; outputs counts, hashes and memory only, never source values.
 if (process.argv[2] !== '--reader') {
@@ -32,7 +33,7 @@ if (process.argv[2] !== '--reader') {
     firstSectionMs ??= Math.round(performance.now() - start)
     maxBatch = Math.max(maxBatch, batch.length)
     for (const part of batch) { count++; characters += part.end - part.start; hash.update(part.text) }
-  })
+  }, DOCUMENT_STREAM_MAX_CHARACTERS)
   try { await readSpreadsheetSections(process.argv[3], writer.write); await writer.finish() }
   catch (error) { failure = error instanceof Error ? error.message : String(error) }
   console.log(JSON.stringify({ firstSectionMs, elapsedMs: Math.round(performance.now() - start), count, characters,
