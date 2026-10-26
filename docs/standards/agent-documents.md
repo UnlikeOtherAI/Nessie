@@ -193,6 +193,12 @@ the reviewed derived text to its named project, retaining raw lineage/history.
 Seeing an agent is not permission to edit it, and a
 session's ambient project is never an entitlement filter.
 
+The existing channel Agent card reads the same authorized published identity
+file through `useAgentDocuments`; ordinary agents never use the retired inline
+prompt column for this summary. Loading, failed reads, cross-agent placeholder
+data and denied sources cannot masquerade as empty instructions or disclose an
+older agent's text. Built-in cards retain their code-owned record projection.
+
 ## Human surfaces and navigation
 
 The owning surfaces are Its documents on the agent's Instructions tab and the

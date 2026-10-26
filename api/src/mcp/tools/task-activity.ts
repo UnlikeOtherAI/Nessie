@@ -337,7 +337,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       })
       const attachment = 'error' in linked ? undefined : linked.attachments[0]
       if (!attachment) {
-        await context.fileService.delete(attachmentId, actor.organizationId, attribution)
+        await context.fileService.delete(attachmentId, actor.organizationId, attribution, undefined, { onlyUnreferenced: true })
         return { error: TASK_NOT_REACHABLE }
       }
       await announce(context, task.id, 'error' in linked ? null : linked.projectId)

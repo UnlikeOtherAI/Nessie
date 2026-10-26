@@ -66,6 +66,8 @@ export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps
           attachment.id,
           actorContext.tenant.organizationId,
           attributionFromActorContext(actorContext),
+          undefined,
+          { onlyUnreferenced: true },
         )
         sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
         return reply

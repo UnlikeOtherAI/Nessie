@@ -334,7 +334,7 @@ export const registerKnowledgeBaseFileRoutes = (
     // or this upload's own when it matched the page — leave through FileService.
     if (releasedAttachmentId) {
       await fileService.delete(releasedAttachmentId, actorContext.tenant.organizationId,
-        attributionFromActorContext(actorContext))
+        attributionFromActorContext(actorContext), undefined, { onlyUnreferenced: true })
         .catch((error: unknown) => request.log.warn({ err: error, releasedAttachmentId }, 'released file bytes stayed'))
     }
     if (!markdownUpload && written.attachmentId === attachmentId) {
