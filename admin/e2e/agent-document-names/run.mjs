@@ -128,8 +128,20 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
+    const currentStyle = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: personality.pageId },
+      select: { publishedVersion: { select: { attachmentId: true } } } })
+    if (currentStyle.publishedVersion?.attachmentId) {
+      // Inject the same isolated, provably-empty source loss for each viewport.
+      await files.delete(currentStyle.publishedVersion.attachmentId, organizationId, attribution)
+    }
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
     const fixture = await installDocumentFixtures(context, { liveUpdates: true })
+    await context.routeWebSocket('**/api/**', socket => {
+      socket.onMessage(raw => {
+        const message = JSON.parse(String(raw))
+        if (message.type === 'ping') socket.send(JSON.stringify({ type: 'pong', ts: new Date().toISOString() }))
+      })
+    })
     await context.routeWebSocket('**/api/activity*', socket => {
       sockets.add(socket)
       socket.onClose(() => sockets.delete(socket))
@@ -156,9 +168,12 @@ try {
         myDocuments: fixture.documentFixture.visibleSpace, projects: [], shared: [],
         agentHomes: [currentRoot], agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
       })
+      if (path === '/api/knowledge-base/spaces') return route.fulfill({ json: {
+        data: [fixture.documentFixture.visibleSpace, currentRoot],
+        meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 2 } } })
       if (path === `/api/knowledge-base/spaces/${agentSpaceId}`) return json(currentRoot)
       if (path === `/api/agents/${agentId}/docs`) {
-        if (!coreMode) return json({ space: { id: home.id, name: home.name, canRead: true } })
+        if (!coreMode) return json({ space: { id: currentHome.id, name: currentHome.name, canRead: true } })
         if (holdRead) await new Promise(done => { releaseRead = done })
         if (denyRead) return json({ space: { canRead: false } })
         if (failRead) return route.fulfill({ status: 503,
@@ -208,8 +223,12 @@ try {
         const response = await wire.inject({ url: path })
         return route.fulfill({ status: response.statusCode, contentType: 'application/json', body: response.body })
       }
+      if (path.endsWith('/conversations') || path.endsWith('/conversation-summaries')) {
+        return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+      }
       if (path === '/api/mcp/tools') return json([])
-      if (path === '/api/integrations/products/deep-crm/agent-tools') return json({ teams: [] })
+      if (path === '/api/integrations/products/deep-crm/agent-tools') return json({
+        agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true, teams: [] })
       if (path === '/api/inference/routing-profiles/offered') return json([])
       if (path === '/api/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
@@ -221,7 +240,11 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
-    page.on('requestfailed', request => console.error(`Failed ${request.url()}: ${request.failure()?.errorText}`))
+    page.on('requestfailed', request => {
+      if (request.failure()?.errorText !== 'net::ERR_ABORTED') {
+        console.error(`Failed ${request.url()}: ${request.failure()?.errorText}`)
+      }
+    })
     page.on('response', response => {
       if (response.status() >= 400) console.error(`HTTP ${response.status()} ${response.url()}`)
     })
@@ -248,12 +271,16 @@ try {
     const homeRow = page.locator(`[data-finder-tree-row][data-finder-row="${agentSpaceId}"]`).first()
     await updateAgentRecord(prisma, agentId, { organizationId, userId: owner.id, teamId: team.id, sourceActor: actor },
       { organizationId, name: 'Research Coordinator' })
-    if (!before) await homeRow.getByText('Research Coordinator', { exact: true }).waitFor()
+    if (!before) await (width < 1024
+      ? page.getByRole('heading', { name: 'Research Coordinator', exact: true })
+      : homeRow.getByText('Research Coordinator', { exact: true })).waitFor()
     else await page.waitForTimeout(500)
     await capture('tree-live-rename')
     await updateAgentRecord(prisma, agentId, { organizationId, userId: owner.id, teamId: team.id, sourceActor: actor },
       { organizationId, name: 'The Sales Guy' })
-    if (!before) await homeRow.getByText('The Sales Guy', { exact: true }).waitFor()
+    if (!before) await (width < 1024
+      ? page.getByRole('heading', { name: 'The Sales Guy', exact: true })
+      : homeRow.getByText('The Sales Guy', { exact: true })).waitFor()
     await page.goto(`${ADMIN_URL}/knowledge-base/agents/${agentId}/items/${agentPageId}`,
       { waitUntil: 'domcontentloaded' })
     await page.getByText('Agent notes', { exact: true }).first().waitFor()
@@ -280,9 +307,21 @@ try {
     }
     await capture('instructions-empty-source')
     if (before) {
+      failRead = true
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.waitForTimeout(10_000)
+      await capture('instructions-unavailable')
+      failRead = false
       await page.goto(`${ADMIN_URL}/channels/${fixture.ids.channel}?tab=agent`, { waitUntil: 'domcontentloaded' })
       await page.getByTestId('channel-agent-panel').waitFor()
       await capture('channel-card-published')
+      for (const state of ['loading', 'refused', 'error']) {
+        holdRead = state === 'loading'; denyRead = state === 'refused'; failRead = state === 'error'
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await page.getByTestId('channel-agent-panel').waitFor()
+        await capture(`channel-card-${state}`)
+        holdRead = false; denyRead = false; failRead = false; releaseRead?.()
+      }
     }
     if (!before) {
       failRead = true
@@ -336,7 +375,7 @@ try {
       assert.equal((await card.innerText()).includes(amended), false)
       await capture('channel-card-error')
       failRead = false
-      await card.getByRole('button', { name: 'Retry', exact: true }).click()
+      await card.getByRole('button', { name: 'Retry', exact: true }).first().click()
       await card.getByText(amended, { exact: true }).waitFor()
       await capture('channel-card-retry')
       await writeCanonicalAgentCore(prisma, provider, files, { agentId, organizationId, userId: owner.id,
