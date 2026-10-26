@@ -60,7 +60,12 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
             }
             const active = !allocation.endedAt && allocation.endpoint.status === 'active'
               && allocation.number.status === 'active'
-            const verdict = active && SmsE164.safeParse(inbound.From).success
+            // A provider retry reuses the immutable receipt verdict, including a historical
+            // refusal. It cannot acquire identity or require a new upstream scope binding.
+            const existing = await deps.prisma.smsReceipt.findUnique({ where: { accountSid_messageSid_kind: {
+              accountSid: inbound.AccountSid, messageSid: inbound.MessageSid, kind: 'inbound',
+            } }, select: { id: true } })
+            const verdict = !existing && active && SmsE164.safeParse(inbound.From).success
               ? await (telephoneService ?? uoaTelephoneService()).smsAdmission({
                 organizationId: allocation.endpoint.organizationId, teamId: allocation.endpoint.teamId,
                 accountSid: inbound.AccountSid, messageSid: inbound.MessageSid, number: inbound.From,

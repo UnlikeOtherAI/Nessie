@@ -47,7 +47,8 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
         })
       }
       const recovered = input.recoverInbox || (receipt.fields as Record<string, unknown>).nessieRecovered === 'true'
-      if (personalSmsScope(receipt, allocation) && !recovered) {
+      const phoneSender = SmsE164.safeParse(event.From).success
+      if (phoneSender && personalSmsScope(receipt, allocation) && !recovered) {
         if (!event.OptOutType) {
           await enqueueQueueJob(tx, { topic: PERSONAL_SMS_REPLY_TOPIC, payload: { receiptId: receipt.id },
             idempotencyKey: `personal-sms:${receipt.id}`, maxAttempts: 5 })
@@ -59,7 +60,7 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
       }
       // Only UOA's MessageSid-bound, verified same-team verdict may wake the
       // Clients agent. A contact row is never sender authentication.
-      const admissionReady = receipt.senderAdmissionStatus === 'admitted'
+      const admissionReady = phoneSender && receipt.senderAdmissionStatus === 'admitted'
         && Boolean(receipt.senderSubject) && receipt.senderTokenVersion !== null
         && receipt.senderAccessScope === 'team_member'
         && receipt.personalOwnerSub === null && allocation.personalOwnerSub === null

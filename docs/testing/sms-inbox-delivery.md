@@ -13,6 +13,12 @@ or agent author; the feed labels them with the provider sender address. The
 owner's private channel remains the access boundary. No new identity store,
 inbox application or navigation surface is introduced.
 
+SMS admission signs the selected team's bound UOA organisation and team IDs,
+not the local tenant UUIDs. An admitted response must match those exact UOA
+references before becoming local routing evidence. An unbound team fails
+closed. Existing UOA receipt verdicts remain immutable; a historical denial
+can gain a passive inbox projection, never a later human identity.
+
 Branded senders and short codes remain denied for UOA phone admission. They
 never queue a reply, refusal notice, CRM suggestion or agent wake. SMS dispatch
 also refuses their non-E.164 destination before claiming paid work; the reader
@@ -62,3 +68,22 @@ Rendered evidence uses the actual Clients inbox/reader and PA conversation at
 1280 and 390 pixels with synthetic messages. Production verification compares
 Twilio's regional inventory, webhook configuration, MessageSids and counts with
 receipts and readable projections. Never print real message bodies or codes.
+
+Run the local headless journey with the existing SMS mock API and ordinary
+Vite dev server: `node admin/e2e/clients-sms/inbox-delivery.mjs`. Set this
+worktree's fixed `NESSIE_API_PORT`, `NESSIE_ADMIN_PORT`, an external
+`SMS_SHOTS_DIR`, and `CHROMIUM_PATH` if no bundled Chromium is installed.
+Use `SMS_INBOX_PHASE=before` with the base UI revision for matching evidence;
+`--personal-only` narrows a debugging run. The personal reader is newly
+reachable, so its Before counterpart is the existing PA Conversations surface
+without that passive conversation. These controlled HTTP/WS fixtures prove
+rendering and navigation; the focused database gate proves authorization and
+provider processing. The browser journey never runs in CI.
+
+On 26 October, revision `3645da6585` passed 35 team-admin, six API and one
+admin focused tests with zero skips on Minis against an exclusive migrated
+pgvector database. Dependencies and the worker were built on Maxis at the
+same revision: 33 Turbo tasks passed with one compiler at a time. The
+cross-host SSH database tunnel had exceeded the ordinary five-second Prisma
+transaction deadline, so database execution moved beside that database;
+production transaction limits were unchanged.

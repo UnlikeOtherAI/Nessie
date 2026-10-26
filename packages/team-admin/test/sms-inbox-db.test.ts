@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { personalAssistantHomeKey } from '@nessie/schemas'
 import { admittedTeamSender, withSmsNumber } from './sms-domain-support.js'
@@ -9,8 +9,32 @@ import { processSmsReceipt } from '../src/sms-receipt-processing.js'
 import { sweepSmsInboxRecovery } from '../src/sms-inbox-recovery.js'
 import { sendCommsSmsReply } from '../src/comms-sms-reply.js'
 import { setPhoneNumberOwner } from '../src/phone-number-owner.js'
+import { createTelephoneSmsAdmission } from '../src/telephone-sms-admission.js'
 
 if (!process.env.DATABASE_URL) throw new Error('SMS inbox tests require DATABASE_URL')
+
+test('SMS admission resolves the allocated local team to its actual UOA binding', async () =>
+  withSmsNumber(async f => {
+    const scope = { organizationId: `uoa-org-${randomUUID()}`, teamId: `uoa-team-${randomUUID()}` }
+    await f.prisma.team.update({ where: { id: f.teams[0]!.id },
+      data: { externalOrgId: scope.organizationId, externalTeamId: scope.teamId } })
+    const admit = createTelephoneSmsAdmission({ actorIssuer: 'https://nessie.test',
+      actorKey: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey, actorKeyId: 'fixture',
+      appKey: `uoa_app_${'p'.repeat(32)}`, baseUrl: 'https://1.1.1.1' }, {
+      fetchImpl: async (_url, init) => {
+        const token = new Headers(init.headers).get('X-UOA-Service-Assertion')!
+        const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString())
+        assert.equal(claims.organisation_id, scope.organizationId)
+        assert.equal(claims.team_id, scope.teamId)
+        return Response.json({ status: 'no_match', authentication: 'none' })
+      },
+    })
+    const input = { organizationId: f.organizationId, teamId: f.teams[0]!.id,
+      accountSid: f.number.accountSid, messageSid: 'SM' + randomUUID().replaceAll('-', ''), number: '+447700900456' }
+    assert.equal((await admit(input)).status, 'no_match')
+    await assert.rejects(admit({ ...input, organizationId: randomUUID() }),
+      { code: 'UOA_SMS_ADMISSION_SCOPE_UNAVAILABLE' })
+  }))
 
 test('a late first callback cannot deliver old content to a newly claimed personal owner', async () =>
   withSmsNumber(async f => {
@@ -70,6 +94,7 @@ for (const from of ['Apple', '12345', '+447700900456']) {
         From: from, To: f.number.number, Body: 'Příchozí zpráva — synthetic test', NumMedia: '0' }
       const receiptId = await captureSmsReceipt(f.prisma, { kind: 'inbound', fields,
         accountSid: f.number.accountSid, allocationId: allocation.id,
+        ...(!from.startsWith('+') ? { senderAdmission: admittedTeamSender(f.teams[0]!.id) } : {}),
         readInboundCreation: async () => new Date(Date.now() - 5000) })
       const process = () => processSmsReceipt(f.prisma, { receiptId,
         onEligibleInbound: async () => { assert.fail('An unverified sender cannot wake an agent') } })
@@ -122,12 +147,18 @@ test('already-processed denials recover without resetting the receipt or the his
       input: { checkedAt: new Date().toISOString() } } })
     await sweepSmsInboxRecovery(f.prisma, { accountSid: 'AC' + 'a'.repeat(32) })
     assert.equal(await f.prisma.commsMessage.count({ where: { providerMessageId: sid } }), 0)
+    const now = new Date()
     await Promise.all([1, 2].map(() => sweepSmsInboxRecovery(f.prisma, {
-      accountSid: f.number.accountSid, log: (_id, error) => { throw error },
+      accountSid: f.number.accountSid, now, log: (_id, error) => { throw error },
     })))
     const jobs = await f.prisma.queueJob.findMany({ where: {
       idempotencyKey: { startsWith: `sms-inbox-recovery:${receipt.id}:` } } })
     assert.equal(jobs.length, 1)
+    await sweepSmsInboxRecovery(f.prisma, { accountSid: f.number.accountSid,
+      now: new Date(now.getTime() + 3600000) })
+    assert.equal(await f.prisma.queueJob.count({ where: {
+      idempotencyKey: { startsWith: `sms-inbox-recovery:${receipt.id}:` } } }), 2,
+    'An unprojected receipt gets another bounded attempt without editing the original job')
     await processSmsReceipt(f.prisma, { receiptId: receipt.id, recoverInbox: true,
       onEligibleInbound: async () => { assert.fail('Recovery cannot wake an agent') } })
     assert.equal(await f.prisma.commsMessage.count({ where: { providerMessageId: sid } }), 1)
