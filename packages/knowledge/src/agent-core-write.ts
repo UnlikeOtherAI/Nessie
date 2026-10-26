@@ -13,6 +13,7 @@ import {
   resolveAgentDocumentProjectId,
 } from './provisioning.js'
 import { loadActiveAgentCoreDocuments, type ActiveCoreDocument } from './agent-core-documents.js'
+import { recoverEmptyAgentCoreSources } from './agent-core-source-recovery.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
 import type { KnowledgeProvider } from './types.js'
 import type { VersionIntent } from './version-collapse.js'
@@ -43,7 +44,8 @@ const deleteStaged = async (
   organizationId: string,
   attribution: LedgerAttribution,
 ): Promise<void> => {
-  await Promise.all(ids.map((id) => files.delete(id, organizationId, attribution).catch(() => undefined)))
+  await Promise.all(ids.map((id) => files.delete(id, organizationId, attribution,
+    undefined, { onlyUnreferenced: true }).catch(() => undefined)))
 }
 
 const stage = async (
@@ -196,6 +198,7 @@ export const ensureCanonicalAgentCore = async (
       where: { agentId: agent.id }, select: { documentCount: true },
     })
     if (marker?.documentCount === CORE_DOCUMENT_ROLES.length) {
+      await recoverEmptyAgentCoreSources(prisma, provider, files, input)
       if (input.provisionOnly) return null
       const existing = await readCanonicalAgentCore(prisma, files, {
         agentId: agent.id, organizationId: input.organizationId,
@@ -353,6 +356,10 @@ export const writeCanonicalAgentCore = async (
   })
   const home = await ensureAgentDocsSpace(prisma, {
     agentId: agent.id, agentName: agent.name, organizationId: input.organizationId, projectId,
+  })
+  await recoverEmptyAgentCoreSources(prisma, provider, files, {
+    agentId: input.agentId, organizationId: input.organizationId,
+    attribution: input.attribution, uploaderId: input.userId,
   })
   let existing = await readCanonicalAgentCore(prisma, files, {
     agentId: input.agentId, organizationId: input.organizationId,

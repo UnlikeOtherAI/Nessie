@@ -67,6 +67,18 @@ Authorship is truthful: human creation/editing records `user`; run-time repair
 records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
 
+A complete migration marker does not prove that its attachment still exists.
+When a mapped published source is missing and its immutable SHA-256 proves it
+contained zero bytes, the same provisioner publishes those exact empty bytes as
+a new version through the canonical compare-and-swap writer. It retains the
+page, broken historical version, disclosure lineage and pinned run snapshots.
+Missing nonempty text is never reconstructed from rendered HTML. Referenced
+version sources are excluded from attachment drawers and their download/delete
+routes; human attachment deletion and staged-core cleanup use the shared
+attachment ownership lock and refuse sources still named by a version.
+An instruction-read failure leaves the agent editor closed with an explicit
+Retry, so it cannot initialize empty fields over an unreadable published core.
+
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. On that tab the
 instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —

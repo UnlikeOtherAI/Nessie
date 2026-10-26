@@ -161,6 +161,7 @@
     "openConversationFailed": "A conversation with this agent could not be opened."
   },
   "instructions": {
+    "loadError": "Couldn’t load this agent’s instructions.",
     "allowed": "allowed",
     "checklists": "Checklists",
     "checklistsDescription": "Reusable to-dos this agent can work through; one can repeat on a schedule.",

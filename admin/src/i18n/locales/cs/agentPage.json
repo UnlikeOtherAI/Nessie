@@ -161,6 +161,7 @@
     "openConversationFailed": "Konverzaci s tímto agentem nelze otevřít."
   },
   "instructions": {
+    "loadError": "Pokyny tohoto agenta se nepodařilo načíst.",
     "allowed": "povoleno",
     "checklists": "Kontrolní seznamy",
     "checklistsDescription": "Opakovaně použitelné úkoly, kterými může tento agent pracovat; lze opakovat podle plánu.",

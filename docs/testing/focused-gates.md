@@ -962,3 +962,11 @@ creation/install clearing belong to the local account-return browser journey.
 Local-only `pnpm --filter @nessie/admin test:e2e:model-account-navigation` exercises the shared model account doorway in actual new-agent, existing-agent, and store install consumers. It covers desktop/phone, direct/More options placements, model-only views, draft return, completion and clearing. Set `MODEL_NAV_EVIDENCE_DIR` to an absolute external path; `MODEL_NAV_PHASE=before` characterizes the PR base, while the default `after` asserts the repaired journey. See [fixture scope](model-account-navigation.md). Never add this browser suite to CI.
 
 `pnpm exec turbo run test:navigation-motion --filter=@nessie/admin` is the pure source/motion gate for stack and dashboard transitions. It verifies single-layout rectangle cleanup returns before expansion, split-layout completion spends the rectangle, cancellation stops a departed entry, and the existing layout-effect timing. It makes no database calls and does not replace the actual dashboard browser journey.
+
+Agent Documents names, canonical empty-source recovery, retained snapshots and
+referenced attachment protection use `DATABASE_URL=… pnpm exec turbo run
+test:agent-document-home --filter=@nessie/knowledge --filter=@nessie/api
+--concurrency=2` with an exclusive migrated database and the hosted test
+encryption ring. Run the corresponding local headless
+`test:e2e:agent-document-names` for directory, Tree and instruction recovery
+evidence; see [browser suites](browser-suites.md).
