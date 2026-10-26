@@ -202,10 +202,13 @@ try {
       await page.getByRole('button', { name: 'Mark done', exact: true }).click()
       await page.getByText('Completed', { exact: true }).first().waitFor()
       await take(page, width, 'completed-history')
-      data.items[0].task.status = 'failed'
-      data.items[0].history.push({ id: 'synthetic-failed-status', eventType: 'status_changed',
-        createdAt: new Date().toISOString(), payload: { from: 'done', to: 'failed' } })
-      await page.reload()
+      const failed = structuredClone(data.items[0])
+      failed.task.id = '55555555-aaaa-4555-8555-555555555555'
+      failed.task.title = 'Review the venue plan'; failed.task.status = 'failed'
+      failed.history = [failed.history[0], { id: 'synthetic-failed-status', eventType: 'status_changed',
+        createdAt: new Date().toISOString(), payload: { from: 'assigned', to: 'failed' } }]
+      data.items.push(failed)
+      await page.goto(`${adminUrl}/comms/tasks/${failed.task.id}`)
       await page.getByText('Failed', { exact: true }).first().waitFor()
       await take(page, width, 'failed-history')
       await page.goto(`${adminUrl}/comms/tasks?state=history`)
