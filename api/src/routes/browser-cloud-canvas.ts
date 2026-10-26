@@ -195,13 +195,14 @@ export const registerBrowserCloudCanvasRoutes = (
     }
     const renewController = async (): Promise<void> => {
       const session = await current()
-      if (!session || closed) return close(4003, 'Browser access changed')
+      const sourceActor = actorContext
+      if (!session || !sourceActor || closed) return close(4003, 'Browser access changed')
       if (!session.canControl || session.viewerMode !== 'controller') return
       if (!(await claimControl(prisma, {
         sessionId: session.id,
-        userId: actorContext?.actor.actorId ?? '',
-        teamId: actorContext?.tenant.teamId,
-        sourceActor: actorContext,
+        userId: sourceActor.actor.actorId,
+        teamId: sourceActor.tenant.teamId,
+        sourceActor,
       }))) close(4003, 'Browser control expired')
     }
 
@@ -234,12 +235,13 @@ export const registerBrowserCloudCanvasRoutes = (
         }
         const input = parsed.data.input
         const session = await current()
-        if (closed || !session || !session.canControl || session.viewerMode !== 'controller'
+        const sourceActor = actorContext
+        if (closed || !session || !sourceActor || !session.canControl || session.viewerMode !== 'controller'
           || !(await claimControl(prisma, {
             sessionId: session.id,
-            userId: actorContext?.actor.actorId ?? '',
-            teamId: actorContext?.tenant.teamId,
-            sourceActor: actorContext,
+            userId: sourceActor.actor.actorId,
+            teamId: sourceActor.tenant.teamId,
+            sourceActor,
           }))) {
           close(4003, 'Browser control expired')
           return
