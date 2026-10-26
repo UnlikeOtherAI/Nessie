@@ -144,3 +144,28 @@ databaseTest('execution and billing follow the conversation project while origin
     }
   }
 })
+
+
+databaseTest('a first admission cannot capture another team, agent or thread as its execution scope', async t => {
+  const { prisma, seed, actor } = await setup(t)
+  for (const mismatch of ['organization', 'team', 'agent', 'thread'] as const) {
+    const run = await prisma.run.create({ data: { agentId: seed.agentId, threadId: seed.threadId, status: 'pending' } })
+    const source = structuredClone(actor)
+    if (mismatch === 'organization') source.tenant.organizationId = randomUUID()
+    if (mismatch === 'team') source.tenant.teamId = randomUUID()
+    const key = `refused-run-scope:${run.id}`
+    await assert.rejects(enqueueRunExecution(prisma, {
+      actorContext: source, runId: run.id,
+      agentId: mismatch === 'agent' ? randomUUID() : seed.agentId,
+      threadId: mismatch === 'thread' ? randomUUID() : seed.threadId,
+    }, key), /RUN_(ORIGINAL_AUTHORITY_MISSING|EXECUTION_SCOPE_MISMATCH)/)
+    const retained = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
+    assert.equal(retained.authorizationOrigin, null, mismatch)
+    assert.equal(retained.authorityCapturePending, true, mismatch)
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: key } }), 0, mismatch)
+    assert.equal(await prisma.runBillingOrigin.count({ where: { runId: run.id } }), 0, mismatch)
+    assert.equal(await enqueueRunExecution(prisma, {
+      actorContext: actor, runId: run.id, agentId: seed.agentId, threadId: seed.threadId,
+    }, key), true, 'a rejected first admission cannot poison later legitimate work')
+  }
+})
