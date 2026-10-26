@@ -13,6 +13,10 @@ kept by the memory service, not in this home, and follows
 
 Every ordinary root agent owns one private `<Agent> — Documents` Knowledge
 space. `packages/knowledge/src/provisioning.ts` is the only home provisioner.
+Its displayed name always comes from the current owning agent, including in
+the Finder directory, breadcrumbs, document information and recent documents.
+The stored creation-time caption is not a second naming authority: renaming an
+agent preserves its home, document IDs, version history and access rules.
 Knowledge rows require a project-shaped storage envelope, but that envelope is
 not the home's audience: the resolver keeps an existing home's project, then
 prefers the agent's creation project, then an invisible channel root. The
