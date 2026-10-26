@@ -2,7 +2,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { ClientTaskReference } from '@nessie/schemas'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { clientTaskPath, useClientTasks, useClientTaskPeople } from '../../../../facades/comms/client-tasks'
+import { clientTaskPath, useClientTasks, useClientTaskPeople, type ClientTaskItem } from '../../../../facades/comms/client-tasks'
 import { DataTable } from '../../../shared/DataTable'
 import { QueryState } from '../../../shared/QueryState'
 import { FormField } from '../../../shared/FormField'
@@ -20,6 +20,9 @@ export const useClientTaskRows = (reference?: ClientTaskReference, enabled = tru
     ...(reference ? { provider: reference.provider, objectId: reference.objectId, recordId: reference.recordId } : {}),
   }), enabled)
 }
+
+const overdue = ({ task }: ClientTaskItem) => Boolean(task.dueDate && new Date(task.dueDate) < new Date()
+  && !['done', 'cancelled'].includes(task.status))
 
 /** The same work list at its Clients home and beside the customer it concerns. */
 export const ClientTaskList = ({ reference, rows }: { reference?: ClientTaskReference;
@@ -65,12 +68,13 @@ export const ClientTaskList = ({ reference, rows }: { reference?: ClientTaskRefe
         empty={<p>{t(reference ? 'tasks.emptyRecord' : 'tasks.empty')}</p>}
         columns={[{ key: 'title', header: t('tasks.nextStep'), render: item => <div className="grid gap-1">
           <span>{item.task.title}</span><span className="text-sm text-[color:var(--tx3)]">{item.clientLabel}</span>
-          <span className="text-xs sm:hidden">{item.task.assigneeName} · {new Date(item.task.dueDate!).toLocaleString()}</span>
+          <span className="text-xs sm:hidden">{item.task.assigneeName} · <span
+            className={overdue(item) ? 'text-[color:var(--danger)]' : ''}>
+            {new Date(item.task.dueDate!).toLocaleString()}</span></span>
         </div> }, { key: 'assignee', header: t('tasks.assignee'), secondary: true,
           render: item => item.task.assigneeName ?? t('tasks.person') },
-        { key: 'due', header: t('tasks.due'), render: item => <span className={item.task.dueDate
-          && new Date(item.task.dueDate) < new Date() && !['done', 'cancelled'].includes(item.task.status)
-          ? 'text-[color:var(--danger)]' : ''}>{item.task.dueDate ? new Date(item.task.dueDate).toLocaleString() : '—'}</span> }]} />}
+        { key: 'due', header: t('tasks.due'), secondary: true,
+          render: item => <span className={overdue(item) ? 'text-[color:var(--danger)]' : ''}>{item.task.dueDate ? new Date(item.task.dueDate).toLocaleString() : '—'}</span> }]} />}
     </QueryState>
     {!reference ? <p className="text-sm text-[color:var(--tx3)]">{t('tasks.createHint')}</p> : null}
   </div>
