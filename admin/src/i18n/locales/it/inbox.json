@@ -108,6 +108,7 @@
       "auto_top_up_paused": "La ricarica automatica è stata interrotta",
       "unknown": "La fatturazione del team richiede attenzione"
     },
-    "billingFundingRequest": "Un membro del team ha chiesto al responsabile della fatturazione di controllare i pagamenti"
+    "billingFundingRequest": "Un membro del team ha chiesto al responsabile della fatturazione di controllare i pagamenti",
+    "taskDue": "È il momento di un promemoria attività"
   }
 }

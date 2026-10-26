@@ -405,8 +405,5 @@
       "connection": "La connexion a été interrompue. Essayez de renvoyer votre message.",
       "billing": "La facturation est temporairement indisponible. Réessayez dans un instant."
     }
-  },
-  "alertRow": {
-    "taskDue": "Un rappel de tâche est arrivé à échéance"
   }
 }

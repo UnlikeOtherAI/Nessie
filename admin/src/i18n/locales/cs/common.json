@@ -406,8 +406,5 @@
       "connection": "Připojení bylo přerušeno. Zkuste zprávu odeslat znovu.",
       "billing": "Účtování je dočasně nedostupné. Zkuste to za chvíli znovu."
     }
-  },
-  "alertRow": {
-    "taskDue": "Nastal čas připomínky úkolu"
   }
 }

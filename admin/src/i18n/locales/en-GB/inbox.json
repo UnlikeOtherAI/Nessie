@@ -108,6 +108,7 @@
       "auto_top_up_paused": "Automatic top-up has stopped",
       "unknown": "Team billing needs attention"
     },
-    "billingFundingRequest": "A team member asked the billing manager to review billing"
+    "billingFundingRequest": "A team member asked the billing manager to review billing",
+    "taskDue": "A task reminder is due"
   }
 }
