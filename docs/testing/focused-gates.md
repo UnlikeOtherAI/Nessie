@@ -619,7 +619,10 @@ The same API gate includes `agent-detail-authority-postgres.test.ts`: a listed
 UOA agent must open through `GET /api/agents/:agentId` with the request's original
 human authority. It covers an administrator's unbound team agent, an owned private
 agent, foreign-team refusal, copied authority and revoked custody without local
-membership mirrors. Browser permission remains the existing Browser switch in
+membership mirrors. It also reads the granted agent's browser status through the
+shared runtime access predicate, including copied-custody 503 and revoked-access
+404 outcomes. Runtime `test:site-agents` includes unavailable-agent-read cases.
+Browser permission remains the existing Browser switch in
 the agent's Access tab; connection keys live in Apps and connections → Cloud browser
 and the company/team Cloud browsers section of Company connections.
 Local headless `node admin/e2e/agent-browser-access/run.mjs` checks Settings →

@@ -88,6 +88,12 @@ or revoked custody cannot disclose the accounts. Team keys are connected from
 Company connections with that team selected. An agent receives browser access
 through its existing Access → Browser switch.
 
+The agent's browser-status and session-viewer reads use the same original
+admitted authority through the shared agent-access predicate. They consume its
+current receipt rather than reconstructing a UOA read from identity fields.
+Revoked access is refused; unavailable or expired custody returns a retryable
+503. Unbound local installations retain their live local membership check.
+
 Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-control
 --filter=@nessie/worker --filter=@nessie/runtime --filter=@nessie/browser-cloud
 --filter=@nessie/executor --concurrency=1`. It builds the dependency closure and
