@@ -245,3 +245,31 @@ test('spreadsheet cache revisions recover failed readers without invalidating co
   assert.equal(documentReaderRevision('source', 'APPLICATION/VND.MS-EXCEL.SHEET.MACROENABLED.12; charset=binary'),
     'sections-v2')
 })
+
+test('real Strict and Transitional XLSX packages retain identical rich, inline, date and styled values', async () => {
+  const { namespaceSpreadsheetParts } = await import('./spreadsheet-namespace-fixture.js')
+  const { spreadsheetZip } = await import('./spreadsheet-fixture.js')
+  const { readOfficeFormat } = await import('../src/documents/office-format-reader.js')
+  const expected = '# Namespace values\n"rich,😀",Žluťoučký & <text>,000123,1904-01-02,"1,234.50"\n\n'
+  for (const strict of [false, true]) {
+    const bytes = spreadsheetZip(namespaceSpreadsheetParts(strict))
+    const output = (await collect(bytes, 'namespace.xlsx'))
+      .flatMap(message => message.kind === 'sections' ? message.sections.map(part => part.text) : []).join('')
+    assert.equal(output, expected, strict ? 'Strict' : 'Transitional')
+    const previousReader = await readOfficeFormat(bytes, 'namespace.xlsx', 'application/octet-stream', { allRows: true })
+    assert.equal(previousReader.trim(), expected.trim(), 'the previous supported reader must recognize the real package')
+  }
+})
+
+test('unrecognized workbook roots and part namespaces fail instead of reporting a complete empty workbook', async () => {
+  const { namespaceSpreadsheetParts } = await import('./spreadsheet-namespace-fixture.js')
+  const { spreadsheetZip } = await import('./spreadsheet-fixture.js')
+  for (const partName of ['xl/workbook.xml', 'xl/worksheets/sheet1.xml', 'xl/sharedStrings.xml', 'xl/styles.xml']) {
+    const parts = namespaceSpreadsheetParts(true).map(([name, xml]): [string, string] => [name,
+      name === partName ? xml.replaceAll('http://purl.oclc.org/ooxml/spreadsheetml/main', 'urn:unknown:spreadsheet') : xml])
+    await assert.rejects(collect(spreadsheetZip(parts), 'unknown.xlsx'), /spreadsheet XML namespace/i)
+  }
+  const wrongRoot = namespaceSpreadsheetParts(false).map(([name, xml]): [string, string] => [name,
+    name === 'xl/workbook.xml' ? xml.replaceAll('s:workbook', 's:otherRoot') : xml])
+  await assert.rejects(collect(spreadsheetZip(wrongRoot), 'wrong-root.xlsx'), /spreadsheet XML root/i)
+})
