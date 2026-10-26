@@ -235,3 +235,13 @@ test('a later malformed worksheet cannot hide the prefix already delivered with 
   assert.ok(saved > 0, 'prefix must reach the consumer before the reader reaches invalid XML at the tail')
   assert.equal(done, false, 'a partial prefix must never certify complete preparation')
 })
+
+
+test('spreadsheet cache revisions recover failed readers without invalidating completed PDF OCR', async () => {
+  const { documentReaderRevision } = await import('@nessie/schemas')
+  assert.equal(documentReaderRevision('scan.pdf', 'application/pdf'), 'sections-v1')
+  assert.equal(documentReaderRevision('report.docx', 'application/octet-stream'), 'sections-v1')
+  assert.equal(documentReaderRevision('source.xlsx', 'application/octet-stream'), 'sections-v2')
+  assert.equal(documentReaderRevision('source', 'APPLICATION/VND.MS-EXCEL.SHEET.MACROENABLED.12; charset=binary'),
+    'sections-v2')
+})

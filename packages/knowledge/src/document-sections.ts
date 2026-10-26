@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import type { Attachment, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
-  classifyUpload, DOCUMENT_EXTRACT_TOPIC, DOCUMENT_READER_REVISION, DOCUMENT_SECTION_CHARACTERS,
+  classifyUpload, DOCUMENT_EXTRACT_TOPIC, documentReaderRevision, DOCUMENT_SECTION_CHARACTERS,
   DOCUMENT_SOURCE_MAX_BYTES, DocumentContentsSchema,
   type DocumentSource, type DocumentContents,
 } from '@nessie/schemas'
@@ -19,12 +19,13 @@ export const prepareDocumentSections = async (
   if (file.sizeBytes > BigInt(DOCUMENT_SOURCE_MAX_BYTES)) {
     throw new Error('This document exceeds the 128 MiB processing limit. Split it into smaller files.')
   }
+  const revision = documentReaderRevision(file.filename, file.mime)
   return prisma.$transaction(async tx => {
     let extraction = await tx.documentExtraction.upsert({
       where: { attachmentId_sourceKey_revision: { attachmentId: file.id,
-        sourceKey: documentSourceKey(file), revision: DOCUMENT_READER_REVISION } },
+        sourceKey: documentSourceKey(file), revision } },
       create: { organizationId: file.organizationId, attachmentId: file.id,
-        sourceKey: documentSourceKey(file), revision: DOCUMENT_READER_REVISION }, update: {},
+        sourceKey: documentSourceKey(file), revision }, update: {},
     })
     const pending = extraction.status !== 'ready' ? await tx.queueJob.count({ where: {
       topic: DOCUMENT_EXTRACT_TOPIC, idempotencyKey: { startsWith: `document-extract:${extraction.id}` },

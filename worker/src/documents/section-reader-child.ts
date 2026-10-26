@@ -1,9 +1,8 @@
 import type { PDFDocument as PdfSplitter } from 'pdf-lib'
 import { readFile } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
-import { classifyUpload, DOCUMENT_MAX_CHARACTERS, DOCUMENT_MAX_PAGES, DOCUMENT_STREAM_MAX_CHARACTERS } from '@nessie/schemas'
+import { classifyUpload, DOCUMENT_MAX_CHARACTERS, DOCUMENT_MAX_PAGES, DOCUMENT_STREAM_MAX_CHARACTERS, isStreamingSpreadsheet } from '@nessie/schemas'
 import { readSpreadsheetSections } from './spreadsheet-sections.js'
-import { isStreamingSpreadsheet } from './spreadsheet-xml.js'
 import { createSectionTextWriter } from './section-text-writer.js'
 
 type Input = { path: string; filename: string; mime: string; startPage: number; skipSections: number }
