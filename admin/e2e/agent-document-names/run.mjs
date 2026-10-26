@@ -132,6 +132,9 @@ try {
     page.setDefaultTimeout(15_000)
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
+    page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
+    page.on('requestfailed', request => console.error(`Failed ${request.url()}: ${request.failure()?.errorText}`))
+    page.on('response', response => { if (response.status() >= 400) console.error(`HTTP ${response.status()} ${response.url()}`) })
     const capture = async state => {
       await page.waitForTimeout(400)
       await page.screenshot({ path: resolve(output, `${revision}-${width}-${state}.png`), fullPage: true, animations: 'disabled' })
@@ -189,6 +192,9 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
   }
+} catch (error) {
+  if (server) console.error(server.output().slice(-6000))
+  throw error
 } finally {
   await browser?.close()
   await wire?.close()
