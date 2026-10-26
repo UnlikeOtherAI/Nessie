@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PaginationParamsSchema } from './api.js'
 
 /** Stable CRM pointers only. Customer values stay with the selected CRM. */
 export const ClientTaskReferenceSchema = z.object({
@@ -26,7 +27,7 @@ export const ClientTaskQuerySchema = z.object({
   state: z.enum(['open', 'overdue', 'history']).default('open'),
   provider: z.enum(['deepcrm', 'hubspot']).optional(),
   objectId: z.string().min(1).max(200).optional(), recordId: z.string().min(1).max(200).optional(),
-}).strict()
+}).merge(PaginationParamsSchema).strict()
 export const ClientTasksAgentActionSchema = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('client_task_people') }).strict(),
   z.object({ operation: z.literal('client_tasks_list'), query: ClientTaskQuerySchema }).strict(),

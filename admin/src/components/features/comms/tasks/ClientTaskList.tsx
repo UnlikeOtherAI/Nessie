@@ -13,20 +13,28 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 export const clientTaskCreatePath = (reference: ClientTaskReference) =>
   `/comms/tasks/new?${new URLSearchParams(reference)}`
 
+export const useClientTaskRows = (reference?: ClientTaskReference, enabled = true) => {
+  const [params] = useSearchParams()
+  return useClientTasks(new URLSearchParams({ assignee: params.get('assignee') ?? (reference ? 'all' : 'me'),
+    state: params.get('state') ?? 'open',
+    ...(reference ? { provider: reference.provider, objectId: reference.objectId, recordId: reference.recordId } : {}),
+  }), enabled)
+}
+
 /** The same work list at its Clients home and beside the customer it concerns. */
-export const ClientTaskList = ({ reference }: { reference?: ClientTaskReference }) => {
+export const ClientTaskList = ({ reference, rows }: { reference?: ClientTaskReference;
+  rows: ReturnType<typeof useClientTaskRows> }) => {
   const { t } = useTranslation('commsCrm')
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const [params, setParams] = useSearchParams()
   const assignee = params.get('assignee') ?? (reference ? 'all' : 'me')
   const state = params.get('state') ?? 'open'
-  const query = new URLSearchParams({ assignee, state,
-    ...(reference ? { provider: reference.provider, objectId: reference.objectId, recordId: reference.recordId } : {}) })
-  const tasks = useClientTasks(query)
   const people = useClientTaskPeople()
   const update = (key: string, value: string) => setParams(previous => {
-    const next = new URLSearchParams(previous); next.set(key, value); return next
+    const next = new URLSearchParams(previous); next.set(key, value)
+    for (const name of ['cursor', 'page', 'trail', 'direction', 'scope']) next.delete(name)
+    return next
   })
   return <div className="grid min-w-0 gap-4">
     <div className="flex flex-wrap items-end gap-3">
@@ -50,8 +58,8 @@ export const ClientTaskList = ({ reference }: { reference?: ClientTaskReference 
       {reference ? <Link className="admin-button admin-button-primary" to={clientTaskCreatePath(reference)}>
         {t('tasks.add')}</Link> : null}
     </div>
-    <QueryState query={tasks} loadingLabel={t('loading')} errorLabel={t('tasks.loadFailed')}>
-      {() => <DataTable expandable={false} label={t('tasks.title')} rows={tasks.data?.items ?? []}
+    <QueryState query={rows.query} loadingLabel={t('loading')} errorLabel={t('tasks.loadFailed')}>
+      {() => <DataTable expandable={false} label={t('tasks.title')} rows={rows.items}
         rowKey={item => item.task.id} onRowClick={item => void navigate(clientTaskPath(item.task.id))}
         empty={<p>{t(reference ? 'tasks.emptyRecord' : 'tasks.empty')}</p>}
         columns={[{ key: 'title', header: t('tasks.nextStep'), render: item => <div className="grid gap-1">
@@ -63,7 +71,6 @@ export const ClientTaskList = ({ reference }: { reference?: ClientTaskReference 
           && new Date(item.task.dueDate) < new Date() && !['done', 'cancelled'].includes(item.task.status)
           ? 'text-[color:var(--danger)]' : ''}>{item.task.dueDate ? new Date(item.task.dueDate).toLocaleString() : '—'}</span> }]} />}
     </QueryState>
-    {tasks.data?.truncated ? <p>{t('tasks.narrow')}</p> : null}
     {!reference ? <p className="text-sm text-[color:var(--tx3)]">{t('tasks.createHint')}</p> : null}
   </div>
 }

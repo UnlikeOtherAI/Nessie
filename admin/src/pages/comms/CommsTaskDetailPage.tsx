@@ -75,7 +75,8 @@ export const CommsTaskDetailPage = () => {
           <p>{t('tasks.reminder')}: {item.task.remindAt ? new Date(item.task.remindAt).toLocaleString() : t('tasks.none')}</p>
           {closed ? <p>{t(item.task.status === 'done' ? 'tasks.completed' : 'tasks.cancelled')}</p> :
             !action ? <div className="flex flex-wrap gap-2">
-              <button className="admin-button admin-button-primary" onClick={() => void finish('complete').catch(() => undefined)}>{t('tasks.done')}</button>
+              <button className="admin-button admin-button-primary"
+                onClick={() => void finish('complete').catch(() => undefined)}>{t('tasks.done')}</button>
               <button className="admin-button admin-button-secondary" onClick={() => {
                 setDue(localTime(item.task.dueDate)); setReminder(Boolean(item.task.remindAt))
                 setReminderTime(localTime(item.task.remindAt))
@@ -113,8 +114,10 @@ export const CommsTaskDetailPage = () => {
         {item.history.filter(event => ['created', 'schedule_changed', 'status_changed'].includes(event.eventType)).map(event =>
           <div key={event.id} className="border-t border-[color:var(--border)] py-2 text-sm">
             <p>{t(`tasks.events.${event.eventType}`)} · {new Date(event.createdAt).toLocaleString()}</p>
+            {event.payload.from && typeof event.payload.from === 'object' && 'dueDate' in event.payload.from
+              ? <p>{t('tasks.due')}: {new Date(String((event.payload.from as { dueDate: string }).dueDate)).toLocaleString()} →</p> : null}
             {event.payload.to && typeof event.payload.to === 'object' && 'dueDate' in event.payload.to
-              ? <p>{t('tasks.due')}: {String((event.payload.to as { dueDate: string }).dueDate ?? '')}</p> : null}
+              ? <p>{t('tasks.due')}: {new Date(String((event.payload.to as { dueDate: string }).dueDate)).toLocaleString()}</p> : null}
             {typeof event.payload.to === 'string' ? <p>{t(`tasks.status.${event.payload.to}`, { defaultValue: event.payload.to })}</p> : null}
             {typeof event.payload.reason === 'string' ? <p>{event.payload.reason}</p> : null}
           </div>)}

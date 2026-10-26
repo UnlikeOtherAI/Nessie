@@ -2,6 +2,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { CLIENT_TASK_REMINDER_TOPIC } from '@nessie/schemas'
 
+export class ClientTaskClosedError extends Error {}
+
 /** Runs in the task write transaction. Old receipts remain durable and become harmless. */
 export const enqueueClientTaskReminder = async (tx: Prisma.TransactionClient,
   task: { id: string; remindAt: Date | null; reminderGeneration: number }) => {

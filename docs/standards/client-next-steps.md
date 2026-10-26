@@ -2,6 +2,9 @@
 
 Clients → Tasks (`/comms/tasks`) owns operational next steps. It defaults to
 Mine and offers everyone, one current team person, overdue work and history.
+The shared cursor pager reaches every page; current CRM access is checked for
+each scanned page, so a disclosure-filtered page can be short or empty while
+Next remains available.
 Every CRM record's **Next steps** tab opens the same list, filtered explicitly
 by that exact provider, object and record. **Add next step** creates work for
 that record; every task links back to the canonical CRM record page, where its
@@ -46,7 +49,7 @@ regex or server-timezone interpretation is added. The browser's date controls
 use its local timezone and name that zone above the form. UTC instants are
 stored. Due date and reminder time are separate: a due date alone creates no
 reminder. The reminder can precede the deadline. When rescheduling through chat,
-omitting `remindAt` moves an existing reminder to the new due date; explicitly
+omitting `remindAt` preserves its offset from the deadline; explicitly
 provide another reminder time or null to choose otherwise. The browser shows
 both controls. Reschedule and cancel reasons are optional.
 
@@ -76,7 +79,8 @@ No stuck or superseded receipt is hand-deleted to hide a failure.
 Task events retain creation, date/reminder changes, completion and cancellation.
 A date change records both old and new dates and optional explanation; a status
 change records its optional explanation. The task detail shows that history and
-the current next due date. CRM and UOA labels are resolved for the current viewer
+the current next due date, with the latest 200 events displayed. All earlier
+events remain stored. CRM and UOA labels are resolved for the current viewer
 rather than copied into history.
 
 ## Verification

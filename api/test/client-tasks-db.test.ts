@@ -88,9 +88,64 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
     /CLIENT_TASK_ASSIGNEE_NOT_IN_TEAM/)
   await assert.rejects(service.read({ ...actor, tenant: { ...actor.tenant, teamId: foreignTeam.id } }, second),
     /CLIENT_TASK_NOT_FOUND/)
+  const shifted = await service.change(actor, second, { action: 'reschedule',
+    dueDate: '2027-01-01T10:00:00Z', remindAt: '2027-01-01T09:30:00Z' }, origin)
+  assert.equal(shifted.task.remindAt, '2027-01-01T09:30:00.000Z')
+  const preserved = await service.change(actor, second, { action: 'reschedule',
+    dueDate: '2027-01-08T10:00:00Z' }, origin)
+  assert.equal(preserved.task.remindAt, '2027-01-08T09:30:00.000Z', 'omitted reminder retains its 30-minute lead')
+  await service.change(actor, second, { action: 'complete' }, origin)
+  assert.equal((await service.read(actor, second)).task.status, 'done')
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: second, generation: 2 },
+    new Date('2028-01-01T00:00:00Z')), false)
+
+  const raceId = randomUUID(); taskIds.push(raceId)
+  let reached = 0
+  let release!: () => void
+  const barrier = new Promise<void>(resolve => { release = resolve })
+  const racedClient = prisma.$extends({ query: { task: { async findUnique({ args, query }) {
+    const result = await query(args)
+    if (args.where.id === raceId && !result) {
+      reached += 1
+      if (reached === 2) release()
+      await barrier
+    }
+    return result
+  } } } })
+  const raced = createClientTaskService({ ...deps, prisma: racedClient } as unknown as RouteDeps, crm as never)
+  const copies = await Promise.all([raced.create(actor, input, raceId, origin), raced.create(actor, input, raceId, origin)])
+  assert.equal(reached, 2, 'both creations observed absence before either insert')
+  assert.equal(copies[0].task.id, copies[1].task.id)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `client-task-reminder:${raceId}:1` } }), 1)
+  const overlapping = await Promise.allSettled([
+    service.change(actor, raceId, { action: 'reschedule', dueDate: '2027-02-01T10:00:00Z' }, origin),
+    service.change(actor, raceId, { action: 'cancel', reason: 'Prospect declined' }, origin),
+  ])
+  assert.equal(overlapping[1].status, 'fulfilled')
+  assert.equal((await service.read(actor, raceId)).task.status, 'cancelled')
+  await assert.rejects(service.change(actor, raceId, { action: 'reschedule', dueDate: '2027-02-02T10:00:00Z' }, origin),
+    /CLIENT_TASK_ALREADY_CLOSED/)
+  const raceState = await prisma.task.findUniqueOrThrow({ where: { id: raceId } })
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: raceId, generation: raceState.reminderGeneration },
+    new Date('2028-01-01T00:00:00Z')), false)
+
+  const pagedIds = Array.from({ length: 205 }, () => randomUUID())
+  await prisma.task.createMany({ data: pagedIds.map(id => ({ id, organizationId: org.id, teamId: team.id,
+    title: 'Synthetic pagination action', clientReference, status: 'assigned', assigneeUserId: user.id,
+    dueDate: new Date('2026-01-01T10:00:00Z') })) })
+  let cursor: string | undefined
+  const visited: string[] = []
+  do {
+    const page = await service.list(actor, { assignee: 'me', state: 'open', limit: 25, ...(cursor ? { cursor } : {}) })
+    visited.push(...page.items.map(item => item.task.id))
+    cursor = page.meta.nextCursor ?? undefined
+  } while (cursor)
+  assert.equal(visited.length, 205)
+  assert.equal(new Set(visited).size, 205, 'all cursor pages remain reachable without duplicates')
+  assert.deepEqual(new Set(visited), new Set(pagedIds))
   visible = false
   assert.equal((await service.list(actor, { assignee: 'all', state: 'open' })).items.length, 0)
-  await assert.rejects(service.change(actor, second, { action: 'complete' }, origin), /CRM_RECORD_NOT_FOUND/)
+  await assert.rejects(service.read(actor, second), /CRM_RECORD_NOT_FOUND/)
 })
 
 test('task dates require explicit offsets; reasons stay optional and rescheduling requires a date', () => {
