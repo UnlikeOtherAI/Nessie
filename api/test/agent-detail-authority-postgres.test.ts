@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import Fastify from 'fastify'
+import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { createCanonicalUoaAuthorityFixture } from './fixtures/canonical-uoa-authority.js'
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('a listed UOA agent opens with original authority; copied, revoked and foreign-team reads stay closed', async t => {
+  const prisma = new PrismaClient()
+  const organization = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
+  const user = await prisma.user.create({ data: { uoaSub: null, email: null, displayName: null } })
+  await prisma.user.update({ where: { id: user.id }, data: { uoaSub: `uoa-${user.id}` } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Product workspace' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, externalOrgId: organization.externalOrgId,
+    externalTeamId: randomUUID(), name: null } })
+  const otherTeam = await prisma.team.create({ data: { projectId: project.id, externalOrgId: organization.externalOrgId,
+    externalTeamId: randomUUID(), name: null } })
+  const authority = await createCanonicalUoaAuthorityFixture(prisma, {
+    externalOrgId: organization.externalOrgId!, teams: [
+      { externalTeamId: team.externalTeamId!, name: 'Selected team' },
+      { externalTeamId: otherTeam.externalTeamId!, name: 'Other team' },
+    ],
+  }, [{ id: user.id, name: 'Current administrator', role: 'admin' }])
+  t.after(() => authority.close())
+  const identity = authority.identityFor(user.id, team.externalTeamId!)
+  const prepared = await authority.prepare(AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: user.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
+    actionContext: { requestId: 'agent-detail-authority', uoaIdentity: identity },
+  }))
+  assert.ok(prepared.actorContext)
+  let actor = prepared.actorContext
+  const agent = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
+    visibility: 'team', name: 'Sales Guy' } })
+  const foreignAgent = await prisma.agent.create({ data: { organizationId: organization.id, teamId: otherTeam.id,
+    visibility: 'team', name: 'Other team agent' } })
+  const privateAgent = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
+    visibility: 'private', ownerUserId: user.id, name: 'Private helper' } })
+  const app = Fastify()
+  t.after(() => app.close())
+  registerAgentIndexRoutes(app, { prisma, personDisplays: authority.personDisplays,
+    requireActorContext: () => actor } as unknown as RouteDeps)
+  const read = (id: string) => app.inject({ method: 'GET', url: `/api/agents/${id}` })
+  const listed = await app.inject({ method: 'GET', url: '/api/agents?listTab=shared' })
+  assert.equal(listed.statusCode, 200, listed.body)
+  assert.deepEqual(listed.json().data.map((row: { id: string }) => row.id), [agent.id])
+  const detail = await read(agent.id)
+  assert.equal(detail.statusCode, 200, detail.body)
+  assert.equal(detail.json().data.id, agent.id)
+  assert.equal(detail.json().data.browserEnabled, false)
+  assert.equal((await read(privateAgent.id)).statusCode, 200, 'the original owner can open their private agent')
+  assert.equal((await read(foreignAgent.id)).statusCode, 404, 'administrator access stays inside the selected team')
+  assert.equal((await read(randomUUID())).statusCode, 404)
+  assert.equal((await app.inject({ method: 'GET', url: '/api/agents/not-a-uuid' })).statusCode, 400)
+  actor = JSON.parse(JSON.stringify(actor))
+  assert.equal((await read(agent.id)).statusCode, 404, 'a serialized actor has no original custody')
+  actor = prepared.actorContext
+  await prisma.uoaAssuranceCredential.update({ where: { id: identity.assuranceCredentialId },
+    data: { revokedAt: new Date() } })
+  assert.equal((await read(agent.id)).statusCode, 404, 'revocation closes a previously readable agent')
+  assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
+  assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
+})
