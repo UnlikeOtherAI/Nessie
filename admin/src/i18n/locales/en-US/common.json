@@ -405,8 +405,5 @@
       "connection": "The connection was interrupted. Try sending your message again.",
       "billing": "Billing is temporarily unavailable. Try again shortly."
     }
-  },
-  "alertRow": {
-    "taskDue": "A task reminder is due"
   }
 }

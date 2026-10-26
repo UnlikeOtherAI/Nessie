@@ -405,8 +405,5 @@
       "connection": "La connessione è stata interrotta. Prova a inviare di nuovo il messaggio.",
       "billing": "La fatturazione è temporaneamente non disponibile. Riprova tra poco."
     }
-  },
-  "alertRow": {
-    "taskDue": "È il momento di un promemoria attività"
   }
 }

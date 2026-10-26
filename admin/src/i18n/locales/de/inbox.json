@@ -108,6 +108,7 @@
       "auto_top_up_paused": "Die automatische Aufladung wurde angehalten",
       "unknown": "Die Teamabrechnung erfordert Aufmerksamkeit"
     },
-    "billingFundingRequest": "Ein Teammitglied hat die Abrechnungsverantwortlichen um Prüfung gebeten"
+    "billingFundingRequest": "Ein Teammitglied hat die Abrechnungsverantwortlichen um Prüfung gebeten",
+    "taskDue": "Eine Aufgabenerinnerung ist fällig"
   }
 }
