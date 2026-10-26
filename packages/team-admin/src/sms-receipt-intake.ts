@@ -95,6 +95,12 @@ const inboundAllocation = async (tx: Prisma.TransactionClient, event: { AccountS
     startedAt: { lte: occurredAt }, OR: [{ endedAt: null }, { endedAt: { gte: endOfPrecisionInterval } }],
   } })
   if (historical.length !== 1) throw new SmsDomainError('CALLBACK_ATTRIBUTION_AMBIGUOUS', 409)
+  // Personal claims currently change in place. A late first callback cannot
+  // establish who owned this number before a later ownership change.
+  const ownerChanged = await tx.auditLog.findFirst({ where: { resourceType: 'sms',
+    resourceId: allocation.numberId, action: 'sms.number.owner', outcome: 'success',
+    createdAt: { gte: occurredAt } }, select: { id: true } })
+  if (ownerChanged) throw new SmsDomainError('CALLBACK_ATTRIBUTION_AMBIGUOUS', 409)
   return historical[0]!
 }
 
