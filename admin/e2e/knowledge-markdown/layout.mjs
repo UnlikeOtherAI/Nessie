@@ -146,7 +146,7 @@ try {
       mode = 'ready'
       await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
       await dialog.getByText('Saved', { exact: true }).waitFor()
-      await page.keyboard.press('Escape')
+      await dialog.getByRole('button', { name: 'Done', exact: true }).click()
       await dialog.waitFor({ state: 'hidden' })
       await open('ready')
       await editor.waitFor()
