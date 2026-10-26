@@ -4,13 +4,11 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
 import { inspectWithTransientRetry } from '../site-agent-clients/inspect.mjs'
-import { openChatDoorway, closeChatRail } from '../site-agent-pilot/header-doorway.mjs'
 import { createCrmFixture } from '../crm-records/fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = resolve(process.env.CLIENT_TASK_SHOTS_DIR ?? '../tmp/crm-tasks/screenshots')
 const before = process.env.CLIENT_TASK_BEFORE === '1'
-const pilotReview = process.env.CLIENT_TASK_PILOT_REVIEW === '1'
 const json = (route, data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
 const fixture = () => {
   const base = createCrmFixture('deepcrm')
@@ -32,8 +30,6 @@ const fixture = () => {
   let delay = 0
   const respond = async (route, request) => {
     const url = new URL(request.url()); const path = url.pathname
-    if (path === '/api/site-agent/pilot') return json(route, { enabled: pilotReview, canTeach: false })
-    if (pilotReview && path === '/api/site-agent/page') return json(route, { recorded: true })
     if (bell && path === '/api/alerts/summary') return json(route, { assignedWork: { projects: {}, total: 0 },
       knowledge: { projects: {}, total: 0 }, unreadCount: bellRead ? 0 : 1 })
     if (bell && path === '/api/alerts') return route.fulfill({ status: 200, contentType: 'application/json',
@@ -131,29 +127,6 @@ try {
     page.on('requestfailed', request => network.push([request.failure()?.errorText, new URL(request.url()).pathname]))
     page.setDefaultTimeout(30000)
     try {
-      if (pilotReview) {
-        for (const [state, path, heading] of [
-          ['home', '/comms/tasks', 'Tasks'],
-          ['detail', `/comms/tasks/${data.items[0].task.id}`, data.items[0].task.title],
-          ['create', `/comms/tasks/new?${new URLSearchParams(data.reference)}`, 'Add next step'],
-        ]) {
-          await page.goto(`${adminUrl}${path}`)
-          await page.getByRole('heading', { name: heading, exact: true }).waitFor()
-          const template = await page.evaluate(async () => {
-            const { siteAgentRouteTemplate } = await import('/src/navigation/site-agent-route.ts')
-            return siteAgentRouteTemplate(location.pathname)
-          })
-          assert.equal(template, before ? null : state === 'home' ? '/comms/tasks' : '/comms/tasks/:taskId')
-          await take(page, width, `pilot-${state}-closed`)
-          if (!before) {
-            await openChatDoorway(page, { hasHelp: false })
-            await page.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
-            await take(page, width, `pilot-${state}-chat`)
-            await closeChatRail(page, { hasHelp: false })
-          }
-        }
-        continue
-      }
       await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
       const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
       await menu.locator('a[href="/comms/businesses"]').waitFor()

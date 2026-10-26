@@ -125,5 +125,7 @@ stale-generation suppression, durable queue receipts and a near-term reminder
 claimed and acknowledged by the normal PostgreSQL queue consumer. This
 proves the pipeline contract, not live-provider language interpretation.
 The local headless `@nessie/admin test:e2e:client-tasks` journey uses synthetic
-intercepted CRM/task responses at desktop and phone sizes. Live model and
+intercepted CRM/task responses at desktop and phone sizes. It checks every
+supported Task control through the shared current-page SDK and changes the
+overdue filter through an observed `page_select` reference. Live model and
 signed-in production acceptance must be reported separately from those fixtures.
