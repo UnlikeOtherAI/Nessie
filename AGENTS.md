@@ -853,8 +853,8 @@ Read [DeepTest native adapters](docs/standards/deeptest-native-adapter.md) befor
 Every ordinary agent has canonical `AGENTS.md` and `personality.md` versions
 in its one `@nessie/knowledge` home; run admission pins and authorizes them,
 while the remaining files stay available through the ordinary read tools.
-Read [`docs/standards/agent-documents.md`](docs/standards/agent-documents.md)
-before writing code here.
+Read [agent documents](docs/standards/agent-documents.md) before changing this boundary;
+[repair verification](docs/testing/agent-core-restore.md) covers explicit restore and recovery.
 
 ## Agent memories — one view, read as the person looking
 

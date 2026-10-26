@@ -5939,6 +5939,17 @@ select.admin-input.admin-input-compact {
   font-family: var(--font-family-mono);
 }
 
+/* The Markdown file editor fills the inset dialog; only its source scrolls.
+   Keep this beside the input rules, whose unlayered min-height/font reset
+   overrides Tailwind utilities on a textarea. */
+.admin-input.admin-markdown-file-source {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  resize: none;
+  line-height: 1.6;
+}
+
 /* The Agent Designer's own messages need their foreground paired with the
    accent background even when the theme's page text is nearly black. */
 .designer-user-message {

@@ -172,7 +172,13 @@
     "overTokenLimit": "Diese Anweisungen sind für dieses Modell zu lang. Kürzen Sie sie, bevor der Agent startet oder fortfährt.",
     "todosOff": "Aufgaben sind für diesen Agenten deaktiviert.",
     "turnOnTodos": "Aktivieren Sie sie in den Einstellungen",
-    "openTodos": "To-dos öffnen"
+    "openTodos": "To-dos öffnen",
+    "restoreTitle": "Erforderliche Anweisungen wiederherstellen",
+    "restoreDescription": "Eine erforderliche Datei wurde archiviert. Stellen Sie sie wieder her, um diese Anweisungen zu lesen oder zu bearbeiten. Der Verlauf bleibt erhalten.",
+    "restoring": "Wird wiederhergestellt…",
+    "restoreFile": "Erforderliche Datei wiederherstellen",
+    "restoreOwner": "Bitten Sie die für diesen Agenten zuständige Person, die erforderliche Datei wiederherzustellen.",
+    "restoreFailed": "Die Datei konnte nicht wiederhergestellt werden. Laden Sie die Anweisungen neu und versuchen Sie es erneut."
   },
   "save": {
     "discard": "Änderungen verwerfen",

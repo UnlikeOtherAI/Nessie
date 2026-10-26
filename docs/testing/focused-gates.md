@@ -1,5 +1,8 @@
 # Focused verification gates
 
+Required instruction repair and same-run recovery: see the
+[focused server gates and headless journey](agent-core-restore.md).
+
 Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
 
 Whole-file preparation, research, source access and indexing recovery use

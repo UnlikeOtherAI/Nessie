@@ -172,7 +172,13 @@
     "overTokenLimit": "Queste istruzioni sono troppo lunghe per questo modello. Accorciale prima di avviare o riprendere il lavoro.",
     "todosOff": "Le cose da fare sono terminate per questo agente.",
     "turnOnTodos": "Attivali nelle Impostazioni",
-    "openTodos": "Apri le attività"
+    "openTodos": "Apri le attività",
+    "restoreTitle": "Ripristina le istruzioni obbligatorie",
+    "restoreDescription": "Un file obbligatorio è stato archiviato. Ripristinalo per leggere o modificare queste istruzioni. La cronologia verrà conservata.",
+    "restoring": "Ripristino…",
+    "restoreFile": "Ripristina il file obbligatorio",
+    "restoreOwner": "Chiedi alla persona che gestisce questo agente di ripristinare il file obbligatorio.",
+    "restoreFailed": "Impossibile ripristinare il file. Ricarica le istruzioni e riprova."
   },
   "save": {
     "discard": "Scarta le modifiche",
