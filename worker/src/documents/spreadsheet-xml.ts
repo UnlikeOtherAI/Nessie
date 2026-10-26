@@ -80,6 +80,7 @@ export const parseSpreadsheetXml = async (
   let prefix = ''
   let tail = ''
   let quote = ''
+  let depth = 0
   try {
     for await (const buffer of stream) {
       const chunk = buffer as Buffer
@@ -98,7 +99,15 @@ export const parseSpreadsheetXml = async (
           if (tail === (prefix.startsWith('<!--') ? '-->' : ']]>')) { markup = false; token = 0 }
         } else if (character === quote) quote = ''
         else if (!quote && (character === '"' || character === "'")) quote = character
-        else if (!quote && character === '>') { markup = false; token = 0 }
+        else if (!quote && character === '>') {
+          if (prefix.startsWith('</')) depth--
+          else if (!prefix.startsWith('<?') && !prefix.startsWith('<!')) {
+            if (!tail.endsWith('/>')) depth++
+          }
+          if (depth > 256) throw new Error('Spreadsheet XML nesting exceeds the processing limit.')
+          markup = false
+          token = 0
+        }
       }
       parser.write(text)
       await flush?.()
