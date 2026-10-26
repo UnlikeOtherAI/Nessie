@@ -16,6 +16,18 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Sidebar name resizing
+
+Run `pnpm --filter @nessie/admin test:e2e:sidebar-resize` locally and headless
+on an isolated admin port. It drags the actual Documents, Projects, Channels,
+Clients, Admin and Your settings menus through two shrink/grow cycles, and
+resizes Finder list/column views on desktop and phone. The existing HTTP
+fixture supplies long document, folder, space and project names; no API or
+database is needed. Each label must return to its original text and width.
+`SIDEBAR_MENUS_LABEL` selects the screenshot directory. For a base-revision
+capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
+regression to reproduce. This browser suite stays outside CI.
+
 ## Optional product counts
 
 `pnpm exec turbo run test:product-usage --filter=@nessie/admin --concurrency=2`
