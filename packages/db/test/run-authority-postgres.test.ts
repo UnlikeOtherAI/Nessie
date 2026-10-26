@@ -103,7 +103,9 @@ databaseTest('execution and billing follow the conversation project while origin
   assert.equal(source.tenant.projectId, projects[0]!.id, 'the source actor is never mutated')
 
   for (const projectId of [thread.channel.projectId, null]) {
-    await prisma.channel.update({ where: { id: thread.channel.id }, data: { projectId } })
+    await prisma.channel.update({ where: { id: thread.channel.id }, data: {
+      projectId, systemChannelType: projectId === null ? 'client_channel' : null,
+    } })
     const failed = await prisma.run.create({ data: {
       agentId: seed.agentId, threadId: seed.threadId, status: 'failed',
     } })
