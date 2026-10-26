@@ -30,7 +30,9 @@ const read = async (input: Input): Promise<void> => {
   if (kind === 'text') {
     const writer = createSectionTextWriter(input.skipSections, sections => emit({ kind: 'sections', sections }))
     const decoder = new TextDecoder()
-    for await (const chunk of createReadStream(input.path)) await writer.write(decoder.decode(chunk as Buffer, { stream: true }))
+    for await (const chunk of createReadStream(input.path)) {
+      await writer.write(decoder.decode(chunk as Buffer, { stream: true }))
+    }
     await writer.write(decoder.decode())
     await writer.finish()
     await emit({ kind: 'done' })

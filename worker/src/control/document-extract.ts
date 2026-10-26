@@ -58,7 +58,8 @@ export const executeDocumentExtractJob = async (
     const opened = await deps.fileService.openStream(file.id, file.organizationId)
     if (!opened) throw new Error('Stored document bytes are unavailable.')
     const recognize = documentSectionOcr(prisma, payload, file.id, deps.ledgerIdentity, deps.signal)
-    await withDocumentFile(opened.stream, DOCUMENT_SOURCE_MAX_BYTES, path => readDocumentInSections({ path, filename: file.filename, mime: file.mime,
+    await withDocumentFile(opened.stream, DOCUMENT_SOURCE_MAX_BYTES, path => readDocumentInSections({
+      path, filename: file.filename, mime: file.mime,
       startPage: extraction.processedPages, skipSections: extraction.totalSections }, async message => {
       await fence()
       if (message.kind === 'info') {
