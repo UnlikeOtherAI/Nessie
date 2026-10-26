@@ -25,10 +25,13 @@ export const storePersonalSmsInboxReceipt = async (tx: Prisma.TransactionClient,
     startedByUserId: home.ownerUserId, title: `SMS · ${event.From}`, metadata: {
       personalSmsInboxKey: key, personalSmsAllocationId: allocation.id, personalSmsPassive: true,
     } } })
-  await tx.message.upsert({ where: { threadId_clientMessageId: {
+  const messageKey = { threadId_clientMessageId: {
     threadId: thread.id, clientMessageId: `sms-inbox:${receipt.id}`,
-  } }, update: {}, create: { threadId: thread.id, role: 'user', content: event.Body,
+  } }
+  if (await tx.message.findUnique({ where: messageKey, select: { id: true } })) return
+  await tx.message.create({ data: { threadId: thread.id, role: 'user', content: event.Body,
     clientMessageId: `sms-inbox:${receipt.id}`, createdAt: occurredAt, metadata: {
       personalSmsReceiptId: receipt.id, personalSmsPassive: true, personalSmsSenderAddress: event.From,
     } } })
+  await tx.thread.update({ where: { id: thread.id }, data: { updatedAt: new Date() } })
 }

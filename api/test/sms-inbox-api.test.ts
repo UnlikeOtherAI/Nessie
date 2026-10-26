@@ -16,7 +16,8 @@ test('signed branded and short-code messages are readable by the allocated team;
       f.transport.provider.fetchImpl = async (target, init) => {
         const response = await providerFetch(target, init)
         const sid = new URL(String(target)).pathname.split('/').at(-1)?.replace('.json', '')
-        return senders.has(sid!) ? Response.json({ ...await response.json() as object, from: senders.get(sid!) }) : response
+        return senders.has(sid!)
+          ? Response.json({ ...await response.json() as object, from: senders.get(sid!) }) : response
       }
       const post = (fields: Record<string, string>) => f.app.inject({ method: 'POST', url: path,
         headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-twilio-signature': createHmac('sha1',

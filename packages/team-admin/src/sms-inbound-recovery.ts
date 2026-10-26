@@ -82,7 +82,8 @@ export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: s
     const current = await tx.smsAllocation.findUniqueOrThrow({ where: { id: allocation.id } })
     if (current.endedAt) throw new SmsDomainError('NUMBER_CHANGED')
     const existing = await tx.smsOperation.findFirst({ where: { numberId, kind: 'inbound_sync' } })
-    if (existing) await tx.smsOperation.update({ where: { id: existing.id }, data: { input: { checkedAt, inboxVersion: 1 } } })
+    if (existing) await tx.smsOperation.update({ where: { id: existing.id },
+      data: { input: { checkedAt, inboxVersion: 1 } } })
     else await tx.smsOperation.create({ data: { numberId, organizationId: number.organizationId,
       actorUserId: acquisition.actorUserId, key: randomUUID(), kind: 'inbound_sync', state: 'active',
       input: { checkedAt, inboxVersion: 1 } } })

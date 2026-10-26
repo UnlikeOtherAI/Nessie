@@ -83,7 +83,8 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
         || !['active', 'read_only'].includes(allocation.endpoint.status)) {
         await enqueueQueueJob(tx, { topic: SMS_INBOUND_FINANCIAL_TOPIC, payload: { receiptId: receipt.id },
           idempotencyKey: `sms-inbound-financial:${receipt.id}`, maxAttempts: 24 })
-        await tx.smsReceipt.update({ where: { id: receipt.id }, data: { processedAt: receipt.processedAt ?? new Date() } })
+        await tx.smsReceipt.update({ where: { id: receipt.id },
+          data: { processedAt: receipt.processedAt ?? new Date() } })
         return
       }
       const identity = admissionReady ? await resolveContactIdentity(tx, allocation.endpoint,
