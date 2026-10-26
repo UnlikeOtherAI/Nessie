@@ -67,8 +67,8 @@ const main = async () => {
       assert.equal(terminal.get(seeded.runId), 'completed')
       const calls = await prisma.toolCall.findMany({ where: { runId: seeded.runId, toolName: 'clients_tasks' } })
       assert.equal(calls.length, 2, 'action and saved readback both ran through the real tool dispatcher')
-      assert.ok(calls.every(call => call.status === 'completed'), JSON.stringify(calls.map(call => ({ status: call.status,
-        result: call.result }))))
+      assert.ok(calls.every(call => call.success === true), JSON.stringify(calls.map(call => ({ success: call.success,
+        outputPreview: call.outputPreview }))))
       return seeded
     }
     const reference = { provider: 'deepcrm', teamId: scope.teamId, objectId: 'company', recordId: 'synthetic-prospect' }
