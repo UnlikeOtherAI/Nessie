@@ -716,7 +716,12 @@ Agent Documents naming uses local headless `test:e2e:agent-document-names` with
 an exclusive migrated `DATABASE_URL` and `AGENT_DOCUMENT_NAMES_EVIDENCE_DIR`
 outside the checkout. It renames a synthetic agent through Prisma, reads the
 actual Knowledge provider, and drives the directory, home, Tree and document
-journey at 1280 and 390 px. `AGENT_DOCUMENT_NAMES_BASELINE=1` captures the
+journey at 1280 and 390 px. Canonical recovery, editor publication, source
+attachment protection and channel summaries use the actual FileService,
+Knowledge writer and Fastify route owners. The suite includes loading,
+no-access and failed-read/Retry states, plus a committed PostgreSQL rename
+notification delivered through the activity socket. Each run writes a revision
+manifest beside its screenshots. `AGENT_DOCUMENT_NAMES_BASELINE=1` captures the
 same harness against the base revision; it expects the historical stale
 caption there. The fixture replaces only HTTP and never touches live data.
 

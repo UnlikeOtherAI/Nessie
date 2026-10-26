@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { createRequire } from 'node:module'
 import { AuthorizedActionContextSchema, AgentRecordSchema } from '@nessie/schemas'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { PrismaClient } from '@prisma/client'
@@ -24,7 +25,7 @@ const { createKnowledgeAccess } = await fromRoot('api/src/routes/knowledge-base-
 const { registerAgentDocumentRoutes } = await fromRoot('api/src/routes/agent-documents.ts')
 const { registerKnowledgeBaseFileRoutes } = await fromRoot('api/src/routes/knowledge-base-files.ts')
 const { createNativeKnowledgeProvider } = await fromRoot('packages/knowledge/src/native-provider.ts')
-const { installDocumentFixtures, agentId, agentSpaceId, agentPageId } = await fromRoot('admin/e2e/document-reader/fixtures.mjs')
+const { installDocumentFixtures, documentListing, agentId, agentSpaceId, agentPageId } = await fromRoot('admin/e2e/document-reader/fixtures.mjs')
 const { ADMIN_URL } = await fromRoot('admin/e2e/navigation/lib/config.mjs')
 const { startAdmin, stopProcess } = await fromRoot('admin/e2e/navigation/lib/servers.mjs')
 const { launchBrowser } = await fromRoot('admin/e2e/navigation/lib/browser.mjs')
@@ -33,6 +34,8 @@ if (!output || !process.env.DATABASE_URL) throw new Error('Set DATABASE_URL and 
 const before = process.env.AGENT_DOCUMENT_NAMES_BASELINE === '1'
 const revision = before ? 'before' : 'after'
 const expected = before ? 'sales agent' : 'The Sales Guy'
+const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim()
+const captures = []
 const prisma = new PrismaClient()
 let organizationId
 let ownerId
@@ -69,6 +72,14 @@ try {
   const attribution = { actorId: agentId, actorType: 'agent', organizationId, agentId }
   const coreInput = { agentId, organizationId, authorId: agentId, authorType: 'agent', uploaderId: null, attribution }
   const initial = await ensureCanonicalAgentCore(prisma, provider, files, coreInput)
+  const identity = initial.documents.find(document => document.role === 'identity')
+  await prisma.knowledgePage.create({ data: { id: agentPageId, organizationId, projectId: project.id,
+    teamId: team.id, spaceId: agentSpaceId, title: 'Agent notes', kind: 'document',
+    createdBy: agentId, visibility: 'private', versions: { create: {
+      versionNumber: 1, authorId: agentId, authorType: 'agent', body: '<h1>Laundry options</h1><p>Synthetic reference notes.</p>' } } } })
+  await files.store({ attribution, organizationId, uploaderId: null, knowledgePageId: identity.pageId,
+    filename: 'Research reference.txt', mime: 'text/plain', body: Readable.from(['Synthetic research notes']),
+    scope: { projectId: project.id, spaceId: agentSpaceId } })
   const personality = initial.documents.find(document => document.role === 'working_rules')
   const lost = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: personality.versionId } })
   await files.delete(lost.attachmentId, organizationId, attribution)
@@ -89,6 +100,8 @@ try {
   let coreMode = false
   let failRead = false
   let denyRead = false
+  let holdRead = false
+  let releaseRead
   listener = new pg.Client({ connectionString: process.env.DATABASE_URL })
   await listener.connect()
   await listener.query('LISTEN nessie_realtime')
@@ -138,6 +151,7 @@ try {
       if (path === `/api/knowledge-base/spaces/${agentSpaceId}`) return json(currentRoot)
       if (path === `/api/agents/${agentId}/docs`) {
         if (!coreMode) return json({ space: { id: home.id, name: home.name, canRead: true } })
+        if (holdRead) await new Promise(done => { releaseRead = done })
         if (denyRead) return json({ space: { canRead: false } })
         if (failRead) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Instructions unavailable' } } })
         const response = await wire.inject({ url: path })
@@ -161,6 +175,23 @@ try {
         visibility: 'private', scope: undefined, dmUserId: null, isGroupDm: false }
       if (path === '/api/channels') return json([dm])
       if (path === `/api/channels/${fixture.ids.channel}`) return json({ access: 'full', channel: dm, viewerIsMember: true })
+      const ownedPageIds = [agentPageId, ...initial.documents.map(document => document.pageId)]
+      const envelope = row => ({ ...row, childPageIds: [], sourceRef: `knowledge:${row.id}`,
+        visibilityReason: 'private visibility', policyChainTrace: [] })
+      if (path === `/api/knowledge-base/spaces/${agentSpaceId}/pages`
+        || path === `/api/knowledge-base/spaces/${agentSpaceId}/page-summaries`) {
+        const rows = (await Promise.all(ownedPageIds.map(id => provider.getPage(organizationId, id)))).map(envelope)
+        return json(path.endsWith('/page-summaries') ? documentListing(rows) : rows)
+      }
+      const ownedId = ownedPageIds.find(id => path === `/api/knowledge-base/pages/${id}`)
+      if (ownedId) return json(envelope(await provider.getPage(organizationId, ownedId)))
+      const ownedVersions = ownedPageIds.find(id => path === `/api/knowledge-base/pages/${id}/versions`)
+      if (ownedVersions) return json(await provider.listVersions(organizationId, ownedVersions))
+      if (ownedPageIds.some(id => path === `/api/knowledge-base/pages/${id}/attachments`
+        || path.startsWith(`/api/knowledge-base/pages/${id}/versions/`))) {
+        const response = await wire.inject({ url: path, method: route.request().method() })
+        return route.fulfill({ status: response.statusCode, headers: response.headers, body: response.rawPayload })
+      }
       if (path.startsWith('/api/knowledge-base/directory/')) {
         const response = await wire.inject({ url: path })
         return route.fulfill({ status: response.statusCode, contentType: 'application/json', body: response.body })
@@ -183,6 +214,7 @@ try {
     const capture = async state => {
       await page.waitForTimeout(400)
       await page.screenshot({ path: resolve(output, `${revision}-${width}-${state}.png`), fullPage: true, animations: 'disabled' })
+      captures.push({ width, state, file: `${revision}-${width}-${state}.png` })
       console.log(`Captured ${revision} ${width} ${state}`)
     }
     await page.goto(`${ADMIN_URL}/knowledge-base/agents?view=columns`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
@@ -210,8 +242,18 @@ try {
     await page.getByText('Agent notes', { exact: true }).first().waitFor()
     await page.getByText('Laundry options', { exact: true }).first().waitFor()
     await capture('document')
+    await page.goto(`${ADMIN_URL}/knowledge-base/agents/${agentId}/items/${identity.pageId}?view=columns`,
+      { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('markdown-file-preview').waitFor()
+    await page.getByText('Research reference.txt', { exact: true }).waitFor()
+    await capture('saved-source-attachments')
     coreMode = true
+    holdRead = true
     await page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=instructions`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('heading', { name: 'The Sales Guy', exact: true }).first().waitFor()
+    await capture('instructions-loading')
+    holdRead = false
+    releaseRead?.()
     if (before) {
       await page.waitForTimeout(10_000)
     } else {
@@ -236,6 +278,14 @@ try {
       const instructions = page.getByRole('textbox', { name: 'Instructions', exact: true })
       await instructions.waitFor()
       await capture('instructions-retry')
+      denyRead = true
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.getByText('You can see this agent, but not its instructions or documents.', { exact: true }).waitFor()
+      assert.equal(await page.getByRole('textbox', { name: 'Instructions', exact: true }).count(), 0)
+      await capture('instructions-no-access')
+      denyRead = false
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await instructions.waitFor()
       const amended = 'Coordinate research using the shared product and workflow guides. Keep source links.'
       await instructions.fill(amended)
       await instructions.blur()
@@ -246,6 +296,13 @@ try {
       const card = page.getByTestId('channel-agent-panel')
       await card.getByText(amended, { exact: true }).waitFor()
       await capture('channel-card-published')
+      holdRead = true
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await card.getByText('Loading…', { exact: true }).waitFor()
+      await capture('channel-card-loading')
+      holdRead = false
+      releaseRead?.()
+      await card.getByText(amended, { exact: true }).waitFor()
       denyRead = true
       await page.reload({ waitUntil: 'domcontentloaded' })
       await card.getByText('You can see this agent, but not its instructions or documents.', { exact: true }).waitFor()
@@ -270,6 +327,8 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
   }
+  await writeFile(resolve(output, `${revision}-manifest.json`), JSON.stringify({ sourceRevision, revision,
+    baseRevision: '7df8dce36efb59feb1e8559578d7f55ee80c81a0', viewports: [1280, 390], captures }, null, 2))
 } catch (error) {
   if (server) console.error(server.output().slice(-6000))
   throw error
