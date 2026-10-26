@@ -18,7 +18,9 @@ type Cell = { column: number; type: string; value: string }
 type Row = { number: number; cells: Cell[] }
 
 /** Only a row and one XML chunk are retained; formulas/links are never evaluated or followed. */
-const readSheet = async (file: File, strings: SpreadsheetStrings, emit: (text: string) => Promise<void>): Promise<void> => {
+const readSheet = async (
+  file: File, strings: SpreadsheetStrings, emit: (text: string) => Promise<void>,
+): Promise<void> => {
   let width = 0
   let row: Row | null = null
   let cell: Cell | null = null

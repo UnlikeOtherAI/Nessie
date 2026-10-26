@@ -52,6 +52,7 @@ export const spreadsheetParts = (rows: string, shared?: string): Array<[string, 
     Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings"/>` : ''}</Relationships>`],
   ['xl/worksheets/sheet1.xml', `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
     <dimension ref="A1:D5000"/><sheetData>${rows}</sheetData></worksheet>`],
-  ...(shared ? [['xl/sharedStrings.xml', `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${shared}</sst>`]
-    as [string, string]] : []),
+  ...(shared ? [[
+    'xl/sharedStrings.xml', `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${shared}</sst>`,
+  ] as [string, string]] : []),
 ]
