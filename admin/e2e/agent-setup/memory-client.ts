@@ -65,7 +65,7 @@ export const withMemoryAnswers = (base: ApiClient): ApiClient => {
   }
   return { ...base, get,
     getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
-    post: async (path: string, ...rest: unknown[]) => path === '/api/knowledge-base/my-docs'
-      ? { spaceId: PERSONAL } : base.post(path, ...rest),
-  } as ApiClient
+    post: async (path: string, body: unknown) => path === '/api/knowledge-base/my-docs'
+      ? { spaceId: PERSONAL } : base.post(path, body),
+  } as unknown as ApiClient
 }
