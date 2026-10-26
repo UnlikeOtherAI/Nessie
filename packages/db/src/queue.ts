@@ -63,7 +63,9 @@ export const enqueueQueueJob = async (
   if (input.availableAt && input.delayMs !== undefined) {
     throw new Error('Choose availableAt or delayMs, not both.')
   }
-  const availableAt = input.availableAt ?? null
+  const availableAt = input.availableAt
+    ? Prisma.sql`${input.availableAt}::timestamptz`
+    : Prisma.sql`now() + (${delayMs} * interval '1 millisecond')`
   const initialStatus = input.initialStatus ?? 'pending'
   if (initialStatus === 'budget_held' && input.topic !== 'run.execute') {
     throw new Error('Only a run execution may wait for its credit-budget admission.')
@@ -79,7 +81,7 @@ export const enqueueQueueJob = async (
           ${initialStatus},
           0,
           ${maxAttempts},
-          COALESCE(${availableAt}::timestamptz, now() + (${delayMs} * interval '1 millisecond')),
+          ${availableAt},
           ${input.idempotencyKey}
         )
         ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL
@@ -108,7 +110,7 @@ export const enqueueQueueJob = async (
           ${initialStatus},
           0,
           ${maxAttempts},
-          COALESCE(${availableAt}::timestamptz, now() + (${delayMs} * interval '1 millisecond')),
+          ${availableAt},
           ${input.idempotencyKey}
         )
         ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
@@ -135,7 +137,7 @@ export const enqueueQueueJob = async (
         ${initialStatus},
         0,
         ${maxAttempts},
-        COALESCE(${availableAt}::timestamptz, now() + (${delayMs} * interval '1 millisecond'))
+        ${availableAt}
       )
       RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
     `,
