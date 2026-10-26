@@ -6,6 +6,7 @@ import { usePagedList } from '../pagination/usePagedList'
 import { clientTaskKeys } from './client-task-keys'
 import { taskKeys } from '../tasks/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { claimError } from '../../lib/claimed-errors'
 import { useCrmIdentity } from '../comms-crm/records'
 
 export type ClientTaskItem = { task: TaskRecord; clientLabel: string;
@@ -35,7 +36,7 @@ export const useClientTask = (id: string) => {
 export const useClientTaskWrite = () => {
   const api = useApiClient()
   const cache = useQueryClient()
-  return useMutation({ mutationFn: (input:
+  return useMutation({ onError: claimError, mutationFn: (input:
     { create: z.infer<typeof ClientTaskCreateSchema> }
     | { id: string; change: z.infer<typeof ClientTaskChangeSchema> }) =>
     'create' in input ? api.post<ClientTaskItem>('/api/comms/tasks', input.create)
