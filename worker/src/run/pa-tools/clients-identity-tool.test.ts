@@ -150,6 +150,10 @@ test('an organisation-wide room can use its explicitly selected team', async () 
 
 test('client task tools preserve separate reminder timing, assignments and optional change reasons', async () => {
   const { calls, context } = fixture()
+  await runClientsIdentityTool('clients_tasks', context as never, { action: 'search',
+    query: 'Synthetic', kind: 'business', cursor: 'opaque-next-search-page' })
+  assert.deepEqual(calls.pop()?.action, { operation: 'client_task_search', search: {
+    query: 'Synthetic', kind: 'business', cursor: 'opaque-next-search-page' } })
   const task = { title: 'Follow up with the synthetic prospect', dueDate: '2026-11-03T10:00:00Z',
     remindAt: '2026-11-03T09:30:00Z', assigneeUserId: USER,
     clientReference: { provider: 'deepcrm', teamId: TEAM, objectId: 'company', recordId: 'synthetic' } }

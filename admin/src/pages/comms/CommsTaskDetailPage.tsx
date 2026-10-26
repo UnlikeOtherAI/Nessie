@@ -59,10 +59,12 @@ export const CommsTaskDetailPage = () => {
       ? { create: { title, dueDate, remindAt, assigneeUserId: assignee, clientReference: ref } }
       : { id: taskId!, change: { action: 'reschedule', dueDate, remindAt,
           ...(reason ? { reason } : {}) } })
+    setReason('')
     void navigate(clientTaskPath(saved.task.id), { replace: true })
   }
   const finish = async (nextAction: 'complete' | 'cancel') => {
     await write.mutateAsync({ id: taskId!, change: { action: nextAction, ...(reason ? { reason } : {}) } })
+    setReason('')
     setAction(null)
   }
   const editing = isNew || action === 'reschedule'

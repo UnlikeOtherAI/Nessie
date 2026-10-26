@@ -1,7 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { Prisma } from '@prisma/client'
 import { taskInTeamWhere } from '@nessie/db'
-import { ClientTaskClosedError, createProjectTask, projectTaskVisibilityFor } from '@nessie/team-admin'
+import { ClientTaskClosedError, createProjectTask, projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
 import { ClientTaskReferenceSchema, TaskRecordSchema, type AuthorizedActionContext,
   type ClientTaskReference, type ClientTaskCreateSchema, type ClientTaskChangeSchema,
   encodeKeysetCursor, decodeKeysetCursor, resolvePageLimit,
@@ -61,6 +61,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     const noDueDate = new Date('9999-12-31T23:59:59.999Z')
     const rows = await deps.prisma.task.findMany({ where: {
       organizationId: actor.tenant.organizationId, AND: [taskInTeamWhere(actor.tenant.teamId),
+        projectTaskVisibilityWhere(await visibility(actor)),
         ...Object.entries({ provider: query.provider, objectId: query.objectId, recordId: query.recordId })
           .flatMap(([key, value]) => value ? [{ clientReference: { path: [key], equals: value } }] : []),
         ...(cursor ? [{ OR: [
@@ -162,6 +163,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     const page = await crm.list(actor, input.kind === 'business' ? 'businesses'
       : input.kind === 'person' ? 'contacts' : 'objects', {
       teamId: actor.tenant.teamId, query: input.query, limit: 25,
+      ...(input.cursor ? { cursor: input.cursor } : {}),
       ...(input.kind === 'location' ? { role: 'location' as const } : {}),
       ...(input.objectId ? { objectId: input.objectId } : {}),
     })

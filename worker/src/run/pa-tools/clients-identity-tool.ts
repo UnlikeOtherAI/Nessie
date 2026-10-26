@@ -49,6 +49,7 @@ const operation = (toolName: string, args: Record<string, unknown>,
       const action = args['action']
       if (action === 'search') return CommsContactAgentOperationSchema.parse({ operation: 'client_task_search',
         search: { query: args['query'], kind: args['kind'] ?? 'business',
+          ...(args['cursor'] ? { cursor: args['cursor'] } : {}),
           ...(args['objectId'] ? { objectId: args['objectId'] } : {}) } })
       if (action === 'read') return CommsContactAgentOperationSchema.parse({ operation: 'client_task_read',
         taskId: args['taskId'] })
