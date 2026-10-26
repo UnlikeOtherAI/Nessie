@@ -1,0 +1,69 @@
+import { PDFDocument } from 'pdf-lib'
+import { documentTextSections } from '@nessie/knowledge'
+import { classifyUpload, DOCUMENT_MAX_CHARACTERS, DOCUMENT_MAX_PAGES } from '@nessie/schemas'
+import { readOfficeFormat } from './office-format-reader.js'
+import { openPdfDocument, renderPageText, substantialPdfImage } from '../pdf-text.js'
+
+type Input = { bytes: Buffer; filename: string; mime: string; startPage: number; skipSections: number }
+
+const emit = (message: Record<string, unknown>): Promise<void> => new Promise((resolve, reject) => {
+  process.once('message', ack => ack === 'continue' ? resolve() : reject(new Error('Reader stopped.')))
+  process.send?.(message, error => { if (error) reject(error) })
+})
+
+const read = async (input: Input): Promise<void> => {
+  const kind = classifyUpload(input.filename, input.mime)
+  if (kind !== 'pdf') {
+    const text = kind === 'text' ? input.bytes.toString('utf8')
+      : await readOfficeFormat(input.bytes, input.filename, input.mime,
+        { maxCharacters: DOCUMENT_MAX_CHARACTERS, allRows: true })
+    if (text.length > DOCUMENT_MAX_CHARACTERS) throw new Error('Document text exceeds the processing limit.')
+    if (!text.trim()) { await emit({ kind: 'done' }); return }
+    let sections: Array<{ text: string; index: number; start: number; end: number }> = []
+    for (const section of documentTextSections(text)) {
+      if (section.sectionIndex < input.skipSections) continue
+      sections.push({ text: section.content, index: section.sectionIndex,
+        start: section.startOffset, end: section.endOffset })
+      if (sections.length === 20) { await emit({ kind: 'sections', sections }); sections = [] }
+    }
+    if (sections.length) await emit({ kind: 'sections', sections })
+    await emit({ kind: 'done' })
+    return
+  }
+  const pdf = await openPdfDocument(input.bytes)
+  let splitter: PDFDocument | undefined
+  try {
+    if (pdf.numPages > DOCUMENT_MAX_PAGES) throw new Error('PDF exceeds the 25000-page processing limit.')
+    await emit({ kind: 'info', pages: pdf.numPages })
+    for (let number = input.startPage + 1; number <= pdf.numPages; number++) {
+      const page = await pdf.getPage(number)
+      const text = await renderPageText(page).catch(() => '')
+      const viewport = page.getViewport(1)
+      const image = await page.getOperatorList().then(ops => substantialPdfImage(ops, viewport.width * viewport.height),
+        () => true)
+      const ocr = !text.trim() || image || (text.match(/\uFFFD/g)?.length ?? 0) > text.length * 0.05
+      let ocrBytes: Buffer | undefined
+      if (ocr) {
+        splitter ??= await PDFDocument.load(input.bytes)
+        const target = await PDFDocument.create()
+        target.setCreationDate(new Date(0))
+        target.setModificationDate(new Date(0))
+        target.setProducer('Nessie document reader')
+        target.setCreator('Nessie document reader')
+        const [copy] = await target.copyPages(splitter, [number - 1])
+        target.addPage(copy!)
+        ocrBytes = Buffer.from(await target.save())
+        if (ocrBytes.length > 20 * 1024 * 1024) throw new Error(`PDF page ${number} exceeds the OCR size limit.`)
+      }
+      await emit({ kind: 'page', page: number, text, ...(ocrBytes ? { ocrBytes } : {}) })
+    }
+    await emit({ kind: 'done' })
+  } finally { await pdf.destroy() }
+}
+
+process.once('message', (input: Input) => {
+  void read(input).then(() => process.exit(0), error => {
+    process.send?.({ kind: 'error', error: error instanceof Error ? error.message : 'Document extraction failed.' },
+      () => process.exit(1))
+  })
+})

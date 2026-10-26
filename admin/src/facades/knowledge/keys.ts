@@ -28,6 +28,9 @@ export const knowledgeKeys = {
   latest: (projectId?: string) =>
     ['knowledge-latest', projectId ?? 'organization'] as const,
   page: (pageId?: string) => ['knowledge-page', pageId ?? 'none'] as const,
+  documentContents: (pageId: string, generation: string, versionId: string | undefined,
+    section: number, query: string, searchPage: number) =>
+    ['knowledge-page', pageId, 'document-contents', generation, versionId ?? 'none', section, query, searchPage] as const,
   // Get Info and the share list are views of one page, so they nest under it:
   // a rename or a share invalidates the page and reaches both.
   pageInfo: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'info'] as const,

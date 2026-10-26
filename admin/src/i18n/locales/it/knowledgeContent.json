@@ -234,5 +234,23 @@
   "unarchiveFolderExists": "Qui esiste già una cartella chiamata «{{title}}». Rinominala o spostala e riprova.",
   "preview": "Anteprima",
   "hidePreview": "Nascondi anteprima",
-  "previewArchiveEntry": "Anteprima di {{title}}"
+  "previewArchiveEntry": "Anteprima di {{title}}",
+  "readablePreview": {
+    "title": "Anteprima leggibile",
+    "layoutNote": "Anteprima del testo. Il layout originale potrebbe essere diverso.",
+    "searchLabel": "Cerca in questo file",
+    "search": "Cerca",
+    "part": "Parte",
+    "go": "Apri",
+    "preparing": "Preparazione del file… Qui appariranno altri contenuti.",
+    "failed": "Non è stato possibile completare l’anteprima. Le parti già pronte restano disponibili.",
+    "retry": "Riprova la preparazione",
+    "noMatches": "Nessuna corrispondenza nel testo preparato.",
+    "noText": "Non è stato trovato testo leggibile. Puoi scaricare il file originale.",
+    "loadFailed": "Impossibile caricare l’anteprima.",
+    "tooLarge": "Questo file supera {{limit}} MiB. Scaricalo per vedere l’originale.",
+    "matchCount": "Corrispondenze: {{count}}",
+    "openPart": "Leggi la parte {{number}}",
+    "partPosition": "Parte {{number}} di {{count}}"
+  }
 }

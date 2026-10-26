@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { isExtractableUpload } from '@nessie/knowledge'
-import { KNOWLEDGE_EXTRACT_TOPIC } from '@nessie/schemas'
+import { DOCUMENT_INDEX_TOPIC } from '@nessie/schemas'
 import { requireApiKnowledgeInferenceOrigin } from './knowledge-inference-origin.js'
 
 export type KnowledgeFileExtractionInput = {
@@ -23,6 +23,6 @@ export const enqueueKnowledgeFileExtraction = async (
     idempotencyKey: `kb-extract:${input.pageId}:${input.versionId}`,
     payload: { organizationId: input.organizationId, pageId: input.pageId, versionId: input.versionId,
       attachmentId: input.attachmentId, origin },
-    topic: KNOWLEDGE_EXTRACT_TOPIC,
+    topic: DOCUMENT_INDEX_TOPIC,
   })
 }

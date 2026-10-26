@@ -600,3 +600,7 @@ amending an unseen successor. A live person may share their own sole-author
 orphan memory, while finance, unknown/foreign authors, unattended recall and
 mixed ordinary/history reads remain restricted. These focused source cases are
 covered by `test:source-provenance`; no additional release checklist is implied.
+
+## Whole-file document reading
+
+Ask an agent to read a PDF longer than 40 pages, search a unique value near the end, then summarize all sections using `attachment_read` or `kb_page_read` research controls. Verify progress remains partial until all sections and reduction finish, source references resolve, retry preserves completed notes, and the existing Documents viewer opens an Office/iWork readable preview with section navigation and search. Focused automated coverage: `test:document-workflow` and `test:document-extraction` through Turbo with `DATABASE_URL` exported; run this manual evaluation only on request.

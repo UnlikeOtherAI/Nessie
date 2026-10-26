@@ -1,4 +1,5 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+import { DOCUMENT_READ_CONTROL_DESCRIPTION, DOCUMENT_READ_CONTROL_PROPERTIES } from './builtin-document-controls.js'
 
 // Read-only knowledge-base discovery tools shared by every agent (not gated
 // behind personalAssistantOnly): search, read a single page's full content,
@@ -51,11 +52,13 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
     "Read a knowledge page's text. The result pins a versionId and returns a "
     + 'nextOffset when more text remains; pass both back to continue without mixing revisions. '
     + 'Publication retains source restrictions. A person can review and share the exact published body '
-    + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.',
+    + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.'
+    + DOCUMENT_READ_CONTROL_DESCRIPTION,
   parameters: {
     type: 'object',
     properties: {
       pageId: { type: 'string', description: 'Knowledge-base page id' },
+      ...DOCUMENT_READ_CONTROL_PROPERTIES,
       publishedOnly: { type: 'boolean', description: 'Read only the published version and its caption, without draft metadata.' },
       versionId: {
         type: 'string',
