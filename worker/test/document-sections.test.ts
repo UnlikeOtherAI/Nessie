@@ -187,3 +187,21 @@ test('scratch files are outside the checkout and removed after success, rejectio
   await assert.rejects(withDocumentFile(Readable.from([Buffer.alloc(9)]), 8, async () => undefined), /extraction limit/)
   assert.deepEqual((await readdir(tmpdir())).filter(name => name.startsWith('nessie-document-')).sort(), before)
 })
+
+
+test('spreadsheet date and number styles match the existing formatter while text keeps leading zeros', async () => {
+  const { spreadsheetParts, spreadsheetZip } = await import('./spreadsheet-fixture.js')
+  const parts = spreadsheetParts(`<row r="1"><c r="A1" s="1"><v>123</v></c>
+    <c r="B1" s="2"><v>45292</v></c><c r="C1" s="3"><v>1234.5</v></c>
+    <c r="D1" t="inlineStr"><is><t>000123</t></is></c></row>`)
+  parts[1]![1] = parts[1]![1].replace('</Relationships>', `<Relationship Id="styles" Target="styles.xml"
+    Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"/></Relationships>`)
+  parts.push(['xl/styles.xml', `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+    <numFmts count="3"><numFmt numFmtId="164" formatCode="000000"/>
+    <numFmt numFmtId="165" formatCode="yyyy-mm-dd"/><numFmt numFmtId="166" formatCode="#,##0.00"/></numFmts>
+    <cellXfs count="4"><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="165"/><xf numFmtId="166"/>
+    </cellXfs></styleSheet>`])
+  const output = (await collect(spreadsheetZip(parts), 'formatted.xlsx'))
+    .flatMap(message => message.kind === 'sections' ? message.sections.map(section => section.text) : []).join('')
+  assert.equal(output, '# Česká data\n000123,2024-01-01,"1,234.50",000123\n\n')
+})

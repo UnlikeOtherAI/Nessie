@@ -40,8 +40,12 @@ export const openSpreadsheet = async (path: string) => {
     })
   })
   const sheets: Array<{ name: string; file: File }> = []
+  let date1904 = false
   await parseSpreadsheetXml(part('xl/workbook.xml'), parser => {
     parser.on('opentag', tag => {
+      if (tag.local === 'workbookPr' && tag.uri === SPREADSHEET_NS) {
+        date1904 = ['1', 'true'].includes(attribute(tag, 'date1904') ?? '')
+      }
       if (tag.local !== 'sheet' || tag.uri !== SPREADSHEET_NS) return
       const name = attribute(tag, 'name')
       const relation = relationships.get(attribute(tag, 'id') ?? '')
@@ -50,7 +54,9 @@ export const openSpreadsheet = async (path: string) => {
     })
   })
   const shared = [...relationships.values()].find(relation => relation.type.endsWith('/sharedStrings'))
-  return { sheets, sharedStrings: shared ? part(shared.path) : undefined }
+  const styles = [...relationships.values()].find(relation => relation.type.endsWith('/styles'))
+  return { sheets, date1904, sharedStrings: shared ? part(shared.path) : undefined,
+    styles: styles ? part(styles.path) : undefined }
 }
 
 /** A parser chunk is the unit of backpressure; giant XML tokens and actual expansion are bounded. */
