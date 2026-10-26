@@ -15,6 +15,7 @@ await assertFreshServersAvailable()
 const api = await startApi({ reuseExisting: false })
 let admin
 let browser
+let activePage
 try {
   admin = await startAdmin({ reuseExisting: false })
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('/@vite/client'))
@@ -30,6 +31,7 @@ try {
       localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token }))
     }, seed.token)
     const page = await context.newPage()
+    activePage = page
     page.setDefaultTimeout(60_000)
     page.setDefaultNavigationTimeout(180_000)
     const errors = []
@@ -38,7 +40,7 @@ try {
     await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=settings`)
     await page.getByTestId('agent-tab-settings').waitFor()
     await capture('agent-settings')
-    await page.getByRole('tab', { name: 'Access', exact: true }).click()
+    await page.getByRole('radio', { name: 'Access', exact: true }).click()
     const toggle = page.getByRole('switch', { name: 'Browser', exact: true })
     await toggle.waitFor()
     await page.waitForFunction(() => !document.querySelector('[role="switch"][aria-label="Browser"]')?.disabled)
@@ -69,6 +71,12 @@ try {
     await context.close()
   }
   console.log(`Agent browser permissions and team key doorway passed: ${evidence}`)
+} catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    console.error((await activePage.locator('body').innerText()).slice(0, 4000))
+    await activePage.screenshot({ path: resolve(evidence, 'failure.png') })
+  }
+  throw error
 } finally {
   await browser?.close()
   await stopProcess(admin)
