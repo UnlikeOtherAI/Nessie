@@ -4,7 +4,8 @@ Archived canonical instruction repair uses `test:agent-document-home` on API
 and knowledge through Turbo, with a dedicated exported `DATABASE_URL`. It
 checks no-write reads, explicit CAS/idempotent restore, current original human
 authority and exact-version disclosure. The headless Instructions restore
-journey covers desktop and mobile error, navigation, pending and restored states.
+journey covers desktop and mobile error, navigation, pending and restored states;
+see [required instruction repair](agent-core-restore.md) for commands and capture coverage.
 
 Abandoned preclaim instruction reads use `turbo run test:core-run-recovery
 --filter=@nessie/worker --concurrency=2` with an exclusive migrated
