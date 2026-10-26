@@ -33,12 +33,17 @@ errors. Access to a CRM record does not grant another team's task access.
 
 A person asks a permitted shared Clients agent in an appropriate conversation
 to create a next step, name its responsible colleague, due date and reminder.
-The model resolves the customer with `clients_identity_crm_search`, the colleague
+The model resolves the customer through an already-authorized CRM read (or
+`clients_identity_crm_search` when the agent holds that channel capability), the colleague
 with `clients_tasks { action: "people" }`, then calls `clients_tasks` to create.
 List returns the saved Tasks and history; reschedule requires an exact task ID
 and new date. Complete and cancel preserve history, with an optional reason.
 The tool acts only on a live human-origin run in the selected team, through the
-existing internal worker transport, Clients authority and disclosure gates.
+existing internal worker transport, current human/selected-team authority and disclosure gates.
+The agent must explicitly hold `clients_tasks` and be bound to the actual project
+conversation the person can currently open. Outbound channel grants are not
+required for internal Task work; the identity and sending tools retain their
+existing channel gates.
 Customer-origin runs cannot hold it. Private source content cannot be published
 into this shared Task surface. No permission, connector or disclosure fallback
 is introduced to make an otherwise denied conversation work.

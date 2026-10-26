@@ -1,3 +1,4 @@
+import { clientTaskAgentHasAuthority } from '../client-task-agent-authority.js'
 import { createClientTaskService } from '../client-tasks.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { ClientRecordReferenceSchema,
@@ -106,6 +107,10 @@ Promise<AuthorizedActionContext> => {
     actionContext: { ...actorContext.actionContext, ...(roles ? { uoaTeamRoles: roles } : {}) },
   }
   if (!(await visibleCommsTeamIds(deps.prisma, sponsor)).includes(teamId)) throw forbidden()
+  if (toolId === 'clients_tasks') {
+    if (!await clientTaskAgentHasAuthority(deps.prisma, request, sponsor, run.threadId)) throw forbidden()
+    return sponsor
+  }
   const agentChannels = await deps.prisma.commsEndpointAgentAccess.findMany({ where: {
     agentId, organizationId: sponsor.tenant.organizationId,
     endpoint: { teamId, status: { not: 'disconnected' } },
@@ -158,14 +163,15 @@ const authorizedAgentConversation = async (deps: RouteDeps,
 }
 
 /** One API-owned execution path for both the internal route and embedded worker. */
-export const createCommsContactAgentOperation = (deps: RouteDeps) => {
+export const createCommsContactAgentOperation = (deps: RouteDeps,
+  services?: { crm?: ReturnType<typeof createCrmRecordService> }) => {
   const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
     identity: deps.deepCrmMcpIdentity ?? null }
   const contacts = createContactServiceDeps({ personDisplays:deps.personDisplays,prisma: deps.prisma,
     sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm, embeddingModel: null })
-  const crm = createCrmRecordService({ prisma: deps.prisma,
+  const crm = services?.crm ?? createCrmRecordService({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
   const profiles = createCrmProfileSetupService({ prisma: deps.prisma,
