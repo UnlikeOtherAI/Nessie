@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { visibleUserAlertWhere } from '@nessie/db'
+import { deliverClientTaskReminder } from '@nessie/team-admin'
+import { ClientTaskChangeSchema, ClientTaskCreateSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { createClientTaskService } from '../src/services/comms/client-tasks.js'
+import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
+import type { RouteDeps } from '../src/routes/types.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const origin = { kind: 'session' } as const
+
+dbTest('client next steps persist one Task, exact reminder timing, reason history and stale-job fencing', async t => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `Client task QA ${randomUUID()}` } })
+  const user = await prisma.user.create({ data: { displayName: 'Synthetic colleague' } })
+  const other = await prisma.user.create({ data: { displayName: 'Synthetic other team' } })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Synthetic project' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Synthetic team' } })
+  const foreignTeam = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.organizationMember.createMany({ data: [user, other].map(person => ({
+    organizationId: org.id, userId: person.id, role: 'member' as const })) })
+  await prisma.teamMember.createMany({ data: [{ teamId: team.id, userId: user.id, role: 'member' },
+    { teamId: foreignTeam.id, userId: other.id, role: 'member' }] })
+  const taskIds: string[] = []
+  t.after(async () => {
+    await prisma.queueJob.deleteMany({ where: { topic: 'client-task.reminder',
+      idempotencyKey: { in: taskIds.flatMap(id => [1, 2, 3, 4].map(version => `client-task-reminder:${id}:${version}`)) } } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.deleteMany({ where: { id: { in: [user.id, other.id] } } })
+    await prisma.$disconnect()
+  })
+  const actor = { actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
+    tenant: { organizationId: org.id, teamId: team.id },
+    actionContext: { requestId: randomUUID(), teamId: team.id, purpose: 'test' } } as AuthorizedActionContext
+  let visible = true
+  const crm = { get: async (_actor: unknown, _scope: unknown, id: string) => {
+    if (!visible || id !== 'synthetic-prospect') throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
+    return { record: { displayName: 'Synthetic Prospect Ltd' } }
+  } }
+  const deps = { prisma, config: { integrations: { deepCrmMcpUrl: '' } },
+    encryptionKeyRing: 'ci-test-dedicated-encryption-root-material' } as unknown as RouteDeps
+  const service = createClientTaskService(deps, crm as never)
+  const clientReference = { provider: 'deepcrm' as const, teamId: team.id, objectId: 'company',
+    recordId: 'synthetic-prospect' }
+  const dueDate = '2026-11-03T10:00:00.000Z'
+  const remindAt = '2026-11-03T09:30:00.000Z'
+  const id = randomUUID(); taskIds.push(id)
+  const input = { title: 'Prepare a tailored message for Synthetic Prospect', clientReference,
+    assigneeUserId: user.id, dueDate, remindAt }
+  const created = await service.create(actor, input, id, origin)
+  assert.equal(created.task.id, id)
+  assert.equal(created.task.projectId, null, 'no ambient project narrowing')
+  assert.equal(created.task.dueDate, dueDate)
+  assert.equal(created.task.remindAt, remindAt, 'reminder and due time are independent')
+  assert.equal((await service.create(actor, input, id, origin)).task.id, id, 'tool-call replay returns the same task')
+  assert.equal(await prisma.task.count({ where: { id } }), 1)
+  const queue = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `client-task-reminder:${id}:1` } })
+  assert.deepEqual(queue.payload, { taskId: id, generation: 1 })
+  assert.ok(Math.abs(queue.enqueuedAt.getTime() - new Date(remindAt).getTime()) < 5000)
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: id, generation: 1 }, new Date('2026-11-03T09:29:59Z')), false)
+  const moved = await service.change(actor, id, { action: 'reschedule', dueDate: '2026-11-05T10:00:00Z',
+    remindAt: '2026-11-05T09:45:00Z', reason: 'Waiting for the venue contact' }, origin)
+  assert.equal(moved.task.remindAt, '2026-11-05T09:45:00.000Z')
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: id, generation: 1 }, new Date('2026-11-06T00:00:00Z')), false)
+  assert.ok(await prisma.queueJob.findUnique({ where: { id: queue.id } }), 'superseded receipt remains durable')
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: id, generation: 2 }, new Date('2026-11-06T00:00:00Z')), true)
+  await deliverClientTaskReminder(prisma, { taskId: id, generation: 2 }, new Date('2026-11-06T00:00:00Z'))
+  assert.equal(await prisma.userAlert.count({ where: { taskId: id, kind: 'task_due' } }), 1)
+  const history = moved.history.find(event => event.eventType === 'schedule_changed')
+  assert.equal((history?.payload as { reason?: string }).reason, 'Waiting for the venue contact')
+  await service.change(actor, id, { action: 'cancel' }, origin)
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: id, generation: 2 }, new Date('2026-11-07T00:00:00Z')), false)
+  assert.equal(await prisma.userAlert.count({ where: { taskId: id, AND: [visibleUserAlertWhere({
+    organizationId: org.id, userId: user.id, teamId: team.id })] } }), 0, 'cancelled task reminder is hidden')
+  const cancelled = await service.read(actor, id)
+  assert.equal(cancelled.task.status, 'cancelled')
+  assert.equal((await service.list(actor, { assignee: 'me', state: 'history' })).items.length, 1)
+  assert.equal((await service.list(actor, { assignee: 'me', state: 'open' })).items.length, 0)
+  const second = randomUUID(); taskIds.push(second)
+  await service.create(actor, { ...input, dueDate: '2026-01-01T00:00:00Z', remindAt: null }, second, origin)
+  assert.equal((await service.list(actor, { assignee: 'me', state: 'overdue' })).items[0]?.task.id, second)
+  assert.equal((await service.list(actor, { assignee: other.id, state: 'open' })).items.length, 0)
+  await assert.rejects(service.create(actor, { ...input, assigneeUserId: other.id }, randomUUID(), origin),
+    /CLIENT_TASK_ASSIGNEE_NOT_IN_TEAM/)
+  await assert.rejects(service.read({ ...actor, tenant: { ...actor.tenant, teamId: foreignTeam.id } }, second),
+    /CLIENT_TASK_NOT_FOUND/)
+  visible = false
+  assert.equal((await service.list(actor, { assignee: 'all', state: 'open' })).items.length, 0)
+  await assert.rejects(service.change(actor, second, { action: 'complete' }, origin), /CRM_RECORD_NOT_FOUND/)
+})
+
+test('task dates require explicit offsets; reasons stay optional and rescheduling requires a date', () => {
+  assert.equal(ClientTaskChangeSchema.safeParse({ action: 'cancel' }).success, true)
+  assert.equal(ClientTaskChangeSchema.safeParse({ action: 'complete' }).success, true)
+  assert.equal(ClientTaskChangeSchema.safeParse({ action: 'reschedule' }).success, false)
+  assert.equal(ClientTaskChangeSchema.safeParse({ action: 'reschedule', dueDate: '2026-11-01T09:00:00' }).success, false)
+  assert.equal(ClientTaskChangeSchema.safeParse({ action: 'reschedule', dueDate: '2026-10-25T09:00:00+00:00' }).success, true)
+  assert.equal(ClientTaskCreateSchema.safeParse({ title: 'Call', assigneeUserId: randomUUID(),
+    clientReference: { provider: 'deepcrm', teamId: randomUUID(), objectId: 'company', recordId: 'synthetic' },
+    dueDate: '2026-10-24T09:00:00+01:00', remindAt: '2026-10-24T08:30:00+01:00' }).success, true)
+})

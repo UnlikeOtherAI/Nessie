@@ -81,7 +81,9 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
       organizationId: true, createdByUserId: true, clientReference: true } })
     if (existing) {
       if (existing.organizationId !== actor.tenant.organizationId || existing.createdByUserId !== actor.actor.actorId
-        || JSON.stringify(existing.clientReference) !== JSON.stringify(input.clientReference)) throw notFound()
+        || !ClientTaskReferenceSchema.safeParse(existing.clientReference).success
+        || Object.entries(input.clientReference).some(([key, value]) =>
+          (existing.clientReference as Record<string, unknown>)[key] !== value)) throw notFound()
       return read(actor, existing.id)
     }
     const task = await createProjectTask(deps.prisma, { ...input, id: requestId,

@@ -1111,7 +1111,7 @@
     "due": "Vencimiento",
     "newDate": "Nueva fecha",
     "reminder": "Recordatorio",
-    "remindOnDate": "Recordar a la persona asignada en esta fecha",
+    "remindOnDate": "Establecer un recordatorio",
     "none": "Ninguno",
     "reason": "Motivo (opcional)",
     "done": "Marcar como completada",
@@ -1142,6 +1142,8 @@
       "cancelled": "Cancelada",
       "failed": "Fallida",
       "awaiting_approval": "Pendiente de aprobación"
-    }
+    },
+    "timezone": "Horas en {{timezone}}",
+    "reminderTime": "Hora del recordatorio"
   }
 }

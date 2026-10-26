@@ -32,6 +32,7 @@ const UNSCOPED_CONTENT_SINKS = new Set([
   CLIENTS_REPLY_TOOL_ID,
   // A public reply is read by everyone who can see the post.
   SOCIAL_COMMENT_REPLY_TOOL_ID,
+  'clients_tasks',
   'ticket_create',
   'ticket_update',
   'workflow_create',

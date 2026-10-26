@@ -1111,7 +1111,7 @@
     "due": "Due",
     "newDate": "New date",
     "reminder": "Reminder",
-    "remindOnDate": "Remind the assignee on this date",
+    "remindOnDate": "Set a reminder",
     "none": "None",
     "reason": "Reason (optional)",
     "done": "Mark done",
@@ -1142,6 +1142,8 @@
       "cancelled": "Cancelled",
       "failed": "Failed",
       "awaiting_approval": "Awaiting approval"
-    }
+    },
+    "timezone": "Times shown in {{timezone}}",
+    "reminderTime": "Reminder time"
   }
 }

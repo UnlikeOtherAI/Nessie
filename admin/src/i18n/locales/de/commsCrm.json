@@ -1111,7 +1111,7 @@
     "due": "Fällig",
     "newDate": "Neues Datum",
     "reminder": "Erinnerung",
-    "remindOnDate": "Zugewiesene Person an diesem Datum erinnern",
+    "remindOnDate": "Erinnerung festlegen",
     "none": "Keine",
     "reason": "Grund (optional)",
     "done": "Als erledigt markieren",
@@ -1142,6 +1142,8 @@
       "cancelled": "Abgebrochen",
       "failed": "Fehlgeschlagen",
       "awaiting_approval": "Wartet auf Genehmigung"
-    }
+    },
+    "timezone": "Zeiten in {{timezone}}",
+    "reminderTime": "Erinnerungszeit"
   }
 }
