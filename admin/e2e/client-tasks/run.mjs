@@ -33,7 +33,8 @@ const fixture = () => {
     if (bell && path === '/api/alerts') return route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data: [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', kind: 'task_due',
         taskId: '44444444-aaaa-4444-8444-444444444444', actorDisplayName: null, actorUserId: null, actorAgentId: null,
-        readAt: bellRead ? new Date().toISOString() : null, createdAt: new Date().toISOString(), isAnnouncement: false, metadata: null }],
+        readAt: bellRead ? new Date().toISOString() : null, createdAt: new Date().toISOString(),
+        isAnnouncement: false, metadata: null }],
       meta: { hasMore: false, nextCursor: null, prevCursor: null } }) })
     if (bell && path === '/api/alerts/read') { bellRead = true; return json(route, { read: 1, unreadCount: 0 }) }
     if (!path.startsWith('/api/comms/tasks')) return base.respond(route, request)
@@ -73,7 +74,8 @@ const fixture = () => {
     }
     return json(route, item)
   }
-  return { ...base, respond, items, reference, people, setRefuse: value => { refuse = value }, setDelay: value => { delay = value }, setSaveFailure: value => { failSave = value },
+  return { ...base, respond, items, reference, people, setRefuse: value => { refuse = value },
+    setDelay: value => { delay = value }, setSaveFailure: value => { failSave = value },
     setPaging: value => { paged = value }, setBell: value => {
       bell = value
       if (value) items.push(make('44444444-aaaa-4444-8444-444444444444', 'Review the account next step',
