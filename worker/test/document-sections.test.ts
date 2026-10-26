@@ -219,3 +219,19 @@ test('incremental text sections preserve a whitespace tail and enforce the confi
   const limited = createSectionTextWriter(0, async () => undefined, 4)
   await assert.rejects(limited.write('😀😀😀😀😀'), /processing limit/)
 })
+
+test('a later malformed worksheet cannot hide the prefix already delivered with backpressure', async () => {
+  const { spreadsheetParts, spreadsheetZip } = await import('./spreadsheet-fixture.js')
+  const rows = Array.from({ length: 500 }, (_, index) => `<row r="${index + 1}"><c r="A${index + 1}" t="inlineStr">
+    <is><t>${'source value '.repeat(20)}</t></is></c></row>`).join('')
+  const bytes = spreadsheetZip(spreadsheetParts(`${rows}<broken</sheetData>`))
+  let saved = 0
+  let done = false
+  await assert.rejects(readDocumentInSections({ bytes, filename: 'later-error.xlsx', mime: 'application/octet-stream',
+    startPage: 0, skipSections: 0 }, async message => {
+    if (message.kind === 'sections') saved += message.sections.length
+    if (message.kind === 'done') done = true
+  }))
+  assert.ok(saved > 0, 'prefix must reach the consumer before the reader reaches invalid XML at the tail')
+  assert.equal(done, false, 'a partial prefix must never certify complete preparation')
+})
