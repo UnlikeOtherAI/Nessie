@@ -628,6 +628,9 @@ selected team's editable password-style key field at 1280 and 390 pixels. Export
 a dedicated migrated `DATABASE_URL`, fixed worktree ports, `CHROMIUM_PATH` when
 needed and an external `AGENT_BROWSER_EVIDENCE` directory. It creates no provider
 session and does not submit a Browserbase key. This browser journey never runs in CI.
+Build the admin's workspace dependencies first through Turbo
+(`pnpm exec turbo run build --filter='@nessie/admin^...' --concurrency=2`);
+the journey starts the source-based API and Vite server from its own checkout.
 
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
 
