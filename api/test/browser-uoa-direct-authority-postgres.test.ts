@@ -92,8 +92,10 @@ databaseTest('UOA direct team browser and confirmed sign-in use original custody
   assert.ok(login.teamShareConfirmedAt)
   assert.equal((await detail()).json().data.viewerMode, 'controller')
   actor = JSON.parse(JSON.stringify(actor))
-  assert.equal((await face()).statusCode, 404)
-  assert.equal((await control(true)).statusCode, 404)
+  const copied = await face()
+  assert.equal(copied.statusCode, 503, copied.body)
+  assert.equal(copied.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
+  assert.equal((await control(true)).statusCode, 503)
   await assert.rejects(hasBrowserTeamMembership(prisma, { organizationId: organization.id, teamId: team.id,
     userId: user.id, sourceActor: actor }), error => error instanceof AgentAccessUnavailableError)
   actor = prepared.actorContext
