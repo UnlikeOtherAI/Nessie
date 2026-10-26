@@ -50,7 +50,12 @@ try {
     await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=settings`)
     await page.getByTestId('agent-tab-settings').waitFor()
     await capture('agent-settings')
-    await page.getByRole('tab', { name: 'Access', exact: true }).click()
+    const access = page.getByRole('tab', { name: 'Access', exact: true })
+    if (await access.isVisible()) await access.click()
+    else {
+      await page.getByRole('button', { name: 'Agent sections', exact: true }).click()
+      await page.getByRole('option', { name: 'Access', exact: true }).click()
+    }
     const toggle = page.getByRole('switch', { name: 'Browser', exact: true })
     await toggle.waitFor()
     await page.waitForFunction(() => !document.querySelector('[role="switch"][aria-label="Browser"]')?.disabled)
