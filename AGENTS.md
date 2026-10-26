@@ -360,6 +360,7 @@ when one changes, the same turn updates it, not this section.
   call-status ordering alongside agent voice settings; `test:voice-provider`
   covers regional Twilio Call operations and team-visible telephone data;
   `test:telephone` covers signed webhooks and UOA service assertions;
+  passive SMS delivery and automatic recovery follow [SMS inbox delivery](docs/testing/sms-inbox-delivery.md);
   `test:voice-intent` covers the
   prepaid outbound intent against an exclusive migrated database.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
