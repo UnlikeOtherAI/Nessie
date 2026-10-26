@@ -127,7 +127,9 @@ const KEPT_ON_REFUSAL: readonly AgentField[] = ['systemPrompt', 'speakingStyle']
  * but what it writes is a proposal: drawn on the fields and saved only when the
  * person applies it. A field the person edits is theirs again.
  */
-export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedModel, state }: {
+export const useAgentAutosave = ({
+  actions, agent, funding, modelOnly, selectedModel, state, instructionsReadable = true,
+}: {
   actions: AgentDesignerActions
   /** The agent being edited; absent while one is created, when nothing saves until Create. */
   agent?: AgentRecord
@@ -135,6 +137,7 @@ export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedM
   modelOnly: boolean
   selectedModel: AgentModelOption | undefined
   state: AgentFormState
+  instructionsReadable?: boolean
 }) => {
   const enabled = Boolean(agent)
   const queryClient = useQueryClient()
@@ -208,6 +211,8 @@ export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedM
 
   const send = async (patch: AgentFieldPatch) => {
     if (!agent) return
+    if (!instructionsReadable && (patch.systemPrompt !== undefined || patch.speakingStyle !== undefined
+      || patch.instructionsVersion)) throw new Error(i18n.t('instructions.loadError', { ns: 'agentPage' }))
     const changes = Object.fromEntries(Object.entries(storedValues(patch))
       .filter(([key, value]) => stored.current[key as StoredKey] !== value)) as Partial<StoredAgent>
     const option = patch.model && MODEL_STATE.some((key) => key in changes) ? patch.model : undefined
