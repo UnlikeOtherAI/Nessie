@@ -146,3 +146,32 @@ test('an organisation-wide room can use its explicitly selected team', async () 
   await runClientsIdentityTool('clients_identity_lookup', context as never, { query: 'test@example.com' })
   assert.equal(calls[0]?.actorContext.tenant.teamId, TEAM)
 })
+
+
+test('client task tools preserve separate reminder timing, assignments and optional change reasons', async () => {
+  const { calls, context } = fixture()
+  await runClientsIdentityTool('clients_tasks', context as never, { action: 'search',
+    query: 'Synthetic', kind: 'business', cursor: 'opaque-next-search-page' })
+  assert.deepEqual(calls.pop()?.action, { operation: 'client_task_search', search: {
+    query: 'Synthetic', kind: 'business', cursor: 'opaque-next-search-page' } })
+  const task = { title: 'Follow up with the synthetic prospect', dueDate: '2026-11-03T10:00:00Z',
+    remindAt: '2026-11-03T09:30:00Z', assigneeUserId: USER,
+    clientReference: { provider: 'deepcrm', teamId: TEAM, objectId: 'company', recordId: 'synthetic' } }
+  await runClientsIdentityTool('clients_tasks', context as never, { action: 'create', ...task })
+  await runClientsIdentityTool('clients_tasks', context as never, { action: 'create', ...task })
+  const first = calls[0]!.action
+  const second = calls[1]!.action
+  assert.equal(first.operation, 'client_task_create')
+  assert.equal(second.operation, 'client_task_create')
+  if (first.operation === 'client_task_create' && second.operation === 'client_task_create') {
+    assert.deepEqual(first.task, task)
+    assert.equal(first.requestId, second.requestId)
+  }
+  await runClientsIdentityTool('clients_tasks', context as never, { action: 'reschedule', taskId: CONTACT,
+    dueDate: '2026-11-05T10:00:00Z', reason: 'Čekám na odpověď' })
+  await runClientsIdentityTool('clients_tasks', context as never, { action: 'cancel', taskId: CONTACT })
+  assert.deepEqual(calls.at(-1)?.action, { operation: 'client_task_change', taskId: CONTACT,
+    change: { action: 'cancel' } })
+  await assert.rejects(runClientsIdentityTool('clients_tasks', context as never,
+    { action: 'reschedule', taskId: CONTACT }))
+})

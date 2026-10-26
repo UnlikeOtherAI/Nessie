@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ClientTasksAgentActionSchema } from './client-tasks.js'
 
 import { AuthorizedActionContextSchema } from './access-context.js'
 import { CommsContactAssignInputSchema } from './comms-contacts.js'
@@ -9,6 +10,7 @@ const Uuid = z.string().uuid()
 
 /** Worker-to-API request. The model cannot supply the actor, team, or request id. */
 export const CommsContactAgentOperationSchema = z.discriminatedUnion('operation', [
+  ...ClientTasksAgentActionSchema.options,
   z.object({ operation: z.literal('identity_lookup'),
     identityId: Uuid.optional(), query: z.string().trim().min(1).max(200).optional() })
     .strict(),

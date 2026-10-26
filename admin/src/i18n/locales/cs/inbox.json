@@ -108,6 +108,7 @@
       "auto_top_up_paused": "Automatické dobíjení se zastavilo",
       "unknown": "Fakturace týmu vyžaduje pozornost"
     },
-    "billingFundingRequest": "Člen týmu požádal správce fakturace o kontrolu plateb"
+    "billingFundingRequest": "Člen týmu požádal správce fakturace o kontrolu plateb",
+    "taskDue": "Nastal čas připomínky úkolu"
   }
 }

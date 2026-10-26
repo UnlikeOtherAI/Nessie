@@ -3285,6 +3285,7 @@ enum UserAlertKind {
   task_set_health
   mention
   task_assigned
+  task_due
   knowledge_published
   // A scheduled trigger stopped being runnable. Durable rather than push-only
   // because the whole defect this fixes was a failure nobody could see: a push
@@ -7136,6 +7137,9 @@ model Task {
   status                  TaskStatus               @default(inbox)
   priority                TaskPriority             @default(medium)
   dueDate                 DateTime?                @map("due_date")
+  clientReference         Json?                    @map("client_reference")
+  remindAt                DateTime?                @map("remind_at")
+  reminderGeneration      Int                      @default(0) @map("reminder_generation")
   archivedAt              DateTime?                @map("archived_at")
   title                   String?
   purpose                 String?
