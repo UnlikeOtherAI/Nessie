@@ -56,7 +56,7 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: CLIENTS_TASKS_TOOL_ID, category: 'clients', label: 'Client Next Steps',
     sharedAgentOnly: true, requiresLiveRequester: true, requiresExplicitGrant: true, safe: false,
-    summary: 'List, create, complete, reschedule or cancel Nessie client next steps and reminders.',
+    summary: 'Manage client next steps, assignments and reminders.',
     description: 'Manage operational next steps in Clients → Tasks. These are Nessie Tasks, not CRM task records. '
       + 'Use action list first to resolve a task ID and current dates; action read returns its history. Resolve a named client with action search; use its returned reference unchanged. '
       + 'No outbound channel is needed. The selected team is required. Create requires a title, '
