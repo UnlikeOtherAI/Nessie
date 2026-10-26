@@ -115,7 +115,7 @@ test('blank Word paragraphs and whitespace-only files report no extracted text',
 test('streamed spreadsheet values preserve sparse columns, sheet order, rich strings, cached formulas and Unicode', async () => {
   const { spreadsheetParts, spreadsheetZip } = await import('./spreadsheet-fixture.js')
   const parts = spreadsheetParts(`<row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="inlineStr"><is>
-    <r><t>Český </t></r><r><t>😀 &amp; &quot;quotes&quot;</t></r></is></c></row>
+    <r><t><![CDATA[Český ]]></t></r><r><t>😀 &amp; &quot;quotes&quot;</t></r></is></c></row>
     <row r="3"><c r="A3"><f>1+2</f><v>3</v></c><c r="B3" t="b"><v>1</v></c>
     <c r="D3" t="s"><v>1</v></c></row>`,
   '<si><r><t>first,</t></r><r><t>value</t></r><rPh><t>ignore phonetics</t></rPh></si><si><t>_x005F_x000A_</t></si>')
@@ -154,6 +154,7 @@ test('spreadsheet readers refuse duplicate paths, DOCTYPE, invalid string indexe
     spreadsheetParts('<!DOCTYPE row [<!ENTITY x "unsafe">]><row r="1"/>'),
     spreadsheetParts('<row r="1"><c r="A1" t="s"><v>999</v></c></row>'),
     spreadsheetParts(`<row r="1"><c r="A1" t="inlineStr"><is><t>${'x'.repeat(140_000)}</t></is></c></row>`),
+    spreadsheetParts(`<row r="1"><c r="A1" t="inlineStr"><is><t><![CDATA[${'<>'.repeat(70_000)}]]></t></is></c></row>`),
   ]
   for (const parts of cases) await assert.rejects(collect(spreadsheetZip(parts), 'invalid.xlsx'),
     /unsafe|doctype|Invalid spreadsheet string index|processing limit/i)
