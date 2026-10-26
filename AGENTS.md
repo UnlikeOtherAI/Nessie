@@ -115,8 +115,6 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
-Client next steps use canonical Tasks, stable CRM references and the delayed reminder queue; browser and chat contracts follow [client next steps](docs/standards/client-next-steps.md).
-
 ## Ports
 
 - **Defaults: API `5454`, admin `5455`.** A checkout that sets nothing binds
@@ -669,7 +667,7 @@ when one changes, the same turn updates it, not this section.
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),
   [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md) and
-  [CRM records](docs/standards/clients-crm-records.md) before changing related routes or tools.
+  [CRM records](docs/standards/clients-crm-records.md) and [client next steps](docs/standards/client-next-steps.md) before changing related routes or tools.
 - **A contact list is its team's, and a member is a CRM record by reference.**
   Every source an import reads — a file, pasted text, Mailchimp, LinkedIn,
   HubSpot — is staged as one table and takes the importer's one path; another
