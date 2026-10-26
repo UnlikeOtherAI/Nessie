@@ -75,6 +75,10 @@ Missing nonempty text is never reconstructed from rendered HTML. Referenced
 version sources are excluded from attachment drawers and their download/delete
 routes; human attachment deletion and staged-core cleanup use the shared
 attachment ownership lock and refuse sources still named by a version.
+Upload, ticket-file and spreadsheet snapshot rollback use that same guard:
+a lost publication acknowledgement must not free a committed source. Explicit
+whole-page purge and compensating transfer/archive removal retain their owned
+page/version cleanup semantics.
 An instruction-read failure leaves the agent editor closed with an explicit
 Retry, so it cannot initialize empty fields over an unreadable published core.
 
