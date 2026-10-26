@@ -276,6 +276,7 @@
     "test:document-recovery": "node --test --test-concurrency=1 --import tsx test/document-stream-restricted.test.ts test/knowledge-page-deep-link.test.ts test/navigation-redirect-route.test.ts test/navigation-surfaces-total.test.ts test/knowledge-root-directory.test.ts",
     "test:e2e:document-recovery": "node e2e/document-recovery/run.mjs",
     "test:e2e:document-reader": "node e2e/document-reader/run.mjs",
+    "test:e2e:agent-core-restore": "node --import tsx e2e/agent-core-restore/run.mjs",
     "test:e2e:agent-document-names": "node --import tsx e2e/agent-document-names/run.mjs",
     "test:e2e:archive-documents": "node e2e/archive-documents/run.mjs",
     "dev:sms-review": "node e2e/clients-sms/preview.mjs",

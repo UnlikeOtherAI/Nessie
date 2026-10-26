@@ -854,7 +854,9 @@ Every ordinary agent has canonical `AGENTS.md` and `personality.md` versions
 in its one `@nessie/knowledge` home; run admission pins and authorizes them,
 while the remaining files stay available through the ordinary read tools.
 Read [`docs/standards/agent-documents.md`](docs/standards/agent-documents.md)
-before writing code here.
+before writing code here. The archived-only human repair and bounded pending-run
+recovery gates, including the headless Instructions journey, are listed in
+[focused verification gates](docs/testing/focused-gates.md).
 
 ## Agent memories — one view, read as the person looking
 

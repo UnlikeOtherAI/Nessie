@@ -138,6 +138,7 @@ const coreRow = (
 ) => ({
   page: {
     deletedAt: null,
+    status: 'published',
     documentRole: role,
     id: pageId,
     kind: 'file',
