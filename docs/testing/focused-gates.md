@@ -2,6 +2,12 @@
 
 Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
 
+Whole-file preparation, research, source access and indexing recovery use
+`turbo run test:document-workflow` on worker, API, knowledge and admin with
+`DATABASE_URL` exported. Run the headless admin `test:e2e:document-preview`
+journey locally for desktop and phone viewer states; see
+[document preview evidence](document-preview/README.md).
+
 The per-feature Turbo gates and local headless journeys that used to sit in
 `AGENTS.md`, moved here verbatim on 2026-10-15 so that file carries only what
 every session needs. Each entry names what it covers, the gate to run and the

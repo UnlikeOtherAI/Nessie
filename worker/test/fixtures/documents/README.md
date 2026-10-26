@@ -8,3 +8,5 @@ They contain Snappy-framed IWA text, rather than a preview PDF or filename-deriv
 - `sample.numbers`: upstream blob `40e3b010bb4d4055ce82cf59416ddcad5257cf67`, a real cell-storage workbook.
 - `sample.doc`: upstream `test_documents/doc/unit_test_lists.doc`, blob `b17cfea42e1e9dd47fdd43efc96c18fdddcb608e`.
 - `sample.docx`, `sample.odt`, `sample.odp` and `sample.hwpx`: minimal ZIP/XML containers generated for these tests, with readable paragraphs and a Word table.
+
+- `blank.docx`: the generated Word fixture with its text nodes cleared, used to verify empty paragraphs produce an explicit empty preview.

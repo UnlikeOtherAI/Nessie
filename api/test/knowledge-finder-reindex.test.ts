@@ -5,9 +5,10 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, knowledgeExtractJobKey } from '@nessie/knowledge'
-import { KNOWLEDGE_EXTRACT_TOPIC } from '@nessie/schemas'
+import { DOCUMENT_INDEX_TOPIC, KNOWLEDGE_EXTRACT_TOPIC } from '@nessie/schemas'
 import type { AuthorizedActionContext, KnowledgeIndexingState } from '@nessie/schemas'
 
+import { registerKnowledgeDocumentContentRoutes } from '../src/routes/knowledge-document-content.js'
 import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
@@ -29,7 +30,7 @@ dbTest('reindex retries an exhausted job and refuses what it cannot help', async
   t.after(async () => {
     if (organizationId) {
       await prisma.$executeRaw(Prisma.sql`
-        DELETE FROM queue_jobs WHERE idempotency_key LIKE ${`kb-extract:%`}
+        DELETE FROM queue_jobs WHERE (idempotency_key LIKE ${`kb-extract:%`} OR topic = 'document.extract')
           AND payload->>'organizationId' = ${organizationId}
       `)
       await prisma.organization.deleteMany({ where: { id: organizationId } })
@@ -124,13 +125,15 @@ dbTest('reindex retries an exhausted job and refuses what it cannot help', async
     actor: { actorId: user.id, actorType: 'user', roles: ['owner'] },
     tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   } as unknown as AuthorizedActionContext
-  registerKnowledgeFinderRoutes(app, {
+  const deps = {
     prisma,
     knowledgeProvider: provider,
     fileService: { usageForScope: async () => 0n },
     isProjectAccessibleToActor: async () => true,
     requireActorContext: () => actorContext,
-  } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
+  } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1]
+  registerKnowledgeFinderRoutes(app, deps)
+  registerKnowledgeDocumentContentRoutes(app, deps)
 
   const reindex = (pageId: string) => app.inject({
     method: 'POST',
@@ -155,8 +158,8 @@ dbTest('reindex retries an exhausted job and refuses what it cannot help', async
   // The exhausted row keeps its key — the unique index would swallow a reuse —
   // so the retry lands under a suffixed one and the status read finds it by the
   // shared prefix.
-  const jobs = await prisma.$queryRaw<Array<{ idempotencyKey: string; status: string }>>(Prisma.sql`
-    SELECT idempotency_key AS "idempotencyKey", status
+  const jobs = await prisma.$queryRaw<Array<{ idempotencyKey: string; status: string; topic: string }>>(Prisma.sql`
+    SELECT idempotency_key AS "idempotencyKey", status, topic
     FROM queue_jobs
     WHERE idempotency_key LIKE ${`${knowledgeExtractJobKey(notes.id, notesVersionId)}%`}
     ORDER BY enqueued_at ASC
@@ -164,4 +167,22 @@ dbTest('reindex retries an exhausted job and refuses what it cannot help', async
   assert.equal(jobs.length, 2)
   assert.equal(jobs[1]?.idempotencyKey.endsWith(':retry:4'), true, jobs[1]?.idempotencyKey)
   assert.equal(jobs[1]?.status, 'pending')
+  assert.equal(jobs[1]?.topic, DOCUMENT_INDEX_TOPIC)
+  const contentPath = `/api/knowledge-base/pages/${notes.id}/versions/${notesVersionId}/contents`
+  const preview = await app.inject({ method: 'GET', url: contentPath })
+  assert.equal(preview.statusCode, 200, preview.body)
+  assert.equal(preview.json().data.status, 'queued')
+  const missing = await app.inject({ method: 'GET', url:
+    `/api/knowledge-base/pages/${notes.id}/versions/${randomUUID()}/contents` })
+  assert.equal(missing.statusCode, 404, missing.body)
+  const otherTeam = actorContext.tenant.teamId
+  actorContext.tenant.teamId = randomUUID() as typeof otherTeam
+  const denied = await app.inject({ method: 'GET', url: contentPath })
+  assert.ok(denied.statusCode === 403 || denied.statusCode === 404, denied.body)
+  assert.ok(!denied.body.includes('extractionId'))
+  actorContext.tenant.teamId = otherTeam
+  const extraction = await prisma.documentExtraction.findFirstOrThrow({
+    where: { attachmentId: notes.latestVersion!.attachmentId! } })
+  await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: `document-extract:${extraction.id}` } } })
+  await app.close()
 })

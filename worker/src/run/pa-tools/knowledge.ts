@@ -15,6 +15,9 @@ import {
   type SpaceViewer,
 } from '@nessie/knowledge'
 import { attributionFromActorContext, type DisclosureViewer } from '@nessie/runtime'
+import { DIRECT_DOCUMENT_READ_MAX_BYTES, type DocumentReadInput } from '@nessie/schemas'
+import { readPreparedDocument, requestsDocumentSections } from './document-sections.js'
+import { buildWorkerKnowledgeOrigin } from './knowledge-provider.js'
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
@@ -193,7 +196,8 @@ export const runKbSearchTool = async (
 
 export const runKbPageReadTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { pageId: string; versionId?: string; offset?: unknown; limit?: unknown; publishedOnly?: boolean },
+  input: { pageId: string; versionId?: string; offset?: unknown; limit?: unknown; publishedOnly?: boolean }
+    & DocumentReadInput,
   dependencies: PageReadDependencies = {},
 ): Promise<ToolExecutionResult> => {
   const pageId = input.pageId.trim()
@@ -227,6 +231,22 @@ export const runKbPageReadTool = async (
   recordKnowledgeSpaceRead(context, [space])
   if (holdsMetadata) await recordPageVersionRead(context, originalPage)
   recordKnowledgeVersionRead(context, version)
+
+  if (version.attachmentId) {
+    const file = await context.prisma.attachment.findUnique({ where: { id: version.attachmentId,
+      organizationId: String(context.channel.organizationId) } })
+    if (file && (requestsDocumentSections(input) || file.sizeBytes > BigInt(DIRECT_DOCUMENT_READ_MAX_BYTES))) {
+      const origin = buildWorkerKnowledgeOrigin(context)
+      if (!origin) throw new Error('Preparing a whole document requires an originating person and selected team.')
+      const lines = await readPreparedDocument(context, file, { kind: 'knowledge', pageId,
+        versionId: version.id, origin, requestRunId: context.run.id,
+        allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null }, input)
+      return { toolName: 'kb_page_read', inputSummary: `pageId=${pageId} versionId=${version.id}`,
+        outputPreview: [`pageId=${pageId} versionId=${version.id}`, ...lines].join('\n') }
+    }
+  } else if (requestsDocumentSections(input)) {
+    return refused('Section research applies to uploaded files. Read this native document with its returned nextOffset.')
+  }
 
   const plain = await versionPlainText(context, version, dependencies)
   const { offset, end, body, nextOffset } = sliceDocumentRevision(plain, input)

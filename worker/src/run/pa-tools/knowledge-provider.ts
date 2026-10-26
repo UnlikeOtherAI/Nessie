@@ -15,7 +15,7 @@ import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { versionDisclosureFromConsumedSources } from './knowledge-basis.js'
 
-const buildOrigin = (
+export const buildWorkerKnowledgeOrigin = (
   context: BuiltinToolRuntimeContext,
 ): KnowledgeInferenceOrigin | null => {
   const userId =
@@ -71,7 +71,7 @@ export const createWorkerKnowledgeProvider = (
     },
     onVersionChunksReplaced: async (tx, event) => {
       if (event.inferenceOrigin === null) return
-      const origin = event.inferenceOrigin ?? buildOrigin(context)
+      const origin = event.inferenceOrigin ?? buildWorkerKnowledgeOrigin(context)
       if (!origin) {
         throw new Error(
           'KNOWLEDGE_INFERENCE_ORIGIN_REQUIRED: '

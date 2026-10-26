@@ -20,6 +20,9 @@ import { HtmlFileViewer } from './HtmlFileViewer'
 import { useKnowledge } from './KnowledgeProvider'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
+import { classifyUpload } from '@nessie/schemas'
+import { useDocumentContentController } from '../../../facades/knowledge/document-content'
+import { ReadableFilePagination, ReadableFilePreview } from './ReadableFilePreview'
 
 // Which filenames can become a workbook is `file-icons.ts`'s answer, because
 // the Finder's file-row menu asks the same question and two spellings of it
@@ -68,6 +71,10 @@ export const FileNodeViewer = ({
   // A verified canonical projection is authoritative even after the display
   // title is renamed to another extension (or has no extension).
   const previewKind = version?.sourceContentHash ? 'text' : titlePreviewKind
+  const documentKind = classifyUpload(page.title, 'application/octet-stream')
+  const documentPreview = !version?.sourceContentHash && (documentKind === 'docx' || documentKind === 'document'
+    || previewKind === null && !isArchiveFilename(page.title))
+  const readableFile = useDocumentContentController(page.id, version?.id, documentPreview)
   // A `.md` file node is a document that happens to be stored as a file — a
   // streamed document saves exactly this way — so it renders as markdown
   // through the message renderer (not TipTap, which owns *editing* documents).
@@ -101,6 +108,14 @@ export const FileNodeViewer = ({
     // Only the PDF iframe needs a pinned MIME; <img>/<video>/<audio> can't execute
     // scripts, so they keep the server's media type for correct codec selection.
     previewMime,
+  )
+  const unavailablePreview = (
+    <EmptyState action={
+      <button className="admin-button admin-button-secondary admin-button-compact"
+        onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)} type="button">
+        {t('downloadToView')}
+      </button>
+    }>{t('noInlinePreview')}</EmptyState>
   )
   const detailActions: PageHeaderAction[] = [
     ...(htmlPreview && downloadPath
@@ -200,6 +215,7 @@ export const FileNodeViewer = ({
 
   return (
     <KnowledgePane
+      footer={documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
       hideNavigation={hideNavigation}
@@ -224,6 +240,8 @@ export const FileNodeViewer = ({
         <div className="mt-6">
           {!version?.attachmentId ? (
             <EmptyState>{t('fileNoContent')}</EmptyState>
+          ) : documentPreview ? (
+            <ReadableFilePreview controller={readableFile} fallback={unavailablePreview} />
           ) : previewKind === 'image' && previewUrl ? (
             <img
               alt={page.title}
@@ -301,19 +319,7 @@ export const FileNodeViewer = ({
             // in-flight load — see the knowledge content-kit migration report.
             <p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('loadingPreview')}</p>
           ) : (
-            <EmptyState
-              action={
-                <button
-                  className="admin-button admin-button-secondary admin-button-compact"
-                  onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)}
-                  type="button"
-                >
-                  {t('downloadToView')}
-                </button>
-              }
-            >
-              {t('noInlinePreview')}
-            </EmptyState>
+            unavailablePreview
           )}
         </div>
 

@@ -18,7 +18,7 @@ import {
 import { enqueueQueueJob } from '@nessie/db'
 import {
   KNOWLEDGE_EMBED_TOPIC,
-  KNOWLEDGE_EXTRACT_TOPIC,
+  DOCUMENT_INDEX_TOPIC,
 } from '@nessie/schemas'
 
 import {
@@ -294,7 +294,7 @@ export const registerKnowledgeFinderRoutes = (
         attachmentId,
         origin,
       },
-      topic: KNOWLEDGE_EXTRACT_TOPIC,
+      topic: DOCUMENT_INDEX_TOPIC,
     })
   }
 

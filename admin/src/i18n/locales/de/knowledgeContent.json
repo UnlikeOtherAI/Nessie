@@ -234,5 +234,23 @@
   "unarchiveFolderExists": "Ein Ordner namens „{{title}}“ ist hier bereits vorhanden. Benenne ihn um oder verschiebe ihn und versuche es erneut.",
   "preview": "Vorschau",
   "hidePreview": "Vorschau schließen",
-  "previewArchiveEntry": "Vorschau von {{title}}"
+  "previewArchiveEntry": "Vorschau von {{title}}",
+  "readablePreview": {
+    "title": "Lesbare Vorschau",
+    "layoutNote": "Textvorschau. Das ursprüngliche Layout kann abweichen.",
+    "searchLabel": "Diese Datei durchsuchen",
+    "search": "Suchen",
+    "part": "Teil",
+    "go": "Öffnen",
+    "preparing": "Die Datei wird vorbereitet… Weitere Inhalte erscheinen hier.",
+    "failed": "Die Vorschau konnte nicht vollständig vorbereitet werden. Fertige Teile bleiben verfügbar.",
+    "retry": "Vorbereitung erneut versuchen",
+    "noMatches": "Keine Treffer im vorbereiteten Text.",
+    "noText": "Kein lesbarer Text gefunden. Sie können die Originaldatei herunterladen.",
+    "loadFailed": "Die Vorschau konnte nicht geladen werden.",
+    "tooLarge": "Diese Datei ist größer als {{limit}} MiB. Laden Sie das Original herunter, um es anzusehen.",
+    "matchCount": "Treffer: {{count}}",
+    "openPart": "Teil {{number}} lesen",
+    "partPosition": "Teil {{number}} von {{count}}"
+  }
 }

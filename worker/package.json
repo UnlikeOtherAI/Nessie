@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:document-workflow": "node --test --test-concurrency=1 --import tsx test/document-sections.test.ts test/db/document-workflow.test.ts",
     "test:document-extraction": "node --test --test-concurrency=1 --import tsx test/document-extraction.test.ts test/document-ocr.test.ts test/knowledge-document-reading.test.ts test/pdf-text.test.ts test/knowledge-extract.test.ts src/run/pa-tools/attachment-pdf.test.ts src/run/pa-tools/attachment-text.test.ts src/run/pa-tools/knowledge.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx src/run/mention-people.test.ts test/mention-alerts.test.ts test/db/run-completion-recovery.test.ts",
     "test:calls": "node --test --test-concurrency=1 --import tsx test/call-ring-dispatch.test.ts test/db/call-lifecycle.test.ts test/db/call-agent-tools.test.ts",
@@ -135,10 +136,10 @@
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",
+    "@kreuzberg/node": "4.10.2",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-source-providers": "workspace:*",
     "@nessie/board-sources": "workspace:*",
-    "@kreuzberg/node": "4.10.2",
     "@nessie/browser-cloud": "workspace:*",
     "@nessie/comms-connect": "workspace:*",
     "@nessie/comms-google": "workspace:*",
@@ -162,6 +163,7 @@
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "cron-parser": "^5.5.0",
     "mammoth": "^1.12.0",
+    "pdf-lib": "1.17.1",
     "pdf-parse": "1.1.1",
     "saxes": "6.0.0",
     "unzipper": "0.12.3",

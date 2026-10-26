@@ -1,3 +1,5 @@
+import { actorContextInTeam } from '../pa-tools/access.js'
+import { resolveDocumentResearchModel } from '../../documents/research-model.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -100,6 +102,10 @@ export const executeClaimedRun = async (
   // outcome's own handover — a paused run's checkpoint — is never cut short.
   let control: RunControlWatch | undefined
   const inference = createRunInference(executionDeps, payload, context, {
+    resolveDocumentResearchModel: subscriptionBinding || localLane.kind === 'local' ? undefined
+      : () => resolveDocumentResearchModel(deps.prisma, { actorContext: actorContextInTeam(payload.actorContext,
+        context.channel.owningTeamId ?? payload.actorContext.tenant.teamId ?? null),
+        ledgerIdentity: deps.ledgerIdentity ?? null }),
     budgetModelOverride: budgetGate.modelOverride,
     controlSignal: () => control?.current(),
     local: localLane.kind === 'local'
