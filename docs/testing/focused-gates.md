@@ -615,6 +615,14 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 
 Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](../standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](../standards/build-and-release.md#database-incremental-build-cache).
 
+The same API gate includes `agent-detail-authority-postgres.test.ts`: a listed
+UOA agent must open through `GET /api/agents/:agentId` with the request's original
+human authority. It covers an administrator's unbound team agent, an owned private
+agent, foreign-team refusal, copied authority and revoked custody without local
+membership mirrors. Browser permission remains the existing Browser switch in
+the agent's Access tab; connection keys live in Apps and connections → Cloud browser
+and the company/team Cloud browsers section of Company connections.
+
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
