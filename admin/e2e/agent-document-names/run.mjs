@@ -168,9 +168,12 @@ try {
         myDocuments: fixture.documentFixture.visibleSpace, projects: [], shared: [],
         agentHomes: [currentRoot], agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
       })
+      if (path === '/api/knowledge-base/spaces') return route.fulfill({ json: {
+        data: [fixture.documentFixture.visibleSpace, currentRoot],
+        meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 2 } } })
       if (path === `/api/knowledge-base/spaces/${agentSpaceId}`) return json(currentRoot)
       if (path === `/api/agents/${agentId}/docs`) {
-        if (!coreMode) return json({ space: { id: home.id, name: home.name, canRead: true } })
+        if (!coreMode) return json({ space: { id: currentHome.id, name: currentHome.name, canRead: true } })
         if (holdRead) await new Promise(done => { releaseRead = done })
         if (denyRead) return json({ space: { canRead: false } })
         if (failRead) return route.fulfill({ status: 503,
@@ -268,12 +271,16 @@ try {
     const homeRow = page.locator(`[data-finder-tree-row][data-finder-row="${agentSpaceId}"]`).first()
     await updateAgentRecord(prisma, agentId, { organizationId, userId: owner.id, teamId: team.id, sourceActor: actor },
       { organizationId, name: 'Research Coordinator' })
-    if (!before) await homeRow.getByText('Research Coordinator', { exact: true }).waitFor()
+    if (!before) await (width < 1024
+      ? page.getByRole('heading', { name: 'Research Coordinator', exact: true })
+      : homeRow.getByText('Research Coordinator', { exact: true })).waitFor()
     else await page.waitForTimeout(500)
     await capture('tree-live-rename')
     await updateAgentRecord(prisma, agentId, { organizationId, userId: owner.id, teamId: team.id, sourceActor: actor },
       { organizationId, name: 'The Sales Guy' })
-    if (!before) await homeRow.getByText('The Sales Guy', { exact: true }).waitFor()
+    if (!before) await (width < 1024
+      ? page.getByRole('heading', { name: 'The Sales Guy', exact: true })
+      : homeRow.getByText('The Sales Guy', { exact: true })).waitFor()
     await page.goto(`${ADMIN_URL}/knowledge-base/agents/${agentId}/items/${agentPageId}`,
       { waitUntil: 'domcontentloaded' })
     await page.getByText('Agent notes', { exact: true }).first().waitFor()
