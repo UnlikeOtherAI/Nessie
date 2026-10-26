@@ -157,7 +157,8 @@ try {
       await page.getByText('Waiting for the venue contact', { exact: true }).waitFor()
       await take(page, width, 'rescheduled-history')
       await page.getByRole('button', { name: 'Cancel task', exact: true }).click()
-      await page.getByLabel('Reason (optional)', { exact: true }).fill('')
+      assert.equal(await page.getByLabel('Reason (optional)', { exact: true }).inputValue(), '',
+        'a cancellation starts with its own optional reason')
       await take(page, width, 'cancel-optional-reason')
       await page.getByRole('button', { name: 'Confirm cancellation', exact: true }).click()
       await page.getByText('Cancelled', { exact: true }).first().waitFor()
@@ -176,7 +177,7 @@ try {
       await page.getByText('Confirm the group contact', { exact: true }).waitFor()
       const picker = page.getByPlaceholder('Choose a person')
       await picker.fill('Maya')
-      await page.getByRole('option', { name: /Maya Example/ }).click()
+      await page.getByRole('button', { name: /Maya Example/ }).click()
       await page.getByText('Confirm the group contact', { exact: true }).waitFor()
       assert.equal(await page.getByText('Prepare the venue proposal', { exact: true }).count(), 0)
       await take(page, width, 'assignee')
