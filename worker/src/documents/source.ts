@@ -39,5 +39,5 @@ export const withDocumentFile = async <T>(
   try {
     await pipeline(stream, bound, createWriteStream(path, { flags: 'wx', mode: 0o600 }), { signal })
     return await consume(path)
-  } finally { await rm(directory, { recursive: true, force: true }) }
+  } catch (error) { signal?.throwIfAborted(); throw error } finally { await rm(directory, { recursive: true, force: true }) }
 }

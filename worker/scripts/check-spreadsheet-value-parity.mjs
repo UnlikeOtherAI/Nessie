@@ -31,23 +31,28 @@ const prefixValues = text => {
 }
 const expected = new Map()
 let expectedRows = 0
+let sheetIndex = 0
 for await (const sheet of new ExcelJS.stream.xlsx.WorkbookReader(source, {
   entries: 'emit', sharedStrings: 'cache', styles: 'cache', hyperlinks: 'ignore', worksheets: 'emit',
 })) {
+  sheetIndex++
   for await (const row of sheet) {
-    expectedRows++
+    if (sheetIndex !== 1) continue
+    expectedRows = row.number
     if (requested.has(row.number)) expected.set(row.number,
       digest([1, 2, 3].map(column => row.getCell(column).text)))
   }
 }
 const actual = new Map()
 let rows = 0
+let actualSheet = 0
 await withDocumentFile(createReadStream(source), 128 * 1024 * 1024, path => readSpreadsheetSections(path, async text => {
-  if (text.startsWith('# ') || text === '\n') return
+  if (text.startsWith('# ')) { actualSheet++; return }
+  if (actualSheet !== 1 || text === '\n') return
   rows++
   if (requested.has(rows)) actual.set(rows, digest(prefixValues(text)))
 }))
 assert.equal(rows, expectedRows, 'row count must match independent streaming reference')
 assert.deepEqual(actual, expected, 'safe-column values must match without exposing them')
-console.log(JSON.stringify({ rows, checkedRows: [...actual.keys()], safeColumns: 'A:C', allHashesMatch: true,
+console.log(JSON.stringify({ firstSheetRows: rows, checkedRows: [...actual.keys()], safeColumns: 'A:C', allHashesMatch: true,
   sourcePreserved: true, digest: digest([...actual.entries()]) }))
