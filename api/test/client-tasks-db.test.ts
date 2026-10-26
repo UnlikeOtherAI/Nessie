@@ -4,7 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
 import { QueueRetryAfterError } from '@nessie/runtime'
-import { deliverClientTaskReminder, enqueueClientTaskReminder } from '@nessie/team-admin'
+import { deliverClientTaskReminder, enqueueClientTaskReminder, seedDefaultBoard } from '@nessie/team-admin'
 import { ClientTaskChangeSchema, ClientTaskCreateSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createClientTaskService } from '../src/services/comms/client-tasks.js'
 import { listUserAlerts } from '../src/services/alerts.js'
@@ -151,6 +151,19 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   const raceState = await prisma.task.findUniqueOrThrow({ where: { id: raceId } })
   assert.equal(await deliverClientTaskReminder(prisma, { taskId: raceId, generation: raceState.reminderGeneration },
     new Date('2028-01-01T00:00:00Z')), false)
+
+  await prisma.$transaction(tx => seedDefaultBoard(tx, { id: project.id, organizationId: org.id }))
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
+  const projectTaskId = randomUUID(); taskIds.push(projectTaskId)
+  const projectTask = await service.create(actor, { ...input, remindAt: null }, projectTaskId, origin, project.id)
+  assert.equal(projectTask.task.projectId, project.id)
+  assert.ok((await service.list(actor, { assignee: 'me', state: 'open' })).items.some(item => item.task.id === projectTaskId),
+    'selected-team Tasks home includes the admitted project task')
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: other.id, role: 'member' } })
+  const outsider = { ...actor, actor: { ...actor.actor, actorId: other.id } }
+  await assert.rejects(service.read(outsider, projectTaskId), /CLIENT_TASK_NOT_FOUND/)
+  await assert.rejects(service.change(outsider, projectTaskId, { action: 'cancel' }, origin), /CLIENT_TASK_NOT_FOUND/)
+  await service.change(actor, projectTaskId, { action: 'cancel' }, origin)
 
   const pagedIds = Array.from({ length: 205 }, () => randomUUID())
   await prisma.task.createMany({ data: pagedIds.map(id => ({ id, organizationId: org.id, teamId: team.id,
