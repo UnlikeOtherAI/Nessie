@@ -161,6 +161,7 @@
     "openConversationFailed": "Une conversation avec cet agent n'a pas pu être ouverte."
   },
   "instructions": {
+    "loadError": "Impossible de charger les instructions de cet agent.",
     "allowed": "autorisé",
     "checklists": "Listes de contrôle",
     "checklistsDescription": "Tâches réutilisables que cet agent peut effectuer ; on peut répéter selon un horaire.",

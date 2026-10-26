@@ -161,6 +161,7 @@
     "openConversationFailed": "Impossibile aprire una conversazione con questo agente."
   },
   "instructions": {
+    "loadError": "Impossibile caricare le istruzioni di questo agente.",
     "allowed": "consentito",
     "checklists": "Liste di controllo",
     "checklistsDescription": "Cose da fare riutilizzabili su cui questo agente può lavorare; si può ripetere secondo un programma.",

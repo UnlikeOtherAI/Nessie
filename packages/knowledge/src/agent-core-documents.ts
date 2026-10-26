@@ -33,15 +33,18 @@ export class CoreDocumentIntegrityError extends Error {
  * Loads only the exact published version bound to a typed core mapping. It
  * intentionally does not inspect a page's latest draft, title, or metadata.
  */
-export const loadActiveAgentCoreDocuments = async (
+export type ActiveCoreDocumentSource = {
+  attachmentId: string
+  document: Omit<ActiveCoreDocument, 'markdown'>
+  projectId: string
+  sourceContentHash: string
+}
+
+/** Validate the complete canonical pair before opening or repairing any source. */
+export const readActiveAgentCoreSources = async (
   prisma: PrismaClient,
-  input: {
-    agentId: string
-    authorize?: (document: Omit<ActiveCoreDocument, 'markdown'>) => Promise<void>
-    organizationId: string
-    readMarkdownAttachment: MarkdownAttachmentReader
-  },
-): Promise<ActiveCoreDocument[]> => {
+  input: { agentId: string; organizationId: string },
+): Promise<ActiveCoreDocumentSource[]> => {
   const [marker, rows] = await Promise.all([
     prisma.agentCoreDocumentMigration.findUnique({
       where: { agentId: input.agentId },
@@ -106,7 +109,7 @@ export const loadActiveAgentCoreDocuments = async (
   // Validate the complete pair before authorizing or opening either file. A
   // malformed sibling must not turn Promise.all into a partial read of the
   // other instruction while the first rejection is already in flight.
-  const validated = rows.map((row) => {
+  return rows.map((row) => {
     const version = row.page.publishedVersion
     if (row.page.deletedAt || row.page.space.deletedAt) {
       throw new CoreDocumentIntegrityError(`Published ${row.role} instructions were removed`)
@@ -137,8 +140,22 @@ export const loadActiveAgentCoreDocuments = async (
       versionId: version.id,
       versionNumber: version.versionNumber,
     }
-    return { document, sourceContentHash: version.sourceContentHash, attachmentId: version.attachmentId }
+    return { document, projectId: row.page.projectId,
+      sourceContentHash: version.sourceContentHash, attachmentId: version.attachmentId }
   })
+}
+
+/** Read exactly the published, authorized instruction bytes; never a body projection. */
+export const loadActiveAgentCoreDocuments = async (
+  prisma: PrismaClient,
+  input: {
+    agentId: string
+    authorize?: (document: Omit<ActiveCoreDocument, 'markdown'>) => Promise<void>
+    organizationId: string
+    readMarkdownAttachment: MarkdownAttachmentReader
+  },
+): Promise<ActiveCoreDocument[]> => {
+  const validated = await readActiveAgentCoreSources(prisma, input)
   return Promise.all(validated.map(async ({ attachmentId, document, sourceContentHash }) => {
     // A run must prove the live home and source-version entitlement before
     // opening a single instruction byte. Human read paths can omit this only
