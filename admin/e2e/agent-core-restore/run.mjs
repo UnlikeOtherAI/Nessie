@@ -108,10 +108,11 @@ try {
     let releaseRead
     let releaseRestore
     const updates = []
+    const avatarRequests = []
     const stamp = '2026-10-26T12:00:00.000Z'
     const record = AgentRecordSchema.parse({ id: agentId, name: 'The Sales Guy', role: 'Research coordinator',
       status: 'idle', visibility: 'team', ownerUserId: fixture.ids.user, agentKind: 'shared', systemManaged: false,
-      todosEnabled: false, lastActivityAt: stamp, createdAt: stamp, updatedAt: stamp,
+      todosEnabled: false, systemPrompt: 'Retired source must not reach a header action.', lastActivityAt: stamp, createdAt: stamp, updatedAt: stamp,
       channelIds: [fixture.ids.channel], teamId: fixture.ids.team })
     await context.route('**/api/**', async route => {
       const path = new URL(route.request().url()).pathname
@@ -125,6 +126,10 @@ try {
         user: { superAdmin: false, displayName: actor === actors[0] ? 'Alex Example' : 'Reader Example',
           email: 'viewer@example.test', id: fixture.ids.user, roleIds: ['member'] },
       })
+      if (path.endsWith('/avatar/generate')) {
+        avatarRequests.push(route.request().postDataJSON())
+        return json({ avatarAttachmentId: agentId, avatarBackgroundColor: '#D5E8FA' })
+      }
       if (path.endsWith('/store')) return json({ listing: null, openVersion: null, origin: null })
       if (path === '/api/voice/telephone/models') return json({ protocolVersion: '1', models: [], unavailable: [] })
       if (path.endsWith('/telephone-voice')) return json({ enabled: false, provider: null, model: null, voice: null })
@@ -219,6 +224,13 @@ try {
       await visit('activity'); await unavailable.waitFor(); await capture('activity')
       await visit('instructions'); await unavailable.waitFor(); await capture('restore-unavailable')
     } else {
+      await page.getByRole('button', { name: 'Edit The Sales Guy avatar', exact: true }).click()
+      const avatarDialog = page.getByRole('dialog', { name: 'The Sales Guy avatar', exact: true })
+      await avatarDialog.getByRole('button', { name: 'Generate with AI', exact: true }).click()
+      await avatarDialog.getByRole('button', { name: 'Use this', exact: true }).waitFor()
+      assert.equal(avatarRequests.length, 1)
+      assert.equal(avatarRequests[0].systemPrompt, '', 'an available header action cannot use unreadable retired source')
+      await avatarDialog.getByRole('button', { name: 'Close', exact: true }).click()
       for (const [tab, name] of otherTabs) {
         await section(name); await page.getByTestId(`agent-tab-${tab}`).waitFor(); await capture(tab)
       }

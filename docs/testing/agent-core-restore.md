@@ -49,7 +49,9 @@ explicit transient transport failures are fixtures. It starts its own source
 Vite server, checks `@vite/client`, launches Chromium headless, and verifies the
 same page at 1280 × 900 and 390 × 900. It also proves that a Settings save while
 Instructions is unavailable sends no instruction or version-seal fields, and
-that an instruction edit after restore reaches the canonical source.
+that an instruction edit after restore reaches the canonical source. A local
+intercept of the existing avatar action proves the reachable header sends no
+unreadable retired instruction text; no provider is called or avatar saved.
 
 For matching Before captures, run the same journey entry point against a
 separate checkout of base `483a1cd044577d389ae346e5b4d22aa60f5e7cab`, with its own
