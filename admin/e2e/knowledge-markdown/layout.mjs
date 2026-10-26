@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -37,7 +37,7 @@ try {
       if (mode === 'loading') await new Promise(resolveRead => { releaseRead = resolveRead; readStarted() })
       if (mode === 'load-error') return route.fulfill({ status: 503, body: 'Unavailable' })
       if (mode === 'too-large') return route.fulfill({ status: 200, contentType: 'text/markdown',
-        headers: { 'content-length': String(6 * 1024 * 1024) }, body: source })
+        body: 'x'.repeat(5 * 1024 * 1024 + 1) })
       return route.fulfill({ status: 200, contentType: 'text/markdown', body: source })
     })
     await context.route(`**/api/knowledge-base/pages/${plainId}/file-version`, async (route, request) => {
@@ -51,7 +51,7 @@ try {
       const boundary = request.headers()['content-type'].split('boundary=')[1]
       const part = multipart.split(`--${boundary}`).find(value => value.includes('filename='))
       source = part.slice(part.indexOf('\r\n\r\n') + 4).replace(/\r\n$/, '')
-      Object.assign(file.latestVersion, { body: source,
+      Object.assign(file.latestVersion, { id: randomUUID(), body: source,
         sourceContentHash: createHash('sha256').update(source).digest('hex') })
       return route.fulfill({ status: 200, contentType: 'application/json',
         body: JSON.stringify({ data: file.latestVersion }) })
