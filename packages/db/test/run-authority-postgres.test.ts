@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, type RunExecuteJobPayload, parseProjectId } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type RunExecuteJobPayload, parseProjectId, parseTeamId } from '@nessie/schemas'
 import { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecutionOrigin } from '../src/run-authority.js'
 import { enqueueRunExecution } from '../src/queue.js'
+import { resolveChannelOwningTeamId } from '../src/team-scope.js'
 import { seedLiveness } from './run-liveness-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -177,3 +178,69 @@ databaseTest('a first admission cannot capture another team, agent or thread as 
     }, key), true, 'a rejected first admission cannot poison later legitimate work')
   }
 })
+
+
+for (const shape of ['explicit owner', 'legacy anchor', 'legacy anchor tie'] as const) {
+  databaseTest(`home admission uses the canonical ${shape}, refusing hidden placement and sibling teams`, async t => {
+    const { prisma, seed, actor } = await setup(t)
+    const channel = await prisma.channel.findFirstOrThrow({ where: { threads: { some: { id: seed.threadId } } } })
+    const teamId = actor.tenant.teamId!
+    const home = await prisma.project.create({ data: {
+      name: 'Channel root', channelRoot: true, organizationId: seed.organizationId,
+      ...(shape === 'explicit owner' ? { teamId } : {}),
+    } })
+    const hidden = await prisma.team.create({ data: {
+      name: 'Hidden home placement', projectId: home.id, systemManaged: true,
+      createdAt: new Date('1999-01-01T00:00:00Z'),
+    } })
+    const sibling = await prisma.team.create({ data: {
+      name: 'Another team', projectId: home.id,
+      createdAt: new Date(shape === 'explicit owner' ? '2000-01-01T00:00:00Z'
+        : shape === 'legacy anchor tie' ? '2001-01-01T00:00:00Z' : '2002-01-01T00:00:00Z'),
+    } })
+    try {
+      await prisma.team.update({ where: { id: teamId }, data: {
+        projectId: home.id, createdAt: new Date('2001-01-01T00:00:00Z'),
+      } })
+      await prisma.channel.update({ where: { id: channel.id }, data: {
+        projectId: home.id, teamId: hidden.id, systemChannelType: 'system_agent',
+      } })
+      const owningTeamId = await resolveChannelOwningTeamId(prisma, {
+        channelId: channel.id, organizationId: seed.organizationId,
+      })
+      assert.equal(owningTeamId, shape === 'legacy anchor tie' ? [teamId, sibling.id].sort()[0] : teamId)
+      const run = await prisma.run.create({ data: {
+        agentId: seed.agentId, threadId: seed.threadId, status: 'pending',
+      } })
+      const key = `home-team-scope:${run.id}`
+      for (const refusedTeam of [hidden.id, owningTeamId === teamId ? sibling.id : teamId]) {
+        await assert.rejects(enqueueRunExecution(prisma, {
+          actorContext: { ...actor, tenant: { ...actor.tenant, teamId: parseTeamId(refusedTeam) } },
+          agentId: seed.agentId, threadId: seed.threadId, runId: run.id,
+        }, key), /RUN_EXECUTION_SCOPE_MISMATCH/)
+        const retained = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
+        assert.equal(retained.authorizationOrigin, null)
+        assert.equal(retained.authorityCapturePending, true)
+        assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: key } }), 0)
+        assert.equal(await prisma.runBillingOrigin.count({ where: { runId: run.id } }), 0)
+      }
+      assert.ok(owningTeamId)
+      const selected = { ...actor, tenant: { ...actor.tenant, teamId: parseTeamId(owningTeamId) } }
+      assert.equal(await enqueueRunExecution(prisma, {
+        actorContext: selected, agentId: seed.agentId, threadId: seed.threadId, runId: run.id,
+      }, key), true)
+      const queued = (await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: key } }))
+        .payload as unknown as RunExecuteJobPayload
+      assert.equal(queued.actorContext.tenant.teamId, owningTeamId)
+      assert.equal(queued.actorContext.tenant.projectId, home.id)
+      assert.deepEqual(queued.actorContext.actor, actor.actor)
+      assert.deepEqual(queued.actorContext.actionContext, actor.actionContext)
+    } finally {
+      await prisma.channel.update({ where: { id: channel.id }, data: {
+        projectId: channel.projectId, teamId: channel.teamId, systemChannelType: channel.systemChannelType,
+      } })
+      await prisma.team.update({ where: { id: teamId }, data: { projectId: channel.projectId! } })
+      await prisma.project.delete({ where: { id: home.id } })
+    }
+  })
+}

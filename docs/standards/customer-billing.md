@@ -165,7 +165,10 @@ action can start newly authorized owed work while retaining the earlier failure.
   Every `run.execute` admission takes its execution project from the run's
   thread and channel, using the same channel project the immutable financial
   origin captures. An ambient session project or the agent's home project never
-  supplies that scope. Queue admission preserves the original actor, selected
+  supplies that scope. Selected-team admission uses the channel's canonical
+  owning team: its project's explicit owner or deterministic ordinary anchor,
+  and the explicit channel team for project-free Clients. A home's hidden
+  placement team grants no selected-team authority. Queue admission preserves the original actor, selected
   team, UOA proof and billing authorizer; it only scopes execution routing to
   the conversation. Paid dispatch still refuses every mismatch against the
   captured physical origin. The existing Restart action admits a fresh linked
