@@ -712,6 +712,14 @@ Hosted agent email’s canonical human Send/Cancel and failed-preview refusal us
 local headless `test:e2e:agent-email-review`; see
 [agent email UI](agent-email-ui.md). Its screenshots stay outside the worktree.
 
+Agent Documents naming uses local headless `test:e2e:agent-document-names` with
+an exclusive migrated `DATABASE_URL` and `AGENT_DOCUMENT_NAMES_EVIDENCE_DIR`
+outside the checkout. It renames a synthetic agent through Prisma, reads the
+actual Knowledge provider, and drives the directory, home, Tree and document
+journey at 1280 and 390 px. `AGENT_DOCUMENT_NAMES_BASELINE=1` captures the
+same harness against the base revision; it expects the historical stale
+caption there. The fixture replaces only HTTP and never touches live data.
+
 - **Chat virtualization:** `test:e2e:chat-virtualization` checks a 2,000-message
   transcript at 1280 and 390 px, including reading anchors, loaded offscreen
   jumps, keyboard movement, stream and viewport growth, reset and mail arrival.
