@@ -839,7 +839,8 @@ the terminal queue job. The home-team regressions also exercise private/global
 agent handoffs and drains, dashboard and outcome workers, email reply delivery,
 knowledge amendments and body release, CFO document homes, scheduled delivery
 retry, API webhook/manual pending drains, board manager briefs, access-wait
-resume and delegated card continuation. Ordinary retry fixtures record their
+resume, Designer Continue in chat, manual-fire dedupe namespaces and delegated
+card continuation. Ordinary retry fixtures record their
 agent's actual project/team; a missing selected team is never inferred at drain.
 
 
