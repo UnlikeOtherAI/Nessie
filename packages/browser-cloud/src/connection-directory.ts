@@ -23,8 +23,10 @@ export const listCloudBrowserConnectionMetadata = async (
       ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : undefined)) !== input.userId)) {
     throw new Error('Browser account access is no longer available.')
   }
-  const decision = actor
-    ? await consumeActorHumanAuthority(prisma, actor)
+  const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  const decision = organization?.externalOrgId
+    ? actor ? await consumeActorHumanAuthority(prisma, actor) : { status: 'denied' as const }
     : await resolveLiveEntitlementDecision(prisma, input)
   if (decision.status === 'expired') throw new Error('Browser account access could not be checked.')
   if (decision.status === 'unavailable') throw new Error('Browser account access could not be checked.')

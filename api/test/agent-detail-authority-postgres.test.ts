@@ -11,6 +11,35 @@ import { createCanonicalUoaAuthorityFixture } from './fixtures/canonical-uoa-aut
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
+databaseTest('an unbound local installation keeps its live membership browser account read', async t => {
+  const prisma = new PrismaClient()
+  const organization = await prisma.organization.create({ data: { name: 'Local browser test' } })
+  const user = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Local owner' } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Local workspace' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Local team' } })
+  const actor = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: user.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
+    actionContext: { requestId: 'local-browser-directory' },
+  })
+  const app = Fastify()
+  t.after(() => app.close())
+  registerBrowserCloudConnectionRoutes(app, { prisma, requireActorContext: () => actor } as unknown as RouteDeps)
+  const response = await app.inject({ method: 'GET', url: '/api/browser-cloud/connections' })
+  assert.equal(response.statusCode, 200, response.body)
+  assert.deepEqual(response.json().data.connections, [])
+  await prisma.organizationMember.delete({ where: { organizationId_userId: {
+    organizationId: organization.id, userId: user.id,
+  } } })
+  assert.equal((await app.inject({ method: 'GET', url: '/api/browser-cloud/connections' })).statusCode, 500)
+})
+
 databaseTest('a listed UOA agent opens with original authority; copied, revoked and foreign-team reads stay closed', async t => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
