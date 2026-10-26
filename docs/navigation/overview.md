@@ -82,7 +82,9 @@ AI models, Client tools, Phone numbers and Email addresses (owners and admins) a
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
 route-tab strip. Agents keeps Mine, Shared and Built-in as separate URL-backed list tabs.
-Every agent row opens its Settings tab; the list has no Message action. Agent Store
+Every agent row opens its Settings tab; the list has no Message action.
+Ordinary agent profiles have a Memories tab (`?tab=memories`); Documents keeps
+its own workspace without a Documents/Memories switch. Agent Store
 and Automations are header links beside New agent. Security and key scope choices retain a
 labelled Personal/Organisation selector beside the page's own data tabs.
 Usage, customer billing and operational telemetry keep their existing

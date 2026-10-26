@@ -69,8 +69,8 @@ const RowGroup = ({ items, label, onSelect, selected }: {
 )
 
 /**
- * The Memories view (docs/standards/agent-memories.md), shared by the agent's
- * Documents and its Knowledge doorway: the agent's memory switch, then what it
+ * The agent profile's Memories tab (docs/standards/agent-memories.md):
+ * the agent's memory switch, then what it
  * keeps — the person's own card and what it learned with them, or what it
  * keeps for the team — each readable whole with where it was learned, and
  * correctable or forgettable by whoever may change it. Everything is read as

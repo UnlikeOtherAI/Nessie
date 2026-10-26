@@ -4,10 +4,9 @@ Authoritative standard, routed from [`AGENTS.md`](../../AGENTS.md). Read this
 before changing agent creation, cloning, run admission, knowledge access, the
 Documents Finder, or any editor/tool that can mutate an agent-owned space.
 
-An agent's Documents share their place with its Memories (Documents |
-Memories, at the agent page and its Knowledge doorway): what it learned is
-kept by the memory service, not in this home, and follows
-[agent memories](agent-memories.md).
+An agent's documents live in its Instructions tab and the Knowledge Finder.
+What it learned has its own Memories tab on the agent profile in Admin →
+Agents, backed by the memory service; see [agent memories](agent-memories.md).
 
 ## The durable shape
 

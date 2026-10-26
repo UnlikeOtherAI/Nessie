@@ -15,7 +15,7 @@ const readSource = (relativePath: string): string =>
 
 test('the agent page includes Sub-agents while built-ins and temporary workers show only supported tabs', () => {
   assert.deepEqual([...AGENT_PAGE_TABS], [
-    'about', 'instructions', 'skills', 'access', 'todos', 'sub-agents', 'schedule', 'activity', 'settings',
+    'about', 'instructions', 'memories', 'skills', 'access', 'todos', 'sub-agents', 'schedule', 'activity', 'settings',
   ])
   // Private to-dos remain visible on their owner's built-in agent page.
   assert.deepEqual([...agentPageTabs({ systemManaged: true })], ['about', 'instructions', 'skills', 'access', 'settings'])
@@ -30,6 +30,7 @@ test('the agent page includes Sub-agents while built-ins and temporary workers s
   ])
   assert.deepEqual([...agentPageTabs({ systemManaged: false })], [...AGENT_PAGE_TABS])
   assert.equal(agentPageTabs({ systemManaged: false, parentAgentId: 'parent' }).includes('sub-agents'), false)
+  assert.ok(agentPageTabs({ systemManaged: false, parentAgentId: 'parent' }).includes('memories'))
 
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
   assert.match(page, /useTabParam\('tab', tabs, 'about'\)/)
