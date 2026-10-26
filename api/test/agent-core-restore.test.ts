@@ -18,8 +18,9 @@ const fixture = async (t: TestContext) => {
   const agent = await f.prisma.agent.create({ data: { organizationId: f.org.id, ownerUserId: f.owner.id,
     teamId: f.team.id, projectId: f.project.id, name: 'Researcher', visibility: 'team',
     systemPrompt: 'Use verified sources.', speakingStyle: '' } })
-  await f.prisma.agentBinding.create({ data: { agentId: agent.id, channelId: f.channel.id } })
-  await f.prisma.channel.update({ where: { id: f.channel.id }, data: { visibility: 'public' } })
+  const channel = await f.prisma.channel.create({ data: { organizationId: f.org.id, projectId: f.project.id,
+    teamId: f.team.id, label: 'Sales research', slug: `restore-${randomUUID()}`, visibility: 'public' } })
+  await f.prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   await f.prisma.teamMember.create({ data: { teamId: f.team.id, userId: f.other.id } })
   for (const user of [f.owner, f.other]) for (const action of ['read', 'edit'] as const) {
     await f.prisma.policyRule.create({ data: { organizationId: f.org.id, scope: 'organization', scopeId: f.org.id,
