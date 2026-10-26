@@ -11,7 +11,9 @@ import { DOCUMENT_STREAM_MAX_CHARACTERS } from '@nessie/schemas'
 if (process.argv[2] !== '--reader') {
   const source = process.argv[2]
   if (!source) throw new Error('Pass a local XLSX/XLSM source path.')
+  const spoolStart = performance.now()
   await withDocumentFile(createReadStream(source), 128 * 1024 * 1024, path => new Promise((resolve, reject) => {
+    console.log(JSON.stringify({ sourceSpoolMs: Math.round(performance.now() - spoolStart) }))
     const child = fork(fileURLToPath(import.meta.url),
       ['--reader', path, ...(process.argv.includes('--legacy') ? ['--legacy'] : [])], {
       execArgv: ['--import', 'tsx', '--max-old-space-size=512'], stdio: ['ignore', 'pipe', 'pipe', 'ipc'],

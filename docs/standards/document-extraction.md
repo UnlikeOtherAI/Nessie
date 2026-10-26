@@ -150,7 +150,11 @@ reader failed, without deleting its extraction, saved sections or source version
 A v2 retry replays the deterministic stream and skips only its committed prefix.
 The memory probe `node --import tsx worker/scripts/measure-spreadsheet-streaming.mjs
 <source.xlsx>` reports first-section time, section counts, digest and child peak
-RSS under the same 512 MiB heap, without printing source values.
+RSS under the same 512 MiB heap, with source spool time reported separately and
+without printing source values. Add `--legacy` to reproduce the prior whole-workbook
+reader under the same heap. `worker/scripts/check-spreadsheet-value-parity.mjs`
+compares hashed A:C values at selected row numbers against the independent
+ExcelJS streaming reader; it prints counts and hashes only.
 
 `document.extract` persists each acknowledged PDF page or Office batch. A
 claim token fences an older worker; retries resume after the saved prefix.
