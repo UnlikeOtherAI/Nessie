@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { deliverClientTaskReminder, enqueueClientTaskReminder, seedDefaultBoard } from '@nessie/team-admin'
-import { ClientTaskChangeSchema, ClientTaskCreateSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { ClientTaskChangeSchema, ClientTaskCreateSchema, decodeKeysetCursor, type AuthorizedActionContext } from '@nessie/schemas'
 import { createClientTaskService } from '../src/services/comms/client-tasks.js'
 import { listUserAlerts } from '../src/services/alerts.js'
 import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
@@ -39,13 +39,18 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
     tenant: { organizationId: org.id, teamId: team.id },
     actionContext: { requestId: randomUUID(), teamId: team.id, purpose: 'test' } } as AuthorizedActionContext
   let visible = true
-  const crm = { get: async (_actor: unknown, _scope: unknown, id: string) => {
+  const crm = { list: async (_actor: unknown, _kind: unknown, query: { cursor?: string }) => {
+    assert.equal(query.cursor, 'opaque-next-search-page')
+    return { records: [], scopes: [{ status: 'ready' }], nextCursor: 'next-search-page' }
+  }, get: async (_actor: unknown, _scope: unknown, id: string) => {
     if (!visible || id !== 'synthetic-prospect') throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
     return { record: { displayName: 'Synthetic Prospect Ltd' } }
   } }
   const deps = { prisma, config: { integrations: { deepCrmMcpUrl: '' } },
     encryptionKeyRing: 'ci-test-dedicated-encryption-root-material' } as unknown as RouteDeps
   const service = createClientTaskService(deps, crm as never)
+  assert.equal((await service.search(actor, { query: 'Synthetic', kind: 'business',
+    cursor: 'opaque-next-search-page' })).nextCursor, 'next-search-page')
   const clientReference = { provider: 'deepcrm' as const, teamId: team.id, objectId: 'company',
     recordId: 'synthetic-prospect' }
   await assert.rejects(async () => service.people({ ...actor, tenant: { organizationId: org.id } }),
@@ -155,7 +160,7 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   await prisma.$transaction(tx => seedDefaultBoard(tx, { id: project.id, organizationId: org.id }))
   await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
   const projectTaskId = randomUUID(); taskIds.push(projectTaskId)
-  const projectTask = await service.create(actor, { ...input, remindAt: null }, projectTaskId, origin, project.id)
+  const projectTask = await service.create(actor, { ...input, dueDate: '2020-01-01T10:00:00Z', remindAt: null }, projectTaskId, origin, project.id)
   assert.equal(projectTask.task.projectId, project.id)
   assert.ok((await service.list(actor, { assignee: 'me', state: 'open' })).items.some(item => item.task.id === projectTaskId),
     'selected-team Tasks home includes the admitted project task')
@@ -164,6 +169,15 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   await assert.rejects(service.read(outsider, projectTaskId), /CLIENT_TASK_NOT_FOUND/)
   await assert.rejects(service.change(outsider, projectTaskId, { action: 'cancel' }, origin), /CLIENT_TASK_NOT_FOUND/)
   await service.change(actor, projectTaskId, { action: 'cancel' }, origin)
+
+  const outsiderHistory = await service.list(outsider, { assignee: 'all', state: 'history', limit: 1 })
+  assert.equal(outsiderHistory.items.length, 1, 'hidden project work does not occupy a page slot')
+  const outsiderCursor = decodeKeysetCursor(outsiderHistory.meta.nextCursor ?? undefined)
+  assert.ok(outsiderCursor)
+  assert.notEqual(outsiderCursor.id, projectTaskId)
+  assert.notEqual(outsiderCursor.createdAt.toISOString(), '2020-01-01T10:00:00.000Z')
+  assert.equal(JSON.stringify(outsiderHistory).includes(projectTaskId), false,
+    'the hidden project task and its earlier date cannot enter a visible cursor')
 
   const pagedIds = Array.from({ length: 205 }, () => randomUUID())
   await prisma.task.createMany({ data: pagedIds.map(id => ({ id, organizationId: org.id, teamId: team.id,

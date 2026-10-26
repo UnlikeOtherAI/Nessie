@@ -75,7 +75,7 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       provider: { type: 'string', enum: ['deepcrm', 'hubspot'] },
       objectId: { type: 'string', description: 'List: native CRM object ID.' },
       recordId: { type: 'string', description: 'List: exact resolved CRM record ID.' },
-      cursor: { type: 'string', description: 'Opaque nextCursor from the previous list page.' },
+      cursor: { type: 'string', description: 'Opaque nextCursor from the previous page of the same search or list.' },
       limit: { type: 'integer', minimum: 1, maximum: 100 },
       taskId: { type: 'string' }, title: { type: 'string' }, detail: { type: 'string' },
       assigneeUserId: { type: 'string' }, dueDate: { type: 'string' }, remindAt: { type: ['string', 'null'] },

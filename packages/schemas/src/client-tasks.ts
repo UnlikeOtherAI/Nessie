@@ -30,7 +30,8 @@ export const ClientTaskQuerySchema = z.object({
 }).merge(PaginationParamsSchema).strict()
 export const ClientTaskSearchSchema = z.object({ query: z.string().trim().min(1).max(200),
   kind: z.enum(['business', 'person', 'location', 'record']).default('business'),
-  objectId: z.string().min(1).max(200).optional() }).strict()
+  objectId: z.string().min(1).max(200).optional(),
+  cursor: PaginationParamsSchema.shape.cursor }).strict()
 export const ClientTasksAgentActionSchema = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('client_task_search'), search: ClientTaskSearchSchema }).strict(),
   z.object({ operation: z.literal('client_task_read'), taskId: z.string().uuid() }).strict(),
