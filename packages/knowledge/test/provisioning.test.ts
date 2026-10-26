@@ -94,6 +94,8 @@ dbTest('agent home readers use the current agent name while retaining documents 
     organizationId: organization.id, projectId: project.id, spaceId, title: 'Workflow',
   })
   const viewer: SpaceViewer = {
+    agent: { id: agent.id, parentAgentId: null, orgBound: false, channelIds: new Set(),
+      teamIds: new Set([team.id]), projectIds: new Set([project.id]), memberSpaceIds: new Set() },
     baseEntitled: true, bypass: false, organizationRole: 'member', projectIds: new Set([project.id]),
     team: { agentIds: new Set([agent.id]), projectIds: new Set([project.id]), teamId: team.id },
     uoaMembershipVerified: false, userId: null, visibleAgentIds: new Set([agent.id]),
