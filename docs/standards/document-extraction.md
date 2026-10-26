@@ -13,8 +13,8 @@ are opened. There is no separate document-upload surface or identity store.
 
 PDF text is extracted page by page with the shared `worker/src/pdf-text.ts`
 reader. DOCX uses Mammoth. Legacy Word uses `word-extractor`, including headers,
-footers, notes and text boxes. SheetJS 0.20.3 reads spreadsheets, including
-Numbers cell values. Bounded ZIP/XML readers handle OpenDocument slides and
+footers, notes and text boxes. Large XLSX/XLSM sources use the streaming ZIP/XML reader described below.
+SheetJS 0.20.3 reads other spreadsheets, including Numbers cell values. Bounded ZIP/XML readers handle OpenDocument slides and
 HWPX sections. Kreuzberg 4.10.2 supplies the remaining local readers:
 
 | Family | Extensions |
@@ -118,9 +118,37 @@ partial sections never certify that the whole file has been read.
 The shared pipeline accepts sources up to 128 MiB, 25,000 PDF pages and
 50 million extracted Unicode characters. Sections contain at most 6,000 Unicode
 characters. A disposable reader uses a 512 MiB JavaScript heap, a 180-second
-per-step deadline and IPC backpressure. Source bytes are buffered within the
-128 MiB cap; native allocations are not bounded by the JavaScript heap.
-Office containers retain the ZIP expansion safeguards of their readers.
+per-step deadline and IPC backpressure. Source streams are copied with backpressure to a private scratch file outside the
+checkout, enforcing the 128 MiB cap against actual bytes. Only its path crosses
+IPC. Scratch files are removed after the child exits on success, failure or
+cancellation. PDF and non-streaming Office libraries still buffer this bounded
+source inside the isolated child; their native allocations are not bounded by
+the JavaScript heap.
+
+XLSX/XLSM sections read worksheet XML incrementally in workbook sheet order.
+The reader retains at most one XML chunk and row, never a whole worksheet,
+workbook object or complete CSV string. Shared and rich strings use a disk-backed
+value store and fixed-width index with a 2,048-entry cache; cached values are
+at most 4,096 UTF-16 units each. Inline/rich strings, sparse cell positions,
+booleans and cached formula values are preserved in CSV rows under each sheet
+name. Formatting, charts and formula execution are not part of this text view.
+Relationships are resolved only to internal ZIP parts; links are never opened.
+Duplicate/unsafe paths, encrypted parts, DOCTYPE, malformed indexes and cell/row
+order fail explicitly. Archives admit at most 10,000 entries, 2 GiB declared
+expansion and 1 GiB per part; streamed actual bytes must also match those bounds.
+XML tokens/cell values are capped at 128 KiB and one row's values at 4 MiB.
+These are processing/disk bounds, not permission to expand them into memory.
+Other Office containers retain their existing ZIP expansion safeguards.
+
+The first complete section is acknowledged immediately, then batches contain at
+most 20 sections. The existing viewer fetches one 6,000-character section (or up
+to ten search excerpts); it never fetches the source workbook for text preview.
+The `sections-v2` cache revision prepares a fresh derivative when an old workbook
+reader failed, without deleting its extraction, saved sections or source version.
+A v2 retry replays the deterministic stream and skips only its committed prefix.
+The memory probe `node --import tsx worker/scripts/measure-spreadsheet-streaming.mjs
+<source.xlsx>` reports first-section time, section counts, digest and child peak
+RSS under the same 512 MiB heap, without printing source values.
 
 `document.extract` persists each acknowledged PDF page or Office batch. A
 claim token fences an older worker; retries resume after the saved prefix.
