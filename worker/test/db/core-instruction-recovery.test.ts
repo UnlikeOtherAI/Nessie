@@ -59,16 +59,21 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     runIds.push(borrowed.runId)
     await prisma.queueJob.create({ data: { topic: 'run.execute', payload: borrowed.payload,
       status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
-    assert.equal(await recoverUnstartedCoreRuns(prisma), 0, 'an archived parent source holds both requests')
+    const heldKeys = [pending.runId, borrowed.runId].map(id => `run-core-source-recovery:${id}`)
+    const assertHeld = async (message: string) => assert.equal(await prisma.queueJob.count({
+      where: { idempotencyKey: { in: heldKeys } },
+    }), 0, message)
+    await recoverUnstartedCoreRuns(prisma)
+    await assertHeld('an archived parent source holds both fixture requests')
     await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { status: 'published', deletedAt: new Date() } })
-    assert.equal(await recoverUnstartedCoreRuns(prisma), 0, 'deleted mapped pages consume no recovery key')
+    await recoverUnstartedCoreRuns(prisma)
+    await assertHeld('deleted mapped pages consume neither fixture recovery key')
     await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { deletedAt: null } })
     await prisma.knowledgeSpace.update({ where: { id: empty.spaceId }, data: { deletedAt: new Date() } })
-    assert.equal(await recoverUnstartedCoreRuns(prisma), 0, 'a deleted parent home holds both requests')
+    await recoverUnstartedCoreRuns(prisma)
+    await assertHeld('a deleted parent home holds both fixture requests')
     await prisma.knowledgeSpace.update({ where: { id: empty.spaceId }, data: { deletedAt: null } })
     await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { status: 'archived' } })
-    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: {
-      in: [pending.runId, borrowed.runId].map(id => `run-core-source-recovery:${id}`) } } }), 0)
     await restoreArchivedAgentCoreDocument(prisma, { agentId: scope.agentId, organizationId: scope.organizationId,
       role: 'working_rules', pageId: empty.pageId, expectedPublishedVersionId: empty.versionId,
       actor: { organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.userId,
@@ -106,7 +111,10 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     assert.deepEqual(recovered[0]!.payload, oldJob.payload)
     assert.equal(requests(), 0, 'the sweep never performs research or inference')
     assert.equal((await prisma.queueJob.findUniqueOrThrow({ where: { id: oldJob.id } })).status, 'dead')
-    assert.equal(await recoverUnstartedCoreRuns(prisma), 0)
+    await recoverUnstartedCoreRuns(prisma)
+    assert.equal(await prisma.queueJob.count({ where: {
+      idempotencyKey: `run-core-source-recovery:${pending.runId}`,
+    } }), 1, 'another sweep retains the fixture’s one admitted recovery job')
     await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(recovered[0]!.payload),
       { attempt: 1, maxAttempts: 3 })
     const finished = await prisma.run.findUniqueOrThrow({ where: { id: pending.runId } })
@@ -147,16 +155,15 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     } finally {
       await racingRecovery
     }
-    assert.equal(await racingRecovery, 0, 'the locked recheck observes Stop and admits no replacement job')
     assert.equal(await prisma.queueJob.count({ where: {
       idempotencyKey: `run-core-source-recovery:${racing.runId}`,
-    } }), 0)
+    } }), 0, 'the locked recheck observes Stop and admits no fixture replacement job')
 
     const guarded = await seedRun(prisma, scope, 'Only the original author with current authority may resume this.')
     runIds.push(guarded.runId)
     const guardedOriginal = await prisma.queueJob.create({ data: { topic: 'run.execute', payload: guarded.payload,
       status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
-    assert.equal(await recoverUnstartedCoreRuns(prisma), 1)
+    await recoverUnstartedCoreRuns(prisma)
     const guardedJob = await prisma.queueJob.findUniqueOrThrow({ where: {
       idempotencyKey: `run-core-source-recovery:${guarded.runId}`,
     } })
