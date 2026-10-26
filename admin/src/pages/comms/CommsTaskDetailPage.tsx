@@ -78,13 +78,14 @@ export const CommsTaskDetailPage = () => {
               <button className="admin-button admin-button-primary"
                 onClick={() => void finish('complete').catch(() => undefined)}>{t('tasks.done')}</button>
               <button className="admin-button admin-button-secondary" onClick={() => {
-                setDue(localTime(item.task.dueDate)); setReminder(Boolean(item.task.remindAt))
+                setReason(''); setDue(localTime(item.task.dueDate)); setReminder(Boolean(item.task.remindAt))
                 setReminderTime(localTime(item.task.remindAt))
                 setParams(previous => { const next = new URLSearchParams(previous); next.set('action', 'reschedule'); return next })
               }}>{t('tasks.reschedule')}</button>
-              <button className="admin-button admin-button-secondary" onClick={() => setParams(previous => {
-                const next = new URLSearchParams(previous); next.set('action', 'cancel'); return next
-              })}>{t('tasks.cancel')}</button>
+              <button className="admin-button admin-button-secondary" onClick={() => {
+                setReason('')
+                setParams(previous => { const next = new URLSearchParams(previous); next.set('action', 'cancel'); return next })
+              }}>{t('tasks.cancel')}</button>
             </div> : null}
         </div> : null}
       </QueryState> : null}
