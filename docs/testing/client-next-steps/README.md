@@ -6,10 +6,10 @@ opens the same list for that record. The reminder opens its exact Task.
 These captures use synthetic Harbour Workshop, Alex Example and Maya Example
 fixtures. They contain no production CRM data. Chromium ran headless on Maxis
 at 1280 × 900 and 390 × 900, with Europe/London timezone and the same theme.
-The Before app source is `cd765186b1219bb4d37e3b204eda28eb92484c19`; the After
-source is `3859fcb0e86533d575f3ccde30827c2b9f87d014` (Task UI at
-`87efd78c94`). The base was checked out in the
-owned QA worktree and its browser dependencies built from that revision.
+The Before app source is `df1b77bf669dbc60455c9e101c9a50061d2c8801`; the After
+source is `1be0d40e1f0943a70cbf54717bb97f10603ca703`. The base was checked out
+in the owned integration QA worktree and its browser dependencies built from
+that revision. The final lint-only line wrapping changes no rendered state.
 
 ## Journey and screenshot inventory
 
@@ -90,3 +90,8 @@ The server commands are Turbo `test:client-tasks` on API/worker and
 `test:client-tasks-chat` on worker, with `DATABASE_URL` exported. These browser
 fixtures stay out of CI. Signed-in native/provider acceptance remains a separate
 post-deployment check.
+
+The integrated Maxis acceptance passed the Task server and full chat gates,
+22 document workflow tests, 64 extraction tests, and both headless Task and
+document preview journeys. No database cases skipped. The final browser and
+Markdown lint checks also passed after the integration lint-only edit.
