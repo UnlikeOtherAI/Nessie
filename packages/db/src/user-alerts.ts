@@ -83,7 +83,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'task_due',
       task: { is: { ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
         archivedAt: null, assigneeUserId: input.userId, organizationId: input.organizationId,
-        status: { notIn: [...TERMINAL_TASK_STATUSES] }, remindAt: { lte: new Date() } } },
+        status: { notIn: [...TERMINAL_TASK_STATUSES, 'failed'] }, remindAt: { lte: new Date() } } },
     },
     {
       kind: 'task_assigned',

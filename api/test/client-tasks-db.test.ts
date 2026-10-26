@@ -210,6 +210,12 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   await service.create(actor, { ...input, title: 'Private task wording must stay off the bell',
     dueDate: pastReminder, remindAt: pastReminder }, privateAlertTask, origin)
   assert.equal(await deliverClientTaskReminder(prisma, { taskId: privateAlertTask, generation: 1 }), true)
+  await prisma.task.update({ where: { id: privateAlertTask }, data: { status: 'failed' } })
+  assert.equal(await prisma.userAlert.count({ where: { taskId: privateAlertTask, AND: [visibleUserAlertWhere({
+    organizationId: org.id, userId: user.id, teamId: team.id })] } }), 0,
+  'a delivered reminder disappears when canonical Task work fails')
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: privateAlertTask, generation: 1 }), false)
+  await prisma.task.update({ where: { id: privateAlertTask }, data: { status: 'assigned' } })
   visible = false
   const bell = await listUserAlerts(prisma, { organizationId: org.id, userId: user.id, teamId: team.id,
     currentTeamIds: [team.id] })
