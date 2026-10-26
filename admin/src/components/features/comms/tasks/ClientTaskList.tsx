@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { ClientTaskReference } from '@nessie/schemas'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -28,6 +28,7 @@ export const ClientTaskList = ({ reference, rows }: { reference?: ClientTaskRefe
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
   const assignee = params.get('assignee') ?? (reference ? 'all' : 'me')
   const state = params.get('state') ?? 'open'
   const people = useClientTaskPeople()
@@ -35,7 +36,7 @@ export const ClientTaskList = ({ reference, rows }: { reference?: ClientTaskRefe
     const next = new URLSearchParams(previous); next.set(key, value)
     for (const name of ['cursor', 'page', 'trail', 'direction', 'scope']) next.delete(name)
     return next
-  })
+  }, { replace: true, state: location.state, flushSync: true })
   return <div className="grid min-w-0 gap-4">
     <div className="flex flex-wrap items-end gap-3">
       <FormField label={t('tasks.assignee')}>
