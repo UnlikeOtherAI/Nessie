@@ -5,7 +5,7 @@ import { siteAgentKeys } from './keys'
 
 export const useSiteAgentEmbedConfig = (publicId: string, enabled: boolean, hostOrigin?: string | null) => {
   const api = useApiClient()
-  return useQuery({ queryKey: [...siteAgentKeys.embed(publicId), hostOrigin ?? null], enabled, retry: false,
+  return useQuery({ queryKey: siteAgentKeys.embed(publicId, hostOrigin), enabled, retry: false,
     queryFn: () => api.get(`/api/site-agent/embed/${encodeURIComponent(publicId)}/config`
       + (hostOrigin ? `?origin=${encodeURIComponent(hostOrigin)}` : ''), SiteAgentEmbedConfigSchema) })
 }
