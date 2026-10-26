@@ -208,6 +208,9 @@ try {
         const response = await wire.inject({ url: path })
         return route.fulfill({ status: response.statusCode, contentType: 'application/json', body: response.body })
       }
+      if (path.endsWith('/conversations') || path.endsWith('/conversation-summaries')) {
+        return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+      }
       if (path === '/api/mcp/tools') return json([])
       if (path === '/api/integrations/products/deep-crm/agent-tools') return json({ teams: [] })
       if (path === '/api/inference/routing-profiles/offered') return json([])
