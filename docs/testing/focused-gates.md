@@ -634,7 +634,9 @@ authority and transaction rollback when sharing is unconfirmed. Run the same
 gate on `@nessie/browser-cloud` for the local-install and control-lifecycle cases.
 Local headless `node admin/e2e/agent-browser-access/run.mjs` checks Settings →
 Access, a real protected browser grant and its persistence after reload, and the
-selected team's editable password-style key field at 1280 and 390 pixels. Export
+selected team's editable password-style key field at 1280 and 390 pixels. It also
+follows the own-conversation Browser doorway (including the compact phone header),
+selects Team and verifies the real direct-browser read and enabled Open button. Export
 a dedicated migrated `DATABASE_URL`, fixed worktree ports, `CHROMIUM_PATH` when
 needed and an external `AGENT_BROWSER_EVIDENCE` directory. It creates no provider
 session and does not submit a Browserbase key. This browser journey never runs in CI.
