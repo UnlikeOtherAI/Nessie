@@ -81,7 +81,7 @@ export const CommsTaskDetailPage = () => {
           <p>{t('tasks.assignee')}: {item.task.assigneeName}</p>
           <p>{t('tasks.due')}: {item.task.dueDate ? new Date(item.task.dueDate).toLocaleString() : '—'}</p>
           <p>{t('tasks.reminder')}: {item.task.remindAt ? new Date(item.task.remindAt).toLocaleString() : t('tasks.none')}</p>
-          {closed ? <p>{t(item.task.status === 'done' ? 'tasks.completed' : 'tasks.cancelled')}</p> :
+          {closed ? <p>{t(`tasks.status.${item.task.status}`)}</p> :
             !action ? <div className="flex flex-wrap gap-2">
               <button className="admin-button admin-button-primary"
                 onClick={() => void finish('complete').catch(() => undefined)}>{t('tasks.done')}</button>
