@@ -6,6 +6,7 @@ import { classifyUpload, DOCUMENT_MAX_CHARACTERS, DOCUMENT_MAX_PAGES, DOCUMENT_S
 import { readOfficeFormat } from './office-format-reader.js'
 import { openPdfDocument, renderPageText, substantialPdfImage } from '../pdf-text.js'
 import { readSpreadsheetSections } from './spreadsheet-sections.js'
+import { isStreamingSpreadsheet } from './spreadsheet-xml.js'
 import { createSectionTextWriter } from './section-text-writer.js'
 
 type Input = { path: string; filename: string; mime: string; startPage: number; skipSections: number }
@@ -17,10 +18,7 @@ const emit = (message: Record<string, unknown>): Promise<void> => new Promise((r
 
 const read = async (input: Input): Promise<void> => {
   const kind = classifyUpload(input.filename, input.mime)
-  if (/\.(xlsx|xlsm)$/i.test(input.filename) || [
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.ms-excel.sheet.macroEnabled.12',
-  ].includes(input.mime)) {
+  if (isStreamingSpreadsheet(input.filename, input.mime)) {
     const writer = createSectionTextWriter(input.skipSections,
       sections => emit({ kind: 'sections', sections }), DOCUMENT_STREAM_MAX_CHARACTERS)
     await readSpreadsheetSections(input.path, writer.write)

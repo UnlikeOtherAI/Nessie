@@ -3,7 +3,7 @@ import type { File } from 'unzipper'
 import { attribute, parseSpreadsheetXml, SPREADSHEET_NS } from './spreadsheet-xml.js'
 
 const require = createRequire(import.meta.url)
-const { SSF } = require('xlsx') as typeof import('xlsx')
+let formatter: typeof import('xlsx').SSF | undefined
 export const decodeSpreadsheetText = (text: string): string => text.replace(/_x([0-9a-f]{4})_/gi,
   (_match, hex: string) => String.fromCharCode(parseInt(hex, 16)))
 
@@ -39,6 +39,7 @@ export const spreadsheetNumberFormats = async (file: File | undefined, date1904:
     if (id === 0 || value === '') return value
     const number = Number(value)
     if (!Number.isFinite(number)) throw new Error('Invalid spreadsheet numeric value.')
-    return SSF.format(formats.get(id) ?? id, number, { date1904 })
+    formatter ??= (require('xlsx') as typeof import('xlsx')).SSF
+    return formatter.format(formats.get(id) ?? id, number, { date1904 })
   }
 }
