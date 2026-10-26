@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
+  ClientTaskReferenceSchema, type ClientTaskReference,
   parseAgentId,
   parseOrganizationId,
   parseProjectId,
@@ -47,6 +48,8 @@ export type ProjectTaskRecord = {
   runId: string | null
   status: 'inbox' | 'assigned' | 'in_progress' | 'review' | 'done' | 'failed' | 'cancelled' | 'awaiting_approval'
   priority: 'low' | 'medium' | 'high' | 'urgent'
+  clientReference?: ClientTaskReference | null
+  remindAt?: string | null
   dueDate: string | null
   archivedAt: string | null
   title: string | null
@@ -213,6 +216,9 @@ export const mapProjectTaskWithContext = (
   status: task.status,
   priority: task.priority,
   dueDate: task.dueDate?.toISOString() ?? null,
+  clientReference: ClientTaskReferenceSchema.safeParse(task.clientReference).success
+    ? ClientTaskReferenceSchema.parse(task.clientReference) : null,
+  remindAt: task.remindAt?.toISOString() ?? null,
   archivedAt: task.archivedAt?.toISOString() ?? null,
   title: task.title,
   purpose: task.purpose,

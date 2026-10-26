@@ -14,6 +14,7 @@ import {
   CLIENTS_REPLY_TOOL_ID,
   CLIENTS_TEXT_TOOL_ID,
   CLIENTS_ASK_TOOL_ID,
+  CLIENTS_TASKS_TOOL_ID,
 } from '@nessie/runtime'
 
 import {
@@ -52,6 +53,7 @@ export const dispatchClientsTool = (
       return wrapTool(inputSummary, () => runClientsHandoverTool(context, args))
     case CLIENTS_TEXT_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsTextTool(context, args))
+    case CLIENTS_TASKS_TOOL_ID:
     case CLIENTS_IDENTITY_LOOKUP_TOOL_ID:
     case CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID:
     case CLIENTS_IDENTITY_ASSIGN_TOOL_ID:

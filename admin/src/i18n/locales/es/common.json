@@ -405,5 +405,8 @@
       "connection": "Se interrumpió la conexión. Intenta enviar el mensaje de nuevo.",
       "billing": "La facturación no está disponible temporalmente. Inténtalo de nuevo en unos momentos."
     }
+  },
+  "alertRow": {
+    "taskDue": "Ha llegado un recordatorio de tarea"
   }
 }

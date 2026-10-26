@@ -3,6 +3,19 @@ import type { Surface } from './page-types'
 /** Clients shares one stack for contact identities, CRM records, fields and conversations. */
 export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Surface[] => [
   {
+    fillsViewport: true, depth: 2, pattern: /^\/comms\/tasks\/([^/]+)$/,
+    identityOf: match => `client-task:${match[1]}`, keyScope: () => 'client-task',
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Tasks', pathname: '/comms/tasks' }),
+    intent: { state: ['provider', 'teamId', 'objectId', 'recordId', 'action'] },
+  },
+  {
+    fillsViewport: true, depth: 1, pattern: /^\/comms\/tasks$/,
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    intent: { state: ['assignee', 'state', 'task'] },
+  },
+  {
     // The email builder: a flow over its campaign, whose Back is Done.
     fillsViewport: true,
     depth: 3,

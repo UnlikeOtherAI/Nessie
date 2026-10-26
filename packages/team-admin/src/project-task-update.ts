@@ -1,3 +1,4 @@
+import { enqueueClientTaskReminder } from './client-task-reminders.js'
 import type { Prisma, PrismaClient, TaskPriority } from '@prisma/client'
 import { claimTaskEmbeddingInTransaction } from '@nessie/db'
 import { renumberTicketWorkQueuesForTaskInTransaction } from '@nessie/executor-manage'
@@ -41,6 +42,8 @@ export type ProjectTaskUpdateFields = {
   detail?: string | null
   priority?: TaskPriority
   dueDate?: Date | null
+  remindAt?: Date | null
+  reason?: string
   archivedAt?: Date | null
   storyPoints?: number | null
   /** A partial merge of custom field values; `null` clears one. */
@@ -212,6 +215,10 @@ export const updateProjectTask = async (
   if (fields.detail !== undefined) data.detail = fields.detail
   if (fields.priority !== undefined) data.priority = fields.priority
   if (fields.dueDate !== undefined) data.dueDate = fields.dueDate
+  if (fields.remindAt !== undefined) {
+    data.remindAt = fields.remindAt
+    data.reminderGeneration = { increment: 1 }
+  }
   if (fields.archivedAt !== undefined) data.archivedAt = fields.archivedAt
   if (fields.storyPoints !== undefined) data.storyPoints = fields.storyPoints
 
@@ -221,6 +228,12 @@ export const updateProjectTask = async (
     // it newly names, in id order. A move to another board holds the ticket's
     // row too, so the type is checked against the board the write lands on,
     // and `from` is what the ticket really had.
+    if (fields.remindAt !== undefined || fields.dueDate !== undefined) {
+      await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${existing.id}::uuid FOR UPDATE`
+    }
+    const previousTiming = fields.dueDate !== undefined || fields.remindAt !== undefined
+      ? await tx.task.findUniqueOrThrow({ where: { id: existing.id },
+          select: { dueDate: true, remindAt: true } }) : null
     if (hierarchy) await lockTaskHierarchyRows(tx, hierarchy)
     const typeChange = fields.typeId !== undefined
       ? await lockTaskForTypeChange(tx, existing.id, fields.typeId)
@@ -300,10 +313,18 @@ export const updateProjectTask = async (
         attachmentIds: linked,
       })
     }
+    if (previousTiming) await recordTaskEvent(tx, { taskId: existing.id, eventType: 'schedule_changed',
+      payload: { ...(by ? { by } : {}), origin,
+        from: { dueDate: previousTiming.dueDate?.toISOString() ?? null,
+          remindAt: previousTiming.remindAt?.toISOString() ?? null },
+        to: { dueDate: (fields.dueDate === undefined ? previousTiming.dueDate : fields.dueDate)?.toISOString() ?? null,
+          remindAt: (fields.remindAt === undefined ? previousTiming.remindAt : fields.remindAt)?.toISOString() ?? null },
+        ...(fields.reason ? { reason: fields.reason } : {}) }, scope })
     const updated = await tx.task.findFirstOrThrow({
       where: { id: existing.id },
       include: projectTaskInclude,
     })
+    if (fields.remindAt !== undefined) await enqueueClientTaskReminder(tx, updated)
     if (input.embedding) {
       await claimTaskEmbeddingInTransaction(tx, {
         detail: updated.detail,

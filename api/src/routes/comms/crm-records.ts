@@ -1,3 +1,4 @@
+import { registerClientTaskRoutes } from './client-tasks.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
   CrmScopeParamsSchema, CrmRecordParamsSchema, CrmRecordKindSchema, CrmRecordWriteSchema,
@@ -31,6 +32,7 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
   service = createCrmRecordService({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm: deepCrmConnectionFor(deps), encryptionKeyRing: deps.encryptionKeyRing })) => {
+  registerClientTaskRoutes(app, deps)
   const actorFor = (request: FastifyRequest, reply: FastifyReply, mutation = false) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || (mutation && (!deps.requireUserActor(actor, reply) || !requireMailMutationRequest(request,
