@@ -32,7 +32,7 @@ const prefixValues = text => {
   return values.slice(0, 3)
 }
 const { stdout } = await promisify(execFile)('powershell.exe', [
-  '-NoProfile', '-NonInteractive', '-File', fileURLToPath(new URL('./spreadsheet-reference-values.ps1', import.meta.url)),
+  '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('./spreadsheet-reference-values.ps1', import.meta.url)),
   '-Source', source, '-Rows', [...requested].join(','),
 ], { maxBuffer: 64 * 1024 })
 const reference = JSON.parse(stdout.trim())
