@@ -31,7 +31,7 @@ const fixture = () => {
       knowledge: { projects: {}, total: 0 }, unreadCount: 1 })
     if (bell && path === '/api/alerts') return route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data: [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', kind: 'task_due',
-        taskId: items[1].task.id, actorDisplayName: null, actorUserId: null, actorAgentId: null,
+        taskId: '44444444-aaaa-4444-8444-444444444444', actorDisplayName: null, actorUserId: null, actorAgentId: null,
         readAt: null, createdAt: new Date().toISOString(), isAnnouncement: false, metadata: null }],
       meta: { hasMore: false, nextCursor: null, prevCursor: null } }) })
     if (bell && path === '/api/alerts/read') return json(route, { read: 1, unreadCount: 0 })
@@ -72,7 +72,11 @@ const fixture = () => {
     return json(route, item)
   }
   return { ...base, respond, items, reference, people, setRefuse: value => { refuse = value }, setDelay: value => { delay = value }, setSaveFailure: value => { failSave = value },
-    setPaging: value => { paged = value }, setBell: value => { bell = value } }
+    setPaging: value => { paged = value }, setBell: value => {
+      bell = value
+      if (value) items.push(make('44444444-aaaa-4444-8444-444444444444', 'Review the account next step',
+        base.ids.user, '2026-01-02T10:00:00Z'))
+    } }
 }
 const take = async (page, width, state) => {
   await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}-${state}.png`), fullPage: true })
@@ -175,6 +179,15 @@ try {
       await page.goto(`${adminUrl}/comms/tasks?state=history`)
       await page.getByText('Prepare the venue proposal', { exact: true }).waitFor()
       await take(page, width, 'history-list')
+      await page.goto(`${adminUrl}/comms/tasks/new?${new URLSearchParams(data.reference)}`)
+      await page.getByLabel('Next step', { exact: true }).fill('Prepare an action without a reminder')
+      await page.getByLabel('New date', { exact: true }).fill('2027-11-06T10:00')
+      await page.getByRole('checkbox', { name: 'Set a reminder', exact: true }).uncheck()
+      await page.getByRole('button', { name: 'Add next step', exact: true }).click()
+      await page.getByRole('heading', { name: 'Prepare an action without a reminder', exact: true }).waitFor()
+      assert.equal(data.items.at(-1).task.remindAt, null)
+      await page.getByText('Reminder: None', { exact: true }).waitFor()
+      await take(page, width, 'saved-no-reminder')
       data.setPaging(true)
       await page.goto(`${adminUrl}/comms/tasks`)
       await page.getByRole('button', { name: 'Next page', exact: true }).waitFor()
@@ -199,8 +212,8 @@ try {
         await page.keyboard.press('Escape')
       }
       await page.getByText('A task reminder is due', { exact: true }).click()
-      await page.getByRole('heading', { name: 'Confirm the group contact', exact: true }).waitFor()
-      assert.equal(new URL(page.url()).pathname, `/comms/tasks/${data.items[1].task.id}`)
+      await page.getByRole('heading', { name: 'Review the account next step', exact: true }).waitFor()
+      assert.equal(new URL(page.url()).pathname, '/comms/tasks/44444444-aaaa-4444-8444-444444444444')
       await take(page, width, 'reminder-exact-task')
       data.setRefuse(true)
       await page.goto(`${adminUrl}/comms/tasks?state=open`)

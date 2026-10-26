@@ -139,7 +139,7 @@ test('UOA refusing the person asks them to sign in; a refused deployment is an o
 })
 
 
-test('human CRM reads preserve the caller assurance custody reference', async () => {
+test('human CRM reads and creates preserve the caller assurance custody reference', async () => {
   let captured: Parameters<DeepCrmMcpIdentityService['humanToolCallHeaders']>[0] | undefined
   const call = createDeepCrmHumanCall({ viewer: { ...viewer, uoaIdentity: { ...viewer.uoaIdentity!,
     assuranceCredentialId: '00000000-0000-4000-8000-000000000123' } },
@@ -149,6 +149,11 @@ test('human CRM reads preserve the caller assurance custody reference', async ()
       throw new UoaDelegatedIdentityError('UOA_TOKEN_EXCHANGE_FAILED', 'stop before transport', { kind: 'unreachable' })
     }) },
   })
-  await assert.rejects(call('crm_record_get', { id: 'record-1' }), refusedWith('UNAVAILABLE'))
-  assert.equal(captured?.identity.assuranceCredentialId, '00000000-0000-4000-8000-000000000123')
+  for (const [tool, args] of [['crm_record_get', { id: 'record-1' }],
+    ['crm_record_create', { object_type: 'company', values: { name: 'Synthetic only' } }]] as const) {
+    await assert.rejects(call(tool, args), refusedWith('UNAVAILABLE'))
+    assert.equal(captured?.identity.assuranceCredentialId, '00000000-0000-4000-8000-000000000123')
+    assert.equal(captured?.tool, tool)
+    assert.deepEqual(captured?.args, args)
+  }
 })
