@@ -5,6 +5,12 @@ progress card is the in-context doorway; normal completion stores its id-only
 `todoRef` on the reply, and the client resolves that instance through its normal
 access route.
 
+Every agent receives one shared instruction to use available To-dos for repeatable
+multi-step work, reuse or propose a template, and record progress against completed
+deliverables. This stable prompt line does not depend on an existing template or
+open instance and grants no tools or permissions. The separate, capability-gated
+facts block still supplies the entitled inventory and tool-catalog doorway.
+
 An executing step is running. A missing input leaves it pending, with the
 blocker in a note when its provenance permits one. Failed means an attempted
 operation failed; completed means its work is done. Progress counts measure
