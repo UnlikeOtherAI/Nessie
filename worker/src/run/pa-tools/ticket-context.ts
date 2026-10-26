@@ -281,7 +281,8 @@ export const assertProjectWriteDestination = async (
     context.consumedSources?.hostOutputScopes() ?? [],
   )
   for (const scope of consumed) {
-    const implied = (scope.scopeType === 'organization' && scope.scopeId === input.organizationId)
+    const implied = (scope.scopeType === 'team' && scope.scopeId === teamId)
+      || (scope.scopeType === 'organization' && scope.scopeId === input.organizationId)
       || (scope.scopeType === 'project' && scope.scopeId === input.projectId)
       || (scope.scopeType === 'channel' && launchChannels.has(scope.scopeId))
       || (scope.scopeType === 'agent' && await audienceCanSeeAgent(scope.scopeId))

@@ -96,7 +96,10 @@ export const CommsTaskDetailPage = () => {
             recipients={assignee ? [{ kind: 'user', id: assignee }] : []}
             onChange={rows => setAssignee(rows.at(-1)?.id ?? '')} /></> : null}
         <FormField label={t('tasks.newDate')}><Input required type="datetime-local" value={due}
-          onChange={event => { setDue(event.target.value); if (!reminderTime) setReminderTime(event.target.value) }} /></FormField>
+          onChange={event => {
+            setDue(event.target.value)
+            if (!reminderTime) setReminderTime(event.target.value)
+          }} /></FormField>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={reminder}
           onChange={event => setReminder(event.target.checked)} />{t('tasks.remindOnDate')}</label>
         {reminder ? <FormField label={t('tasks.reminderTime')}><Input required type="datetime-local"

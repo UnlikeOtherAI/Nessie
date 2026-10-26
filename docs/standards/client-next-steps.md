@@ -18,8 +18,12 @@ neither writes nor mirrors those records. The Task stores a typed stable CRM
 reference, its own title/detail, assignee, due date and optional reminder time.
 It stores no CRM display name or customer field values, and no UOA profiles or
 membership copies. The UI resolves linked names through a current CRM read.
-The Task can be projectless in the selected team; a session's ambient project
-does not silently assign, narrow or relocate this work.
+Browser-created next steps are team-owned projectless Tasks. An agent creates
+work on the actual bound conversation’s project and default board, resolved by
+the API, so project-restricted chat/research stays inside its existing Task
+audience. The Tasks home lists every entitled project in the selected team;
+a session’s ambient project never narrows that list. Changing an existing Task
+checks that saved destination rather than moving it into the current room.
 
 The browser and `clients_tasks` agent tool use one API-owned service and the
 existing Task creation, update, transition and event machinery. CRM reads check

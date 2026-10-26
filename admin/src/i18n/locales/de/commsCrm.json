@@ -1124,7 +1124,6 @@
     "empty": "Keine Aufgaben entsprechen diesen Filtern.",
     "emptyRecord": "Noch keine nächsten Schritte. Fügen Sie die erste Aufgabe für diesen Datensatz hinzu.",
     "createHint": "Öffnen Sie eine Person, ein Unternehmen, einen Standort oder einen Deal und wählen Sie Nächste Schritte, um eine Aufgabe hinzuzufügen.",
-    "narrow": "Die ersten 100 Aufgaben werden angezeigt. Grenzen Sie die Filter ein, um weitere zu sehen.",
     "loadFailed": "Aufgaben konnten nicht geladen werden.",
     "saveFailed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "openRecord": "Verknüpften Datensatz öffnen",

@@ -37,7 +37,8 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
     userId: actor.actor.actorId, isOrganizationAdmin: actor.actor.roles?.some(role => ['owner', 'admin'].includes(role)) ?? false,
   })
-  const read = async (actor: AuthorizedActionContext, id: string, resolveReference = reference, includeHistory = true) => {
+  const read = async (actor: AuthorizedActionContext, id: string,
+    resolveReference = reference, includeHistory = true) => {
     if (!actor.tenant.teamId) throw notFound()
     const task = await getTask(deps.prisma, id, actor.tenant.organizationId, await visibility(actor),
       actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)
@@ -99,7 +100,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
       prevCursor: null } }
   }
   const create = async (actor: AuthorizedActionContext, input: z.infer<typeof ClientTaskCreateSchema>,
-    requestId: string, origin: TaskEventOrigin) => {
+    requestId: string, origin: TaskEventOrigin, projectId?: string) => {
     await reference(actor, input.clientReference)
     const teamPeople = await people(actor)
     if (!teamPeople.some(person => person.id === input.assigneeUserId)) {
@@ -117,6 +118,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     let task
     try { task = await createProjectTask(deps.prisma, { ...input, id: requestId,
       actorContext: actor, organizationId: actor.tenant.organizationId, createdByUserId: actor.actor.actorId,
+      ...(projectId ? { projectId } : {}),
       teamId: actor.tenant.teamId!, dueDate: new Date(input.dueDate),
       remindAt: input.remindAt ? new Date(input.remindAt) : null, origin,
       assignmentMember: async id => teamPeople.some(person => person.id === id) }) }

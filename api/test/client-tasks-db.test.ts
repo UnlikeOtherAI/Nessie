@@ -135,7 +135,8 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
     return result
   } } } })
   const raced = createClientTaskService({ ...deps, prisma: racedClient } as unknown as RouteDeps, crm as never)
-  const copies = await Promise.all([raced.create(actor, input, raceId, origin), raced.create(actor, input, raceId, origin)])
+  const copies = await Promise.all([raced.create(actor, input, raceId, origin),
+    raced.create(actor, input, raceId, origin)])
   assert.equal(reached, 2, 'both creations observed absence before either insert')
   assert.equal(copies[0].task.id, copies[1].task.id)
   assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `client-task-reminder:${raceId}:1` } }), 1)

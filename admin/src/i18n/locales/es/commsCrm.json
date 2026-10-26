@@ -1124,7 +1124,6 @@
     "empty": "Ninguna tarea coincide con estos filtros.",
     "emptyRecord": "Aún no hay próximos pasos. Añade la primera acción para este registro.",
     "createHint": "Abre una persona, empresa, ubicación o negocio y elige Próximos pasos para añadir una acción.",
-    "narrow": "Se muestran las primeras 100 tareas. Acota los filtros para ver más.",
     "loadFailed": "No se pudieron cargar las tareas.",
     "saveFailed": "No se pudo guardar el cambio. Inténtalo de nuevo.",
     "openRecord": "Abrir registro vinculado",

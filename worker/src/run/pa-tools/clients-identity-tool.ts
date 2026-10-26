@@ -1,10 +1,11 @@
+import { assertProjectWriteDestination } from './ticket-context.js'
 import { assertTeamWriteDestination } from './team-write-destination.js'
 import { createHash } from 'node:crypto'
 
 import {
   CommsContactAgentOperationSchema, CommsContactAssignInputSchema,
   CommsCrmSuggestionDecisionInputSchema,
-  ClientCalendarDateSchema, type CommsContactAgentRequest,
+  ClientCalendarDateSchema, TaskRecordSchema, type CommsContactAgentRequest,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -116,8 +117,16 @@ export const runClientsIdentityTool = async (toolName: string,
   }
   if (!context.clientsIdentityOperation) throw new Error('Clients identity tools are unavailable on this server.')
   const action = operation(toolName, args, context)
-  if (toolName === 'clients_tasks' && ['create', 'reschedule', 'complete', 'cancel'].includes(String(args['action']))) {
-    assertTeamWriteDestination(context, { organizationId: context.actorContext.tenant.organizationId, teamId },
+  if (toolName === 'clients_tasks' && ['create', 'reschedule', 'complete', 'cancel'].includes(String(args['action']))
+    && (context.consumedSources?.list().length ?? 0) > 0) {
+    const destination = action.operation === 'client_task_create' ? context.channel.projectId
+      : action.operation === 'client_task_change' ? TaskRecordSchema.parse((await context.clientsIdentityOperation({
+          agentId: context.agentId, runId: context.run.id, actorContext: context.actorContext,
+          action: { operation: 'client_task_read', taskId: action.taskId },
+        }) as { task: unknown }).task).projectId : null
+    const scope = { organizationId: context.actorContext.tenant.organizationId, teamId }
+    if (destination) await assertProjectWriteDestination(context, { ...scope, projectId: destination })
+    else assertTeamWriteDestination(context, scope,
       'This task is shared with the selected team. Restricted conversation or research content cannot be copied into it.')
   }
   const request: CommsContactAgentRequest = {

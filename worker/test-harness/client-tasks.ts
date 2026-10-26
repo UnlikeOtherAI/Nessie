@@ -109,6 +109,7 @@ const main = async () => {
     assert.ok(savedTaskId)
     const created = await prisma.task.findUniqueOrThrow({ where: { id: savedTaskId } })
     assert.equal(created.assigneeUserId, scope.userId)
+    assert.equal(created.projectId, scope.projectId, 'saved destination is the actual bound project conversation')
     assert.equal(created.remindAt?.toISOString(), '2027-11-03T09:30:00.000Z')
     assert.equal(created.dueDate?.toISOString(), '2027-11-03T10:00:00.000Z')
     await ask('Pro Synthetic Prospect Ltd posuň přípravu zprávy na pátého listopadu v deset a připomeň v 9:45. Čekám na kontakt provozovny.',
