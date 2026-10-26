@@ -123,7 +123,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
 
   return (
     <section aria-label={t('memories.title')} className="flex h-full min-h-0 flex-col" data-testid="agent-memories">
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4">
+      <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-4">
         <p className="max-w-2xl text-sm text-[color:var(--tx3)]">{t('memories.description')}</p>
         {settings.data ? (
           <div className="grid gap-1">
