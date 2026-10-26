@@ -148,15 +148,16 @@ export const createSpreadsheetSnapshot = async (
       inferenceOrigin: rendered.inferenceOrigin ?? null,
     })
   } catch (error) {
-    // Never leave a blob behind that no row points at.
+    // A committed version can outlive a lost acknowledgement. Only staged
+    // bytes are ours to release; a saved source still belongs to its version.
     await deps.fileService
-      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope)
+      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw error
   }
   if (!version) {
     await deps.fileService
-      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope)
+      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw new Error('Spreadsheet version could not be written')
   }

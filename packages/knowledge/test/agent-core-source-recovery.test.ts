@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { collectStream, createFileService, ReferencedAttachmentError, type Storage } from '@nessie/runtime'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import { ensureCanonicalAgentCore, readCanonicalAgentCore } from '../src/agent-core-write.js'
+import { createSpreadsheetPage, createSpreadsheetService, createSpreadsheetSnapshot } from '../src/spreadsheet/index.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -135,4 +136,30 @@ dbTest('normal attachment deletion preserves saved version sources while ordinar
   assert.equal(await f.files.openStream(drawer.attachment.id, f.org.id), null)
   assert.equal(await f.files.delete(drawer.attachment.id, f.org.id, f.input.attribution,
     undefined, { onlyUnreferenced: true }), false)
+})
+
+dbTest('spreadsheet snapshot rollback retains a committed source after a lost or empty acknowledgement', async t => {
+  const f = await fixture(t)
+  for (const acknowledgement of ['lost', 'empty']) {
+    const service = createSpreadsheetService({ prisma: f.prisma, fileService: f.files,
+      createPage: input => f.provider.createPage(input),
+      addFileVersion: async input => {
+        const version = await f.provider.addFileVersion(input)
+        assert.ok(version)
+        if (acknowledgement === 'lost') throw new Error('Snapshot acknowledgement was lost')
+        return null
+      } })
+    const page = await createSpreadsheetPage(service, { organizationId: f.org.id,
+      projectId: f.project.id, spaceId: f.empty.spaceId, title: `Research ${acknowledgement}`,
+      authorId: f.agent.id, authorType: 'agent', createdBy: f.agent.id })
+    await assert.rejects(createSpreadsheetSnapshot(service, { organizationId: f.org.id,
+      pageId: page.id, actor: { type: 'agent', id: f.agent.id, displayName: null },
+      attribution: f.input.attribution, reason: 'named', changeComment: 'Verified research' }),
+    acknowledgement === 'lost' ? /acknowledgement was lost/ : /version could not be written/)
+    const saved = await f.prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: page.id } })
+    assert.ok(saved.attachmentId)
+    const source = await f.files.openStream(saved.attachmentId, f.org.id)
+    assert.ok(source, 'the committed version keeps its downloadable source')
+    assert.ok((await collectStream(source.stream)).length > 0)
+  }
 })
