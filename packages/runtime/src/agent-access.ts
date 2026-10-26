@@ -5,6 +5,7 @@ import {
 } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
+import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
 
@@ -106,12 +107,29 @@ export const resolveAgentReadEntitlements = async (
   return decision.status === 'allowed' ? decision.entitlements : { kind: 'denied' }
 }
 
+const originalAgentReadEntitlements = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+): Promise<LiveEntitlements> => {
+  if (actorContext.actionContext.uoaIdentity) {
+    const decision = await consumeActorHumanAuthority(prisma, actorContext)
+    if (decision.status === 'unavailable' || decision.status === 'expired') throw new AgentAccessUnavailableError()
+    return decision.status === 'allowed' ? decision.entitlements : { kind: 'denied' }
+  }
+  return resolveAgentReadEntitlements(prisma, {
+    organizationId: actorContext.tenant.organizationId,
+    userId: actorContext.actor.actorId,
+  })
+}
+
 /**
  * The one agent reachability predicate shared by edit authority and surfaces.
  * The selected team (`tenant.teamId`) is checked first, for an organisation
  * owner or admin too: their reach is every agent of that team, never another.
  *
- * A UOA outage throws `AgentAccessUnavailableError` rather than answering
+ * UOA reads consume the request's original admitted authority. Rebuilding a
+ * read from identity fields loses its private resolver. Missing or expired
+ * custody and a UOA outage throw `AgentAccessUnavailableError` rather than answering
  * false. Answering false turned every per-agent read into "agent not found"
  * while the agent list (which needs no live UOA read) still listed the agent,
  * and the client's read cache treats a 404 as a revocation and blanks the
@@ -125,11 +143,7 @@ export const isAgentAccessibleToActor = async (
 ): Promise<boolean> => {
   const teamId = actorContext.tenant.teamId ?? null
   if (!teamId) return false
-  const entitlements = verifiedEntitlements ?? await resolveAgentReadEntitlements(prisma, {
-    organizationId: actorContext.tenant.organizationId,
-    uoaIdentity: actorContext.actionContext.uoaIdentity,
-    userId: actorContext.actor.actorId,
-  })
+  const entitlements = verifiedEntitlements ?? await originalAgentReadEntitlements(prisma, actorContext)
   if (
     entitlements.kind === 'denied'
     || entitlements.organizationId !== actorContext.tenant.organizationId

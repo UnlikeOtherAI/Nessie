@@ -3,6 +3,7 @@ import type { CredentialStore } from '@nessie/dashboard'
 
 import {
   agentBrowserScope,
+  hasBrowserTeamMembership,
   isCloudBrowserError,
   listAgentBrowserTabs,
   loadAgentBrowserLoginStatus,
@@ -80,9 +81,10 @@ export const registerBrowserCloudDirectRoutes = (
     const [teamId, selfTeam, member] = await Promise.all([
       browserTeamForThread(prisma, { channelId: thread.channel.id, organizationId, selectedTeamId }),
       selfConversationTeam(prisma, { organizationId, threadId, userId }),
-      prisma.teamMember.count({ where: { teamId: selectedTeamId, userId } }),
+      hasBrowserTeamMembership(prisma, { organizationId, teamId: selectedTeamId, userId,
+        sourceActor: actorContext }),
     ])
-    return teamId !== null && selfTeam === teamId && member > 0 ? teamId : null
+    return teamId !== null && selfTeam === teamId && member ? teamId : null
   }
 
   const notFound = (reply: FastifyReply) => {
