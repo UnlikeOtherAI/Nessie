@@ -48,8 +48,8 @@ test('client settings belong to Admin on reload, while client work stays in Clie
   }
 })
 
-test('Clients activity parent labels resolve in every supported locale', () => {
-  const labels = ['Back to Agent Activity', 'Back to Account']
+test('Clients parent labels resolve in every supported locale', () => {
+  const labels = ['Back to Agent Activity', 'Back to Account', 'Back to Tasks']
   for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
     const shell = JSON.parse(readFileSync(new URL(`../src/i18n/locales/${locale}/shell.json`, import.meta.url), 'utf8'))
     for (const label of labels) {

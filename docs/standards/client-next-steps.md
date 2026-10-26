@@ -35,6 +35,14 @@ UOA remains authoritative for signed-in people. Another team's person or record
 cannot be linked. Missing records are withheld; provider outages remain visible
 errors. Access to a CRM record does not grant another team's task access.
 
+Tasks list, detail and creation use the existing Help/Chat current-page driver
+and reviewed procedure framework. Procedure identities are the generic
+`/comms/tasks` and `/comms/tasks/:taskId`; saved Task IDs and CRM references do
+not enter those shared identities. The canonical Clients cache family lives in
+`facades/comms/keys.ts` under the Task root, so ordinary Task events and mutations
+refresh the list, detail and current-team people picker together. Back labels
+use the shared navigation translation map in every supported locale.
+
 ## Chat contract
 
 A person asks a permitted shared Clients agent in an appropriate conversation

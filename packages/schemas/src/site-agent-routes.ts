@@ -45,6 +45,8 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/knowledge-base/views/:productView",
   "/comms",
   "/comms/dashboard",
+  "/comms/tasks",
+  "/comms/tasks/:taskId",
   "/comms/inbox",
   "/comms/conversations/:id",
   "/comms/conversations/:id/client",
