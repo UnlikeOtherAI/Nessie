@@ -96,7 +96,10 @@ try {
     await capture('team-browser-key-end')
 
     await page.goto(`${ADMIN_URL}/channels/${self.id}/threads/${self.defaultThreadId}`)
-    await page.getByRole('button', { name: 'Browser', exact: true }).click()
+    const browserDoor = device === 'phone'
+      ? page.locator('[data-phone-navigation-layer="current"] [data-page-header-action="chat-tool-browser"]:visible')
+      : page.getByRole('button', { name: 'Browser', exact: true })
+    await browserDoor.click()
     const directRead = page.waitForResponse(response => response.request().method() === 'GET'
       && response.url().includes(`/api/threads/${self.defaultThreadId}/browser/direct?session=team`))
     await page.getByRole('radio', { name: 'Team', exact: true }).click()
