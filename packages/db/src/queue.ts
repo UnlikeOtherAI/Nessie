@@ -151,7 +151,8 @@ export const enqueueRunExecution = async (
   payload: RunExecuteJobPayload,
   idempotencyKey?: string,
 ): Promise<boolean> => {
-  await captureRunAuthorityOrigin(prisma, payload.runId, payload.actorContext)
+  payload = { ...payload,
+    actorContext: await captureRunAuthorityOrigin(prisma, payload.runId, payload.actorContext) }
   // Read the agent's customer ceiling at the same admission point used by
   // manual, scheduled, delegated, and background runs. The resulting intent
   // is frozen into the job: later agent edits cannot loosen an admitted run.

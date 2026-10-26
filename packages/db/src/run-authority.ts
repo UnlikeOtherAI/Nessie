@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AuthorizedActionContextSchema, captureActorAuthorityReference, matchesActorAuthorityReference,
-  type AuthorizedActionContext,
+  parseProjectId, type AuthorizedActionContext,
 } from '@nessie/schemas'
 
 type Db = Pick<PrismaClient, '$queryRaw' | '$executeRaw'>
@@ -9,7 +9,7 @@ type Db = Pick<PrismaClient, '$queryRaw' | '$executeRaw'>
 /** First enqueue captures new runs once. Legacy null is never inferred or backfilled. */
 export const captureRunAuthorityOrigin = async (
   prisma: Db, runId: string, actor: AuthorizedActionContext,
-): Promise<void> => {
+): Promise<AuthorizedActionContext> => {
   const encoded = JSON.stringify(captureActorAuthorityReference(actor))
   await prisma.$executeRaw(Prisma.sql`UPDATE runs
     SET authorization_origin = ${encoded}::jsonb, authority_capture_pending = false
@@ -17,19 +17,23 @@ export const captureRunAuthorityOrigin = async (
       AND EXISTS (SELECT 1 FROM threads t JOIN channels c ON c.id = t.channel_id
         WHERE t.id = runs.thread_id AND c.organization_id = ${actor.tenant.organizationId}::uuid)`)
   const rows = await prisma.$queryRaw<Array<{ authorization_origin: Prisma.JsonValue | null;
-    external_org_id: string | null; organization_id: string }>>(Prisma.sql`
-    SELECT r.authorization_origin, o.external_org_id, c.organization_id FROM runs r
+    external_org_id: string | null; organization_id: string; project_id: string | null }>>(Prisma.sql`
+    SELECT r.authorization_origin, o.external_org_id, c.organization_id, c.project_id FROM runs r
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
     JOIN organizations o ON o.id = c.organization_id WHERE r.id = ${runId}::uuid`)
   const row = rows[0]
   if (!row || rows.length !== 1 || row.organization_id !== actor.tenant.organizationId) throw new Error('RUN_ORIGINAL_AUTHORITY_MISSING')
   if (row.authorization_origin === null) {
     if (row.external_org_id) throw new Error('RUN_ORIGINAL_AUTHORITY_REQUIRED')
-    return
-  }
-  if (!matchesActorAuthorityReference(row.authorization_origin, actor)) {
+  } else if (!matchesActorAuthorityReference(row.authorization_origin, actor)) {
     throw new Error('RUN_ORIGINAL_AUTHORITY_MISMATCH')
   }
+  // The conversation owns execution/billing scope. A session's project and an
+  // agent's home project are unrelated routing context, never financial origin.
+  // Spread the actor so its original authority and in-memory receipt survive.
+  const { projectId: _ambientProjectId, ...tenant } = actor.tenant
+  return { ...actor, tenant: { ...tenant,
+    ...(row.project_id === null ? {} : { projectId: parseProjectId(row.project_id) }) } }
 }
 
 /** The original survives queue retention and contains only stable references. */

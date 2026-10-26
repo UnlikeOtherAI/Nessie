@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type RunExecuteJobPayload, parseProjectId } from '@nessie/schemas'
 import { captureRunAuthorityOrigin, readRunAuthorityOrigin } from '../src/run-authority.js'
 import { enqueueRunExecution } from '../src/queue.js'
 import { seedLiveness } from './run-liveness-fixture.js'
@@ -82,4 +82,65 @@ databaseTest('a wrong organization cannot poison a pending first capture', async
   assert.equal(pending.authorizationOrigin, null)
   assert.equal(pending.authorityCapturePending, true)
   await captureRunAuthorityOrigin(prisma, run.id, actor)
+})
+
+databaseTest('execution and billing follow the conversation project while original authority stays pinned', async t => {
+  const { prisma, seed, actor } = await setup(t)
+  const thread = await prisma.thread.findUniqueOrThrow({ where: { id: seed.threadId }, include: { channel: true } })
+  const teamId = thread.channel.teamId!
+  await prisma.team.update({ where: { id: teamId }, data: {
+    externalOrgId: actor.actionContext.uoaIdentity!.organizationId,
+    externalTeamId: actor.actionContext.uoaIdentity!.teamId,
+  } })
+  const projects = await Promise.all(['Session', 'Agent'].map(name => prisma.project.create({
+    data: { name, organizationId: seed.organizationId },
+  })))
+  await prisma.agent.update({ where: { id: seed.agentId }, data: { projectId: projects[1]!.id } })
+  const source = { ...actor, tenant: { ...actor.tenant, projectId: parseProjectId(projects[0]!.id) } }
+  const originalAuthority = await captureRunAuthorityOrigin(prisma,
+    (await prisma.run.create({ data: { agentId: seed.agentId, threadId: seed.threadId, status: 'failed' } })).id, source)
+  assert.equal(originalAuthority.tenant.projectId, thread.channel.projectId)
+  assert.equal(source.tenant.projectId, projects[0]!.id, 'the source actor is never mutated')
+
+  for (const projectId of [thread.channel.projectId, null]) {
+    await prisma.channel.update({ where: { id: thread.channel.id }, data: { projectId } })
+    const failed = await prisma.run.create({ data: {
+      agentId: seed.agentId, threadId: seed.threadId, status: 'failed',
+    } })
+    await enqueueRunExecution(prisma, { actorContext: source, agentId: seed.agentId,
+      runId: failed.id, threadId: seed.threadId }, `run-project-scope:${failed.id}`)
+    const root = await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: failed.id } })
+    for (const capped of [false, true]) {
+      const run = await prisma.run.create({ data: {
+        agentId: seed.agentId, threadId: seed.threadId, restartOfRunId: failed.id, status: 'pending',
+      } })
+      const key = `run-project-scope:${run.id}`
+      const payload: RunExecuteJobPayload = { actorContext: source, agentId: seed.agentId,
+        runId: run.id, threadId: seed.threadId,
+        ...(capped ? { creditBudgetIntent: { limitCredits: '1' }, creditBudgetAuthorizerContext: source } : {}) }
+      assert.equal(await enqueueRunExecution(prisma, payload, key), true)
+      const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: key } })
+      const queued = job.payload as unknown as RunExecuteJobPayload
+      const origin = await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: run.id } })
+      assert.equal(queued.actorContext.tenant.projectId ?? null, projectId)
+      assert.equal(origin.projectId, projectId)
+      assert.equal(origin.budgetRunId, root.runId, 'a restart retains its original budget root')
+      assert.equal(root.projectId, projectId)
+      assert.equal(root.ownerSubject, origin.ownerSubject)
+      assert.deepEqual(await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: failed.id } }), root)
+      assert.equal(origin.ownerSubject, source.actionContext.uoaIdentity!.subject)
+      assert.deepEqual(queued.actorContext.actor, source.actor)
+      assert.deepEqual(queued.actorContext.actionContext, source.actionContext)
+      assert.equal(queued.actorContext.tenant.teamId, source.tenant.teamId)
+      assert.equal(source.tenant.projectId, projects[0]!.id)
+      assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: failed.id } })).status, 'failed')
+      if (capped) {
+        const preparation = await prisma.queueJob.findUniqueOrThrow({
+          where: { idempotencyKey: `run-credit-budget:${run.id}` },
+        })
+        assert.deepEqual((preparation.payload as { authorizerActorContext: unknown }).authorizerActorContext, source,
+          'budget preparation retains its actual human authorizer')
+      }
+    }
+  }
 })

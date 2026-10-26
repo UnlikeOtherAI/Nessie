@@ -106,7 +106,8 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       $queryRaw: async (query: { sql: string }) => query.sql.includes('default_run_credit_cap')
         ? [{ default_run_credit_cap: null }]
         : query.sql.includes('SELECT r.authorization_origin')
-          ? [{ authorization_origin: authorizationOrigin, external_org_id: null, organization_id: ORGANIZATION_ID }]
+          ? [{ authorization_origin: authorizationOrigin, external_org_id: null,
+            organization_id: ORGANIZATION_ID, project_id: null }]
           : [],
       agent: {
         // `startAgentConversation` now runs inside the transaction, so its

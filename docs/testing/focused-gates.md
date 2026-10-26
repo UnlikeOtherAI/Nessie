@@ -812,3 +812,16 @@ test:agent-document-home --filter=@nessie/knowledge --filter=@nessie/api
 encryption ring. Run the corresponding local headless
 `test:e2e:agent-document-names` for directory, Tree and instruction recovery
 evidence; see [browser suites](browser-suites.md).
+
+
+## Conversation project billing scope
+
+Run `test:run-billing-origin` through Turbo on `@nessie/db`, `@nessie/runtime`
+and `@nessie/api` with an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the
+hosted test encryption ring. The database admission cases distinguish the
+session, agent and conversation projects, cover uncapped and capped admissions
+and project-free Clients rooms, and preserve actor/UOA authority and restart
+roots. Runtime cases refuse organization, team, project, UOA-team and owner
+mismatches and prove immutable physical/root origins. API cases exercise the
+existing Restart doorway with an ambient session project and retain the failed
+run; this is new admission, never a replay or rewrite of the terminal queue job.
