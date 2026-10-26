@@ -128,7 +128,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
         <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${tab}`}>{body}</div>
         {/* The agent's own fields save as they change; nothing on this page holds unsaved work. */}
       </div>
-      {manages && tab !== 'skills' ? (
+      {manages && tab !== 'skills' && tab !== 'memories' ? (
         <DesignerAssistantDock onOpen={() => setDockOpen(true)} open={dockOpen}>
           <DesignerChat
             continuingInChat={assistant.continuingInChat}
