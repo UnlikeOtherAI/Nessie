@@ -57,14 +57,16 @@ const readSheet = async (
       if (tag.local === 'rPh') phonetic = true
       if (cell && (tag.local === 'v' || tag.local === 't' && !phonetic)) capture = true
     })
-    parser.on('text', text => {
+    const acceptText = (text: string): void => {
       if (!capture || !cell) return
       cell.value += text
       rowCharacters += text.length
       if (cell.value.length > 128 * 1024 || rowCharacters > 4 * 1024 * 1024) {
         throw new Error('Spreadsheet row exceeds the processing limit.')
       }
-    })
+    }
+    parser.on('text', acceptText)
+    parser.on('cdata', acceptText)
     parser.on('closetag', tag => {
       if (tag.uri !== SPREADSHEET_NS) return
       if (tag.local === 'v' || tag.local === 't') capture = false

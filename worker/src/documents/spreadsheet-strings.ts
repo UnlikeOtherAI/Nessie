@@ -33,11 +33,13 @@ export class SpreadsheetStrings {
         if (tag.local === 'rPh') phonetic = true
         if (tag.local === 't' && current !== null && !phonetic) reading = true
       })
-      parser.on('text', text => {
+      const acceptText = (text: string): void => {
         if (!reading || current === null) return
         current += text
         if (current.length > 128 * 1024) throw new Error('Spreadsheet string exceeds the processing limit.')
-      })
+      }
+      parser.on('text', acceptText)
+      parser.on('cdata', acceptText)
       parser.on('closetag', tag => {
         if (tag.uri !== SPREADSHEET_NS) return
         if (tag.local === 't') reading = false

@@ -76,6 +76,10 @@ export const parseSpreadsheetXml = async (
   const decoder = new TextDecoder('utf-8', { fatal: true })
   let bytes = 0
   let token = 0
+  let markup = false
+  let prefix = ''
+  let tail = ''
+  let quote = ''
   try {
     for await (const buffer of stream) {
       const chunk = buffer as Buffer
@@ -83,8 +87,18 @@ export const parseSpreadsheetXml = async (
       if (bytes > file.uncompressedSize || bytes > MAX_PART) throw new Error('Spreadsheet XML exceeds its declared size.')
       const text = decoder.decode(chunk, { stream: true })
       for (const character of text) {
-        token = character === '<' || character === '>' ? 0 : token + 1
+        if (!markup && character === '<') { markup = true; token = 0; prefix = ''; tail = ''; quote = '' }
+        token++
         if (token > 128 * 1024) throw new Error('Spreadsheet XML token exceeds the processing limit.')
+        if (!markup) continue
+        if (prefix.length < 9) prefix += character
+        tail = (tail + character).slice(-3)
+        if (prefix === '<!DOCTYPE') throw new Error('Spreadsheet XML must not contain a DOCTYPE.')
+        if (prefix.startsWith('<!--') || prefix.startsWith('<![CDATA[')) {
+          if (tail === (prefix.startsWith('<!--') ? '-->' : ']]>')) { markup = false; token = 0 }
+        } else if (character === quote) quote = ''
+        else if (!quote && (character === '\"' || character === "'")) quote = character
+        else if (!quote && character === '>') { markup = false; token = 0 }
       }
       parser.write(text)
       await flush?.()
