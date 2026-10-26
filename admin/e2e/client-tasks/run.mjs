@@ -178,6 +178,8 @@ try {
       const picker = page.getByPlaceholder('Choose a person')
       await picker.fill('Maya')
       await page.getByRole('button', { name: /Maya Example/ }).click()
+      await page.waitForURL(url => url.searchParams.get('assignee') === data.ids.colleague)
+      await page.getByText('Prepare the venue proposal', { exact: true }).waitFor({ state: 'hidden' })
       await page.getByText('Confirm the group contact', { exact: true }).waitFor()
       assert.equal(await page.getByText('Prepare the venue proposal', { exact: true }).count(), 0)
       await take(page, width, 'assignee')
