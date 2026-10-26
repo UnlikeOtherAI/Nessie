@@ -18,20 +18,8 @@ import { appText } from '../../i18n/apps'
 
 // ─── The server's answer ────────────────────────────────────────────────────
 
-/**
- * `POST /api/apps/:slug/connect`'s discriminated union.
- *
- * Declared here rather than imported because the client has to *check* it: the
- * API client returns `payload.data` unvalidated, and a body this code did not
- * understand must fail as a connection error, never be read as a success. When
- * `@nessie/schemas` exports the response schema this type becomes an import and
- * the parser below defers to it — the shape is the server's to state.
- */
-export type AppConnectResponse =
-  | { status: 'connected'; connectionId: string }
-  | { status: 'authorize'; connectionId: string; authorizationUrl: string }
-  | { status: 'needs_secret'; connectionId: string }
-  | { status: 'needs_client'; connectionId: string; redirectUri: string; clientSecretRequired: boolean }
+export type { AppConnectResponse } from '@nessie/schemas'
+import { AppConnectResponseSchema, type AppConnectResponse } from '@nessie/schemas'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
@@ -54,29 +42,8 @@ const readHttpUrl = (source: Record<string, unknown>, key: string): string | nul
 }
 
 export const parseAppConnectResponse = (value: unknown): AppConnectResponse | null => {
-  if (!isRecord(value)) return null
-  const connectionId = readString(value, 'connectionId')
-  if (!connectionId) return null
-
-  switch (value.status) {
-    case 'connected':
-      return { connectionId, status: 'connected' }
-    case 'needs_secret':
-      return { connectionId, status: 'needs_secret' }
-    case 'needs_client': {
-      const redirectUri = readHttpUrl(value, 'redirectUri')
-      return redirectUri && typeof value.clientSecretRequired === 'boolean'
-        ? { connectionId, status: 'needs_client', redirectUri, clientSecretRequired: value.clientSecretRequired } : null
-    }
-    case 'authorize': {
-      const authorizationUrl = readHttpUrl(value, 'authorizationUrl')
-      return authorizationUrl
-        ? { authorizationUrl, connectionId, status: 'authorize' }
-        : null
-    }
-    default:
-      return null
-  }
+  const result = AppConnectResponseSchema.safeParse(value)
+  return result.success ? result.data : null
 }
 
 // ─── The completion message ─────────────────────────────────────────────────

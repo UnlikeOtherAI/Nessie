@@ -64,6 +64,16 @@ export const HttpUrlSchema = z.string().refine(isHttpUrl, {
   message: 'Must be an http(s) URL',
 })
 
+/** Immediate Connect decisions; credentials and vault references are never a response field. */
+export const AppConnectResponseSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('connected'), connectionId: NonEmptyStringSchema }),
+  z.object({ status: z.literal('authorize'), connectionId: NonEmptyStringSchema, authorizationUrl: HttpUrlSchema }),
+  z.object({ status: z.literal('needs_secret'), connectionId: NonEmptyStringSchema }),
+  z.object({ status: z.literal('needs_client'), connectionId: NonEmptyStringSchema,
+    redirectUri: HttpUrlSchema, clientSecretRequired: z.boolean() }),
+])
+export type AppConnectResponse = z.infer<typeof AppConnectResponseSchema>
+
 // ─── Categories ─────────────────────────────────────────────────────────────
 
 /**

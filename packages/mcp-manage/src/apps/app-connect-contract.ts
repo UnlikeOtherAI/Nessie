@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type {
   AppConnectionStatus,
+  AppConnectResponse,
   AppDetailRecord,
   AuthorizedActionContext,
   McpCatalogAuthMethod,
@@ -14,12 +15,7 @@ import type { McpUrlSafetyOptions } from '../mcp-security.js'
 import type { SecretResolver } from '../secret-resolver.js'
 import type { discoverMcpEndpoint } from '../discovery.js'
 
-/** The three decisions the Connect flow can return to its caller. */
-export type AppConnectOutcome =
-  | { status: 'connected'; connectionId: string }
-  | { status: 'authorize'; connectionId: string; authorizationUrl: string }
-  | { status: 'needs_secret'; connectionId: string }
-  | { status: 'needs_client'; connectionId: string; redirectUri: string; clientSecretRequired: boolean }
+export type AppConnectOutcome = AppConnectResponse
 
 /** Dependencies shared by connect, reconnect, and custom-server connection. */
 export type AppConnectContext = {

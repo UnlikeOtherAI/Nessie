@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Synthetic provider consent</title><style>
+body{font:16px system-ui;background:#f5f6f8;color:#18202d;margin:0;padding:28px}main{max-width:480px;margin:40px auto;background:white;padding:24px;border-radius:12px}button{padding:12px 20px;margin:8px 8px 0 0;font:inherit}
+</style></head><body><main><h1>Connect Research CRM</h1><p>Local consent fixture · no provider or customer account.</p>
+<p>Allow Nessie to use your synthetic research account?</p><button id="allow">Allow</button><button id="decline">Decline</button></main>
+<script>
+function finish(ok){window.opener?.__ownClientFixture?.authorize(ok);window.opener?.postMessage({source:'nessie',kind:'mcp-oauth',ok},location.origin);window.close()}
+document.querySelector('#allow').onclick=()=>finish(true);document.querySelector('#decline').onclick=()=>finish(false)
+</script></body></html>
