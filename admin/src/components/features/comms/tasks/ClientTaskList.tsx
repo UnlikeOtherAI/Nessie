@@ -58,7 +58,7 @@ export const ClientTaskList = ({ reference, rows }: { reference?: ClientTaskRefe
       {reference ? <Link className="admin-button admin-button-primary" to={clientTaskCreatePath(reference)}>
         {t('tasks.add')}</Link> : null}
     </div>
-    <QueryState query={rows.query} loadingLabel={t('loading')} errorLabel={t('tasks.loadFailed')}>
+    <QueryState query={rows.query} loadingLabel={t('tasks.loading')} errorLabel={t('tasks.loadFailed')}>
       {() => <DataTable expandable={false} label={t('tasks.title')} rows={rows.items}
         rowKey={item => item.task.id} onRowClick={item => void navigate(clientTaskPath(item.task.id))}
         empty={<p>{t(reference ? 'tasks.emptyRecord' : 'tasks.empty')}</p>}

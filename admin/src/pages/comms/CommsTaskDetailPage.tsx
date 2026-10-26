@@ -68,7 +68,7 @@ export const CommsTaskDetailPage = () => {
         {record.data?.record.displayName ?? item?.clientLabel ?? t('tasks.openRecord')}</Link> : null}
       {write.isError ? <Notice tone="danger">{t('tasks.saveFailed')}</Notice> : null}
       {isNew && !ref ? <p>{t('tasks.createHint')}</p> : null}
-      {!isNew ? <QueryState query={taskQuery} loadingLabel={t('loading')} errorLabel={t('tasks.loadFailed')}>
+      {!isNew ? <QueryState query={taskQuery} loadingLabel={t('tasks.loading')} errorLabel={t('tasks.loadFailed')}>
         {() => item ? <div className="grid gap-2">
           <p>{t('tasks.assignee')}: {item.task.assigneeName}</p>
           <p>{t('tasks.due')}: {item.task.dueDate ? new Date(item.task.dueDate).toLocaleString() : '—'}</p>

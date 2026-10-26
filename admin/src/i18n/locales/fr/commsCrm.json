@@ -1144,6 +1144,7 @@
       "awaiting_approval": "En attente d’approbation"
     },
     "timezone": "Heures affichées dans le fuseau {{timezone}}",
-    "reminderTime": "Heure du rappel"
+    "reminderTime": "Heure du rappel",
+    "loading": "Chargement des tâches…"
   }
 }
