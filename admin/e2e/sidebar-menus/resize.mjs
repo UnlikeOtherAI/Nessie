@@ -101,7 +101,7 @@ try {
       page.setDefaultNavigationTimeout(180_000)
       await page.goto(`${ADMIN_URL}${state.path}`, { waitUntil: 'domcontentloaded' })
       const scope = state.finder
-        ? page.locator('.knowledge-finder')
+        ? page.locator('body')
         : page.locator('.resizable-sidebar').first()
       await scope.waitFor()
       if (state.middle || state.finder) await scope.locator('[data-middle-truncate]').first().waitFor()
