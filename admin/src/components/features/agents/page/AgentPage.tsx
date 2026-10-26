@@ -186,7 +186,8 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
         canEdit={canEdit}
         funding={funding.data}
         instructionsReadable={instructionsReadable}
-        {...(instructionsReadable && documents.data?.coreDocuments ? { coreDocuments: documents.data.coreDocuments } : {})}
+        {...(instructionsReadable && documents.data?.coreDocuments
+          ? { coreDocuments: documents.data.coreDocuments } : {})}
         {...(builtIn ? {} : { documents })}
         key={`${agent.id}:${instructionsReadable ? 'ready' : 'unavailable'}`}
         onBack={onBack}
