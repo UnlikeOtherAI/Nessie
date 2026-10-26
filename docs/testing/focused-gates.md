@@ -622,6 +622,12 @@ agent, foreign-team refusal, copied authority and revoked custody without local
 membership mirrors. Browser permission remains the existing Browser switch in
 the agent's Access tab; connection keys live in Apps and connections → Cloud browser
 and the company/team Cloud browsers section of Company connections.
+Local headless `node admin/e2e/agent-browser-access/run.mjs` checks Settings →
+Access, a real protected browser grant and its persistence after reload, and the
+selected team's editable password-style key field at 1280 and 390 pixels. Export
+a dedicated migrated `DATABASE_URL`, fixed worktree ports, `CHROMIUM_PATH` when
+needed and an external `AGENT_BROWSER_EVIDENCE` directory. It creates no provider
+session and does not submit a Browserbase key. This browser journey never runs in CI.
 
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
 
