@@ -111,3 +111,79 @@ test('blank Word paragraphs and whitespace-only files report no extracted text',
     assert.equal(messages.at(-1)!.kind, 'done')
   }
 })
+
+test('streamed spreadsheet values preserve sparse columns, sheet order, rich strings, cached formulas and Unicode', async () => {
+  const { spreadsheetParts, spreadsheetZip } = await import('./spreadsheet-fixture.js')
+  const parts = spreadsheetParts(`<row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="inlineStr"><is>
+    <r><t>Český </t></r><r><t>😀 &amp; &quot;quotes&quot;</t></r></is></c></row>
+    <row r="3"><c r="A3"><f>1+2</f><v>3</v></c><c r="B3" t="b"><v>1</v></c>
+    <c r="D3" t="s"><v>1</v></c></row>`,
+  '<si><r><t>first,</t></r><r><t>value</t></r><rPh><t>ignore phonetics</t></rPh></si><si><t>_x005F_x000A_</t></si>')
+  const messages = await collect(spreadsheetZip(parts), 'sample.xlsx')
+  const output = messages.flatMap(message => message.kind === 'sections' ? message.sections.map(s => s.text) : []).join('')
+  assert.equal(output, '# Česká data\n"first,value",,"Český 😀 & ""quotes""",\n,,,\n3,TRUE,,_x000A_\n\n')
+  assert.doesNotMatch(output, /1\+2|ignore phonetics/)
+})
+
+test('spreadsheet batches survive interruption and replay to exactly the same Unicode section prefix', async () => {
+  const { spreadsheetParts, spreadsheetZip } = await import('./spreadsheet-fixture.js')
+  const rows = Array.from({ length: 5000 }, (_, index) => `<row r="${index + 1}"><c r="A${index + 1}" t="inlineStr">
+    <is><t>řádek ${index} 😀 ${'data'.repeat(12)}</t></is></c></row>`).join('')
+  const bytes = spreadsheetZip(spreadsheetParts(rows))
+  const all = (await collect(bytes, 'many.xlsx')).flatMap(message => message.kind === 'sections' ? message.sections : [])
+  let saved = 0
+  await assert.rejects(readDocumentInSections({ bytes, filename: 'many.xlsx', mime: 'application/octet-stream',
+    startPage: 0, skipSections: 0 }, async message => {
+    if (message.kind !== 'sections') return
+    assert.ok(message.sections.length <= 20)
+    saved += message.sections.length
+    if (saved >= 21) throw new Error('Simulated acknowledged-prefix interruption')
+  }), /Simulated acknowledged-prefix/)
+  assert.ok(saved < all.length, 'usable sections must be delivered before the whole worksheet is finished')
+  const remaining = (await collect(bytes, 'many.xlsx', 0, saved))
+    .flatMap(message => message.kind === 'sections' ? message.sections : [])
+  assert.deepEqual(remaining, all.slice(saved))
+  assert.equal(all[0]!.end, 6000)
+  assert.equal(all.at(-1)!.index, all.length - 1)
+})
+
+test('spreadsheet readers refuse duplicate paths, DOCTYPE, invalid string indexes and oversized XML tokens', async () => {
+  const { spreadsheetParts, spreadsheetZip } = await import('./spreadsheet-fixture.js')
+  const cases = [
+    [...spreadsheetParts(''), ['xl/workbook.xml', '<invalid/>'] as [string, string]],
+    spreadsheetParts('<!DOCTYPE row [<!ENTITY x "unsafe">]><row r="1"/>'),
+    spreadsheetParts('<row r="1"><c r="A1" t="s"><v>999</v></c></row>'),
+    spreadsheetParts(`<row r="1"><c r="A1" t="inlineStr"><is><t>${'x'.repeat(140_000)}</t></is></c></row>`),
+  ]
+  for (const parts of cases) await assert.rejects(collect(spreadsheetZip(parts), 'invalid.xlsx'),
+    /unsafe|DOCTYPE|Invalid spreadsheet string index|processing limit/)
+})
+
+test('scratch files are outside the checkout and removed after success, rejection and abort', async () => {
+  const { access, readdir } = await import('node:fs/promises')
+  const { dirname } = await import('node:path')
+  const { tmpdir } = await import('node:os')
+  const { withDocumentFile } = await import('../src/documents/source.js')
+  let path = ''
+  await withDocumentFile(Readable.from([Buffer.from('source')]), 100, async value => {
+    path = value
+    assert.ok(value.startsWith(tmpdir()))
+    assert.equal((await readFile(value)).toString(), 'source')
+  })
+  await assert.rejects(access(dirname(path)))
+  await assert.rejects(withDocumentFile(Readable.from([Buffer.from('source')]), 100, async value => {
+    path = value
+    throw new Error('Commit failed')
+  }), /Commit failed/)
+  await assert.rejects(access(dirname(path)))
+  const abort = new AbortController()
+  await assert.rejects(withDocumentFile(Readable.from([Buffer.from('source')]), 100, async value => {
+    path = value
+    await readDocumentInSections({ path, filename: 'source.txt', mime: 'text/plain', startPage: 0, skipSections: 0 },
+      async () => { abort.abort(new Error('Stop preparation')) }, abort.signal)
+  }, abort.signal), /Stop preparation/)
+  await assert.rejects(access(dirname(path)))
+  const before = (await readdir(tmpdir())).filter(name => name.startsWith('nessie-document-')).sort()
+  await assert.rejects(withDocumentFile(Readable.from([Buffer.alloc(9)]), 8, async () => undefined), /extraction limit/)
+  assert.deepEqual((await readdir(tmpdir())).filter(name => name.startsWith('nessie-document-')).sort(), before)
+})
