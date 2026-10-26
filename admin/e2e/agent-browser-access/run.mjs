@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { call, seedTeam } from '../navigation/lib/seed.mjs'
+import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
+
+// The HTTP regression owns UOA original custody. This local, headless journey
+// owns the existing Settings → Access control and the team key-form doorway.
+const evidence = process.env.AGENT_BROWSER_EVIDENCE
+assert.ok(evidence, 'AGENT_BROWSER_EVIDENCE must name an external evidence directory')
+await mkdir(evidence, { recursive: true })
+await assertFreshServersAvailable()
+const api = await startApi({ reuseExisting: false })
+let admin
+let browser
+try {
+  admin = await startAdmin({ reuseExisting: false })
+  assert.ok((await (await fetch(ADMIN_URL)).text()).includes('/@vite/client'))
+  browser = await launchBrowser()
+  const seed = await seedTeam(api)
+  const agent = await call('/api/agents', { token: seed.token, method: 'POST',
+    body: { name: 'The Sales Guy', role: 'Sales research', visibility: 'team' } })
+  const me = await call('/api/auth/me', { token: seed.token })
+  for (const [device, width, height] of [['desktop', 1280, 900], ['phone', 390, 844]]) {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height } })
+    await context.addInitScript(token => {
+      localStorage.setItem('nessie.admin.token', token)
+      localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token }))
+    }, seed.token)
+    const page = await context.newPage()
+    page.setDefaultTimeout(60_000)
+    page.setDefaultNavigationTimeout(180_000)
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    const capture = name => page.screenshot({ path: resolve(evidence, `${device}-${name}.png`) })
+    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=settings`)
+    await page.getByTestId('agent-tab-settings').waitFor()
+    await capture('agent-settings')
+    await page.getByRole('tab', { name: 'Access', exact: true }).click()
+    const toggle = page.getByRole('switch', { name: 'Browser', exact: true })
+    await toggle.waitFor()
+    await page.waitForFunction(() => !document.querySelector('[role="switch"][aria-label="Browser"]')?.disabled)
+    assert.equal(await toggle.getAttribute('aria-checked'), 'false')
+    await toggle.scrollIntoViewIfNeeded()
+    await capture('agent-browser-off')
+    const save = page.waitForResponse(response => response.request().method() === 'PATCH'
+      && response.url().includes(`/policy-targets/${agent.id}`))
+    await toggle.click()
+    assert.ok((await save).ok(), 'the protected browser grant saves through the real API')
+    await page.reload()
+    await toggle.waitFor()
+    assert.equal(await toggle.getAttribute('aria-checked'), 'true', 'the browser grant survives reload')
+    await toggle.scrollIntoViewIfNeeded()
+    await capture('agent-browser-on')
+    await toggle.click()
+    await page.waitForFunction(() => document.querySelector('[role="switch"][aria-label="Browser"]')
+      ?.getAttribute('aria-checked') === 'false')
+
+    await page.goto(`${ADMIN_URL}/admin/connections?scope=${encodeURIComponent(`team:${me.context.teamId}`)}`)
+    const key = page.getByLabel('API key', { exact: false })
+    await key.waitFor()
+    assert.equal(await key.getAttribute('type'), 'password')
+    assert.ok(await key.isEnabled(), 'the selected team has an editable key field')
+    await key.scrollIntoViewIfNeeded()
+    await capture('team-browser-key')
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  console.log(`Agent browser permissions and team key doorway passed: ${evidence}`)
+} finally {
+  await browser?.close()
+  await stopProcess(admin)
+  await stopProcess(api)
+}
