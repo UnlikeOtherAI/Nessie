@@ -3,10 +3,11 @@ import { SiteAgentEmbedConfigSchema } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { siteAgentKeys } from './keys'
 
-export const useSiteAgentEmbedConfig = (publicId: string, enabled: boolean) => {
+export const useSiteAgentEmbedConfig = (publicId: string, enabled: boolean, hostOrigin?: string | null) => {
   const api = useApiClient()
-  return useQuery({ queryKey: siteAgentKeys.embed(publicId), enabled, retry: false,
-    queryFn: () => api.get(`/api/site-agent/embed/${encodeURIComponent(publicId)}/config`, SiteAgentEmbedConfigSchema) })
+  return useQuery({ queryKey: siteAgentKeys.embed(publicId, hostOrigin), enabled, retry: false,
+    queryFn: () => api.get(`/api/site-agent/embed/${encodeURIComponent(publicId)}/config`
+      + (hostOrigin ? `?origin=${encodeURIComponent(hostOrigin)}` : ''), SiteAgentEmbedConfigSchema) })
 }
 
 export const issueSiteAgentSessionHandoff = async (api: Pick<import('@nessie/client-core').ApiClient, 'post'>,

@@ -35,9 +35,11 @@ const documentPolicies = documentLocations.map((location) => readNginxDocumentPo
   upstream_http_x_nessie_frame_ancestor: '',
 }))
 
-test('announcement frames have one exact provider origin beside existing local document previews', () => {
+test('frames admit only the canonical helper and announcement provider beside local previews', () => {
   for (const policy of documentPolicies) {
-    assert.deepEqual(policy.directives.get('frame-src'), ["'self'", 'blob:', 'https://www.youtube-nocookie.com'])
+    assert.deepEqual(policy.directives.get('frame-src'), [
+      "'self'", 'blob:', 'https://nessie.works', 'https://www.youtube-nocookie.com',
+    ])
   }
 })
 
@@ -58,7 +60,7 @@ test('both ordinary admin document owners deny framing with enforcing always hea
   }
 })
 
-test('the embed document allows only the current registration origin and defaults to no ancestors', () => {
+test('the embed document allows only the admitted parent and defaults to no ancestors', () => {
   const embed = documentPolicies[2]
   assert.equal(embed.headers.has('x-frame-options'), false)
   assert.equal(embed.headers.get('content-security-policy')?.always, true)
@@ -67,11 +69,14 @@ test('the embed document allows only the current registration origin and default
   assert.deepEqual(nginxDirectives(embed.location, 'auth_request_set'), [
     ['$site_agent_ancestor', '$upstream_http_x_nessie_frame_ancestor'],
   ])
-  assert.deepEqual(nginxDirectives(embed.location, 'set'), [['$site_agent_public_id', '$1']])
+  assert.deepEqual(nginxDirectives(embed.location, 'set'), [
+    ['$site_agent_public_id', '$1'], ['$site_agent_host_origin', '$arg_hostOrigin'],
+  ])
   // Serve this file in the approved location; an internal redirect to
   // = /index.html would reinstall the ordinary DENY headers.
   assert.deepEqual(nginxDirectives(embed.location, 'try_files'), [['/index.html', '=404']])
-  for (const origin of ['https://shop.example.test', 'https://replacement.example.test:8443']) {
+  for (const origin of ['https://nessie.works', 'https://acme.nessie.works',
+    'https://shop.example.test', 'https://replacement.example.test:8443']) {
     const approved = readNginxDocumentPolicy(adminConf, documentLocations[2], {
       upstream_http_x_nessie_frame_ancestor: origin,
     })
@@ -83,7 +88,7 @@ test('the embed document allows only the current registration origin and default
   assert.deepEqual(nginxDirectives(subrequest, 'internal'), [[]])
   assert.deepEqual(nginxDirectives(subrequest, 'set'), [['$site_agent_api', 'http://nessie-api:5554']])
   assert.deepEqual(nginxDirectives(subrequest, 'proxy_pass'), [
-    ['$site_agent_api/api/site-agent/frame-policy/$site_agent_public_id'],
+    ['$site_agent_api/api/site-agent/frame-policy/$site_agent_public_id?origin=$site_agent_host_origin'],
   ])
   assert.deepEqual(nginxDirectives(subrequest, 'proxy_pass_request_body'), [['off']])
   assert.deepEqual(nginxDirectives(subrequest, 'proxy_set_header'), [

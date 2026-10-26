@@ -193,6 +193,16 @@ explicit `page_inspect` result and requires a React-controlled field update plus
 a normal reply in three rounds. It also checks mutation/unobserved-ref refusal and
 epoch retirement; see [the pilot guide](site-agent-pilot.md). Its unit policy cases
 are included in the admin's existing `test:site-agents` gate.
+Helper availability and origin recovery use API `test:helper-drawer` through
+Turbo and the existing admin `test:site-agents`/`test:ui:site-agents` gates.
+The admin gate includes entry-document CSP and facade query-key invariants.
+`site-agent-surface.test.ts` verifies canonical/tenant origins, unrelated-site
+refusal, tombstones, bootstrap and exact frame policy. The local
+`test:e2e:helper-availability` journey covers header entry, loading, refusal,
+Retry and recovered Chat with and without written Help at 1280 and 390 px.
+`node scripts/check-site-agent-frame-policy.mjs` verifies the actual Nginx
+parent-origin forwarding and canonical-frame CSP. These browser checks stay out
+of CI; the API's ordinary test suite includes the origin regression.
 Help/Chat presentation must preserve its page epoch and action outcome while the
 hidden frame finishes. A real same-path content query must retire both. The SDK's
 ordinary unit gate covers synchronous history-URL retirement, root-change retirement
