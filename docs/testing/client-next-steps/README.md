@@ -7,8 +7,8 @@ These captures use synthetic Harbour Workshop, Alex Example and Maya Example
 fixtures. They contain no production CRM data. Chromium ran headless on Maxis
 at 1280 × 900 and 390 × 900, with Europe/London timezone and the same theme.
 The Before app source is `cd765186b1219bb4d37e3b204eda28eb92484c19`; the After
-source is `4cd077041569ec9f153ce68391fae97ca14b5201` (Task UI at
-`4a6f8d05750a96641608996cf31f20c52cbc7965`). The base was checked out in the
+source is `3859fcb0e86533d575f3ccde30827c2b9f87d014` (Task UI at
+`87efd78c94`). The base was checked out in the
 owned QA worktree and its browser dependencies built from that revision.
 
 ## Journey and screenshot inventory
@@ -40,6 +40,7 @@ Embed every applicable image in the final PR, with these state/device labels.
 | Tasks home: overdue | No prior equivalent | [After 1280](after/after-1280-overdue.png) | No prior equivalent | [After 390](after/after-390-overdue.png) |
 | Tasks home: one assignee | No prior equivalent | [After 1280](after/after-1280-assignee.png) | No prior equivalent | [After 390](after/after-390-assignee.png) |
 | Completed Task and history | No prior equivalent | [After 1280](after/after-1280-completed-history.png) | No prior equivalent | [After 390](after/after-390-completed-history.png) |
+| Failed Task and history | No prior equivalent | [After 1280](after/after-1280-failed-history.png) | No prior equivalent | [After 390](after/after-390-failed-history.png) |
 | Tasks home: history | No prior equivalent | [After 1280](after/after-1280-history-list.png) | No prior equivalent | [After 390](after/after-390-history-list.png) |
 | Saved Task without reminder | No prior equivalent | [After 1280](after/after-1280-saved-no-reminder.png) | No prior equivalent | [After 390](after/after-390-saved-no-reminder.png) |
 | Filtered empty page with Next | No prior equivalent | [After 1280](after/after-1280-empty-page-with-next.png) | No prior equivalent | [After 390](after/after-390-empty-page-with-next.png) |
@@ -77,8 +78,7 @@ PostgreSQL queue and alert storage are real. It proves that pipeline’s contrac
 it does not prove live-provider language reasoning or signed-in production.
 No SMS, email or customer message is sent. No HubSpot record is changed.
 
-The final affected-package typecheck gate passed 42 Turbo tasks. A later phone
-row change passed the admin’s 13-task typecheck gate. Scoped ESLint, translation,
+The final affected-package typecheck gate passed 42 Turbo tasks. The final phone row and closed-status changes passed the admin’s 13-task typecheck gate. Scoped ESLint, translation,
 navigation, test-glob and migration checks passed. Native inputs are unchanged.
 
 The existing `test:e2e:crm-records` journey also passed all four synthetic
