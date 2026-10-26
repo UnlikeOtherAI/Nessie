@@ -21,8 +21,18 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('/@vite/client'))
   browser = await launchBrowser()
   const seed = await seedTeam(api)
-  const agent = await call('/api/agents', { token: seed.token, method: 'POST',
-    body: { name: 'The Sales Guy', role: 'Sales research', visibility: 'team' } })
+  const agents = await call('/api/agents', { token: seed.token })
+  const agent = agents.find(row => row.name === 'The Sales Guy')
+    ?? await call('/api/agents', { token: seed.token, method: 'POST',
+      body: { name: 'The Sales Guy', role: 'Sales research', visibility: 'team' } })
+  if (agent.browserEnabled) {
+    const tools = await call('/api/mcp/tools', { token: seed.token })
+    const entry = tools.find(row => row.toolId === 'browser_open')
+    assert.ok(entry)
+    await call(`/api/mcp/tools/${entry.id}/policy-targets/${agent.id}`, {
+      token: seed.token, method: 'PATCH', body: { enabled: false },
+    })
+  }
   const me = await call('/api/auth/me', { token: seed.token })
   for (const [device, width, height] of [['desktop', 1280, 900], ['phone', 390, 844]]) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height } })
@@ -40,7 +50,7 @@ try {
     await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=settings`)
     await page.getByTestId('agent-tab-settings').waitFor()
     await capture('agent-settings')
-    await page.getByRole('radio', { name: 'Access', exact: true }).click()
+    await page.getByRole('tab', { name: 'Access', exact: true }).click()
     const toggle = page.getByRole('switch', { name: 'Browser', exact: true })
     await toggle.waitFor()
     await page.waitForFunction(() => !document.querySelector('[role="switch"][aria-label="Browser"]')?.disabled)
