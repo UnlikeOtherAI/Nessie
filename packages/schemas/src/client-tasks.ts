@@ -28,7 +28,11 @@ export const ClientTaskQuerySchema = z.object({
   provider: z.enum(['deepcrm', 'hubspot']).optional(),
   objectId: z.string().min(1).max(200).optional(), recordId: z.string().min(1).max(200).optional(),
 }).merge(PaginationParamsSchema).strict()
+export const ClientTaskSearchSchema = z.object({ query: z.string().trim().min(1).max(200),
+  kind: z.enum(['business', 'person', 'location', 'record']).default('business'),
+  objectId: z.string().min(1).max(200).optional() }).strict()
 export const ClientTasksAgentActionSchema = z.discriminatedUnion('operation', [
+  z.object({ operation: z.literal('client_task_search'), search: ClientTaskSearchSchema }).strict(),
   z.object({ operation: z.literal('client_task_read'), taskId: z.string().uuid() }).strict(),
   z.object({ operation: z.literal('client_task_people') }).strict(),
   z.object({ operation: z.literal('client_tasks_list'), query: ClientTaskQuerySchema }).strict(),

@@ -5,7 +5,7 @@ import { ClientTaskClosedError, createProjectTask, projectTaskVisibilityFor } fr
 import { ClientTaskReferenceSchema, TaskRecordSchema, type AuthorizedActionContext,
   type ClientTaskReference, type ClientTaskCreateSchema, type ClientTaskChangeSchema,
   encodeKeysetCursor, decodeKeysetCursor, resolvePageLimit,
-  type ClientTaskQuerySchema, type TaskEventOrigin } from '@nessie/schemas'
+  type ClientTaskQuerySchema, type ClientTaskSearchSchema, type TaskEventOrigin } from '@nessie/schemas'
 import type { z } from 'zod'
 import type { RouteDeps } from '../../routes/types.js'
 import { createCrmRecordService } from './crm-records/service.js'
@@ -154,5 +154,19 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
       throw error
     }
   }
-  return { people, reference, read, list, create, change }
+  const search = async (actor: AuthorizedActionContext, input: z.infer<typeof ClientTaskSearchSchema>) => {
+    if (!actor.tenant.teamId) throw notFound()
+    if (input.kind === 'record' && !input.objectId) throw new CrmRecordError(400, 'CRM_OBJECT_REQUIRED')
+    const page = await crm.list(actor, input.kind === 'business' ? 'businesses'
+      : input.kind === 'person' ? 'contacts' : 'objects', {
+      teamId: actor.tenant.teamId, query: input.query, limit: 25,
+      ...(input.kind === 'location' ? { role: 'location' as const } : {}),
+      ...(input.objectId ? { objectId: input.objectId } : {}),
+    })
+    if (page.scopes.some(scope => scope.status !== 'ready')) throw new CrmRecordError(503, 'CRM_UNAVAILABLE')
+    return { records: page.records.map(record => ({ label: record.displayName,
+      reference: { provider: record.provider, teamId: record.teamId,
+        objectId: record.objectId, recordId: record.id } })), nextCursor: page.nextCursor }
+  }
+  return { people, search, reference, read, list, create, change }
 }
