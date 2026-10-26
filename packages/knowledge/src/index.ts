@@ -36,10 +36,12 @@ export {
 export {
   CORE_DOCUMENT_ROLES,
   CoreDocumentIntegrityError,
+  CoreDocumentArchivedError,
   coreDocumentFilename,
   isAgentCoreDocumentPage,
   loadActiveAgentCoreDocuments,
 } from './agent-core-documents.js'
+export { restoreArchivedAgentCoreDocument } from './agent-core-restore.js'
 export { CORE_DOCUMENT_FILENAMES } from './agent-core-contract.js'
 export { migrateAgentCoreDocuments, updateAgentCoreDocuments } from './agent-core-migration.js'
 export {

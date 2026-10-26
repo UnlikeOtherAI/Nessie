@@ -1,0 +1,127 @@
+{
+  "sourceRevision": "483a1cd044577d389ae346e5b4d22aa60f5e7cab",
+  "label": "before",
+  "baseRevision": "483a1cd044577d389ae346e5b4d22aa60f5e7cab",
+  "captures": [
+    {
+      "width": 1280,
+      "state": "loading",
+      "file": "before-1280-loading.png"
+    },
+    {
+      "width": 1280,
+      "state": "required-file",
+      "file": "before-1280-required-file.png"
+    },
+    {
+      "width": 1280,
+      "state": "about",
+      "file": "before-1280-about.png"
+    },
+    {
+      "width": 1280,
+      "state": "memories",
+      "file": "before-1280-memories.png"
+    },
+    {
+      "width": 1280,
+      "state": "skills",
+      "file": "before-1280-skills.png"
+    },
+    {
+      "width": 1280,
+      "state": "access",
+      "file": "before-1280-access.png"
+    },
+    {
+      "width": 1280,
+      "state": "todos",
+      "file": "before-1280-todos.png"
+    },
+    {
+      "width": 1280,
+      "state": "sub-agents",
+      "file": "before-1280-sub-agents.png"
+    },
+    {
+      "width": 1280,
+      "state": "schedule",
+      "file": "before-1280-schedule.png"
+    },
+    {
+      "width": 1280,
+      "state": "settings",
+      "file": "before-1280-settings.png"
+    },
+    {
+      "width": 1280,
+      "state": "activity",
+      "file": "before-1280-activity.png"
+    },
+    {
+      "width": 1280,
+      "state": "restore-unavailable",
+      "file": "before-1280-restore-unavailable.png"
+    },
+    {
+      "width": 390,
+      "state": "loading",
+      "file": "before-390-loading.png"
+    },
+    {
+      "width": 390,
+      "state": "required-file",
+      "file": "before-390-required-file.png"
+    },
+    {
+      "width": 390,
+      "state": "about",
+      "file": "before-390-about.png"
+    },
+    {
+      "width": 390,
+      "state": "memories",
+      "file": "before-390-memories.png"
+    },
+    {
+      "width": 390,
+      "state": "skills",
+      "file": "before-390-skills.png"
+    },
+    {
+      "width": 390,
+      "state": "access",
+      "file": "before-390-access.png"
+    },
+    {
+      "width": 390,
+      "state": "todos",
+      "file": "before-390-todos.png"
+    },
+    {
+      "width": 390,
+      "state": "sub-agents",
+      "file": "before-390-sub-agents.png"
+    },
+    {
+      "width": 390,
+      "state": "schedule",
+      "file": "before-390-schedule.png"
+    },
+    {
+      "width": 390,
+      "state": "settings",
+      "file": "before-390-settings.png"
+    },
+    {
+      "width": 390,
+      "state": "activity",
+      "file": "before-390-activity.png"
+    },
+    {
+      "width": 390,
+      "state": "restore-unavailable",
+      "file": "before-390-restore-unavailable.png"
+    }
+  ]
+}

@@ -124,6 +124,11 @@ export const AgentChildSchema = z.object({
 })
 export type AgentChild = z.infer<typeof AgentChildSchema>
 
+export const RestoreAgentCoreDocumentBodySchema = z.object({
+  role: z.enum(['identity', 'working_rules']), pageId: z.string().uuid(),
+  expectedPublishedVersionId: z.string().uuid(),
+}).strict()
+
 export const AgentDocumentsResponseSchema = z.object({
   space: z.discriminatedUnion('canRead', [
     z.object({ canRead: z.literal(false) }),
@@ -133,9 +138,13 @@ export const AgentDocumentsResponseSchema = z.object({
       name: NonEmptyStringSchema,
     }),
   ]).nullable(),
-  core: z.object({
-    state: z.enum(['active', 'oversized']),
-  }).optional(),
+  core: z.discriminatedUnion('state', [
+    z.object({ state: z.enum(['active', 'oversized']) }),
+    z.object({ state: z.literal('restore_required'), canRestore: z.boolean(), files: z.array(z.object({
+      role: z.enum(['identity', 'working_rules']), pageId: z.string().uuid(),
+      versionId: z.string().uuid(), filename: z.enum(['AGENTS.md', 'personality.md']),
+    })).min(1) }),
+  ]).optional(),
   // The exact published core versions that the Designer and chat edit. They
   // are returned only after the normal agent-home/document read decision.
   coreDocuments: z.array(z.object({
