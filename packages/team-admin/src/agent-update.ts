@@ -381,6 +381,14 @@ export const updateAgentRecord = async (
         },
       },
     })
+    if (agent.name !== existing.name) {
+      // The existing space trigger publishes the same id-only directory hint
+      // as any folder rename, repairing mounted Finder/Latest/Recent readers.
+      await tx.knowledgeSpace.updateMany({
+        where: { ownerAgentId: agentId, organizationId: input.organizationId, deletedAt: null },
+        data: { name: `${agent.name} — Documents` },
+      })
+    }
     // The agent's definition is part of what a standing policy's author
     // agreed to: an edit of it pauses their machine access, whoever saved it.
     await suspendStandingPoliciesForAgentChangeInTransaction(tx, { actor: { userId: actor.userId }, agentId })

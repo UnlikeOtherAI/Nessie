@@ -139,7 +139,8 @@ export const registerAgentDocumentRoutes = (
           }
         : {}),
       space: {
-        ...reference,
+        id: space.id,
+        name: space.name,
         canRead: true,
       },
     }))

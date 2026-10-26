@@ -162,6 +162,7 @@
     "openConversationFailed": "No se pudo iniciar una conversación con este agente."
   },
   "instructions": {
+    "loadError": "No se pudieron cargar las instrucciones de este agente.",
     "allowed": "permitido",
     "checklists": "Listas de verificación",
     "checklistsDescription": "Tareas pendientes reutilizables con las que este agente puede trabajar; uno puede repetir en un horario.",

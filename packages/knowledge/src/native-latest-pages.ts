@@ -173,13 +173,14 @@ export const listNativeLatestPages = async (
            p.created_at AS "createdAt",
            p.updated_at AS "updatedAt",
            s.id AS "spaceId",
-           s.name AS "spaceName",
+           COALESCE(a.name || ' — Documents', s.name) AS "spaceName",
            s.metadata AS "spaceMetadata",
            s.owner_agent_id AS "ownerAgentId",
            s.project_id AS "spaceProjectId",
            pr.name AS "projectName"
     FROM knowledge_pages p
     JOIN knowledge_spaces s ON s.id = p.space_id
+    LEFT JOIN agents a ON a.id = s.owner_agent_id
     LEFT JOIN projects pr ON pr.id = s.project_id
     WHERE p.organization_id = ${input.organizationId}::uuid
       AND p.deleted_at IS NULL

@@ -1,17 +1,14 @@
 import { Readable } from 'node:stream'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { attributionFromActorContext, recordStorageTransferUsage } from '@nessie/runtime'
-import type { FileService } from '@nessie/runtime'
+import { attributionFromActorContext } from '@nessie/runtime'
 import {
   coreDocumentFilename,
   isAgentCoreDocumentPage,
   isMarkdownAttachment,
   MARKDOWN_IMPORT_MAX_BYTES,
 } from '@nessie/knowledge'
-import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { toAttachmentRecord } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { ZIP_LIST_MAX_BYTES, listZipEntries, readZipEntryText } from '../lib/zip.js'
@@ -29,8 +26,8 @@ import {
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
 import { enqueueKnowledgeExtract } from './knowledge-base-file-extract.js'
 import { sendAttachmentDownload, sendFileServiceError } from './uploads.js'
-import { canReadKnowledgeFileVersion } from './knowledge-base-file-access.js'
-import { registerKnowledgeDocumentContentRoutes } from './knowledge-document-content.js'
+import { registerKnowledgeBaseAttachmentRoutes } from './knowledge-base-attachments.js'
+import { registerKnowledgeStorageUsageRoutes } from './knowledge-storage-usage.js'
 
 const CreateFileNodeQuerySchema = z.object({
   parentPageId: z.string().uuid().optional(),
@@ -39,53 +36,14 @@ const CreateFileNodeQuerySchema = z.object({
 
 const ZipEntryQuerySchema = z.object({ path: z.string().min(1).max(4096) })
 
-const StorageUsageQuerySchema = z.object({
-  scopeType: z.enum(['organization', 'project', 'team', 'space', 'uploader']).default('organization'),
-  scopeId: z.string().uuid().optional(),
-})
-
-const usageScopeId = (
-  actorContext: AuthorizedActionContext,
-  scopeType: string,
-  scopeId: string | undefined,
-): string | null => {
-  if (scopeType === 'organization') return actorContext.tenant.organizationId
-  return scopeId ?? null
-}
-
-const readUsage = async (
-  fileService: FileService,
-  organizationId: string,
-  scopeType: string,
-  scopeId: string,
-): Promise<{ usedBytes: string; limitBytes: string | null }> => {
-  if (scopeType === 'project') {
-    const u = await fileService.currentUsage({ organizationId, projectId: scopeId })
-    return { usedBytes: u.usedBytes.toString(), limitBytes: u.limitBytes?.toString() ?? null }
-  }
-  if (scopeType === 'team') {
-    const u = await fileService.currentUsage({ organizationId, teamId: scopeId })
-    return { usedBytes: u.usedBytes.toString(), limitBytes: u.limitBytes?.toString() ?? null }
-  }
-  if (scopeType === 'space') {
-    const used = await fileService.usageForScope({ organizationId, spaceId: scopeId })
-    return { usedBytes: used.toString(), limitBytes: null }
-  }
-  if (scopeType === 'uploader') {
-    const used = await fileService.usageForScope({ organizationId, uploaderId: scopeId })
-    return { usedBytes: used.toString(), limitBytes: null }
-  }
-  const u = await fileService.currentUsage({ organizationId })
-  return { usedBytes: u.usedBytes.toString(), limitBytes: u.limitBytes?.toString() ?? null }
-}
-
 export const registerKnowledgeBaseFileRoutes = (
   app: FastifyInstance,
   deps: KnowledgeRouteDeps,
 ): void => {
+  registerKnowledgeBaseAttachmentRoutes(app, deps)
+  registerKnowledgeStorageUsageRoutes(app, deps)
   const { prisma, requireActorContext, fileService } = deps
   const { provider, buildViewer, accessSpace, accessPageSpace, canReadVersion } = createKnowledgeAccess(deps)
-  registerKnowledgeDocumentContentRoutes(app, deps)
 
   const canReadRequestedVersion = async (
     organizationId: string,
@@ -93,7 +51,9 @@ export const registerKnowledgeBaseFileRoutes = (
     pageId: string,
     versionId: string,
   ): Promise<boolean> => {
-    return canReadKnowledgeFileVersion({ provider, canReadVersion }, organizationId, viewer, pageId, versionId)
+    const version = (await provider.listVersions(organizationId, pageId))
+      .find((candidate) => candidate.id === versionId)
+    return version !== undefined && canReadVersion(viewer, version)
   }
 
   const requireFilePart = async (request: FastifyRequest, reply: FastifyReply) => {
@@ -374,7 +334,7 @@ export const registerKnowledgeBaseFileRoutes = (
     // or this upload's own when it matched the page — leave through FileService.
     if (releasedAttachmentId) {
       await fileService.delete(releasedAttachmentId, actorContext.tenant.organizationId,
-        attributionFromActorContext(actorContext))
+        attributionFromActorContext(actorContext), undefined, { onlyUnreferenced: true })
         .catch((error: unknown) => request.log.warn({ err: error, releasedAttachmentId }, 'released file bytes stayed'))
     }
     if (!markdownUpload && written.attachmentId === attachmentId) {
@@ -499,145 +459,5 @@ export const registerKnowledgeBaseFileRoutes = (
     return createApiResponse(result)
   })
 
-  // ─── List a page's drawer attachments ─────────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/attachments', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
-    if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
-    const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
-    if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
-    const attachments = await prisma.attachment.findMany({
-      where: { knowledgePageId: pageId, organizationId: actorContext.tenant.organizationId },
-      orderBy: { createdAt: 'asc' },
-    })
-    return createApiResponse(attachments.map(toAttachmentRecord))
-  })
 
-  // ─── Upload a drawer attachment to a page ─────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/attachments', async (request, reply) => {
-    const startedAt = Date.now()
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
-    if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
-    const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
-    if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'write', reply))) return reply
-
-    const file = await requireFilePart(request, reply)
-    if (!file) return reply
-    const mime = file.mimetype || 'application/octet-stream'
-    const filename = file.filename || 'upload.bin'
-
-    try {
-      const { attachment, bytesWritten } = await fileService.store({
-        attribution: attributionFromActorContext(actorContext),
-        organizationId: actorContext.tenant.organizationId,
-        uploaderId: actorContext.actor.actorId,
-        filename,
-        mime,
-        body: file.file,
-        knowledgePageId: pageId,
-        scope: { projectId: page.projectId, teamId: page.teamId, spaceId: page.spaceId },
-      })
-      if (file.file.truncated) {
-        await fileService.delete(
-          attachment.id,
-          actorContext.tenant.organizationId,
-          attributionFromActorContext(actorContext),
-        )
-        sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
-        return reply
-      }
-      void recordStorageTransferUsage(prisma, {
-        attribution: attributionFromActorContext(actorContext),
-        bytes: bytesWritten,
-        latencyMs: Date.now() - startedAt,
-        metadata: { attachmentId: attachment.id, source: 'api.kb.attachment' },
-        operation: 'upload',
-      }).catch(() => undefined)
-      return reply.code(201).send(createApiResponse(toAttachmentRecord(attachment)))
-    } catch (error) {
-      if (sendFileServiceError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  // ─── Download a page attachment ───────────────────────────────────────────
-  app.get('/api/knowledge-base/attachments/:attachmentId/download', async (request, reply) => {
-    const startedAt = Date.now()
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
-    if (!decision) return reply
-    const { attachmentId } = request.params as { attachmentId: string }
-    const row = await prisma.attachment.findUnique({ where: { id: attachmentId } })
-    if (!row?.knowledgePageId || row.organizationId !== actorContext.tenant.organizationId) {
-      return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
-    }
-    const page = await provider.getPage(actorContext.tenant.organizationId, row.knowledgePageId)
-    if (!page) return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
-    const download = await fileService.openDownload(
-      attachmentId,
-      actorContext.tenant.organizationId,
-    )
-    if (!download) {
-      return sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'Attachment bytes not found')
-    }
-    return sendAttachmentDownload(request, reply, download, {
-      attribution: attributionFromActorContext(actorContext),
-      prisma,
-      source: 'api.kb.attachment',
-      startedAt,
-    })
-  })
-
-  // ─── Delete a page attachment ─────────────────────────────────────────────
-  app.delete('/api/knowledge-base/attachments/:attachmentId', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
-    if (!decision) return reply
-    const { attachmentId } = request.params as { attachmentId: string }
-    const row = await prisma.attachment.findUnique({ where: { id: attachmentId } })
-    if (!row?.knowledgePageId || row.organizationId !== actorContext.tenant.organizationId) {
-      return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
-    }
-    const page = await provider.getPage(actorContext.tenant.organizationId, row.knowledgePageId)
-    if (!page) return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'write', reply))) return reply
-    await fileService.delete(
-      attachmentId,
-      actorContext.tenant.organizationId,
-      attributionFromActorContext(actorContext),
-      { projectId: page.projectId, teamId: page.teamId, spaceId: page.spaceId },
-    )
-    return reply.code(204).send()
-  })
-
-  // ─── Storage usage (reporting) ────────────────────────────────────────────
-  app.get('/api/knowledge-base/storage-usage', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const query = parseInput(StorageUsageQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_space', 'view')
-    if (!decision) return reply
-    const scopeType = query.scopeType ?? 'organization'
-    const scopeId = usageScopeId(actorContext, scopeType, query.scopeId)
-    if (!scopeId) {
-      return sendApiError(reply, 400, 'SCOPE_ID_REQUIRED', 'scopeId is required for this scope')
-    }
-    const usage = await readUsage(fileService, actorContext.tenant.organizationId, scopeType, scopeId)
-    return createApiResponse(usage)
-  })
 }
