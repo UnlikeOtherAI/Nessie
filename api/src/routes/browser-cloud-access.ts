@@ -319,6 +319,7 @@ export const loadViewableSession = async (
       agentName: null,
       canControl: await userMayClaimCloudBrowserSessionControl(prisma, {
         sessionId: session.id, teamId: selectedTeamId, userId: viewerId,
+        sourceActor: input.actorContext,
       }),
       viewerId,
     })
@@ -357,7 +358,8 @@ export const loadViewableSession = async (
 
   return viewableOf(session, {
     agentName: agent.name,
-    canControl: await userMayClaimCloudBrowserSessionControl(prisma, { sessionId: session.id, userId: viewerId }),
+    canControl: await userMayClaimCloudBrowserSessionControl(prisma, { sessionId: session.id, userId: viewerId,
+      teamId: input.actorContext.tenant.teamId, sourceActor: input.actorContext }),
     shared: browserSessionIsShared({
       agentVisibility: agent.visibility,
       principalUserId: session.agentBrowser?.principalUserId,
