@@ -78,8 +78,10 @@ instead of being acknowledged. The queue key is `client-task-reminder:<taskId>:<
 The handler locks the Task and rechecks generation, exact stored time,
 assignment, archive and terminal status before inserting one recipient-private
 `task_due` UserAlert. This is an in-app bell reminder, not an agent inference
-run, push notification or customer send. The alert opens Clients → Tasks for
-its assignee; normal alert reads recheck current recipient and team access.
+run, push notification or customer send. The alert opens the exact saved Task for its assignee. Its bell row stays
+generic: no task title, body or CRM label is hydrated. Normal alert reads
+recheck recipient/team access, and the destination repeats Task and current
+CRM record admission before revealing details.
 
 Rescheduling retires earlier unread task reminders. Old queue rows remain
 intact and settle harmlessly when their generation no longer applies.
@@ -101,7 +103,14 @@ migrated `DATABASE_URL`; export the standard hosted test encryption ring.
 The API gate checks saved Task/queue/alert rows, rescheduling and cancellation
 fences, selected-team assignment/read boundaries, CRM availability and optional
 reasons. Worker tests check the agent's exact structured request and stable
-run/tool-call idempotency key. They do not by themselves prove model reasoning.
+run/tool-call idempotency key. `test:client-tasks-chat` exercises ordinary
+human messages through scripted inference, real tool dispatch, the internal
+HTTP transport, actual API sponsor admission and PostgreSQL. It resolves a
+company name and assignee from admitted tool results without any outbound
+endpoint, creates a project-owned Task, reschedules with and without a new
+reminder, cancels without a reason, and reads back saved state. It checks
+stale-generation suppression, delivery and durable queue receipts. This
+proves the pipeline contract, not live-provider language interpretation.
 The local headless `@nessie/admin test:e2e:client-tasks` journey uses synthetic
 intercepted CRM/task responses at desktop and phone sizes. Live model and
 signed-in production acceptance must be reported separately from those fixtures.
