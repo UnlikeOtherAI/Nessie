@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { processSmsReceipt } from '@nessie/team-admin'
+import { captureSmsReceipt, processSmsReceipt } from '@nessie/team-admin'
 import { createSmsApiFixture } from './sms-api-fixture.js'
 
 test('signed branded and short-code messages are readable by the allocated team; unknown destinations are refused',
@@ -45,6 +45,14 @@ test('signed branded and short-code messages are readable by the allocated team;
         assert.equal((await post(unknown)).statusCode, 404)
         assert.equal(await f.prisma.smsReceipt.count({ where: { messageSid: unknown.MessageSid } }), 0)
       }
+      // Replaying a historical ordinary-number denial must not make a new UOA
+      // request with a changed scope or promote that original verdict.
+      const fields = { AccountSid: f.number.accountSid, MessageSid: 'SM' + randomUUID().replaceAll('-', ''),
+        From: '+447700900456', To: f.number.number, Body: 'Synthetic retry', NumMedia: '0' }
+      const id = await captureSmsReceipt(f.prisma, { kind: 'inbound', accountSid: f.number.accountSid,
+        allocationId: f.allocation.id, fields, readInboundCreation: async () => new Date() })
+      assert.equal((await post(fields)).statusCode, 200)
+      assert.equal((await f.prisma.smsReceipt.findUniqueOrThrow({ where: { id } })).senderAdmissionStatus, 'denied')
       const unauthenticated = await f.app.inject({ url: '/api/comms/conversations?view=all' })
       assert.equal(unauthenticated.statusCode, 401)
     } finally { await f.close() }
