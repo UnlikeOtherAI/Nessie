@@ -13,6 +13,7 @@ await mkdir(evidence, { recursive: true })
 process.env.NESSIE_AGENT_SETUP_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false })
 let browser
+let activePage
 const agent = '71000000-0000-4000-8000-000000000005'
 const profile = `/admin/agents/${agent}`
 const documents = `/knowledge-base/agents/${agent}`
@@ -22,6 +23,7 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', locale: 'en-GB' })
     const page = await context.newPage()
+    activePage = page
     page.setDefaultTimeout(45_000)
     page.setDefaultNavigationTimeout(180_000)
     const errors = []
@@ -101,6 +103,13 @@ try {
     await context.close()
   }
   console.log(`Agent memory profile ${phase} proof passed: ${evidence}`)
+} catch (error) {
+  console.error(server.output())
+  if (activePage && !activePage.isClosed()) {
+    console.error(await activePage.locator('body').innerText())
+    await activePage.screenshot({ path: resolve(evidence, `${phase}-failure.png`) })
+  }
+  throw error
 } finally {
   await browser?.close()
   await stopProcess(server)
