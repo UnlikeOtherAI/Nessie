@@ -110,11 +110,22 @@ try {
     page.on('requestfailed', request => network.push([request.failure()?.errorText, new URL(request.url()).pathname]))
     page.setDefaultTimeout(30000)
     try {
-      await page.goto(`${adminUrl}/comms/businesses`, { waitUntil: 'domcontentloaded' })
+      await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+      const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
+      await menu.locator('a[href="/comms/businesses"]').waitFor()
+      assert.equal(await menu.locator('a[href="/comms/tasks"]').count(), before ? 0 : 1)
+      await take(page, width, 'clients-menu')
+      await menu.locator('a[href="/comms/businesses"]').click()
       await page.getByRole('heading', { name: 'Businesses', exact: true }).waitFor()
       await page.getByRole('link', { name: /^Harbour Workshop/ }).click()
       await page.getByRole('heading', { name: 'Harbour Workshop', exact: true }).waitFor()
       await take(page, width, 'company-details')
+      if (width < 600) {
+        await page.getByRole('button', { name: 'Record sections', exact: true }).click()
+        await page.getByRole('listbox').waitFor()
+        await take(page, width, 'company-sections-menu')
+        await page.keyboard.press('Escape')
+      }
       if (before) continue
       const existing = data.items.splice(0)
       data.setDelay(1800)
@@ -164,7 +175,8 @@ try {
       await page.getByRole('button', { name: 'Confirm cancellation', exact: true }).click()
       await page.getByText('Cancelled', { exact: true }).first().waitFor()
       await take(page, width, 'cancelled-history')
-      await page.goto(`${adminUrl}/comms/tasks`)
+      await page.goto(`${adminUrl}/comms`)
+      await menu.getByRole('link', { name: 'Tasks', exact: true }).click()
       await page.getByText('Prepare the venue proposal', { exact: true }).waitFor()
       assert.equal(await page.getByText('Confirm the group contact', { exact: true }).count(), 0, 'Mine excludes colleague')
       await take(page, width, 'mine')

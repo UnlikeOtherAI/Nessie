@@ -56,14 +56,14 @@ const walkPerson = async (page, fixture, provider, width) => {
   await page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
   await assertCoverage(page, `${provider}-${width}-contact-detail`, { name: 'Loyalty', operation: 'fill' })
   await page.getByText('No emails or numbers are linked to this person yet.', { exact: true }).waitFor()
-  assert.deepEqual((await sectionNames(page)).map((name) => name.trim()), ['Details', 'Affiliations', 'Relationships'],
+  assert.deepEqual((await sectionNames(page)).map((name) => name.trim()), ['Details', 'Next steps', 'Affiliations', 'Relationships'],
     'A person nobody has reached showed empty Conversations and History tabs')
   await page.screenshot({ path: join(shots, `${provider}-${width}-person-not-reached.png`), fullPage: true })
   fixture.setLinkedContacts(2)
   await page.reload()
   await page.getByTestId('person-reach').getByText(/^Reached through 1 channel · last active /).waitFor()
   assert.deepEqual((await sectionNames(page)).map((name) => name.trim()),
-    ['Details', 'Conversations', 'Affiliations', 'Relationships', 'History'])
+    ['Details', 'Next steps', 'Conversations', 'Affiliations', 'Relationships', 'History'])
   const identities = page.getByRole('list', { name: 'Emails and numbers' })
   await identities.getByText('casey@acme.example', { exact: true }).waitFor()
   await identities.getByText('+447700900123', { exact: true }).waitFor()
