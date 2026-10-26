@@ -42,9 +42,10 @@ export const captureRunAuthorityOrigin = async (
   // The conversation owns execution/billing scope. A session's project and an
   // agent's home project are unrelated routing context, never financial origin.
   // Spread the actor so its original authority and in-memory receipt survive.
-  const { projectId: _ambientProjectId, ...tenant } = actor.tenant
-  return { ...actor, tenant: { ...tenant,
-    ...(row.project_id === null ? {} : { projectId: parseProjectId(row.project_id) }) } }
+  const tenant = { ...actor.tenant }
+  if (row.project_id === null) delete tenant.projectId
+  else tenant.projectId = parseProjectId(row.project_id)
+  return { ...actor, tenant }
 }
 
 /** The original survives queue retention and contains only stable references. */
