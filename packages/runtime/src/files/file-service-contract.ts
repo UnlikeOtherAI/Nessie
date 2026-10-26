@@ -21,6 +21,13 @@ export class QuotaExceededError extends Error {
   }
 }
 
+export class ReferencedAttachmentError extends Error {
+  constructor() {
+    super('This file belongs to a saved document version. Upload a new version instead.')
+    this.name = 'ReferencedAttachmentError'
+  }
+}
+
 export class FileTooLargeError extends Error {
   constructor(
     readonly bytesWritten: number,
@@ -114,6 +121,7 @@ export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & {
     organizationId: string,
     attribution: LedgerAttribution,
     scope?: FileScope,
+    options?: { onlyUnreferenced: boolean },
   ): Promise<boolean>
   // Free every stored object a knowledge page owns (its file-node version
   // attachments + drawer attachments) and decrement usage. Used when a page is

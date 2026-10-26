@@ -228,6 +228,10 @@ const makeApp = (input: {
     agentCoreDocumentMigration: {
       findUnique: async () => ({ documentCount: 2, id: 'migration-1' }),
     },
+    // Both published empty sources exist. Recovery must not restage them.
+    attachment: { findMany: async () => [
+      { id: 'attachment-identity' }, { id: 'attachment-working_rules' },
+    ] },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
       create: async () => {

@@ -12,6 +12,10 @@ Agents, backed by the memory service; see [agent memories](agent-memories.md).
 
 Every ordinary root agent owns one private `<Agent> — Documents` Knowledge
 space. `packages/knowledge/src/provisioning.ts` is the only home provisioner.
+Its displayed name always comes from the current owning agent, including in
+the Finder directory, breadcrumbs, document information and recent documents.
+The stored creation-time caption is not a second naming authority: renaming an
+agent preserves its home, document IDs, version history and access rules.
 Knowledge rows require a project-shaped storage envelope, but that envelope is
 not the home's audience: the resolver keeps an existing home's project, then
 prefers the agent's creation project, then an invisible channel root. The
@@ -61,6 +65,18 @@ fails. The former marker-zero legacy state is resumable through the same seam.
 Authorship is truthful: human creation/editing records `user`; run-time repair
 records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
+
+A complete migration marker does not prove that its attachment still exists.
+When a mapped published source is missing and its immutable SHA-256 proves it
+contained zero bytes, the same provisioner publishes those exact empty bytes as
+a new version through the canonical compare-and-swap writer. It retains the
+page, broken historical version, disclosure lineage and pinned run snapshots.
+Missing nonempty text is never reconstructed from rendered HTML. Referenced
+version sources are excluded from attachment drawers and their download/delete
+routes; human attachment deletion and staged-core cleanup use the shared
+attachment ownership lock and refuse sources still named by a version.
+An instruction-read failure leaves the agent editor closed with an explicit
+Retry, so it cannot initialize empty fields over an unreadable published core.
 
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. On that tab the
@@ -175,6 +191,12 @@ An explicit human [published-body share](document-body-sharing.md) releases only
 the reviewed derived text to its named project, retaining raw lineage/history.
 Seeing an agent is not permission to edit it, and a
 session's ambient project is never an entitlement filter.
+
+The existing channel Agent card reads the same authorized published identity
+file through `useAgentDocuments`; ordinary agents never use the retired inline
+prompt column for this summary. Loading, failed reads, cross-agent placeholder
+data and denied sources cannot masquerade as empty instructions or disclose an
+older agent's text. Built-in cards retain their code-owned record projection.
 
 ## Human surfaces and navigation
 

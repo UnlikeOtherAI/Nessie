@@ -40,6 +40,12 @@ Agents pages are invalidated separately: these are bounded pages whose keyset
 position and filters the browser cannot recompute from one row. The handler
 never invalidates or refetches the whole agent catalogue for either event.
 
+Agent renames through the shared record writer also synchronize the existing
+Documents home caption in the same transaction. Its existing id-only
+`knowledge-space` hint updates loaded Finder, Tree, Latest, Recent and Get Info
+projections through the normal exact-space reader, including explicit home
+members who cannot read the full agent record. No-op names stay quiet.
+
 ## Channel and project records
 
 Channel/project metadata uses the same transactional id-only publisher, with
