@@ -80,10 +80,19 @@ without that passive conversation. These controlled HTTP/WS fixtures prove
 rendering and navigation; the focused database gate proves authorization and
 provider processing. The browser journey never runs in CI.
 
-On 26 October, revision `3645da6585` passed 35 team-admin, six API and one
+On 26 October, revision `efb46d5334` passed 40 team-admin, six API and one
 admin focused tests with zero skips on Minis against an exclusive migrated
-pgvector database. Dependencies and the worker were built on Maxis at the
-same revision: 33 Turbo tasks passed with one compiler at a time. The
+pgvector database. Dependencies and the worker were built on Maxis with
+the same source inputs: 33 Turbo build tasks and 38 API/worker/shared-package
+typechecks passed with one compiler at a time; the admin typecheck had already
+passed on its unchanged inputs. The
 cross-host SSH database tunnel had exceeded the ordinary five-second Prisma
 transaction deadline, so database execution moved beside that database;
 production transaction limits were unchanged.
+
+Both headless journeys passed on Minis. The [18 screenshots](sms-inbox-delivery/screenshots/)
+cover the team inbox, branded reader, short-code reader and private PA doorway
+at both widths, plus the newly reachable private reader. Before uses
+`c922aa8a01`; After uses the final implementation's UI sources. The PR embeds
+every image in journey order and records final required checks and production
+recovery counts.
