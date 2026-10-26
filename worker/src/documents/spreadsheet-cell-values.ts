@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module'
 import type { File } from 'unzipper'
-import { attribute, parseSpreadsheetXml, SPREADSHEET_NS } from './spreadsheet-xml.js'
+import { attribute, parseSpreadsheetXml, isSpreadsheetNamespace, spreadsheetXmlRoot } from './spreadsheet-xml.js'
 
 const require = createRequire(import.meta.url)
 export const decodeSpreadsheetText = (text: string): string => text.replace(/_x([0-9a-f]{4})_/gi,
@@ -12,9 +12,11 @@ export const spreadsheetNumberFormats = async (file: File | undefined, date1904:
   const formats = new Map<number, string>()
   const styles: number[] = []
   let inStyles = false
+  const root = spreadsheetXmlRoot('styleSheet')
   if (file) await parseSpreadsheetXml(file, parser => {
     parser.on('opentag', tag => {
-      if (tag.uri !== SPREADSHEET_NS) return
+      root(tag)
+      if (!isSpreadsheetNamespace(tag.uri)) return
       if (tag.local === 'numFmt') {
         const id = Number(attribute(tag, 'numFmtId'))
         const code = attribute(tag, 'formatCode')
@@ -30,7 +32,7 @@ export const spreadsheetNumberFormats = async (file: File | undefined, date1904:
         styles.push(id)
       }
     })
-    parser.on('closetag', tag => { if (tag.uri === SPREADSHEET_NS && tag.local === 'cellXfs') inStyles = false })
+    parser.on('closetag', tag => { if (isSpreadsheetNamespace(tag.uri) && tag.local === 'cellXfs') inStyles = false })
   })
   return (value: string, style: number | null): string => {
     if (style === null || style === 0 && !styles.length) return value

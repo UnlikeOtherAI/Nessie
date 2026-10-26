@@ -5,6 +5,20 @@ import { posix } from 'node:path'
 const MAX_EXPANDED = 2 * 1024 * 1024 * 1024
 const MAX_PART = 1024 * 1024 * 1024
 export const SPREADSHEET_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+const STRICT_SPREADSHEET_NS = 'http://purl.oclc.org/ooxml/spreadsheetml/main'
+export const isSpreadsheetNamespace = (uri: string): boolean =>
+  uri === SPREADSHEET_NS || uri === STRICT_SPREADSHEET_NS
+
+/** Unknown vocabulary must not masquerade as a successfully prepared empty part. */
+export const spreadsheetXmlRoot = (expected: string) => {
+  let recognized = false
+  return (tag: SaxesTagNS): void => {
+    if (recognized) return
+    if (tag.local !== expected) throw new Error('Invalid spreadsheet XML root.')
+    if (!isSpreadsheetNamespace(tag.uri)) throw new Error('Unsupported spreadsheet XML namespace.')
+    recognized = true
+  }
+}
 export const attribute = (tag: SaxesTagNS, name: string): string | undefined =>
   Object.values(tag.attributes).find(value => value.local === name)?.value
 
@@ -41,12 +55,14 @@ export const openSpreadsheet = async (path: string) => {
   })
   const sheets: Array<{ name: string; file: File }> = []
   let date1904 = false
+  const root = spreadsheetXmlRoot('workbook')
   await parseSpreadsheetXml(part('xl/workbook.xml'), parser => {
     parser.on('opentag', tag => {
-      if (tag.local === 'workbookPr' && tag.uri === SPREADSHEET_NS) {
+      root(tag)
+      if (tag.local === 'workbookPr' && isSpreadsheetNamespace(tag.uri)) {
         date1904 = ['1', 'true'].includes(attribute(tag, 'date1904') ?? '')
       }
-      if (tag.local !== 'sheet' || tag.uri !== SPREADSHEET_NS) return
+      if (tag.local !== 'sheet' || !isSpreadsheetNamespace(tag.uri)) return
       const name = attribute(tag, 'name')
       const relation = relationships.get(attribute(tag, 'id') ?? '')
       if (!name || !relation) throw new Error('Invalid spreadsheet sheet reference.')

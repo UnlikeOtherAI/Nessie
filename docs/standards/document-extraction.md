@@ -128,6 +128,10 @@ source inside the isolated child; their native allocations are not bounded by
 the JavaScript heap.
 
 XLSX/XLSM sections read worksheet XML incrementally in workbook sheet order.
+Both Transitional and Strict OOXML SpreadsheetML namespaces are supported across
+workbooks, worksheets, shared/rich strings and styles. Each part must have its
+recognized root; unknown roots or namespaces fail explicitly instead of
+certifying an empty extraction.
 The reader retains at most one XML chunk and row, never a whole worksheet,
 workbook object or complete CSV string. Shared and rich strings use a disk-backed
 value store and fixed-width index with a 2,048-entry cache; cached values are
