@@ -5,6 +5,8 @@ import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import {
   parseOrganizationId,
+  parseProjectId,
+  parseTeamId,
   AGENT_REMINDER_PURPOSE,
   CLIENTS_REPLY_PURPOSE,
   TICKET_WORK_PURPOSE,
@@ -73,7 +75,8 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     threadId: thread.id, triggerId: ticketTrigger.id, status: 'active',
   } }) : null
 
-  const tenant = { organizationId: parseOrganizationId(organization.id) }
+  const tenant = { organizationId: parseOrganizationId(organization.id),
+    teamId: parseTeamId(team.id), projectId: parseProjectId(randomUUID()) }
   const personContext = (): AuthorizedActionContext => ({
     actor: { actorType: 'user', actorId: person.id, roles: ['member'] },
     tenant,
@@ -155,6 +158,9 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
       ? turn.creditCap : undefined)
     assert.equal(job.status, 'creditCap' in turn ? 'budget_held' : 'pending')
     assert.equal(payload.interactive, turn.interactive)
+    assert.equal(payload.actorContext.tenant.teamId, team.id, 'the original selected team survives pending drain')
+    assert.equal(payload.actorContext.tenant.projectId, project.id, 'execution uses the conversation project')
+    assert.equal(payload.actorContext.actor.actorId, turn.actorType === 'user' ? person.id : agent.id)
     assert.equal(payload.actorContext.actor.actorType, turn.actorType)
     assert.equal(payload.actorContext.actionContext.purpose, turn.purpose)
     assert.equal(payload.actorContext.actionContext.effectiveUserId, undefined)

@@ -6,6 +6,8 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import {
   AGENT_REMINDER_PURPOSE,
   parseOrganizationId,
+  parseProjectId,
+  parseTeamId,
   PERSON_MESSAGE_AUTHORSHIP,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -65,7 +67,8 @@ type Seeded = Awaited<ReturnType<typeof seed>>
 
 const contextOf = (s: Seeded, userId: string, purpose?: string): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId: parseOrganizationId(s.organization.id) },
+  tenant: { organizationId: parseOrganizationId(s.organization.id),
+    teamId: parseTeamId(s.channel.teamId!), projectId: parseProjectId(s.channel.projectId!) },
   actionContext: { requestId: randomUUID(), ...(purpose ? { purpose } : {}) },
 })
 
