@@ -9,6 +9,7 @@ import { TabBar } from '../../../primitives/TabBar'
 import { PageBody } from '../../../shared/PageBody'
 import { useCanEditAgent } from '../agent-edit-authority'
 import { AgentTriggerPanel } from '../AgentTriggerPanel'
+import { AgentLearningPane } from '../AgentLearningPane'
 import { DesignerAssistantDock } from '../designer/DesignerAssistantDock'
 import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPanelContext'
 import { DesignerChat } from '../designer/DesignerChat'
@@ -80,6 +81,8 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
         )
       case 'access':
         return <AgentAccessTab agent={agent} builtIn={builtIn} canEdit={canEdit} />
+      case 'memories':
+        return <AgentLearningPane agentId={agent.id} />
       case 'skills':
         return <AgentSkillsTab agentId={agent.id} agentName={agent.name} />
       case 'todos':
@@ -149,7 +152,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
 }
 
 /**
- * One agent: About · Instructions · Skills · Access · Schedule · Activity · Settings
+ * One agent: About · Instructions · Memories · Skills · Access · Schedule · Activity · Settings
  * (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3). Whoever manages the
  * agent edits it in place, with the Design Assistant beside the configuration tabs;
  * anybody else reads the same tabs with nothing to change and the way to a

@@ -556,6 +556,12 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 
 ## Documents and knowledge
 
+- Agent memory placement uses local headless `@nessie/admin test:e2e:agent-memories`
+  with external `AGENT_MEMORY_EVIDENCE`; `AGENT_MEMORY_PHASE=before` captures
+  the base. It checks profile tabs, Back and direct URL restoration, supported
+  built-in/reader boundaries, and desktop/phone Documents and Instructions
+  chrome alongside memory states. See [agent memories](../standards/agent-memories.md#tests).
+
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md).
 
 Documents creation receipts, scoped retry and publication CAS, native policy/page/attachment ordering and document stream recovery use `test:documents-recovery` and the narrow `test:documents-publication-cas`/`test:documents-provider-fixture`/`test:documents-worker-write`/`test:documents-publication-lock` through Turbo; see [Documents recovery delivery](documents-recovery-delivery.md). Admin consumers use the same focused unit task, the single-case `test:documents-draft-identity`, local-only `test:ui:documents-recovery` and headless `test:e2e:documents-recovery`; see [consumer ownership and verification](documents-recovery-consumers.md).

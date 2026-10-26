@@ -85,7 +85,8 @@
       "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Guthabenbudgets, seine Stimme, sein Eigentum und seine Aufgaben.",
       "subAgents": "die Spezialistenstruktur prüfen; zum Entwerfen und Speichern eines Teams im Chat fortfahren",
       "todos": "Erstellen, prüfen und verwalten Sie die Aufgaben und wiederverwendbaren Vorlagen dieses Agenten.",
-      "skills": "die Skills auswählen, die dieser Agent nutzen darf"
+      "skills": "die Skills auswählen, die dieser Agent nutzen darf",
+      "memories": "Was sich dieser Agent aus der Zusammenarbeit mit Ihnen oder für das Team merkt."
     },
     "continueFailedBody": "Der Entwurf bleibt hier; versuchen Sie es erneut.",
     "continueFailedTitle": "Der Chat konnte nicht fortgesetzt werden",
@@ -214,7 +215,8 @@
     "settings": "Einstellungen",
     "subAgents": "Unteragenten",
     "todos": "Aufgaben",
-    "skills": "Skills"
+    "skills": "Skills",
+    "memories": "Erinnerungen"
   },
   "proposal": {
     "body": "Der Assistent hat Folgendes geändert: {{fields}}. Gespeichert wird erst, wenn Sie es übernehmen.",
