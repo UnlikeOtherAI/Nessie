@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { lockSmsNumber, SmsDomainError, type SmsDomainDeps } from './sms-domain.js'
-import { smsProviderRequest, smsSid, SmsE164, SmsProviderError } from './sms-provider-request.js'
+import { smsProviderRequest, smsSid, SmsE164, SmsInboundSender, SmsProviderError } from './sms-provider-request.js'
 import { smsMessageSid } from './sms-provider-media.js'
 import { captureSmsReceipt } from './sms-receipt-intake.js'
 import { refreshSmsNumberReadiness } from './sms-number-readiness.js'
 
-const Message = z.object({ sid: smsMessageSid, account_sid: smsSid('AC'), from: SmsE164, to: SmsE164,
+const Message = z.object({ sid: smsMessageSid, account_sid: smsSid('AC'), from: SmsInboundSender, to: SmsE164,
   direction: z.string(), body: z.string().nullable(), num_media: z.string().regex(/^\d+$/),
   date_created: z.string().refine((value) => Number.isFinite(Date.parse(value))) })
 const Page = z.object({ messages: z.array(Message), next_page_uri: z.string().nullable() })
