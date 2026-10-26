@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload, parseProjectId } from '@nessie/schemas'
-import { captureRunAuthorityOrigin, readRunAuthorityOrigin } from '../src/run-authority.js'
+import { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecutionOrigin } from '../src/run-authority.js'
 import { enqueueRunExecution } from '../src/queue.js'
 import { seedLiveness } from './run-liveness-fixture.js'
 
@@ -59,6 +59,11 @@ databaseTest('legacy bound null remains null and cannot adopt a fresh sign-in', 
   const run = await prisma.run.create({ data: { agentId: seed.agentId, threadId: seed.threadId,
     status: 'pending', authorityCapturePending: false } })
   await assert.rejects(captureRunAuthorityOrigin(prisma, run.id, actor), /RUN_ORIGINAL_AUTHORITY_REQUIRED/)
+  const uncaptured = await prisma.run.create({ data: { agentId: seed.agentId, threadId: seed.threadId, status: 'pending' } })
+  await assert.rejects(validateRunExecutionOrigin(prisma, uncaptured.id, actor), /RUN_ORIGINAL_AUTHORITY_REQUIRED/)
+  const unchanged = await prisma.run.findUniqueOrThrow({ where: { id: uncaptured.id } })
+  assert.equal(unchanged.authorizationOrigin, null, 'readmission cannot capture missing historical human proof')
+  assert.equal(unchanged.authorityCapturePending, true)
   await assert.rejects(prisma.$executeRaw(Prisma.sql`UPDATE runs SET authorization_origin = '{}'::jsonb
     WHERE id = ${run.id}::uuid`), /immutable/)
   assert.equal(await readRunAuthorityOrigin(prisma, { runId: run.id, organizationId: seed.organizationId }), null)
