@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { createNativeKnowledgeProvider, ensureCanonicalAgentCore } from '@nessie/knowledge'
+import { createNativeKnowledgeProvider, ensureCanonicalAgentCore, restoreArchivedAgentCoreDocument } from '@nessie/knowledge'
 import { runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -51,6 +51,31 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     runIds.push(pending.runId)
     const oldJob = await prisma.queueJob.create({ data: { topic: 'run.execute', payload: pending.payload,
       status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+    await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { status: 'archived' } })
+    const child = await prisma.agent.create({ data: { name: 'Source-borrowing worker',
+      organizationId: scope.organizationId, projectId: scope.projectId, teamId: scope.teamId,
+      parentAgentId: scope.agentId, ownerUserId: scope.userId } })
+    const borrowed = await seedRun(prisma, { ...scope, agentId: child.id }, 'Use the parent’s instructions.')
+    runIds.push(borrowed.runId)
+    await prisma.queueJob.create({ data: { topic: 'run.execute', payload: borrowed.payload,
+      status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+    assert.equal(await recoverUnstartedCoreRuns(prisma), 0, 'an archived parent source holds both requests')
+    await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { status: 'published', deletedAt: new Date() } })
+    assert.equal(await recoverUnstartedCoreRuns(prisma), 0, 'deleted mapped pages consume no recovery key')
+    await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { deletedAt: null } })
+    await prisma.knowledgeSpace.update({ where: { id: empty.spaceId }, data: { deletedAt: new Date() } })
+    assert.equal(await recoverUnstartedCoreRuns(prisma), 0, 'a deleted parent home holds both requests')
+    await prisma.knowledgeSpace.update({ where: { id: empty.spaceId }, data: { deletedAt: null } })
+    await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { status: 'archived' } })
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: {
+      in: [pending.runId, borrowed.runId].map(id => `run-core-source-recovery:${id}`) } } }), 0)
+    await restoreArchivedAgentCoreDocument(prisma, { agentId: scope.agentId, organizationId: scope.organizationId,
+      role: 'working_rules', pageId: empty.pageId, expectedPublishedVersionId: empty.versionId,
+      actor: { organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.userId,
+        sourceActor: pending.payload.actorContext } })
+    assert.equal((await prisma.knowledgePage.findUniqueOrThrow({ where: { id: empty.pageId } })).publishedVersionId,
+      empty.versionId, 'explicit restore preserves the source and leaves byte repair to normal admission')
+    await prisma.run.update({ where: { id: borrowed.runId }, data: { status: 'cancelled' } })
     const before = await prisma.run.findUniqueOrThrow({ where: { id: pending.runId } })
     const excluded: string[] = []
     const conditions: Array<{ label: string; data: Prisma.RunUpdateInput; live?: boolean }> = [

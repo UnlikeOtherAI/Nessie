@@ -172,7 +172,13 @@
     "overTokenLimit": "Estas instrucciones son demasiado largas para este modelo. Acórtalas antes de iniciar o reanudar el trabajo.",
     "todosOff": "Las tareas pendientes están canceladas para este agente.",
     "turnOnTodos": "Actívalos en Configuración",
-    "openTodos": "Abrir tareas"
+    "openTodos": "Abrir tareas",
+    "restoreTitle": "Restaurar instrucciones obligatorias",
+    "restoreDescription": "Se archivó un archivo obligatorio. Restáurelo para leer o editar estas instrucciones. Se conservará su historial.",
+    "restoring": "Restaurando…",
+    "restoreFile": "Restaurar archivo obligatorio",
+    "restoreOwner": "Pida a la persona que gestiona este agente que restaure el archivo obligatorio.",
+    "restoreFailed": "No se pudo restaurar el archivo. Vuelva a cargar las instrucciones e inténtelo de nuevo."
   },
   "save": {
     "discard": "Descartar cambios",

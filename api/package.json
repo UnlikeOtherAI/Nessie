@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test:client-tasks": "node --test --test-concurrency=1 --import tsx test/client-tasks-db.test.ts test/comms-deepcrm-resolution.test.ts test/clients-identity-agent.test.ts",
-    "test:agent-document-home": "node --test --test-concurrency=1 --import tsx test/agent-documents-route.test.ts test/knowledge-attachment-source-delete.test.ts test/knowledge-file-store.test.ts test/knowledge-tasks.test.ts test/attachment-unlinked-access.test.ts",
+    "test:agent-document-home": "node --test --test-concurrency=1 --import tsx test/agent-documents-route.test.ts test/agent-core-restore.test.ts test/knowledge-attachment-source-delete.test.ts test/knowledge-file-store.test.ts test/knowledge-tasks.test.ts test/attachment-unlinked-access.test.ts",
     "test:document-workflow": "node --test --test-concurrency=1 --import tsx test/knowledge-finder-reindex.test.ts test/knowledge-file-store.test.ts",
     "test:tenant-organization": "node --test --test-concurrency=1 --import tsx test/uoa-organization-sign-in.test.ts test/uoa-auth.test.ts test/uoa-session-refresh.test.ts test/auth-login-team-target.test.ts",
     "test:chat-attachment-docs": "node --test --test-concurrency=1 --import tsx test/knowledge-attachment-save.test.ts test/knowledge-creation-recovery.test.ts test/knowledge-file-store.test.ts",

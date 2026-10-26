@@ -172,7 +172,13 @@
     "overTokenLimit": "Ces instructions sont trop longues pour ce modèle. Raccourcissez-les avant de démarrer ou de reprendre le travail.",
     "todosOff": "Les tâches sont terminées pour cet agent.",
     "turnOnTodos": "Activez-les dans les paramètres",
-    "openTodos": "Ouvrir les tâches"
+    "openTodos": "Ouvrir les tâches",
+    "restoreTitle": "Restaurer les instructions requises",
+    "restoreDescription": "Un fichier requis a été archivé. Restaurez-le pour lire ou modifier ces instructions. Son historique sera conservé.",
+    "restoring": "Restauration…",
+    "restoreFile": "Restaurer le fichier requis",
+    "restoreOwner": "Demandez à la personne qui gère cet agent de restaurer le fichier requis.",
+    "restoreFailed": "Impossible de restaurer ce fichier. Rechargez les instructions et réessayez."
   },
   "save": {
     "discard": "Abandonner les modifications",

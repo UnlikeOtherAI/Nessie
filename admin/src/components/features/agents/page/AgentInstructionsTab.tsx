@@ -10,6 +10,9 @@ import { AgentDocumentsTab } from '../AgentDocumentsTab'
 import { AgentInstructionsField, AgentMannerFields } from './AgentConfigFields'
 import { AgentSaveLine } from './AgentSaveLine'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
+import { QueryState } from '../../../shared/QueryState'
+import { Skeleton } from '../../../primitives/Skeleton'
+import { AgentCoreRestore } from './AgentCoreRestore'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
 type AgentInstructionsTabProps = {
@@ -36,6 +39,17 @@ export const AgentInstructionsTab = ({
 }: AgentInstructionsTabProps) => {
   const { t } = useTranslation('agentPage')
   const { t: setupT } = useTranslation('agentSetup')
+  const { t: common } = useTranslation('common')
+  if (!builtIn && documents && (documents.isError || documents.isPending || documents.isPlaceholderData)) {
+    return <PageBody>{documents.isError
+      ? <QueryState errorLabel={t('instructions.loadError')} loadingLabel={common('loading')} query={documents}>
+          {() => null}
+        </QueryState>
+      : <Skeleton variant="detail" />}</PageBody>
+  }
+  if (documents?.data?.core?.state === 'restore_required') {
+    return <AgentCoreRestore agentId={agent.id} core={documents.data.core} />
+  }
   const space = documents?.data?.space
   // Documents can be narrower than the agent: a reader who cannot open the
   // agent's own space sees that, never its instructions by another road.
@@ -47,6 +61,9 @@ export const AgentInstructionsTab = ({
         </Notice>
       </PageBody>
     )
+  }
+  if (!builtIn && !documents?.data?.coreDocuments) {
+    return <PageBody><Notice role="alert" tone="danger">{t('instructions.loadError')}</Notice></PageBody>
   }
   const readOnly = builtIn || !canEdit
   const core = documents?.data?.core

@@ -31,6 +31,7 @@ type AgentConfigFormInput = {
   funding?: z.infer<typeof AgentModelFundingSchema>
   /** `AGENTS.md` and `personality.md` as published, when this reader may read them. */
   coreDocuments?: readonly AgentCoreDocument[]
+  instructionsReadable?: boolean
   /** The audience a new agent starts with, when the doorway already chose one. */
   initialVisibility?: AgentVisibilityValue
 }
@@ -53,6 +54,7 @@ export const useAgentConfigForm = ({
   funding,
   coreDocuments,
   initialVisibility,
+  instructionsReadable = true,
 }: AgentConfigFormInput) => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const isEdit = Boolean(agent)
@@ -181,7 +183,7 @@ export const useAgentConfigForm = ({
       hasModel: Boolean(selectedModel),
       hasName: Boolean(state.name.trim()),
     }, (key) => i18n.t(key, { ns: 'agents' }))
-  const autosave = useAgentAutosave({ actions, agent, funding, modelOnly, selectedModel, state })
+  const autosave = useAgentAutosave({ actions, agent, funding, modelOnly, selectedModel, state, instructionsReadable })
   const catalogueError = privateCreate ? privateModelsQuery.isError && modelOptionsQuery.isError
     : modelOptionsQuery.isError
   const modelOptionsError = modelOnly && !funding

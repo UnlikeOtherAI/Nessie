@@ -1,5 +1,11 @@
 # Focused verification gates
 
+Archived canonical instruction repair uses `test:agent-document-home` on API
+and knowledge through Turbo, with a dedicated exported `DATABASE_URL`. It
+checks no-write reads, explicit CAS/idempotent restore, current original human
+authority and exact-version disclosure. The headless Instructions restore
+journey covers desktop and mobile error, navigation, pending and restored states.
+
 Abandoned preclaim instruction reads use `turbo run test:core-run-recovery
 --filter=@nessie/worker --concurrency=2` with an exclusive migrated
 `DATABASE_URL` and the test encryption ring exported. It verifies real database

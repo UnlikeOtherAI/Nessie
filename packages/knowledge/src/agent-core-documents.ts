@@ -29,6 +29,13 @@ export class CoreDocumentIntegrityError extends Error {
   }
 }
 
+export class CoreDocumentArchivedError extends CoreDocumentIntegrityError {
+  constructor(readonly archived: ActiveCoreDocumentSource[], readonly sources: ActiveCoreDocumentSource[]) {
+    super('A required instruction file is archived. Restore it from the agent’s Instructions tab.')
+    this.name = 'CoreDocumentArchivedError'
+  }
+}
+
 /**
  * Loads only the exact published version bound to a typed core mapping. It
  * intentionally does not inspect a page's latest draft, title, or metadata.
@@ -42,7 +49,7 @@ export type ActiveCoreDocumentSource = {
 
 /** Validate the complete canonical pair before opening or repairing any source. */
 export const readActiveAgentCoreSources = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'agentCoreDocumentMigration' | 'agentCoreDocument'>,
   input: { agentId: string; organizationId: string },
 ): Promise<ActiveCoreDocumentSource[]> => {
   const [marker, rows] = await Promise.all([
@@ -60,6 +67,7 @@ export const readActiveAgentCoreSources = async (
         page: {
           select: {
             deletedAt: true,
+            status: true,
             id: true,
             parentPageId: true,
             projectId: true,
@@ -109,7 +117,7 @@ export const readActiveAgentCoreSources = async (
   // Validate the complete pair before authorizing or opening either file. A
   // malformed sibling must not turn Promise.all into a partial read of the
   // other instruction while the first rejection is already in flight.
-  return rows.map((row) => {
+  const sources = rows.map((row) => {
     const version = row.page.publishedVersion
     if (row.page.deletedAt || row.page.space.deletedAt) {
       throw new CoreDocumentIntegrityError(`Published ${row.role} instructions were removed`)
@@ -143,6 +151,10 @@ export const readActiveAgentCoreSources = async (
     return { document, projectId: row.page.projectId,
       sourceContentHash: version.sourceContentHash, attachmentId: version.attachmentId }
   })
+  const archivedIds = new Set(rows.filter(row => row.page.status === 'archived').map(row => row.page.id))
+  const archived = sources.filter(source => archivedIds.has(source.document.pageId))
+  if (archived.length) throw new CoreDocumentArchivedError(archived, sources)
+  return sources
 }
 
 /** Read exactly the published, authorized instruction bytes; never a body projection. */

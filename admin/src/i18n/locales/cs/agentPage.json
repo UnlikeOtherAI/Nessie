@@ -172,7 +172,13 @@
     "overTokenLimit": "Tyto pokyny jsou pro tento model příliš dlouhé. Zkraťte je před spuštěním nebo obnovením práce.",
     "todosOff": "Úkoly jsou pro tohoto agenta vypnuté.",
     "turnOnTodos": "Zapněte je v Nastavení",
-    "openTodos": "Otevřít úkoly"
+    "openTodos": "Otevřít úkoly",
+    "restoreTitle": "Obnovit povinné pokyny",
+    "restoreDescription": "Povinný soubor byl archivován. Obnovte ho, abyste mohli pokyny číst nebo upravit. Historie zůstane zachována.",
+    "restoring": "Obnovování…",
+    "restoreFile": "Obnovit povinný soubor",
+    "restoreOwner": "Požádejte správce tohoto agenta o obnovení povinného souboru.",
+    "restoreFailed": "Soubor se nepodařilo obnovit. Načtěte pokyny znovu a zkuste to ještě jednou."
   },
   "save": {
     "discard": "Zahodit změny",
