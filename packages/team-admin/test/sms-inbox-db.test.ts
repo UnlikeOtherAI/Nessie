@@ -126,7 +126,7 @@ test('personal passive messages stay in the captured owner home with no person i
     const team = f.teams[0]!
     const agent = await f.prisma.agent.create({ data: { organizationId: f.organizationId, teamId: team.id,
       projectId: team.projectId, name: 'Personal Assistant', role: 'assistant', agentKind: 'personal_assistant',
-      systemManaged: true } })
+      systemManaged: true, surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' } })
     const home = await f.prisma.channel.create({ data: { organizationId: f.organizationId, teamId: team.id,
       projectId: team.projectId, label: 'Personal Assistant', type: 'dm', visibility: 'private',
       systemChannelType: 'personal_assistant', dmKey: personalAssistantHomeKey({ organizationId: f.organizationId,
