@@ -44,6 +44,9 @@ const readSheet = async (
       }
       if (tag.local === 'c' && row) {
         const reference = attribute(tag, 'r')
+        if (reference && Number(reference.replace(/^[A-Z]+/, '')) !== row.number) {
+          throw new Error('Spreadsheet cell does not belong to its row.')
+        }
         cell = { column: reference ? column(reference) : (row.cells.at(-1)?.column ?? -1) + 1,
           type: attribute(tag, 't') ?? 'n', value: '',
           style: attribute(tag, 's') === undefined ? null : Number(attribute(tag, 's')) }
@@ -77,10 +80,13 @@ const readSheet = async (
       const columns = Math.max(width, (next.cells.at(-1)?.column ?? -1) + 1)
       for (let missing = previous + 1; missing < next.number; missing++) await emit(`${','.repeat(Math.max(0, columns - 1))}\n`)
       const values = Array<string>(columns).fill('')
+      let resolvedCharacters = 0
       for (const item of next.cells) {
-        const value = item.type === 's' ? await strings.get(Number(item.value))
+        const value = item.value === '' ? '' : item.type === 's' ? await strings.get(Number(item.value))
           : item.type === 'b' ? item.value === '1' ? 'TRUE' : 'FALSE'
             : item.type === 'n' ? format(item.value, item.style) : item.value
+        resolvedCharacters += value.length
+        if (resolvedCharacters > 4 * 1024 * 1024) throw new Error('Spreadsheet row exceeds the processing limit.')
         values[item.column] = csv(decode(value))
       }
       await emit(`${values.join(',')}\n`)
