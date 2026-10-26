@@ -6,6 +6,7 @@ import { visibleUserAlertWhere } from '@nessie/db'
 import { deliverClientTaskReminder } from '@nessie/team-admin'
 import { ClientTaskChangeSchema, ClientTaskCreateSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createClientTaskService } from '../src/services/comms/client-tasks.js'
+import { listUserAlerts } from '../src/services/alerts.js'
 import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -143,7 +144,18 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   assert.equal(visited.length, 205)
   assert.equal(new Set(visited).size, 205, 'all cursor pages remain reachable without duplicates')
   assert.deepEqual(new Set(visited), new Set(pagedIds))
+  const privateAlertTask = randomUUID(); taskIds.push(privateAlertTask)
+  const pastReminder = new Date(Date.now() - 10_000).toISOString()
+  await service.create(actor, { ...input, title: 'Private task wording must stay off the bell',
+    dueDate: pastReminder, remindAt: pastReminder }, privateAlertTask, origin)
+  assert.equal(await deliverClientTaskReminder(prisma, { taskId: privateAlertTask, generation: 1 }), true)
   visible = false
+  const bell = await listUserAlerts(prisma, { organizationId: org.id, userId: user.id, teamId: team.id,
+    currentTeamIds: [team.id] })
+  assert.ok(bell.data.some(alert => alert.taskId === privateAlertTask && alert.kind === 'task_due'))
+  assert.equal(JSON.stringify(bell).includes('Private task wording'), false)
+  assert.equal(JSON.stringify(bell).includes('Synthetic Prospect Ltd'), false,
+    'bell hydration contains only the generic alert and stable Task reference after CRM access revocation')
   assert.equal((await service.list(actor, { assignee: 'all', state: 'open' })).items.length, 0)
   await assert.rejects(service.read(actor, second), /CRM_RECORD_NOT_FOUND/)
 })
