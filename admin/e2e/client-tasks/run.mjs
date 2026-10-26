@@ -50,7 +50,7 @@ const fixture = () => {
       const who = url.searchParams.get('assignee') ?? 'me'
       const state = url.searchParams.get('state') ?? 'open'
       return json(route, { items: items.filter(item => (who === 'all' || item.task.assigneeUserId === (who === 'me' ? base.ids.user : who))
-        && (state === 'history' ? ['done', 'cancelled'].includes(item.task.status) : !['done', 'cancelled'].includes(item.task.status))
+        && (state === 'history' ? ['done', 'cancelled', 'failed'].includes(item.task.status) : !['done', 'cancelled', 'failed'].includes(item.task.status))
         && (state !== 'overdue' || new Date(item.task.dueDate) < new Date())), meta: { hasMore: false, nextCursor: null, prevCursor: null } })
     }
     if (path === '/api/comms/tasks' && request.method() === 'POST') {
@@ -202,6 +202,12 @@ try {
       await page.getByRole('button', { name: 'Mark done', exact: true }).click()
       await page.getByText('Completed', { exact: true }).first().waitFor()
       await take(page, width, 'completed-history')
+      data.items[0].task.status = 'failed'
+      data.items[0].history.push({ id: 'synthetic-failed-status', eventType: 'status_changed',
+        createdAt: new Date().toISOString(), payload: { from: 'done', to: 'failed' } })
+      await page.reload()
+      await page.getByText('Failed', { exact: true }).first().waitFor()
+      await take(page, width, 'failed-history')
       await page.goto(`${adminUrl}/comms/tasks?state=history`)
       await page.getByText('Prepare the venue proposal', { exact: true }).waitFor()
       await take(page, width, 'history-list')
