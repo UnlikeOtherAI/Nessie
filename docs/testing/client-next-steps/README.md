@@ -95,3 +95,7 @@ The integrated Maxis acceptance passed the Task server and full chat gates,
 22 document workflow tests, 64 extraction tests, and both headless Task and
 document preview journeys. No database cases skipped. The final browser and
 Markdown lint checks also passed after the integration lint-only edit.
+
+The Task gate includes the live-requester tool inventory: `clients_tasks` needs
+its explicit grant and a live human turn, stays off the Personal Assistant arm,
+and cannot borrow a requester from unattended identity delegation.
