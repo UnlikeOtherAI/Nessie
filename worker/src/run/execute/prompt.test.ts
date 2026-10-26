@@ -12,6 +12,24 @@ test('acting agent is told its own name in the system prompt', () => {
   assert.match(systemContent(messages), /^You are Aria\./)
 })
 
+test('every agent gets the repeatable-work doorway without needing a to-do inventory', () => {
+  const shared = makeContext('Researcher')
+  const assistant = makeContext('Assistant')
+  const helper = makeContext('Helper')
+  assistant.agent.agentKind = 'personal_assistant'
+  helper.agent.parentAgentId = shared.agent.id
+
+  for (const context of [shared, assistant, helper]) {
+    const messages = buildModelPrompt([], context, 'Zkontroluj další firmu', null)
+    const system = systemContent(messages)
+    assert.match(system, /Use available To-dos for repeatable multi-step work/)
+    assert.match(system, /reuse or propose a template/)
+    assert.match(system, /tick off only completed deliverables/)
+    assert.doesNotMatch(system, /To-do facts:|templateId=|todoId=/)
+    assert.equal(finalizeProvenancedProviderInput(messages).kind, 'ready')
+  }
+})
+
 test('published skills add only a compact doorway when both readers are available', () => {
   const context = makeContext('Aria')
   for (const request of ['Nastav mi klienty', 'help wiv clients', 'Configure mes clients']) {
