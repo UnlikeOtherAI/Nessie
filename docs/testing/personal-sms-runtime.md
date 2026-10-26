@@ -1,6 +1,6 @@
 # Personal SMS runtime
 
-Personal SMS belongs to a separate SMS thread in the owner's selected-team PA
+Verified personal SMS belongs to a separate SMS thread in the owner's selected-team PA
 home. Each allocation, owner, verified sender and selected responder gets its
 own thread. Replies use a private prepaid dispatcher; no Clients conversation,
 contact, CRM suggestion or media-import job is created. The PA home is the
@@ -9,6 +9,9 @@ PA sidebar row (Tree) opens `/channels/:homeId/threads/:threadId`. The owning
 thread remains in the PA list even when a specialist authors the SMS reply;
 `personalSmsResponderId` records that separate responder. The SMS recipient sees
 only the SMS exchange. Web messages in this thread are not forwarded as SMS.
+
+Passive messages use a sender-labelled private thread without a responder or
+human author identity; see [SMS inbox delivery](sms-inbox-delivery.md).
 
 ## Authority and payment
 
