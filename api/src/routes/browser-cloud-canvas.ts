@@ -200,6 +200,8 @@ export const registerBrowserCloudCanvasRoutes = (
       if (!(await claimControl(prisma, {
         sessionId: session.id,
         userId: actorContext?.actor.actorId ?? '',
+        teamId: actorContext?.tenant.teamId,
+        sourceActor: actorContext,
       }))) close(4003, 'Browser control expired')
     }
 
@@ -236,6 +238,8 @@ export const registerBrowserCloudCanvasRoutes = (
           || !(await claimControl(prisma, {
             sessionId: session.id,
             userId: actorContext?.actor.actorId ?? '',
+            teamId: actorContext?.tenant.teamId,
+            sourceActor: actorContext,
           }))) {
           close(4003, 'Browser control expired')
           return
