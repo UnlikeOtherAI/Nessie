@@ -49,7 +49,7 @@ export const withMemoryAnswers = (base: ApiClient): ApiClient => {
       ...memory('personal'), canEdit: false, canForget: false, createdAt: now,
       markdown: memory('personal').text, descriptor: 'Delivery dates', sources: [],
     }
-    if (url.pathname === `/api/agents/${AGENT_ID}/documents`) return {
+    if (url.pathname === `/api/agents/${AGENT_ID}/docs`) return {
       core: { state: 'active' }, coreDocuments: [], space: { canRead: true, id: SPACE, name: space.name },
     }
     if (url.pathname === '/api/knowledge-base/root') return { myDocuments: root(personal),
