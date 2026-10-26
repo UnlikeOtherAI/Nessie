@@ -3,8 +3,10 @@ import {
   AuthorizedActionContextSchema, captureActorAuthorityReference, matchesActorAuthorityReference,
   parseProjectId, type AuthorizedActionContext,
 } from '@nessie/schemas'
+import { channelOwningTeamIdSql } from './team-scope.js'
 
 type Db = Pick<PrismaClient, '$queryRaw' | '$executeRaw'>
+const channelTeamId = channelOwningTeamIdSql(Prisma.sql`c`)
 
 export class RunAuthorityOriginError extends Error {
   constructor(readonly code: 'RUN_EXECUTION_SCOPE_MISMATCH' | 'RUN_ORIGINAL_AUTHORITY_MISSING'
@@ -32,7 +34,7 @@ export const captureRunAuthorityOrigin = async (
     WHERE id = ${runId}::uuid AND authority_capture_pending = true
       AND EXISTS (SELECT 1 FROM threads t JOIN channels c ON c.id = t.channel_id
         WHERE t.id = runs.thread_id AND c.organization_id = ${actor.tenant.organizationId}::uuid
-          AND c.team_id IS NOT DISTINCT FROM ${teamId}::uuid)
+          AND (${channelTeamId}) IS NOT DISTINCT FROM ${teamId}::uuid)
       AND (${execution?.agentId ?? null}::uuid IS NULL OR agent_id = ${execution?.agentId ?? null}::uuid)
       AND (${execution?.threadId ?? null}::uuid IS NULL OR thread_id = ${execution?.threadId ?? null}::uuid)`)
   return validateRunExecutionOrigin(prisma, runId, actor, execution)
@@ -48,7 +50,7 @@ export const validateRunExecutionOrigin = async (
     external_org_id: string | null; organization_id: string; project_id: string | null;
     team_id: string | null; agent_id: string; thread_id: string }>>(Prisma.sql`
     SELECT r.authorization_origin, o.external_org_id, c.organization_id, c.project_id,
-      c.team_id, r.agent_id, r.thread_id FROM runs r
+      (${channelTeamId}) AS team_id, r.agent_id, r.thread_id FROM runs r
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
     JOIN organizations o ON o.id = c.organization_id WHERE r.id = ${runId}::uuid`)
   const row = rows[0]

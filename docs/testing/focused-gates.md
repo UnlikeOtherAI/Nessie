@@ -821,7 +821,10 @@ Run `test:run-billing-origin` through Turbo on `@nessie/db`, `@nessie/runtime`,
 `TZ=UTC` and the hosted test encryption ring. The database admission cases
 distinguish session, agent and conversation projects, cover uncapped and capped
 admissions and project-free Clients rooms, and refuse five first-admission
-scope mismatches. They preserve actor/UOA authority and restart roots. Pending
+scope mismatches. Home admission cases compare the SQL guard with the canonical
+owning-team resolver for explicit project owners, legacy anchors and tied anchor
+creation times; hidden placement and sibling teams are refused without capture.
+They preserve actor/UOA authority and restart roots. Pending
 drain and steering cases retain the selected team, scope queued execution to
 the conversation project, and keep ticket, reminder and Clients wakes separate
 from human messages and capped turns. Worker
@@ -833,3 +836,12 @@ project, UOA-team and owner mismatches and prove immutable physical/root origins
 API cases exercise the existing Restart doorway with an ambient session project
 and retain the failed run; this is new admission, never a replay or rewrite of
 the terminal queue job.
+
+
+The home-admission checks above do not establish complete financial-origin or
+run-budget capture for homes. The existing financial-origin trigger still joins
+the physical `Channel.teamId`; a hidden placement team without the matching UOA
+binding can therefore leave that origin absent. This admission correction does
+not change that trigger, backfill historical proof or claim physical/root budget
+coverage for those homes. Existing captured origins remain immutable and paid
+dispatch still rejects a mismatch.
