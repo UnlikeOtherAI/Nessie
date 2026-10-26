@@ -126,6 +126,8 @@ try {
           email: 'viewer@example.test', id: fixture.ids.user, roleIds: ['member'] },
       })
       if (path.endsWith('/store')) return json({ listing: null, openVersion: null, origin: null })
+      if (path === '/api/voice/telephone/models') return json({ protocolVersion: '1', models: [], unavailable: [] })
+      if (path.endsWith('/telephone-voice')) return json({ enabled: false, provider: null, model: null, voice: null })
       if (path === `/api/agents/${agentId}/docs`) {
         if (holdRead) await new Promise(done => { releaseRead = done })
         if (failRead) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } })
@@ -237,6 +239,8 @@ try {
       failRead = false; await page.getByRole('button', { name: 'Retry', exact: true }).click(); await restoreButton.waitFor()
       failRestore = true; await restoreButton.click()
       await page.getByRole('alert').getByText('Couldn’t restore this file. Reload the instructions and try again.', { exact: true }).waitFor()
+      assert.equal(await page.getByRole('button', { name: 'Dismiss notification', exact: true }).count(), 0,
+        'the action owns its inline failure without a second obscuring toast')
       await capture('restore-error')
       failRestore = false; holdRestore = true; await restoreButton.click()
       await page.getByRole('button', { name: 'Restoring…', exact: true }).waitFor(); await capture('restoring')
