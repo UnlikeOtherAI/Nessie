@@ -240,6 +240,7 @@
     "test:e2e:screen-bar": "node --import tsx e2e/screen-bar/run.mjs",
     "test:e2e:team-destinations": "node e2e/team-destinations/run.mjs",
     "test:e2e:clients-lifecycle": "node e2e/crm-records/lifecycle-stages.mjs",
+    "test:e2e:client-tasks": "node e2e/client-tasks/run.mjs",
     "test:e2e:crm-records": "node e2e/crm-records/run.mjs",
     "test:e2e:crm-definition-validation": "node e2e/crm-records/definition-validation.mjs",
     "test:e2e:comms-import": "node e2e/comms/run-client-import.mjs",
