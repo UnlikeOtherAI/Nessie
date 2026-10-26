@@ -154,6 +154,7 @@ try {
       await page.getByLabel('Reason (optional)', { exact: true }).fill('Waiting for the venue contact')
       await take(page, width, 'reschedule-form')
       await page.getByRole('button', { name: 'Save date', exact: true }).click()
+      await page.getByRole('button', { name: 'Save date', exact: true }).waitFor({ state: 'hidden' })
       await page.getByText('Waiting for the venue contact', { exact: true }).waitFor()
       await take(page, width, 'rescheduled-history')
       await page.getByRole('button', { name: 'Cancel task', exact: true }).click()
