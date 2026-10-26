@@ -138,6 +138,21 @@ try {
       }
       if (path === '/api/agents') return json([record])
       if (path.includes('/model-funding')) return json({ current: null, sharedDefault: null, version: null, canRevoke: false, options: [] })
+      if (path.endsWith('/triggers') || path.endsWith('/triggers/activity') || path.endsWith('/trigger-sources')) return json([])
+      if (path.endsWith('/status')) return json({ agentId, status: 'idle', since: stamp, activeSubAgents: [], lastActivityAt: stamp })
+      if (path.endsWith('/memory')) return json({ canChange: false, enabled: false, refusal: null,
+        connection: { configured: false, service: null, identityReady: false } })
+      if (path.endsWith('/memories')) return route.fulfill({ json: { data: { card: null, nextOffset: null,
+        records: [], retrieval: 'list', scope: 'personal' }, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+      if (path.endsWith('/skills')) return json({ mode: 'all_published', revision: 0, selections: [],
+        effective: [], canEdit: false, unavailableSelections: [] })
+      if (path.endsWith('/skills/catalogue') || path.endsWith('/skills/categories')) return route.fulfill({
+        json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+      if (path.endsWith('/specialists')) return json({ rootAgentId: agentId, revision: agentId,
+        nodes: [{ agentId, name: record.name, role: record.role, provider: null, model: null,
+          status: 'idle', canEdit: false }], edges: [], assignments: [], jobs: [], canEdit: false, truncated: false })
+      if (path === '/api/integrations/products/deep-crm/agent-tools') return json({
+        agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true, teams: [] })
       if (path.endsWith('/activity')) return json({ agentId, status: 'idle', recentToolCalls: [], subAgents: [] })
       if (path.endsWith('/children')) return json([])
       if (path.endsWith('/failures')) return json({ failures: [] })
@@ -178,11 +193,17 @@ try {
     if (before) await unavailable.waitFor(); else await restoreButton.waitFor()
     assert.equal(await page.getByRole('textbox', { name: 'Instructions', exact: true }).count(), 0)
     await capture('required-file')
+    const otherTabs = [['about', 'About'], ['memories', 'Memories'], ['skills', 'Skills'],
+      ['access', 'Access'], ['todos', 'To-dos'], ['sub-agents', 'Sub-agents'], ['schedule', 'Schedule']]
     if (before) {
+      for (const [tab] of otherTabs) { await visit(tab); await unavailable.waitFor(); await capture(tab) }
       await visit('settings'); await unavailable.waitFor(); await capture('settings')
       await visit('activity'); await unavailable.waitFor(); await capture('activity')
       await visit('instructions'); await unavailable.waitFor(); await capture('restore-unavailable')
     } else {
+      for (const [tab, name] of otherTabs) {
+        await section(name); await page.getByTestId(`agent-tab-${tab}`).waitFor(); await capture(tab)
+      }
       await section('Settings')
       await page.getByRole('textbox', { name: 'Name', exact: true }).fill('The Sales Guy simulation')
       await page.getByRole('textbox', { name: 'Name', exact: true }).blur()
