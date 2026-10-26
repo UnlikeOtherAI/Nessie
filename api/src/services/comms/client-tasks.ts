@@ -22,10 +22,13 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
   deepCrm: { mcpUrl: deps.config.integrations.deepCrmMcpUrl, identity: deps.deepCrmMcpIdentity ?? null },
   encryptionKeyRing: deps.encryptionKeyRing,
 })) => {
-  const people = (actor: AuthorizedActionContext) => listSelectedTeamPeople(deps.prisma, {
-    organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
-    identity: actor.actionContext.uoaIdentity,
-  }, deps.uoaIdentityDirectory)
+  const people = (actor: AuthorizedActionContext) => {
+    if (!actor.tenant.teamId) throw notFound()
+    return listSelectedTeamPeople(deps.prisma, {
+      organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
+      identity: actor.actionContext.uoaIdentity,
+    }, deps.uoaIdentityDirectory)
+  }
   const reference = async (actor: AuthorizedActionContext, ref: ClientTaskReference) => {
     if (!actor.tenant.teamId || ref.teamId !== actor.tenant.teamId) throw notFound()
     return crm.get(actor, { ...ref, kind: 'objects' }, ref.recordId)
@@ -35,6 +38,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     userId: actor.actor.actorId, isOrganizationAdmin: actor.actor.roles?.some(role => ['owner', 'admin'].includes(role)) ?? false,
   })
   const read = async (actor: AuthorizedActionContext, id: string, resolveReference = reference, includeHistory = true) => {
+    if (!actor.tenant.teamId) throw notFound()
     const task = await getTask(deps.prisma, id, actor.tenant.organizationId, await visibility(actor),
       actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)
     const ref = ClientTaskReferenceSchema.safeParse(task?.clientReference)

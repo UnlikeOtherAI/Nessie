@@ -47,6 +47,8 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   const service = createClientTaskService(deps, crm as never)
   const clientReference = { provider: 'deepcrm' as const, teamId: team.id, objectId: 'company',
     recordId: 'synthetic-prospect' }
+  await assert.rejects(async () => service.people({ ...actor, tenant: { organizationId: org.id } }),
+    /CLIENT_TASK_NOT_FOUND/)
   const dueDate = '2026-11-03T10:00:00.000Z'
   const remindAt = '2026-11-03T09:30:00.000Z'
   const id = randomUUID(); taskIds.push(id)
