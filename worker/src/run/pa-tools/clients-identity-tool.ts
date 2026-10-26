@@ -47,14 +47,16 @@ const operation = (toolName: string, args: Record<string, unknown>,
       const action = args['action']
       if (action === 'people') return CommsContactAgentOperationSchema.parse({ operation: 'client_task_people' })
       if (action === 'list') return CommsContactAgentOperationSchema.parse({ operation: 'client_tasks_list',
-        query: { assignee: args['assignee'] ?? 'me', state: args['state'] ?? 'open' } })
+        query: { assignee: args['assignee'] ?? 'me', state: args['state'] ?? 'open',
+          ...(args['cursor'] ? { cursor: args['cursor'] } : {}), ...(args['limit'] ? { limit: args['limit'] } : {}) } })
       if (action === 'create') {
         if (!context.toolCallId) throw new Error('This task has no durable tool call ID.')
-        const { action: _action, ...task } = args
+        const task = Object.fromEntries(Object.entries(args).filter(([key]) => key !== 'action'))
         return CommsContactAgentOperationSchema.parse({ operation: 'client_task_create', task,
           requestId: requestIdFor(context.run.id, context.toolCallId) })
       }
-      const { taskId, action: _action, ...change } = args
+      const { taskId } = args
+      const change = Object.fromEntries(Object.entries(args).filter(([key]) => key !== 'action' && key !== 'taskId'))
       return CommsContactAgentOperationSchema.parse({ operation: 'client_task_change', taskId,
         change: { ...change, action } })
     }

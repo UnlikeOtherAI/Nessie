@@ -1,4 +1,4 @@
-import { enqueueClientTaskReminder } from './client-task-reminders.js'
+import { ClientTaskClosedError, enqueueClientTaskReminder } from './client-task-reminders.js'
 import type { Prisma, PrismaClient, TaskPriority } from '@prisma/client'
 import { claimTaskEmbeddingInTransaction } from '@nessie/db'
 import { renumberTicketWorkQueuesForTaskInTransaction } from '@nessie/executor-manage'
@@ -68,6 +68,9 @@ export const updateProjectTask = async (
   prisma: PrismaClient,
   input: {
     taskId: string
+    /** Client next steps cannot be rescheduled after a concurrent close. */
+    requireOpen?: boolean
+    preserveReminderOffset?: boolean
     organizationId: string
     fields: ProjectTaskUpdateFields
     /**
@@ -208,6 +211,7 @@ export const updateProjectTask = async (
     }
   }
 
+  let effectiveReminderAt = fields.remindAt
   const data: Prisma.TaskUncheckedUpdateInput = {}
   if (fields.typeId !== undefined) data.typeId = fields.typeId
   if (fields.title !== undefined) data.title = fields.title
@@ -228,12 +232,23 @@ export const updateProjectTask = async (
     // it newly names, in id order. A move to another board holds the ticket's
     // row too, so the type is checked against the board the write lands on,
     // and `from` is what the ticket really had.
-    if (fields.remindAt !== undefined || fields.dueDate !== undefined) {
+    if (input.requireOpen || fields.remindAt !== undefined || fields.dueDate !== undefined) {
       await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${existing.id}::uuid FOR UPDATE`
+    }
+    if (input.requireOpen) {
+      const current = await tx.task.findUniqueOrThrow({ where: { id: existing.id }, select: { status: true } })
+      if (['done', 'cancelled', 'failed'].includes(current.status)) throw new ClientTaskClosedError()
     }
     const previousTiming = fields.dueDate !== undefined || fields.remindAt !== undefined
       ? await tx.task.findUniqueOrThrow({ where: { id: existing.id },
           select: { dueDate: true, remindAt: true } }) : null
+    if (input.preserveReminderOffset && fields.dueDate && previousTiming) {
+      effectiveReminderAt = previousTiming.remindAt
+        ? new Date(fields.dueDate.getTime() + previousTiming.remindAt.getTime()
+          - (previousTiming.dueDate ?? previousTiming.remindAt).getTime()) : null
+      data.remindAt = effectiveReminderAt
+      data.reminderGeneration = { increment: 1 }
+    }
     if (hierarchy) await lockTaskHierarchyRows(tx, hierarchy)
     const typeChange = fields.typeId !== undefined
       ? await lockTaskForTypeChange(tx, existing.id, fields.typeId)
@@ -317,14 +332,15 @@ export const updateProjectTask = async (
       payload: { ...(by ? { by } : {}), origin,
         from: { dueDate: previousTiming.dueDate?.toISOString() ?? null,
           remindAt: previousTiming.remindAt?.toISOString() ?? null },
-        to: { dueDate: (fields.dueDate === undefined ? previousTiming.dueDate : fields.dueDate)?.toISOString() ?? null,
-          remindAt: (fields.remindAt === undefined ? previousTiming.remindAt : fields.remindAt)?.toISOString() ?? null },
+        to: {
+          dueDate: (fields.dueDate === undefined ? previousTiming.dueDate : fields.dueDate)?.toISOString() ?? null,
+          remindAt: (effectiveReminderAt === undefined ? previousTiming.remindAt : effectiveReminderAt)?.toISOString() ?? null },
         ...(fields.reason ? { reason: fields.reason } : {}) }, scope })
     const updated = await tx.task.findFirstOrThrow({
       where: { id: existing.id },
       include: projectTaskInclude,
     })
-    if (fields.remindAt !== undefined) await enqueueClientTaskReminder(tx, updated)
+    if (effectiveReminderAt !== undefined) await enqueueClientTaskReminder(tx, updated)
     if (input.embedding) {
       await claimTaskEmbeddingInTransaction(tx, {
         detail: updated.detail,

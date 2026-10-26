@@ -34,7 +34,7 @@ const fixture = () => {
       const state = url.searchParams.get('state') ?? 'open'
       return json(route, { items: items.filter(item => (who === 'all' || item.task.assigneeUserId === (who === 'me' ? base.ids.user : who))
         && (state === 'history' ? ['done', 'cancelled'].includes(item.task.status) : !['done', 'cancelled'].includes(item.task.status))
-        && (state !== 'overdue' || new Date(item.task.dueDate) < new Date())), truncated: false })
+        && (state !== 'overdue' || new Date(item.task.dueDate) < new Date())), meta: { hasMore: false, nextCursor: null, prevCursor: null } })
     }
     if (path === '/api/comms/tasks' && request.method() === 'POST') {
       const body = request.postDataJSON()

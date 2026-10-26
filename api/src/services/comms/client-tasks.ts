@@ -1,9 +1,10 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { Prisma } from '@prisma/client'
 import { taskInTeamWhere } from '@nessie/db'
-import { createProjectTask, projectTaskVisibilityFor } from '@nessie/team-admin'
+import { ClientTaskClosedError, createProjectTask, projectTaskVisibilityFor } from '@nessie/team-admin'
 import { ClientTaskReferenceSchema, TaskRecordSchema, type AuthorizedActionContext,
   type ClientTaskReference, type ClientTaskCreateSchema, type ClientTaskChangeSchema,
+  encodeKeysetCursor, decodeKeysetCursor, resolvePageLimit,
   type ClientTaskQuerySchema, type TaskEventOrigin } from '@nessie/schemas'
 import type { z } from 'zod'
 import type { RouteDeps } from '../../routes/types.js'
@@ -32,7 +33,6 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
   const visibility = (actor: AuthorizedActionContext) => projectTaskVisibilityFor(deps.prisma, {
     organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
     userId: actor.actor.actorId, isOrganizationAdmin: actor.actor.roles?.some(role => ['owner', 'admin'].includes(role)) ?? false,
-    uoaIdentity: actor.actionContext.uoaIdentity,
   })
   const read = async (actor: AuthorizedActionContext, id: string) => {
     const task = await getTask(deps.prisma, id, actor.tenant.organizationId, await visibility(actor),
@@ -41,34 +41,45 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     if (!task || !ref.success) throw notFound()
     const client = await reference(actor, ref.data)
     const history = await deps.prisma.taskEvent.findMany({ where: { taskId: task.id },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 200,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 200,
       select: { id: true, eventType: true, payload: true, createdAt: true } })
     return { task: TaskRecordSchema.parse(task), clientLabel: client.record.displayName,
-      history: history.map(event => ({ ...event, createdAt: event.createdAt.toISOString() })) }
+      history: history.reverse().map(event => ({ ...event, createdAt: event.createdAt.toISOString() })) }
   }
   const list = async (actor: AuthorizedActionContext, query: z.infer<typeof ClientTaskQuerySchema>) => {
     if (!actor.tenant.teamId) throw notFound()
+    const cursor = decodeKeysetCursor(query.cursor)
+    if (query.cursor && (!cursor || !/^[0-9a-f-]{36}$/i.test(cursor.id))) {
+      throw new CrmRecordError(400, 'CLIENT_TASK_CURSOR_INVALID')
+    }
+    const limit = resolvePageLimit(query.limit)
+    const noDueDate = new Date('9999-12-31T23:59:59.999Z')
     const rows = await deps.prisma.task.findMany({ where: {
       organizationId: actor.tenant.organizationId, AND: [taskInTeamWhere(actor.tenant.teamId),
         ...Object.entries({ provider: query.provider, objectId: query.objectId, recordId: query.recordId })
-          .flatMap(([key, value]) => value ? [{ clientReference: { path: [key], equals: value } }] : [])],
-      clientReference: { not: Prisma.DbNull }, archivedAt: null,
+          .flatMap(([key, value]) => value ? [{ clientReference: { path: [key], equals: value } }] : []),
+        ...(cursor ? [{ OR: [
+          ...(cursor.createdAt < noDueDate ? [{ dueDate: { gt: cursor.createdAt } }, { dueDate: null }] : []),
+          { dueDate: cursor.createdAt.getTime() === noDueDate.getTime() ? null : cursor.createdAt,
+            id: { gt: cursor.id } },
+        ] }] : []),
+      ], clientReference: { not: Prisma.DbNull }, archivedAt: null,
       ...(query.assignee !== 'all' ? { assigneeUserId: query.assignee === 'me' ? actor.actor.actorId : query.assignee } : {}),
       status: query.state === 'history' ? { in: [...terminal] } : { notIn: [...terminal] },
       ...(query.state === 'overdue' ? { dueDate: { lt: new Date() } } : {}),
-    }, orderBy: [{ dueDate: 'asc' }, { id: 'asc' }], take: 101, select: { id: true, clientReference: true } })
-    const matching = rows.filter(row => {
-      const ref = ClientTaskReferenceSchema.safeParse(row.clientReference)
-      return ref.success && (!query.provider || query.provider === ref.data.provider)
-        && (!query.objectId || query.objectId === ref.data.objectId)
-        && (!query.recordId || query.recordId === ref.data.recordId)
-    })
+    }, orderBy: [{ dueDate: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }], take: limit + 1,
+    select: { id: true, dueDate: true } })
+    const scanned = rows.slice(0, limit)
     const items = []
-    for (const row of matching.slice(0, 100)) {
+    for (const row of scanned) {
       try { items.push(await read(actor, row.id)) }
       catch (error) { if (!(error instanceof CrmRecordError && error.status === 404)) throw error }
     }
-    return { items, truncated: rows.length > 100 }
+    const last = scanned.at(-1)
+    const hasMore = rows.length > limit
+    return { items, meta: { hasMore,
+      nextCursor: hasMore && last ? encodeKeysetCursor({ id: last.id, createdAt: last.dueDate ?? noDueDate }) : null,
+      prevCursor: null } }
   }
   const create = async (actor: AuthorizedActionContext, input: z.infer<typeof ClientTaskCreateSchema>,
     requestId: string, origin: TaskEventOrigin) => {
@@ -86,11 +97,19 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
           (existing.clientReference as Record<string, unknown>)[key] !== value)) throw notFound()
       return read(actor, existing.id)
     }
-    const task = await createProjectTask(deps.prisma, { ...input, id: requestId,
+    let task
+    try { task = await createProjectTask(deps.prisma, { ...input, id: requestId,
       actorContext: actor, organizationId: actor.tenant.organizationId, createdByUserId: actor.actor.actorId,
       teamId: actor.tenant.teamId!, dueDate: new Date(input.dueDate),
       remindAt: input.remindAt ? new Date(input.remindAt) : null, origin,
-      assignmentMember: async id => teamPeople.some(person => person.id === id) })
+      assignmentMember: async id => teamPeople.some(person => person.id === id) }) }
+    catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        const saved = await deps.prisma.task.findUnique({ where: { id: requestId }, select: { createdByUserId: true } })
+        if (saved?.createdByUserId === actor.actor.actorId) return read(actor, requestId)
+      }
+      throw error
+    }
     if ('error' in task) throw new CrmRecordError(400, task.error)
     return read(actor, task.id)
   }
@@ -100,18 +119,23 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     if (terminal.includes(current.task.status as typeof terminal[number])) {
       throw new CrmRecordError(409, 'CLIENT_TASK_ALREADY_CLOSED')
     }
+    try {
     const result = input.action === 'reschedule'
       ? await updateTask(deps.prisma, { taskId, organizationId: actor.tenant.organizationId,
-          actorId: actor.actor.actorId, actorContext: actor, origin,
+          actorId: actor.actor.actorId, actorContext: actor, origin, requireOpen: true,
+          preserveReminderOffset: input.remindAt === undefined,
           fields: { dueDate: new Date(input.dueDate),
-            remindAt: input.remindAt === undefined ? current.task.remindAt ? new Date(input.dueDate) : null
-              : input.remindAt ? new Date(input.remindAt) : null,
+            ...(input.remindAt === undefined ? {} : { remindAt: input.remindAt ? new Date(input.remindAt) : null }),
             ...(input.reason ? { reason: input.reason } : {}) } }, deps.encryptionKeyRing, deps.humanAuthority)
       : await transitionTask(deps.prisma, { taskId, organizationId: actor.tenant.organizationId,
           actorId: actor.actor.actorId, origin, status: input.action === 'complete' ? 'done' : 'cancelled',
           ...(input.reason ? { reason: input.reason } : {}) })
     if ('error' in result) throw new CrmRecordError(409, result.error)
     return read(actor, taskId)
+    } catch (error) {
+      if (error instanceof ClientTaskClosedError) throw new CrmRecordError(409, 'CLIENT_TASK_ALREADY_CLOSED')
+      throw error
+    }
   }
   return { people, reference, read, list, create, change }
 }

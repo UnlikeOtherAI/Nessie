@@ -63,7 +63,7 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'returned by clients_identity_crm_search. The selected team is required. Create requires a title, '
       + 'assigneeUserId (from action people), dueDate and clientReference. remindAt is an optional ISO time '
       + 'for a private in-app reminder to the assignee; it sends nothing to a customer. Reschedule requires a new '
-      + 'dueDate, preserves a reminder at the new date unless remindAt is explicitly provided, and accepts an optional '
+      + "dueDate, preserves the reminder's lead time unless remindAt is explicitly provided, and accepts an optional "
       + 'reason. Complete and cancel accept optional reasons and preserve history. Read back the result before claiming success. '
       + 'Customer replies/declines should be reviewed by the model to cancel or replan obsolete next steps; do not '
       + 'create another follow-up blindly. No SMS/email send is part of this tool.',
@@ -71,6 +71,8 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       action: { type: 'string', enum: ['list', 'people', 'create', 'reschedule', 'complete', 'cancel'] },
       assignee: { type: 'string', description: 'List: me (default), all, or a current team person UUID.' },
       state: { type: 'string', enum: ['open', 'overdue', 'history'] },
+      cursor: { type: 'string', description: 'Opaque nextCursor from the previous list page.' },
+      limit: { type: 'integer', minimum: 1, maximum: 100 },
       taskId: { type: 'string' }, title: { type: 'string' }, detail: { type: 'string' },
       assigneeUserId: { type: 'string' }, dueDate: { type: 'string' }, remindAt: { type: ['string', 'null'] },
       reason: { type: 'string', description: 'Optional explanation for rescheduling, cancellation or completion.' },
