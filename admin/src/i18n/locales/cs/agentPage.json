@@ -85,7 +85,8 @@
       "settings": "Její jméno, role, model, úsilí, limity provozu, hlas, vlastnictví a úkoly.",
       "subAgents": "prohlédnout strukturu specialistů; návrh a uložení týmu dokončit v chatu",
       "todos": "Vytvářejte, prohlížejte a spravujte úkoly a opakovaně použitelné šablony tohoto agenta.",
-      "skills": "vybrat dovednosti, které agent smí používat"
+      "skills": "vybrat dovednosti, které agent smí používat",
+      "memories": "Co si tento agent pamatuje ze spolupráce s vámi nebo pro tým."
     },
     "continueFailedBody": "Návrh zůstává zde; zkuste to znovu.",
     "continueFailedTitle": "V chatu nelze pokračovat",
@@ -214,7 +215,8 @@
     "settings": "Nastavení",
     "subAgents": "Podřízení agenti",
     "todos": "Úkoly",
-    "skills": "Dovednosti"
+    "skills": "Dovednosti",
+    "memories": "Vzpomínky"
   },
   "proposal": {
     "body": "Asistent změnil: {{fields}}. Nic se neuloží, dokud změny nepoužijete.",

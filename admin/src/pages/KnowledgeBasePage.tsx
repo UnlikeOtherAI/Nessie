@@ -1,8 +1,5 @@
-import { useParams } from 'react-router-dom'
 import { useKnowledgePageDeepLink } from '../components/features/knowledge/useKnowledgePageDeepLink'
 import { KnowledgeWorkspace } from '../components/features/knowledge/KnowledgeWorkspace'
-import { useAgentDocuments } from '../facades/agents/hooks'
-import { AgentKnowledgeTabs } from '../components/features/agents/AgentKnowledgeTabs'
 
 /**
  * The Knowledge section's one page. Every route under `/knowledge-base` lands
@@ -15,13 +12,6 @@ import { AgentKnowledgeTabs } from '../components/features/agents/AgentKnowledge
  * above it carrying them on one.
  */
 export const KnowledgeBasePage = () => {
-  const { agentId } = useParams<{
-    agentId?: string
-    productView?: string
-    spaceId?: string
-  }>()
-  const agentDocuments = useAgentDocuments(agentId)
-
   // Deep link from elsewhere (an approval's "Open page" link, a search result,
   // a DeepWater research run's native Knowledge document) — shared with the
   // project Docs tab, which accepts the same `?spaceId=&pageId=` params.
@@ -30,10 +20,7 @@ export const KnowledgeBasePage = () => {
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1">
-        {/* An agent's Knowledge doorway opens its Memories beside its documents. */}
-        {agentId && !agentDocuments.data?.projectedCoreDocuments
-          ? <AgentKnowledgeTabs agentId={agentId}><KnowledgeWorkspace /></AgentKnowledgeTabs>
-          : <KnowledgeWorkspace />}
+        <KnowledgeWorkspace />
       </div>
     </div>
   )

@@ -85,7 +85,8 @@
       "settings": "Su nombre, rol, modelo, esfuerzo, presupuestos de créditos, voz, propiedad y tareas pendientes.",
       "subAgents": "examinar la estructura de especialistas; continuar en el chat para diseñar y guardar un equipo",
       "todos": "Crea, revisa y administra las tareas y plantillas reutilizables de este agente.",
-      "skills": "elegir las habilidades que puede usar este agente"
+      "skills": "elegir las habilidades que puede usar este agente",
+      "memories": "Lo que este agente recuerda de su trabajo contigo o para el equipo."
     },
     "continueFailedBody": "El borrador se queda aquí; intentar otra vez.",
     "continueFailedTitle": "No se pudo continuar en el chat",
@@ -214,7 +215,8 @@
     "settings": "Ajustes",
     "subAgents": "Subagentes",
     "todos": "Tareas",
-    "skills": "Habilidades"
+    "skills": "Habilidades",
+    "memories": "Recuerdos"
   },
   "proposal": {
     "body": "El asistente cambió: {{fields}}. No se guarda nada hasta que lo apliques.",

@@ -69,8 +69,8 @@ const RowGroup = ({ items, label, onSelect, selected }: {
 )
 
 /**
- * The Memories view (docs/standards/agent-memories.md), shared by the agent's
- * Documents and its Knowledge doorway: the agent's memory switch, then what it
+ * The agent profile's Memories tab (docs/standards/agent-memories.md):
+ * the agent's memory switch, then what it
  * keeps — the person's own card and what it learned with them, or what it
  * keeps for the team — each readable whole with where it was learned, and
  * correctable or forgettable by whoever may change it. Everything is read as
@@ -123,7 +123,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
 
   return (
     <section aria-label={t('memories.title')} className="flex h-full min-h-0 flex-col" data-testid="agent-memories">
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4">
+      <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-4">
         <p className="max-w-2xl text-sm text-[color:var(--tx3)]">{t('memories.description')}</p>
         {settings.data ? (
           <div className="grid gap-1">

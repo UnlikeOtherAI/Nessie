@@ -30,6 +30,9 @@ import { NavigationAgentDestination } from '../support/NavigationAgentDestinatio
 import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
+import { withMemoryAnswers } from './memory-client'
+import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
+import { KnowledgeBasePage } from '../../src/pages/KnowledgeBasePage'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -110,6 +113,8 @@ const entry = (() => {
 })()
 
 const routeDefinitions = [
+  { element: framed(<div className="h-screen"><KnowledgeProvider><KnowledgeBasePage /></KnowledgeProvider></div>),
+    path: '/knowledge-base/agents/:agentId' },
   { element: framed(<div className="h-screen"><ChannelsPage /></div>), path: '/channels/:channelId' },
   { element: framed(<ConnectionsPage />), path: '/settings/accounts' },
   { element: framed(<div className="h-screen"><AgentsList /></div>), path: '/admin/agents' },
@@ -234,7 +239,8 @@ await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
-      <ApiClientProvider client={navigationJourney ? withModelAccountAnswers(client) : client}>
+      <ApiClientProvider client={params.get('memories') === '1' ? withMemoryAnswers(withModelAccountAnswers(client))
+        : navigationJourney ? withModelAccountAnswers(client) : client}>
         <SignedIn>
           <AgentIdentityProvider>
             <RouterProvider router={router} />
