@@ -179,6 +179,18 @@ dbTest('client next steps persist one Task, exact reminder timing, reason histor
   assert.equal(JSON.stringify(outsiderHistory).includes(projectTaskId), false,
     'the hidden project task and its earlier date cannot enter a visible cursor')
 
+  const zonedId = randomUUID(); taskIds.push(zonedId)
+  const summer = await service.create(actor, { ...input, dueDate: '2027-07-03T10:00:00+01:00',
+    remindAt: '2027-07-03T09:30:00+01:00' }, zonedId, origin)
+  assert.equal(summer.task.dueDate, '2027-07-03T09:00:00.000Z')
+  assert.equal(summer.task.remindAt, '2027-07-03T08:30:00.000Z')
+  const winter = await service.change(actor, zonedId, { action: 'reschedule',
+    dueDate: '2027-11-03T10:00:00+00:00' }, origin)
+  assert.equal(winter.task.dueDate, '2027-11-03T10:00:00.000Z')
+  assert.equal(winter.task.remindAt, '2027-11-03T09:30:00.000Z',
+    'explicit London offsets cross DST while preserving the reminder lead')
+  await service.change(actor, zonedId, { action: 'cancel' }, origin)
+
   const pagedIds = Array.from({ length: 205 }, () => randomUUID())
   await prisma.task.createMany({ data: pagedIds.map(id => ({ id, organizationId: org.id, teamId: team.id,
     title: 'Synthetic pagination action', clientReference, status: 'assigned', assigneeUserId: user.id,
