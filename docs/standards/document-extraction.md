@@ -116,7 +116,9 @@ Follow `nextSection` until preparation is complete and the cursor is null;
 partial sections never certify that the whole file has been read.
 
 The shared pipeline accepts sources up to 128 MiB, 25,000 PDF pages and
-50 million extracted Unicode characters. Sections contain at most 6,000 Unicode
+50 million extracted Unicode characters for whole-output readers, or 250 million
+for streaming XLSX/XLSM and plain text. These are persisted-output quotas; neither
+quota raises the child memory limit. Sections contain at most 6,000 Unicode
 characters. A disposable reader uses a 512 MiB JavaScript heap, a 180-second
 per-step deadline and IPC backpressure. Source streams are copied with backpressure to a private scratch file outside the
 checkout, enforcing the 128 MiB cap against actual bytes. Only its path crosses

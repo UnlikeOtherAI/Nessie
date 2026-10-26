@@ -4,7 +4,7 @@ type Section = { text: string; index: number; start: number; end: number }
 
 /** Stable Unicode sections across arbitrary row/stream chunks, with one bounded in-flight batch. */
 export const createSectionTextWriter = (
-  skip: number, emit: (sections: Section[]) => Promise<void>,
+  skip: number, emit: (sections: Section[]) => Promise<void>, maxCharacters = DOCUMENT_MAX_CHARACTERS,
 ) => {
   let content = ''
   let length = 0
@@ -28,7 +28,7 @@ export const createSectionTextWriter = (
       for (const character of text) {
         content += character
         length++
-        if (offset + length > DOCUMENT_MAX_CHARACTERS) throw new Error('Document text exceeds the processing limit.')
+        if (offset + length > maxCharacters) throw new Error('Document text exceeds the processing limit.')
         if (length === DOCUMENT_SECTION_CHARACTERS) await section()
       }
     },
