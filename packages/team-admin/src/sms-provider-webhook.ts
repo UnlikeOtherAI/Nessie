@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
-import { SmsE164, smsSid, SmsProviderError, type SmsProviderConfig } from './sms-provider-request.js'
+import { SmsE164, SmsInboundSender, smsSid, SmsProviderError, type SmsProviderConfig } from './sms-provider-request.js'
 import { smsMessageSid } from './sms-provider-media.js'
 
 /** Validate all original form fields against the exact configured public URL, including its query. */
@@ -19,7 +19,7 @@ export const verifySmsWebhook = (input: {
 export const SmsWebhookFields = z.record(z.string())
 /** An inbound text or picture message; MMS media is listed as `MediaUrlN` and read by the attachment job. */
 export const SmsInboundWebhook = z.object({
-  AccountSid: smsSid('AC'), MessageSid: smsMessageSid, From: SmsE164, To: SmsE164,
+  AccountSid: smsSid('AC'), MessageSid: smsMessageSid, From: SmsInboundSender, To: SmsE164,
   Body: z.string().max(20_000), NumMedia: z.string().regex(/^(?:\d|10)$/),
   OptOutType: z.enum(['STOP', 'START', 'HELP']).optional(),
 })
