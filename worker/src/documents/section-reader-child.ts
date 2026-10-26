@@ -1,10 +1,7 @@
-import { PDFDocument } from 'pdf-lib'
+import type { PDFDocument as PdfSplitter } from 'pdf-lib'
 import { readFile } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
-import { documentTextSections } from '@nessie/knowledge'
 import { classifyUpload, DOCUMENT_MAX_CHARACTERS, DOCUMENT_MAX_PAGES, DOCUMENT_STREAM_MAX_CHARACTERS } from '@nessie/schemas'
-import { readOfficeFormat } from './office-format-reader.js'
-import { openPdfDocument, renderPageText, substantialPdfImage } from '../pdf-text.js'
 import { readSpreadsheetSections } from './spreadsheet-sections.js'
 import { isStreamingSpreadsheet } from './spreadsheet-xml.js'
 import { createSectionTextWriter } from './section-text-writer.js'
@@ -40,6 +37,8 @@ const read = async (input: Input): Promise<void> => {
   }
   const bytes = await readFile(input.path)
   if (kind !== 'pdf') {
+    const { readOfficeFormat } = await import('./office-format-reader.js')
+    const { documentTextSections } = await import('@nessie/knowledge')
     const text = await readOfficeFormat(bytes, input.filename, input.mime,
         { maxCharacters: DOCUMENT_MAX_CHARACTERS, allRows: true })
     if (text.length > DOCUMENT_MAX_CHARACTERS) throw new Error('Document text exceeds the processing limit.')
@@ -55,8 +54,10 @@ const read = async (input: Input): Promise<void> => {
     await emit({ kind: 'done' })
     return
   }
+  const { PDFDocument } = await import('pdf-lib')
+  const { openPdfDocument, renderPageText, substantialPdfImage } = await import('../pdf-text.js')
   const pdf = await openPdfDocument(bytes)
-  let splitter: PDFDocument | undefined
+  let splitter: PdfSplitter | undefined
   try {
     if (pdf.numPages > DOCUMENT_MAX_PAGES) throw new Error('PDF exceeds the 25000-page processing limit.')
     await emit({ kind: 'info', pages: pdf.numPages })
