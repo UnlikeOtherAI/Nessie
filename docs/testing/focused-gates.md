@@ -835,7 +835,12 @@ mismatched source, and keeps terminal requests excluded. Runtime cases refuse or
 project, UOA-team and owner mismatches and prove immutable physical/root origins.
 API cases exercise the existing Restart doorway with an ambient session project
 and retain the failed run; this is new admission, never a replay or rewrite of
-the terminal queue job.
+the terminal queue job. The home-team regressions also exercise private/global
+agent handoffs and drains, dashboard and outcome workers, email reply delivery,
+knowledge amendments and body release, CFO document homes, scheduled delivery
+retry and delegated card continuation. Ordinary retry fixtures record their
+agent's actual project/team; a missing selected team is never inferred at drain.
+
 
 
 The home-admission checks above do not establish complete financial-origin or
