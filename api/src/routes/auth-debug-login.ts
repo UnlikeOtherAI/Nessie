@@ -10,6 +10,7 @@ import { refreshTokenSelect } from '../services/refresh-token-family.js'
 import { prepareUoaRefresh } from '../services/refresh-token-uoa.js'
 import { issueUoaDebugLogin, redeemUoaDebugLogin } from '../services/uoa-debug-login.js'
 import { issueSiteAgentSessionHandoff, readSiteAgentSessionHandoff } from '../services/site-agent-session-handoff.js'
+import { findSiteAgentInstallation, resolveSiteAgentHostOrigin } from '../services/site-agent-surface.js'
 import { resolveUoaLocalSessionContext } from '../services/uoa-session-context.js'
 import { loadSessionUserById } from '../services/users.js'
 import { resolveUoaRoleClaims } from '../services/uoa-roles.js'
@@ -65,11 +66,10 @@ export const registerAuthDebugLoginRoutes = (
         || prepared.expectedIdentity.tokenVersion !== source.claims.uoaIdentity.tokenVersion) {
         return sendApiError(reply, 403, 'SESSION_CHANGED', 'Sign in again to create a login code.')
       }
-      const installation = body.siteAgent ? await deps.prisma.siteAgentInstallation.findFirst({
-        where: { publicId: body.siteAgent.installationId, frontendOrigin: body.siteAgent.hostOrigin,
-          deletedAt: null, state: 'draft', agent: { deletedAt: null } }, select: { id: true },
-      }) : null
-      if (body.siteAgent && !installation) {
+      const installation = body.siteAgent ? await findSiteAgentInstallation(deps.prisma,
+        { publicId: body.siteAgent.installationId }) : null
+      if (body.siteAgent && (!installation
+        || !resolveSiteAgentHostOrigin(deps, installation, body.siteAgent.hostOrigin))) {
         return sendApiError(reply, 403, 'SITE_AGENT_CONTEXT_INVALID', 'This website registration is unavailable.')
       }
       const grant = await upstream.issue({ configUrl: prepared.credential.configUrl,
@@ -101,11 +101,11 @@ export const registerAuthDebugLoginRoutes = (
       }
       const handoff = body.siteAgent ? readSiteAgentSessionHandoff(body.token, body.siteAgent, deps.authSecret) : null
       if (body.siteAgent) {
-        const installation = handoff && await deps.prisma.siteAgentInstallation.findFirst({
-          where: { publicId: handoff.installationId, frontendOrigin: handoff.hostOrigin,
-            deletedAt: null, state: 'draft', agent: { deletedAt: null } }, select: { id: true },
-        })
-        if (!installation) return sendApiError(reply, 403, 'SITE_AGENT_CONTEXT_INVALID', 'The website context expired.')
+        const installation = handoff && await findSiteAgentInstallation(deps.prisma,
+          { publicId: handoff.installationId })
+        if (!installation || !handoff || !resolveSiteAgentHostOrigin(deps, installation, handoff.hostOrigin)) {
+          return sendApiError(reply, 403, 'SITE_AGENT_CONTEXT_INVALID', 'The website context expired.')
+        }
       } else if (!code.safeParse(body.token).success) {
         return sendApiError(reply, 401, 'LOGIN_CODE_INVALID', 'This login code is invalid.')
       }
