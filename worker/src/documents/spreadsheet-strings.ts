@@ -1,7 +1,7 @@
 import { open, type FileHandle } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { File } from 'unzipper'
-import { parseSpreadsheetXml, SPREADSHEET_NS } from './spreadsheet-xml.js'
+import { parseSpreadsheetXml, isSpreadsheetNamespace, spreadsheetXmlRoot } from './spreadsheet-xml.js'
 
 /** The dictionary and its fixed-width index stay on disk, regardless of the number of unique strings. */
 export class SpreadsheetStrings {
@@ -26,9 +26,11 @@ export class SpreadsheetStrings {
     let reading = false
     let phonetic = false
     let pending: string[] = []
+    const root = spreadsheetXmlRoot('sst')
     await parseSpreadsheetXml(source, parser => {
       parser.on('opentag', tag => {
-        if (tag.uri !== SPREADSHEET_NS) return
+        root(tag)
+        if (!isSpreadsheetNamespace(tag.uri)) return
         if (tag.local === 'si') current = ''
         if (tag.local === 'rPh') phonetic = true
         if (tag.local === 't' && current !== null && !phonetic) reading = true
@@ -41,7 +43,7 @@ export class SpreadsheetStrings {
       parser.on('text', acceptText)
       parser.on('cdata', acceptText)
       parser.on('closetag', tag => {
-        if (tag.uri !== SPREADSHEET_NS) return
+        if (!isSpreadsheetNamespace(tag.uri)) return
         if (tag.local === 't') reading = false
         if (tag.local === 'rPh') phonetic = false
         if (tag.local === 'si') { pending.push(current ?? ''); current = null }

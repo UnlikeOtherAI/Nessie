@@ -1,6 +1,6 @@
 import { dirname } from 'node:path'
 import { type File } from 'unzipper'
-import { attribute, openSpreadsheet, parseSpreadsheetXml, SPREADSHEET_NS } from './spreadsheet-xml.js'
+import { attribute, openSpreadsheet, parseSpreadsheetXml, isSpreadsheetNamespace, spreadsheetXmlRoot } from './spreadsheet-xml.js'
 import { SpreadsheetStrings } from './spreadsheet-strings.js'
 import { decodeSpreadsheetText as decode, spreadsheetNumberFormats } from './spreadsheet-cell-values.js'
 
@@ -29,9 +29,11 @@ const readSheet = async (
   let rowCharacters = 0
   let pending: Row[] = []
   let previous = 0
+  const root = spreadsheetXmlRoot('worksheet')
   await parseSpreadsheetXml(file, parser => {
     parser.on('opentag', tag => {
-      if (tag.uri !== SPREADSHEET_NS) return
+      root(tag)
+      if (!isSpreadsheetNamespace(tag.uri)) return
       if (tag.local === 'dimension') {
         const last = attribute(tag, 'ref')?.split(':').at(-1)
         if (last) width = column(last) + 1
@@ -68,7 +70,7 @@ const readSheet = async (
     parser.on('text', acceptText)
     parser.on('cdata', acceptText)
     parser.on('closetag', tag => {
-      if (tag.uri !== SPREADSHEET_NS) return
+      if (!isSpreadsheetNamespace(tag.uri)) return
       if (tag.local === 'v' || tag.local === 't') capture = false
       if (tag.local === 'rPh') phonetic = false
       if (tag.local === 'c' && row && cell) { row.cells.push(cell); cell = null }
