@@ -52,7 +52,7 @@ export const ClientTaskList = ({ reference }: { reference?: ClientTaskReference 
     </div>
     <QueryState query={tasks} loadingLabel={t('loading')} errorLabel={t('tasks.loadFailed')}>
       {() => <DataTable expandable={false} label={t('tasks.title')} rows={tasks.data?.items ?? []}
-        getRowKey={item => item.task.id} onRowClick={item => void navigate(clientTaskPath(item.task.id))}
+        rowKey={item => item.task.id} onRowClick={item => void navigate(clientTaskPath(item.task.id))}
         empty={<p>{t(reference ? 'tasks.emptyRecord' : 'tasks.empty')}</p>}
         columns={[{ key: 'title', header: t('tasks.nextStep'), render: item => <div className="grid gap-1">
           <span>{item.task.title}</span><span className="text-sm text-[color:var(--tx3)]">{item.clientLabel}</span>
