@@ -169,7 +169,11 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
       agentHasBrowserOpenGrant: async () => access,
       attachOwnedPage: async () => 'page',
       liveTabs: async () => [],
-      claimSessionControl: async () => true,
+      claimSessionControl: async (_database, input) => {
+        assert.equal(input.sourceActor, actorContext, 'canvas gestures retain the freshly admitted original')
+        assert.equal(input.teamId, actorContext.tenant.teamId)
+        return true
+      },
       connectCdp: async () => cdp,
       dispatchHumanBrowserInput: async () => { dispatched += 1 },
       loadSessionCapability: async () => ({ connectUrl: 'wss://example.test/cdp' }),
