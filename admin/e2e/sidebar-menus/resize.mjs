@@ -34,8 +34,8 @@ const rename = (value) => {
 
 const spacePath = `/knowledge-base/spaces/${ids.myDocuments}`
 const states = [
-  { name: 'documents-spaces', path: '/knowledge-base?view=tree', middle: true },
-  { name: 'documents-nested', path: `${spacePath}?view=tree&pageId=${ids.supplier}`, middle: true },
+  { name: 'documents-spaces', path: '/knowledge-base?view=tree', middle: true, tree: true },
+  { name: 'documents-nested', path: `${spacePath}?view=tree&pageId=${ids.supplier}`, middle: true, tree: true },
   {
     name: 'project-documents',
     path: `/projects/${ids.delivery}/docs?view=tree&pageId=${ids.apiSpec}`,
@@ -107,15 +107,16 @@ try {
       await page.goto(`${ADMIN_URL}${state.path}`, { waitUntil: 'domcontentloaded' })
       const scope = state.finder
         ? page.locator('body')
-        : page.locator('.resizable-sidebar').first()
+        : state.tree ? page.locator('.knowledge-sidebar-tree-panel').locator('..')
+          : page.locator('.resizable-sidebar').first()
       await scope.waitFor()
       if (state.middle || state.finder) await scope.locator('[data-middle-truncate]').first().waitFor()
       else await scope.locator('[data-menu-part="label"]').first().waitFor()
       // The HTTP boundary can answer several reads before the final rows arrive.
       await page.waitForTimeout(500)
-      const separator = scope.getByRole('separator', { name: 'Resize sidebar' })
+      const separator = scope.getByRole('separator', { name: state.tree ? 'Resize column' : 'Resize sidebar' })
       const resize = async (narrow) => {
-        if (!state.finder && device === 'desktop') await dragTo(page, separator, narrow ? 200 : 448)
+        if (!state.finder && device === 'desktop') await dragTo(page, separator, narrow ? (state.tree ? 240 : 200) : 448)
         else {
           await page.setViewportSize({ height: 900,
             width: narrow ? (device === 'phone' ? 320 : 900) : (device === 'phone' ? 390 : 1280),
