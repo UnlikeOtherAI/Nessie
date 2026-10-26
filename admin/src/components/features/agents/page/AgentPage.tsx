@@ -111,7 +111,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           avatarContext={{
             name: form.state.name,
             role: form.state.role.trim() || 'assistant',
-            systemPrompt: form.state.systemPrompt,
+            systemPrompt: instructionsReadable ? form.state.systemPrompt : '',
           }}
           builtIn={builtIn}
           canEdit={canEdit}
@@ -186,7 +186,7 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
         canEdit={canEdit}
         funding={funding.data}
         instructionsReadable={instructionsReadable}
-        {...(documents.data?.coreDocuments ? { coreDocuments: documents.data.coreDocuments } : {})}
+        {...(instructionsReadable && documents.data?.coreDocuments ? { coreDocuments: documents.data.coreDocuments } : {})}
         {...(builtIn ? {} : { documents })}
         key={`${agent.id}:${instructionsReadable ? 'ready' : 'unavailable'}`}
         onBack={onBack}
