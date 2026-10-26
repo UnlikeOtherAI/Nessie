@@ -39,6 +39,9 @@ try {
     await context.addInitScript(token => {
       localStorage.setItem('nessie.admin.token', token)
       localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token }))
+      localStorage.setItem('nessie.language', 'en-GB')
+      localStorage.setItem('nessie.theme.choice', 'nebula')
+      document.cookie = 'sidebarWidthPercent-admin=35; path=/'
     }, seed.token)
     const page = await context.newPage()
     activePage = page
@@ -49,6 +52,7 @@ try {
     const capture = name => page.screenshot({ path: resolve(evidence, `${device}-${name}.png`) })
     await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=settings`)
     await page.getByTestId('agent-tab-settings').waitFor()
+    await page.getByRole('button', { name: 'Close Agent Designer', exact: true }).click()
     await capture('agent-settings')
     const access = page.getByRole('tab', { name: 'Access', exact: true })
     if (await access.isVisible()) await access.click()
@@ -58,6 +62,7 @@ try {
     }
     const toggle = page.getByRole('switch', { name: 'Browser', exact: true })
     await toggle.waitFor()
+    await page.getByText('Loading tools…', { exact: true }).waitFor({ state: 'hidden' })
     await page.waitForFunction(() => !document.querySelector('[role="switch"][aria-label="Browser"]')?.disabled)
     assert.equal(await toggle.getAttribute('aria-checked'), 'false')
     await toggle.scrollIntoViewIfNeeded()
@@ -68,6 +73,9 @@ try {
     assert.ok((await save).ok(), 'the protected browser grant saves through the real API')
     await page.reload()
     await toggle.waitFor()
+    await page.getByRole('button', { name: 'Close Agent Designer', exact: true }).click()
+    await page.getByText('Loading tools…', { exact: true }).waitFor({ state: 'hidden' })
+    await page.getByText('This team has no shared browser yet.', { exact: false }).waitFor()
     assert.equal(await toggle.getAttribute('aria-checked'), 'true', 'the browser grant survives reload')
     await toggle.scrollIntoViewIfNeeded()
     await capture('agent-browser-on')
@@ -82,6 +90,8 @@ try {
     assert.ok(await key.isEnabled(), 'the selected team has an editable key field')
     await key.scrollIntoViewIfNeeded()
     await capture('team-browser-key')
+    await page.getByRole('button', { name: 'Connect', exact: true }).scrollIntoViewIfNeeded()
+    await capture('team-browser-key-end')
     assert.deepEqual(errors, [])
     await context.close()
   }
