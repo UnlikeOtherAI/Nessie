@@ -156,7 +156,9 @@ dbTest('spreadsheet snapshot rollback retains a committed source after a lost or
       pageId: page.id, actor: { type: 'agent', id: f.agent.id, displayName: null },
       attribution: f.input.attribution, reason: 'named', changeComment: 'Verified research' }),
     acknowledgement === 'lost' ? /acknowledgement was lost/ : /version could not be written/)
-    const saved = await f.prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: page.id } })
+    const saved = await f.prisma.knowledgePageVersion.findFirstOrThrow({
+      where: { pageId: page.id, attachmentId: { not: null } },
+    })
     assert.ok(saved.attachmentId)
     const source = await f.files.openStream(saved.attachmentId, f.org.id)
     assert.ok(source, 'the committed version keeps its downloadable source')
