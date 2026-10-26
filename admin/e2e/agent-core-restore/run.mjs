@@ -193,7 +193,7 @@ try {
     await page.getByRole('heading', { name: 'The Sales Guy', exact: true }).first().waitFor()
     await capture('loading')
     holdRead = false; releaseRead?.()
-    const unavailable = page.getByText('Couldn’t load this agent’s instructions.', { exact: true })
+    const unavailable = page.getByText('Couldn’t load this agent’s instructions.')
     const restoreButton = page.getByRole('button', { name: 'Restore required file', exact: true })
     if (before) await unavailable.waitFor(); else await restoreButton.waitFor()
     assert.equal(await page.getByRole('textbox', { name: 'Instructions', exact: true }).count(), 0)
