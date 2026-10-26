@@ -6,15 +6,27 @@ import {
 
 type Db = Pick<PrismaClient, '$queryRaw' | '$executeRaw'>
 
+export class RunAuthorityOriginError extends Error {
+  constructor(readonly code: 'RUN_EXECUTION_SCOPE_MISMATCH' | 'RUN_ORIGINAL_AUTHORITY_MISSING'
+    | 'RUN_ORIGINAL_AUTHORITY_REQUIRED' | 'RUN_ORIGINAL_AUTHORITY_MISMATCH') {
+    super(code)
+    this.name = 'RunAuthorityOriginError'
+  }
+}
+
+const executionTeamId = (actor: AuthorizedActionContext): string | null => {
+  if (actor.tenant.teamId && actor.actionContext.teamId
+    && actor.tenant.teamId !== actor.actionContext.teamId) throw new RunAuthorityOriginError('RUN_EXECUTION_SCOPE_MISMATCH')
+  return actor.tenant.teamId ?? actor.actionContext.teamId ?? null
+}
+
 /** First enqueue captures new runs once. Legacy null is never inferred or backfilled. */
 export const captureRunAuthorityOrigin = async (
   prisma: Db, runId: string, actor: AuthorizedActionContext,
   execution?: { agentId: string; threadId: string },
 ): Promise<AuthorizedActionContext> => {
-  if (actor.tenant.teamId && actor.actionContext.teamId
-    && actor.tenant.teamId !== actor.actionContext.teamId) throw new Error('RUN_EXECUTION_SCOPE_MISMATCH')
+  const teamId = executionTeamId(actor)
   const encoded = JSON.stringify(captureActorAuthorityReference(actor))
-  const teamId = actor.tenant.teamId ?? actor.actionContext.teamId ?? null
   await prisma.$executeRaw(Prisma.sql`UPDATE runs
     SET authorization_origin = ${encoded}::jsonb, authority_capture_pending = false
     WHERE id = ${runId}::uuid AND authority_capture_pending = true
@@ -23,6 +35,15 @@ export const captureRunAuthorityOrigin = async (
           AND c.team_id IS NOT DISTINCT FROM ${teamId}::uuid)
       AND (${execution?.agentId ?? null}::uuid IS NULL OR agent_id = ${execution?.agentId ?? null}::uuid)
       AND (${execution?.threadId ?? null}::uuid IS NULL OR thread_id = ${execution?.threadId ?? null}::uuid)`)
+  return validateRunExecutionOrigin(prisma, runId, actor, execution)
+}
+
+/** Readmission validates retained proof only; it never captures or repairs historical authority. */
+export const validateRunExecutionOrigin = async (
+  prisma: Pick<PrismaClient, '$queryRaw'>, runId: string, actor: AuthorizedActionContext,
+  execution?: { agentId: string; threadId: string },
+): Promise<AuthorizedActionContext> => {
+  const teamId = executionTeamId(actor)
   const rows = await prisma.$queryRaw<Array<{ authorization_origin: Prisma.JsonValue | null;
     external_org_id: string | null; organization_id: string; project_id: string | null;
     team_id: string | null; agent_id: string; thread_id: string }>>(Prisma.sql`
@@ -31,13 +52,15 @@ export const captureRunAuthorityOrigin = async (
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
     JOIN organizations o ON o.id = c.organization_id WHERE r.id = ${runId}::uuid`)
   const row = rows[0]
-  if (!row || rows.length !== 1 || row.organization_id !== actor.tenant.organizationId) throw new Error('RUN_ORIGINAL_AUTHORITY_MISSING')
+  if (!row || rows.length !== 1 || row.organization_id !== actor.tenant.organizationId) {
+    throw new RunAuthorityOriginError('RUN_ORIGINAL_AUTHORITY_MISSING')
+  }
   if (row.team_id !== teamId || (execution && (row.agent_id !== execution.agentId
-    || row.thread_id !== execution.threadId))) throw new Error('RUN_EXECUTION_SCOPE_MISMATCH')
+    || row.thread_id !== execution.threadId))) throw new RunAuthorityOriginError('RUN_EXECUTION_SCOPE_MISMATCH')
   if (row.authorization_origin === null) {
-    if (row.external_org_id) throw new Error('RUN_ORIGINAL_AUTHORITY_REQUIRED')
+    if (row.external_org_id) throw new RunAuthorityOriginError('RUN_ORIGINAL_AUTHORITY_REQUIRED')
   } else if (!matchesActorAuthorityReference(row.authorization_origin, actor)) {
-    throw new Error('RUN_ORIGINAL_AUTHORITY_MISMATCH')
+    throw new RunAuthorityOriginError('RUN_ORIGINAL_AUTHORITY_MISMATCH')
   }
   // The conversation owns execution/billing scope. A session's project and an
   // agent's home project are unrelated routing context, never financial origin.
