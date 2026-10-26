@@ -45,6 +45,8 @@ const operation = (toolName: string, args: Record<string, unknown>,
   switch (toolName) {
     case 'clients_tasks': {
       const action = args['action']
+      if (action === 'read') return CommsContactAgentOperationSchema.parse({ operation: 'client_task_read',
+        taskId: args['taskId'] })
       if (action === 'people') return CommsContactAgentOperationSchema.parse({ operation: 'client_task_people' })
       if (action === 'list') return CommsContactAgentOperationSchema.parse({ operation: 'client_tasks_list',
         query: { assignee: args['assignee'] ?? 'me', state: args['state'] ?? 'open',

@@ -59,7 +59,7 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     sharedAgentOnly: true, requiresLiveRequester: true, safe: false,
     summary: 'List, create, complete, reschedule or cancel Nessie client next steps and reminders.',
     description: 'Manage operational next steps in Clients → Tasks. These are Nessie Tasks, not CRM task records. '
-      + 'Use action list first to resolve a task ID and current dates. Use client record IDs/provider/objectId/teamId '
+      + 'Use action list first to resolve a task ID and current dates; action read returns its history. Use client record IDs/provider/objectId/teamId '
       + 'returned by clients_identity_crm_search. The selected team is required. Create requires a title, '
       + 'assigneeUserId (from action people), dueDate and clientReference. remindAt is an optional ISO time '
       + 'for a private in-app reminder to the assignee; it sends nothing to a customer. Reschedule requires a new '
@@ -68,7 +68,7 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Customer replies/declines should be reviewed by the model to cancel or replan obsolete next steps; do not '
       + 'create another follow-up blindly. No SMS/email send is part of this tool.',
     parameters: { type: 'object', properties: {
-      action: { type: 'string', enum: ['list', 'people', 'create', 'reschedule', 'complete', 'cancel'] },
+      action: { type: 'string', enum: ['list', 'read', 'people', 'create', 'reschedule', 'complete', 'cancel'] },
       assignee: { type: 'string', description: 'List: me (default), all, or a current team person UUID.' },
       state: { type: 'string', enum: ['open', 'overdue', 'history'] },
       cursor: { type: 'string', description: 'Opaque nextCursor from the previous list page.' },

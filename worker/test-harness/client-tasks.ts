@@ -32,6 +32,7 @@ const main = async () => {
       actorId: scope.userId, roles: ['owner'] } }
     const origin = { kind: 'agent' as const, agentId: request.agentId, runId: request.runId }
     const action = request.action
+    if (action.operation === 'client_task_read') return service.read(actor, action.taskId)
     if (action.operation === 'client_tasks_list') return service.list(actor, action.query)
     if (action.operation === 'client_task_create') {
       const saved = await service.create(actor, action.task, action.requestId, origin)
