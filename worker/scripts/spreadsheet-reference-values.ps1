@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 public class SpreadsheetReference {
   public int rows;
-  public Dictionary<int,string> hashes = new Dictionary<int,string>();
+  public Dictionary<string,string> hashes = new Dictionary<string,string>();
   public static SpreadsheetReference Read(string path, string selected) {
     var result = new SpreadsheetReference();
     var requested = new HashSet<int>();
@@ -45,7 +45,7 @@ public class SpreadsheetReference {
           }
           var framed = new StringBuilder();
           foreach (var value in values) framed.Append(Encoding.UTF8.GetByteCount(value)).Append(":").Append(value);
-          using (var sha = SHA256.Create()) result.hashes[number] = BitConverter.ToString(
+          using (var sha = SHA256.Create()) result.hashes[number.ToString()] = BitConverter.ToString(
             sha.ComputeHash(Encoding.UTF8.GetBytes(framed.ToString()))).Replace("-", "").ToLowerInvariant();
         }
       }
