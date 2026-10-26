@@ -821,7 +821,10 @@ Run `test:run-billing-origin` through Turbo on `@nessie/db`, `@nessie/runtime`,
 `TZ=UTC` and the hosted test encryption ring. The database admission cases
 distinguish session, agent and conversation projects, cover uncapped and capped
 admissions and project-free Clients rooms, and refuse five first-admission
-scope mismatches. They preserve actor/UOA authority and restart roots. Worker
+scope mismatches. They preserve actor/UOA authority and restart roots. Pending
+drain and steering cases retain the selected team, scope queued execution to
+the conversation project, and keep ticket, reminder and Clients wakes separate
+from human messages and capped turns. Worker
 cases cover orchestration, continuations and agent conversation launches with
 the full admission-scope fixture. The preclaim instruction-recovery case retains
 its original job, actor and cap while normalizing an ambient project, skips a
