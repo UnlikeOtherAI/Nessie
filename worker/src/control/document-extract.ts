@@ -53,7 +53,8 @@ export const executeDocumentExtractJob = async (
     if (file.organizationId !== payload.organizationId || documentSourceKey(file) !== extraction.sourceKey) {
       throw new Error('Document source changed; prepare its current version.')
     }
-    if (isStreamingSpreadsheet(file.filename, file.mime) && extraction.revision !== documentReaderRevision(file.filename, file.mime)) {
+    if (isStreamingSpreadsheet(file.filename, file.mime)
+      && extraction.revision !== documentReaderRevision(file.filename, file.mime)) {
       throw new Error('This spreadsheet preview uses an older reader. Reopen the document to prepare its current preview.')
     }
     const opened = await deps.fileService.openStream(file.id, file.organizationId)
