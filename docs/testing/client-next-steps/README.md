@@ -7,7 +7,7 @@ These captures use synthetic Harbour Workshop, Alex Example and Maya Example
 fixtures. They contain no production CRM data. Chromium ran headless on Maxis
 at 1280 × 900 and 390 × 900, with Europe/London timezone and the same theme.
 The Before app source is `cd765186b1219bb4d37e3b204eda28eb92484c19`; the After
-source is `c8cbd9ecaff90e313cce0f83514b85d9d12d7f75` (Task UI at
+source is `4cd077041569ec9f153ce68391fae97ca14b5201` (Task UI at
 `4a6f8d05750a96641608996cf31f20c52cbc7965`). The base was checked out in the
 owned QA worktree and its browser dependencies built from that revision.
 
@@ -57,7 +57,8 @@ worker tests with zero skips. The gate covers current CRM admission, selected
 team/assignee/project access, private cursor boundaries, all 205 pagination
 rows, optional reasons, same-request concurrent creation, reschedule/cancel
 races, stale reminder versions, generic alert disclosure, absolute queue
-scheduling after transaction delay and exact queue eligibility. Human DeepCRM
+scheduling after transaction delay, exact queue eligibility and explicit
+London summer/winter offsets with preserved reminder lead time. Human DeepCRM
 read/create tests preserve the caller’s assurance custody reference.
 
 `test:client-tasks-chat` passed five ordinary human messages and 20 real Task
@@ -79,6 +80,10 @@ No SMS, email or customer message is sent. No HubSpot record is changed.
 The final affected-package typecheck gate passed 42 Turbo tasks. A later phone
 row change passed the admin’s 13-task typecheck gate. Scoped ESLint, translation,
 navigation, test-glob and migration checks passed. Native inputs are unchanged.
+
+The existing `test:e2e:crm-records` journey also passed all four synthetic
+HubSpot/DeepCRM desktop/phone cases, covering record creation, field saves,
+conflicts, confirmations, refusal/retry, person sections and redaction.
 
 The local browser command is `pnpm --filter @nessie/admin test:e2e:client-tasks`.
 The server commands are Turbo `test:client-tasks` on API/worker and
