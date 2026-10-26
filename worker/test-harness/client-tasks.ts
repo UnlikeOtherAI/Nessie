@@ -29,6 +29,7 @@ const main = async () => {
   const scope = await seedScope(pipeline.prisma, 'client-tasks-chat')
   const runIds: string[] = []
   let savedTaskId = ''
+  const reminderAbort = new AbortController()
   const { prisma } = pipeline
   const workerSecret = randomUUID()
   const apiDeps = { prisma, config: { integrations: { deepCrmMcpUrl: '' } },
@@ -136,17 +137,39 @@ const main = async () => {
     assert.equal(shifted.reminderGeneration, 3)
     assert.equal(shifted.remindAt?.toISOString(), '2027-11-12T09:45:00.000Z',
       'chat reschedule without a new reminder preserves the saved 15-minute lead')
+    const liveReminder = new Date(Date.now() + 3000).toISOString()
+    await ask('Keep the Synthetic Prospect Ltd deadline, but remind me in a few seconds here. Do not contact anyone.',
+      { action: 'reschedule', dueDate: '2027-11-12T10:00:00Z', remindAt: liveReminder })
+    const { ClientTaskReminderJobSchema, CLIENT_TASK_REMINDER_TOPIC } = await import('@nessie/schemas')
+    pipeline.queueProvider.subscribe(CLIENT_TASK_REMINDER_TOPIC, async job => {
+      await deliverClientTaskReminder(prisma, ClientTaskReminderJobSchema.parse(job.payload))
+    }, { signal: reminderAbort.signal })
+    const deliveryDeadline = Date.now() + 30_000
+    let delivered = false
+    while (Date.now() < deliveryDeadline) {
+      const receipt = await prisma.queueJob.findFirstOrThrow({ where: {
+        idempotencyKey: `client-task-reminder:${savedTaskId}:4` } })
+      if (receipt.status === 'done') {
+        assert.ok(receipt.completedAt && receipt.completedAt >= new Date(liveReminder))
+        delivered = true
+        break
+      }
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
+    assert.ok(delivered, 'the real queue consumer claims and acknowledges the chat-scheduled reminder')
+    assert.equal(await prisma.userAlert.count({ where: { taskId: savedTaskId, kind: 'task_due' } }), 2)
     await ask('cancel the Synthetic Prospect Ltd draft followup pls, no reason needed', { action: 'cancel' })
     assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: savedTaskId } })).status, 'cancelled')
-    assert.equal(await deliverClientTaskReminder(prisma, { taskId: savedTaskId, generation: 3 },
+    assert.equal(await deliverClientTaskReminder(prisma, { taskId: savedTaskId, generation: 4 },
       new Date('2027-11-13T10:00:00Z')), false)
     assert.equal(await prisma.queueJob.count({ where: { topic: 'client-task.reminder',
-      idempotencyKey: { startsWith: `client-task-reminder:${savedTaskId}:` } } }), 3,
+      idempotencyKey: { startsWith: `client-task-reminder:${savedTaskId}:` } } }), 4,
     'original and replacement queue receipts remain intact')
-    console.log(JSON.stringify({ result: 'passed', messages: 4, clientTaskToolCalls: 16,
-      persistedTasks: 1, durableReminderReceipts: 3, deliveredAlerts: 1, finalStatus: 'cancelled',
+    console.log(JSON.stringify({ result: 'passed', messages: 5, clientTaskToolCalls: 20,
+      persistedTasks: 1, durableReminderReceipts: 4, deliveredAlerts: 2, queueConsumerDeliveries: 1, finalStatus: 'cancelled',
       boundary: 'scripted inference and CRM fixture; real worker tools, HTTP transport, API sponsor, Task service, PostgreSQL queue and alert; zero outbound endpoints' }))
   } finally {
+    reminderAbort.abort()
     if (savedTaskId) await prisma.queueJob.deleteMany({ where: { topic: 'client-task.reminder',
       idempotencyKey: { startsWith: `client-task-reminder:${savedTaskId}:` } } })
     const settleDeadline = Date.now() + 10_000
