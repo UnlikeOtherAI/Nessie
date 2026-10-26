@@ -4,6 +4,16 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { APPS_QUERY_KEY } from './hooks'
 import { appText } from '../../i18n/apps'
+import type { AppOAuthClientInput } from '@nessie/schemas'
+
+/** Plaintext exists only during this masked-form write, never in a query cache. */
+export const useSubmitAppOAuthClient = () => {
+  const apiClient = useApiClient()
+  return useMutation({ gcTime: 0, onError: () => undefined,
+    mutationFn: ({ connectionId, ...client }: AppOAuthClientInput & { connectionId: string }) =>
+      apiClient.post<unknown>(`/api/app-connections/${encodeURIComponent(connectionId)}/oauth-client`, client),
+  })
+}
 
 /** Remove one connection and refresh every list/detail that can name it. */
 export const useDisconnectAppConnection = () => {

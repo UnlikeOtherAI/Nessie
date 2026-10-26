@@ -543,5 +543,15 @@
     },
     "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
+  },
+  "oauthClient": {
+    "clientId": "ID klienta",
+    "clientSecret": "Tajný klíč klienta",
+    "save": "Uložit a připojit",
+    "saving": "Ukládá se…",
+    "intro": "{{name}} potřebuje přihlašovacího klienta. Vytvořte ho v nastavení pro vývojáře, zaregistrujte tuto adresu pro přesměrování a zadejte jeho údaje.",
+    "secretNote": "Tajný klíč klienta je zašifrovaný a agenti ho nikdy neuvidí.",
+    "edit": "Změnit údaje klienta",
+    "redirectUri": "Adresa pro přesměrování"
   }
 }

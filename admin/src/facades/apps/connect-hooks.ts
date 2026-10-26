@@ -2,7 +2,6 @@ import { readTeamContentContext, scopedContentStorageKey } from '../../lib/team-
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { appKeys } from './keys'
 import { useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import type { AppDetailRecord, McpServerScopeType } from '@nessie/schemas'
 
 import { normalizeConnectError } from './connect-error-copy'
@@ -36,6 +35,9 @@ import {
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { APPS_QUERY_KEY } from './hooks'
+import { useConnectApp } from './connect-mutations'
+import { useSubmitAppOAuthClient } from './connection-hooks'
+import type { AppOAuthClientInput } from '@nessie/schemas'
 import { useReconnectAppConnection } from './connection-hooks'
 
 /**
@@ -74,6 +76,8 @@ export type AppConnectFlow = {
   reopenAuthorization: () => void
   /** Run the last connect again after an error. */
   retry: () => void
+  submitClient: (client: AppOAuthClientInput) => void
+  editClient: () => void
   state: ConnectState
 }
 
@@ -116,73 +120,7 @@ const readMarker = (key: string | null, now: number) => {
   }
 }
 
-/**
- * `POST /api/apps/:slug/connect`.
- *
- * Exposed on its own because the response is the whole contract — the three
- * outcomes a caller may have to render — and because a caller that only wants
- * to kick a connect off (a wizard, a retry from elsewhere) should not have to
- * take the window machinery with it. The body is unvalidated at this layer; the
- * flow parses it before believing it.
- */
-export const useConnectApp = (slug: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (scope: AppConnectScope) => {
-      const body = scope.scopeId
-        ? { scopeId: scope.scopeId, scopeType: scope.scopeType }
-        : { scopeType: scope.scopeType }
-      return apiClient.post<unknown>(`/api/apps/${encodeURIComponent(slug)}/connect`, body)
-    },
-    onSettled: () => {
-      // A failed probe may already have changed the connection's persisted
-      // health, so refresh the Apps status even when Connect rejects.
-      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
-    },
-  })
-}
-
-/**
- * Adds an app by address after discovering its connection requirements. The
- * resulting detail page opens the shared review dialog; it cannot create the
- * first account until the person confirms there.
- */
-export const useAddCustomApp = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: CustomAppInput) =>
-      apiClient.post<CustomAppResult>('/api/apps/custom', input),
-    onSuccess: (result) => {
-      queryClient.setQueryData(appKeys.detail(result.app.slug ?? result.app.id), result.app)
-      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
-    },
-  })
-}
-
-/**
- * Stores one person's key for a pending app connection. The server accepts the
- * plaintext once and returns no secret material; all app reads are then
- * invalidated so the connection state re-renders from the authoritative row.
- */
-export const useSetAppConnectionSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { connectionId: string; secret: string; shared: boolean }) =>
-      apiClient.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
-        secret: input.secret,
-        shared: input.shared,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
-    },
-  })
-}
+export { useConnectApp, useAddCustomApp, useSetAppConnectionSecret } from './connect-mutations'
 
 export const useAppConnectFlow = (input: {
   /** Injected by tests and by a native shell; the web popup is the default. */
@@ -196,6 +134,7 @@ export const useAppConnectFlow = (input: {
   const queryClient = useQueryClient()
   const connectApp = useConnectApp(slug)
   const reconnectApp = useReconnectAppConnection()
+  const submitAppClient = useSubmitAppOAuthClient()
   const [state, dispatch] = useReducer(connectReducer, initialConnectState)
 
   const launcher = useMemo(
@@ -308,7 +247,7 @@ export const useAppConnectFlow = (input: {
     async (connectionId: string) => {
       attemptRef.current = { connectionId, kind: 'reconnect' }
       startedAtRef.current = Date.now()
-      dispatch({ type: 'start' })
+      dispatch({ type: 'start', preserveClient: true })
       try {
         const result = parseAppConnectResponse(await reconnectApp.mutateAsync(connectionId))
         if (!result) {
@@ -327,6 +266,26 @@ export const useAppConnectFlow = (input: {
     },
     [launch, reconnectApp, rememberMarker],
   )
+
+  const submitClient = useCallback(async (client: AppOAuthClientInput) => {
+    if (!state.connectionId) return
+    const connectionId = state.connectionId
+    attemptRef.current = { kind: 'reconnect', connectionId }
+    startedAtRef.current = Date.now()
+    dispatch({ type: 'client_start' })
+    try {
+      const result = parseAppConnectResponse(await submitAppClient.mutateAsync({ connectionId, ...client }))
+      if (!result) { dispatch({ code: 'CONNECTION_FAILED', detail: null, type: 'failed' }); return }
+      dispatch({ result, type: 'server_result' })
+      if (result.status === 'authorize') {
+        rememberMarker(result.connectionId, result.authorizationUrl, startedAtRef.current)
+        launch(result.authorizationUrl)
+      }
+    } catch (error) {
+      const { code, detail } = normalizeConnectError(error)
+      dispatch({ code, detail, type: 'failed' })
+    } finally { submitAppClient.reset() }
+  }, [launch, rememberMarker, state.connectionId, submitAppClient])
 
   // A flow this tab started and walked away from. Without this the page looks
   // idle on return from the provider, which reads as "nothing happened".
@@ -495,5 +454,7 @@ export const useAppConnectFlow = (input: {
     [beginReconnect],
   )
 
-  return { connect, reconnect, dismiss, followAuthorizationLink, reopenAuthorization, retry, state }
+  const editClient = useCallback(() => dispatch({ type: 'edit_client' }), [])
+  return { connect, reconnect, dismiss, followAuthorizationLink, reopenAuthorization, retry, state,
+    submitClient: client => void submitClient(client), editClient }
 }

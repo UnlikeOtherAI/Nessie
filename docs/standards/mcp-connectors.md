@@ -256,6 +256,21 @@ explicit tool-grant writers; see [Xero](xero.md). Connection-card changes publis
 `app.connection.updated` after commit on the requesting person's WebSocket
 lane, and its presenter rechecks current access before exposing any action.
 
+Discovered OAuth servers without a registration endpoint, CIMD support or an
+existing reusable client ask for the person's own client through the existing
+Apps Connect/Reconnect dialog. The dialog shows the server-derived redirect
+URL and the shared masked form also used by conversation setup cards. Saving
+seals the client in the existing vault, retains the same connection ID and
+starts ordinary OAuth; it never grants a token or tool access by itself.
+The sealed client is bound to the discovered issuer, authorization endpoint,
+token endpoint and resource. A changed binding requires setup again, and
+rotating the instance client fences old callbacks before exchange and under
+the callback write lock. The shared writer rechecks current management rights,
+selected-team authority and connection configuration in its transaction.
+Registration refusals and outages remain errors. Client IDs/secrets never
+enter catalog JSON, audit metadata, query caches or responses through this
+setup flow. Existing fixed-entry clients remain supported.
+
 ## Selected-team management boundary
 
 Low-level instance, OAuth and credential writes share `resolveMcpUserAccess`

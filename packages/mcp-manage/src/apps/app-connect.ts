@@ -14,7 +14,7 @@ import {
 } from '../mcp-instances.js'
 import { resolveInstanceTransport } from '../mcp-instance-probe.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
-import { McpOAuthError, startOAuth } from '../mcp-oauth.js'
+import { McpOAuthError, OAuthClientRequiredError, startOAuth } from '../mcp-oauth.js'
 import { discoverMcpEndpoint } from '../discovery.js'
 
 import { captureConnectionCapabilities } from './app-capabilities.js'
@@ -267,7 +267,11 @@ export const runConnectHandshake = async (
     return { status: 'connected', connectionId: instance.id }
   } catch (error) {
     if (error instanceof McpOAuthError && error.code === 'oauth_needs_client') {
-      return { status: 'needs_client', connectionId: instance.id }
+      if (!await canManageAppConnectionScope(ctx, instance.scopeType, instance.scopeId)) {
+        forbidden('Ask somebody who manages this account to set up its sign-in client.')
+      }
+      return { status: 'needs_client', connectionId: instance.id, redirectUri: ctx.oauth.callbackUrl,
+        clientSecretRequired: error instanceof OAuthClientRequiredError ? error.clientSecretRequired : true }
     }
     // Before calling it unreachable, ask the server what it wants. A 401
     // carrying RFC 9728 metadata is a working server stating its terms.

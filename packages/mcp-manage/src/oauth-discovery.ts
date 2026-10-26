@@ -32,6 +32,7 @@ export type OAuthServerConfig = {
   issuer: string
   authorizationEndpoint: string
   tokenEndpoint: string
+  clientSecretRequired?: boolean
   registrationEndpoint: string | null
   scopesSupported: string[]
   supportsS256: boolean
@@ -68,6 +69,7 @@ const AuthServerMetadataSchema = z.object({
   issuer: z.string().optional(),
   authorization_endpoint: z.string(),
   token_endpoint: z.string(),
+  token_endpoint_auth_methods_supported: z.array(z.string()).optional(),
   registration_endpoint: z.string().optional(),
   scopes_supported: z.array(z.string()).optional(),
   code_challenge_methods_supported: z.array(z.string()).optional(),
@@ -246,6 +248,8 @@ export const discoverOAuthServerConfig = async (
         issuer,
         authorizationEndpoint: metadata.authorization_endpoint,
         tokenEndpoint: metadata.token_endpoint,
+        clientSecretRequired: Boolean(metadata.token_endpoint_auth_methods_supported?.length
+          && !metadata.token_endpoint_auth_methods_supported.includes('none')),
         registrationEndpoint: metadata.registration_endpoint ?? null,
         scopesSupported: metadata.scopes_supported?.length
           ? metadata.scopes_supported

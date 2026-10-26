@@ -989,3 +989,11 @@ test:agent-document-home --filter=@nessie/knowledge --filter=@nessie/api
 encryption ring. Run the corresponding local headless
 `test:e2e:agent-document-names` for directory, Tree and instruction recovery
 evidence; see [browser suites](browser-suites.md).
+
+Own OAuth clients use `DATABASE_URL=… pnpm exec turbo run test:own-oauth-client
+--filter=@nessie/mcp-manage --filter=@nessie/api --filter=@nessie/admin
+--concurrency=2`, with an exclusive migrated database and the hosted test ring.
+This covers confidential-client setup, vault storage, same-account recovery,
+callback fencing and the pure Connect state machine. The local headless
+`@nessie/admin test:e2e:app-own-client` journey covers the shared masked form
+and desktop/phone authorization recovery; it never runs in CI.

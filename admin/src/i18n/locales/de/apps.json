@@ -542,5 +542,15 @@
     },
     "incompleteHelp": "Dieser Editor benötigt vollständige öffentliche Werkzeug- und Ressourcenmetadaten ohne Kontozugriff oder ungelöste Prompt-Vorlagen. Bitten Sie den Anbieter um einen unterstützten öffentlichen Endpunkt in den Transporteinstellungen und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar; bei unverändertem Text kann die Einstufung geändert werden.",
     "unavailableHelp": "Die Prüfung konnte nicht ausgeführt werden. Stellen Sie den öffentlichen Metadatenendpunkt oder den Prüfdienst wieder her und speichern und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar."
+  },
+  "oauthClient": {
+    "clientId": "Client-ID",
+    "clientSecret": "Client-Geheimnis",
+    "save": "Speichern und verbinden",
+    "saving": "Wird gespeichert…",
+    "intro": "{{name}} benötigt einen Anmeldeclient. Erstellen Sie ihn in den Entwicklereinstellungen, registrieren Sie diese Weiterleitungs-URL und geben Sie seine Daten ein.",
+    "secretNote": "Ihr Client-Geheimnis wird verschlüsselt und Agenten niemals angezeigt.",
+    "edit": "Client-Daten ändern",
+    "redirectUri": "Weiterleitungs-URL"
   }
 }

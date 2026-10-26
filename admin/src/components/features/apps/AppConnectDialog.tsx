@@ -1,3 +1,5 @@
+import { OAuthClientForm } from '../../shared/OAuthClientForm'
+import { CopyField } from '../../shared/CopyField'
 import { useEffect, useRef, useState } from 'react'
 import type { AppConnectionSummaryRecord, AppSummaryRecord } from '@nessie/schemas'
 
@@ -243,10 +245,24 @@ export const AppConnectDialog = ({
                 ? appText('connect.startingSignIn', { name: app.displayName })
                 : phase === 'connected'
                 ? appText('connect.readyToUse', { name: app.displayName })
+                : phase === 'needs_client' ? null
                 : phase === 'needs_secret'
                   ? appText('connect.keyRequired', { name: app.displayName })
                   : authExpectation}
             </p>
+            {(phase === 'needs_client' || phase === 'probing') && connect.state.clientSetup ? (
+              <div className="grid gap-4" data-testid="app-connect-client">
+                <p className="text-sm">{appText('oauthClient.intro', { name: app.displayName })}</p>
+                <CopyField label={appText('oauthClient.redirectUri')} value={connect.state.clientSetup.redirectUri} />
+                <OAuthClientForm pending={phase === 'probing'} secretRequired={connect.state.clientSetup.clientSecretRequired}
+                  secretHelp={appText('oauthClient.secretNote')} onSubmit={connect.submitClient} />
+              </div>
+            ) : null}
+            {phase === 'error' && connect.state.clientSetup ? (
+              <button className="admin-button admin-button-secondary" type="button" onClick={connect.editClient}>
+                {appText('oauthClient.edit')}
+              </button>
+            ) : null}
             <ConnectProgress
               appName={app.displayName}
               onAddSecret={setSecretConnectionId}

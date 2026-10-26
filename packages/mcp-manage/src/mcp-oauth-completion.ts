@@ -1,4 +1,5 @@
 import { createOAuthCallbackWriter } from './mcp-oauth-callback-write.js'
+import { instanceOAuthClientRef } from './instance-oauth-client.js'
 import { prepareOAuthAuthority } from './mcp-oauth-authority.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { listXeroConnections, type XeroHttpOptions } from '@nessie/xero-connect'
@@ -278,6 +279,11 @@ export const completeOAuth = async (
       MCP_OAUTH_ERROR_CODES.NOT_OAUTH2,
       'This first-party connector no longer accepts per-user OAuth credentials.',
     )
+  }
+  if (record.instanceClientRef !== undefined
+    && record.instanceClientRef !== instanceOAuthClientRef(instance.transportConfig)) {
+    throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+      'The sign-in client changed. Start a new authorization.')
   }
   if (record.transportUrl) {
     const currentCatalog = await getCatalogEntry(

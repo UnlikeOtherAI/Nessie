@@ -1,11 +1,10 @@
-import { z } from 'zod'
 import type { McpOAuth2AuthConfig } from '@nessie/schemas'
 import { findOperatorOAuthClient, type OAuthClientResolutionConfig } from './oauth-client-resolution.js'
 import { McpOAuthError, MCP_OAUTH_ERROR_CODES } from './mcp-oauth-errors.js'
 import type { SecretStore } from './mcp-oauth.js'
 import type { SecretResolver } from './secret-resolver.js'
-
-const OwnClientSchema = z.object({ clientId: z.string().min(1), clientSecret: z.string().min(1) }).strict()
+import { readInstanceOAuthClient } from './instance-oauth-client.js'
+import { OAuthClientRequiredError } from './mcp-oauth-errors.js'
 
 /** Instance app material is sealed; state carries only a fresh opaque secret reference. */
 export const resolveFixedOAuthClient = async (input: {
@@ -16,15 +15,15 @@ export const resolveFixedOAuthClient = async (input: {
   secretStore?: SecretStore
   secretResolver?: SecretResolver
 }): Promise<{ clientId: string; clientSecretRef?: string }> => {
-  const overrides = input.transportConfig as Record<string, unknown>
-  const ownRef = typeof overrides['oauthClientRef'] === 'string' ? overrides['oauthClientRef'] : null
-  const ownRaw = ownRef && input.secretResolver ? await input.secretResolver.resolve(ownRef) : null
-  const own = ownRaw ? OwnClientSchema.parse(JSON.parse(ownRaw)) : null
+  const own = await readInstanceOAuthClient(input.transportConfig, input.secretResolver, {
+    issuer: new URL(input.tokenUrl).origin, authorizationEndpoint: input.config.authorizationUrl!,
+    tokenEndpoint: input.tokenUrl,
+  }, true)
   const operator = input.config.clientSource === 'operator_or_instance'
     ? findOperatorOAuthClient(input.clientResolution?.operatorClients, new URL(input.tokenUrl).origin) : null
   const clientId = own?.clientId ?? input.config.clientId ?? operator?.clientId
   const clientSecret = own?.clientSecret ?? input.config.clientSecret ?? operator?.clientSecret
-  if (!clientId) throw new McpOAuthError('oauth_needs_client', 'This app needs your own OAuth client.')
+  if (!clientId) throw new OAuthClientRequiredError()
   const clientSecretRef = clientSecret && input.secretStore
     ? await input.secretStore.put({ accessToken: clientSecret }) : undefined
   if (clientSecret && !clientSecretRef) {

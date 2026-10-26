@@ -542,5 +542,15 @@
     },
     "incompleteHelp": "Cet éditeur exige des métadonnées publiques complètes sur les outils et ressources, sans accès à un compte ni modèles de prompt non résolus. Demandez à l’éditeur un point d’accès public pris en charge dans les paramètres de transport, puis vérifiez à nouveau. Les modifications enregistrées restent disponibles ; le classement peut changer si le texte reste identique.",
     "unavailableHelp": "La vérification n’a pas pu démarrer. Rétablissez le point d’accès public aux métadonnées ou le service de vérification, puis enregistrez et vérifiez à nouveau. Les modifications enregistrées restent disponibles."
+  },
+  "oauthClient": {
+    "clientId": "ID client",
+    "clientSecret": "Secret client",
+    "save": "Enregistrer et connecter",
+    "saving": "Enregistrement…",
+    "intro": "{{name}} nécessite un client de connexion. Créez-le dans ses paramètres de développement, enregistrez cette URL de redirection, puis saisissez ses informations.",
+    "secretNote": "Le secret du client est chiffré et ne sera jamais affiché aux agents.",
+    "edit": "Modifier les informations du client",
+    "redirectUri": "URL de redirection"
   }
 }

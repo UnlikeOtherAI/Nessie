@@ -31,6 +31,7 @@ export type AppConnectResponse =
   | { status: 'connected'; connectionId: string }
   | { status: 'authorize'; connectionId: string; authorizationUrl: string }
   | { status: 'needs_secret'; connectionId: string }
+  | { status: 'needs_client'; connectionId: string; redirectUri: string; clientSecretRequired: boolean }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
@@ -62,6 +63,11 @@ export const parseAppConnectResponse = (value: unknown): AppConnectResponse | nu
       return { connectionId, status: 'connected' }
     case 'needs_secret':
       return { connectionId, status: 'needs_secret' }
+    case 'needs_client': {
+      const redirectUri = readHttpUrl(value, 'redirectUri')
+      return redirectUri && typeof value.clientSecretRequired === 'boolean'
+        ? { connectionId, status: 'needs_client', redirectUri, clientSecretRequired: value.clientSecretRequired } : null
+    }
     case 'authorize': {
       const authorizationUrl = readHttpUrl(value, 'authorizationUrl')
       return authorizationUrl
@@ -131,6 +137,7 @@ export type ConnectPhase =
   | 'verifying'
   | 'connected'
   | 'needs_secret'
+  | 'needs_client'
   | 'error'
 
 /**
@@ -154,6 +161,7 @@ export type ConnectState = {
   verifyReason: ConnectVerifyReason | null
   /** Time spent waiting for the provider; drives the 20 s line and the stop. */
   waitedMs: number
+  clientSetup: { redirectUri: string; clientSecretRequired: boolean } | null
 }
 
 export const initialConnectState: ConnectState = {
@@ -165,11 +173,14 @@ export const initialConnectState: ConnectState = {
   requiresAuthorization: false,
   verifyReason: null,
   waitedMs: 0,
+  clientSetup: null,
 }
 
 export type ConnectEvent =
   /** The person pressed Connect. */
-  | { type: 'start' }
+  | { type: 'start'; preserveClient?: boolean }
+  | { type: 'client_start' }
+  | { type: 'edit_client' }
   /** The connect endpoint answered. */
   | { type: 'server_result'; result: AppConnectResponse }
   /** `window.open` either produced a window or was blocked. */
@@ -204,7 +215,11 @@ const enterVerifying = (
 export const connectReducer = (state: ConnectState, event: ConnectEvent): ConnectState => {
   switch (event.type) {
     case 'start':
-      return { ...initialConnectState, phase: 'probing' }
+      return { ...initialConnectState, phase: 'probing', clientSetup: event.preserveClient ? state.clientSetup : null }
+    case 'client_start':
+      return { ...state, phase: 'probing', error: null }
+    case 'edit_client':
+      return state.clientSetup ? { ...state, phase: 'needs_client', error: null } : state
 
     case 'server_result': {
       const { result } = event
@@ -213,6 +228,10 @@ export const connectReducer = (state: ConnectState, event: ConnectEvent): Connec
       }
       if (result.status === 'needs_secret') {
         return { ...state, connectionId: result.connectionId, phase: 'needs_secret' }
+      }
+      if (result.status === 'needs_client') {
+        return { ...state, connectionId: result.connectionId, phase: 'needs_client',
+          clientSetup: { redirectUri: result.redirectUri, clientSecretRequired: result.clientSecretRequired } }
       }
       return {
         ...state,
@@ -295,7 +314,7 @@ export type ConnectStep = { id: ConnectStepId; label: string; status: ConnectSte
  * server does not show a step it will never perform.
  */
 export const connectSteps = (state: ConnectState, providerName: string): ConnectStep[] => {
-  if (state.phase === 'idle' || state.phase === 'error' || state.phase === 'needs_secret') {
+  if (state.phase === 'idle' || state.phase === 'error' || state.phase === 'needs_secret' || state.phase === 'needs_client') {
     return []
   }
 

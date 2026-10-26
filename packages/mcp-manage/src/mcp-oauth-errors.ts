@@ -29,6 +29,13 @@ export class McpOAuthError extends Error {
   }
 }
 
+/** Missing client configuration is a human setup step, never an upstream outage. */
+export class OAuthClientRequiredError extends McpOAuthError {
+  constructor(public readonly clientSecretRequired = true) {
+    super('oauth_needs_client', 'This app needs your own OAuth client.')
+  }
+}
+
 /** An SSRF refusal reaching an OAuth caller is an OAuth error, not a leak. */
 export const mapOAuthSecurityError = (error: unknown): never => {
   if (error instanceof McpSecurityError) {

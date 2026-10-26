@@ -7,6 +7,7 @@ import { McpOAuthError, MCP_OAUTH_ERROR_CODES } from './mcp-oauth-errors.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 import type { OAuthStateRecord } from './mcp-oauth-state.js'
 import type { OAuthSecretInput, SecretStore } from './mcp-oauth.js'
+import { instanceOAuthClientRef } from './instance-oauth-client.js'
 
 /** One callback's writes retain original source, connector scope and the exact newly stored credential. */
 export const createOAuthCallbackWriter = (prisma: PrismaClient, secretStore: SecretStore | undefined,
@@ -21,6 +22,8 @@ export const createOAuthCallbackWriter = (prisma: PrismaClient, secretStore: Sec
     const current = await tx.mcpServerInstance.findUniqueOrThrow({ where: { id: initial.id } })
     if (current.organizationId !== record.organizationId || current.catalogEntryId !== initial.catalogEntryId
       || current.scopeType !== initial.scopeType || current.scopeId !== initial.scopeId) changed()
+    if (record.instanceClientRef !== undefined
+      && record.instanceClientRef !== instanceOAuthClientRef(current.transportConfig)) changed()
     if (record.transportUrl) {
       const catalog = await tx.mcpCatalogEntry.findFirst({ where: { id: current.catalogEntryId,
         OR: [{ organizationId: null }, { organizationId: record.organizationId }] } })

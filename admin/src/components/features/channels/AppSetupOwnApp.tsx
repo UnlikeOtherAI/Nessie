@@ -1,11 +1,10 @@
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import type { AppConnectionFailureCode, AppSetupCardPresenter } from '@nessie/schemas'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../shared/CopyField'
-import { FormField } from '../../shared/FormField'
-import { Input } from '../../shared/FormControls'
+import { OAuthClientForm } from '../../shared/OAuthClientForm'
 
 /**
  * The parts of an app connection card that an app with its own sign-in client
@@ -50,75 +49,12 @@ export const AppSetupOwnAppForm = ({
   pending: boolean
 }) => {
   const { t } = useTranslation('channels')
-  const { t: commonT } = useTranslation('common')
-  const idField = useId()
-  const secretField = useId()
-  const [clientId, setClientId] = useState('')
-  const [clientSecret, setClientSecret] = useState('')
-  const [fieldErrors, setFieldErrors] = useState<{ clientId?: string; clientSecret?: string }>({})
-
-  useTranscriptRowRetention(Boolean(clientId || clientSecret) || pending)
-
-  return (
-    <form
-      className="mt-3 grid gap-2"
-      data-testid="app-setup-own-app"
-      noValidate
-      onClick={(event) => event.stopPropagation()}
-      onSubmit={(event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        const errors = {
-          ...(!clientId.trim() ? { clientId: commonT('required') } : {}),
-          ...(!clientSecret.trim() ? { clientSecret: commonT('required') } : {}),
-        }
-        setFieldErrors(errors)
-        if (Object.keys(errors).length) return
-        const client = { clientId: clientId.trim(), clientSecret: clientSecret.trim() }
-        // The secret leaves this component with the request and is not kept.
-        setClientSecret('')
-        onSubmit(client)
-      }}
-    >
-      <FormField error={fieldErrors.clientId} id={idField} label={t('child.appSetup.ownApp.clientId')} required>
-        <Input
-          autoComplete="off"
-          disabled={pending}
-          id={idField}
-          onChange={(event) => {
-            setFieldErrors((current) => ({ ...current, clientId: undefined }))
-            setClientId(event.target.value)
-          }}
-          required
-          value={clientId}
-        />
-      </FormField>
-      <FormField error={fieldErrors.clientSecret} help={t('child.appSetup.ownApp.secretNote', { name: agentName })}
-        id={secretField} label={t('child.appSetup.ownApp.clientSecret')} required>
-        <Input
-          autoComplete="off"
-          disabled={pending}
-          id={secretField}
-          onChange={(event) => {
-            setFieldErrors((current) => ({ ...current, clientSecret: undefined }))
-            setClientSecret(event.target.value)
-          }}
-          required
-          type="password"
-          value={clientSecret}
-        />
-      </FormField>
-      <div>
-        <button
-          className="admin-button admin-button-primary"
-          disabled={pending}
-          type="submit"
-        >
-          {t(pending ? 'child.appSetup.ownApp.saving' : 'child.appSetup.ownApp.save')}
-        </button>
-      </div>
-    </form>
-  )
+  const [retained, setRetained] = useState(false)
+  useTranscriptRowRetention(retained)
+  return <div className="mt-3"><OAuthClientForm pending={pending}
+    secretHelp={t('child.appSetup.ownApp.secretNote', { name: agentName })}
+    onRetainChange={setRetained}
+    onSubmit={client => onSubmit({ clientId: client.clientId, clientSecret: client.clientSecret! })} /></div>
 }
 
 /** A sign-in that authorised several organisations: which one the agent works in. */

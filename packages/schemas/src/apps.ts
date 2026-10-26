@@ -1,8 +1,16 @@
 import { z } from 'zod'
+
 import { CatalogClassificationSchema } from './catalog-content-review.js'
 
 import { McpServerScopeTypeSchema } from './mcp.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+
+/** A human's OAuth client. Plaintext is accepted only on the sealed-client write. */
+export const AppOAuthClientInputSchema = z.object({
+  clientId: z.string().trim().min(1).max(200),
+  clientSecret: z.string().trim().min(1).max(8192).optional(),
+}).strict()
+export type AppOAuthClientInput = z.infer<typeof AppOAuthClientInputSchema>
 
 /**
  * Apps catalogue — the wire contract for the consumer-facing catalogue.

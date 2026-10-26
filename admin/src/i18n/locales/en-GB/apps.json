@@ -542,5 +542,15 @@
     },
     "incompleteHelp": "This editor needs complete public tool and resource metadata without account access or unresolved prompt templates. Ask the publisher to provide a supported public endpoint in transport settings, then check again. Your saved changes remain available; classification can change while the text stays unchanged.",
     "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."
+  },
+  "oauthClient": {
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "save": "Save and connect",
+    "saving": "Saving…",
+    "intro": "{{name}} needs a sign-in client. Create one in its developer settings and register this redirect URL, then enter its details here.",
+    "secretNote": "Your client secret is encrypted and is never shown to agents.",
+    "edit": "Change client details",
+    "redirectUri": "Redirect URL"
   }
 }

@@ -542,5 +542,15 @@
     },
     "incompleteHelp": "Este editor necesita metadatos públicos completos de herramientas y recursos, sin acceso a cuentas ni plantillas de prompt sin resolver. Pide al editor un endpoint público compatible en los ajustes de transporte y compruébalo de nuevo. Los cambios guardados siguen disponibles; la clasificación puede cambiar si el texto no cambia.",
     "unavailableHelp": "La comprobación no pudo iniciarse. Restablece el endpoint público de metadatos o el servicio de comprobación, y vuelve a guardar y comprobar. Los cambios guardados siguen disponibles."
+  },
+  "oauthClient": {
+    "clientId": "ID de cliente",
+    "clientSecret": "Secreto de cliente",
+    "save": "Guardar y conectar",
+    "saving": "Guardando…",
+    "intro": "{{name}} necesita un cliente de inicio de sesión. Créalo en sus ajustes de desarrollador, registra esta URL de redirección e introduce sus datos.",
+    "secretNote": "El secreto del cliente se cifra y nunca se muestra a los agentes.",
+    "edit": "Cambiar datos del cliente",
+    "redirectUri": "URL de redirección"
   }
 }

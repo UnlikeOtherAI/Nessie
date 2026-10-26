@@ -103,7 +103,8 @@ export const ConnectProgress = ({
   // Idle has nothing to say, and a finished connect is announced by the hero
   // flipping to its connected layout — repeating it here would be a second
   // claim about one fact.
-  if (state.phase === 'idle' || state.phase === 'connected') return null
+  if (state.phase === 'idle' || state.phase === 'connected' || state.phase === 'needs_client'
+    || state.phase === 'probing' && state.clientSetup) return null
 
   const provider = providerName ?? appName
   const nativeAuthorization = isReactNativeWebView()

@@ -38,6 +38,8 @@ export type OAuthStateRecord = {
   /** Client + endpoints resolved at start time (dynamic mode). */
   clientId?: string
   clientSecretRef?: string
+  /** The instance client chosen at start. Rotating it invalidates this callback. */
+  instanceClientRef?: string | null
   tokenEndpoint?: string
   /** RFC 8707 resource indicator the token is bound to (both modes). */
   resource?: string

@@ -10,6 +10,8 @@ import {
   disconnectAppConnection,
   getStoreApp,
   reconnectAppConnection,
+  storeAppOAuthClient,
+  OAuthClientRequiredError,
   refreshAppConnectionCapabilities,
   type AppConnectContext,
   type AppConnectErrorCode,
@@ -17,11 +19,13 @@ import {
   type ManagerFactory,
   type McpUrlSafetyOptions,
   type OAuthStateStore,
+  type OAuthDiscoveryOptions,
   type SecretResolver,
   type SecretStore,
 } from '@nessie/mcp-manage'
 import {
   isHttpUrl,
+  AppOAuthClientInputSchema,
   McpServerScopeTypeSchema,
   type AuthorizedActionContext,
   type McpServerScopeType,
@@ -131,6 +135,7 @@ export type AppsConnectDeps = RouteDeps & {
   secretResolver?: SecretResolver
   oauthStateStore?: OAuthStateStore
   oauthResolveHost?: McpUrlSafetyOptions['resolveHost']
+  oauthDiscovery?: OAuthDiscoveryOptions
   managerFactory?: ManagerFactory
 }
 
@@ -157,6 +162,7 @@ export const buildAppConnectContext = (
         stateStore: deps.oauthStateStore ?? createPgOAuthStateStore(deps.prisma),
         secretStore: deps.oauthSecretStore ?? createPgSecretStore(deps.prisma, encryptionSecret),
         resolveHost: deps.oauthResolveHost,
+        discovery: deps.oauthDiscovery,
       },
       secretResolver: deps.secretResolver ?? createMcpSecretResolver(deps.prisma, encryptionSecret),
       managerFactory: deps.managerFactory,
@@ -326,6 +332,29 @@ export const registerAppsConnectRoutes = (
       const record = await getStoreApp(prisma, actorContext, entry.id)
       return reply.code(201).send(createApiResponse({ appId: entry.id, app: record }))
     } catch (error) {
+      if (sendAppsConnectError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.post('/api/app-connections/:id/oauth-client', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
+    const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
+    const body = parseInput(AppOAuthClientInputSchema, request.body, reply)
+    if (!params || !body) return reply
+    const ctx = buildAppConnectContext(request, reply, actorContext, deps)
+    if (!ctx) return reply
+    try {
+      await storeAppOAuthClient(ctx, params.id, body)
+      await emitAuditEvent(prisma, { actorContext, action: 'mcp.credential.written',
+        resourceType: 'mcp_server_instance', resourceId: params.id, outcome: 'success',
+        metadata: { authMethod: 'oauth2', purpose: 'sign_in_client' } })
+      return createApiResponse(await reconnectAppConnection(ctx, params.id))
+    } catch (error) {
+      if (error instanceof OAuthClientRequiredError) {
+        return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Enter the client secret.', 'clientSecret')
+      }
       if (sendAppsConnectError(reply, error)) return reply
       throw error
     }

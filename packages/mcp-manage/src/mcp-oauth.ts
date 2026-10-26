@@ -1,4 +1,6 @@
 import { captureOAuthAuthority } from './mcp-oauth-authority.js'
+import { clientForStrategy } from './oauth-client-registration.js'
+import { readInstanceOAuthClient, instanceOAuthClientRef } from './instance-oauth-client.js'
 import { resolveFixedOAuthClient } from './fixed-oauth-client.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
@@ -19,15 +21,11 @@ import {
   canonicalResource,
   discoverOAuthServerConfig,
   generatePkcePair,
-  OAuthDiscoveryError,
-  registerDynamicClient,
   type OAuthDiscoveryOptions,
-  type OAuthServerConfig,
 } from './oauth-discovery.js'
 import {
   resolveOAuthClientStrategy,
   type OAuthClientResolutionConfig,
-  type OAuthClientStrategy,
 } from './oauth-client-resolution.js'
 import {
   MCP_OAUTH_ERROR_CODES,
@@ -47,6 +45,7 @@ import {
  * package barrel reaches both through this module — one export path each, no
  * second star export to keep in step.
  */
+export { ensureDynamicClient } from './oauth-client-registration.js'
 export * from './mcp-oauth-errors.js'
 export * from './oauth-client-resolution.js'
 export * from './mcp-oauth-state.js'
@@ -100,144 +99,6 @@ export const inMemorySecretStoreStub = (): SecretStore => {
       // resolver can pick it up the same way as manually-configured refs.
       return `secret_oauth_${Date.now()}_${counter}`
     },
-  }
-}
-
-// ─── Dynamic client persistence ─────────────────────────────────────────────
-
-/**
- * Find or register the organization's OAuth client for an authorization
- * server. Clients are public (`token_endpoint_auth_method: none`, PKCE) and
- * shared by every instance in the org that talks to the same issuer. A client
- * registered for a different callback URL (e.g. the deployment moved hosts)
- * is re-registered.
- */
-export const ensureDynamicClient = async (
-  prisma: PrismaClient,
-  input: {
-    organizationId: string
-    config: OAuthServerConfig
-    redirectUri: string
-    secretStore?: SecretStore
-    discovery?: OAuthDiscoveryOptions
-  },
-): Promise<{ clientId: string; clientSecretRef: string | null }> => {
-  const existing = await prisma.mcpOAuthClient.findUnique({
-    where: {
-      organizationId_issuer: {
-        organizationId: input.organizationId,
-        issuer: input.config.issuer,
-      },
-    },
-  })
-  if (existing && existing.redirectUris.includes(input.redirectUri)) {
-    return { clientId: existing.clientId, clientSecretRef: existing.clientSecretRef }
-  }
-  if (!input.config.registrationEndpoint) {
-    if (existing) {
-      // Can't re-register; reuse and hope the provider accepts the redirect.
-      return { clientId: existing.clientId, clientSecretRef: existing.clientSecretRef }
-    }
-    throw new McpOAuthError(
-      MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED,
-      'Authorization server does not support dynamic client registration; '
-        + 'configure a static OAuth client on the catalog entry instead',
-    )
-  }
-
-  let registration
-  try {
-    registration = await registerDynamicClient(
-      {
-        registrationEndpoint: input.config.registrationEndpoint,
-        redirectUris: [input.redirectUri],
-        clientName: 'Nessie',
-      },
-      input.discovery,
-    )
-  } catch (error) {
-    throw new McpOAuthError(
-      error instanceof OAuthDiscoveryError && error.status === 403
-        ? MCP_OAUTH_ERROR_CODES.CLIENT_APPROVAL_REQUIRED
-        : MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED,
-      error instanceof Error ? error.message : String(error),
-    )
-  }
-
-  // A public client shouldn't get a secret, but when a server issues one
-  // anyway it must survive only encrypted behind a ref.
-  const clientSecretRef =
-    registration.clientSecret && input.secretStore
-      ? await input.secretStore.put({ accessToken: registration.clientSecret })
-      : null
-
-  const row = await prisma.mcpOAuthClient.upsert({
-    where: {
-      organizationId_issuer: {
-        organizationId: input.organizationId,
-        issuer: input.config.issuer,
-      },
-    },
-    create: {
-      organizationId: input.organizationId,
-      issuer: input.config.issuer,
-      clientId: registration.clientId,
-      clientSecretRef,
-      redirectUris: [input.redirectUri],
-      metadata: registration.raw as Prisma.InputJsonValue,
-    },
-    update: {
-      clientId: registration.clientId,
-      clientSecretRef,
-      redirectUris: [input.redirectUri],
-      metadata: registration.raw as Prisma.InputJsonValue,
-    },
-  })
-  return { clientId: row.clientId, clientSecretRef: row.clientSecretRef }
-}
-
-/**
- * Turn a resolved strategy into the (clientId, clientSecretRef) pair the state
- * record carries. A secret we are handed in plaintext goes into the encrypted
- * vault first: `mcp_oauth_states.payload` is ordinary application data and
- * must never hold credential material.
- */
-const clientForStrategy = async (
-  prisma: PrismaClient,
-  strategy: OAuthClientStrategy,
-  context: {
-    organizationId: string
-    config: OAuthServerConfig
-    redirectUri: string
-    secretStore?: SecretStore
-    discovery?: OAuthDiscoveryOptions
-  },
-): Promise<{ clientId: string; clientSecretRef: string | null }> => {
-  switch (strategy.source) {
-    case 'dynamic_registration':
-      return ensureDynamicClient(prisma, context)
-    case 'client_id_metadata_document':
-      // The document's URL is the whole identity — nothing registered, no secret.
-      return { clientId: strategy.clientId, clientSecretRef: null }
-    case 'pre_registered':
-    case 'operator': {
-      if (!strategy.clientSecret) {
-        return { clientId: strategy.clientId, clientSecretRef: null }
-      }
-      if (!context.secretStore) {
-        throw new McpOAuthError(
-          MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED,
-          'A client secret is configured for this authorization server but no '
-            + 'secret store is available to hold it',
-        )
-      }
-      return {
-        clientId: strategy.clientId,
-        clientSecretRef: await context.secretStore.put({
-          accessToken: strategy.clientSecret,
-        }),
-      }
-    }
   }
 }
 
@@ -388,6 +249,7 @@ export const startOAuth = async (
       expiresAt: Date.now() + STATE_TTL_MS,
       mode: 'static',
       clientId, clientSecretRef, tokenEndpoint: parsed.tokenUrl,
+      instanceClientRef: instanceOAuthClientRef(instance.transportConfig),
       redirectUri: callbackUrl,
       codeVerifier: pkce.verifier,
       ...(resource ? { resource } : {}),
@@ -439,7 +301,12 @@ export const startOAuth = async (
   }
 
   // Tiers 2–4: only now do we know what this authorization server supports.
+  const own = await readInstanceOAuthClient(instance.transportConfig, input.secretResolver, {
+    issuer: config.issuer, authorizationEndpoint: config.authorizationEndpoint,
+    tokenEndpoint: config.tokenEndpoint, resource: config.resource,
+  })
   const strategy = resolveOAuthClientStrategy({
+    preRegistered: own,
     server: {
       issuer: config.issuer,
       registrationEndpoint: config.registrationEndpoint,
@@ -463,6 +330,7 @@ export const startOAuth = async (
     ...authority,
     expiresAt: Date.now() + STATE_TTL_MS,
     mode: 'dynamic',
+    instanceClientRef: instanceOAuthClientRef(instance.transportConfig),
     redirectUri: callbackUrl,
     codeVerifier: pkce.verifier,
     clientId: client.clientId,
