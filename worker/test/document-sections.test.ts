@@ -153,6 +153,7 @@ test('spreadsheet readers refuse duplicate paths, DOCTYPE, invalid string indexe
     [...spreadsheetParts(''), ['xl/workbook.xml', '<invalid/>'] as [string, string]],
     spreadsheetParts('<!DOCTYPE row [<!ENTITY x "unsafe">]><row r="1"/>'),
     spreadsheetParts('<row r="1"><c r="A1" t="s"><v>999</v></c></row>'),
+    spreadsheetParts(`${'<nested>'.repeat(300)}${'</nested>'.repeat(300)}`),
     spreadsheetParts(`<row r="1"><c r="A1" t="inlineStr"><is><t>${'x'.repeat(140_000)}</t></is></c></row>`),
     spreadsheetParts(`<row r="1"><c r="A1" t="inlineStr"><is><t><![CDATA[${'<>'.repeat(70_000)}]]></t></is></c></row>`),
   ]
