@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
+import { hasBrowserTeamMembership, type BrowserTeamMembershipDatabase } from './team-membership.js'
 
 /**
  * What a login store's sign-ins permit.
@@ -69,12 +71,13 @@ export const loadAgentBrowserLoginStatus = async (
  * confirmed it (`userId`, the signer) and when.
  */
 export const recordAgentBrowserLogin = async (
-  prisma: BrowserAccessDatabase & Pick<PrismaClient, 'teamMember'>,
+  prisma: BrowserAccessDatabase & BrowserTeamMembershipDatabase,
   input: {
     agentBrowserId: string
     organizationId: string
     serviceHint: string
     userId: string
+    sourceActor?: AuthorizedActionContext
     /** The signer's explicit "shared with the whole team" confirmation. */
     sharedWithTeamConfirmed?: boolean
   },
@@ -94,8 +97,7 @@ export const recordAgentBrowserLogin = async (
         + 'Confirm that it is shared with the whole team first.',
       )
     }
-    const member = await prisma.teamMember.count({ where: { teamId: browser.teamId, userId: input.userId } })
-    if (member === 0) {
+    if (!(await hasBrowserTeamMembership(prisma, { ...input, teamId: browser.teamId }))) {
       throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_SESSION, 'This browser is no longer available.')
     }
     await prisma.agentBrowserLogin.create({

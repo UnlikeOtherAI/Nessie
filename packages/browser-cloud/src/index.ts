@@ -141,6 +141,7 @@ export {
 } from './private-browser-home.js'
 
 export { selfConversationTeam } from './self-conversation.js'
+export { hasBrowserTeamMembership, type BrowserTeamMembershipDatabase } from './team-membership.js'
 
 export {
   attachOwnedPage,

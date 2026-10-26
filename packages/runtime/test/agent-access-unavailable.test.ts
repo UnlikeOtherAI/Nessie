@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import test from 'node:test'
 
-import { AgentAccessUnavailableError, isAgentAccessibleToActor } from '../src/agent-access.js'
+import { AgentAccessUnavailableError, isAgentAccessibleToActor,
+  resolveAgentReadEntitlements } from '../src/agent-access.js'
 
 /**
  * Agents vanished from Channels and Settings › Agents right after loading on a
@@ -54,18 +55,20 @@ test('a UOA outage is neither a yes nor a no for an agent read', async (t) => {
   } as never
 
   await assert.rejects(
-    isAgentAccessibleToActor(prisma, actorContext, 'agent-1'),
+    resolveAgentReadEntitlements(prisma, { organizationId: 'local-org', userId: 'user-1', uoaIdentity }),
     (error) => error instanceof AgentAccessUnavailableError,
   )
   assert.equal(agentQueries, 0, 'nothing is decided from the database without a live answer')
 })
 
+test('identity fields without original custody cannot decide an agent read', async () => {
+  await assert.rejects(isAgentAccessibleToActor({} as never, actorContext, 'agent-1'),
+    error => error instanceof AgentAccessUnavailableError)
+})
+
 test('an authoritative refusal still answers false', async () => {
   const result = await isAgentAccessibleToActor({
-    agent: { count: async () => 1 },
-    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
-    // The captured subject must still bind to the product principal.
-    user: { findUnique: async () => ({ uoaSub: 'another-subject' }) },
-  } as never, actorContext, 'agent-1')
+    agent: { count: async () => { assert.fail('a refused read never queries agents') } },
+  } as never, actorContext, 'agent-1', { kind: 'denied' })
   assert.equal(result, false)
 })
