@@ -127,7 +127,9 @@ const KEPT_ON_REFUSAL: readonly AgentField[] = ['systemPrompt', 'speakingStyle']
  * but what it writes is a proposal: drawn on the fields and saved only when the
  * person applies it. A field the person edits is theirs again.
  */
-export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedModel, state, instructionsReadable = true }: {
+export const useAgentAutosave = ({
+  actions, agent, funding, modelOnly, selectedModel, state, instructionsReadable = true,
+}: {
   actions: AgentDesignerActions
   /** The agent being edited; absent while one is created, when nothing saves until Create. */
   agent?: AgentRecord
