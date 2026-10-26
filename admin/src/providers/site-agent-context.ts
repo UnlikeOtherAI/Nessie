@@ -38,6 +38,7 @@ export type SiteAgentDrawerContextValue = Pick<SiteAgentContextValue,
     actionHidden?: boolean
     globalRail?: boolean
     railStore?: SiteAgentRailStore
+    connection?: { loading: boolean; retry: () => void }
   }
 export const SiteAgentDrawerContext = createContext<SiteAgentDrawerContextValue | null>(null)
 export const useSiteAgentDrawer = (): SiteAgentDrawerContextValue | null => useContext(SiteAgentDrawerContext)

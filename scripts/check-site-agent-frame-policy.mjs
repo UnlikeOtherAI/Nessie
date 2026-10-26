@@ -21,10 +21,15 @@ const valid = '11111111-1111-4111-8111-111111111111'
 const empty = '22222222-2222-4222-8222-222222222222'
 const missing = '33333333-3333-4333-8333-333333333333'
 const index = '<!doctype html><title>Site agent header fixture</title><p>site-agent-header-fixture</p>'
-const apiConfig = (origin) => `server {
+const apiConfig = (origin) => `map $arg_origin $test_ancestor {
+  default ${origin};
+  "https%3A%2F%2Facme.example.test" https://acme.example.test;
+}
+server {
   listen 5554;
   location = /api/site-agent/frame-policy/${valid} {
-    add_header X-Nessie-Frame-Ancestor ${origin} always;
+    add_header X-Nessie-Frame-Ancestor $test_ancestor always;
+    if ($arg_origin = "https%3A%2F%2Fevil.example.test") { return 403; }
     return 204;
   }
   location = /api/site-agent/frame-policy/${empty} { return 204; }
@@ -69,11 +74,17 @@ try {
   assert.ok((await allowed.text()).includes('site-agent-header-fixture'))
   assert.equal(allowed.headers.get('x-frame-options'), null)
   requireAncestors(allowed, 'https://shop.example.test')
+  const tenant = await fetch(`${base}/site-agent/embed/${valid}?hostOrigin=https%3A%2F%2Facme.example.test`)
+  assert.equal(tenant.status, 200)
+  requireAncestors(tenant, 'https://acme.example.test')
+  const forgedParent = await fetch(`${base}/site-agent/embed/${valid}?hostOrigin=https%3A%2F%2Fevil.example.test`)
+  assert.equal(forgedParent.status, 403)
   for (const path of ['/', '/index.html', '/admin/agents']) {
     const response = await fetch(`${base}${path}`)
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('x-frame-options'), 'DENY')
     requireAncestors(response, "'none'")
+    assert.match(response.headers.get('content-security-policy'), /frame-src 'self' blob: https:\/\/nessie\.works/)
   }
   const denied = await fetch(`${base}/site-agent/embed/${missing}`)
   assert.equal(denied.status, 403)
