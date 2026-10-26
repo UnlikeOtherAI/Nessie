@@ -61,7 +61,8 @@ Capture coverage in journey order:
 
 - Both revisions: initial loading, unavailable archived required file, all
   nine other sections (About, Memories, Skills, Access, To-dos, Sub-agents,
-  Schedule, Activity and Settings), and the original restore-unavailable state.
+  Schedule, Activity and Settings). The base also captures its original
+  restore-unavailable state.
 - After: a reader who cannot restore, transient read failure and its Retry,
   inline restore failure, pending restore, restored canonical fields, and a
   saved canonical edit.

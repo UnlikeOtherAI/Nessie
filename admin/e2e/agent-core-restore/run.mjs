@@ -116,6 +116,16 @@ try {
     await context.route('**/api/**', async route => {
       const path = new URL(route.request().url()).pathname
       const json = data => route.fulfill({ json: { data } })
+      const visibleRecord = { ...record, ownerUserId: actor === actors[0] ? fixture.ids.user : owner.id }
+      if (path === '/api/auth/me') return json({
+        auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+        context: { bootstrapMode: false, channelId: null, organizationId: fixture.ids.organization,
+          projectId: fixture.ids.project, teamId: fixture.ids.team },
+        session: { issuedAt: stamp, sessionId: agentId },
+        user: { superAdmin: false, displayName: actor === actors[0] ? 'Alex Example' : 'Reader Example',
+          email: 'viewer@example.test', id: fixture.ids.user, roleIds: ['member'] },
+      })
+      if (path.endsWith('/store')) return json({ listing: null, openVersion: null, origin: null })
       if (path === `/api/agents/${agentId}/docs`) {
         if (holdRead) await new Promise(done => { releaseRead = done })
         if (failRead) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } })
@@ -138,9 +148,9 @@ try {
               versionIntent: input.instructionsVersion ? 'version' : 'autosave' })
           } else await updateAgentRecord(prisma, agentId, editActor, { organizationId, ...input })
         }
-        return json({ ...record, name: (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).name })
+        return json({ ...visibleRecord, name: (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).name })
       }
-      if (path === '/api/agents') return json([record])
+      if (path === '/api/agents') return json([visibleRecord])
       if (path.includes('/model-funding')) return json({ current: null, sharedDefault: null, version: null, canRevoke: false, options: [] })
       if (path.endsWith('/triggers') || path.endsWith('/triggers/activity') || path.endsWith('/trigger-sources')) return json([])
       if (path.endsWith('/status')) return json({ agentId, status: 'idle', since: stamp, activeSubAgents: [], lastActivityAt: stamp })
@@ -175,6 +185,7 @@ try {
     page.setDefaultTimeout(20_000)
     const errors = []
     page.on('pageerror', error => { errors.push(String(error)); console.error(String(error)) })
+    page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
     const capture = async state => {
       await page.waitForTimeout(300)
       const file = `${label}-${width}-${state}.png`
