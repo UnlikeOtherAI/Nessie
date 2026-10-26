@@ -102,8 +102,8 @@ export const loadCommsAutomationContext = async (
 }
 
 type AutomationConversation = CommsAutomationFacts['conversation'] & {
-  streams: ReadonlyArray<{ stream: { endpointId: string; customerAddress?: string;
-    endpoint: { roomChannelId: string | null; provider?: string } } }>
+  streams: ReadonlyArray<{ stream: { endpointId: string; customerAddress: string;
+    endpoint: { roomChannelId: string | null; provider: string } } }>
 }
 
 /** One conversation's `automation`, from a page's loaded context. */
