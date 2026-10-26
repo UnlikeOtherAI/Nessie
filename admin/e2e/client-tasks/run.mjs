@@ -24,17 +24,18 @@ const fixture = () => {
   let failSave = false
   let paged = false
   let bell = false
+  let bellRead = false
   let delay = 0
   const respond = async (route, request) => {
     const url = new URL(request.url()); const path = url.pathname
     if (bell && path === '/api/alerts/summary') return json(route, { assignedWork: { projects: {}, total: 0 },
-      knowledge: { projects: {}, total: 0 }, unreadCount: 1 })
+      knowledge: { projects: {}, total: 0 }, unreadCount: bellRead ? 0 : 1 })
     if (bell && path === '/api/alerts') return route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data: [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', kind: 'task_due',
         taskId: '44444444-aaaa-4444-8444-444444444444', actorDisplayName: null, actorUserId: null, actorAgentId: null,
-        readAt: null, createdAt: new Date().toISOString(), isAnnouncement: false, metadata: null }],
+        readAt: bellRead ? new Date().toISOString() : null, createdAt: new Date().toISOString(), isAnnouncement: false, metadata: null }],
       meta: { hasMore: false, nextCursor: null, prevCursor: null } }) })
-    if (bell && path === '/api/alerts/read') return json(route, { read: 1, unreadCount: 0 })
+    if (bell && path === '/api/alerts/read') { bellRead = true; return json(route, { read: 1, unreadCount: 0 }) }
     if (!path.startsWith('/api/comms/tasks')) return base.respond(route, request)
     if (delay) await new Promise(resolve => setTimeout(resolve, delay))
     if (refuse) return route.fulfill({ status: 503, contentType: 'application/json',
@@ -62,7 +63,8 @@ const fixture = () => {
     if (!item) return route.fulfill({ status: 404, body: '{}' })
     if (request.method() === 'POST') {
       const body = request.postDataJSON()
-      const from = { dueDate: item.task.dueDate, remindAt: item.task.remindAt }
+      const from = body.action === 'reschedule'
+        ? { dueDate: item.task.dueDate, remindAt: item.task.remindAt } : item.task.status
       if (body.action === 'reschedule') { item.task.dueDate = body.dueDate; item.task.remindAt = body.remindAt }
       else item.task.status = body.action === 'complete' ? 'done' : 'cancelled'
       item.history.push({ id: `${item.task.id}-${item.history.length}`, eventType: body.action === 'reschedule' ? 'schedule_changed' : 'status_changed',
