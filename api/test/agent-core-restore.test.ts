@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
+import { setTimeout as pause } from 'node:timers/promises'
 import test, { type TestContext } from 'node:test'
 import Fastify from 'fastify'
 import { collectStream, createFileService, createUoaHumanAdmission, prepareActorHumanAuthority,
@@ -59,6 +60,9 @@ dbTest('an archived required source is read-only until an explicit, idempotent h
   const f = await fixture(t)
   await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
   await f.prisma.knowledgePage.update({ where: { id: f.style.pageId }, data: { status: 'archived' } })
+  const run = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id, status: 'running' } })
+  const snapshot = await f.prisma.runCoreDocumentSnapshot.create({ data: { runId: run.id,
+    versionId: f.version.id, role: 'working_rules' } })
   const before = await f.prisma.knowledgePage.findUniqueOrThrow({ where: { id: f.style.pageId } })
   const oldVersions = await f.prisma.knowledgePageVersion.findMany({ where: { pageId: f.style.pageId } })
   const attachments = await f.prisma.attachment.count({ where: { organizationId: f.org.id } })
@@ -88,6 +92,7 @@ dbTest('an archived required source is read-only until an explicit, idempotent h
   assert.equal(loaded.json().data.coreDocuments.find((row: { role: string }) => row.role === 'working_rules').markdown, '')
   assert.equal(await f.prisma.knowledgePageVersion.count({ where: { pageId: f.style.pageId } }), 2,
     'only the subsequent normal read repairs the provably empty source')
+  assert.deepEqual(await f.prisma.runCoreDocumentSnapshot.findUniqueOrThrow({ where: { id: snapshot.id } }), snapshot)
 })
 
 dbTest('restore keeps original human authority, current team membership, exact role and retained-page boundaries', async t => {
@@ -108,6 +113,29 @@ dbTest('restore keeps original human authority, current team membership, exact r
     organizationId_userId: { organizationId: f.org.id, userId: f.owner.id } } })
   await f.prisma.organizationMember.update({ where: { id: member.id }, data: { deactivatedAt: new Date() } })
   assert.equal((await f.restore()).statusCode, 403, 'the original prepared receipt cannot defeat revocation')
+  await f.prisma.organizationMember.update({ where: { id: member.id }, data: { deactivatedAt: null } })
+  let racingRestore: ReturnType<typeof f.restore> | undefined
+  try {
+    await f.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${f.agent.id}), hashtext('agent_core_migration'))`
+      const [holder] = await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`
+      racingRestore = f.restore()
+      // Fastify's thenable injection starts on await/then, not construction.
+      void racingRestore.then(() => undefined)
+      let blocked = false
+      const deadline = Date.now() + 5_000
+      while (!blocked && Date.now() < deadline) {
+        const [row] = await tx.$queryRaw<Array<{ blocked: boolean }>>`SELECT EXISTS (
+          SELECT 1 FROM pg_stat_activity WHERE ${holder!.pid}::integer = ANY(pg_blocking_pids(pid))) AS blocked`
+        blocked = row!.blocked
+        if (!blocked) await pause(20)
+      }
+      assert.equal(blocked, true, 'restore passed preflight and is waiting on the canonical source lock')
+      await tx.organizationMember.update({ where: { id: member.id }, data: { deactivatedAt: new Date() } })
+    }, { timeout: 15_000 })
+  } finally { await racingRestore }
+  assert.equal((await racingRestore)!.statusCode, 403, 'authority lost while waiting is refused under the lock')
+  assert.equal((await f.prisma.knowledgePage.findUniqueOrThrow({ where: { id: f.style.pageId } })).status, 'archived')
   await f.prisma.organizationMember.update({ where: { id: member.id }, data: { deactivatedAt: null } })
   await f.prisma.knowledgePage.update({ where: { id: f.style.pageId }, data: { deletedAt: new Date() } })
   await assert.rejects(restoreArchivedAgentCoreDocument(f.prisma, { ...f.body,
