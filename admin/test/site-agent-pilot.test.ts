@@ -28,6 +28,12 @@ test('every authenticated declared route has one approved procedure template and
     'A standalone window gets only its parameter-free route identity')
 })
 
+test('client Task procedure identities contain no saved task or CRM reference', () => {
+  assert.equal(siteAgentRouteTemplate('/comms/tasks'), '/comms/tasks')
+  assert.equal(siteAgentRouteTemplate('/comms/tasks/private-task-reference'), '/comms/tasks/:taskId')
+  assert.equal(siteAgentRouteTemplate('/comms/tasks/new'), '/comms/tasks/:taskId')
+})
+
 test('transport evidence reports omitted controls instead of advertising a complete scan', () => {
   const controls = Array.from({ length: 200 }, (_, index) => ({ ref: `r-${index}`, role: 'button',
     name: `Visible control ${index} ${'detail '.repeat(20)}`, disabled: false }))

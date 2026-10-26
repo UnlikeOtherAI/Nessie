@@ -1,9 +1,11 @@
+import { assertProjectWriteDestination } from './ticket-context.js'
+import { assertTeamWriteDestination } from './team-write-destination.js'
 import { createHash } from 'node:crypto'
 
 import {
   CommsContactAgentOperationSchema, CommsContactAssignInputSchema,
   CommsCrmSuggestionDecisionInputSchema,
-  ClientCalendarDateSchema, type CommsContactAgentRequest,
+  ClientCalendarDateSchema, TaskRecordSchema, type CommsContactAgentRequest,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -43,6 +45,32 @@ const requestIdFor = (runId: string, toolCallId: string): string => {
 const operation = (toolName: string, args: Record<string, unknown>,
   context: BuiltinToolRuntimeContext) => {
   switch (toolName) {
+    case 'clients_tasks': {
+      const action = args['action']
+      if (action === 'search') return CommsContactAgentOperationSchema.parse({ operation: 'client_task_search',
+        search: { query: args['query'], kind: args['kind'] ?? 'business',
+          ...(args['cursor'] ? { cursor: args['cursor'] } : {}),
+          ...(args['objectId'] ? { objectId: args['objectId'] } : {}) } })
+      if (action === 'read') return CommsContactAgentOperationSchema.parse({ operation: 'client_task_read',
+        taskId: args['taskId'] })
+      if (action === 'people') return CommsContactAgentOperationSchema.parse({ operation: 'client_task_people' })
+      if (action === 'list') return CommsContactAgentOperationSchema.parse({ operation: 'client_tasks_list',
+        query: { assignee: args['assignee'] ?? 'me', state: args['state'] ?? 'open',
+          ...(args['provider'] ? { provider: args['provider'] } : {}),
+          ...(args['objectId'] ? { objectId: args['objectId'] } : {}),
+          ...(args['recordId'] ? { recordId: args['recordId'] } : {}),
+          ...(args['cursor'] ? { cursor: args['cursor'] } : {}), ...(args['limit'] ? { limit: args['limit'] } : {}) } })
+      if (action === 'create') {
+        if (!context.toolCallId) throw new Error('This task has no durable tool call ID.')
+        const task = Object.fromEntries(Object.entries(args).filter(([key]) => key !== 'action'))
+        return CommsContactAgentOperationSchema.parse({ operation: 'client_task_create', task,
+          requestId: requestIdFor(context.run.id, context.toolCallId) })
+      }
+      const { taskId } = args
+      const change = Object.fromEntries(Object.entries(args).filter(([key]) => key !== 'action' && key !== 'taskId'))
+      return CommsContactAgentOperationSchema.parse({ operation: 'client_task_change', taskId,
+        change: { ...change, action } })
+    }
     case 'clients_identity_lookup': return CommsContactAgentOperationSchema.parse({
       operation: 'identity_lookup', ...Lookup.parse(args),
     })
@@ -90,6 +118,18 @@ export const runClientsIdentityTool = async (toolName: string,
   }
   if (!context.clientsIdentityOperation) throw new Error('Clients identity tools are unavailable on this server.')
   const action = operation(toolName, args, context)
+  if (toolName === 'clients_tasks' && ['create', 'reschedule', 'complete', 'cancel'].includes(String(args['action']))
+    && (context.consumedSources?.list().length ?? 0) > 0) {
+    const destination = action.operation === 'client_task_create' ? context.channel.projectId
+      : action.operation === 'client_task_change' ? TaskRecordSchema.parse((await context.clientsIdentityOperation({
+          agentId: context.agentId, runId: context.run.id, actorContext: context.actorContext,
+          action: { operation: 'client_task_read', taskId: action.taskId },
+        }) as { task: unknown }).task).projectId : null
+    const scope = { organizationId: context.actorContext.tenant.organizationId, teamId }
+    if (destination) await assertProjectWriteDestination(context, { ...scope, projectId: destination })
+    else assertTeamWriteDestination(context, scope,
+      'This task is shared with the selected team. Restricted conversation or research content cannot be copied into it.')
+  }
   const request: CommsContactAgentRequest = {
     agentId: context.agentId, runId: context.run.id, actorContext: context.actorContext, action,
   }

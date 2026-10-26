@@ -2,6 +2,8 @@ import type { ComponentType, ReactElement } from 'react'
 import type { RouteObject } from 'react-router-dom'
 import type { SkeletonVariant } from './components/primitives/Skeleton'
 import {
+  CommsTasksPage,
+  CommsTaskDetailPage,
   CommsAccountsPage,
   CommsActivityPage,
   CommsBusinessDetailPage,
@@ -32,6 +34,8 @@ import {
 export const createClientsRoutes = (
   lazyElement: (component: ComponentType, variant: SkeletonVariant) => ReactElement,
 ): RouteObject[] => [
+  { path: '/comms/tasks', element: lazyElement(CommsTasksPage, 'list') },
+  { path: '/comms/tasks/:taskId', element: lazyElement(CommsTaskDetailPage, 'detail') },
   { path: '/comms/dashboard', element: lazyElement(CommsDashboardPage, 'detail') },
 
   { path: '/comms/inbox', element: lazyElement(CommsPage, 'feed') },

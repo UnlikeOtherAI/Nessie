@@ -49,6 +49,12 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   assert.equal(complete.totalSections, 65)
   assert.equal(complete.nextSection, null)
   assert.equal(complete.sections[0]!.text, last)
+  const cachedPdf = await prepareDocumentSections(prisma, file, source)
+  assert.equal(cachedPdf.id, extraction.id, 'unchanged PDF reuse must retain the OCR dispatch identity')
+  assert.equal(cachedPdf.status, 'ready')
+  assert.equal(await prisma.queueJob.count({ where: {
+    idempotencyKey: { startsWith: `document-extract:${extraction.id}` },
+  } }), 1, 'a completed PDF must not enqueue a new reader or repeat OCR')
   const search = await readDocumentSections(prisma, extraction.id, { query: '100%_exact' })
   assert.equal(search.totalMatches, 1)
   assert.equal(search.sections[0]!.page, 65)
@@ -189,4 +195,58 @@ runDatabaseTest('normalized indexing matches the legacy projection across Unicod
   for (const max of [1, 5, 9, 500_000]) {
     assert.equal(await readNormalizedDocumentPrefix(prisma, extraction.id, max), normalized.slice(0, max))
   }
+})
+
+runDatabaseTest('spreadsheet preparation keeps its committed prefix through failure and leaves older reader receipts intact', async t => {
+  const { spreadsheetParts, spreadsheetZip } = await import('../spreadsheet-fixture.js')
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `spreadsheet-resume-${randomUUID()}` } })
+  t.after(async () => {
+    await prisma.queueJob.deleteMany({ where: { payload: { path: ['organizationId'], equals: org.id } } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.$disconnect()
+  })
+  const rows = Array.from({ length: 600 }, (_, index) => `<row r="${index + 1}"><c r="A${index + 1}" t="inlineStr">
+    <is><t>Original řádek ${index} 😀 ${'value'.repeat(60)}</t></is></c></row>`).join('')
+  const bytes = spreadsheetZip(spreadsheetParts(rows))
+  const file = await prisma.attachment.create({ data: { organizationId: org.id,
+    storageKey: randomUUID(), filename: 'rows.xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    sizeBytes: bytes.length, kind: 'file' } })
+  const source: DocumentSource = { kind: 'knowledge', pageId: randomUUID(), versionId: randomUUID(),
+    allowExternalProcessing: false, origin: { userId: randomUUID(), teamId: randomUUID(), agentId: randomUUID(),
+      runId: randomUUID(), actorId: 'document-test', actorType: 'system', requestId: randomUUID() } }
+  const current = await prepareDocumentSections(prisma, file, source)
+  const previous = await prisma.documentExtraction.create({ data: { organizationId: org.id,
+    attachmentId: file.id, sourceKey: current.sourceKey, revision: 'sections-v1', status: 'failed', totalSections: 1,
+    error: 'Old native reader failure' } })
+  const oldPart = [...documentTextSections('Retained older reader part')][0]!
+  await prisma.documentSection.create({ data: { ...oldPart, extractionId: previous.id } })
+  assert.equal((await prepareDocumentSections(prisma, file, source)).id, current.id)
+  let commits = 0
+  const failing = prisma.$extends({ query: { documentSection: { async createMany({ args, query }) {
+    if (++commits === 2) throw new Error('Simulated database interruption')
+    return query(args)
+  } } } })
+  const fileService = { openStream: async () => ({ stream: Readable.from([bytes]) }) } as unknown as FileService
+  const payload = { extractionId: current.id, organizationId: org.id, source }
+  await assert.rejects(executeDocumentExtractJob({ prisma: failing as unknown as PrismaClient, fileService }, payload),
+    /Simulated database interruption/)
+  const interrupted = await readDocumentSections(prisma, current.id)
+  assert.equal(interrupted.status, 'queued', 'the existing pending lease still advertises automatic retry')
+  assert.equal((await prisma.documentExtraction.findUniqueOrThrow({ where: { id: current.id } })).status, 'failed')
+  assert.equal(interrupted.totalSections, 1)
+  assert.equal(interrupted.sections.length, 1)
+  const firstHash = (await prisma.documentSection.findFirstOrThrow({ where: { extractionId: current.id } })).contentHash
+  await executeDocumentExtractJob({ prisma, fileService }, payload)
+  const complete = await readDocumentSections(prisma, current.id)
+  assert.equal(complete.complete, true)
+  assert.ok(complete.totalSections > 21)
+  assert.equal((await prisma.documentSection.findFirstOrThrow({ where: { extractionId: current.id },
+    orderBy: { sectionIndex: 'asc' } })).contentHash, firstHash)
+  const tail = await readDocumentSections(prisma, current.id, { section: complete.totalSections - 1 })
+  assert.match(tail.sections[0]!.text, /Original řádek 599/)
+  assert.equal((await prisma.documentExtraction.findUniqueOrThrow({ where: { id: previous.id } })).status, 'failed')
+  assert.equal((await prisma.documentSection.findFirstOrThrow({ where: { extractionId: previous.id } })).content,
+    'Retained older reader part')
+  assert.equal((await prisma.attachment.findUniqueOrThrow({ where: { id: file.id } })).sizeBytes, BigInt(bytes.length))
 })

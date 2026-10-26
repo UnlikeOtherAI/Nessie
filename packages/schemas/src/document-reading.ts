@@ -5,6 +5,14 @@ import { KnowledgeInferenceOriginSchema } from './content-indexing-jobs.js'
 export const DOCUMENT_EXTRACT_TOPIC = 'document.extract'
 export const DOCUMENT_INDEX_TOPIC = 'document.index'
 export const DOCUMENT_READER_REVISION = 'sections-v1'
+export const isStreamingSpreadsheet = (filename: string, mime: string): boolean =>
+  /\.(xlsx|xlsm)$/i.test(filename) || [
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-excel.sheet.macroenabled.12',
+  ].includes(mime.split(';')[0]!.trim().toLowerCase())
+/** A changed spreadsheet reader must not invalidate completed PDF OCR or unrelated derivatives. */
+export const documentReaderRevision = (filename: string, mime: string): string =>
+  isStreamingSpreadsheet(filename, mime) ? 'sections-v2' : DOCUMENT_READER_REVISION
 
 export const DocumentSourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('knowledge'), pageId: z.string().uuid(), versionId: z.string().uuid(),

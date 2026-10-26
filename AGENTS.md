@@ -667,7 +667,7 @@ when one changes, the same turn updates it, not this section.
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),
   [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md) and
-  [CRM records](docs/standards/clients-crm-records.md) before changing related routes or tools.
+  [CRM records](docs/standards/clients-crm-records.md) and [client next steps](docs/standards/client-next-steps.md) before changing related routes or tools.
 - **A contact list is its team's, and a member is a CRM record by reference.**
   Every source an import reads — a file, pasted text, Mailchimp, LinkedIn,
   HubSpot — is staged as one table and takes the importer's one path; another
