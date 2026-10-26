@@ -57,13 +57,15 @@ try {
     if (await closeDesigner.isVisible()) await closeDesigner.click()
     await page.locator('[data-finder-row="72000000-0000-4000-8000-000000000003"]').first().waitFor()
     await shot('instructions')
+    await page.locator('[data-finder-row="72000000-0000-4000-8000-000000000003"]').first().scrollIntoViewIfNeeded()
+    await shot('instructions-documents')
     if (phase === 'after') {
       await chooseTab('Memories')
       await page.getByTestId('agent-memories').waitFor()
       assert.ok((await page.evaluate(() => window.__agentSetupRouter.state.location.search)).includes('tab=memories'))
-      await chooseTab('Settings')
-      await page.getByTestId('agent-tab-settings').waitFor()
-      await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
+      await page.evaluate(() => window.__fixtureOpenRoute('/admin/agents'))
+      await page.waitForFunction(() => window.__agentSetupRouter.state.location.pathname === '/admin/agents')
+      await page.evaluate(() => window.__fixtureHistoryBack())
       await page.getByTestId('agent-tab-memories').waitFor()
     }
     for (const state of ['loaded', 'empty', 'disconnected', 'loading', 'error']) {
@@ -85,6 +87,7 @@ try {
         await shot('memories-shared')
         if (phase === 'after') {
           await open(`${profile}?tab=memories&memoryScope=shared`)
+          await page.reload()
           await page.getByRole('tab', { name: 'Shared with the team', exact: true }).waitFor()
           assert.equal(await page.getByRole('tab', { name: 'Shared with the team', exact: true }).getAttribute('aria-selected'), 'true')
         }
