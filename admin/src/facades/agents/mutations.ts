@@ -22,6 +22,7 @@ export const useRestoreAgentCoreDocument = (agentId: string) => {
   return useMutation({
     mutationFn: (input: z.infer<typeof RestoreAgentCoreDocumentBodySchema>) =>
       apiClient.post<void>(`/api/agents/${agentId}/core-documents/restore`, input),
+    onError: () => undefined, // The restore action owns its inline error.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: agentKeys.documents(agentId) }),
   })
 }
