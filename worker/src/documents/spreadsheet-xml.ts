@@ -97,7 +97,7 @@ export const parseSpreadsheetXml = async (
         if (prefix.startsWith('<!--') || prefix.startsWith('<![CDATA[')) {
           if (tail === (prefix.startsWith('<!--') ? '-->' : ']]>')) { markup = false; token = 0 }
         } else if (character === quote) quote = ''
-        else if (!quote && (character === '\"' || character === "'")) quote = character
+        else if (!quote && (character === '"' || character === "'")) quote = character
         else if (!quote && character === '>') { markup = false; token = 0 }
       }
       parser.write(text)
