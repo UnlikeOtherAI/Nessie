@@ -148,11 +148,12 @@ databaseTest('execution and billing follow the conversation project while origin
 
 databaseTest('a first admission cannot capture another team, agent or thread as its execution scope', async t => {
   const { prisma, seed, actor } = await setup(t)
-  for (const mismatch of ['organization', 'team', 'agent', 'thread'] as const) {
+  for (const mismatch of ['organization', 'team', 'conflicting-team', 'agent', 'thread'] as const) {
     const run = await prisma.run.create({ data: { agentId: seed.agentId, threadId: seed.threadId, status: 'pending' } })
     const source = structuredClone(actor)
     if (mismatch === 'organization') source.tenant.organizationId = randomUUID()
     if (mismatch === 'team') source.tenant.teamId = randomUUID()
+    if (mismatch === 'conflicting-team') source.actionContext.teamId = randomUUID()
     const key = `refused-run-scope:${run.id}`
     await assert.rejects(enqueueRunExecution(prisma, {
       actorContext: source, runId: run.id,
