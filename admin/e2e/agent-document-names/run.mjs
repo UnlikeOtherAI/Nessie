@@ -125,7 +125,9 @@ try {
       }
       if (path === '/api/agents') return json([agentRecord])
       if (path.includes('/model-funding')) return json({ current: null, sharedDefault: null, version: null, canRevoke: false, options: [] })
-      if (path.includes('/models') || path.includes('/model-tiers') || path === '/api/tools') return json([])
+      if (path === '/api/settings/scoped') return json({ settings: [] })
+      if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
+      if (path.includes('/models') || path === '/api/tools') return json([])
       return route.fallback()
     })
     const page = await context.newPage()

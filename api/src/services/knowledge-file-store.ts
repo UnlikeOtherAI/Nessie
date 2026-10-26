@@ -59,7 +59,8 @@ export const storeFileWithRollback = async <T>(
   const attachmentId = stored.attachment.id
 
   if (storeInput.body.truncated) {
-    await fileService.delete(attachmentId, storeInput.organizationId, storeInput.attribution, undefined, { onlyUnreferenced: true })
+    await fileService.delete(attachmentId, storeInput.organizationId, storeInput.attribution,
+      undefined, { onlyUnreferenced: true })
     return { kind: 'truncated' }
   }
 
