@@ -68,7 +68,9 @@ change the CRM provider, HubSpot sync, customer communications or standing grant
 A reminder uses the existing delayed PostgreSQL queue, topic
 `client-task.reminder`. Task creation or rescheduling writes its time and
 monotonic generation together with the queue receipt inside the Task write
-transaction. The queue key is `client-task-reminder:<taskId>:<generation>`.
+transaction. The queue receives the stored absolute UTC `remindAt`, independent of transaction
+start time; an unexpectedly early receipt defers through the queue retry contract
+instead of being acknowledged. The queue key is `client-task-reminder:<taskId>:<generation>`.
 The handler locks the Task and rechecks generation, exact stored time,
 assignment, archive and terminal status before inserting one recipient-private
 `task_due` UserAlert. This is an in-app bell reminder, not an agent inference
