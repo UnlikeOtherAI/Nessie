@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import Fastify from 'fastify'
+import Fastify, { type FastifyReply } from 'fastify'
 import pg from 'pg'
 import { updateAgentRecord } from '../../packages/team-admin/src/agent-update.js'
 import { ensureAgentDocsSpace } from '@nessie/knowledge'
@@ -16,11 +16,12 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 test('the file route owner retains the streamed content doorway and its authentication gate', async t => {
   const app = Fastify()
   t.after(() => app.close())
-  registerKnowledgeBaseFileRoutes(app, { prisma: {}, fileService: {}, requireActorContext: (_request, reply) => {
+  registerKnowledgeBaseFileRoutes(app, { prisma: {}, fileService: {}, requireActorContext: (_request: unknown, reply: FastifyReply) => {
     reply.code(401).send({ error: { code: 'AUTH_REQUIRED', message: 'Sign in' } })
     return null
   } } as unknown as KnowledgeRouteDeps)
-  const response = await app.inject({ url: `/api/knowledge-base/pages/${randomUUID()}/versions/${randomUUID()}/contents` })
+  const url = `/api/knowledge-base/pages/${randomUUID()}/versions/${randomUUID()}/contents`
+  const response = await app.inject({ url })
   assert.equal(response.statusCode, 401, 'the content route remains registered behind authentication')
   assert.equal(response.json().error.code, 'AUTH_REQUIRED')
 })
