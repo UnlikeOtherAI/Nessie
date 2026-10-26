@@ -49,6 +49,12 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   assert.equal(complete.totalSections, 65)
   assert.equal(complete.nextSection, null)
   assert.equal(complete.sections[0]!.text, last)
+  const cachedPdf = await prepareDocumentSections(prisma, file, source)
+  assert.equal(cachedPdf.id, extraction.id, 'unchanged PDF reuse must retain the OCR dispatch identity')
+  assert.equal(cachedPdf.status, 'ready')
+  assert.equal(await prisma.queueJob.count({ where: {
+    idempotencyKey: { startsWith: `document-extract:${extraction.id}` },
+  } }), 1, 'a completed PDF must not enqueue a new reader or repeat OCR')
   const search = await readDocumentSections(prisma, extraction.id, { query: '100%_exact' })
   assert.equal(search.totalMatches, 1)
   assert.equal(search.sections[0]!.page, 65)
