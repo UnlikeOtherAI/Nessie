@@ -11,9 +11,9 @@ Builds (team 23B7GTLBN7, record 6826169435)
   build 4 because the sandbox could not open a file picker.
 - macOS 0.1.3 (4), commit cbba610374: build 3 plus the user-selected file and
   Downloads entitlements.
-- TestFlight: Nessie Internal (2 testers) has the new builds. Family beta
-  (external, https://testflight.apple.com/join/cHJ3Apzt) has them waiting for
-  Apple's beta review.
+- TestFlight: Nessie Internal (2 testers) and Family beta (external,
+  https://testflight.apple.com/join/cHJ3Apzt) both have iOS 25 and macOS 4.
+  Apple approved the external beta review for iOS 25, macOS 3 and macOS 4.
 
 Listing (en-GB), both platforms
 - Copy: iOS/store-copy.en-GB.txt and macOS/store-copy.en-GB.txt.
