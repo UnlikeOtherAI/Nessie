@@ -578,6 +578,14 @@ shared inline field error and sends no write; the same journey then adds a
 valid budget. It verifies desktop and mobile layouts, field ARIA and write
 blocking.
 
+`pnpm --filter @nessie/admin test:e2e:app-store-purchases` renders the credits,
+plan, add-on, statement and credit-refusal surfaces as each shell publishes
+itself: web (1280 and 390), the Developer ID Mac app, Android, the iOS app and
+the Mac App Store build. The first four must show every purchase control and the
+two App Store apps none, while all keep the balance, owned add-ons and
+cancellation. `--before` only captures screenshots; set
+`NESSIE_APP_STORE_PURCHASES_PROOF_DIR` to choose where.
+
 ## Selected-team admission and recovery
 
 Run `test:selected-team-admission` through Turbo on API, admin and client-core

@@ -349,6 +349,28 @@ issued document bytes are not rewritten or translated by Nessie. Both pages reus
 client keeps its short-lived endpoint-bound actor signer in a separate service;
 authentication, native scope evidence and expiry are unchanged.
 
+## App Store apps sell nothing
+
+The iOS app and the Mac App Store build of Nessie Desktop show no purchase
+control. Apple requires its own in-app purchase for anything bought inside an
+app (App Store guideline 3.1.1), and UOA sells Nessie's credits, plans and
+add-ons, so those apps leave buying to the web. `isAppStoreApp()`
+(`admin/src/lib/app-store-app.ts`) is the one check. It reads two structural
+facts the shells publish before the admin loads: the iOS app's
+`window.__nessieNativeShell.platform` inside the React Native WebView, and the
+Mac App Store build's `window.__nessieAppStore`, which only the `app-store`
+Cargo feature in `tauri:build:appstore` sets. The web, the Developer ID Mac
+app and Android keep every purchase.
+
+Inside an App Store app the billing page keeps the balance, usage, plan,
+statements, invoices and cancellation, and drops Buy credits, automatic
+top-up, Change plan, the hosted payment portal, add-on subscriptions (only
+add-ons the team already has are listed), and Continue payment after a
+checkout return. The credit refusal in a conversation tells a billing manager
+only that credits ran out; a member keeps Ask for credits, which buys nothing.
+A new purchase control is gated on `isAppStoreApp()` in the same change.
+`pnpm --filter @nessie/admin test:e2e:app-store-purchases` checks every shell.
+
 ## Billing region
 
 Every organisation has one billing region — United Kingdom (GBP), United
