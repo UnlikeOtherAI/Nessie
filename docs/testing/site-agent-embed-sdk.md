@@ -57,9 +57,19 @@ notifies Nessie's existing rail owner through `onState('closed')`. It cannot
 navigate the host; hidden, retired or stale-page dismissal requests have no effect.
 
 The public handle is `window.NessieSiteAgent`, with `open`, `close`, `dispose`,
-`notifyRoute`, the iframe element and a `ready` promise. Ready becomes true
+`notifyRoute`, `registerCapabilities`, the iframe element and a `ready` promise. Ready becomes true
 only after the protected frame has accepted the page channel. Showing a
 launcher or loading an iframe does not report a successful connection.
+
+`registerCapabilities(rootElement, definitions)` is the drop-in script's door to
+the explicit capability registry: a host that cannot import the SDK offers its
+own functions with the same definition shape, root scoping, schema validation
+and leases as `registerSiteAgentCapabilities`. It returns the unregister function;
+`dispose()` unregisters everything the handle registered, and a disposed handle
+registers nothing. It installs no `document.modelContext`, so browsers without
+native WebMCP get host functions without a fake native API. The embed browser
+check covers discovery, execution, schema refusal and unregistration on a page
+without `modelContext`.
 
 ## Page boundary
 

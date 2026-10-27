@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { runScreenshotJourney } from './screenshot-journey.mjs'
+import { runHostCapabilitiesJourney } from './host-capabilities.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -77,6 +78,13 @@ const hostServer = createServer((request, response) => {
     response.write(`<!doctype html><html lang="en"><head><title>Head script fixture</title>
       <script async src="${frameOrigin}/api/site-agent/script.js" data-installation="${id}"></script>`)
     setTimeout(() => response.end('</head><body><h1>Body arrived after the async script</h1></body></html>'), 150)
+    return
+  }
+  if (request.url.startsWith('/plain-host')) {
+    response.setHeader('content-type', 'text/html')
+    response.end(`<!doctype html><html lang="en"><title>Plain host</title><body style="font:16px system-ui;padding:24px">
+      <h1>Host without WebMCP</h1><p>Stock lives here.</p>
+      <script async src="${frameOrigin}/api/site-agent/script.js" data-installation="${id}"></script></body></html>`)
     return
   }
   if (request.url.startsWith('/wrong-origin')) {
@@ -192,6 +200,7 @@ try {
       'PRIVATE_PAGE_SENTINEL', 'Hidden option secret', 'Private option secret', 'HOST_URL_SENTINEL']) {
       assert.ok(!JSON.stringify(snapshot).includes(forbidden), forbidden)
     }
+    await runHostCapabilitiesJourney({ context, hostOrigin })
     await runScreenshotJourney({ page, frame, width, evidence, frameOrigin,
       getCaptureResourceRequests: () => captureResourceRequests })
     await page.evaluate(() => {
