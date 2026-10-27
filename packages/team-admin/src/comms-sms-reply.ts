@@ -9,7 +9,7 @@ import type { CommsReplyClaimInput } from './comms-reply-admission.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
 import { SmsDomainError } from './sms-domain.js'
-import { SmsProviderError } from './sms-provider-request.js'
+import { SmsE164, SmsProviderError } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import { smsSendText } from './sms-provider-messaging.js'
 import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
@@ -57,7 +57,8 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     endpoint: { organizationId: input.organizationId, provider: 'sms' },
   }, include: { endpoint: { include: { smsAllocations: { include: { number: true } } } } } })
   const allocation = stream?.endpoint.smsAllocations[0]
-  if (!stream || !allocation || allocation.endedAt || stream.endpoint.status !== 'active') {
+  if (!stream || !allocation || allocation.endedAt || stream.endpoint.status !== 'active'
+    || !SmsE164.safeParse(stream.customerAddress).success) {
     throw new SmsDomainError('REPLY_UNAVAILABLE')
   }
   const authority = await prepareCommsReplyAgentAuthority(prisma, input)
