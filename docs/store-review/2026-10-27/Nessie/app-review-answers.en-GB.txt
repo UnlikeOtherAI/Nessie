@@ -64,9 +64,10 @@ What to try
 - Open Documents to read the documents connected to a project.
 
 Purchases
-The app sells nothing. Nessie is sold to organisations for their members under
-a business agreement (guideline 3.1.3(c)). The demo account is a regular member
-and has no billing access.
+The app sells nothing and offers no way to buy anything: credits, plans and
+add-ons cannot be bought or changed in it. Nessie is sold to organisations for
+their members under a business agreement (guideline 3.1.3(c)). The demo account
+is a regular member and has no billing access.
 
 Sign-in options
 Accounts are managed by the UnlikeOtherAI identity service, which also runs
