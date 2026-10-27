@@ -257,7 +257,9 @@ Every inspection rebuilds a bounded current-page capability index. It combines
 the SDK's closed page tools, root-scoped UI owner registrations, and same-document
 native WebMCP definitions when the browser implements discovery. The first-party
 UI registrations work without an experimental browser API and are also exposed
-through native WebMCP when available. Native child-frame and other-origin tools are
+through native WebMCP when available. A host that loads only the drop-in script
+registers its own through `window.NessieSiteAgent.registerCapabilities`
+([embed SDK](testing/site-agent-embed-sdk.md)). Native child-frame and other-origin tools are
 excluded. The SDK never installs a fake browser `modelContext` or evaluates
 JavaScript from a tool schema. Native calls use `page_tool_execute` with a live
 observed capability reference and its exact SHA-256 fingerprint, and validate
