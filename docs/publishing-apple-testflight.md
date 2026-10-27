@@ -347,8 +347,9 @@ following on **TestFlight → iOS** or **TestFlight → macOS**:
 3. An internal tester can install it. External testing additionally requires
    the usual TestFlight beta review and completed test information.
 
-The UnlikeOtherAI iOS `0.1.3 (25)` and macOS `0.1.3 (3)` builds were uploaded
-on 27 October 2026 from commit `08322b7a97`. Both finished processing and
+The UnlikeOtherAI iOS `0.1.3 (25)` build was uploaded on 27 October 2026 from
+commit `08322b7a97`, and macOS `0.1.3 (5)` the same day from `74391a0c79`, the
+first Mac build with the `app-store` feature that hides purchases. They
 replaced `(24)` and `(2)` in the `Nessie Internal` group, the external
 `Family beta` group and the `0.1.3` App Store version records. The listing,
 review state and remaining owner steps are recorded in
