@@ -1,4 +1,5 @@
 import { readSiteAgentSessionRequest } from './session-handoff.js'
+import { registerSiteAgentCapabilities, type SiteAgentCapabilityDefinition } from './capability-registry.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
 import {
   embedBytesFit, exactEmbedOrigin, isEmbedId, readEmbedMessage, readEmbedReady, SITE_AGENT_EMBED_PROTOCOL,
@@ -27,6 +28,12 @@ export type SiteAgentHostOptions = {
 export type SiteAgentHostHandle = {
   open: () => void; close: () => void; dispose: () => void; notifyRoute: () => void
   readonly frame: HTMLIFrameElement | null; ready: Promise<boolean>
+  /**
+   * Offer the host's own functions as page capabilities under `rootElement`, for hosts that load the drop-in
+   * script and cannot import the registry. Returns the unregister function; disposing the handle unregisters all.
+   */
+  registerCapabilities: (rootElement: HTMLElement,
+    definitions: readonly SiteAgentCapabilityDefinition[]) => () => void
 }
 type Bootstrap = { installationPublicId: string; hostOrigin: string; frameOrigin: string; framePath: string }
 
@@ -91,6 +98,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   let invalidated = false
   let work = Promise.resolve()
   let nativeDispose: (() => void) | null = null
+  const capabilityRegistrations = new Set<() => void>()
   let resolveReady!: (ready: boolean) => void
   const ready = new Promise<boolean>((resolve) => { resolveReady = resolve })
   const active = new Map<string, AbortController>()
@@ -239,6 +247,8 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   const dispose = () => {
     if (disposed) return
     disconnect(); disposed = true; lifetime.abort(); stopWatching(); nativeDispose?.(); tools.dispose()
+    for (const unregister of capabilityRegistrations) unregister()
+    capabilityRegistrations.clear()
     window.removeEventListener('message', connect)
     frame?.remove(); frame = null; shell.remove(); resolveReady(false); options.onState?.('disposed')
   }
@@ -260,5 +270,12 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     disconnect(); frame?.remove(); frame = null; shell.unavailable(); resolveReady(false)
     options.onState?.('refused')
   })
-  return { open, close, dispose, notifyRoute: retire, get frame() { return frame }, ready }
+  const registerCapabilities = (rootElement: HTMLElement,
+    definitions: readonly SiteAgentCapabilityDefinition[]): (() => void) => {
+    if (disposed || rootElement.ownerDocument !== document) return () => undefined
+    const unregister = registerSiteAgentCapabilities(rootElement, definitions)
+    capabilityRegistrations.add(unregister)
+    return () => { if (capabilityRegistrations.delete(unregister)) unregister() }
+  }
+  return { open, close, dispose, notifyRoute: retire, get frame() { return frame }, ready, registerCapabilities }
 }
