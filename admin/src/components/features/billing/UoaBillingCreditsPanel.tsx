@@ -7,6 +7,7 @@ import type {
 } from '@unlikeotherai/billing-statement-protocol'
 
 import { useUoaBillingCredits } from '../../../facades/billing/hooks'
+import { isAppStoreApp } from '../../../lib/app-store-app'
 import { creditsFigure, isManagerCredits, regionCurrencyValue } from '../../../facades/billing/credit-offers'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Icon } from '../../primitives/icons'
@@ -189,7 +190,7 @@ const BalanceActions = ({
         {t('credits.viewStatement')}
       </button>
     )}
-    {isManagerCredits(credits) && credits.capabilities.can_top_up && (
+    {isManagerCredits(credits) && credits.capabilities.can_top_up && !isAppStoreApp() && (
       <button
         className="admin-button admin-button-primary"
         onClick={onBuyCredits}
@@ -222,6 +223,8 @@ export const UoaBillingCreditsPanel = ({
   const value = regionCurrencyValue(data?.credit_balance.value)
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false)
   const [autoTopUpOpen, setAutoTopUpOpen] = useState(false)
+  // Automatic top-up is a standing purchase, so an App Store app neither shows nor configures it.
+  const sells = !isAppStoreApp()
 
   return (
     <section className="min-w-0" data-testid="uoa-billing-credits">
@@ -297,7 +300,7 @@ export const UoaBillingCreditsPanel = ({
               {data.funding_request && (
                 <div className="mt-4"><BillingFundingRequest request={data.funding_request} /></div>
               )}
-              <AutoTopUpRow credits={data} onOpen={() => setAutoTopUpOpen(true)} />
+              {sells && <AutoTopUpRow credits={data} onOpen={() => setAutoTopUpOpen(true)} />}
               {/* UOA's credits-to-dollars line is for a USD organisation; a GBP or EUR one sees no dollar figure. */}
               {!value && (
                 <p className="mt-3 text-xs text-[color:var(--tx3)]">{data.conversion.description}</p>
@@ -308,7 +311,7 @@ export const UoaBillingCreditsPanel = ({
             <ServiceBreakdown credits={data} />
             <RecentActivity credits={data} />
 
-            {isManagerCredits(data) && (
+            {isManagerCredits(data) && sells && (
               <>
                 <UoaBillingBuyCreditsDialog
                   credits={data}
