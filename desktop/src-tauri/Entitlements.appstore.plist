@@ -14,5 +14,12 @@
        calling is dead in the App Store variant without it. -->
   <key>com.apple.security.device.audio-input</key>
   <true/>
+  <!-- A sandboxed app cannot show an Open or Save panel without this, so the
+       web view's file picker could not attach anything to a message. -->
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+  <!-- The web view saves a downloaded file into ~/Downloads. -->
+  <key>com.apple.security.files.downloads.read-write</key>
+  <true/>
 </dict>
 </plist>
