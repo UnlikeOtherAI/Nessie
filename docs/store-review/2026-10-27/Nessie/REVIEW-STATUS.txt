@@ -1,0 +1,41 @@
+Nessie — Apple release status, 27 October 2026
+
+Ready in App Store Connect, not submitted for App Review: iOS 0.1.3 (25) and
+macOS 0.1.3 (4). Submission waits on one owner step, a working demo account.
+
+Builds (team 23B7GTLBN7, record 6826169435)
+- iOS 0.1.3 (25), commit 08322b7a97. Archived with "Apple Distribution:
+  UnlikeOtherAI s.r.o."; aps-environment production; uploaded with the team API
+  key. Processed, App Store eligible, no non-exempt encryption.
+- macOS 0.1.3 (3), commit 08322b7a97. Uploaded and processed, then replaced by
+  build 4 because the sandbox could not open a file picker.
+- macOS 0.1.3 (4), commit cbba610374: build 3 plus the user-selected file and
+  Downloads entitlements.
+- TestFlight: Nessie Internal (2 testers) has the new builds. Family beta
+  (external, https://testflight.apple.com/join/cHJ3Apzt) has them waiting for
+  Apple's beta review.
+
+Listing (en-GB), both platforms
+- Copy: iOS/store-copy.en-GB.txt and macOS/store-copy.en-GB.txt.
+- Privacy policy URL, App Privacy label, age rating (4+), content rights,
+  price (Free) and availability (174 territories, not mainland China) are set.
+  Every declaration and its basis: app-review-answers.en-GB.txt.
+- App Review notes are set. The demo account fields still hold
+  support@unlikeotherai.com, which nobody has signed in with from a clean
+  device.
+
+Screenshots: four each for iPhone 6.9", iPad 13" and Mac, uploaded to the
+0.1.3 versions. The iPhone and iPad shots come from the iOS app in the
+Simulator; the Mac shots are the admin at the Mac window size, not the Tauri
+window. Sources, hashes and gaps: iOS/screenshots/COVERAGE.txt and
+macOS/screenshots/COVERAGE.txt.
+
+Owner steps before Submit for Review
+1. Create a dedicated UOA email-and-password account for App Review. Make it
+   a plain member of an organisation with sample content, not the
+   UnlikeOtherAI organisation. Sign in with it once on a clean device.
+2. Enter that account in App Review Information on both the iOS and macOS
+   versions, replacing support@unlikeotherai.com.
+3. Read app-review-answers.en-GB.txt and correct any declaration that does not
+   match how Nessie handles data.
+4. Press Add for Review, then Submit, on each platform.

@@ -1,0 +1,37 @@
+Nessie Works (App Store record name; the installed app displays Nessie)
+
+Subtitle:
+AI teammates for your team
+
+Promotional text:
+Chat with your team and its AI agents, review their drafts, approve what they want to send, and call your Personal Assistant from your iPhone or iPad.
+
+Description:
+Nessie is a workplace for your team and its AI agents. Channels, threads and direct messages work the way you expect, and the agents in them can draft a reply, post it in the right channel and set the follow-up themselves.
+
+Your Personal Assistant
+Everyone in your organisation gets their own assistant. Ask it to schedule a message, answer a colleague or draft an email in your voice. Anything important waits for your approval before it goes out. You can also call it from your iPhone or iPad and hand out the day’s work by voice.
+
+Agents that work like colleagues
+Each agent has a name, a role and a person responsible for it. It joins channels, has its own email address and hands work to other agents. Every step it takes shows up in the conversation.
+
+Projects and documents
+Open the documents connected to a project, read what an agent prepared, and review drafts before they are sent.
+
+You stay in control
+Agents see only the channels, documents and apps they are given. Consequential actions wait for a person to approve them, and every action is recorded with the agent or person who took it.
+
+Nessie needs an account in a Nessie organisation. Sign in with the account your organisation gave you. The features you see depend on your organisation’s settings.
+
+Keywords:
+chat,AI agents,assistant,workplace,channels,messaging,projects,documents,approvals,collaboration
+
+Support URL: https://nessie.works/contact
+Marketing URL: https://nessie.works
+Privacy policy URL: https://nessie.works/privacy
+Copyright: © 2026 UnlikeOtherAI s.r.o.
+
+TestFlight “What to Test” (builds 25 and 3):
+Sign in, then check your channels, direct messages and project documents. Close Nessie and open it again: you should still be signed in. Send a message to your Personal Assistant and check that its notification opens the right conversation. Report missing content, broken links or sign-in problems.
+
+Copy written with UnlikeOtherAI/nessie-skills, skills/unslop/SKILL.md, and entered in App Store Connect on 27 October 2026.
