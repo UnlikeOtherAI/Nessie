@@ -294,6 +294,48 @@ App**, then **Distribute App → App Store Connect**. Do not select Direct
 Distribution. Xcode uses the Mac Installer Distribution identity as part of the
 Store upload flow.
 
+## Releasing from the development Mac over SSH
+
+The App Store identities (`Apple Distribution`, `3rd Party Mac Developer
+Application` and `3rd Party Mac Developer Installer`, all
+`UnlikeOtherAI s.r.o. (23B7GTLBN7)`) live in the Mac's login Keychain. An SSH
+session cannot use them: `codesign` fails with `errSecInternalComponent`
+because each SSH session has its own security session. Do the unsigned steps
+over SSH and run every signing step in the logged-in desktop session instead,
+by writing the commands to a `.command` script and starting it with
+`open -a Terminal <script>`. Redirect its output to a log file and read that
+log over SSH.
+
+What the 27 October 2026 release needed:
+
+- **A fresh worktree is missing `mobile/GoogleService-Info.plist`.** It is
+  ignored by Git. Copy the file from the previous iOS archive
+  (`Products/Applications/Nessie.app/GoogleService-Info.plist`), whose
+  `BUNDLE_ID` is `com.unlikeotherai.nessie`. Plists in other worktrees may
+  still carry the old `com.km.nessie` identifier.
+- **CocoaPods is under `~/.homebrew/bin`.** Put that directory on `PATH`
+  before `expo prebuild`, or prebuild cannot install pods.
+- **Build the Mac app with Homebrew's Rust.** Put `~/.homebrew/bin` ahead of
+  `~/.cargo/bin` on `PATH`. The rustup `stable` toolchain (1.96) writes
+  proc-macro libraries that this Mac's dynamic loader rejects
+  (`mis-aligned LINKEDIT string pool`), so the build fails with
+  `can't find crate for ctor_proc_macro`. Homebrew Rust 1.98.1 built macOS
+  `0.1.3 (2)` and `(3)`.
+- **Archive iOS with manual distribution signing.** After prebuild, set the
+  `Nessie` target's Release configuration to `CODE_SIGN_STYLE = Manual`,
+  `CODE_SIGN_IDENTITY = "Apple Distribution"` and
+  `PROVISIONING_PROFILE_SPECIFIER = "Nessie iOS App Store"`, and set
+  `aps-environment` to `production` in `ios/Nessie/Nessie.entitlements`.
+  Export with the `ExportOptions.plist` described above.
+- **Upload with the team API key.** A team App Store Connect API key is on the
+  Mac. `~/.config/unlikeotherai/signing/appstoreconnect/env.zsh` exports
+  `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID` and
+  `APP_STORE_CONNECT_API_KEY_PATH`. Source it inside the signing script, then
+  pass the key to `xcodebuild -exportArchive` through
+  `-authenticationKeyPath`, `-authenticationKeyID` and
+  `-authenticationKeyIssuerID`, and to `xcrun altool --validate-app` and
+  `--upload-app` through `--apiKey` and `--apiIssuer`. Never print the file.
+
 ## Finish in App Store Connect
 
 For each platform, wait for the upload to leave **Processing**, then check the
@@ -305,13 +347,14 @@ following on **TestFlight → iOS** or **TestFlight → macOS**:
 3. An internal tester can install it. External testing additionally requires
    the usual TestFlight beta review and completed test information.
 
-The UnlikeOtherAI macOS `0.1.3 (2)` and iOS `0.1.3 (24)` builds were uploaded
-on 23 October 2026. Both finished processing, were assigned to the `Nessie
-Internal` group, and show `Testing`. The two current App Store Connect users
-were invited. Both builds were also selected for their App Store version records,
-which displays the embedded Nessie icon in App Store Connect; neither version
-was submitted for App Review. Check the platform pages for the current release
-and use a fresh build number for every new upload.
+The UnlikeOtherAI iOS `0.1.3 (25)` and macOS `0.1.3 (3)` builds were uploaded
+on 27 October 2026 from commit `08322b7a97`. Both finished processing and
+replaced `(24)` and `(2)` in the `Nessie Internal` group, the external
+`Family beta` group and the `0.1.3` App Store version records. The listing,
+review state and remaining owner steps are recorded in
+[the 27 October store review](store-review/2026-10-27/Nessie/REVIEW-STATUS.txt).
+Neither version has been submitted for App Review. Use a fresh build number for
+every new upload.
 
 ## GitHub Actions automation
 
@@ -329,10 +372,14 @@ builds cannot race for the same version. Protect the `app-store-production`
 GitHub Actions environment with the release approvers before enabling
 publishing.
 
-As of 23 October 2026, the UnlikeOtherAI App Store Connect team has not
-enabled API access. Its Account Holder must request access and create a new
-team API key before automated submission can run. Do not reuse credentials
-from another Apple team. The iOS job also needs an Expo access token and
+Since 26 October 2026 the UnlikeOtherAI team has an App Store Connect API key,
+kept on the development Mac (see
+[Releasing from the development Mac over SSH](#releasing-from-the-development-mac-over-ssh)).
+On 27 October the `app-store-production` environment held the macOS
+certificate, installer and profile secrets and the two signing-identity
+variables, but not `APP_STORE_CONNECT_API_KEY_P8_BASE64`, its two key
+variables or `EXPO_TOKEN`, so the workflow cannot upload yet. Do not reuse
+credentials from another Apple team. The iOS job also needs an Expo access token and
 private `deep.agent` checkout access on the EAS builder.
 
 ### Configure the `app-store-production` environment

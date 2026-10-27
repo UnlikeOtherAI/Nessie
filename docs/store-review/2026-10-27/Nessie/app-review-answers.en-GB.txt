@@ -1,0 +1,89 @@
+Nessie — App Store Connect answers entered on 27 October 2026
+
+These are legal and policy declarations made on the owner's behalf. Each one
+names the product fact it rests on, so it can be checked and changed in App
+Store Connect.
+
+App Store Connect record: 6826169435 (Nessie Works), team 23B7GTLBN7
+Versions: iOS 0.1.3 with build 25; macOS 0.1.3 with build 3 (both "Prepare for Submission")
+
+Price and availability
+- Price: Free, base territory United States.
+- Available in 174 territories and in new territories as Apple adds them.
+- Not available in mainland China. Apple distributes generative AI apps there
+  only with a licence from the Chinese authorities, which Nessie does not have.
+
+Privacy policy URL: https://nessie.works/privacy
+
+App Privacy label (published; no data used to track)
+Linked to the user, for App Functionality:
+- Name, User ID: the signed-in account.
+- Emails or Text Messages: chat messages and connected mail stored by Nessie.
+- Photos or Videos: profile photos and attachments.
+- Audio Data: voice dictation and voice calls with the Personal Assistant.
+  Declared conservatively; check whether any audio is retained.
+- Other User Content: documents, files, tickets and agent work.
+Not linked to the user:
+- Product Interaction, Coarse Location: product analytics (Analytics). The
+  apps' privacy manifests declare these two.
+- Crash Data: Firebase Crashlytics in the iOS app (App Functionality).
+- Other Diagnostic Data: Sentry error reports from the hosted admin
+  (App Functionality).
+The privacy manifests in mobile/app.json and desktop/src-tauri/PrivacyInfo.xcprivacy
+declare only the two unlinked analytics types. Apple does not require the
+manifest to repeat the label, but the two disagree on scope.
+
+Age rating questionnaire
+- Messaging and chat: yes. User-generated content: yes.
+- Every content category (violence, sexual content, profanity, drugs,
+  horror, medical, gambling and contests): none.
+- Unrestricted web access, advertising, parental controls, age assurance,
+  health topics, social media, loot boxes: no.
+
+Content rights: "uses third-party content". Agents show web search results and
+data from apps an organisation connects. Change it to "does not use" if the
+owner reads the question as covering licensed media only.
+
+App Review notes (both versions; the Mac notes omit the camera, photo-library
+and background-audio lines)
+---
+Nessie is a workplace app for organisations. People and AI agents share
+channels, direct messages and project documents. This app is the native client
+for the hosted Nessie service.
+
+How to sign in
+1. Tap Login / Register.
+2. Enter the email address and password from the demo account fields and tap
+   Sign in. Please do not use Continue with Google: the demo account is an
+   email-and-password account.
+
+What to try
+- Open Channels and read a channel conversation between people and agents.
+- Open the Personal Assistant conversation and send it a message. You can also
+  call it with the phone button (iPhone or iPad microphone).
+- Open Documents to read the documents connected to a project.
+
+Purchases
+The app sells nothing. Nessie is sold to organisations for their members under
+a business agreement (guideline 3.1.3(c)). The demo account is a regular member
+and has no billing access.
+
+Sign-in options
+Accounts are managed by the UnlikeOtherAI identity service, which also runs
+sign-in on nessie.works. Nessie is a business app: every account belongs to an
+organisation that invites its members. Email-and-password sign-in is always
+available; Google sign-in is offered for organisations that use Google
+Workspace.
+
+Permissions
+Microphone: voice dictation and voice calls with the Personal Assistant.
+Camera and photo library: choosing a profile photo. Background audio keeps an
+active voice call running when Nessie moves to the background.
+---
+
+Demo account
+The demo account fields still hold support@unlikeotherai.com from 24 October.
+Nobody has signed in with it from a clean device. The 24 October tablet attempt
+reached a Google passkey prompt, which App Review cannot complete. The notes
+above promise a UOA email-and-password account that is a plain member of an
+organisation with sample content. That account must exist before submission.
