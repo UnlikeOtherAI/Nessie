@@ -80,6 +80,7 @@
     "preview": "vite preview",
     "lint": "eslint src test e2e --max-warnings 0",
     "test:clients-email": "node scripts/run-tests.mjs unit test/comms-agent-mode-policy.test.ts test/comms-channel-presentation.test.ts test/clients-email-approval-presentation.test.ts",
+    "test:sms-inbox": "node scripts/run-tests.mjs unit test/sms-inbox-label.test.ts",
     "test:clients-ownership": "node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/navigation-surfaces-total.test.ts test/sidebar-tree.test.ts test/clients-mailbox-order.test.ts test/comms-connect-navigation.test.ts test/query-key-invariants.test.ts test/route-code-splitting.test.ts",
     "test:index-pagination": "node scripts/run-tests.mjs unit test/page-size-preference.test.ts test/paged-list-cursor-trail.test.ts test/thread-read-invalidation.test.ts",
     "test:e2e:pagination-preferences": "node e2e/pagination-preferences/run.mjs",

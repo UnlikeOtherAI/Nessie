@@ -10,7 +10,7 @@ const Message = z.object({ sid: smsMessageSid, account_sid: smsSid('AC'), from: 
   direction: z.string(), body: z.string().nullable(), num_media: z.string().regex(/^\d+$/),
   date_created: z.string().refine((value) => Number.isFinite(Date.parse(value))) })
 const Page = z.object({ messages: z.array(Message), next_page_uri: z.string().nullable() })
-const Cursor = z.object({ checkedAt: z.string().datetime() })
+const Cursor = z.object({ checkedAt: z.string().datetime(), inboxVersion: z.literal(1).optional() })
 
 /** Provider-authenticated catch-up uses the webhook's existing allocation/time attribution and dedupe. */
 export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: string) => {
@@ -26,8 +26,17 @@ export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: s
   const cursor = await deps.prisma.smsOperation.findFirst({ where: { numberId, kind: 'inbound_sync' },
     orderBy: { createdAt: 'desc' } })
   const checkedAt = (deps.now?.() ?? new Date()).toISOString()
-  const previous = cursor ? Cursor.parse(cursor.input).checkedAt : allocation.startedAt.toISOString()
-  const since = new Date(Math.max(allocation.startedAt.getTime(), Date.parse(previous) - 60_000))
+  // The first pass after passive delivery ships revisits the allocation, even if an old
+  // successful sync advanced past a missing message. Later passes keep the overlap window.
+  const checkpoint = cursor ? Cursor.parse(cursor.input) : null
+  const previous = checkpoint?.inboxVersion === 1 ? checkpoint.checkedAt : allocation.startedAt.toISOString()
+  // Personal ownership changes in-place. Without historical owner proof, never attribute
+  // an older provider-only message to the new owner (or to a subsequently shared team).
+  const ownerChange = await deps.prisma.auditLog.findFirst({ where: { resourceId: number.id,
+    resourceType: 'sms', action: 'sms.number.owner', outcome: 'success' },
+    orderBy: { createdAt: 'desc' }, select: { createdAt: true } })
+  const since = new Date(Math.max(allocation.startedAt.getTime(), Date.parse(previous) - 60_000,
+    ownerChange ? ownerChange.createdAt.getTime() + 1000 : 0))
   const base = `/2010-04-01/Accounts/${smsSid('AC').parse(number.accountSid)}/Messages.json`
   let path: string | null = base + '?' + new URLSearchParams({ To: number.number,
     'DateSent>': since.toISOString().slice(0, 10), PageSize: '100' })
@@ -39,8 +48,7 @@ export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: s
         throw new SmsProviderError('RECEIPT_MISMATCH')
       }
       if (message.direction !== 'inbound' || Date.parse(message.date_created) < since.getTime()) continue
-      // History has no UOA sender admission or authoritative OptOutType. Keep the receipt for
-      // reconciliation; processing cannot expose its content or wake an agent.
+      // History authenticates delivery to the recipient, never a human sender or agent wake.
       const fields: Record<string, string> = { AccountSid: message.account_sid, MessageSid: message.sid,
         From: message.from, To: message.to, Body: message.body ?? '', NumMedia: message.num_media, nessieRecovered: 'true' }
       if (message.num_media !== '0') {
@@ -74,10 +82,11 @@ export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: s
     const current = await tx.smsAllocation.findUniqueOrThrow({ where: { id: allocation.id } })
     if (current.endedAt) throw new SmsDomainError('NUMBER_CHANGED')
     const existing = await tx.smsOperation.findFirst({ where: { numberId, kind: 'inbound_sync' } })
-    if (existing) await tx.smsOperation.update({ where: { id: existing.id }, data: { input: { checkedAt } } })
+    if (existing) await tx.smsOperation.update({ where: { id: existing.id },
+      data: { input: { checkedAt, inboxVersion: 1 } } })
     else await tx.smsOperation.create({ data: { numberId, organizationId: number.organizationId,
       actorUserId: acquisition.actorUserId, key: randomUUID(), kind: 'inbound_sync', state: 'active',
-      input: { checkedAt } } })
+      input: { checkedAt, inboxVersion: 1 } } })
   })
   return { captured }
 }

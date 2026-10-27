@@ -12,15 +12,18 @@ import { resolveContactIdentity } from './comms-contact-identity.js'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
 import { SmsE164 } from './sms-provider-request.js'
 import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
+import { storePersonalSmsInboxReceipt } from './personal-sms-inbox.js'
 
 export const processSmsReceipt = async (prisma: PrismaClient, input: {
   receiptId: string
+  /** Replay only the inbox projection; never replay admission, opt-out changes or automatic replies. */
+  recoverInbox?: boolean
   onEligibleInbound?: (tx: Prisma.TransactionClient, arrival: CommsAgentArrival) => Promise<void>
 }): Promise<void> => {
   const initial = await prisma.smsReceipt.findUnique({ where: { id: input.receiptId },
     include: { allocation: { include: { endpoint: true } } },
   })
-  if (!initial || initial.processedAt) return
+  if (!initial || (initial.processedAt && !input.recoverInbox)) return
   if (!initial.allocation) {
     await prisma.smsReceipt.update({ where: { id: initial.id }, data: { processedAt: new Date() } })
     return
@@ -31,20 +34,22 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
     const receipt = await tx.smsReceipt.findUniqueOrThrow({ where: { id: input.receiptId },
       include: { allocation: { include: { endpoint: true } } },
     })
-    if (receipt.processedAt || !receipt.allocation) return
+    if ((receipt.processedAt && !input.recoverInbox) || !receipt.allocation) return
     if (receipt.kind === 'inbound') {
       const event = SmsInboundWebhook.parse(receipt.fields)
       const occurredAt = new Date(z.object({ nessieOccurredAt: z.string().datetime() }).parse(
         receipt.fields).nessieOccurredAt)
       const allocation = receipt.allocation
-      if (event.OptOutType === 'STOP' || (event.OptOutType === 'START' && !allocation.endedAt)) {
+      if (!input.recoverInbox && (event.OptOutType === 'STOP' || (event.OptOutType === 'START' && !allocation.endedAt))) {
         await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: allocation.numberId, address: event.From } },
           create: { numberId: allocation.numberId, address: event.From, optedOut: event.OptOutType === 'STOP' },
           update: { optedOut: event.OptOutType === 'STOP' },
         })
       }
-      if (personalSmsScope(receipt, allocation)) {
-        if (!event.OptOutType && (receipt.fields as Record<string, unknown>).nessieRecovered !== 'true') {
+      const recovered = input.recoverInbox || (receipt.fields as Record<string, unknown>).nessieRecovered === 'true'
+      const phoneSender = SmsE164.safeParse(event.From).success
+      if (phoneSender && personalSmsScope(receipt, allocation) && !recovered) {
+        if (!event.OptOutType) {
           await enqueueQueueJob(tx, { topic: PERSONAL_SMS_REPLY_TOPIC, payload: { receiptId: receipt.id },
             idempotencyKey: `personal-sms:${receipt.id}`, maxAttempts: 5 })
         }
@@ -55,28 +60,37 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
       }
       // Only UOA's MessageSid-bound, verified same-team verdict may wake the
       // Clients agent. A contact row is never sender authentication.
-      const admissionReady = receipt.senderAdmissionStatus === 'admitted'
+      const admissionReady = phoneSender && receipt.senderAdmissionStatus === 'admitted'
         && Boolean(receipt.senderSubject) && receipt.senderTokenVersion !== null
         && receipt.senderAccessScope === 'team_member'
         && receipt.personalOwnerSub === null && allocation.personalOwnerSub === null
         && !allocation.endedAt && allocation.endpoint.status === 'active'
-      if (!admissionReady) {
+      if (allocation.personalOwnerSub) {
+        await storePersonalSmsInboxReceipt(tx, { receipt, allocation, event, occurredAt })
+      }
+      if (!admissionReady && !recovered) {
         if (receipt.senderAdmissionStatus === 'denied'
           && SmsE164.safeParse(event.From).success && receipt.personalOwnerSub === allocation.personalOwnerSub
           && !allocation.endedAt
           && allocation.endpoint.status === 'active' && !event.OptOutType
-          && (receipt.fields as Record<string, unknown>).nessieRecovered !== 'true') {
+          && !recovered) {
           await enqueueQueueJob(tx, { topic: PERSONAL_SMS_REPLY_TOPIC, payload: { receiptId: receipt.id },
             idempotencyKey: `personal-sms:${receipt.id}`, maxAttempts: 5 })
         }
-        await enqueueQueueJob(tx, { topic: SMS_INBOUND_FINANCIAL_TOPIC,
-          payload: { receiptId: receipt.id }, idempotencyKey: `sms-inbound-financial:${receipt.id}`,
-          maxAttempts: 24 })
-        await tx.smsReceipt.update({ where: { id: receipt.id }, data: { processedAt: new Date() } })
+      }
+      // Delivery belongs to the allocated recipient. Sender admission grants automation only.
+      // A personal allocation must never leak into the team's Clients inbox.
+      if (allocation.personalOwnerSub || receipt.personalOwnerSub !== allocation.personalOwnerSub || allocation.endedAt
+        || !['active', 'read_only'].includes(allocation.endpoint.status)) {
+        await enqueueQueueJob(tx, { topic: SMS_INBOUND_FINANCIAL_TOPIC, payload: { receiptId: receipt.id },
+          idempotencyKey: `sms-inbound-financial:${receipt.id}`, maxAttempts: 24 })
+        await tx.smsReceipt.update({ where: { id: receipt.id },
+          data: { processedAt: receipt.processedAt ?? new Date() } })
         return
       }
-      const identity = await resolveContactIdentity(tx, allocation.endpoint,
+      const identity = admissionReady ? await resolveContactIdentity(tx, allocation.endpoint,
         { provider: 'sms', number: event.From }, occurredAt)
+        : null
       const stream = await tx.commsStream.upsert({
         where: { endpointId_externalStreamId: { endpointId, externalStreamId: event.From } },
         update: {}, create: { endpointId, externalStreamId: event.From, customerAddress: event.From,
@@ -117,13 +131,12 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
           where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: event.MessageSid } },
           select: { id: true },
         })
-        await queueCommsCrmSuggestionReview(tx, message.id)
+        if (admissionReady && !recovered) await queueCommsCrmSuggestionReview(tx, message.id)
         if (hasPendingCommsAttachment(attachments)) {
           await queueCommsAttachmentSync(tx, { messageId: message.id, reason: 'arrival' })
         }
         // Queued intake remains private to its original allocation; a retired allocation never wakes a sender.
-        if (!allocation.endedAt && allocation.endpoint.status === 'active' && !event.OptOutType
-          && receipt.fields && (receipt.fields as Record<string, unknown>).nessieRecovered !== 'true' &&
+        if (admissionReady && !recovered && !event.OptOutType &&
           input.onEligibleInbound) {
           await input.onEligibleInbound(tx, { organizationId: allocation.endpoint.organizationId,
             endpointId, streamId: stream.id, conversationId, messageId: message.id })
@@ -145,6 +158,6 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
         accountSid: event.AccountSid, messageSid: event.MessageSid, status: event.MessageStatus,
         errorCode: event.ErrorCode ? `TWILIO_${event.ErrorCode}` : null, at: receipt.receivedAt })
     }
-    await tx.smsReceipt.update({ where: { id: receipt.id }, data: { processedAt: new Date() } })
+    await tx.smsReceipt.update({ where: { id: receipt.id }, data: { processedAt: receipt.processedAt ?? new Date() } })
   })
 }

@@ -91,6 +91,9 @@ export const getDisplayName = (
   assistantFallbackName = i18n.t('child.genericAgent', { ns: 'channels' }),
   personalAssistantDisplayName?: string,
 ): string => {
+  const metadata = entry.metadata as Record<string, unknown> | null
+  if (!entry.userId && !entry.agentId && metadata?.personalSmsPassive === true
+    && typeof metadata.personalSmsSenderAddress === 'string') return metadata.personalSmsSenderAddress
   if (entry.role === 'assistant') {
     return personalAssistantDisplayName ?? messageAgent?.name ?? assistantFallbackName
   }
