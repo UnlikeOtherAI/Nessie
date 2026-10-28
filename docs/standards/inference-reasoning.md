@@ -126,6 +126,9 @@ its server may refuse the fields. Both are the executor transport's decision
 The OpenAI-shaped connector accepts a tool call only after receiving a complete
 object JSON argument value, a nonempty call ID and function name, and the
 `tool_calls` finish reason. A streamed tool turn also requires `[DONE]`.
+Text-only, reasoning-only and usage-only streams require both a finish reason
+and `[DONE]` too; EOF alone is never a successful completion. A finish reason
+such as `length` remains available to the caller when the transport completes.
 Interleaved calls assemble by their integer index; mixed text/tool chunks feed
 both paths in their original order. Duplicate call IDs, changing identities,
 missing or invalid indices, malformed data frames, non-object arguments,
@@ -139,6 +142,12 @@ completed exact-route evidence establishes a legitimate provider convention.
 `ProviderInvocationError` whose `providerCode` is `openai_protocol_<code>`;
 received usage and the terminal finish reason survive rejection. Unknown usage
 remains absent. Argument validation does not authorize retry or redispatch.
+Call-free incomplete streams use `incomplete_stream`; tool turns retain
+`incomplete_tool_call`. A missing terminator has capture outcome
+`incomplete_transport`, a terminator without a finish reason is a
+`protocol_error`, and a read exception is a `transport_error` with safe code
+`openai_transport_interrupted`. Read failures retain observed usage and finish
+facts without copying an untrusted error message or mutating its object.
 
 The machine-only `providerProtocolCapture` request option supports the fictional
 reliability suite through a local callback. Only the trusted server adapter may
@@ -162,6 +171,8 @@ The focused scripted regressions are `provider-protocol-capture.test.ts`,
 `chat-stream-tool-deltas.test.ts`, `usage-cache.test.ts` and the independent
 provider argument conformance corpus. Run them through the runtime Turbo gate;
 paid exact-route capture remains a separate server-owned acceptance step.
+Completion, cached-usage and bound-identity regressions and the documented
+provider limits are in [stream completion](../testing/provider-stream-completion.md).
 
 ### Kimi continuation ordering
 

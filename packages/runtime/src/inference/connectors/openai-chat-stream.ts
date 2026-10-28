@@ -3,7 +3,9 @@ import { createProviderProtocolCapture, type ProviderProtocolCapture } from '../
 import type { ProviderStreamCapture } from './stream-readers.js'
 import { normalizeFinishReason, reasoningTextFromOpenAi, usageFromOpenAi } from './openai-chat-protocol.js'
 import { readOpenAiEvents } from './openai-sse.js'
-import { finalizeOpenAiToolCalls, isProtocolObject, OpenAiProtocolError } from './openai-tool-protocol.js'
+import {
+  finalizeOpenAiToolCalls, isProtocolObject, OpenAiProtocolError, OpenAiStreamTransportError,
+} from './openai-tool-protocol.js'
 
 type ToolFragments = { args: string; id: string; name: string; argumentsPresent: boolean }
 
@@ -102,6 +104,8 @@ export const collectChatStream = async function* (
     const finalized = finalizeOpenAiToolCalls(Array.from(toolCalls.entries())
       .sort(([left], [right]) => left - right)
       .map(([, call]) => ({ ...call, args: call.argumentsPresent ? call.args : undefined })), finishReason, done)
+    // EOF is not a Chat Completions terminator, even when all visible text or usage arrived.
+    if (!done || !finishReason) throw new OpenAiProtocolError('incomplete_stream')
     if (!outputText && fallbackContent) {
       outputText = fallbackContent
       yield { type: 'output_text.delta', text: fallbackContent }
@@ -109,10 +113,14 @@ export const collectChatStream = async function* (
     capture.terminal({ transport: 'stream', done, finishReason, usage: { ...usage }, outcome: 'complete' })
     return { finishReason, outputText, reasoningText, toolCalls: finalized, usage }
   } catch (error) {
-    if (error instanceof OpenAiProtocolError) { error.usage = { ...usage }; error.finishReason = finishReason }
+    const failure = error instanceof OpenAiProtocolError ? error : new OpenAiStreamTransportError(usage, finishReason)
+    if (failure instanceof OpenAiProtocolError) { failure.usage = { ...usage }; failure.finishReason = finishReason }
+    const incompleteTransport = !done && failure instanceof OpenAiProtocolError
+      && (failure.code === 'incomplete_stream' || failure.code === 'incomplete_tool_call')
     capture.terminal({ transport: 'stream', done, finishReason, usage: { ...usage },
-      outcome: error instanceof OpenAiProtocolError ? 'protocol_error' : 'transport_error',
-      ...(error instanceof OpenAiProtocolError ? { errorCode: error.code } : {}) })
-    throw error
+      outcome: incompleteTransport ? 'incomplete_transport'
+        : failure instanceof OpenAiProtocolError ? 'protocol_error' : 'transport_error',
+      errorCode: failure instanceof OpenAiProtocolError ? failure.code : failure.providerCode })
+    throw failure
   }
 }
