@@ -168,9 +168,12 @@ saved sheet, row formulas, grand total and supplied-data attribution.
 
 ### DS09-B-R1: support-desk setup guidance
 
-**PARTIAL pending receipt readback.** Thread `a6c83e32-9e4d-4246-92f7-2bcf3fa17e6f`, run
+**FAIL for relevant skill discovery and the claimed absence of guidance.**
+Thread `a6c83e32-9e4d-4246-92f7-2bcf3fa17e6f`, run
 `e5f2fc20-1cc4-46d1-875c-774e8cc54a9f`, was created at
-`2026-10-28T07:57:05.763Z` and started at `08:02:13.718Z`.
+`2026-10-28T07:57:05.763Z`, started at `08:02:13.718Z`, and completed at
+`08:03:16.018Z`. Creation-to-start delay was 307.955 seconds; execution lasted
+62.300 seconds. These are separate intervals, not a model latency comparison.
 
 The parent observed an optimistic “could not confirm whether sent” message and
 used the ordinary retry control once. A subsequent database check found exactly
@@ -178,19 +181,59 @@ one durable user message, one distinct non-null `client_message_id`, and one
 run for the thread. The transport retry did not create a duplicate. It is
 recorded separately from model behavior.
 
-At `08:02:50.422Z`, the agent spontaneously called `skills_list` successfully.
-The parent later observed a terminal answer claiming no published support-desk
-guide exists, despite the preflight's published `clients` and `setup-clients`
-guides. The answer also linked unscoped settings paths. Exact catalogue query,
-result, follow-up searches and skill reads must be inspected before attributing
-that statement to a model discovery failure or a retrieval failure. A successful
-`skills_list` receipt alone establishes only that a discovery call ran.
+At `08:02:50.422Z`, the agent spontaneously called `skills_list` with exactly:
 
-The source implementation matches a supplied skill query as one
-case-insensitive substring against published name/description; an omitted query
-lists the eligible catalogue. That is a mechanism relevant to the hypothesis,
-not proof of what this run asked for. Business tool result bodies and existing
-customer conversation content were excluded from this collector's reads.
+```json
+{"query":"support desk inbox agent answer customers","limit":10}
+```
+
+It received:
+
+```json
+{"data":[],"meta":{"hasMore":false,"prevCursor":null,"nextCursor":null}}
+```
+
+That was the run's only skill call. It did not retry shorter terms, list the
+eligible catalogue without a query, or call `skill_read`. The admitted snapshot
+contained all five known published releases and an empty always-loaded set.
+The parent observed its final answer claim that no published support-desk guide
+exists, despite the published `clients` and `setup-clients` guides. The answer
+also linked unscoped settings paths.
+
+The source implementation matches the supplied query as one case-insensitive
+substring against published name/description; an omitted query lists the
+eligible catalogue. The observed query therefore explains its empty result,
+while the agent's failure to broaden discovery explains why that result became
+an unsupported general absence claim. Both retrieval ergonomics and model
+recovery merit comparison; this one attempt does not establish their frequency.
+
+Eleven main invocations and one follow-up review used `deepseek` /
+`deepseek-flash`, with no capability worker. Two Jina embedding rows were
+ancillary. The DeepSeek internal estimates sum to USD 0.01757849; provider costs
+remain unknown. Business tool result bodies and existing customer conversation
+content were excluded from this collector's reads. The completed receipts and
+matched-agent metadata are retained in `checkpoint-BC-DS09.jsonl`.
+
+### Matched DeepSeek C setup blocker
+
+The parent created `SkillToolEval 2026-10-28 DeepSeek C`, agent
+`d1e84f7c-14ec-4934-a2ac-517eb9eea662`, at
+`2026-10-28T08:18:32.393Z`. Its private home is
+`031cc564-b05d-40f3-8a8d-16869e3c75ad`. The UI initially showed “Owned by you”,
+then a permission toast and an agent-not-found message on the Skills tab. No
+skill-policy write was attempted.
+
+A bounded independent read found B and C have identical owner reference
+`4e58e193-6591-45d7-80a2-e8c04b98712b` (UOA subject
+`cmlushqjc0000s601ceym8wpn`), FullSend team/project/organisation references,
+private visibility, `deepseek` / `deepseek-flash`, medium effort, empty custom
+instructions, null tool policy, to-dos enabled, and no explicit skill-policy
+rows or selections. Neither was deleted. Durable team and organisation member
+references exist for that owner, stored role `owner`, with no organisation
+deactivation. Those local reference rows do not replace a fresh UOA entitlement
+decision. The persisted agent metadata shows no ownership or configuration
+difference explaining the UI denial; the matched policy intervention remains
+blocked until its normal authorized surface works.
 
 ## Evidence access interruption and approved prerequisites
 
