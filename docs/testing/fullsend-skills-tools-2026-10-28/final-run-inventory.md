@@ -33,10 +33,13 @@ artifacts; customer-contact result contents were not collected.
 
 ## Held coverage and comparison limits
 
-The protocol planned 16 scenario families. Cases 01, 02 and 09 had at least one
-clean real trial in the recorded phases. Case 04 appeared only as the second
-prompt in the contaminated sequential diagnostic. The other 12 families were
-not submitted. The excluded and always-loaded skill-policy arms were not run:
+The protocol contains ten task cases. The coordinator selected up to 16 trials
+per model: two B repeats for cases 01, 02, 04, 05, 06 and 09, plus two repeats
+of each A/C arm for case 09. Cases 01, 02 and 09 had at least one clean real
+trial across the recorded phases. Case 04 appeared only as the second prompt
+in the contaminated sequential diagnostic. Cases 05 and 06 were held after
+provider failures; 03, 07 and 08 lacked prerequisites; 10 was not selected.
+The excluded and always-loaded skill-policy arms were not run:
 the normal Skills screen failed for both private and shared test agents. The
 coached follow-up is not a substitute for those controlled arms.
 
