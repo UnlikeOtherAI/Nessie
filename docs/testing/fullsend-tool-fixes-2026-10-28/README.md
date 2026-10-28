@@ -40,6 +40,8 @@ At revision `a975834e22b592bba814af065241f5153f33773a`, Maxis passed the focused
 PostgreSQL fixture: **26 tests, zero failures or skips**. It verifies persisted
 private instances, templates and progress, with refusal for unrelated and shared
 sources. This is controlled database evidence, not live-model acceptance.
+The gate also retains the existing project-write recall database cases, including
+a private Designer that saves intrinsic material and refuses a later foreign read.
 
 Deployed exact-model replays and the full FullSend matrix remain pending at this checkpoint. The
 [matrix guide](../fullsend-tool-group-matrix.md) defines separate synthetic
