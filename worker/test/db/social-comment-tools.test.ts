@@ -34,6 +34,8 @@ runDatabaseTest('a wake lists its post\'s comments, each commenter quoted and th
     // A comment on another post of the channel: not the wake's post.
     await fixture.pageComment({ text: 'jiný příspěvek' })
     const context = fixture.toolContext({ deliveryId: await wakeDelivery(fixture, triggerId) })
+    assert.equal(context.actorContext.tenant.teamId, fixture.teamId)
+    assert.equal(context.channel.owningTeamId, fixture.teamId)
     const { outputPreview } = await runSocialCommentsListTool(context, {})
     const marker = /<<<(comment-[0-9a-f]{8})\n/.exec(outputPreview)?.[1]
     assert.ok(marker, outputPreview)
@@ -67,6 +69,38 @@ runDatabaseTest('a comment off the channels the run reaches is not found; nothin
     await assert.rejects(runSocialCommentsListTool(fixture.toolContext({}), {}),
       (error: unknown) => error instanceof Error && error.message === SOCIAL_NO_CHANNEL)
     assert.equal(fixture.meta.callsTo('replyToComment').length + fixture.meta.callsTo('setCommentHidden').length, 0)
+  })
+})
+
+runDatabaseTest('a missing selected team refuses wake and manager reads, replies and hides without effects', async () => {
+  await withSocial(async (fixture) => {
+    const triggerId = await fixture.install('automatic')
+    const { commentId } = await fixture.pageComment()
+    const before = await fixture.prisma.commsMetaComment.findUniqueOrThrow({
+      where: { endpointId_externalCommentId: { endpointId: fixture.facebookEndpointId, externalCommentId: commentId } },
+    })
+    const contexts = [
+      fixture.toolContext({ deliveryId: await wakeDelivery(fixture, triggerId) }),
+      fixture.toolContext({ personUserId: fixture.memberId }),
+    ]
+    for (const context of contexts) {
+      const unscoped = {
+        ...context,
+        actorContext: { ...context.actorContext, tenant: { organizationId: fixture.organizationId } },
+        channel: { ...context.channel, owningTeamId: null },
+      }
+      const noChannel = (error: unknown) => error instanceof Error && error.message === SOCIAL_NO_CHANNEL
+      await assert.rejects(runSocialCommentsListTool(unscoped, {}), noChannel)
+      await assert.rejects(runSocialCommentReplyTool(unscoped, { commentId, text: 'Unrequested reply' }), noChannel)
+      await assert.rejects(runSocialCommentHideTool(unscoped, { commentId, hidden: true }), noChannel)
+      assert.deepEqual(unscoped.consumedSources?.list(), [], 'no content entered the run')
+    }
+    assert.equal(fixture.meta.callsTo('replyToComment').length, 0)
+    assert.equal(fixture.meta.callsTo('setCommentHidden').length, 0)
+    assert.deepEqual(await fixture.prisma.commsMetaComment.findUniqueOrThrow({ where: { id: before.id } }), before)
+    assert.equal(await fixture.prisma.commsMetaComment.count({
+      where: { organizationId: fixture.organizationId, authorAgentId: fixture.agentId },
+    }), 0, 'no outbound comment was claimed')
   })
 })
 
@@ -138,6 +172,8 @@ runDatabaseTest('a person who manages the channel reaches it; a member who does 
   await withSocial(async (fixture) => {
     await fixture.pageComment({ text: COMMENT_TEXT.czech })
     const manager = fixture.toolContext({ personUserId: fixture.memberId })
+    assert.equal(manager.actorContext.tenant.teamId, fixture.teamId)
+    assert.equal(manager.channel.owningTeamId, fixture.teamId)
     assert.match((await runSocialCommentsListTool(manager, {})).outputPreview, /Babičku/)
     assert.ok(manager.consumedSources?.list().some((scope) => scope.scopeType === 'user' && scope.scopeId === fixture.memberId),
       'a person\'s request stamps the person as well as the channel')
