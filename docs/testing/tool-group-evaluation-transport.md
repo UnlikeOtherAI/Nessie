@@ -22,15 +22,18 @@ prove what reached the provider wire.
 | `tool_group_evaluation_trial` | `GET /api/inference/tool-group-evaluations/trials/:trialId` | Read an existing original-bank receipt after validating its exact legacy selector |
 | `tool_group_evaluation_result` | `GET /api/inference/tool-group-evaluations/trials/:trialId` | Read an owned receipt without inference or new billing admission |
 | `tool_group_evaluation_suites` | `GET /api/inference/tool-group-evaluations/suites` | Read server-compiled suites, selectors and pinned rubric |
-| `tool_group_evaluation_campaign_create` | `POST /api/inference/tool-group-evaluations/campaigns` | Admit a separate experiment and obtain its server-owned identity; no inference |
+| `tool_group_evaluation_campaign_create` | `POST /api/inference/tool-group-evaluations/campaigns` | Admit an experiment with the explicit human-selected CREDIT cap and obtain its server-owned identity; no inference |
 | `tool_group_evaluation_campaigns` | `GET /api/inference/tool-group-evaluations/campaigns` | Read creator-private paged history, including recovery after a lost creation response |
-| `tool_group_evaluation_campaign` | `GET /api/inference/tool-group-evaluations/campaigns/:campaignId` | Read the pinned plan and lineage |
+| `tool_group_evaluation_campaign` | `GET /api/inference/tool-group-evaluations/campaigns/:campaignId` | Read the pinned plan, immutable intent and safe funding state |
+| `tool_group_evaluation_campaign_prepare` | `POST /api/inference/tool-group-evaluations/campaigns/:campaignId/prepare` | Explicitly prepare the same saved identity and immutable cap with body `{}`; no inference |
 | `tool_group_evaluation_campaign_trial` | `POST /api/inference/tool-group-evaluations/campaigns/:campaignId/trials` | Claim and execute one selector from that admitted plan |
 | `tool_group_evaluation_campaign_result` | `GET /api/inference/tool-group-evaluations/campaigns/:campaignId/trials/:trialId` | Read a permanent attempt without inference or settlement claims |
+| `tool_group_evaluation_campaign_reconcile` | `POST /api/inference/tool-group-evaluations/campaigns/:campaignId/trials/:trialId/reconcile` | Collect authoritative evidence for an owned claim's saved invocation; return a safe evidence receipt |
+| `tool_group_evaluation_reconcile` | `POST /api/inference/tool-group-evaluations/trials/:trialId/reconcile` | Collect authoritative evidence for an owned original-bank invocation without changing its outcome |
 
 The legacy selector input is `{bankHash, caseId, variantId, modelPreset, repeat,
-trialId}`. Both legacy page tools are read-only; the exact selector must match
-the saved receipt. Unknown fields are rejected. The worker's public `./tool-groups`
+trialId}`. The legacy trial/result tools are read-only; the selector tool also
+checks the saved receipt matches that exact selector. Unknown fields are rejected. The worker's public `./tool-groups`
 fixture export reconstructs the prompt and catalog and verifies the exact
 deterministic trial UUID, current bank hash, case, variant, repeat and preset.
 The public schema admits only `deepseek-flash`, `qwen3.8-27b` and
@@ -133,7 +136,9 @@ independent clients to prove the unique claim and final-state fence. The old
 `Hi` model-test tests remain in the focused gate. Admin coverage is render-free
 native registration/retirement, same-scope transport renewal, strict fixed-route
 dispatch, read-only legacy access and lost-response recovery without automatic
-creation or execution retries. These are unit tests, not a browser UI suite.
+creation or execution retries. Explicit decimal CREDIT intent, immutable
+same-ID preparation, safe reconciliation receipts and forbidden proof/ownership
+overrides are covered by the same render-free gate. These are unit tests, not a browser UI suite.
 The coordinator verifies live page-tool discovery and the actual deployed
 authenticated flow separately before running the requested bank.
 
@@ -160,6 +165,12 @@ supplies both compiled suites with the actual structural rubric version/hash;
 missing definitions fail closed. A changed catalog or rubric receives its new
 identity without rewriting historical claims or grades.
 
+The page tool requires `creditBudgetIntent: {limitCredits}` as an exact decimal
+string with at most six fractional digits. There is no default amount, numeric
+coercion, currency conversion or inferred user instruction. Preparation accepts
+only the saved campaign ID and constructs the strict empty request body. It
+cannot amend the original amount, funding origin, owner or parent.
+
 `lineage: {kind: "initial"}` is allowed only when that creator has no
 previous legacy or campaign history in the selected team. Otherwise lineage names
 a legacy bank
@@ -181,7 +192,8 @@ cursor pagination (at most 100 per page). It uses fresh selected-team authority,
 requires no paid admission and recovers a lost campaign-create response. A client
 reads that history instead of retrying creation. Summaries contain the campaign
 ID, suite/bank, lineage, trusted source revision, planned count and creation time;
-the full plan remains behind its owning read. `GET .../campaigns/:campaignId`
+they also expose the safe funding state and canonical policy reference. The
+full plan and immutable intent remain behind their owning read. `GET .../campaigns/:campaignId`
 reads the pinned plan. Trial input is only
 `{trialId}`. Before spend, an atomic unique `(campaignId, trialId)` insert creates
 a permanent attempt UUID, which is the fresh provider-request namespace.
@@ -198,8 +210,11 @@ campaign ID. History preserves the server's opaque cursors and pagination
 metadata. After a lost creation response, inspect candidate campaign plans and
 their lineage; the client neither creates another experiment automatically nor
 assumes the newest summary is the lost request. After a lost trial response,
-read that campaign and trial's receipt. There is no network-error retry loop,
-timeout-based claim reset or settlement mutation in this client transport.
+read that campaign and trial's receipt. After a lost preparation response, read
+the saved campaign ID; an explicit same-ID preparation can reconcile its policy
+state. `ready` means canonical policy preparation, not provider acceptance or
+permission to bypass fresh Ledger/UOA admission. There is no automatic retry
+loop, timeout-based claim reset or caller-supplied settlement mutation.
 
 The shared bounded execution service records `inference_attempted`,
 `inference_admitted`, `dispatch_started`, `usage_recorded` and `usage_unknown` separately. The
@@ -246,6 +261,10 @@ source or hash input. Readback exposes only an evidence ID/hash, resolution,
 observation timestamp and whether the append was new; private proof and
 provider costs remain inside the trusted collector. Reconciliation performs
 no inference and changes no budget or original evaluation outcome.
+The native tools accept only owned UUID references and the bounded structural
+invocation ID; they cannot submit a private proof, evidence hash, cost, source
+or claimed settlement. The client validates the minimal response DTO and does
+not retry a lost reconciliation response automatically.
 
 New local journal events are `usage_recorded` or `usage_unknown`. A completed
 local token-ledger write proves local recording only. Authoritative exact-Ledger

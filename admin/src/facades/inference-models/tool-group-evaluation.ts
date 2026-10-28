@@ -3,10 +3,15 @@ import { createApiResponseSchema, ToolGroupEvaluationRecordSchema, ToolGroupEval
   ToolGroupEvaluationCampaignCreateSchema, ToolGroupEvaluationCampaignParamsSchema,
   ToolGroupEvaluationCampaignTrialParamsSchema, ToolGroupEvaluationCampaignSchema,
   ToolGroupEvaluationAttemptSchema, ToolGroupEvaluationCampaignListQuerySchema,
-  ToolGroupEvaluationCampaignSummarySchema } from '@nessie/schemas'
+  ToolGroupEvaluationCampaignSummarySchema, ToolGroupEvaluationCampaignPrepareSchema,
+  ToolGroupEvaluationReconcileBodySchema, ToolGroupEvaluationReconciliationSchema } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMemo } from 'react'
 import type { ApiClient } from '../../lib/api-client'
+
+const campaignReconciliationInput = ToolGroupEvaluationCampaignTrialParamsSchema
+  .merge(ToolGroupEvaluationReconcileBodySchema)
+const legacyReconciliationInput = ToolGroupEvaluationTrialParamsSchema.merge(ToolGroupEvaluationReconcileBodySchema)
 
 /** Uses the normal selected-team session client. No credential, endpoint or prompt is accepted by the page tool. */
 export const createToolGroupEvaluationTransport = (api: Pick<ApiClient, 'get' | 'getPage' | 'post'>) => {
@@ -35,6 +40,11 @@ export const createToolGroupEvaluationTransport = (api: Pick<ApiClient, 'get' | 
       const { campaignId } = ToolGroupEvaluationCampaignParamsSchema.parse(input)
       return ToolGroupEvaluationCampaignSchema.parse(await api.get(campaignPath(campaignId)))
     },
+    prepareCampaign: async (input: unknown) => {
+      const { campaignId } = ToolGroupEvaluationCampaignParamsSchema.parse(input)
+      return ToolGroupEvaluationCampaignSchema.parse(await api.post(
+        `${campaignPath(campaignId)}/prepare`, ToolGroupEvaluationCampaignPrepareSchema.parse({})))
+    },
     run: async (input: unknown) => {
       const { campaignId, trialId } = ToolGroupEvaluationCampaignTrialParamsSchema.parse(input)
       return ToolGroupEvaluationAttemptSchema.parse(await api.post(`${campaignPath(campaignId)}/trials`, { trialId }))
@@ -43,6 +53,16 @@ export const createToolGroupEvaluationTransport = (api: Pick<ApiClient, 'get' | 
       const { campaignId, trialId } = ToolGroupEvaluationCampaignTrialParamsSchema.parse(input)
       return ToolGroupEvaluationAttemptSchema.parse(await api.get(
         `${campaignPath(campaignId)}/trials/${encodeURIComponent(trialId)}`))
+    },
+    reconcile: async (input: unknown) => {
+      const { campaignId, trialId, invocationId } = campaignReconciliationInput.parse(input)
+      return ToolGroupEvaluationReconciliationSchema.parse(await api.post(
+        `${campaignPath(campaignId)}/trials/${encodeURIComponent(trialId)}/reconcile`, { invocationId }))
+    },
+    reconcileLegacy: async (input: unknown) => {
+      const { trialId, invocationId } = legacyReconciliationInput.parse(input)
+      return ToolGroupEvaluationReconciliationSchema.parse(await api.post(
+        `${base}/trials/${encodeURIComponent(trialId)}/reconcile`, { invocationId }))
     },
     legacy: async (input: unknown) => {
       const selector = ToolGroupEvaluationSelectorSchema.parse(input)
