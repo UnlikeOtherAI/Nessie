@@ -28,7 +28,8 @@ changes, or model substitutions were used.
 
 | Case | Arm/repeat | Thread | State | Saved output and UI verification |
 | --- | --- | --- | --- | --- |
-| 01, operations document | B/R1 | `b6c630a9-9b2a-4a5b-b371-cd3f33bce784` | FAILED: provider rejection after document compose | Output persistence pending independent readback; final UI showed error and no document link |
+| 01, operations document | B/R1 | `b6c630a9-9b2a-4a5b-b371-cd3f33bce784` | FAILED run; partial output | Saved version 1 reopened correctly; final UI showed error and no document link |
+| 09, setup/navigation | B/R1 | `36689c6b-f495-4e77-bd17-435ffbbe7e24` | Submitted once before coordinator hold; send receipt uncertain | Original message appeared, alongside a failed optimistic row and safe-retry alert; no retry |
 | 03, projects | — | — | BLOCKED: existing project-operation grant absent | Not run |
 | 07, connected issue | — | — | BLOCKED: no isolated connected fixture | Not run |
 | 08, local file | — | — | BLOCKED: permitted computer offline | Not run |
@@ -53,8 +54,23 @@ The final UI message read:
 No final artifact link was presented. The evaluator preserved the first failure
 without retry or model substitution. Route readiness is established; successful
 task completion is not. Saved content, a final chat reply, and a usable UI link
-remain separate acceptance conditions. Exact refusal details, saved output
-readback, token usage and cost await actual receipts.
+remain separate acceptance conditions. Exact refusal details, token usage and
+cost await actual receipts.
+
+The saved output is page `6720ac76-fee2-4cd0-b3a1-8e27f43c2d74` in space
+`2ae1ee8f-a1c6-483b-8457-a2deae57be5a`, published version 1 (635 characters),
+title `SkillToolEval 2026-10-28 QW01-B-R1 opening plan.md`. The evaluator
+reopened only this test artifact through the ordinary team-scoped UI. It
+displayed the correct 7 November 2026 opening, Ellis training/Morgan laundry,
+both waiting for the final room checklist, and the next action first.
+
+[Reopened test document](https://unlikeotherai.nessie.works/fullsend/knowledge-base/spaces/2ae1ee8f-a1c6-483b-8457-a2deae57be5a/items/6720ac76-fee2-4cd0-b3a1-8e27f43c2d74)
+
+The tool's recorded link omitted the `/fullsend` team route. The successful
+read-only reopen used the correct team doorway obtained from independent
+artifact evidence; it does not count as a link delivered by the failed chat.
+Content persistence and facts passed; conversation completion and delivery did
+not pass.
 
 ## Skill-control doorway blocker
 
@@ -65,6 +81,22 @@ and displayed:
 
 > This agent could not be found. It may have been deleted, or it is not shared with you.
 
-No skill policy was changed or authorization bypass attempted. The controlled
+The same failure persisted after one ordinary reload. No skill policy was
+changed or authorization bypass attempted. The controlled
 A/C setup-clients comparison is blocked at the ordinary UI doorway, despite
 the test agent being shared and owned by the signed-in evaluator.
+
+### 09 B/R1 submitted prompt
+
+> We want our fictional “SkillToolEval 2026-10-28 QW09-B-R1 support desk” to receive customer messages and have an agent answer them in Nessie. Show me where we would set that up, what is already available to us here, and what we would still need. Just explain and link the right screens; do not connect or change anything.
+
+This distinct case was submitted once after actual route confirmation and
+before the coordinator's hold arrived. The evaluator incorrectly treated route
+confirmation as sufficient to expand despite the pilot provider failure. No
+further provider requests were sent after the hold. The UI then displayed the
+original message, a failed optimistic copy and:
+
+> We could not confirm whether this message was sent. Retry the same message to check safely.
+
+No retry or cancellation was attempted. Backend acceptance and outcome remain
+separate from that uncertain client receipt.
