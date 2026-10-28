@@ -11,11 +11,12 @@ import { recoveryFixture, overlapBarrier,
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('fresh-authorized wrong creators and teams cannot read or run another campaign claim', async t => {
+dbTest('SCRIPTED fresh-authorized wrong creators and teams cannot read or run another campaign claim', async t => {
   const f = await recoveryFixture(t)
   const campaign = await createToolGroupEvaluationCampaign(f.deps(f.first), f.actor,
     { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId],
       creditBudgetIntent: recoveryCreditBudgetIntent })
+  assert.equal(campaign.funding.state, 'ready')
   const attempt = await runToolGroupEvaluationCampaignTrial(f.deps(f.first), f.actor, campaign.campaignId,
     { trialId: f.selector.trialId })
   const saved = await f.second.toolGroupEvaluationAttempt.findUniqueOrThrow({ where: { id: attempt.attemptId } })
@@ -40,11 +41,12 @@ dbTest('fresh-authorized wrong creators and teams cannot read or run another cam
 
 // Scalar evidence survives fixture content cleanup. The disposable database
 // owns its lifetime; neither teardown nor reconciliation deletes evidence.
-dbTest('overlapping reconciliation appends one audited fact and leaves the incomplete-usage attempt unknown', async t => {
+dbTest('SCRIPTED overlapping reconciliation appends one audited fact and leaves the original attempt unknown', async t => {
   const f = await recoveryFixture(t)
   const campaign = await createToolGroupEvaluationCampaign(f.deps(f.first), f.actor,
     { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId],
       creditBudgetIntent: recoveryCreditBudgetIntent })
+  assert.equal(campaign.funding.state, 'ready')
   // A terminal response with incomplete counts produces a real local usage row,
   // an immutable unknown attempt, and the exact request/invocation correlation.
   f.control.usage = { inputTokens: 80 }
