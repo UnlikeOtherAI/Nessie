@@ -92,7 +92,9 @@ installs a package. The direct Android build sets
 `latest.json`, so this first public APK is installed or updated from its GitHub
 download link until an all-platform stable release publishes update metadata.
 The Mac App Store build also omits the `direct-updater` Cargo feature and its
-native commands, not merely the popup.
+native commands, not merely the popup. It alone enables the `app-store`
+feature, which tells the hosted admin to show no purchases (see
+[customer billing](standards/customer-billing.md#app-store-apps-sell-nothing)).
 
 ## Required GitHub configuration
 

@@ -98,8 +98,11 @@ export const LoginPage = () => {
   const showMobileSessionImport = sessionState === 'unauthenticated' && !enterpriseEntry && isReactNativeWebView()
   const showWindowsSessionImport = sessionState === 'unauthenticated'
     && desktopPlatform() === 'linux'
-  // Someone already inside the desktop or mobile shell has the app.
-  const showDownloads = !isDesktopApp() && !isReactNativeWebView()
+  // Someone already inside the desktop or mobile shell has the app. That app is
+  // a store release, so it carries no beta label either: App Review reads one
+  // on the first screen as an unfinished app (guideline 2.2).
+  const insideAppShell = isDesktopApp() || isReactNativeWebView()
+  const showDownloads = !insideAppShell
 
   // The API only advertises a `local-bootstrap` provider when running in local
   // mode. Internal email/password + dev login are therefore local-only; in
@@ -270,7 +273,7 @@ export const LoginPage = () => {
     <>
       <SignInSurface
         after={showDownloads ? <AppDownloads copy={downloadCopy} /> : null}
-        badge={t('surface.badge')}
+        badge={insideAppShell ? null : t('surface.badge')}
         // Clear the floating session-import control in the mobile WebView so it
         // never covers the last row of the column.
         columnStyle={showMobileSessionImport ? {

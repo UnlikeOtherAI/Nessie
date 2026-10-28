@@ -559,6 +559,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   visibly on opener failure, timeout, or an older shell without that field.
   Existing connector callers omit `requestId` and keep their established
   fire-and-forget behavior.
+- **The iOS app sells nothing.** `platform: 'ios'` in
+  `window.__nessieNativeShell` makes `isAppStoreApp()` true, and the admin
+  hides every purchase control; Android keeps them. See
+  [customer billing](../standards/customer-billing.md#app-store-apps-sell-nothing).
 - **A tab tap selects a section.** The shell hands the tapped tab's `path`
   from `TABS` to `window.__nessieSelectTab`, which selects through the shared
   ledger after `nativeTabRoot` (`admin/src/navigation/native-tab-roots.ts`)

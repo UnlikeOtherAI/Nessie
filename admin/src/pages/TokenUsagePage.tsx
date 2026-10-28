@@ -25,6 +25,7 @@ import {
 } from '../facades/billing/hooks'
 import { useConsumedIntent } from '../navigation/intent'
 import { useAuthSession } from '../providers/AuthSessionProvider'
+import { isAppStoreApp } from '../lib/app-store-app'
 
 /**
  * The billing service's own page for this organisation, at two addresses: Admin ›
@@ -108,7 +109,8 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
                     ? 'checkout.detailsRefreshFailed' : 'checkout.refreshFailed')}</p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {paymentRefresh.canContinuePayment && (
+                  {/* An App Store app sells nothing, so it never resumes a payment either. */}
+                  {paymentRefresh.canContinuePayment && !isAppStoreApp() && (
                     <button className="admin-button admin-button-primary" type="button"
                       disabled={paymentRefresh.continuePaymentPending}
                       onClick={() => { void paymentRefresh.continuePayment() }}>

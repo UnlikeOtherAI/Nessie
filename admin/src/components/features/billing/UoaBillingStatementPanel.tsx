@@ -16,6 +16,7 @@ import {
   useUoaBillingStatement,
 } from '../../../facades/billing/hooks'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
+import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Card } from '../../shared/Card'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Pill } from '../../primitives/Pill'
@@ -42,6 +43,11 @@ const actionButtonClass = (
     ? 'admin-button admin-button-primary admin-button-compact'
     : 'admin-button admin-button-secondary admin-button-compact'
 
+// Changing plan and the hosted payment portal are purchases; an App Store app
+// keeps only cancelling, which buys nothing.
+const visibleActions = (actions: BillingStatementAction[]): BillingStatementAction[] =>
+  isAppStoreApp() ? actions.filter((action) => action.id === 'cancel') : actions
+
 /**
  * The "Your plan" box, on the usage view. Reads the same
  * `useUoaBillingStatement()` query `UoaBillingStatementPanel` uses (same
@@ -56,7 +62,7 @@ export const UoaBillingPlanSummary = () => {
   const [seatQuantity, setSeatQuantity] = useState('')
   const [seatError, setSeatError] = useState(false)
   const data = statement.data
-  const upgrade = data?.actions.find((action) => action.id === 'upgrade')
+  const upgrade = data && visibleActions(data.actions).find((action) => action.id === 'upgrade')
 
   if (statement.isLoading || statement.isError || !data) return null
 
@@ -253,10 +259,10 @@ export const UoaBillingStatementPanel = () => {
 
               <UoaBillingStatementDetails statement={data} />
 
-              <div className="mt-8">
+              {visibleActions(data.actions).length > 0 && <div className="mt-8">
                 <SectionLabel as="h2" className="mb-1" size="sm">{t('statement.actions')}</SectionLabel>
                 <ul className="divide-y divide-[color:var(--sep)]">
-                  {data.actions.map((action) => (
+                  {visibleActions(data.actions).map((action) => (
                     <li className="flex flex-wrap items-center justify-between gap-3 py-3.5" key={action.id}>
                       <div className="min-w-0">
                         <div className="font-medium text-[color:var(--tx)]">{action.label}</div>
@@ -296,7 +302,7 @@ export const UoaBillingStatementPanel = () => {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </div>}
             </>
           )}
         </QueryState>
