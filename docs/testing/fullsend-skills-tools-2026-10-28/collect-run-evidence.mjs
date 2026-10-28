@@ -42,9 +42,11 @@ WITH ${eligible}
 SELECT jsonb_build_object('kind','tool','run_id',t.run_id,'tool_call_id',t.id,
   'tool_name',t.tool_name,'success',t.success,'started_at',t.started_at,
   'duration_ms',t.duration_ms,
+  'discovery_input',CASE WHEN t.tool_name IN ('skills_list','skill_read')
+    THEN t.input_summary ELSE NULL END,
   'discovery_receipt',CASE
     WHEN t.tool_name IN ('tool_catalog','skills_list') THEN left(t.output_preview,8000)
-    WHEN t.tool_name='skill_read' THEN split_part(t.output_preview,E'\\n',1)
+    WHEN t.tool_name='skill_read' THEN split_part(t.output_preview,chr(10),1)
     ELSE NULL END)
 FROM tool_calls t JOIN selected r ON r.id=t.run_id
 ORDER BY t.started_at,t.id LIMIT 1000;
