@@ -21,7 +21,11 @@ export const runHostIdentityJourney = async ({ page, hostOrigin, frameOrigin, se
   setAllowed(true)
   assert.equal((await inspect()).status, 'observed', 'temporary admission failure can recover')
   const loaded = page.waitForEvent('framenavigated', { predicate: (candidate) => candidate.url().includes('/site-agent/embed/') })
-  await page.evaluate(() => window.NessieSiteAgent.open())
+  const launcher = page.locator('[data-nessie-embed-host]')
+  const bounds = await launcher.boundingBox()
+  assert.ok(bounds && bounds.width >= 80 && bounds.x + bounds.width <= page.viewportSize().width,
+    'host container queries must not collapse or clip the launcher')
+  await launcher.click()
   const frame = await loaded
   assert.ok(frame)
   await frame.waitForFunction(() => window.__embedFixture)
