@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { billingCreditBudgetV1ConformanceFixture, type BillingCreditBudgetV1 } from '@unlikeotherai/billing-statement-protocol'
 import { createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign, runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
 import { prepareToolGroupEvaluationCampaign } from '../src/services/tool-group-campaign-funding.js'
+import { parseBillingCreditBudgetsV1 } from '../src/services/uoa-billing-protocol.js'
 import { evaluationFixture, fixtureCampaignPolicyReceipt, fixtureScriptedCampaignExposureAuthority } from './tool-group-evaluation-fixture.js'
 
 const setup = (options: { lostAck?: boolean; conflicting?: boolean; race?: boolean } = {}) => {
@@ -20,6 +21,9 @@ const setup = (options: { lostAck?: boolean; conflicting?: boolean; race?: boole
     limit_credits: limit, block_humans_when_over: true, degrade_model: null, degrade_provider: null,
     spent_credits: '0', held_credits: '0', evidence_complete: true, remaining_credits: limit, percent_used: 0,
   })
+  const canonicalResponse = () => ({ ...billingCreditBudgetV1ConformanceFixture, product: 'nessie',
+    organization_id: f.actor.actionContext.uoaIdentity!.organizationId,
+    team_id: f.actor.actionContext.uoaIdentity!.teamId, budgets: [...policies.values()] })
   f.deps.campaignBudgetClient = {
     register: async (identity, scope) => {
       calls.push(`register:${scope.scope_id}`)
@@ -32,9 +36,7 @@ const setup = (options: { lostAck?: boolean; conflicting?: boolean; race?: boole
     },
     list: async () => {
       calls.push('get')
-      return { ...billingCreditBudgetV1ConformanceFixture, product: 'nessie',
-        organization_id: f.actor.actionContext.uoaIdentity!.organizationId,
-        team_id: f.actor.actionContext.uoaIdentity!.teamId, budgets: [...policies.values()] }
+      return canonicalResponse()
     },
     put: async (_identity, body) => {
       calls.push('put')
@@ -55,7 +57,7 @@ const setup = (options: { lostAck?: boolean; conflicting?: boolean; race?: boole
   const create = (lineage: unknown = { kind: 'initial' }) => createToolGroupEvaluationCampaign(f.deps, f.actor, {
     suiteId: 'core-v1', trialIds: [f.selector().trialId], lineage, creditBudgetIntent: { limitCredits: '100' },
   })
-  return { ...f, create, calls, policies }
+  return { ...f, create, calls, policies, canonicalResponse }
 }
 
 test('SCRIPTED finite preparation binds the real campaign UUID/birth and confirms exact canonical policy before inference', async () => {
@@ -121,7 +123,10 @@ test('canonical applicable unknown obligations and exhausted caps fence all fres
     const policy = f.policies.get(campaign.campaignId)!
     f.policies.set('organization-policy', { ...policy, policy_id: 'cbp_organization',
       scope_type: 'organization', scope_id: f.actor.actionContext.uoaIdentity!.organizationId,
-      period: 'monthly', evidence_complete: !unknown, remaining_credits: unknown ? null : '0' })
+      period: 'monthly', spent_credits: unknown ? '0' : '100', evidence_complete: !unknown,
+      remaining_credits: unknown ? null : '0', percent_used: unknown ? null : 100 })
+    assert.notEqual(parseBillingCreditBudgetsV1(f.canonicalResponse()), null,
+      'SCRIPTED unknown/exhausted policy data must satisfy the installed canonical response schema')
     await assert.rejects(runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
       { trialId: f.selector().trialId }), { code: unknown ? 'EVALUATION_FUNDING_EXPOSURE_UNKNOWN' : 'EVALUATION_BUDGET_BLOCKED' })
     assert.equal(f.rows.length, 0)
