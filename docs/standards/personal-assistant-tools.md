@@ -649,6 +649,9 @@ delivery expiry, completion review, and the existing selected-team
 
 ### Discover operations
 
+Clients, social and newsletter lists preserve explicit filters and read-only intent;
+their selected-team and prerequisite rules follow [communication list scope](agent-communication-scope.md).
+
 Builtin and executor dispatch reject malformed whole-call arguments before
 handlers or command queues run; invalid input never becomes an empty object.
 Domain schemas retain their own strict or permissive unknown-key contracts,

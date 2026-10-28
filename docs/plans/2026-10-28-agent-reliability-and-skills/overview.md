@@ -16,6 +16,15 @@ The original bank is
 `4df203d7b7495206eb7d955fcaa0d1e780503c8c86e295f57f50f35aa474a5b0`.
 Those receipts and their historical scores are retained unchanged.
 
+## Table of Contents
+
+- [UOA availability investigation](uoa-availability-investigation.md)
+- [Usage evidence and recovery](usage-evidence.md)
+- [Security acceptance](security-acceptance.md)
+- [Model profile evidence](model-profile-evidence.md)
+- [Qwen cost-bound readiness](qwen-cost-bound-readiness.md)
+- [Haiku cost-bound readiness](haiku-cost-bound-readiness.md)
+
 ## Review and scope
 
 Astra reviewed this plan at extra-high reasoning before implementation.
