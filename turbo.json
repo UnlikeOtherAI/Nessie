@@ -623,6 +623,9 @@
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["TOOL_GROUP_EVAL_BASE_URL", "TOOL_GROUP_EVAL_API_KEY"]
     },
+    "eval:tool-group-matrix": {
+      "dependsOn": ["^build"], "cache": false, "outputs": []
+    },
     "test:generic-workers": {
       "dependsOn": ["^build", "^test:generic-workers"],
       "cache": false,

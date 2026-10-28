@@ -7,8 +7,8 @@ never dispatches an application, connector or executor handler. Real handler
 execution and the full worker loop remain `NOT_RUN`.
 
 `@nessie/worker/tool-groups` exports `getToolGroupEvaluationManifest()`,
-`selectToolGroupTrials()`, `validateToolGroupTrialSelector()` and
-`evaluateToolGroupTrial()`. The fixed bank lives in
+`selectToolGroupTrials()`, `validateToolGroupTrialSelector()`,
+`evaluateToolGroupTrial()` and `runToolGroupEvaluationBatch()`. The fixed bank lives in
 [`worker/src/evaluation/tool-groups`](../../worker/src/evaluation/tool-groups).
 The CLI remains in `worker/test-harness/tool-group-evaluation`.
 
@@ -37,7 +37,9 @@ authorized inference adapter and an asynchronous durable event writer. It waits
 for `inference_started` before each provider call and records the terminal
 receipt IDs or typed failure afterward. A journal failure stops the evaluator.
 The caller persists the final result before reporting completion. Each trial
-has at most eight calls, with medium effort and 2,048 output tokens per call.
+has at most eight calls, with medium effort and 2,048 output tokens per call:
+16,384 requested output tokens per trial. The transport must admit that finite
+ceiling before spending.
 Provider-specific emitted settings require their own adapter evidence.
 
 Record failures, model mismatches, incomplete receipts and additional proposed
@@ -46,6 +48,39 @@ models are permitted. Keep group discovery, pre-adapter schema exposure,
 operation selection, worker handoff, scope review and functional acceptance
 separate. A correct tool count or a model's claim of completion cannot pass the
 real task.
+
+The pure batch driver requires `execute: true`, an authorized adapter and a
+durable claim journal. Without that flag it returns a plan and never touches
+the adapter or journal. Its default limit is one trial. It executes sequentially,
+replays completed results from the journal, and holds unresolved attempts.
+Provider failures, model mismatches and output limits stop the batch, including
+when encountered on resume. A lost transport response remains unknown until
+the authoritative product receipt is reconciled; it is never automatically
+resubmitted. The journal's `complete` must persist before it resolves.
+
+`selectToolGroupTrials({ partition: { index, count } })` returns disjoint stable
+partitions. Twenty partitions cover the same 936 identities once; they do not
+authorize twenty simultaneous provider calls. The orchestrator controls actual
+inference concurrency and readiness separately.
+
+Inspect one selected trial without a provider or credential:
+
+```sh
+pnpm exec turbo run eval:tool-group-matrix --filter=@nessie/worker -- --model qwen3.8-27b --case builtin-todos --variant cs-natural --limit 1
+```
+
+The matrix CLI only plans and exports selectors; it has no live-run flag,
+credential input or direct-provider adapter. `eval:tool-groups` remains the
+separate operator-supplied-endpoint probe; it cannot establish FullSend authority.
+Retain the plan and returned product receipts as durable evaluation artifacts
+with source revision, bank hashes and selected team. Include post-deployment
+results in the implementation PR's evidence rather than opening a results-only PR.
+
+The focused `test:tool-groups` Turbo gate includes deterministic plan identity,
+partition coverage, fixed-input rejection, event ordering, failed-receipt
+sanitization, replay, unknown-acceptance fencing and returned-identity checks.
+No provider or database connection is needed by these contracts. Export
+`DATABASE_URL` and use the repository's normal Turbo path so dependencies match.
 
 The machine-only export provides no HTTP route or credential handling. Its
 authenticated API/session transport and persisted claim implementation must be

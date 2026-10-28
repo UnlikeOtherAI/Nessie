@@ -13,8 +13,10 @@ tool continuation, worker-shaped, silent/JSON review and raw Designer requests;
 it makes no live provider calls. See [provider reasoning](../standards/inference-reasoning.md).
 
 Multilingual tool-group coverage: `turbo run test:tool-groups --filter=@nessie/worker`
-with `DATABASE_URL` exported. This unit gate checks catalog coverage and probe
-behavior without a database connection or provider call. The separate opt-in
+with `DATABASE_URL` exported. This unit gate checks catalog coverage, probe
+behavior and fixed-matrix identity/replay/fencing without a database connection
+or provider call. The plan-only `eval:tool-group-matrix` export is described in
+[the FullSend matrix contract](fullsend-tool-group-matrix.md). The separate opt-in
 `eval:tool-groups` command defaults to a plan; see
 [tool-group language evaluation](tool-group-language-evaluation.md).
 

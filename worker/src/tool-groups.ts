@@ -6,3 +6,5 @@ export { TOOL_GROUP_MODEL_PRESETS, TOOL_GROUP_EVALUATION_SETTINGS, TOOL_GROUP_EV
 export { evaluateToolGroupTrial, type ToolGroupTrialResult, type ToolGroupInferenceEvent,
   type ToolGroupInvocationReceipt, type ToolGroupProviderFailure } from './evaluation/tool-groups/evaluate.js'
 export type { ProbeInference } from './evaluation/tool-groups/probe.js'
+export { runToolGroupEvaluationBatch, type ToolGroupMatrixAdapter, type ToolGroupMatrixJournal,
+  type ToolGroupMatrixClaim, type ToolGroupMatrixBatchResult } from './evaluation/tool-groups/matrix.js'
