@@ -8,6 +8,7 @@ import type {
 } from '../types.js'
 import { createProviderProtocolCapture, type ProviderProtocolCapture } from '../provider-protocol-capture.js'
 import { finalizeOpenAiToolCalls, isProtocolObject, OpenAiProtocolError } from './openai-tool-protocol.js'
+import { createOpenAiUtf8Decoder, decodeOpenAiUtf8 } from './openai-utf8.js'
 export { collectChatStream } from './openai-chat-stream.js'
 
 export type OpenAiUsage = {
@@ -206,6 +207,7 @@ export const parseOpenAiChatResponse = (value: unknown,
   let usage: InvocationUsage = {}
   let finishReason: NormalizedFinishReason | undefined
   try {
+    if (value instanceof Uint8Array) value = decodeOpenAiUtf8(createOpenAiUtf8Decoder(), value)
     if (typeof value === 'string') {
       try { value = JSON.parse(value) } catch { throw new OpenAiProtocolError('malformed_frame') }
     }
