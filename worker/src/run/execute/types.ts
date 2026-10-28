@@ -111,6 +111,8 @@ export type RunContext = {
   assertHumanAuthority?: () => Promise<unknown>
   admittedSkillIds?: readonly string[]
   admittedSkillReleases?: Readonly<Record<string, string>>
+  publishedSkillIndex?: ReturnType<typeof import('@nessie/knowledge').formatPlatformSkillCatalogue>
+  publishedSkillIndexSources?: import('./context-state-store.js').ContextSourceReceipt[]
   alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;
     contentHash: string; path: string; body: string }>
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */

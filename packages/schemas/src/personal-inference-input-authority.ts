@@ -5,7 +5,7 @@ const scope = z.object({ scopeType: z.string().min(1).max(80), scopeId: z.string
 const privateSource = z.object({ sourceAuthorUserId: z.string().min(1).max(256).nullable(),
   sourceChannelId: z.string().min(1).max(256) }).strict()
 const sourceVersion = z.object({
-  kind: z.enum(['message', 'knowledge_version', 'platform_skill_version']),
+  kind: z.enum(['message', 'knowledge_version', 'platform_skill_version', 'platform_skill_release']),
   id: z.string().uuid(), version: z.string().min(1).max(80), hash: z.string().regex(/^[a-f0-9]{64}$/u),
   disclosureGrantId: z.string().uuid().optional(),
   sharedIntoChannelId: z.string().uuid().optional(), sharedByUserId: z.string().uuid().optional(),
@@ -23,7 +23,7 @@ export const PersonalInputSourceReceiptSchema = z.object({
 
 export const PersonalProviderInputAdapterSchema = z.enum([
   'admitted_checkpoint', 'assistant_output', 'compaction', 'completion_review', 'conversation',
-  'conversation_update', 'direct_prompt', 'generated_utility', 'global_catalogue', 'loop_instruction',
+  'conversation_update', 'direct_prompt', 'generated_utility', 'global_catalogue', 'catalogue_skill', 'loop_instruction',
   'memory', 'managed_view', 'prepared_action', 'prompt_system', 'secret_redaction', 'steering_message',
   'tool_images', 'tool_result', 'wind_down',
 ])

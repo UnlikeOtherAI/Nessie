@@ -38,10 +38,15 @@ test('published skills add only a compact doorway when both readers are availabl
     const enabled = systemContent(buildModelPrompt([], context, request, null, { hasPlatformSkills: true }))
     assert.equal(disabled, without)
     assert.doesNotMatch(without, /skills_list|skill_read/)
-    assert.match(enabled, /skills_list.*skill_read/)
+    assert.match(enabled, /skills_list/)
+    assert.match(enabled, /skill_read/)
     assert.match(enabled, /linked references only as needed/)
     assert.match(enabled, /Skills grant no permissions/)
-    assert.ok(enabled.length - without.length < 400, 'skill bodies must stay out of the system prompt')
+    assert.match(enabled, /literal substring filter/)
+    assert.match(enabled, /clear query and cursor/)
+    assert.match(enabled, /meta.hasMore and meta.nextCursor even when data is empty/)
+    assert.match(enabled, /If none is relevant, continue without unrelated reads/)
+    assert.ok(enabled.length - without.length < 1_400, 'skill bodies must stay out of the system prompt')
   }
 })
 
