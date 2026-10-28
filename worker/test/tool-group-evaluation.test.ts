@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { TOOL_CATEGORIES } from '@nessie/schemas'
 import type { InferenceResult, ProviderToolCall } from '@nessie/runtime'
 import { CASES } from '../test-harness/tool-group-evaluation/cases.js'
@@ -160,4 +162,20 @@ test('an unexpected provider model stops before more inference or operation sele
   assert.equal(calls, 1)
   assert.equal(result.stop, 'model_mismatch')
   assert.deepEqual(result.events, [])
+})
+
+test('default CLI plans one selected trial without a model call and supports explicit local model identities', () => {
+  const output = execFileSync(process.execPath, ['--import', 'tsx',
+    fileURLToPath(new URL('../test-harness/tool-group-evaluation/run.ts', import.meta.url)),
+    '--case', 'builtin-todos', '--language', 'cs', '--provider', 'openai-compatible', '--model', 'fixture-small-model'],
+  { encoding: 'utf8', env: { ...process.env, TOOL_GROUP_EVAL_BASE_URL: 'https://do-not-contact.invalid/v1',
+    TOOL_GROUP_EVAL_API_KEY: 'fixture-key-never-print' } })
+  const plan = JSON.parse(output)
+  assert.equal(plan.mode, 'PLAN_ONLY')
+  assert.equal(plan.configuredModel, 'fixture-small-model')
+  assert.equal(plan.matchingTrialsPerModel, 2)
+  assert.equal(plan.selectedTrials.length, 1)
+  assert.equal(plan.remainingTrials, 1)
+  assert.equal(plan.taskExecution, 'NOT_RUN')
+  assert.equal(output.includes('fixture-key-never-print'), false)
 })
