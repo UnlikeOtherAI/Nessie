@@ -17,7 +17,7 @@ const create = async (f: Awaited<ReturnType<typeof recoveryFixture>>) =>
 const run = (f: Awaited<ReturnType<typeof recoveryFixture>>, prisma: PrismaClient, campaignId: string) =>
   runToolGroupEvaluationCampaignTrial(f.deps(prisma), f.actor, campaignId, { trialId: f.selector.trialId })
 
-dbTest('overlapping API instances share one permanent campaign claim and one provider dispatch', { timeout: 30_000 }, async t => {
+dbTest('overlapping API instances share one permanent campaign claim and one provider dispatch', async t => {
   const f = await recoveryFixture(t)
   const campaign = await create(f)
   const barrier = overlapBarrier(2), entered = deferred(), release = deferred()
@@ -50,14 +50,17 @@ dbTest('overlapping API instances share one permanent campaign claim and one pro
   assert.deepEqual(replay.invocationIds, [f.invocations[0]!.invocationId])
 })
 
-for (const boundary of ['claim', 'inference_admitted', 'dispatch_started', 'usage_settled', 'terminal'] as RecoveryBoundary[]) {
+const boundaries: RecoveryBoundary[] = ['claim', 'inference_admitted', 'dispatch_started', 'usage_settled', 'terminal']
+for (const boundary of boundaries) {
   dbTest(`a lost ${boundary} write acknowledgment survives a fresh API client without redispatch`, async t => {
     const f = await recoveryFixture(t)
     const campaign = await create(f)
     const observed = observedRecoveryClient(f.first, { dropAcknowledgment: boundary })
     await run(f, observed.prisma, campaign.campaignId).catch(() => undefined)
     assert.equal(observed.dropped, true, 'the intended committed write was reached')
-    const saved = await f.second.toolGroupEvaluationAttempt.findFirstOrThrow({ where: { campaignId: campaign.campaignId } })
+    const saved = await f.second.toolGroupEvaluationAttempt.findFirstOrThrow({
+      where: { campaignId: campaign.campaignId },
+    })
     const restarted = new PrismaClient()
     t.after(() => restarted.$disconnect())
     const restartedDeps = f.deps(restarted)
@@ -69,7 +72,8 @@ for (const boundary of ['claim', 'inference_admitted', 'dispatch_started', 'usag
     const read = await runToolGroupEvaluationCampaignTrial(restartedDeps, f.actor, campaign.campaignId,
       { trialId: f.selector.trialId })
     assert.equal(read.attemptId, saved.id)
-    assert.equal(read.state, boundary === 'terminal' ? 'completed' : boundary === 'claim' ? 'running_or_unknown' : 'unknown')
+    const state = boundary === 'terminal' ? 'completed' : boundary === 'claim' ? 'running_or_unknown' : 'unknown'
+    assert.equal(read.state, state)
     assert.equal(f.calls.length, beforeCalls)
     assert.equal(beforeCalls, boundary === 'usage_settled' || boundary === 'terminal' ? 1 : 0)
     assert.deepEqual(await restarted.toolGroupEvaluationAttempt.findUnique({ where: { id: saved.id } }), saved)
@@ -120,7 +124,9 @@ dbTest('a lost canonical usage-write acknowledgment keeps the persisted usage ro
 dbTest('campaign identity cannot bypass expenditure refusal at creation, claim or final dispatch admission', async t => {
   const f = await recoveryFixture(t)
   const campaign = await create(f)
-  const blocked = () => { throw new ToolGroupEvaluationError('FIXTURE_CANONICAL_SPEND_UNRESOLVED', 'Unresolved expenditure.', 409) }
+  const blocked = () => {
+    throw new ToolGroupEvaluationError('FIXTURE_CANONICAL_SPEND_UNRESOLVED', 'Unresolved expenditure.', 409)
+  }
   f.control.spendReady = async () => blocked()
   await assert.rejects(createToolGroupEvaluationCampaign(f.deps(f.second), f.actor, {
     suiteId: 'core-v1', lineage: { kind: 'campaign', campaignId: campaign.campaignId }, trialIds: [f.selector.trialId],
