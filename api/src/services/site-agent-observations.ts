@@ -66,7 +66,8 @@ export const recordSiteAgentPage = async (prisma: PrismaClient, input: {
     if (input.snapshot && previous && (previous.pageEpoch !== input.page.epoch
       || previous.routeTemplate !== input.page.routeTemplate
       || previous.organizationId !== input.scope.organizationId || previous.teamId !== input.scope.teamId
-      || previous.userId !== input.scope.userId || previous.tokenVersion !== input.scope.tokenVersion)) {
+      || previous.userId !== input.scope.userId || previous.tokenVersion !== input.scope.tokenVersion
+      || previous.externalSubjectRef !== input.scope.externalSubjectRef)) {
       throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'The page changed. Read it again before continuing.')
     }
     if (input.snapshot) await consumeSiteAgentQuota(tx, {

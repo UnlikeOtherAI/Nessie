@@ -17,6 +17,7 @@ const Page = z.object({
 }).strict()
 export type SiteAgentRouteDeps = Pick<RouteDeps, 'prisma' | 'sharedModelClient' | 'ledgerIdentity' | 'decisionClient'
   | 'config' | 'requireActorContext' | 'requireUserActor' | 'isJsonContentType'>
+  & Partial<Pick<RouteDeps, 'humanAuthority'>>
 const STATUS = {
   SITE_AGENT_UNAVAILABLE: 503, SITE_AGENT_SCOPE_REQUIRED: 403, SITE_AGENT_TEACHER_REQUIRED: 403,
   SITE_AGENT_PAGE_CHANGED: 409, SITE_AGENT_RATE_LIMIT: 429, SITE_AGENT_MODEL_INVALID: 502,
@@ -35,7 +36,7 @@ export const sendSiteAgentFailure = (reply: FastifyReply, error: unknown) => {
 }
 export const siteAgentServiceFor = (deps: SiteAgentRouteDeps, pilot: SiteAgentPilotConfig | null,
   authorize?: typeof authorizeUoaRequest) => ({
-  prisma: deps.prisma, modelClient: deps.sharedModelClient, ledgerIdentity: deps.ledgerIdentity, pilot,
+  humanAuthority: deps.humanAuthority, prisma: deps.prisma, modelClient: deps.sharedModelClient, ledgerIdentity: deps.ledgerIdentity, pilot,
   ledgerRouted: isLedgerEndpoint(deps.config.model.baseUrl), decisionClient: deps.decisionClient, authorize,
 })
 

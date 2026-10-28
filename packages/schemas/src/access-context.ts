@@ -70,6 +70,9 @@ export const ActionContextSchema = z.object({
   agentId: AgentIdSchema.optional(),
   effectiveUserId: UserIdSchema.optional(),
   billingOrigin: RunBillingOriginContextSchema.optional(),
+  // Authored only by the dedicated one-use product handoff route. Never a human identity.
+  siteAgentHost: z.object({ authorizationId: z.string().uuid(), revision: z.number().int().positive(),
+    externalSubjectRef: z.string().min(16).max(128) }).strict().optional(),
   toolId: NonEmptyStringSchema.optional(),
   taskId: TaskIdSchema.optional(),
   sessionId: NonEmptyStringSchema.optional(),

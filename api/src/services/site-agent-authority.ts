@@ -9,6 +9,8 @@ import type { SiteAgentPilotConfig } from './site-agent-pilot-config.js'
 import { authorizeUoaRequest } from './uoa-request-authorization.js'
 import { hasActiveUserSession } from './refresh-session-management.js'
 import { isAuthSessionRevoked } from './auth-session-registry.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { loadSiteAgentHostAuthority } from './site-agent-host-authority.js'
 
 export type SiteAgentErrorCode = 'SITE_AGENT_UNAVAILABLE' | 'SITE_AGENT_SCOPE_REQUIRED'
   | 'SITE_AGENT_TEACHER_REQUIRED' | 'SITE_AGENT_PAGE_CHANGED' | 'SITE_AGENT_RATE_LIMIT'
@@ -22,6 +24,12 @@ export const siteAgentUsage = (actor: AuthorizedActionContext, agentId: string) 
 
 export const requireSiteAgentScope = (actor: AuthorizedActionContext) => {
   const { teamId } = actor.tenant
+  const host = actor.actionContext.siteAgentHost
+  if (host && actor.actor.actorType === 'agent' && teamId && actor.actionContext.sessionId
+    && !actor.actionContext.effectiveUserId && !actor.actionContext.uoaIdentity && actor.actionContext.billingOrigin) {
+    return { organizationId: actor.tenant.organizationId, teamId, userId: null, tokenVersion: null,
+      sessionId: actor.actionContext.sessionId, externalSubjectRef: host.externalSubjectRef }
+  }
   const { sessionId, uoaIdentity } = actor.actionContext
   if (actor.actor.actorType !== 'user' || !teamId || !sessionId || !uoaIdentity
     || uoaIdentity.tokenVersion === null || actor.actionContext.agentCredentialId
@@ -30,12 +38,13 @@ export const requireSiteAgentScope = (actor: AuthorizedActionContext) => {
     throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'Sign in to a linked team to use the site agent.')
   }
   return { organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
-    sessionId, tokenVersion: uoaIdentity.tokenVersion }
+    sessionId, tokenVersion: uoaIdentity.tokenVersion, externalSubjectRef: null }
 }
 
 export const loadSiteAgentAuthority = async (input: {
   prisma: PrismaClient; actor: AuthorizedActionContext; pilot: SiteAgentPilotConfig | null
   ledgerIdentity: LedgerIdentityService | null; ledgerRouted: boolean
+  humanAuthority?: HumanAuthorityAdmission
   authorize?: typeof authorizeUoaRequest
 }) => {
   const { prisma, actor, pilot, ledgerIdentity } = input
@@ -43,6 +52,14 @@ export const loadSiteAgentAuthority = async (input: {
   if (!pilot || !ledgerIdentity || !input.ledgerRouted) {
     throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Team-billed site assistance is unavailable.')
   }
+  if (actor.actionContext.siteAgentHost) {
+    const installation = await loadSiteAgentHostAuthority({ ...input,
+      installationId: pilot.installationId, origin: pilot.origin })
+    const usage = siteAgentUsage(actor, installation.agentId)
+    await ledgerIdentity.requestHeaders(usage, { requireUoaIdentity: true })
+    return { installation, scope, usage, canTeach: false }
+  }
+  if (!scope.userId) throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'Session unavailable.')
   if (!(await hasActiveUserSession(prisma, scope.userId, scope.sessionId))
     || await isAuthSessionRevoked(prisma, scope.sessionId)) {
     throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'This sign-in session has ended.')
