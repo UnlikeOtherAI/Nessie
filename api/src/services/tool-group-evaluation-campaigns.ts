@@ -11,11 +11,16 @@ import { executeClaimedToolGroupEvaluation } from './tool-group-evaluation-execu
 import { createEvaluationCampaign, readEvaluationCampaign, campaignRecord, attemptRecord,
   listEvaluationCampaigns,
   claimEvaluationAttempt, readEvaluationAttempt, writeEvaluationAttempt } from './tool-group-evaluation-campaign-store.js'
+import { resolveRuntimeSourceRevision } from '../lib/runtime-source-revision.js'
 
 const authority = (deps: ToolGroupEvaluationDeps, actor: AuthorizedActionContext, spend = false) =>
   requireToolGroupEvaluationAuthority({ ...deps, actor, baseUrl: deps.config.baseUrl, spend })
 const spendReady = (deps: ToolGroupEvaluationDeps, scope: ReturnType<typeof toolGroupEvaluationScope>,
   lineage: ToolGroupEvaluationLineage) => {
+  if (!resolveRuntimeSourceRevision({ NESSIE_SOURCE_REVISION: deps.sourceRevision ?? undefined })) {
+    throw new ToolGroupEvaluationError('EVALUATION_SOURCE_REVISION_UNAVAILABLE',
+      'The active runtime revision could not be verified.', 503)
+  }
   if (!deps.assertCampaignSpendReady) throw new ToolGroupEvaluationError('EVALUATION_SPEND_READINESS_UNAVAILABLE',
     'Evaluation expenditure could not be verified.', 503)
   return deps.assertCampaignSpendReady(scope, lineage)

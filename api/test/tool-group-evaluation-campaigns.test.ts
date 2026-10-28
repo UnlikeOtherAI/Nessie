@@ -59,6 +59,28 @@ test('missing or refusing expenditure admission cannot create new exposure', asy
   assert.equal(f.rows.length, 0)
 })
 
+test('unavailable trusted source revision refuses paid readiness even when the spend hook would allow', async () => {
+  for (const revision of [undefined, null, 'main', 'short', 'A'.repeat(40)]) {
+    const f = evaluationFixture()
+    let readinessCalls = 0
+    f.deps.sourceRevision = revision
+    f.deps.assertCampaignSpendReady = async () => { readinessCalls += 1 }
+    await assert.rejects(create(f), { code: 'EVALUATION_SOURCE_REVISION_UNAVAILABLE' })
+    assert.equal(readinessCalls, 0)
+    assert.equal(f.campaigns.length, 0)
+    assert.equal(f.rows.length, 0)
+    assert.equal(f.calls.length, 0)
+  }
+  const f = evaluationFixture()
+  const campaign = await create(f)
+  f.campaigns[0]!.sourceRevision = null
+  f.deps.sourceRevision = null
+  await assert.rejects(runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
+    { trialId: f.selector().trialId }), { code: 'EVALUATION_SOURCE_REVISION_UNAVAILABLE' })
+  assert.equal(f.rows.length, 0)
+  assert.equal(f.calls.length, 0)
+})
+
 test('campaign claims are permanent after response loss and source drift; readback needs no new spend admission', async () => {
   const f = evaluationFixture()
   const campaign = await create(f)

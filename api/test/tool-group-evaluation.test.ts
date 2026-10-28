@@ -57,7 +57,7 @@ for (const preset of Object.keys(TOOL_GROUP_MODEL_PRESETS) as Array<keyof typeof
     assert.equal(result.invocationIds.length, 1)
     assert.equal(f.persistedInvocations[0]!.provider, TOOL_GROUP_MODEL_PRESETS[preset].serviceId)
     assert.equal(f.persistedInvocations[0]!.metadata!.connectorProvider, TOOL_GROUP_MODEL_PRESETS[preset].provider)
-    assert.equal(result.sourceRevision, 'fixture-compiled-revision')
+    assert.equal(result.sourceRevision, '584a5d1a68e7011949a5d0dcb15c031ab8a48c93')
     assert.equal((result.result as { executionId: string }).executionId, f.rows[0]!.id)
     assert.equal((result.journal[0] as { executionId: string }).executionId, f.rows[0]!.id)
     assert.ok(!JSON.stringify(result).includes('fixture-key'))

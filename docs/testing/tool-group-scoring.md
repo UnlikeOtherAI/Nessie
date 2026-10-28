@@ -84,7 +84,7 @@ checks, with semantic judgment left to the reviewer.
 covers schema uncertainty, argument sentinels, omitted filters, exact fields,
 same-response loading, trailing side effects, semantic review, known alternative
 roles, handoff limits and rubric identity. It belongs to the worker unit glob.
-The focused `test:tool-groups` gate must include this file when integrated.
+The focused `test:tool-groups` gate includes this file.
 
 Run the focused gate through Turbo on the centrally assigned Maxis checkout,
 with its exported `DATABASE_URL`, `TZ=UTC` and fixture encryption ring. No provider
