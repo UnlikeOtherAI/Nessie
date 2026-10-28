@@ -29,8 +29,13 @@ The assigned evaluator attempted its own isolated browser only:
    **Browser is not available: iab**.
 2. `cua.listBrowsers()` returned `[]`.
 
-No native Safari surface or another agent's tab was touched. No test agent,
-conversation, artifact or provider trial was created. The coordinator and
+The coordinator then created a dedicated tab, but one binding attempt with
+`cua.getTab('2', {browser:'2'})` also returned **Browser is not available: 2**.
+The coordinator took over normal UI execution; this evaluator owns independent
+checks of exact test-created outputs supplied by the evidence collector.
+
+No native Safari surface or another agent's tab was touched by this evaluator. No test agent,
+conversation, artifact or provider trial was created by this evaluator. The coordinator and
 independent evidence collector were notified. This is an evaluator-browser
 prerequisite blocker; it is not a failure of Haiku or Nessie's agent behavior.
 
