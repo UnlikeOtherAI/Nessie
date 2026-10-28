@@ -93,6 +93,12 @@ record must include:
    references. Preserve the actual body chunks in private evidence so a
    reviewer can check what the model saw. Follow a reference at the same release
    with that reference's own version. A listed reference is not a reference read.
+   Record the exact digest from the trusted consumed-source receipt separately
+   from model-visible text: the ordinary secret scanner may mask an unlabeled
+   hexadecimal `contentHash` in a tool result. The complete digest remains in the
+   server receipt and is revalidated there. Continuation uses the returned
+   release ID, version ID and offset; masked display text is never an integrity
+   value or a replacement for those exact identifiers.
 5. The consumed-source receipt at each provider and continuation boundary.
    Recheck exact versions and current policy/withdrawal. A saved checkpoint,
    retained receipt, republished skill or child policy grants no new access.

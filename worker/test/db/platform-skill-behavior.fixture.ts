@@ -1,18 +1,23 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import {
   createPlatformSkill, createPlatformSkillPage, draftPlatformSkillSnapshot, getPlatformSkill,
   publishPlatformSkill, resolveAgentSkillPolicy, saveAgentSkillPolicy,
 } from '@nessie/knowledge'
 import { catalogContentDigest } from '@nessie/runtime'
-import { RunExecuteJobPayloadSchema, type AgentSkillPolicyInput, type AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference,
+  GenericWorkerAssignmentSchema, matchesActorAuthorityReference,
+  RunExecuteJobPayloadSchema, type AgentSkillPolicyInput, type AuthorizedActionContext } from '@nessie/schemas'
 import { makeContext } from '../../src/run/execute/prompt.fixture.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { admitRunSkills, loadRunAlwaysSkills } from '../../src/run/execute/run-skill-admission.js'
 import { loadRunSkillIndex } from '../../src/run/execute/run-skill-index.js'
 import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
+import { createDelegation } from '../../src/run/delegation/dispatch.js'
+import { admitGenericWorkerContext } from '../../src/run/generic-worker-assignment.js'
+import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { admitLocalActor } from './support.js'
 
 /** Synthetic guidance only. Never publish this fixture into an installation. */
@@ -59,7 +64,7 @@ export const skillBehaviorFixture = async () => {
     teamId: team.id, name: 'SCRIPTED skills worker', ownerUserId: user.id,
     toolPolicy: { skills_list: true, skill_read: true }, bindings: { create: { channelId: channel.id } } } })
   const child = await prisma.agent.create({ data: { organizationId: organization.id, projectId: project.id,
-    teamId: team.id, name: 'SCRIPTED skills delegate', ownerUserId: user.id,
+    teamId: team.id, name: 'SCRIPTED skills delegate', ownerUserId: user.id, parentAgentId: agent.id,
     toolPolicy: { skills_list: true, skill_read: true }, bindings: { create: { channelId: channel.id } } } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const message = await prisma.message.create({ data: { threadId: thread.id, userId: user.id,
@@ -115,35 +120,62 @@ export const skillBehaviorFixture = async () => {
   const context = async (options: { agentId?: string; delegationInvocationId?: string;
     reuse?: RunContext; readers?: boolean } = {}) => {
     const agentId = options.agentId ?? agent.id
+    const delegation = options.delegationInvocationId ? await prisma.agentDelegation.findUniqueOrThrow({
+      where: { id: options.delegationInvocationId } }) : null
+    const authorizer = await admitLocalActor(prisma, delegation
+      ? AuthorizedActionContextSchema.parse(delegation.actorContext) : actor)
     const run = options.reuse?.run ?? await prisma.run.create({ data: {
       agentId, threadId: thread.id, status: 'running', delegationInvocationId: options.delegationInvocationId,
+      triggerMessageId: message.id,
+      authorizationOrigin: captureActorAuthorityReference(authorizer) as Prisma.InputJsonValue,
+      authorityCapturePending: false,
+      ...(delegation ? { delegationRootRunId: delegation.rootRunId, delegationDepth: delegation.depth } : {}),
     } })
+    if (delegation) await prisma.agentDelegation.update({ where: { id: delegation.id },
+      data: { targetRunId: run.id, status: 'working' } })
     const result = makeContext('SCRIPTED skills worker', agentId)
+    result.agent.model = 'SCRIPTED-platform-skills'
+    result.agent.provider = 'openai'
+    result.agent.parentAgentId = agentId === child.id ? agent.id : null
     result.channel = { id: channel.id, organizationId: organization.id, projectId: project.id,
       teamId: team.id, owningTeamId: team.id, visibility: 'public', systemChannelType: null }
     result.run = run
     result.task = options.reuse?.task ?? await prisma.task.create({ data: { runId: run.id,
       agentId, organizationId: organization.id, purpose: 'SCRIPTED platform skill boundary regression' } })
     result.consumedSources = options.reuse?.consumedSources ?? createConsumedSourceSink()
+    if (delegation) await admitGenericWorkerContext(prisma, result)
     await admitRunSkills(prisma, result)
     await loadRunAlwaysSkills(prisma, result)
     await loadRunSkillIndex(prisma, result, options.readers ?? true)
     return result
   }
   const authorize = async (context: RunContext) => {
-    const actorContext = await admitLocalActor(prisma, actor)
-    const payload = RunExecuteJobPayloadSchema.parse({ actorContext, runId: context.run.id,
+    const source = await prisma.run.findUniqueOrThrow({ where: { id: context.run.id },
+      select: { authorizationOrigin: true, authorityCapturePending: true } })
+    const payload = RunExecuteJobPayloadSchema.parse({ actorContext: source.authorizationOrigin, runId: context.run.id,
       agentId: context.agent.id, taskId: context.task!.id, messageId: message.id,
       threadId: thread.id, interactive: true })
+    // Parsing a persisted shape intentionally strips the process-local authority carrier.
+    payload.actorContext = await admitLocalActor(prisma, payload.actorContext)
+    assert.equal(source.authorityCapturePending, false)
+    assert.equal(matchesActorAuthorityReference(source.authorizationOrigin, payload.actorContext), true)
     await authorizeContextSources({ prisma } as ExecutionDependencies, payload, context,
       [currentContextSourceReceipt(context)])
   }
-  const delegate = async (parent: RunContext) => prisma.agentDelegation.create({ data: {
-    organizationId: organization.id, rootRunId: parent.run.id, parentRunId: parent.run.id,
-    coordinatorAgentId: parent.agent.id, targetAgentId: child.id, kind: 'peer', correlationKey: randomUUID(),
-    depth: 1, brief: 'Explain the shared mailbox approval workflow without changing settings.',
-    actorContext: JSON.parse(JSON.stringify(actor)), returnThreadId: thread.id,
-  } })
+  const delegate = async (parent: RunContext) => {
+    const brief = 'Explain the shared mailbox approval workflow without changing settings.'
+    const workerAssignment = GenericWorkerAssignmentSchema.parse({ version: 1, task: brief,
+      expectedOutput: 'Approval steps and exact source receipts; no configuration changes.',
+      capabilityIds: ['knowledge'], authorityAgentId: parent.agent.id, executionIdentity: 'temporary_agent',
+      model: { version: 1, lane: 'cloud', provider: parent.agent.provider, model: parent.agent.model,
+        effort: parent.agent.effort } })
+    const actorContext = await admitLocalActor(prisma, actor)
+    return createDelegation({ prisma, actorContext, agentId: parent.agent.id, agentKind: 'shared',
+      channel: parent.channel, consumedSources: parent.consumedSources, runContext: parent,
+      run: { id: parent.run.id, threadId: thread.id }, toolCallId: randomUUID(),
+    } as BuiltinToolRuntimeContext, { brief, dependencies: [], kind: 'temporary', relationshipId: null,
+      targetAgentId: child.id, workerAssignment })
+  }
   return { prisma, user, organization, agent, child, thread, relevant, unrelated, skills,
     configure, select, context, authorize, delegate, publish, create,
     cleanup: async () => {

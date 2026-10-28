@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
+import { redactDetectedSecrets } from '@nessie/schemas'
 import { getPlatformSkill, platformSkillCatalogueMetadataHash, unpublishPlatformSkill,
   updatePlatformSkillPage } from '@nessie/knowledge'
 import { dispatchPlatformSkillTool } from '../../src/run/platform-skill-tools.js'
@@ -68,8 +69,14 @@ dbTest('SCRIPTED multilingual matched skill conditions cross real worker prompt,
             assert.equal(reads.length, 3)
             assert.deepEqual(reads.map(result => result.receipt.path),
               ['SKILL.md', 'SKILL.md', 'references/responders.md'])
-            for (const result of reads) assert.ok(bodies.some(source => source.id === result.receipt.versionId
-              && source.version === result.receipt.releaseId && source.hash === result.receipt.contentHash))
+            for (const result of reads) {
+              const trustedHash = hashBody(result.receipt.path === 'SKILL.md' ? ROOT_BODY : REFERENCE_BODY)
+              assert.equal(result.receipt.contentHash, redactDetectedSecrets(trustedHash),
+                'model-visible hash text keeps ordinary secret redaction')
+              assert.ok(bodies.some(source => source.id === result.receipt.versionId
+                && source.version === result.receipt.releaseId && source.hash === trustedHash),
+              'the trusted consumed-source receipt retains the complete exact digest')
+            }
           } else assert.deepEqual(trace.calls, [], 'always-loaded complete graph needs no redundant reader call')
         } else {
           assert.ok(trace.result.finalText.includes('No configuration changed.'))
@@ -141,7 +148,15 @@ dbTest('retained worker skill sources pin chunk continuation and fail closed aft
       versionId: old.receipt.versionId, offset: old.receipt.nextOffset, limit: 1000 })
     assert.equal(next.success, true)
     assert.equal(skillRead(next.output).body, ROOT_BODY.slice(100))
-    assert.equal(skillRead(next.output).receipt.contentHash, hashBody(ROOT_BODY))
+    const continued = skillRead(next.output).receipt
+    assert.equal(continued.releaseId, old.receipt.releaseId)
+    assert.equal(continued.versionId, old.receipt.versionId)
+    assert.equal(continued.nextOffset, null)
+    assert.equal(continued.contentHash, redactDetectedSecrets(hashBody(ROOT_BODY)))
+    assert.ok(resumed.consumedSources.admittedVersions!().some(source => source.kind === 'platform_skill_version'
+      && source.id === continued.versionId && source.version === continued.releaseId
+      && source.hash === hashBody(ROOT_BODY)),
+    'chunk continuation preserves the exact trusted integrity receipt')
     assert.equal((await read(fixture, resumed, { skillId: fixture.relevant.id,
       releaseId: newer.publishedReleaseId })).success, false, 'a new publication does not replace the admitted release')
     assert.equal((await read(fixture, resumed, { skillId: fixture.unrelated.id })).success, false,
