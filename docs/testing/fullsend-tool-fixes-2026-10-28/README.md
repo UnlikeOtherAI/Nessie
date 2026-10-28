@@ -35,8 +35,13 @@ It captures final emitted HTTP bodies for main, worker-shaped, tool
 continuation, silent and JSON/review requests. Focused ESLint also passed there.
 These use mock transports and do not establish live provider acceptance.
 
-The private To-do database gate, deployed exact-model replays and the full
-FullSend matrix remain pending at this checkpoint. The
+At revision `a975834e22b592bba814af065241f5153f33773a`, Maxis passed the focused
+`test:todo-source-admission` Turbo gate against the exclusive migrated Windows
+PostgreSQL fixture: **26 tests, zero failures or skips**. It verifies persisted
+private instances, templates and progress, with refusal for unrelated and shared
+sources. This is controlled database evidence, not live-model acceptance.
+
+Deployed exact-model replays and the full FullSend matrix remain pending at this checkpoint. The
 [matrix guide](../fullsend-tool-group-matrix.md) defines separate synthetic
 selection and real native-To-do acceptance. Post-deployment receipts and the
 final matrix report belong to the repair PR's evidence; no whole-matrix pass is
