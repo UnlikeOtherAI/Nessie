@@ -131,6 +131,7 @@ Missing project grants, a safe connected fixture, a permitted online computer
 and Skills controls remain explicit blockers; no access workaround was used.
 
 - [Initial evidence and approved prerequisites](evidence.md)
+- [Final run inventory and held coverage](final-run-inventory.md)
 - [Matched safe model pilots and exact provider diagnostics](safe-model-pilots.md)
 - [Qwen report](qwen-live.md)
 - [Haiku report and follow-up test proposals](haiku-live.md)
