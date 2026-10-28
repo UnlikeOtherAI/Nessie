@@ -65,16 +65,16 @@ const buildManifest = () => {
     fullWorkerLoop: 'NOT_RUN' as const, realHandlerExecution: 'NOT_RUN' as const }
 }
 export type ToolGroupEvaluationManifest = ReturnType<typeof buildManifest>
-let cachedManifest: ToolGroupEvaluationManifest | undefined
-const manifest = (): ToolGroupEvaluationManifest => cachedManifest ??= buildManifest()
-export const getToolGroupEvaluationManifest = (): ToolGroupEvaluationManifest => structuredClone(manifest())
+// This is code-owned immutable input, not per-process trial or authority state.
+const fixedManifest = buildManifest()
+export const getToolGroupEvaluationManifest = (): ToolGroupEvaluationManifest => structuredClone(fixedManifest)
 
 export const validateToolGroupTrialSelector = (selector: ToolGroupTrialSelector) => {
   const keys = ['bankHash', 'caseId', 'variantId', 'modelPreset', 'repeat', 'trialId']
   if (!selector || Object.keys(selector).some(key => !keys.includes(key))) {
     throw new Error('Only fixed tool-group trial selectors are accepted.')
   }
-  const bank = manifest()
+  const bank = fixedManifest
   if (selector.bankHash !== bank.bankHash) throw new Error('The tool-group evaluation bank has changed.')
   const trial = bank.trials.find(row => row.caseId === selector.caseId && row.variantId === selector.variantId
     && row.modelPreset === selector.modelPreset && row.repeat === selector.repeat && row.trialId === selector.trialId)
@@ -91,7 +91,7 @@ export const selectToolGroupTrials = (input: {
   const partition = input.partition ?? { index: 0, count: 1 }
   if (!Number.isSafeInteger(partition.count) || partition.count < 1 || !Number.isSafeInteger(partition.index)
     || partition.index < 0 || partition.index >= partition.count) throw new Error('Invalid trial partition.')
-  return manifest().trials.filter((trial, index) => index % partition.count === partition.index
+  return fixedManifest.trials.filter((trial, index) => index % partition.count === partition.index
     && (!input.modelPreset || trial.modelPreset === input.modelPreset)
     && (!input.caseId || trial.caseId === input.caseId) && (!input.variantId || trial.variantId === input.variantId)
     && (!input.language || trial.language === input.language))

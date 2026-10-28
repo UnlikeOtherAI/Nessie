@@ -11,10 +11,9 @@ invariant and points here; **this file is the rule**.
    `delta.reasoning_content` is DeepSeek's name, adopted by DashScope, vLLM
    and SGLang; OpenRouter normalises every upstream to `delta.reasoning`.
    `reasoningTextFromOpenAi` (`@nessie/runtime`) is the one reader, used by
-   the connector and the Designer alike. Production's default route is
-   OpenRouter, and a reader that knew only the first spelling showed no
-   thinking at all there — the bubble sat on "Thinking…" until the answer
-   landed.
+   the connector and the Designer alike. A reader that knew only the first
+   spelling showed no thinking on OpenRouter — the bubble sat on "Thinking…"
+   until the answer landed.
 2. **The thinking switch is a dialect decision made at the transport
    boundary.** `resolveReasoningDialect` maps the provider plus the Ledger
    service id — never a caller, a stored record or a model — onto one of
