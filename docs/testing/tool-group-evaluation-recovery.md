@@ -5,6 +5,9 @@ independent Prisma clients stand in for API replicas; the second and a newly
 constructed third client read the same persisted claims. The fixture provides
 synthetic external authority and provider responses. It uses the production
 campaign, execution, usage writer, evidence classifier and audit writer.
+Campaign creation pins a synthetic explicit `100` CREDIT intent and the actual
+immutable origin rows. The typed funding hooks use the shared policy receipt
+fixture; they never contact a billing authority.
 
 Run on Maxis with an exclusive disposable database migrated through the campaign
 schema. Export `DATABASE_URL`, `TZ=UTC` and the deterministic hosted test ring
@@ -29,13 +32,13 @@ No native, browser or paid provider work is needed for this gate.
 | Winning transport stays open while another instance reads and retries | The held attempt reads `running_or_unknown`; neither readback nor replay dispatches |
 | Claim insert commits but its acknowledgment is lost | A fresh client reads the original permanent attempt; no dispatch occurs |
 | Admission or dispatch journal commits but its acknowledgment is lost | The claim stays fenced, the persisted boundary remains available, and no provider call occurs after the failed acknowledgment |
-| Usage journal acknowledgment is lost | One canonical local usage row exists; the attempt remains uncertain and a fresh client does not dispatch |
+| `usage_recorded` or `usage_unknown` journal acknowledgment is lost | One canonical local usage row exists; the attempt remains permanent and a fresh client does not dispatch |
 | Terminal write commits but its acknowledgment is lost | The completed result survives the failed recovery write and returns unchanged after restart |
 | Provider answer is lost after dispatch starts | One dispatch is recorded locally, usage remains unknown, and even an epoch-dated claim cannot be reclaimed |
 | Canonical usage writer commits but its acknowledgment is lost | The real usage event remains present; its presence alone does not settle the evaluation or authorize redispatch |
-| Expenditure readiness refuses at campaign creation, before claim or immediately before dispatch | Another campaign identity and explicit lineage do not bypass the readiness hook; no provider call occurs |
+| Funding preparation or expenditure readiness refuses before claim or immediately before dispatch | A failed preparation retains unknown metadata with no paid attempt; another campaign identity and explicit lineage do not bypass readiness |
 | Freshly authorized sibling creator or selected team addresses an existing campaign | Campaign, attempt, run and usage reconciliation remain private to the original human and team |
-| 936 synthetic legacy receipts are read and a new campaign is refused | The entire ordered database snapshot remains unchanged; no provider call occurs |
+| 936 synthetic legacy receipts are read and a new campaign funding preparation is refused | The entire ordered database snapshot remains unchanged; the unknown new campaign cannot dispatch |
 | Two authoritative evidence readers overlap on one incomplete-usage attempt | One immutable sidecar and one audit row append; the original unknown attempt and local usage row remain unchanged |
 
 The race barrier is an observer around real Prisma operations. It releases only
@@ -52,15 +55,19 @@ The readiness tests prove that creation, claim and final dispatch invoke the
 configured expenditure gate. They do not prove a live Ledger receipt reader,
 production uncertainty policy or settled cost. The evidence reader in this gate
 returns a fixed synthetic operational fact with exact request correlation.
+It identifies the complete invocation and dispatch set and contains an actual
+cost receipt. Local journal events say `usage_recorded` or `usage_unknown`;
+local token persistence alone never emits a settlement event.
 Live authoritative reconciliation remains a separate coordinator acceptance.
 
 ## Fixture lifetime and limits
 
-Ordinary cases remove only their own organization and stable UOA user references.
-The evidence case retains its random namespace because the evidence table is
-append-only and restricts parent deletion. Remove its entire disposable database
-after retaining the gate report; do not disable triggers or delete evidence to
-make teardown pass.
+Every case removes only its own organization and stable UOA user references.
+Immutable evidence carries scalar scope references and remains after its content
+parent is deleted. The production append transaction locks the still-owned parent
+and refuses new reconciliation after deletion; the focused retention gate covers
+that race separately. Remove the disposable database after retaining the report;
+do not disable triggers or delete evidence to make teardown pass.
 
 These are deterministic service and database checks. They do not start two HTTP
 servers, kill a process, contact UOA or Ledger, or prove a deployed restart. The

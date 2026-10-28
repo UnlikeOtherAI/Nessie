@@ -6,14 +6,16 @@ import { createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign, getT
 import { reconcileToolGroupUsageEvidence } from '../src/services/tool-group-usage-reconciliation.js'
 import { TOOL_GROUP_USAGE_EVIDENCE_SOURCE } from '../src/services/tool-group-usage-evidence-store.js'
 import type { ToolGroupLedgerEvidence } from '../src/services/tool-group-usage-evidence.js'
-import { recoveryFixture, overlapBarrier } from './support/tool-group-evaluation-recovery.fixture.js'
+import { recoveryFixture, overlapBarrier,
+  recoveryCreditBudgetIntent } from './support/tool-group-evaluation-recovery.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('fresh-authorized wrong creators and teams cannot read or run another campaign claim', async t => {
   const f = await recoveryFixture(t)
   const campaign = await createToolGroupEvaluationCampaign(f.deps(f.first), f.actor,
-    { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId] })
+    { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId],
+      creditBudgetIntent: recoveryCreditBudgetIntent })
   const attempt = await runToolGroupEvaluationCampaignTrial(f.deps(f.first), f.actor, campaign.campaignId,
     { trialId: f.selector.trialId })
   const saved = await f.second.toolGroupEvaluationAttempt.findUniqueOrThrow({ where: { id: attempt.attemptId } })
@@ -36,12 +38,13 @@ dbTest('fresh-authorized wrong creators and teams cannot read or run another cam
   assert.equal(f.calls.length, 1)
 })
 
-// Evidence is append-only and restricts deletion of its parent. Retain this
-// namespace until the exclusive disposable test database is removed as a whole.
+// Scalar evidence survives fixture content cleanup. The disposable database
+// owns its lifetime; neither teardown nor reconciliation deletes evidence.
 dbTest('overlapping reconciliation appends one audited fact and leaves the incomplete-usage attempt unknown', async t => {
-  const f = await recoveryFixture(t, true)
+  const f = await recoveryFixture(t)
   const campaign = await createToolGroupEvaluationCampaign(f.deps(f.first), f.actor,
-    { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId] })
+    { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId],
+      creditBudgetIntent: recoveryCreditBudgetIntent })
   // A terminal response with incomplete counts produces a real local usage row,
   // an immutable unknown attempt, and the exact request/invocation correlation.
   f.control.usage = { inputTokens: 80 }
@@ -60,11 +63,12 @@ dbTest('overlapping reconciliation appends one audited fact and leaves the incom
     await barrier.wait()
     const evidence: ToolGroupLedgerEvidence = { ...f.scope, requestId: target.requestId,
       service: target.service, model: target.model, dispatchId,
+      invocationComplete: true, dispatchComplete: true,
       dispatchStatus: 'metered', originalReceiptId: receiptId, correctionChainComplete: true,
       receipts: [{ id: receiptId, supersedesReceiptId: null, service: target.service, model: target.model,
         billingStatus: 'metered', costProvenance: 'provider_actual', inputTokens: 80, cachedInputTokens: 0,
         outputTokens: 3, rawActualCost: '0.000001', currency: 'USD' }] }
-    return { evidence, observedAt: new Date() }
+    return { evidence: [evidence], observedAt: new Date() }
   } }
   const reference = { attemptId: original.attemptId }
   const [left, right] = await Promise.all([

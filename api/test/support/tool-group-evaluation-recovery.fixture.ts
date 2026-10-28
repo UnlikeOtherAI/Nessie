@@ -8,6 +8,10 @@ import type { InferenceRequest, LedgerAttribution, LedgerInvocation } from '@nes
 import { evaluateToolGroupTrial, getToolGroupEvaluationManifest,
   validateToolGroupTrialSelector } from '@nessie/worker/tool-groups'
 import type { ToolGroupEvaluationDeps } from '../../src/services/tool-group-evaluation.js'
+import type { CampaignFundingContext } from '../../src/services/tool-group-campaign-funding-types.js'
+import { fixtureCampaignPolicyReceipt } from '../tool-group-evaluation-fixture.js'
+
+export const recoveryCreditBudgetIntent = { limitCredits: '100' }
 
 export const deferred = () => {
   let resolve!: () => void
@@ -34,7 +38,8 @@ export const overlapBarrier = (participants: number) => {
   } }
 }
 
-export type RecoveryBoundary = 'claim' | 'inference_admitted' | 'dispatch_started' | 'usage_settled' | 'terminal'
+export type RecoveryBoundary = 'claim' | 'inference_admitted' | 'dispatch_started'
+  | 'usage_recorded' | 'usage_unknown' | 'terminal'
 type ClientHooks = {
   beforeClaim?: () => Promise<void>
   dropAcknowledgment?: RecoveryBoundary
@@ -68,7 +73,8 @@ export const observedRecoveryClient = (client: PrismaClient, hooks: ClientHooks)
         const journal = args.data.journal
         const last = Array.isArray(journal) ? journal.at(-1) : null
         const type = last && typeof last === 'object' && 'type' in last ? last.type : null
-        if (type === 'inference_admitted' || type === 'dispatch_started' || type === 'usage_settled') await after(type)
+        if (type === 'inference_admitted' || type === 'dispatch_started'
+          || type === 'usage_recorded' || type === 'usage_unknown') await after(type)
       }
       return result
     },
@@ -76,7 +82,7 @@ export const observedRecoveryClient = (client: PrismaClient, hooks: ClientHooks)
   return { prisma, get dropped() { return dropped } }
 }
 
-export const recoveryFixture = async (t: TestContext, preserveEvidence = false) => {
+export const recoveryFixture = async (t: TestContext) => {
   const first = new PrismaClient(), second = new PrismaClient()
   const identity = { organizationId: randomUUID(), teamId: randomUUID(), subject: randomUUID(), tokenVersion: 1,
     assuranceCredentialId: randomUUID() }
@@ -95,10 +101,8 @@ export const recoveryFixture = async (t: TestContext, preserveEvidence = false) 
     providerId: 'uoa', providerType: 'uoa', tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 3_600_000) } })
   t.after(async () => {
     try {
-      if (!preserveEvidence) {
-        await first.organization.delete({ where: { id: organization.id } })
-        await first.user.deleteMany({ where: { id: { in: users } } })
-      }
+      await first.organization.delete({ where: { id: organization.id } })
+      await first.user.deleteMany({ where: { id: { in: users } } })
     } finally { await Promise.all([first.$disconnect(), second.$disconnect()]) }
   })
   const actor = { tenant: { organizationId: organization.id, teamId: team.id },
@@ -108,6 +112,7 @@ export const recoveryFixture = async (t: TestContext, preserveEvidence = false) 
   const scope = { organizationId: organization.id, teamId: team.id, createdByUserId: user.id }
   const calls: InferenceRequest[] = [], signed: LedgerAttribution[] = []
   const invocations: LedgerInvocation[] = []
+  const fundingContexts: CampaignFundingContext[] = []
   const manifest = getToolGroupEvaluationManifest()
   const selectors: ToolGroupEvaluationSelector[] = manifest.trials.map(({
     bankHash, caseId, variantId, modelPreset, repeat, trialId,
@@ -117,7 +122,8 @@ export const recoveryFixture = async (t: TestContext, preserveEvidence = false) 
     beforeAnswer: undefined as (() => Promise<void>) | undefined,
     providerResponseLost: false,
     usage: { inputTokens: 80, outputTokens: 3 } as LedgerInvocation['usage'],
-    spendReady: async () => {},
+    prepareFunding: async (context: CampaignFundingContext) => { assert.equal(context.stage, 'prepare') },
+    spendReady: async (context: CampaignFundingContext) => { assert.ok(['attempt', 'turn'].includes(context.stage)) },
   }
   const deps = (prisma: PrismaClient): ToolGroupEvaluationDeps => ({
     prisma,
@@ -142,7 +148,16 @@ export const recoveryFixture = async (t: TestContext, preserveEvidence = false) 
       assert.equal(input.actingUserId, user.id)
       return { modelSubscriptionId: null }
     },
-    assertCampaignSpendReady: () => control.spendReady(),
+    prepareCampaignFunding: async context => {
+      fundingContexts.push(context)
+      await control.prepareFunding(context)
+      return fixtureCampaignPolicyReceipt(context)
+    },
+    assertCampaignSpendReady: async context => {
+      fundingContexts.push(context)
+      await control.spendReady(context)
+      return fixtureCampaignPolicyReceipt(context)
+    },
     createInference: config => ({
       getCapabilities: async (model: string) => ({ effectiveSnapshot: { model, provider: config.provider,
         toolCallingMode: 'native', supportsStreaming: true } }),
@@ -189,5 +204,5 @@ export const recoveryFixture = async (t: TestContext, preserveEvidence = false) 
     return other
   }
   return { first, second, actor, scope, selector, selectors, deps, control,
-    calls, signed, invocations, additionalActor }
+    calls, signed, invocations, fundingContexts, additionalActor }
 }

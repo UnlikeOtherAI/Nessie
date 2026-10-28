@@ -8,12 +8,13 @@ import { createToolGroupEvaluationCampaign, getToolGroupEvaluationAttempt,
 import { getToolGroupEvaluationResult, runToolGroupEvaluation } from '../src/services/tool-group-evaluation.js'
 import { ToolGroupEvaluationError } from '../src/services/tool-group-evaluation-authority.js'
 import { recoveryFixture, observedRecoveryClient, overlapBarrier, deferred, within,
-  type RecoveryBoundary } from './support/tool-group-evaluation-recovery.fixture.js'
+  recoveryCreditBudgetIntent, type RecoveryBoundary } from './support/tool-group-evaluation-recovery.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const create = async (f: Awaited<ReturnType<typeof recoveryFixture>>) =>
   createToolGroupEvaluationCampaign(f.deps(f.first), f.actor,
-    { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId] })
+    { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId],
+      creditBudgetIntent: recoveryCreditBudgetIntent })
 const run = (f: Awaited<ReturnType<typeof recoveryFixture>>, prisma: PrismaClient, campaignId: string) =>
   runToolGroupEvaluationCampaignTrial(f.deps(prisma), f.actor, campaignId, { trialId: f.selector.trialId })
 
@@ -48,13 +49,24 @@ dbTest('overlapping API instances share one permanent campaign claim and one pro
   const replay = await run(f, f.second, campaign.campaignId)
   assert.equal(replay.state, 'completed')
   assert.deepEqual(replay.invocationIds, [f.invocations[0]!.invocationId])
+  assert.ok(replay.journal.some(event => (event as { type: string }).type === 'usage_recorded'))
+  assert.ok(!replay.journal.some(event => (event as { type: string }).type === 'usage_settled'))
+  const turn = f.fundingContexts.find(context => context.stage === 'turn')!
+  assert.equal(turn.campaign.id, campaign.campaignId)
+  assert.equal(turn.scope.createdByUserId, f.actor.actor.actorId)
+  assert.equal(turn.turn?.requestId, f.calls[0]!.requestId)
+  assert.equal(turn.turn?.maxOutputTokens, 2048)
+  assert.deepEqual(turn.campaign.creditBudgetIntent, recoveryCreditBudgetIntent)
 })
 
-const boundaries: RecoveryBoundary[] = ['claim', 'inference_admitted', 'dispatch_started', 'usage_settled', 'terminal']
+const boundaries: RecoveryBoundary[] = [
+  'claim', 'inference_admitted', 'dispatch_started', 'usage_recorded', 'usage_unknown', 'terminal',
+]
 for (const boundary of boundaries) {
   dbTest(`a lost ${boundary} write acknowledgment survives a fresh API client without redispatch`, async t => {
     const f = await recoveryFixture(t)
     const campaign = await create(f)
+    if (boundary === 'usage_unknown') f.control.usage = { inputTokens: 80 }
     const observed = observedRecoveryClient(f.first, { dropAcknowledgment: boundary })
     await run(f, observed.prisma, campaign.campaignId).catch(() => undefined)
     assert.equal(observed.dropped, true, 'the intended committed write was reached')
@@ -64,18 +76,21 @@ for (const boundary of boundaries) {
     const restarted = new PrismaClient()
     t.after(() => restarted.$disconnect())
     const restartedDeps = f.deps(restarted)
-    restartedDeps.sourceRevision = 'restarted-runtime-revision'
+    restartedDeps.sourceRevision = 'b'.repeat(40)
     restartedDeps.ledgerIdentity = null
     restartedDeps.suites = undefined
     restartedDeps.assertCampaignSpendReady = undefined
+    restartedDeps.prepareCampaignFunding = undefined
     const beforeCalls = f.calls.length
     const read = await runToolGroupEvaluationCampaignTrial(restartedDeps, f.actor, campaign.campaignId,
       { trialId: f.selector.trialId })
     assert.equal(read.attemptId, saved.id)
-    const state = boundary === 'terminal' ? 'completed' : boundary === 'claim' ? 'running_or_unknown' : 'unknown'
+    const state = boundary === 'terminal' ? 'completed' : boundary === 'claim' ? 'running_or_unknown'
+      : boundary === 'usage_unknown' ? 'unknown' : 'failed'
     assert.equal(read.state, state)
+    if (state === 'failed') assert.equal(read.failureCode, 'EVALUATION_JOURNAL_UNSETTLED')
     assert.equal(f.calls.length, beforeCalls)
-    assert.equal(beforeCalls, boundary === 'usage_settled' || boundary === 'terminal' ? 1 : 0)
+    assert.equal(beforeCalls, ['usage_recorded', 'usage_unknown', 'terminal'].includes(boundary) ? 1 : 0)
     assert.deepEqual(await restarted.toolGroupEvaluationAttempt.findUnique({ where: { id: saved.id } }), saved)
   })
 }
@@ -87,6 +102,7 @@ dbTest('response loss after dispatch preserves uncertainty and cannot be reclaim
   const first = await run(f, f.first, campaign.campaignId)
   assert.equal(first.state, 'unknown')
   assert.equal(first.meteringStatus, 'unknown')
+  assert.ok(first.journal.some(event => (event as { type: string }).type === 'usage_unknown'))
   assert.equal(f.calls.length, 1)
   // A local fixture date simulates a claim left by a stopped process, without waiting for a clock horizon.
   await f.first.toolGroupEvaluationAttempt.update({ where: { id: first.attemptId }, data: { startedAt: new Date(0) } })
@@ -109,12 +125,14 @@ dbTest('a lost canonical usage-write acknowledgment keeps the persisted usage ro
     { trialId: f.selector.trialId })
   assert.equal(receipt.state, 'unknown')
   assert.equal(receipt.meteringStatus, 'unknown')
+  assert.ok(receipt.journal.some(event => (event as { type: string }).type === 'usage_unknown'))
   assert.equal(f.calls.length, 1)
   const local = await f.second.tokenLedgerEvent.findUniqueOrThrow({
     where: { inferenceInvocationId: f.invocations[0]!.invocationId },
   })
   assert.equal(local.teamId, f.scope.teamId)
   assert.equal(local.provider, 'alibaba')
+  assert.equal(local.runId, campaign.campaignId)
   assert.equal(local.requestId, f.calls[0]!.requestId)
   assert.equal((await run(f, f.second, campaign.campaignId)).attemptId, receipt.attemptId)
   assert.equal(f.calls.length, 1)
@@ -128,9 +146,14 @@ dbTest('campaign identity cannot bypass expenditure refusal at creation, claim o
     throw new ToolGroupEvaluationError('FIXTURE_CANONICAL_SPEND_UNRESOLVED', 'Unresolved expenditure.', 409)
   }
   f.control.spendReady = async () => blocked()
-  await assert.rejects(createToolGroupEvaluationCampaign(f.deps(f.second), f.actor, {
+  f.control.prepareFunding = async () => blocked()
+  const refused = await createToolGroupEvaluationCampaign(f.deps(f.second), f.actor, {
     suiteId: 'core-v1', lineage: { kind: 'campaign', campaignId: campaign.campaignId }, trialIds: [f.selector.trialId],
-  }), { code: 'FIXTURE_CANONICAL_SPEND_UNRESOLVED' })
+    creditBudgetIntent: recoveryCreditBudgetIntent,
+  })
+  assert.equal(refused.funding.state, 'unknown')
+  assert.equal(refused.funding.failureCode, 'FIXTURE_CANONICAL_SPEND_UNRESOLVED')
+  await assert.rejects(run(f, f.second, refused.campaignId), { code: 'EVALUATION_FUNDING_HELD' })
   await assert.rejects(run(f, f.second, campaign.campaignId), { code: 'FIXTURE_CANONICAL_SPEND_UNRESOLVED' })
   assert.equal(await f.second.toolGroupEvaluationAttempt.count({ where: { campaignId: campaign.campaignId } }), 0)
   const admitted = deferred(), resume = deferred()
@@ -162,12 +185,15 @@ dbTest('all 936 legacy selector receipts remain byte-for-byte unchanged through 
     assert.equal(receipt.selector.trialId, selector.trialId)
   }
   await getToolGroupEvaluationResult(f.deps(f.second), f.actor, f.selector.trialId)
-  f.control.spendReady = async () => {
+  f.control.prepareFunding = async () => {
     throw new ToolGroupEvaluationError('FIXTURE_CANONICAL_SPEND_UNRESOLVED', 'Unresolved legacy expenditure.', 409)
   }
-  await assert.rejects(createToolGroupEvaluationCampaign(f.deps(f.second), f.actor, { suiteId: 'core-v1',
-    lineage: { kind: 'legacy-bank', bankHash: f.selector.bankHash }, trialIds: [f.selector.trialId] }),
-  { code: 'FIXTURE_CANONICAL_SPEND_UNRESOLVED' })
+  const refused = await createToolGroupEvaluationCampaign(f.deps(f.second), f.actor, { suiteId: 'core-v1',
+    lineage: { kind: 'legacy-bank', bankHash: f.selector.bankHash }, trialIds: [f.selector.trialId],
+    creditBudgetIntent: recoveryCreditBudgetIntent })
+  assert.equal(refused.funding.state, 'unknown')
+  assert.equal(refused.funding.failureCode, 'FIXTURE_CANONICAL_SPEND_UNRESOLVED')
+  await assert.rejects(run(f, f.second, refused.campaignId), { code: 'EVALUATION_FUNDING_HELD' })
   assert.equal(JSON.stringify(await readAll()), before)
   assert.equal(f.calls.length, 0)
 })
