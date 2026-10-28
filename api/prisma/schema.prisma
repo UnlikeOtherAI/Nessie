@@ -4265,6 +4265,7 @@ model SiteAgentInstallation {
   procedures   SiteAgentProcedure[]
   observations SiteAgentPageObservation[]
   sessionQuotas SiteAgentSessionQuota[]
+  hostAuthorization SiteAgentHostAuthorization?
 
   @@unique([organizationId, agentId])
   @@index([organizationId, teamId, state])
@@ -4294,8 +4295,9 @@ model SiteAgentPageObservation {
   instanceId     String   @map("instance_id") @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   teamId         String   @map("team_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  tokenVersion   Int      @map("token_version")
+  userId         String?  @map("user_id") @db.Uuid
+  tokenVersion   Int?     @map("token_version")
+  externalSubjectRef String? @map("external_subject_ref")
   pageEpoch      String   @map("page_epoch") @db.Uuid
   routeTemplate  String   @map("route_template")
   snapshotHash   String   @map("snapshot_hash")
@@ -15543,4 +15545,38 @@ model MailboxSignatureSetting {
   @@unique([mailboxKind, mailboxId])
   @@index([organizationId])
   @@map("mailbox_signature_settings")
+}
+
+/// Product authorization metadata only. The sponsor remains a UOA-backed human; visitors are not Nessie users.
+model SiteAgentHostAuthorization {
+  id String @id @default(uuid()) @db.Uuid
+  installationId String @unique @map("installation_id") @db.Uuid
+  revision Int @default(1)
+  enabled Boolean @default(true)
+  issuer String
+  externalTenantRef String @map("external_tenant_ref")
+  publicKey Json @map("public_key")
+  sponsorOrigin Json @map("sponsor_origin")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  handoffs SiteAgentHostHandoff[]
+  @@map("site_agent_host_authorizations")
+}
+
+/// One request, no browser session, user account, raw page content or provider credential.
+model SiteAgentHostHandoff {
+  id String @id @default(uuid()) @db.Uuid
+  authorizationId String @map("authorization_id") @db.Uuid
+  authorizationRevision Int @map("authorization_revision")
+  assertionDigest String @unique @map("assertion_digest")
+  tokenDigest String @unique @map("token_digest")
+  externalSubjectRef String @map("external_subject_ref")
+  hostSessionRef String @map("host_session_ref")
+  redeemBefore DateTime @map("redeem_before")
+  expiresAt DateTime @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  authorization SiteAgentHostAuthorization @relation(fields: [authorizationId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+  @@map("site_agent_host_handoffs")
 }

@@ -3,7 +3,7 @@ import { captureSiteAgentPublicationContext, SiteAgentPageSchema, type SiteAgent
   type SiteAgentPage, type SiteAgentPublicationContext } from '@nessie/schemas'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useSiteAgentChatApi, useSiteAgentPilot } from '../facades/site-agents/chat'
+import { useSiteAgentChatApi, useSiteAgentPilot, type SiteAgentChatApi } from '../facades/site-agents/chat'
 import { siteAgentPageEvidence, siteAgentPageRoots, siteAgentRoundObservation } from '../lib/site-agent-page'
 import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation,
   splitSiteAgentScreenshotResult } from '../lib/site-agent-turn'
@@ -22,14 +22,16 @@ const MAX_ROUNDS = 24
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 350))
 
 /** Remounted by TeamQueryProvider: no conversation, observation or command can survive team admission. */
-export const SiteAgentProvider = ({ children, transport, endpoint, admission, siteOrigin }: {
+export const SiteAgentProvider = ({ children, transport, endpoint, admission, siteOrigin, chatApi }: {
   children: ReactNode
   transport?: SiteAgentPageTransport
   endpoint?: string
   admission?: { enabled: boolean; canTeach: boolean }
   siteOrigin?: string
+  chatApi?: SiteAgentChatApi
 }) => {
-  const api = useSiteAgentChatApi(endpoint, siteOrigin)
+  const defaultApi = useSiteAgentChatApi(endpoint, siteOrigin)
+  const api = chatApi ?? defaultApi
   const pilot = useSiteAgentPilot(!admission)
   const enabled = (admission ?? pilot.data)?.enabled === true
   const navigation = usePhoneNavigation()

@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useSiteAgent } from '../../providers/site-agent-context'
 
 /** One transcript and composer for the protected embed and Nessie's own drawer. */
-export const SiteAgentChat = ({ creditRecovery, onReconnect }: {
-  creditRecovery?: ReactNode; onReconnect?: () => void
+export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName }: {
+  assistantName?: string; creditRecovery?: ReactNode; onReconnect?: () => void
 }) => {
   const { t } = useTranslation('common')
   const agent = useSiteAgent()
@@ -73,11 +73,11 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect }: {
         following.current = node.scrollHeight - node.scrollTop - node.clientHeight <= 48
         if (following.current) setHasNewMessages(false)
       }} ref={transcript} role="log" tabIndex={-1}>
-      {agent.messages.map((message, index) => <article aria-label={t(message.role === 'user' ? 'siteAgent.you' : 'siteAgent.agent')}
+      {agent.messages.map((message, index) => <article aria-label={message.role === 'user' ? t('siteAgent.you') : assistantName ?? t('siteAgent.agent')}
         className={`flex max-w-[92%] shrink-0 flex-col gap-1 ${message.role === 'user' ? 'self-end items-end' : 'self-start items-start'}`}
         data-site-agent-message={message.role} key={index}>
         <span className="px-1 text-[11px] font-medium text-[color:var(--tx2)]">
-          {t(message.role === 'user' ? 'siteAgent.you' : 'siteAgent.agent')}
+          {message.role === 'user' ? t('siteAgent.you') : assistantName ?? t('siteAgent.agent')}
         </span>
         <p className={`min-w-0 whitespace-pre-wrap break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] ${message.role === 'user'
           ? 'rounded-br-sm bg-[var(--accent)] text-[color:var(--on-accent)]'

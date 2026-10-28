@@ -38,5 +38,14 @@
   "installTitle": "Installa sul tuo sito",
   "installCode": "Script di installazione",
   "installHelp": "Aggiungi questo script a {{origin}}. Le persone accedono con UnlikeOtherAI dalla chat di Nessie.",
-  "installBilling": "Il team che ha effettuato l’accesso paga l’utilizzo dell’IA. Questa configurazione non attiva un abbonamento o un periodo di prova."
+  "installBilling": "Il team che ha effettuato l’accesso paga l’utilizzo dell’IA. Questa configurazione non attiva un abbonamento o un periodo di prova.",
+  "hostIdentityTitle": "Visitatori autenticati del prodotto",
+  "hostIdentityHelp": "Il prodotto verifica i propri utenti. Autorizza questo sito e questa chiave pubblica a usare i crediti IA del team. I visitatori ricevono assistenza senza un account Nessie. Rinnova l’autorizzazione alla scadenza della verifica di accesso.",
+  "hostTenant": "Riferimento opaco del tenant del prodotto",
+  "hostKey": "Chiave pubblica di firma (JWK)",
+  "hostKeyInvalid": "Inserisci una chiave pubblica RSA in formato JSON.",
+  "hostAuthorize": "Autorizza i visitatori del prodotto",
+  "hostDisable": "Disattiva i visitatori del prodotto",
+  "hostReauthorize": "L’autorizzazione deve essere rinnovata. Accedi come amministratore e autorizza nuovamente i visitatori.",
+  "hostUnavailable": "Impossibile verificare l’autorizzazione. Riprova tra poco."
 }

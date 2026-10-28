@@ -8,6 +8,8 @@ import { registerSiteAgentConversationRoutes, sendSiteAgentFailure, siteAgentSer
 import type { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 import type { RouteDeps } from './types.js'
 
+import { registerSiteAgentHostRoutes } from './site-agent-host.js'
+
 const Params = z.object({ publicId: z.string().uuid() }).strict()
 const Bootstrap = z.object({ origin: z.string().min(1).max(255) }).strict()
 const FrameOrigin = z.object({ origin: z.string().max(255).optional() }).strict()
@@ -19,6 +21,7 @@ type Deps = SiteAgentRouteDeps & Pick<RouteDeps, 'siteAgentFrameOrigin' | 'siteA
 export const registerSiteAgentEmbedRoutes = (
   app: FastifyInstance, deps: Deps, overrides: { authorize?: typeof authorizeUoaRequest } = {},
 ): void => {
+  registerSiteAgentHostRoutes(app, deps)
   const installationFor = async (request: FastifyRequest, reply: FastifyReply, hostOrigin?: string) => {
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params) return null

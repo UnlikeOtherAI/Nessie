@@ -11,7 +11,7 @@ export const readSiteAgentSessionRequest = (value: unknown): SiteAgentSessionReq
 
 /** Only an opaque, one-use, server-bound grant crosses this channel. Never a bearer or refresh credential. */
 export const requestSiteAgentSession = (input: {
-  installationId: string; hostOrigin: string; signal: AbortSignal
+  installationId: string; hostOrigin: string; signal: AbortSignal; mode?: 'host'
 }): Promise<string | null> => new Promise((resolve, reject) => {
   const attempt = crypto.randomUUID()
   const cleanup = () => {
@@ -27,7 +27,7 @@ export const requestSiteAgentSession = (input: {
       || value.type !== 'session_handoff' || value.installationId !== input.installationId
       || value.attempt !== attempt || (value.token !== null && (typeof value.token !== 'string'
         || value.token.length > 4096
-        || (value.token !== '' && !value.token.startsWith('nessie-site-session-v1.'))))) return
+        || (value.token !== '' && !value.token.startsWith(input.mode === 'host' ? 'nessie-site-host-v1.' : 'nessie-site-session-v1.'))))) return
     cleanup()
     if (value.token === '') reject(new Error('host_session_failed'))
     else resolve(value.token as string | null)

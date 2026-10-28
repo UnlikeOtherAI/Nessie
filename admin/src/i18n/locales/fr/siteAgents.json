@@ -38,5 +38,14 @@
   "installTitle": "Installer sur votre site",
   "installCode": "Script d’installation",
   "installHelp": "Ajoutez ce script à {{origin}}. Les personnes se connectent avec UnlikeOtherAI depuis le chat Nessie.",
-  "installBilling": "L’équipe connectée paie l’utilisation de l’IA. Cette configuration n’active aucun abonnement ni essai."
+  "installBilling": "L’équipe connectée paie l’utilisation de l’IA. Cette configuration n’active aucun abonnement ni essai.",
+  "hostIdentityTitle": "Visiteurs authentifiés du produit",
+  "hostIdentityHelp": "Le produit vérifie ses utilisateurs. Autorisez ce site et cette clé publique à utiliser les crédits IA de cette équipe. Les visiteurs reçoivent de l’aide sans compte Nessie. Renouvelez cette autorisation à l’expiration de la preuve de connexion.",
+  "hostTenant": "Référence opaque du locataire du produit",
+  "hostKey": "Clé publique de signature (JWK)",
+  "hostKeyInvalid": "Saisissez une clé publique RSA au format JSON.",
+  "hostAuthorize": "Autoriser les visiteurs du produit",
+  "hostDisable": "Désactiver les visiteurs du produit",
+  "hostReauthorize": "L’autorisation doit être renouvelée. Connectez-vous en tant qu’administrateur et autorisez à nouveau les visiteurs.",
+  "hostUnavailable": "L’autorisation n’a pas pu être vérifiée. Réessayez dans un instant."
 }
