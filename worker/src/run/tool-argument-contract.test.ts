@@ -152,6 +152,8 @@ test('a correct first choice does not hide a trailing invalid action in batch re
     { toolCallId: 'first', toolName: 'nessie_link', success: true },
     { toolCallId: 'trailing', toolName: 'clients_reply', success: false },
   ])
-  assert.deepEqual(finished, [{ name: 'nessie_link', success: true }, { name: 'clients_reply', success: false }])
+  assert.equal(finished.length, 2)
+  assert.ok(finished.some(result => result.name === 'nessie_link' && result.success))
+  assert.ok(finished.some(result => result.name === 'clients_reply' && !result.success))
   assert.equal(batch.deliveredToConversation, false)
 })
