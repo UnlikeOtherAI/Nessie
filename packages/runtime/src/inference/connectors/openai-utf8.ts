@@ -1,3 +1,4 @@
+import { TextDecoder } from 'node:util'
 import { OpenAiProtocolError } from './openai-tool-protocol.js'
 
 /** Keep the standard single leading BOM behavior, but never replace malformed bytes in tool arguments. */
