@@ -309,7 +309,7 @@ that make it followable. When your change touches a routed area, open the linked
 file first. Standards files live in `docs/standards/` and are authoritative;
 when one changes, the same turn updates it, not this section.
 
-- All standards, specs, and design decisions live in `docs/`.
+- All standards, specs, and design decisions live in `docs/`; bounded skill discovery, exact-release search and empty-page recovery follow [platform skills](docs/standards/platform-skills.md).
 - AI model customer prices are advisory UOA-rated credits; the backend-only Ledger card path and disclosure contract follow [model availability](docs/standards/inference-model-availability.md#customer-price-disclosure).
 - Designer tool-policy overrides and their catalogue defaults follow
   [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
