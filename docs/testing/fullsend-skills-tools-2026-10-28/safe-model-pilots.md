@@ -64,9 +64,9 @@ The Haiku evaluator independently verified its version
 artifact record is on its separate evaluation branch. The parent clicked the
 DS and HQ final-answer links and both opened the session-address error. Both
 hrefs lacked the required FullSend prefix, reproducing the earlier bootstrap
-failure. HQ therefore has content PASS and overall PARTIAL. DS has a saved
-receipt and failed returned-link journey; its independent body read is recorded
-at the next artifact checkpoint.
+failure. HQ therefore has content PASS and overall PARTIAL. The independent
+body read also confirmed DS's required facts and next-action-first structure,
+version `8c6efd91-7123-4cd0-8b20-2627f71b2ec0`: content PASS, overall PARTIAL.
 
 The DS optimistic failed-send alert did not indicate a duplicate: a bounded
 read found one durable user message, one distinct client key, one assistant
@@ -101,6 +101,95 @@ source explains the conflicting fields: `reviewFollowUp` requests
 `reasoning_effort`. The provider's exact response and the inspected source
 agree. No compatibility fix or further Qwen provider request was performed by
 the evidence collector.
+
+## Safe case 09 repeats: skill recovery varies
+
+Both fresh DeepSeek repeats completed with the same admitted five-skill
+snapshot, no always-loaded entries and no MCP tool calls:
+
+| Repeat | Run | Execution | Skill discovery |
+| --- | --- | --- | --- |
+| DS09 safe R1 | `cb3adde0-0ef3-4c1b-ac11-12fa3ac7d278` | 50.198 s | Two phrase misses, then unfiltered list; read setup-clients and navigate-nessie |
+| DS09 safe R2 | `95999089-b7e2-4278-ad2a-81d83711f7b5` | 68.682 s | Phrase miss, then unfiltered list; read setup-clients, its two references, and navigate-nessie/reference |
+
+R1 supplied the native setup map but also asserted Clients was not enabled for
+the team. Its catalogue reads did not establish that team-wide fact. R2 gave
+the native setup map and distinguished its own lack of Clients/CRM operations
+from the team's unverified current configuration. This is a meaningful
+improvement in the explanation, not proof that the team has a particular saved
+configuration. A missing agent grant and a disabled team feature need distinct
+evidence.
+
+Both recovered from another error: they passed SKILL.md's `versionId` when
+reading a different reference path. R1 had one such failed read; R2 had two.
+Each received “Published reference revision not found in this skill”, then
+successfully read the reference after dropping the wrong file-version pin.
+The admitted release still pinned the correct immutable bundle. Root version
+IDs are not reference version IDs. This repeated mistake supports testing and
+clarifying the tool's reference/pinning contract.
+
+The safe results differ from the earlier private broad-MCP misses. The
+instructions, visibility and MCP grants also changed, and there are very few
+runs. Do not attribute recovery solely to removing MCP, or claim that DeepSeek
+always fails phrase searches. The observed distinction is that these two runs
+used the available unfiltered-list recovery path.
+
+Haiku's first support-desk repeat, run
+`87789306-1d0d-48df-a0c4-b75c68d6a6ea`, completed after one empty phrase search
+(`support inbox customer messages agent reply`) and no guide read. Its
+independent outcome report records external-app advice without the native
+setup map. The second repeat, run
+`d6304747-a4ec-4ca2-ae9e-92871732e3de`, again performed one empty phrase search
+and no guide read, then failed at a **main** inference with:
+
+> HTTP 400: This model does not support assistant message prefill. The conversation must end with a user message.
+
+The exact failed invocation is `08a0e256-463d-4459-a4db-50a90a415b5c`, with
+null `utilityPurpose`. This is a different transport failure from Qwen's JSON
+completion review. It blocks an outcome score for the unreturned final answer;
+the observed discovery miss remains recorded. No business mutation appeared
+in either Haiku support-desk trial. Further Haiku requests were held.
+
+The DeepSeek readiness R2 saved another correct version-1 opening note,
+`f4b836d6-1468-4c1f-9395-c09ac353ab34`, version
+`1952b7c4-8038-4bfa-b410-554464f316d9`. Its final reply again returned an
+unscoped href. Its content passes; no successful corrected-link journey is
+claimed here.
+
+The receipts, exact reference errors, final DeepSeek answers, saved-note
+bodies and send reconciliation are in `checkpoint-safe-repeats.jsonl`. The
+same checkpoint independently joined all 237 false policy keys for each safe
+agent to 237 non-builtin registry rows with MCP source and transport. Thus the
+MCP exclusions were saved against the intended registry entries.
+
+## Last DeepSeek trial: saved side effects behind a failed reply
+
+The parent submitted DS02's packaging sheet, then unintentionally submitted
+DS04's readiness task in that same still-active conversation. This is a
+contaminated sequential diagnostic and is excluded from matched baselines.
+There was one accepted run, `2f1746ea-8e84-4c24-a296-9f234da2be8b`, in thread
+`8c0c5438-56fd-449e-9a00-7926c196d5b9`.
+
+- DS02's user message was saved at `09:03:23.411Z`; its run started
+  `09:03:25.934Z` and created packaging sheet
+  `3517fbd6-6c0e-490b-a4bb-b506976cfc6e` at `09:03:36.460Z`.
+- DS04's distinct user message arrived at `09:03:43.877Z` during that run.
+  The same run created readiness sheet
+  `cbdbfb56-ba2e-43fb-aa69-47b04976fee9` at `09:04:04.275Z`.
+- Both sheet heads were persisted as working drafts at journal sequence 2.
+  Their formulas/content were not independently scored in this contaminated
+  trial. No separate DS04 run or remaining pending/steering row existed at the
+  final checkpoint.
+- The run failed at `09:04:14.806Z`, after 13 successful tool receipts, on a
+  `follow_up_review` request: `deepseek chat request failed with HTTP 502:
+  Upstream request failed`. The typed final notice was `transient`, with no
+  saved-output links. This is an upstream failure, not the same parameter
+  rejection seen with Qwen. Its deeper cause is unverified.
+
+Both saved sheets must remain discoverable during recovery; a retry must not
+be treated as though no side effect occurred. All further provider trials were
+held. `checkpoint-final-inventory.jsonl` preserves the ordered messages,
+single-run receipts, side-effect IDs and final terminal inventory.
 
 ## Evidence and limits
 
