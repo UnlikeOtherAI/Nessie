@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { getPlatformSkill, unpublishPlatformSkill, updatePlatformSkillPage } from '@nessie/knowledge'
+import { getPlatformSkill, platformSkillCatalogueMetadataHash, unpublishPlatformSkill,
+  updatePlatformSkillPage } from '@nessie/knowledge'
 import { dispatchPlatformSkillTool } from '../../src/run/platform-skill-tools.js'
 import { RunSkillAdmissionError } from '../../src/run/execute/run-skill-error.js'
 import { APPLIED_ANSWER, hashBody, REFERENCE_BODY, ROOT_BODY, skillBehaviorFixture, skillRead,
@@ -33,13 +34,22 @@ dbTest('SCRIPTED multilingual matched skill conditions cross real worker prompt,
         const exposed = context.publishedSkillIndex?.data ?? []
         const expected = condition === 'no-relevant' ? [fixture.unrelated.id]
           : condition === 'excluded' ? [] : [fixture.relevant.id]
+        assert.deepEqual(context.admittedSkillIds, expected, 'eligible and exposed IDs remain distinct evidence')
         assert.deepEqual(exposed.map(row => row.id), expected, 'exposure is the admitted catalogue only')
+        assert.deepEqual(context.consumedSources.admittedVersions!()
+          .filter(source => source.kind === 'platform_skill_release'), exposed.map(row => ({
+            kind: 'platform_skill_release', id: row.id, version: row.releaseId,
+            hash: platformSkillCatalogueMetadataHash(row),
+          })), 'each exposed summary carries its own exact release metadata hash')
         assert.equal(initialBodies.length, condition === 'always' ? 2 : 0,
           'metadata exposure alone is never a body-read receipt')
         const trace = await runScriptedSkillSteps(fixture, context, variant.request,
           matchedScriptedSteps(fixture, condition))
         assert.ok(trace.initialMessages.some(message => message.content === variant.request),
           'the human request stays uncoached and unchanged')
+        if (condition !== 'always') assert.ok(!trace.initialMessages.some(message =>
+          message.content?.includes(ROOT_BODY) || message.content?.includes(JSON.stringify(ROOT_BODY).slice(1, -1))),
+        'discovery metadata must not preload an available or excluded body')
         assert.deepEqual(context.admittedSkillReleases, admittedBefore)
         const sources = context.consumedSources.admittedVersions!()
         const bodies = sources.filter(source => source.kind === 'platform_skill_version')
