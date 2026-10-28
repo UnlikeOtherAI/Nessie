@@ -27,14 +27,21 @@ for (const route of scriptedRoutes) {
         assert.equal(result.invocation.provider, route.provider)
         const capturedRawArguments: Record<number, string> = {}
         const capturedArgumentBytes: Record<number, number> = {}
+        const fragmentPresence: boolean[] = []
         for (const event of capture) {
           if (event.type !== 'tool_fragment') continue
           assert.equal(event.omitted, false)
-          assert.equal(event.argumentsPresent, true)
+          fragmentPresence.push(event.argumentsPresent)
+          if (!event.argumentsPresent) {
+            assert.equal(event.argumentFragment, undefined)
+            assert.equal(event.argumentBytes, 0)
+            continue
+          }
           assert.equal(typeof event.argumentFragment, 'string')
           capturedRawArguments[event.index] = (capturedRawArguments[event.index] ?? '') + event.argumentFragment
           capturedArgumentBytes[event.index] = (capturedArgumentBytes[event.index] ?? 0) + event.argumentBytes
         }
+        assert.deepEqual(fragmentPresence, expected.fragmentPresence ?? fragmentPresence.map(() => true))
         assert.deepEqual(capturedRawArguments, expected.rawArguments, 'capture must retain original argument bytes')
         assert.deepEqual(capturedArgumentBytes, Object.fromEntries(Object.entries(expected.rawArguments)
           .map(([index, raw]) => [index, Buffer.byteLength(raw, 'utf8')])))
