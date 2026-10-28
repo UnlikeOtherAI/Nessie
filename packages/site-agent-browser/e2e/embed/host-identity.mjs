@@ -19,7 +19,15 @@ export const runHostIdentityJourney = async ({ page, hostOrigin, frameOrigin, se
   assert.equal(await page.locator('#counter').getAttribute('data-count'), null)
   assert.equal((await inspect()).status, 'failed', 'native inspection cannot outlive host admission')
   setAllowed(true)
-  assert.equal((await inspect()).status, 'observed', 'temporary admission failure can recover')
+  const recovered = await inspect()
+  assert.equal(recovered.status, 'observed', 'temporary admission failure can recover')
+  const activated = await page.evaluate(async (ref) => [...nativeTools.values()]
+    .find((tool) => tool.name.endsWith('page_click')).execute({ ref }, { signal: new AbortController().signal }),
+  recovered.value.controls.find((control) => control.name === 'Press counter').ref)
+  assert.equal(activated.status, 'dispatched')
+  assert.equal(await page.locator('#counter').getAttribute('data-count'), '1',
+    'semantic primary activation must reach virtual-press handlers without a mouse-down sequence')
+  await page.locator('#counter').evaluate((button) => button.removeAttribute('data-count'))
   const loaded = page.waitForEvent('framenavigated', { predicate: (candidate) => candidate.url().includes('/site-agent/embed/') })
   const launcher = page.locator('[data-nessie-embed-host]')
   const bounds = await launcher.boundingBox()
