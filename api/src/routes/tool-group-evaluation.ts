@@ -3,6 +3,7 @@ import { ToolGroupEvaluationSelectorSchema, ToolGroupEvaluationTrialParamsSchema
   ToolGroupEvaluationCampaignCreateSchema, ToolGroupEvaluationCampaignParamsSchema,
   ToolGroupEvaluationCampaignListQuerySchema,
   ToolGroupEvaluationReconcileBodySchema,
+  ToolGroupEvaluationCampaignPrepareSchema,
   ToolGroupEvaluationCampaignTrialSchema, ToolGroupEvaluationCampaignTrialParamsSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentModelSelectionError, LedgerAgentModelCatalogError } from '@nessie/team-admin'
@@ -16,6 +17,7 @@ import { listToolGroupEvaluationSuites, createToolGroupEvaluationCampaign, getTo
   listToolGroupEvaluationCampaigns,
   runToolGroupEvaluationCampaignTrial, getToolGroupEvaluationAttempt } from '../services/tool-group-evaluation-campaigns.js'
 import { reconcileToolGroupEvaluation } from '../services/tool-group-evaluation-reconciliation.js'
+import { prepareToolGroupEvaluationCampaign } from '../services/tool-group-campaign-funding.js'
 
 type Helpers = ToolGroupEvaluationDeps & {
   requireActorContext: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null
@@ -59,6 +61,14 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
     const params = parseInput(ToolGroupEvaluationCampaignParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     return respond(reply, () => getToolGroupEvaluationCampaign(helpers, actor, params.campaignId))
+  })
+  app.post('/api/inference/tool-group-evaluations/campaigns/:campaignId/prepare', async (request, reply) => {
+    const actor = admit(request, reply)
+    if (!actor) return reply
+    const params = parseInput(ToolGroupEvaluationCampaignParamsSchema, request.params, reply, 'params')
+    const body = parseInput(ToolGroupEvaluationCampaignPrepareSchema, request.body, reply)
+    if (!params || !body) return reply
+    return respond(reply, () => prepareToolGroupEvaluationCampaign(helpers, actor, params.campaignId))
   })
   app.post('/api/inference/tool-group-evaluations/campaigns/:campaignId/trials', async (request, reply) => {
     const actor = admit(request, reply)

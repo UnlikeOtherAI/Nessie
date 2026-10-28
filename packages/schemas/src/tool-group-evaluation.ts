@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { PaginationParamsSchema } from './api.js'
+import { RunCreditBudgetIntentSchema } from './jobs.js'
 
 /** Selectors only. Prompts, schemas, endpoints and credentials are server-owned. */
 export const ToolGroupModelPresetSchema = z.enum([
@@ -42,6 +43,13 @@ export const ToolGroupEvaluationCampaignCreateSchema = z.object({
   trialIds: z.array(z.string().uuid()).min(1).max(936).refine(ids => new Set(ids).size === ids.length,
     'Each planned trial must appear once.'),
   lineage: ToolGroupEvaluationLineageSchema,
+  creditBudgetIntent: RunCreditBudgetIntentSchema,
+}).strict()
+export const ToolGroupEvaluationCampaignPrepareSchema = z.object({}).strict()
+export const ToolGroupEvaluationCampaignFundingSchema = z.object({
+  state: z.enum(['held', 'preparing', 'ready', 'unknown']),
+  policyId: z.string().min(1).max(256).nullable(), policyVersion: z.number().int().positive().nullable(),
+  failureCode: z.string().max(100).nullable(),
 }).strict()
 export const ToolGroupEvaluationCampaignParamsSchema = z.object({ campaignId: z.string().uuid() }).strict()
 export const ToolGroupEvaluationCampaignTrialSchema = z.object({ trialId: z.string().uuid() }).strict()
@@ -68,6 +76,8 @@ export const ToolGroupEvaluationCampaignSchema = ToolGroupEvaluationSuiteSchema.
   sourceRevision: z.string().nullable(),
   plannedSelectors: z.array(ToolGroupEvaluationSelectorSchema).min(1).max(936),
   createdAt: z.string().datetime(),
+  creditBudgetIntent: RunCreditBudgetIntentSchema.nullable(),
+  funding: ToolGroupEvaluationCampaignFundingSchema,
 }).strict()
 export const ToolGroupEvaluationAttemptSchema = ToolGroupEvaluationRecordSchema.extend({
   campaignId: z.string().uuid(), attemptId: z.string().uuid(),
@@ -80,6 +90,7 @@ export const ToolGroupEvaluationCampaignSummarySchema = z.object({
   bankHash: z.string().regex(/^[a-f0-9]{64}$/), lineage: ToolGroupEvaluationLineageSchema,
   sourceRevision: z.string().nullable(), plannedTrialCount: z.number().int().min(1).max(936),
   createdAt: z.string().datetime(),
+  funding: ToolGroupEvaluationCampaignFundingSchema,
 }).strict()
 export const ToolGroupEvaluationReconcileBodySchema = z.object({
   invocationId: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),

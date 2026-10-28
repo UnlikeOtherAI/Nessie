@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
+import { isAdminActor, isAdminRole, RunIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { isSelectedTeam } from '@nessie/db'
 import { attributionFromActorContext, completeLedgerAttribution, isLedgerEndpoint,
   sanitizeUoaAuthorityFailure, type UoaAuthorityFailure, type LedgerIdentityService } from '@nessie/runtime'
@@ -34,6 +34,8 @@ export const toolGroupEvaluationScope = (actor: AuthorizedActionContext) => {
 export const requireToolGroupEvaluationAuthority = async (input: {
   prisma: PrismaClient; actor: AuthorizedActionContext; baseUrl?: string
   ledgerIdentity: LedgerIdentityService | null; authorize: typeof authorizeUoaRequest; spend?: boolean
+  /** Server-only UUID of an owned saved project-free campaign with a captured financial origin. */
+  billingExecution?: { runId: string }
 }) => {
   const scope = toolGroupEvaluationScope(input.actor)
   if (typeof input.authorize !== 'function') {
@@ -64,9 +66,10 @@ export const requireToolGroupEvaluationAuthority = async (input: {
     throw new ToolGroupEvaluationError('EVALUATION_TEAM_REQUIRED', 'Administrator access to the selected team is required.',
       403, live.status === 'forbidden' ? live.authorityFailure : undefined)
   }
-  const usage = completeLedgerAttribution(attributionFromActorContext(input.actor, {
-    systemComponent: 'tool-group-evaluation',
-  }))
+  const attribution = attributionFromActorContext(input.actor, { systemComponent: 'tool-group-evaluation' })
+  const usage = completeLedgerAttribution({ ...attribution, ...(input.billingExecution ? {
+    runId: RunIdSchema.parse(input.billingExecution.runId), projectId: null,
+  } : {}) })
   const headers = input.spend
     ? await input.ledgerIdentity!.requestHeaders(usage, { requireUoaIdentity: true }) : undefined
   return { scope, usage, headers }

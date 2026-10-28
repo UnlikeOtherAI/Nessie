@@ -2,31 +2,22 @@ import { checkBudget } from '@nessie/runtime'
 import { assertAgentModelSelection } from '@nessie/team-admin'
 import { ToolGroupEvaluationCampaignCreateSchema, ToolGroupEvaluationCampaignTrialSchema,
   ToolGroupEvaluationCampaignListQuerySchema,
-  ToolGroupEvaluationSelectorSchema, type AuthorizedActionContext, type ToolGroupEvaluationLineage } from '@nessie/schemas'
+  ToolGroupEvaluationSelectorSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import type { ToolGroupEvaluationDeps } from './tool-group-evaluation.js'
-import { requireToolGroupEvaluationAuthority, ToolGroupEvaluationError,
-  type toolGroupEvaluationScope } from './tool-group-evaluation-authority.js'
+import { requireToolGroupEvaluationAuthority, ToolGroupEvaluationError } from './tool-group-evaluation-authority.js'
 import { evaluationSuite, evaluationSuites, assertPinnedEvaluationSuite } from './tool-group-evaluation-suites.js'
 import { executeClaimedToolGroupEvaluation } from './tool-group-evaluation-execution.js'
 import { createEvaluationCampaign, readEvaluationCampaign, campaignRecord, attemptRecord,
   listEvaluationCampaigns,
   claimEvaluationAttempt, readEvaluationAttempt, writeEvaluationAttempt } from './tool-group-evaluation-campaign-store.js'
-import { resolveRuntimeSourceRevision } from '../lib/runtime-source-revision.js'
+import { requireCampaignRevision, prepareToolGroupEvaluationCampaign, campaignFundingContext,
+  assertToolGroupCampaignSpendReady } from './tool-group-campaign-funding.js'
 
 const authority = (deps: ToolGroupEvaluationDeps, actor: AuthorizedActionContext, spend = false) =>
   requireToolGroupEvaluationAuthority({ ...deps, actor, baseUrl: deps.config.baseUrl, spend })
-const spendReady = (deps: ToolGroupEvaluationDeps, scope: ReturnType<typeof toolGroupEvaluationScope>,
-  lineage: ToolGroupEvaluationLineage) => {
-  if (!resolveRuntimeSourceRevision({ NESSIE_SOURCE_REVISION: deps.sourceRevision ?? undefined })) {
-    throw new ToolGroupEvaluationError('EVALUATION_SOURCE_REVISION_UNAVAILABLE',
-      'The active runtime revision could not be verified.', 503)
-  }
-  if (!deps.assertCampaignSpendReady) throw new ToolGroupEvaluationError('EVALUATION_SPEND_READINESS_UNAVAILABLE',
-    'Evaluation expenditure could not be verified.', 503)
-  return deps.assertCampaignSpendReady(scope, lineage)
-}
 const checkCampaignBudget = async (deps: ToolGroupEvaluationDeps, actor: AuthorizedActionContext) => {
-  const result = await (deps.budget ?? checkBudget)(deps.prisma, actor.tenant, { isHuman: true })
+  const result = await (deps.budget ?? checkBudget)(deps.prisma,
+    { ...actor.tenant, projectId: undefined }, { isHuman: true })
   if (result.action === 'block') throw new ToolGroupEvaluationError('EVALUATION_BUDGET_BLOCKED', result.reason, 402)
 }
 export const listToolGroupEvaluationSuites = async (deps: ToolGroupEvaluationDeps, actor: AuthorizedActionContext) => {
@@ -47,6 +38,7 @@ export const listToolGroupEvaluationCampaigns = async (deps: ToolGroupEvaluation
 export const createToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluationDeps,
   actor: AuthorizedActionContext, received: unknown) => {
   const body = ToolGroupEvaluationCampaignCreateSchema.parse(received)
+  requireCampaignRevision(deps)
   const admitted = await authority(deps, actor, true)
   const suite = evaluationSuite(deps, body.suiteId)
   const plannedSelectors = body.trialIds.map(id => {
@@ -63,9 +55,10 @@ export const createToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluatio
       requestHeaders: admitted.headers })
   }
   await checkCampaignBudget(deps, actor)
-  await spendReady(deps, admitted.scope, body.lineage)
-  return campaignRecord(await createEvaluationCampaign(deps.prisma, admitted.scope, { manifest: suite.manifest,
-    plannedSelectors, lineage: body.lineage, sourceRevision: deps.sourceRevision ?? null }))
+  const campaign = await createEvaluationCampaign(deps.prisma, admitted.scope, { manifest: suite.manifest,
+    plannedSelectors, lineage: body.lineage, sourceRevision: deps.sourceRevision ?? null,
+    creditBudgetIntent: body.creditBudgetIntent })
+  return prepareToolGroupEvaluationCampaign(deps, actor, campaign.id)
 }
 export const getToolGroupEvaluationAttempt = async (deps: ToolGroupEvaluationDeps,
   actor: AuthorizedActionContext, campaignId: string, trialId: string) => {
@@ -99,15 +92,21 @@ export const runToolGroupEvaluationCampaignTrial = async (deps: ToolGroupEvaluat
     actingUserId: admitted.scope.createdByUserId, provider: trial.profile.serviceId, model: trial.profile.modelName,
     requestHeaders: spending.headers })
   await checkCampaignBudget(deps, actor)
-  const lineage = campaignRecord(campaign).lineage
-  await spendReady(deps, admitted.scope, lineage)
+  await assertToolGroupCampaignSpendReady(deps, await campaignFundingContext(deps, actor, admitted.scope,
+    campaignId, { stage: 'attempt', trialId }))
   const claim = await claimEvaluationAttempt(deps.prisma, admitted.scope, campaign, selector,
     deps.sourceRevision ?? null)
   if (!claim.claimed) return attemptRecord(claim.row)
   await executeClaimedToolGroupEvaluation(deps, actor, { selector, trial, executionId: claim.row.id,
-    campaignId, scope: admitted.scope, settings: suite.manifest.settings, evaluate: deps.evaluate ?? suite.evaluate,
+    campaignId, billingRunId: campaign.id, scope: admitted.scope, settings: suite.manifest.settings,
+    evaluate: deps.evaluate ?? suite.evaluate,
     persist: data => writeEvaluationAttempt(deps.prisma, claim.row, data),
-    beforeDispatch: () => spendReady(deps, admitted.scope, lineage),
+    beforeDispatch: async request => assertToolGroupCampaignSpendReady(deps, await campaignFundingContext(
+      deps, { ...actor, actionContext: { ...actor.actionContext,
+        requestId: request.requestId!, correlationId: actor.actionContext.requestId } }, admitted.scope, campaignId,
+      { stage: 'turn', trialId, attemptId: claim.row.id,
+        turn: { requestId: request.requestId!, service: trial.profile.serviceId, model: trial.profile.modelName,
+          maxOutputTokens: request.maxOutputTokens! } })),
   })
   return attemptRecord(await readEvaluationAttempt(deps.prisma, admitted.scope, campaignId, trialId))
 }

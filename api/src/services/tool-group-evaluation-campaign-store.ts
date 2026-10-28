@@ -3,9 +3,10 @@ import { ToolGroupEvaluationCampaignSchema, ToolGroupEvaluationAttemptSchema, To
   ToolGroupEvaluationCampaignParamsSchema,
   buildPage, decodeKeysetCursor, resolvePageLimit,
   type ToolGroupEvaluationLineage, type ToolGroupEvaluationSelector,
-  type ToolGroupEvaluationSuite, type ToolGroupEvaluationCampaignListQuery } from '@nessie/schemas'
+  type ToolGroupEvaluationSuite, type ToolGroupEvaluationCampaignListQuery, type RunCreditBudgetIntent } from '@nessie/schemas'
 import { ToolGroupEvaluationError, type toolGroupEvaluationScope } from './tool-group-evaluation-authority.js'
 import { evaluationJson } from './tool-group-evaluation-store.js'
+import { captureCampaignBillingOrigin } from './tool-group-campaign-origin.js'
 import type { EvaluationReceiptWrite } from './tool-group-evaluation-execution.js'
 
 type Scope = Pick<ReturnType<typeof toolGroupEvaluationScope>, 'organizationId' | 'teamId' | 'createdByUserId'>
@@ -13,11 +14,18 @@ type Database = PrismaClient | Prisma.TransactionClient
 const scopeColumns = ({ organizationId, teamId, createdByUserId }: Scope) => ({
   organizationId, teamId, createdByUserId,
 })
+const fundingRecord = (row: Pick<ToolGroupEvaluationCampaign,
+  'fundingState' | 'fundingReceipt' | 'fundingFailureCode'>) => {
+  const receipt = row.fundingReceipt as { policyId?: string; policyVersion?: number } | null
+  return { state: row.fundingState, policyId: receipt?.policyId ?? null,
+    policyVersion: receipt?.policyVersion ?? null, failureCode: row.fundingFailureCode }
+}
 export const campaignRecord = (row: ToolGroupEvaluationCampaign) => {
   const manifest: Partial<ToolGroupEvaluationSuite> = { ...row.manifest as unknown as ToolGroupEvaluationSuite }
   delete manifest.trials
   return ToolGroupEvaluationCampaignSchema.parse({
     ...manifest, campaignId: row.id, lineage: row.lineage,
+    creditBudgetIntent: row.creditBudgetIntent, funding: fundingRecord(row),
     sourceRevision: row.sourceRevision, plannedSelectors: row.plannedSelectors, createdAt: row.createdAt.toISOString(),
   })
 }
@@ -57,13 +65,15 @@ export const listEvaluationCampaigns = async (prisma: PrismaClient, scope: Scope
     prisma.toolGroupEvaluationCampaign.findMany({ where: { AND: [scopeColumns(scope), boundary] },
       orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }], take: limit + 1,
       select: { id: true, suiteId: true, bankHash: true, lineage: true, sourceRevision: true,
-        createdAt: true, plannedSelectors: true } }),
+        createdAt: true, plannedSelectors: true, fundingState: true, fundingReceipt: true,
+        fundingFailureCode: true } }),
   ], { isolationLevel: 'RepeatableRead' })
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
   return { data: page.data.map(row => ToolGroupEvaluationCampaignSummarySchema.parse({
     campaignId: row.id, suiteId: row.suiteId, bankHash: row.bankHash, lineage: row.lineage,
     sourceRevision: row.sourceRevision, createdAt: row.createdAt.toISOString(),
     plannedTrialCount: Array.isArray(row.plannedSelectors) ? row.plannedSelectors.length : 0,
+    funding: fundingRecord(row),
   })), meta: page.meta }
 }
 const validateLineage = async (db: Database, scope: Scope, lineage: ToolGroupEvaluationLineage) => {
@@ -82,17 +92,22 @@ const validateLineage = async (db: Database, scope: Scope, lineage: ToolGroupEva
     }
   } else await readEvaluationCampaign(db, scope, lineage.campaignId)
 }
-export const createEvaluationCampaign = (prisma: PrismaClient, scope: Scope, input: {
+export const createEvaluationCampaign = (prisma: PrismaClient,
+  scope: ReturnType<typeof toolGroupEvaluationScope>, input: {
   manifest: ToolGroupEvaluationSuite; lineage: ToolGroupEvaluationLineage
   plannedSelectors: ToolGroupEvaluationSelector[]; sourceRevision: string | null
+  creditBudgetIntent: RunCreditBudgetIntent
 }) => prisma.$transaction(async tx => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`evaluation-lineage:${scope.organizationId}:${scope.teamId}`}, 0))`
   await validateLineage(tx, scope, input.lineage)
-  return tx.toolGroupEvaluationCampaign.create({ data: { ...scopeColumns(scope),
+  const campaign = await tx.toolGroupEvaluationCampaign.create({ data: { ...scopeColumns(scope),
     suiteId: input.manifest.suiteId, bankHash: input.manifest.bankHash,
     manifest: evaluationJson(input.manifest), lineage: evaluationJson(input.lineage),
     plannedSelectors: evaluationJson(input.plannedSelectors), sourceRevision: input.sourceRevision,
+    creditBudgetIntent: evaluationJson(input.creditBudgetIntent),
   } })
+  await captureCampaignBillingOrigin(tx, campaign, scope)
+  return campaign
 })
 /** Unique campaign/trial claim is permanent: no lease, timeout reclaim, mutation or redispatch. */
 export const claimEvaluationAttempt = async (prisma: PrismaClient, scope: Scope,

@@ -69,7 +69,7 @@ test('HTTP plan never spends; a fixed trial and readback return the same private
   assert.equal(plan.json().data.mode, 'PLAN_ONLY')
   assert.equal(f.calls.length, 0)
   const created = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/campaigns',
-    payload: { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId] } })
+    payload: { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' } } })
   assert.equal(created.statusCode, 200, created.body)
   const campaignId = created.json().data.campaignId as string
   const recovered = await f.app.inject({ method: 'GET', url: '/api/inference/tool-group-evaluations/campaigns?limit=1' })
@@ -101,7 +101,7 @@ test('typed Ledger credit refusal is a 402 before a claim; a generic provider fa
     throw new ProviderHttpError('Fixture credit refusal', { statusCode: 402, creditRefusal: 'ledger' })
   } })
   const response = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/campaigns',
-    payload: { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId] } })
+    payload: { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' } } })
   assert.equal(response.statusCode, 402, response.body)
   assert.equal(response.json().error.code, 'CREDITS_EXHAUSTED')
   assert.equal(f.rows.length, 0)

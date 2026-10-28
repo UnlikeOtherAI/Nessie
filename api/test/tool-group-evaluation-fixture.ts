@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import type { ToolGroupEvaluationTrial, ToolGroupEvaluationCampaign } from '@prisma/client'
+import type { ToolGroupEvaluationTrial, ToolGroupEvaluationCampaign, RunBillingOrigin } from '@prisma/client'
 import { ModelConfigSchema } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { InferenceRequest, LedgerAttribution, LedgerInvocation, ModelProviderConfig,
   ProviderToolCall, ProviderProtocolCaptureEvent } from '@nessie/runtime'
 import { evaluateToolGroupTrial, validateToolGroupTrialSelector, getToolGroupEvaluationManifest } from '@nessie/worker/tool-groups'
 import { createToolGroupEvaluationCampaign, runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
+import type { CampaignFundingContext, CampaignPolicyReceipt } from '../src/services/tool-group-campaign-funding-types.js'
 import type { ToolGroupEvaluationSelector } from '@nessie/schemas'
 import type { ToolGroupEvaluationDeps } from '../src/services/tool-group-evaluation.js'
 
@@ -20,6 +21,7 @@ export const evaluationFixture = () => {
   const rows: Array<ToolGroupEvaluationTrial & { campaignId: string; selector: ToolGroupEvaluationSelector }> = []
   const legacyRows: ToolGroupEvaluationTrial[] = []
   const campaigns: ToolGroupEvaluationCampaign[] = []
+  const origins: RunBillingOrigin[] = []
   const signed: LedgerAttribution[] = [], usage: LedgerAttribution[] = []
   const persistedInvocations: LedgerInvocation[] = []
   const configs: ModelProviderConfig[] = [], calls: InferenceRequest[] = []
@@ -57,11 +59,35 @@ export const evaluationFixture = () => {
           project: { organization: { externalOrgId: identity.organizationId } } } : null },
     fixtureCampaignId: null as string | null,
     $executeRaw: async () => 1,
-    $transaction: async (operation: ((tx: unknown) => Promise<unknown>) | Array<Promise<unknown>>) =>
-      Array.isArray(operation) ? Promise.all(operation) : operation(prisma),
+    $transaction: async (operation: ((tx: unknown) => Promise<unknown>) | Array<Promise<unknown>>) => {
+      if (Array.isArray(operation)) return Promise.all(operation)
+      const saved = { campaigns: structuredClone(campaigns), origins: structuredClone(origins) }
+      try { return await operation(prisma) } catch (error) {
+        campaigns.splice(0, campaigns.length, ...saved.campaigns)
+        origins.splice(0, origins.length, ...saved.origins)
+        throw error
+      }
+    },
+    runBillingOrigin: {
+      findUnique: async ({ where }: { where: { runId: string } }) =>
+        origins.find(row => row.runId === where.runId) ?? null,
+      createMany: async ({ data }: { data: RunBillingOrigin[] }) => {
+        if (origins.some(row => row.runId === data[0]!.runId)) return { count: 0 }
+        origins.push(data[0]!)
+        return { count: 1 }
+      },
+    },
     toolGroupEvaluationCampaign: {
       findFirst: async ({ where }: { where: Record<string, unknown> }) => campaigns.find(row =>
         Object.entries(where).every(([key, value]) => row[key as keyof ToolGroupEvaluationCampaign] === value)) ?? null,
+      updateMany: async ({ where, data }: {
+        where: Record<string, unknown>; data: Partial<ToolGroupEvaluationCampaign>
+      }) => {
+        const row = campaigns.find(candidate => matchesCampaign(candidate, where))
+        if (!row) return { count: 0 }
+        Object.assign(row, data)
+        return { count: 1 }
+      },
       count: async ({ where }: { where: Record<string, unknown> }) =>
         campaigns.filter(row => matchesCampaign(row, where)).length,
       findMany: async ({ where, orderBy, take }: { where: Record<string, unknown>;
@@ -71,10 +97,12 @@ export const evaluationFixture = () => {
           const compared = byDate || left.id.localeCompare(right.id)
           return orderBy[0]!.createdAt === 'asc' ? compared : -compared
         }).slice(0, take),
-      create: async ({ data }: { data: Omit<ToolGroupEvaluationCampaign, 'id' | 'createdAt'> }) => {
+      create: async ({ data }: { data: Omit<ToolGroupEvaluationCampaign,
+        'id' | 'createdAt' | 'fundingState' | 'fundingReceipt' | 'fundingFailureCode' | 'fundingPreparationId'> }) => {
         assert.deepEqual(Object.keys(data).sort(), ['organizationId', 'teamId', 'createdByUserId', 'suiteId',
-          'bankHash', 'manifest', 'lineage', 'plannedSelectors', 'sourceRevision'].sort())
-        const row = { ...data, id: randomUUID(), createdAt: new Date() }
+          'bankHash', 'manifest', 'lineage', 'plannedSelectors', 'sourceRevision', 'creditBudgetIntent'].sort())
+        const row = { fundingState: 'held', fundingReceipt: null, fundingFailureCode: null,
+          fundingPreparationId: null, ...data, id: randomUUID(), createdAt: new Date() }
         campaigns.push(row)
         return row
       },
@@ -120,7 +148,11 @@ export const evaluationFixture = () => {
       baseUrl: `${(process.env.LEDGER_PUBLIC_URL ?? 'https://ledger.unlikeotherai.com').replace(/\/$/, '')}/v1/deepseek`,
       apiKey: 'fixture-key', backends: ['https://unused.example'] }),
     sourceRevision: '584a5d1a68e7011949a5d0dcb15c031ab8a48c93',
-    assertCampaignSpendReady: async () => {},
+    prepareCampaignFunding: async context => fixtureCampaignPolicyReceipt(context),
+    assertCampaignSpendReady: async context => fixtureCampaignPolicyReceipt(context),
+    campaignBudgetClient: { register: async () => {},
+      list: async () => { throw new Error('Fixture canonical authority unavailable') },
+      put: async () => { throw new Error('Fixture must not write a live policy') } },
     suites: () => {
       const manifest = getToolGroupEvaluationManifest()
       const { bankHash, caseBankHash, catalogueHash, protocol, settings, models } = manifest
@@ -178,7 +210,8 @@ export const evaluationFixture = () => {
     const { bankHash, caseId, variantId, modelPreset, repeat, trialId } = trial
     return { bankHash, caseId, variantId, modelPreset, repeat, trialId }
   }
-  return { deps, actor, rows, legacyRows, campaigns, signed, usage, persistedInvocations, configs, calls, selector,
+  return { deps, actor, rows, legacyRows, campaigns, origins, signed, usage, persistedInvocations,
+    configs, calls, selector,
     revoke: () => { revoked = true }, unavailable: () => { available = false },
     failJournal: () => { failJournal = true }, failUsage: () => { failUsage = true },
     providerError: (error: Error) => { providerError = error },
@@ -200,8 +233,21 @@ export const runFixtureToolGroupEvaluation = async (deps: ToolGroupEvaluationDep
   if (!fixture.fixtureCampaignId) {
     const campaign = await createToolGroupEvaluationCampaign(deps, actor, {
       suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [selector.trialId],
+      creditBudgetIntent: { limitCredits: '100' },
     })
     fixture.fixtureCampaignId = campaign.campaignId
   }
   return runToolGroupEvaluationCampaignTrial(deps, actor, fixture.fixtureCampaignId, { trialId: selector.trialId })
 }
+
+
+export const fixtureCampaignPolicyReceipt = (context: CampaignFundingContext): CampaignPolicyReceipt => ({
+  product: 'nessie', organizationId: context.origin.uoaOrgId, teamId: context.origin.uoaTeamId,
+  runId: context.campaign.id, bornAt: context.campaign.createdAt.toISOString(),
+  ownerSubject: context.origin.ownerSubject, budgetRunId: context.root.runId,
+  rootBornAt: context.root.admittedAt.toISOString(), rootOwnerSubject: context.root.ownerSubject,
+  limitCredits: (context.campaign.creditBudgetIntent as { limitCredits: string }).limitCredits,
+  policyId: `cbp_${context.campaign.id}`, policyVersion: 1,
+  rootLimitCredits: (context.rootCampaign.creditBudgetIntent as { limitCredits: string }).limitCredits,
+  rootPolicyId: `cbp_${context.root.runId}`, rootPolicyVersion: 1,
+})

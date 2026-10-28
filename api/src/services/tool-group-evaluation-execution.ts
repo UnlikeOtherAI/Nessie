@@ -2,12 +2,13 @@ import type { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext, ToolGroupEvaluationSelector } from '@nessie/schemas'
 import { checkBudget, createInferenceService, recordInferenceUsage, isCreditsExhaustedError,
   LedgerIdentityError, sanitizeUoaAuthorityFailure,
-  type LedgerInvocation, type ProviderProtocolCapture, type ProviderProtocolCaptureEvent, type UoaAuthorityFailure } from '@nessie/runtime'
+  type LedgerInvocation, type InferenceRequest, type ProviderProtocolCapture, type ProviderProtocolCaptureEvent, type UoaAuthorityFailure } from '@nessie/runtime'
 import { assertAgentModelSelection } from '@nessie/team-admin'
 import { evaluateToolGroupTrial, type ToolGroupInferenceEvent } from '@nessie/worker/tool-groups'
 import { requireToolGroupEvaluationAuthority, ToolGroupEvaluationError,
   type toolGroupEvaluationScope } from './tool-group-evaluation-authority.js'
 import { evaluationJson } from './tool-group-evaluation-store.js'
+import type { CampaignPolicyReceipt } from './tool-group-campaign-funding-types.js'
 import type { ToolGroupEvaluationDeps } from './tool-group-evaluation.js'
 
 export type EvaluationReceiptWrite = Pick<Prisma.ToolGroupEvaluationTrialUpdateManyMutationInput,
@@ -15,6 +16,7 @@ export type EvaluationReceiptWrite = Pick<Prisma.ToolGroupEvaluationTrialUpdateM
 export type EvaluationJournalEvent = ToolGroupInferenceEvent | {
   type: 'inference_attempted' | 'inference_admitted' | 'dispatch_started' | 'usage_recorded' | 'usage_unknown'
   executionId: string; trialId: string; requestId: string; at: string
+  fundingPolicy?: Pick<CampaignPolicyReceipt, 'policyId' | 'policyVersion' | 'runId' | 'budgetRunId'>
 } | {
   type: 'provider_protocol_capture'; executionId: string; trialId: string; requestId: string
   event: ProviderProtocolCaptureEvent
@@ -27,7 +29,8 @@ export type EvaluationExecution = {
   settings: { maxTurns: number; maxOutputTokens: number; maxTotalOutputTokens: number; reasoningEffort: string }
   evaluate: typeof evaluateToolGroupTrial
   persist: (data: EvaluationReceiptWrite) => Promise<void>
-  beforeDispatch?: () => Promise<void>
+  billingRunId: string
+  beforeDispatch: (request: InferenceRequest) => Promise<CampaignPolicyReceipt>
   campaignId?: string
 }
 
@@ -37,6 +40,7 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
   const { selector, executionId, scope, trial, persist } = input
   const authority = (currentActor: AuthorizedActionContext) => requireToolGroupEvaluationAuthority({
     ...deps, actor: currentActor, baseUrl: deps.config.baseUrl, spend: true,
+    billingExecution: { runId: input.billingRunId },
   })
   const journal: EvaluationJournalEvent[] = []
   const invocationIds = new Set<string>()
@@ -66,8 +70,9 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
     toolCallingMode: string; supportsStreaming: boolean }> = []
   const boundary = async (type: Exclude<EvaluationJournalEvent['type'],
     'inference_started' | 'inference_finished' | 'provider_protocol_capture'>,
-    requestId: string) => {
-    journal.push({ type, executionId, trialId: selector.trialId, requestId, at: new Date().toISOString() })
+    requestId: string, fundingPolicy?: Pick<CampaignPolicyReceipt, 'policyId' | 'policyVersion' | 'runId' | 'budgetRunId'>) => {
+    journal.push({ type, executionId, trialId: selector.trialId, requestId, at: new Date().toISOString(),
+      ...(fundingPolicy ? { fundingPolicy } : {}) })
     try { await persist({ journal: evaluationJson(journal) }) } catch (error) {
       captureFailure('journal', error, 'EVALUATION_JOURNAL_UNSETTLED')
       throw error
@@ -132,7 +137,8 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
           throw error
         }
         let current: Awaited<ReturnType<typeof authority>>
-        const turnActor: AuthorizedActionContext = { ...actor, actionContext: { ...actor.actionContext,
+        const turnActor: AuthorizedActionContext = { ...actor, tenant: { ...actor.tenant, projectId: undefined },
+          actionContext: { ...actor.actionContext,
           requestId: request.requestId!, correlationId: actor.actionContext.requestId } }
         await boundary('inference_attempted', request.requestId!)
         try { current = await authority(turnActor) } catch (error) {
@@ -141,7 +147,8 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
         }
         const active = client!
         try {
-          const currentBudget = await (deps.budget ?? checkBudget)(deps.prisma, actor.tenant, { isHuman: true })
+          const currentBudget = await (deps.budget ?? checkBudget)(deps.prisma,
+            { ...actor.tenant, projectId: undefined }, { isHuman: true })
           if (currentBudget.action === 'block') {
             throw new ToolGroupEvaluationError('EVALUATION_BUDGET_BLOCKED', currentBudget.reason, 402)
           }
@@ -159,11 +166,13 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
             requestHeaders: current.headers,
           })
         } catch (error) { captureFailure('model', error, 'EVALUATION_MODEL_UNAVAILABLE'); throw error }
-        try { await input.beforeDispatch?.() } catch (error) {
+        let funding: CampaignPolicyReceipt
+        try { funding = await input.beforeDispatch(request) } catch (error) {
           captureFailure('usage', error, 'EVALUATION_SPEND_READINESS_UNAVAILABLE')
           throw error
         }
-        await boundary('inference_admitted', request.requestId!)
+        await boundary('inference_admitted', request.requestId!, { policyId: funding.policyId,
+          policyVersion: funding.policyVersion, runId: funding.runId, budgetRunId: funding.budgetRunId })
         await boundary('dispatch_started', request.requestId!)
         protocolCapture.dispatches += 1
         const providerProtocolCapture: ProviderProtocolCapture = {
