@@ -81,7 +81,7 @@ const hostServer = createServer((request, response) => {
   }
   if (request.url === '/sponsored') {
     response.setHeader('content-type', 'text/html')
-    response.end(`<!doctype html><html lang="en"><title>Authenticated product</title><body>
+    response.end(`<!doctype html><html lang="en"><title>Authenticated product</title><style>body > * { container-type: inline-size }</style><body>
       <h1>Current Team page</h1><button id="counter" onclick="this.dataset.count='1'">Press counter</button>
       <script>window.nativeTools=new Map();Object.defineProperty(document,'modelContext',{value:{
         registerTool:async(tool,options)=>{nativeTools.set(tool.name,tool);
