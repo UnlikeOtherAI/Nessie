@@ -78,8 +78,12 @@ if (!values.run) {
   const service = createInferenceService({ ...config, baseUrl, apiKey })
   try {
     for (const { scenario, variant, repeat } of plan.slice(0, limit)) {
+      let adapterCapabilities: { model: string; toolCallingMode: string; supportsStreaming: boolean } | null = null
       const result = await probeGroup({ scenario, variant, expectedModel: config.modelName,
         infer: async request => {
+          const { effectiveSnapshot } = await service.getCapabilities(config.modelName)
+          adapterCapabilities = { model: effectiveSnapshot.model, toolCallingMode: effectiveSnapshot.toolCallingMode,
+            supportsStreaming: effectiveSnapshot.supportsStreaming }
           if (!service.stream) return service.run(request)
           const stream = service.stream(request)
           let next = await stream.next()
@@ -92,6 +96,7 @@ if (!values.run) {
         configuredModel: config.modelName, ...result,
         requestedSettings: { reasoningEffort: 'medium', maxOutputTokens: 2048, maxTurns: 8 },
         enforcedProviderSettings: 'UNKNOWN', fixtureVersion: 1, skillBodies: 'NONE',
+        adapterCapabilities, providerWireExposure: 'NOT_CAPTURED',
         invocations: result.invocations.map(invocation => ({ invocationId: invocation.invocationId,
           requestId: invocation.requestId, provider: invocation.provider, model: invocation.model,
           usage: invocation.usage, latencyMs: invocation.latencyMs, finishReason: invocation.finishReason,

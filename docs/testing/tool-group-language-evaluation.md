@@ -163,6 +163,10 @@ Record each layer independently:
    merely because the correct group was opened. The runner stops at the first
    active operation choice or capability-worker handoff. Keep a handoff distinct
    from an operation selected by the main model; it is not worker execution.
+   Schema snapshots are the pre-adapter projection; they do not prove what a
+   provider received. The opt-in runner records the resolved tool-calling mode
+   so unsupported or translated tool support remains visible. Actual wire
+   exposure is `NOT_CAPTURED` and requires separate adapter evidence.
 3. **Synthetic invocation, if the runner attempts it:** retain the exact call,
    schema validation result, target arguments and intercepted receipt. Report
    this separately from schema selection. Do not award a call that was only
