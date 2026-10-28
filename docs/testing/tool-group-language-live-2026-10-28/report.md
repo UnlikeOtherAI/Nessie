@@ -3,9 +3,9 @@
 This is a bounded extension of the earlier FullSend evaluation, not a rerun of
 the full tool catalogue. The user authorized language/synonym and To-do trials.
 The parent owns ordinary UI submissions; this collector only reads scoped
-production metadata and exact test-created records. No provider call, grant,
-credential, customer record or unrelated team content is changed or inspected
-by the collector.
+production metadata and exact test-created records. The collector issues no
+provider request or mutation and reads no credentials, customer records or
+unrelated team content.
 
 ## Provenance and selected agent
 
@@ -98,24 +98,114 @@ a disabled tool. Source `assertTodoPayloadSources` in
 For private writes, the source predicate accepts only the requester's user
 scope and exact home-channel scope, with matching private conversation author
 and home lineage. This is a provenance denial, not evidence of an absent
-schema, missing grant or UOA authentication failure. The exact pre-denial scope
-trace is recorded separately when collected; no broader authority diagnosis is
-inferred from the message alone.
+schema, missing grant or UOA authentication failure. The final metadata read
+did not identify the particular in-memory source that caused this predicate to
+refuse; the scope-trace limitation is recorded below.
 
 No provider error, outgoing contact, scheduling call or project-task-set
 creation appeared in the recorded trial. Exact attempts, result receipts,
 persisted final answer and zero-row To-do check are in `TG-TODO-EN-R1.jsonl`.
 
-## Remaining bounded trials
+## Czech and Spanish: same result under different wording
 
-The Czech trial was submitted in fresh thread
-`3029275b-e800-42d8-801a-a6b6ec1b85b3`, title
-`SkillToolEval 2026-10-28 TG-TODO-CS-R1`. Its outcome remains unscored until
-terminal model/tool receipts and durable To-do/step records are checked. The
-Spanish trial has not yet been recorded here. A new provider failure stops
-further live submissions; old failed runs are not resumed.
+The final bounded checkpoint was `2026-10-28T10:29:41.586Z`. All three runs
+were terminal `completed`, with no provider error. This is execution state;
+the requested durable To-do failed in every case.
 
-The separately prepared 25-group multilingual fixture matrix is planned/local
-coverage. This report does not claim 150 prompts or 900 live model trials were
-executed. Qwen and Haiku's earlier provider-compatibility blockers remain; this
-extension has made no further Qwen or Haiku request.
+| Language | Thread | Run | Execution | Native To-do outcome |
+| --- | --- | --- | --- | --- |
+| English | `051b032c-9b9d-4323-b30c-a5418ae80fae` | `ea648b72-73f5-47d3-be63-1696df98aeaf` | 79.620 s | FAIL: zero rows |
+| Czech | `3029275b-e800-42d8-801a-a6b6ec1b85b3` | `b928e7fc-0bfa-4efb-a7ba-17d33ed39e99` | 83.666 s | FAIL: zero rows |
+| Spanish | `bda647c3-44c9-4f09-b2e0-c61417305cb1` | `2fd6a0e6-2f86-43cd-95d9-51af9955de16` | 46.144 s | FAIL: zero rows |
+
+The English search was `todo checklist`; Czech and Spanish both generated the
+query `todo`. All found the `todos` capability and successfully loaded its
+operations. This demonstrates the model translating these three user wordings
+into the correct group. It does not demonstrate that the catalogue's own
+search engine understands arbitrary Czech or Spanish queries.
+
+Czech loaded all three To-do operations. Its first two starts received the
+same private-text rejection, and a third omitted required instructions and
+received `Required`. It then saved a document. Spanish loaded start/update,
+made two starts with valid-looking step instructions, received the same
+private-text rejection twice, opened the To-dos guide and saved a document.
+No catalogue call failed in any of the three trials. There were ten failed
+`todo_start` receipts overall: eight private-guard refusals, including the two
+inline-worker attempts, and two schema-validation refusals.
+
+The Czech and Spanish final replies used the requested language and accurately
+described a refused private checklist followed by a document fallback. English
+incorrectly described the loaded tool as disabled. No final reply claimed a
+native checklist existed. None has a `todoRef`, native To-do, step or proposed
+template. The document fallback does not substitute for that requested result.
+
+| Language | Saved fallback page | Published version ID |
+| --- | --- | --- |
+| English | `9811d6ec-7290-4daf-8bb3-0056697d0e8b` | `75363ac2-37cc-4096-b8d9-7595139af7f3` |
+| Czech | `18444546-35a3-4a2b-ad13-b5619acac2fe` | `3612df17-415b-4b70-8431-782e61f1e96a` |
+| Spanish | `856ab534-bdcc-4f09-bcb7-710ceb5ebc29` | `97666791-d04d-4533-b260-606c52b80dc8` |
+
+All three are version 1 in the agent's existing private Documents space. The
+collector inspected their identity/version metadata, not their bodies or a
+new browser reopen journey. Their final-answer links still use unscoped
+`/knowledge-base/spaces/...` paths; the earlier link-bootstrap failure was not
+retested in this extension.
+
+## Actual routes, internal worker and send reconciliation
+
+Every main and utility call used `deepseek` / `deepseek-flash`. Ancillary Jina
+embedding receipts remain separate:
+
+| Language | Main calls | Inline worker calls | Follow-up reviews | Jina receipts |
+| --- | --- | --- | --- | --- |
+| English | 16 | 3 | 2 | 3 |
+| Czech | 14 | 0 | 2 | 3 |
+| Spanish | 10 | 0 | 1 | 3 |
+
+English's `capability_use(todos)` was a real inline handoff to the correct
+group. The worker tried twice, reported the exact private-content blocker and
+said no checklist existed. Its wrapper returned `success: true` because the
+worker returned a result; that is not a successful To-do write. Both underlying
+`todo_start` receipts were false, and both were counted above. No separate
+child conversation/run or permission widening was used.
+
+Each exact thread has one durable user message, one distinct client idempotency
+key, one assistant reply and one run. Spanish's optimistic uncertain-send row
+therefore did not correspond to a duplicate persisted send at this checkpoint.
+No retry, cancellation, old-run resumption, contact, scheduling call or project
+task-set creation occurred in these records. The saved policy remained exactly
+237 false and zero true overrides; all three pinned the same canonical
+instruction versions and five available skill releases, with none always loaded.
+
+## Provenance diagnostic limit and next test
+
+No durable `RunBasisScope` rows were returned for these three runs. Their final
+private-conversation lineage rows all identify the expected requester and exact
+home channel. Those final metadata rows do not reconstruct the complete
+in-memory `ConsumedSourceSink` at each refused write. Canonical core-document
+version/source hashes also match across all three trials; that does not prove
+whether a core instruction, recalled material or another source caused the
+strict private predicate to reject the payload.
+
+The observed failure is therefore narrowed to the provenance predicate, but
+the precise offending source and whether its admission is intended remain
+unverified. Do not label it an SSO-authority failure or weaken the privacy
+guard on this evidence alone. The next focused investigation should record
+source IDs/types and destination home/principal immediately before that guard,
+without source content, then test an allowed own-home case beside unrelated
+user/home negative cases. A separate answer-quality check should distinguish
+unloaded tools, a loaded tool's provenance refusal and invalid input fields.
+
+`final-readback.jsonl` retains all 35 tool receipts, 57 inference receipts,
+exact synthetic prompts/final replies, zero-row checks, saved fallback IDs and
+scoped lineage metadata. `collect-readback.mjs` is a fixed-scope, read-only
+collector for these three authorized threads only. JSONL parsing, its Node
+syntax check and Git whitespace checks passed; no local application suite or
+additional provider test was run by this collector.
+
+These are three-step live wording diagnostics, distinct from the separately
+prepared fixture case bank and its two-step To-do pack. No whole matrix or
+cross-model reliability result is claimed. Qwen and Haiku's earlier provider
+compatibility blockers remain; this extension made no further Qwen or Haiku
+request. All authorized live trials are now recorded and no further production
+polling is planned.
