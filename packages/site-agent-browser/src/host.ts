@@ -37,7 +37,8 @@ export type SiteAgentHostHandle = {
   registerCapabilities: (rootElement: HTMLElement,
     definitions: readonly SiteAgentCapabilityDefinition[]) => () => void
 }
-type Bootstrap = { installationPublicId: string; hostOrigin: string; frameOrigin: string; framePath: string; hostIdentity?: true }
+type Bootstrap = { installationPublicId: string; hostOrigin: string; frameOrigin: string; framePath: string
+  hostIdentity?: true }
 
 const bootstrap = async (
   options: SiteAgentHostOptions, document: Document, signal: AbortSignal,
@@ -61,7 +62,8 @@ const bootstrap = async (
     || typeof value.frameOrigin !== 'string' || typeof value.framePath !== 'string'
     || value.framePath !== `/site-agent/embed/${options.installationId}`) throw new Error('installation_refused')
   return { installationPublicId: options.installationId, hostOrigin: document.location.origin,
-    frameOrigin: exactEmbedOrigin(value.frameOrigin, local), framePath: value.framePath, ...(value.hostIdentity === true ? { hostIdentity: true } : {}) }
+    frameOrigin: exactEmbedOrigin(value.frameOrigin, local), framePath: value.framePath,
+    ...(value.hostIdentity === true ? { hostIdentity: true } : {}) }
 }
 
 const requestHostSession = async (endpointPath: string, installationId: string,

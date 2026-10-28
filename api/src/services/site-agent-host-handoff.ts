@@ -75,7 +75,9 @@ export const redeemSiteAgentHostHandoff = async (prisma: PrismaClient, publicId:
   const sponsor = AuthorizedActionContextSchema.parse(grant.sponsorOrigin)
   return AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: installation.agentId },
     tenant: { organizationId: installation.organizationId, teamId: installation.teamId }, actionContext: {
-      requestId, sessionId: digest(JSON.stringify([grant.id, grant.revision, row.externalSubjectRef, row.hostSessionRef])),
+      requestId, sessionId: digest(JSON.stringify([
+        grant.id, grant.revision, row.externalSubjectRef, row.hostSessionRef,
+      ])),
       purpose: 'site-agent.host', siteAgentHost: { authorizationId: grant.id, revision: grant.revision,
         externalSubjectRef: row.externalSubjectRef },
       billingOrigin: { userId: sponsor.actor.actorId, uoaIdentity: sponsor.actionContext.uoaIdentity },
