@@ -4588,7 +4588,7 @@ model OutcomeJobArtifact {
   @@map("outcome_job_artifacts")
 }
 
-/// Product-owned evaluation receipts. No prompt, endpoint, credentials or copied identity/profile data.
+/// Product-owned fixed-fixture receipts. No caller-authored prompts, endpoints, credentials or identity/profile copies.
 model ToolGroupEvaluationTrial {
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid

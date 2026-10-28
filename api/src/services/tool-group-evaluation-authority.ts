@@ -6,17 +6,21 @@ import { attributionFromActorContext, completeLedgerAttribution, isLedgerEndpoin
 
 import { hasActiveUserSession } from './refresh-session-management.js'
 import { isAuthSessionRevoked } from './auth-session-registry.js'
-import { authorizeUoaRequest } from './uoa-request-authorization.js'
+import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
 export class ToolGroupEvaluationError extends Error {
-  constructor(public readonly code: string, message: string, public readonly statusCode = 403) { super(message) }
+  constructor(public readonly code: string, message: string, public readonly statusCode = 403) {
+    super(message)
+    this.name = 'ToolGroupEvaluationError'
+  }
 }
 
 export const toolGroupEvaluationScope = (actor: AuthorizedActionContext) => {
   const { teamId, organizationId } = actor.tenant
   const { sessionId, uoaIdentity, agentCredentialId, effectiveUserId, billingOrigin } = actor.actionContext
   if (actor.actor.actorType !== 'user' || !isAdminActor(actor) || !isSelectedTeam(teamId) || !sessionId
-    || !uoaIdentity || uoaIdentity.tokenVersion === null || agentCredentialId || billingOrigin
+    || !uoaIdentity || !uoaIdentity.assuranceCredentialId || uoaIdentity.tokenVersion === null
+    || agentCredentialId || billingOrigin
     || (effectiveUserId && effectiveUserId !== actor.actor.actorId)) {
     throw new ToolGroupEvaluationError('EVALUATION_SESSION_REQUIRED', 'Use your own signed-in administrator session in a linked team.')
   }
@@ -26,9 +30,12 @@ export const toolGroupEvaluationScope = (actor: AuthorizedActionContext) => {
 /** A session is admitted again for every inference turn, including revocation and the exact selected team. */
 export const requireToolGroupEvaluationAuthority = async (input: {
   prisma: PrismaClient; actor: AuthorizedActionContext; baseUrl?: string
-  ledgerIdentity: LedgerIdentityService | null; authorize?: typeof authorizeUoaRequest; spend?: boolean
+  ledgerIdentity: LedgerIdentityService | null; authorize: typeof authorizeUoaRequest; spend?: boolean
 }) => {
   const scope = toolGroupEvaluationScope(input.actor)
+  if (typeof input.authorize !== 'function') {
+    throw new ToolGroupEvaluationError('EVALUATION_AUTHORITY_UNAVAILABLE', 'The instance authority resolver is unavailable.', 503)
+  }
   if (input.spend && (!input.ledgerIdentity || !isLedgerEndpoint(input.baseUrl))) {
     throw new ToolGroupEvaluationError('EVALUATION_LEDGER_REQUIRED', 'Signed Ledger inference is required.', 503)
   }
@@ -45,7 +52,7 @@ export const requireToolGroupEvaluationAuthority = async (input: {
     || team.project.organization.externalOrgId !== scope.identity.organizationId) {
     throw new ToolGroupEvaluationError('EVALUATION_TEAM_REQUIRED', 'The selected team is no longer available.')
   }
-  const live = await (input.authorize ?? authorizeUoaRequest)(scope.identity.organizationId, scope.identity)
+  const live = await input.authorize(scope.identity.organizationId, scope.identity)
   if (live.status === 'unavailable') {
     throw new ToolGroupEvaluationError('EVALUATION_AUTHORITY_UNAVAILABLE', 'Team access could not be verified.', 503)
   }
