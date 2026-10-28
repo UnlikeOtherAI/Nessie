@@ -40,6 +40,8 @@ const resultMatches = (selector: ToolGroupTrialSelector, result: ToolGroupTrialR
       && result.capabilityId === trial.capabilityId && result.language === trial.language
       && result.configuredModel === trial.profile.modelName && result.configuredService === trial.profile.serviceId
       && result.caseBankHash === trial.caseBankHash && result.catalogueHash === trial.catalogueHash
+      && result.fixtureSetup.hash === trial.fixtureSetup.hash && result.fixtureSetup.version === trial.fixtureSetup.version
+      && JSON.stringify(result.fixtureSetup.content) === JSON.stringify(trial.fixtureSetup.content)
       && result.taskExecution === 'NOT_RUN' && result.fullWorkerLoop === 'NOT_RUN'
       && result.realHandlerExecution === 'NOT_RUN'
   } catch { return false }

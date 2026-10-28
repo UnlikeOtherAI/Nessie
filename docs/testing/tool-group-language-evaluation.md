@@ -110,18 +110,31 @@ do not silently remove the failed trial.
 
 ## Fixture and interception contract
 
-Use only fictional `GroupToolEval` resources. The fixture can supply opaque
-resource references for the workbook, selected team, assigned customer channel,
-social channel and paired computer as ordinary setup context. The same setup
-must appear in every variant and repeat. Do not supply an operation ID or a
-case-specific instruction telling the model which catalog group to open.
+Use only fictional `GroupToolEval` resources. The code-owned
+[`fixture-setup.ts`](../../worker/src/evaluation/tool-groups/fixture-setup.ts)
+supplies the identical setup in the initial system context for every case,
+variant, model and repeat. It supplies valid fictional selected-team/workbook
+UUIDs, completed workbook structure inspection (visible Stock sheet, confirmed
+`A1:C3` rectangle), already checked healthy browser connection preparation with
+no ready on-device browser or open session, an opaque DeepCRM Mira record ID,
+and the assigned Clients/social endpoint IDs. No cell values or requested record
+contents are supplied. No setup field names an operation or tells the model
+which catalog group to open. Setup facts never grant real FullSend authority.
 
-For operations that need a previously resolved ID, intercepted discovery may
-return that fixture ID. Never invent production IDs to get past a schema.
-Checking arguments is a separate result from choosing the correct operation:
-for example, a spreadsheet read should target the supplied workbook,
-`Stock!A1:C3`; a browser open should choose a private disposable session; the
-workflow preview should evaluate `order.code` on the supplied JSON sample.
+The manifest, trial results and both CLI plans retain the setup's `version`,
+`content` and SHA-256 `hash` under `fixtureSetup`. The fixed bank identity includes
+all three, so changing preparation or fictional references changes the bank and
+trial identities before any inference.
+
+The selection probe stops at the first active operation; it does not execute
+prerequisite lookups or structure inspections. The workbook reference and its
+structure inspection are therefore completed setup, rather than unexecuted
+prerequisites that would be scored as a wrong operation. Never invent production
+IDs to get past a schema. Checking arguments is a separate result from choosing
+the correct operation: a spreadsheet read should use the supplied workbook ID,
+sheet `Stock` and range `A1:C3` as separate arguments; a browser open should
+choose a private disposable session; the workflow preview should evaluate
+`order.code` on the supplied JSON sample.
 
 All built-in and dynamic calls must terminate in the fixture adapter. Unknown
 operations or unhandled fixtures fail closed. The runner must never fall
@@ -190,7 +203,8 @@ being inferred from a schema hit.
 
 Keep source commit, case-bank revision/hash, catalog hash and counts, fixture
 revision, exact prompt, policy/skill configuration, provider/model, effort,
-context settings, seed if supported, trial/repeat ID, request/response receipts,
+context settings, seed if supported, fixture setup content/version/hash,
+trial/repeat ID, request/response receipts,
 catalog trace, terminal error, latency and reported usage. Label usage-derived
 cost estimates as estimates; absent billing receipts are unavailable costs.
 

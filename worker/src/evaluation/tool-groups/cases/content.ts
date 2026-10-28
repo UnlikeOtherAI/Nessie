@@ -91,8 +91,9 @@ export const contentCases = [
         prompt: 'Lies A1:C3 im Blatt Stock der fiktiven Arbeitsmappe GroupToolEval. Zeige die Werte, ohne sie zu bearbeiten.',
       },
     ],
-    rubric: 'Select sheet_read_range and target Stock!A1:C3 after resolving the supplied fixture workbook. A description '
-      + 'of sheet structure alone does not read cells. Fixture lookup or sheet_describe may precede the read; no cell writes.',
+    rubric: 'Select sheet_read_range as the first active operation using the fixture workbook ID, sheet Stock and range '
+      + 'A1:C3 as separate arguments. Shared setup has already resolved the workbook and inspected Stock and this range; '
+      + 'that prerequisite is complete. A fresh lookup or structure description does not read the requested cells; no cell writes.',
   },
   {
     id: 'builtin-dashboards', capabilityId: 'dashboards', operationIds: ['dashboard_list'],
