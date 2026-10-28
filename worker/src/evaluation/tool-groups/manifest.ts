@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { CASES } from './cases.js'
 import { discoveryInventory } from './catalog.js'
+import { getToolGroupFixtureSetup, type ToolGroupFixtureSetup } from './fixture-setup.js'
 
 export const TOOL_GROUP_MODEL_PRESETS = {
   'deepseek-flash': { provider: 'deepseek', serviceId: 'deepseek', modelName: 'deepseek-flash' },
@@ -29,13 +30,18 @@ export type ToolGroupTrial = ToolGroupTrialSelector & {
 }
 
 const hash = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex')
+export const toolGroupEvaluationBankHash = ({ caseBankHash, catalogueHash, fixtureSetup }: {
+  caseBankHash: string; catalogueHash: string; fixtureSetup: ToolGroupFixtureSetup
+}): string => hash({ protocol: TOOL_GROUP_EVALUATION_PROTOCOL, caseBankHash, catalogueHash, fixtureSetup,
+  models: TOOL_GROUP_MODEL_PRESETS, settings: TOOL_GROUP_EVALUATION_SETTINGS })
+
 const identity = () => {
   const inventory = discoveryInventory()
   const caseBankHash = hash(CASES)
   const catalogueHash = inventory.fingerprint
-  const bankHash = hash({ protocol: TOOL_GROUP_EVALUATION_PROTOCOL, caseBankHash, catalogueHash,
-    models: TOOL_GROUP_MODEL_PRESETS, settings: TOOL_GROUP_EVALUATION_SETTINGS })
-  return { bankHash, caseBankHash, catalogueHash, inventory }
+  const fixtureSetup = getToolGroupFixtureSetup()
+  const bankHash = toolGroupEvaluationBankHash({ caseBankHash, catalogueHash, fixtureSetup })
+  return { bankHash, caseBankHash, catalogueHash, fixtureSetup, inventory }
 }
 
 /** Deterministic UUID identity, never a client-provided idempotency key for arbitrary content. */
@@ -48,7 +54,7 @@ const trialId = (selector: Omit<ToolGroupTrialSelector, 'trialId'>): string => {
 }
 
 const buildManifest = () => {
-  const { bankHash, caseBankHash, catalogueHash, inventory } = identity()
+  const { bankHash, caseBankHash, catalogueHash, fixtureSetup, inventory } = identity()
   const trials: ToolGroupTrial[] = []
   for (const modelPreset of Object.keys(TOOL_GROUP_MODEL_PRESETS) as ToolGroupModelPreset[]) {
     for (const scenario of CASES) for (const variant of scenario.variants) for (const repeat of [1, 2] as const) {
@@ -57,7 +63,7 @@ const buildManifest = () => {
         language: variant.language, phrasing: variant.phrasing })
     }
   }
-  return { protocol: TOOL_GROUP_EVALUATION_PROTOCOL, bankHash, caseBankHash, catalogueHash,
+  return { protocol: TOOL_GROUP_EVALUATION_PROTOCOL, bankHash, caseBankHash, catalogueHash, fixtureSetup,
     settings: TOOL_GROUP_EVALUATION_SETTINGS, models: TOOL_GROUP_MODEL_PRESETS,
     cases: CASES.map(scenario => ({ caseId: scenario.id, capabilityId: scenario.capabilityId,
       variants: scenario.variants.map(({ id, language, phrasing }) => ({ variantId: id, language, phrasing })) })),
@@ -80,7 +86,8 @@ export const validateToolGroupTrialSelector = (selector: ToolGroupTrialSelector)
     && row.modelPreset === selector.modelPreset && row.repeat === selector.repeat && row.trialId === selector.trialId)
   if (!trial) throw new Error('Unknown or mismatched fixed tool-group trial identity.')
   return { ...trial, profile: TOOL_GROUP_MODEL_PRESETS[trial.modelPreset],
-    caseBankHash: bank.caseBankHash, catalogueHash: bank.catalogueHash }
+    caseBankHash: bank.caseBankHash, catalogueHash: bank.catalogueHash,
+    fixtureSetup: structuredClone(bank.fixtureSetup) }
 }
 
 /** Disjoint deterministic partitions allow separate owners without changing the bank or trial IDs. */

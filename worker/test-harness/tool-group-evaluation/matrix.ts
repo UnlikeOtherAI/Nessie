@@ -20,5 +20,6 @@ if (!selectors.length) throw new Error('No fixed trials match these exact filter
 const result = await runToolGroupEvaluationBatch({ selectors, limit: Number(values.limit) })
 console.log(JSON.stringify({ sourceRevision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   protocol: manifest.protocol, bankHash: manifest.bankHash, caseBankHash: manifest.caseBankHash,
-  catalogueHash: manifest.catalogueHash, settings: manifest.settings, models: manifest.models,
+  catalogueHash: manifest.catalogueHash, fixtureSetup: manifest.fixtureSetup,
+  settings: manifest.settings, models: manifest.models,
   totalBankTrials: manifest.trials.length, selectedPartitionTrials: selectors.length, ...result }))

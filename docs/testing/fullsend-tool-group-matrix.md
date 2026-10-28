@@ -15,9 +15,27 @@ The CLI remains in `worker/test-harness/tool-group-evaluation`.
 Every request selects only `bankHash`, `caseId`, `variantId`, `modelPreset`,
 `repeat` and a deterministic UUID `trialId`. The server reconstructs the exact
 prompt and catalog. The bank hash includes the case-bank hash, catalog hash,
-protocol, settings and exact models. Changed content changes trial identities.
+shared fixture setup content/version/hash, protocol, settings and exact models.
+Changed content changes trial identities.
 An altered hash, unknown selector or mismatched trial ID is rejected before
 inference. There is no prompt, message, tool schema, endpoint or credential input.
+
+The code-owned [`fixture-setup.ts`](../../worker/src/evaluation/tool-groups/fixture-setup.ts)
+supplies the same setup to every case, language, model and repeat in the initial
+system context. It contains fictional selected-team and workbook UUIDs, completed
+Stock sheet/range inspection, completed browser-connection preparation, the
+opaque DeepCRM Mira record reference, and the Clients/social channel endpoint
+IDs. It contains no operation IDs or case-specific selection hints. These facts
+are synthetic task data; they never confer FullSend identity, permissions or
+billing authority. No requested cell values, customer records or page contents
+are supplied as answers.
+
+The manifest, trial results and both CLI plans retain `fixtureSetup` with its
+`version`, `content` and SHA-256 `hash`. Setup changes therefore invalidate the
+previous bank and trial IDs before inference. Batch receipt matching also checks
+the returned setup against the selected bank. The spreadsheet case starts after
+workbook resolution and structure inspection; its first active operation is the
+requested cell read, using separate workbook, sheet and range arguments.
 
 | Preset | Service | Exact model |
 | --- | --- | --- |
@@ -91,6 +109,9 @@ results in the implementation PR's evidence rather than opening a results-only P
 The focused `test:tool-groups` Turbo gate includes deterministic plan identity,
 partition coverage, fixed-input rejection, event ordering, failed-receipt
 sanitization, replay, unknown-acceptance fencing and returned-identity checks.
+It also covers identical setup across all six variants and both repeats,
+required fictional references/preparation, absence of operation-name hints,
+setup-dependent bank identity, and fixture metadata in trial/CLI output.
 No provider or database connection is needed by these contracts. Export
 `DATABASE_URL` and use the repository's normal Turbo path so dependencies match.
 

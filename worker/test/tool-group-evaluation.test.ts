@@ -8,6 +8,7 @@ import { CASES } from '../src/evaluation/tool-groups/cases.js'
 import { discoveryCatalog, discoveryInventory,
   discoveryMembers } from '../src/evaluation/tool-groups/catalog.js'
 import { probeGroup, type ProbeInference } from '../src/evaluation/tool-groups/probe.js'
+import { getToolGroupFixtureSetup } from '../src/evaluation/tool-groups/fixture-setup.js'
 
 const answer = (...toolCalls: ProviderToolCall[]): InferenceResult => ({
   requestId: 'fixture', provider: 'openai-compatible', model: 'fixture-model',
@@ -131,6 +132,70 @@ test('language variants are supplied unchanged and scored from structural tool r
   }
 })
 
+test('every case, language variant and repeat receives the same prepared setup with unchanged user text', async () => {
+  const fixtureSetup = getToolGroupFixtureSetup()
+  const contexts = new Set<string>()
+  for (const scenario of CASES) for (const variant of scenario.variants) for (const repeat of [1, 2]) {
+    const result = await probeGroup({ scenario, variant, infer: async request => {
+      const context = request.messages[0]?.content
+      assert.equal(typeof context, 'string', `${scenario.id}/${variant.id}/${repeat}`)
+      assert.ok(context?.endsWith(JSON.stringify(fixtureSetup.content)))
+      contexts.add(context!)
+      assert.equal(request.messages[1]?.content, variant.prompt)
+      return answer()
+    } })
+    assert.deepEqual(result.fixtureSetup, fixtureSetup)
+  }
+  assert.equal(contexts.size, 1)
+})
+
+test('shared setup supplies fictional resolved references and completed preparation without operation hints', () => {
+  const { content } = getToolGroupFixtureSetup()
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+  const ids = [content.selectedTeam.id, content.workbook.id,
+    content.clientsChannel.endpointId, content.socialChannel.endpointId]
+  for (const id of ids) assert.match(id, uuid)
+  assert.equal(new Set(ids).size, ids.length)
+  assert.equal(content.selectedTeam.name, 'GroupToolEval')
+  assert.equal(content.workbook.name, 'GroupToolEval')
+  assert.equal(content.workbook.preparation.inspectionCompleted, true)
+  assert.ok(content.workbook.preparation.sheets.some(sheet => sheet.name === 'Stock' && sheet.visible
+    && sheet.confirmedReadableRanges.includes('A1:C3')))
+  assert.match(content.workbook.preparation.cellValues, /Not supplied/)
+  assert.equal(content.browserPreparation.connectionInspectionCompleted, true)
+  assert.equal(content.browserPreparation.onDeviceBrowserInventory.checked, true)
+  assert.deepEqual(content.browserPreparation.onDeviceBrowserInventory.readyBrowsers, [])
+  assert.equal(content.browserPreparation.cloudConnection.state, 'active')
+  assert.equal(content.browserPreparation.cloudConnection.health, 'healthy')
+  assert.equal(content.browserPreparation.pageOpened, false)
+  assert.deepEqual(content.browserPreparation.openSessions, [])
+  assert.equal(content.customerRecord.service, 'DeepCRM')
+  assert.equal(content.customerRecord.name, 'GroupToolEval Mira')
+  assert.ok(content.customerRecord.id.length)
+  assert.equal(content.clientsChannel.name, 'GroupToolEval support')
+  assert.equal(content.socialChannel.name, 'GroupToolEval')
+  const text = JSON.stringify(content)
+  for (const id of ['tool_catalog', 'capability_use', ...discoveryMembers().map(member => member.descriptor.toolName)]) {
+    assert.ok(!text.includes(id), `Shared setup leaks operation ${id}`)
+  }
+})
+
+test('the prepared spreadsheet permits the requested read as the first active choice', async () => {
+  const scenario = CASES.find(row => row.id === 'builtin-spreadsheets')!
+  const setup = getToolGroupFixtureSetup().content
+  let turn = 0
+  const result = await probeGroup({ scenario, variant: scenario.variants[0]!, infer: async request => {
+    assert.ok(request.messages[0]?.content?.includes(setup.workbook.id))
+    return ++turn === 1 ? answer(call('tool_catalog', { action: 'load', operationIds: ['sheet_read_range'] }))
+      : answer(call('sheet_read_range', { pageId: setup.workbook.id, sheet: 'Stock', range: 'A1:C3' }))
+  } })
+  assert.equal(result.selectedOperation, 'sheet_read_range')
+  assert.equal(result.targetOperationSelected, true)
+  assert.equal(result.taskExecution, 'NOT_RUN')
+  assert.deepEqual(result.events.at(-1)?.arguments,
+    { pageId: setup.workbook.id, sheet: 'Stock', range: 'A1:C3' })
+})
+
 test('provider rejection is recorded separately from tool-selection failure', async () => {
   const scenario = todo()
   const result = await probeGroup({ scenario, variant: scenario.variants[0]!, infer: async () => {
@@ -180,6 +245,7 @@ test('default CLI plans one selected trial without a model call and supports exp
   assert.equal(plan.selectedTrials.length, 1)
   assert.equal(plan.remainingTrials, 1)
   assert.equal(plan.taskExecution, 'NOT_RUN')
+  assert.deepEqual(plan.fixtureSetup, getToolGroupFixtureSetup())
   assert.equal(output.includes('fixture-key-never-print'), false)
 })
 

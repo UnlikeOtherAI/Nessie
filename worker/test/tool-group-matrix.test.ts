@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import type { InferenceResult, InvocationRecord } from '@nessie/runtime'
 import { evaluateToolGroupTrial, getToolGroupEvaluationManifest, runToolGroupEvaluationBatch,
   selectToolGroupTrials, TOOL_GROUP_MODEL_PRESETS, validateToolGroupTrialSelector,
   type ToolGroupInferenceEvent, type ToolGroupMatrixClaim, type ToolGroupMatrixJournal,
   type ToolGroupTrialResult, type ToolGroupTrialSelector } from '../src/tool-groups.js'
+import { fingerprintToolGroupFixtureSetup, getToolGroupFixtureSetup } from '../src/evaluation/tool-groups/fixture-setup.js'
+import { toolGroupEvaluationBankHash } from '../src/evaluation/tool-groups/manifest.js'
 
 const selector = () => selectToolGroupTrials({ modelPreset: 'qwen3.8-27b', caseId: 'builtin-todos' })[0]!
 const executionId = '00000000-0000-4000-8000-000000000001'
@@ -49,6 +53,38 @@ test('the immutable bank produces 936 stable exact-model trial identities withou
   assert.notEqual(getToolGroupEvaluationManifest().trials[0]!.trialId, 'changed')
   assert.equal(first.mode, 'PLAN_ONLY')
   assert.equal(first.realHandlerExecution, 'NOT_RUN')
+  assert.deepEqual(first.fixtureSetup, getToolGroupFixtureSetup())
+  first.fixtureSetup.content.workbook.id = 'changed'
+  assert.notEqual(getToolGroupEvaluationManifest().fixtureSetup.content.workbook.id, 'changed')
+})
+
+test('fixture content, version and fingerprint are part of the fixed bank identity', () => {
+  const manifest = getToolGroupEvaluationManifest()
+  const fixtureSetup = manifest.fixtureSetup
+  assert.equal(fixtureSetup.hash, fingerprintToolGroupFixtureSetup(fixtureSetup))
+  assert.equal(toolGroupEvaluationBankHash(manifest), manifest.bankHash)
+  const changedContent = { ...fixtureSetup.content,
+    workbook: { ...fixtureSetup.content.workbook, id: 'dfd91ecb-4b7b-4b60-a161-cfcd70e03c64' } }
+  assert.notEqual(fingerprintToolGroupFixtureSetup({ ...fixtureSetup, content: changedContent }), fixtureSetup.hash)
+  for (const changed of [{ ...fixtureSetup, content: changedContent },
+    { ...fixtureSetup, version: fixtureSetup.version + 1 }, { ...fixtureSetup, hash: 'different-fingerprint' }]) {
+    assert.notEqual(toolGroupEvaluationBankHash({ ...manifest, fixtureSetup: changed }), manifest.bankHash)
+  }
+})
+
+test('the fixed matrix CLI retains fixture content and identity without executing inference', () => {
+  const output = execFileSync(process.execPath, ['--import', 'tsx',
+    fileURLToPath(new URL('../test-harness/tool-group-evaluation/matrix.ts', import.meta.url)),
+    '--case', 'builtin-spreadsheets', '--variant', 'cs-natural', '--model', 'qwen3.8-27b'],
+  { encoding: 'utf8' })
+  const plan = JSON.parse(output)
+  const manifest = getToolGroupEvaluationManifest()
+  assert.equal(plan.mode, 'PLAN_ONLY')
+  assert.equal(plan.bankHash, manifest.bankHash)
+  assert.deepEqual(plan.fixtureSetup, manifest.fixtureSetup)
+  assert.equal(plan.planned.length, 1)
+  assert.equal(plan.planned[0].bankHash, manifest.bankHash)
+  assert.equal(plan.realHandlerExecution, 'NOT_RUN')
 })
 
 test('partitions are disjoint and complete while preserving each stable identity', () => {
@@ -100,6 +136,7 @@ test('inference waits for its start receipt and uses a stable request identity',
       } })
     assert.equal(evaluated.configuredService, 'alibaba')
     assert.equal(evaluated.taskExecution, 'NOT_RUN')
+    assert.deepEqual(evaluated.fixtureSetup, getToolGroupEvaluationManifest().fixtureSetup)
   }
   assert.equal(ids[0], ids[1])
   assert.equal(events.filter(event => event.type === 'inference_finished').length, 2)
@@ -177,6 +214,18 @@ test('mismatched returned trial receipts are fenced rather than accepted as anot
     adapter: { execute: async () => wrong } })
   assert.equal(batch.held?.reason, 'receipt_mismatch')
   assert.deepEqual(batch.completed, [])
+})
+
+test('a receipt with changed fixture setup is held rather than attached to the fixed trial', async () => {
+  const selected = selector()
+  const changed = await result(selected)
+  changed.fixtureSetup.content.customerRecord.id = 'another-fictional-record'
+  const journal = new Journal()
+  const batch = await runToolGroupEvaluationBatch({ selectors: [selected], execute: true, journal,
+    adapter: { execute: async () => changed } })
+  assert.equal(batch.held?.reason, 'receipt_mismatch')
+  assert.deepEqual(batch.completed, [])
+  assert.deepEqual(journal.unknownReasons, ['receipt_mismatch'])
 })
 
 test('the same fixed selector uses separate provider request identities for different scoped claims', async () => {
