@@ -267,6 +267,13 @@ The `GET /api/ledger/tokens/pricing/{profileId}/audit` endpoint queries the audi
 
 ## 10) Customer usage metering
 
+Operational evaluation reconciliation appends scoped audited evidence beside a
+saved evaluation; it never overwrites `token_ledger_events` or treats an
+existing row as settlement. Exact per-turn Ledger correlation and terminal
+provider usage are required, while missing cost remains unknown. See
+[evaluation usage evidence](plans/2026-10-28-agent-reliability-and-skills/usage-evidence.md)
+for the immutable sidecar contract and the six historical unknowns.
+
 The local Nessie token/connector/file ledgers above are operational telemetry;
 they are not the invoice authority or a customer billing source. Ledger's
 versioned raw-metering reader is restricted to UOA's dedicated billing-service
