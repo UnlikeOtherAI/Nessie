@@ -38,5 +38,12 @@
   "installTitle": "Instalar en tu sitio",
   "installCode": "Script de instalación",
   "installHelp": "Añade este script a {{origin}}. Las personas inician sesión con UnlikeOtherAI desde el chat de Nessie.",
-  "installBilling": "El equipo que ha iniciado sesión paga el uso de la IA. Esta configuración no activa una suscripción ni una prueba."
+  "installBilling": "El equipo que ha iniciado sesión paga el uso de la IA. Esta configuración no activa una suscripción ni una prueba.",
+  "hostIdentityTitle": "Visitantes autenticados del producto",
+  "hostIdentityHelp": "El producto verifica a sus usuarios. Autoriza este sitio y esta clave pública para usar los créditos de IA del equipo. Los visitantes reciben ayuda sin una cuenta de Nessie. Renueva la autorización cuando caduque la verificación de acceso.",
+  "hostTenant": "Referencia opaca del cliente del producto",
+  "hostKey": "Clave pública de firma (JWK)",
+  "hostKeyInvalid": "Introduce una clave pública RSA en formato JSON.",
+  "hostAuthorize": "Autorizar visitantes del producto",
+  "hostDisable": "Desactivar visitantes del producto"
 }

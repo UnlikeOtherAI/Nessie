@@ -4,7 +4,7 @@ import {
   type AuthorizedActionContext, type SiteAgentChatInput,
 } from '@nessie/schemas'
 import { checkBudget, isCreditsExhaustedError, isRequesterIdentityRefusal, LedgerIdentityError,
-  type LedgerIdentityService, type ModelClient } from '@nessie/runtime'
+  type HumanAuthorityAdmission, type LedgerIdentityService, type ModelClient } from '@nessie/runtime'
 
 import { loadSiteAgentAuthority, SiteAgentError } from './site-agent-authority.js'
 import { buildSiteAgentModelMessages } from './site-agent-model-contract.js'
@@ -16,6 +16,7 @@ export type SiteAgentChatDeps = {
   prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatJson' | 'chatResult'> | null
   ledgerIdentity: LedgerIdentityService | null
   pilot: SiteAgentPilotConfig | null; ledgerRouted: boolean
+  humanAuthority?: HumanAuthorityAdmission
   authorize?: typeof authorizeUoaRequest
 }
 
@@ -33,7 +34,7 @@ export const answerSiteAgent = async (
   }
   if (!deps.modelClient) throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Site assistance is unavailable.')
   const authority = await loadSiteAgentAuthority({ ...deps, actor })
-  const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: true })
+  const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: actor.actor.actorType === 'user' })
   if (budget.action === 'block') throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', budget.reason)
   const observation = await recordSiteAgentPage(deps.prisma, {
     installationId: authority.installation.id, scope: authority.scope, page: input.page, snapshot: input.page, context,

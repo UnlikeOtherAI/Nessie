@@ -1,3 +1,4 @@
+import { siteAgentPresentation } from './presentation.js'
 import { readSiteAgentSessionRequest } from './session-handoff.js'
 import { registerSiteAgentCapabilities, type SiteAgentCapabilityDefinition } from './capability-registry.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
@@ -12,7 +13,7 @@ import { registerPageWebMcp } from './webmcp.js'
 
 export type SiteAgentHostOptions = {
   installationId: string; apiOrigin: string; document?: Document
-  mount?: HTMLElement; launcher?: boolean; open?: boolean
+  mount?: HTMLElement; launcher?: boolean; open?: boolean; assistantName?: string
   routeTemplate?: () => string | null; roots?: () => readonly Element[]
   /** Local observation identity. Default: the complete URL. Never sent over the bridge. */
   pageAddress?: () => string
@@ -53,7 +54,7 @@ const bootstrap = async (
   const envelope: unknown = JSON.parse(body)
   const value = isRecord(envelope) ? envelope.data : null
   if (!isRecord(value) || Object.keys(value).some((key) =>
-    !['installationPublicId', 'hostOrigin', 'frameOrigin', 'framePath'].includes(key))
+    !['installationPublicId', 'hostOrigin', 'frameOrigin', 'framePath', 'hostIdentity', 'assistantName'].includes(key))
     || value.installationPublicId !== options.installationId || value.hostOrigin !== document.location.origin
     || typeof value.frameOrigin !== 'string' || typeof value.framePath !== 'string'
     || value.framePath !== `/site-agent/embed/${options.installationId}`) throw new Error('installation_refused')
@@ -257,7 +258,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     if (disposed) return
     configuration = config
     frame = document.createElement('iframe')
-    frame.title = 'Nessie'; frame.referrerPolicy = 'no-referrer'
+    frame.title = siteAgentPresentation(options.assistantName, document.documentElement.lang).title; frame.referrerPolicy = 'no-referrer'
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox')
     frame.src = opened ? frameUrl(config) : 'about:blank'
     shell.mountFrame(frame)
