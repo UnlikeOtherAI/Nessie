@@ -7,14 +7,19 @@ the team meant by “FullyLoaded”. The requested models are DeepSeek 4.1 Flash
 Qwen 3.8 27B and Haiku 5.5. Similar older models are not substitutes.
 
 Preflight observations below were collected on 28 October 2026 through bounded,
-read-only PostgreSQL transactions on the production host. No application rows,
-model grants, provider settings, credentials or skill publications were changed.
-The parent evaluator owns live UI actions and records test prompts separately.
+read-only PostgreSQL transactions on the production host. The evidence
+collector changed no application rows, model grants, provider settings,
+credentials or skill publications. The parent evaluator owns live UI actions,
+the separately approved maintenance operations and test prompts.
 
 The production Nessie API and worker use revision
 `7e6c0dd67df7f0b02a043c8816c0724b66835dbc`. Ledger uses
 `01fe93531c710d925b682fe76201d0f494768ec6`. Database metadata proves configuration;
 it does not prove that an inference completed or that a skill improved an answer.
+Ledger source review used local revision
+`cc681b2c15e1b722fb6248fcadec29167b45f58e`; deployed chat structure and safe
+effective configuration were checked separately. Source descriptions are not
+claimed to prove a production request's exact execution.
 
 | Boundary | Stable reference |
 | --- | --- |
@@ -41,7 +46,7 @@ requested Qwen 27B or Haiku 5.5 IDs. Its single Vercel model grant permits only
 the `evaluate` endpoint. A second active Nessie product token also lacks those
 models. This explains why a globally present model can be absent from Nessie's
 picker. It is not evidence that the model itself is unavailable from its vendor.
-No wider grant was introduced to bypass the distinction.
+The later user-approved exact additions are verified separately below.
 
 Provider metadata showed healthy enabled keys for Alibaba, DeepSeek, Hugging
 Face, Vercel and Anthropic. OpenRouter's enabled key was marked exhausted. These
@@ -86,8 +91,8 @@ changed by the evidence collector.
 
 ### DS01-B-R1: saved opening plan
 
-**PARTIAL** overall: saved-content checks pass, but the returned link has a
-fresh-tab failure awaiting the parent evaluator's same-tab check. The main
+**PARTIAL** overall: saved-content checks pass, but the returned link failed
+both a fresh-tab check and the actual click from the answer. The main
 evaluator submitted an ordinary request to save a fictional Willow Hotel
 opening plan. It named 7 November 2026, Ellis as training owner, Morgan as
 laundry owner, both waiting on the final room checklist, and requested the next
@@ -326,7 +331,12 @@ one `app_search`, one `channel_list`, three `nessie_link` and one
 contacts-list call (`7ff2e7e0-2b08-4898-85d4-498103a08c67`) is a separate data
 minimization concern for a setup-map task. The collector did not read or export
 its output, customer contact rows or existing customer conversations. Its
-success alone does not establish how many records it returned. The parent was
+input was `{"limit":10}` and its stored output preview was 1,202 bytes; neither
+fact establishes how many records it returned. The canonical instructions
+prohibited outside messages, publication, access changes and alterations to
+unrelated resources; they did not explicitly prohibit reading existing records.
+This is a test scope/minimization concern, not evidence of an authorization
+bypass. The parent was
 notified before continuing any broad-default-grant experiment. The recorded
 final reply also asserted that live customer traffic was present; that claim
 was not independently checked by opening customer data.
@@ -370,9 +380,9 @@ one service scope.
 
 The evidence collector found no configured administrative MCP/operator key and
 did not create one or export session credentials. The parent obtained a real
-Ledger SSO session and is reviewing canonical admin-tool proposals in that
-session. The grants remain awaiting independent saved-diff and audit-ID readback
-in this record; an approved proposal is not reported as an applied mutation.
+Ledger SSO session, but the catalogue and chat paths did not produce a usable
+proposal. The parent subsequently used the user-approved maintenance path
+described below. Proposal approval alone was never reported as a saved grant.
 
 At `2026-10-28T08:24:05.773Z`, an independent read found the grants unchanged:
 Alibaba still had 64 models with `chat/completions`, Vercel still had one model
@@ -394,14 +404,63 @@ scratch `InMemoryStore`, and includes a stale-state sweep. The durable lease is
 on `ChatConversation`; there is no durable queued job in that path. The HTTP
 message handler starts the turn and returns while the UI polls.
 
-The current pending request was not identified by the proposed exact marker
+The request was initially not identified by the proposed exact marker
 `SkillToolEval prerequisite`: a bounded message-metadata query since `08:00Z`
 found no such marker. The first attempt had also incorrectly excluded older
 conversations; the second removed that restriction and still found no matching
 message. This is only an identification gap, not proof that the UI request was
-never persisted. The parent was asked for its conversation ID or actual marker
-before reading any other chat. No turn was cancelled, retried, swept or deleted
-by the evidence collector.
+never persisted. The parent then supplied the actual dated marker,
+`SkillToolEval 2026-10-28 prerequisite:`. An exact-prefix read found the request
+in the existing conversation `chat_9fa9c4c111f6`, message
+`cmsg_9dc85fe30ddc5ead`, saved at `08:09:25.289Z`.
+
+At `08:41:47Z`, that conversation's persisted state was `failed`, its turn lease
+was cleared, and its last update was `08:12:09.913Z`. The stored error was
+“The assistant stopped responding — the API restarted or the turn timed out.”
+There was no subsequent assistant reply and no proposed action for that
+request. The UI's later “working” state therefore did not represent an active
+persisted turn. This metadata does not identify whether an upstream model call
+was made: the inspected chat model adapter does not persist conversation-linked
+inference receipts. No other administrator's traffic was queried to infer one.
+No turn was cancelled, retried, swept or deleted by the evidence collector.
+
+## Approved model access: independent saved-diff verification
+
+The parent reported applying the two approved additions through the deployed
+canonical `restrictTokenService` function with its Zod validation, token lock,
+serializable transaction and audit chain. It used the explicit maintenance
+actor `maintenance:codex:fullsend-evaluation:human-approved-2026-10-28`, separate
+from the failed chat. The evidence collector remained read-only.
+
+The independent `08:41:47.727Z` read confirmed exactly these saved changes:
+
+- Alibaba: 64 to 65 models, adding only `qwen3.8-27b`; endpoint remains
+  `chat/completions`.
+- Vercel: one to two models, adding only `anthropic/claude-haiku-5.5`; endpoints
+  are now `evaluate` and `chat/completions`.
+
+Removing the two approved model additions reproduced both earlier model-set
+hashes, and removing Vercel's approved chat endpoint reproduced its previous
+endpoint set. All 14 other service model-set hashes and endpoints, all 16
+service daily caps, the service count and all ten captured token identity and
+product fields matched the `08:24Z` snapshot. The Gemini daily cap remained 50;
+all other service caps remained null. This verifies the captured grant and
+identity fields; it is not a successful Qwen or Haiku inference receipt.
+
+Two successful `token.service.restrict` audit rows independently corroborated
+the maintenance operations:
+
+| Service | Audit ID | Sequence | Request ID |
+| --- | --- | --- | --- |
+| alibaba | `cmvrv2kp50000pen3b2xc7u5r` | 176201 | `maintenance_fullsend_eval_20261028_alibaba` |
+| vercel | `cmvrv2kuq0001pen333vkfn70` | 176202 | `maintenance_fullsend_eval_20261028_vercel` |
+
+Their timestamps were `08:37:17.512Z` and `08:37:17.714Z`. Both had the exact
+maintenance actor, correct token/service targets and result `ok`. Vercel's
+`previousHash` matched Alibaba's `hash`; this is an adjacent-link check, not a
+full audit-chain verification. The complete sanitized checkpoint is
+`checkpoint-approved-grants.jsonl`, including matching core-document pins for
+the coached B run and fresh C baseline repeat.
 
 The adjacent `collect-run-evidence.mjs` reads one explicit run UUID and its
 delegated runs only when the root belongs to FullSend and its agent name starts
