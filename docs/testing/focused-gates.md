@@ -1,5 +1,11 @@
 # Focused verification gates
 
+Private checklist source admission: `turbo run test:todo-source-admission
+--filter=@nessie/worker --concurrency=1` with an exclusive migrated `DATABASE_URL`
+and the hosted test encryption ring exported. This gate covers the exact agent
+audience, owner/home lineage and private handler persistence; see
+[personal checklist scope](../plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
 Qwen non-thinking utilities and Vercel Anthropic continuations:
 `turbo run test:provider-compatibility --filter=@nessie/runtime --concurrency=1`
 with `DATABASE_URL` exported. This synthetic emitted-wire gate covers main,

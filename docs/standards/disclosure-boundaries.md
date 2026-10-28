@@ -447,7 +447,10 @@ Facts not restated there:
 - **Recall under private checklist writes follows their intrinsic source floor.**
   A run in its requester's exact built-in home, offered `todo_start`,
   `todo_step_update` or `todo_template_propose`, automatically recalls only the
-  owner's user scope and current home, with known owner authors there. Thought
+  owner's user scope, current home and exact agent audience, with known owner
+  authors in that home. The server-resolved canonical parent is also implied
+  when its instructions are admitted. Agent scopes remain in the source sink;
+  all narrower document-version basis and private authors must still pass. Thought
   recall judges complete lineage before injection using the private text write
   predicate. A legacy home-channel thought missing its private authors is
   refused. The bounded deeper search and recall ledger record only retained

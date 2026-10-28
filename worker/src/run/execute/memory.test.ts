@@ -255,15 +255,17 @@ test('a lent project write keeps its narrower floor, and a delegate home judges 
 })
 
 test('private checklist recall judges full owner/home lineage', () => {
-  const privateTodoScope = { principalUserId: USER, homeChannelId: DM }
+  const privateTodoScope = { principalUserId: USER, homeChannelId: DM, agentId: 'agent', coreAgentId: 'blueprint' }
   const gate = recallLineageGate(projectChannelRun, roomRun() as never, false, { privateTodoScope })
   assert.ok(gate)
   const ownSource = { sourceChannelId: DM, sourceAuthorUserId: USER }
   assert.equal(gate([{ scopeType: 'user', scopeId: USER }]), true)
   assert.equal(gate([{ scopeType: 'channel', scopeId: DM }], [ownSource]), true)
+  assert.equal(gate([{ scopeType: 'agent', scopeId: 'agent' }, { scopeType: 'agent', scopeId: 'blueprint' }]), true)
   for (const foreign of [
     { scopeType: 'channel', scopeId: ROOM }, { scopeType: 'project', scopeId: PROJECT },
     { scopeType: 'user', scopeId: 'another-owner' }, { scopeType: 'organization', scopeId: ORG },
+    { scopeType: 'agent', scopeId: 'another-agent' },
   ]) assert.equal(gate([foreign], [ownSource]), false)
   for (const sourceAuthorUserId of [null, 'another-owner']) {
     assert.equal(gate([{ scopeType: 'channel', scopeId: DM }], [{ ...ownSource, sourceAuthorUserId }]), false)
