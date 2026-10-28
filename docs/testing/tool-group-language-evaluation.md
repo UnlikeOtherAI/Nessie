@@ -6,6 +6,10 @@ one representative case for each of the 22 built-in categories, plus four
 synthetic dynamic cases. Each case has six equivalent variants. It does not
 claim to test every operation in a category.
 
+Discovery descriptions follow the selected-team boundary: channel discovery
+always stays inside that team, and the people directory searches its colleagues.
+Project and channel filters narrow access further only when explicitly requested.
+
 The case bank is
 [`worker/src/evaluation/tool-groups/cases.ts`](../../worker/src/evaluation/tool-groups/cases.ts).
 Its built-in operation names come from `BUILTIN_TOOL_DEFINITIONS` in

@@ -176,10 +176,10 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'people_search',
     category: 'team',
-    summary: 'Find organization people by display name or email address.',
+    summary: 'Find team colleagues by display name or email address.',
     label: 'People Search',
     description:
-      'Search people in the current organization by display name or email address.',
+      'Search people in the selected team by display name or email address.',
     parameters: {
       type: 'object',
       properties: {
