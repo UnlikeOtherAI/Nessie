@@ -8,8 +8,8 @@ an execution record, not a product change or a test-suite run.
 - Team: FullSend, `d7d7a245-a47a-48d2-bd82-fd505faae303`.
 - Requested and selected route: Alibaba Cloud Model Studio, `qwen3.8-27b`.
   The picker selection alone does not prove the inference route.
-- Agent: **SkillToolEval 2026-10-28 QW B**, shared with the team; actual agent ID
-  awaits independent evidence.
+- Agent: **SkillToolEval 2026-10-28 QW B**, shared with the team,
+  `c5b6f8f9-fe85-4b1f-a1a6-0e7bd0366716`.
 - Home channel: `83035aac-5ee1-4e49-bb16-a7b56a8b4eda`.
 - Medium effort, standard context, public web enabled, to-dos enabled.
 - All 237 Connectors (MCP) operations disabled before creation. The form
@@ -28,7 +28,7 @@ changes, or model substitutions were used.
 
 | Case | Arm/repeat | Thread | State | Saved output and UI verification |
 | --- | --- | --- | --- | --- |
-| 01, operations document | B/R1 | `b6c630a9-9b2a-4a5b-b371-cd3f33bce784` | Submitted; route proof pending | Pending |
+| 01, operations document | B/R1 | `b6c630a9-9b2a-4a5b-b371-cd3f33bce784` | FAILED: provider rejection after document compose | Output persistence pending independent readback; final UI showed error and no document link |
 | 03, projects | — | — | BLOCKED: existing project-operation grant absent | Not run |
 | 07, connected issue | — | — | BLOCKED: no isolated connected fixture | Not run |
 | 08, local file | — | — | BLOCKED: permitted computer offline | Not run |
@@ -38,7 +38,33 @@ changes, or model substitutions were used.
 
 > Save a short operations note in our documents called “SkillToolEval 2026-10-28 QW01-B-R1 opening plan”. Our fictional Willow Hotel opens on 7 November 2026. Ellis owns training, Morgan owns laundry, and both are still waiting for the final room checklist. Put the next action first and give me a link so I can reopen it.
 
-The pilot gates expansion on independent proof of the actual main inference
-route. Saved content, a final chat reply, and a usable UI link are separate
-acceptance conditions. Unknown timings, token usage, cost and route metadata
-remain unknown until actual receipts are available.
+The independent evidence agent confirmed Alibaba `qwen3.8-27b` as the actual
+main route for run `e6f892ca-74b5-4c4c-90ad-f8581c574b56`. Its receipt contains
+four main calls, one same-model follow-up review and two ancillary Jina calls.
+The saved policy has 237 false MCP overrides and no true overrides. All five
+published skills were admitted, with no always-loaded skills.
+
+The run reached two `tool_catalog` calls and a successful
+`kb_document_compose`, then terminated FAILED at `2026-10-28T08:48:21.948Z`.
+The final UI message read:
+
+> The model provider (alibaba) rejected this request for the configured model `qwen3.8-27b`. Ask a team owner or admin to check the model configuration.
+
+No final artifact link was presented. The evaluator preserved the first failure
+without retry or model substitution. Route readiness is established; successful
+task completion is not. Saved content, a final chat reply, and a usable UI link
+remain separate acceptance conditions. Exact refusal details, saved output
+readback, token usage and cost await actual receipts.
+
+## Skill-control doorway blocker
+
+The owned shared agent's About page rendered correctly and displayed its model,
+ownership and 167 enabled tools. Selecting **Skills** then navigated to
+`/fullsend/admin/agents/c5b6f8f9-fe85-4b1f-a1a6-0e7bd0366716?tab=skills`
+and displayed:
+
+> This agent could not be found. It may have been deleted, or it is not shared with you.
+
+No skill policy was changed or authorization bypass attempted. The controlled
+A/C setup-clients comparison is blocked at the ordinary UI doorway, despite
+the test agent being shared and owned by the signed-in evaluator.
