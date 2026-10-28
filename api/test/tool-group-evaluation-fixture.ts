@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import type { ToolGroupEvaluationTrial } from '@prisma/client'
+import type { ToolGroupEvaluationTrial, ToolGroupEvaluationCampaign } from '@prisma/client'
 import { ModelConfigSchema } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { InferenceRequest, LedgerAttribution, LedgerInvocation, ModelProviderConfig,
   ProviderToolCall } from '@nessie/runtime'
-import { getToolGroupEvaluationManifest } from '@nessie/worker/tool-groups'
+import { evaluateToolGroupTrial, validateToolGroupTrialSelector, getToolGroupEvaluationManifest } from '@nessie/worker/tool-groups'
+import { createToolGroupEvaluationCampaign, runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
+import type { ToolGroupEvaluationSelector } from '@nessie/schemas'
 import type { ToolGroupEvaluationDeps } from '../src/services/tool-group-evaluation.js'
 
 export const evaluationFixture = () => {
@@ -15,7 +17,9 @@ export const evaluationFixture = () => {
   const actor = { tenant: { organizationId, teamId }, actor: { actorId: userId, actorType: 'user', roles: ['admin'] },
     actionContext: { requestId: randomUUID(), sessionId: randomUUID(), effectiveUserId: userId,
       uoaIdentity: identity } } as AuthorizedActionContext
-  const rows: ToolGroupEvaluationTrial[] = []
+  const rows: Array<ToolGroupEvaluationTrial & { campaignId: string; selector: ToolGroupEvaluationSelector }> = []
+  const legacyRows: ToolGroupEvaluationTrial[] = []
+  const campaigns: ToolGroupEvaluationCampaign[] = []
   const signed: LedgerAttribution[] = [], usage: LedgerAttribution[] = []
   const persistedInvocations: LedgerInvocation[] = []
   const configs: ModelProviderConfig[] = [], calls: InferenceRequest[] = []
@@ -36,26 +40,39 @@ export const evaluationFixture = () => {
       where.id === teamId && where.project.organizationId === organizationId
         ? { externalTeamId: identity.teamId, externalOrgId: identity.organizationId,
           project: { organization: { externalOrgId: identity.organizationId } } } : null },
+    fixtureCampaignId: null as string | null,
+    $executeRaw: async () => 1,
+    $transaction: async (operation: (tx: unknown) => Promise<unknown>) => operation(prisma),
+    toolGroupEvaluationCampaign: {
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => campaigns.find(row =>
+        Object.entries(where).every(([key, value]) => row[key as keyof ToolGroupEvaluationCampaign] === value)) ?? null,
+      create: async ({ data }: { data: Omit<ToolGroupEvaluationCampaign, 'id' | 'createdAt'> }) => {
+        assert.deepEqual(Object.keys(data).sort(), ['organizationId', 'teamId', 'createdByUserId', 'suiteId',
+          'bankHash', 'manifest', 'lineage', 'plannedSelectors', 'sourceRevision'].sort())
+        const row = { ...data, id: randomUUID(), createdAt: new Date() }
+        campaigns.push(row)
+        return row
+      },
+    },
     toolGroupEvaluationTrial: {
-      createMany: async ({ data, skipDuplicates }: { data: Array<Pick<ToolGroupEvaluationTrial,
-        'organizationId' | 'teamId' | 'createdByUserId' | 'trialId' | 'bankHash' | 'caseId' | 'variantId'
-        | 'modelPreset' | 'repeat' | 'sourceRevision'>>; skipDuplicates: boolean }) => {
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => legacyRows.find(row => matches(row, where)) ?? null,
+    },
+    toolGroupEvaluationAttempt: {
+      createMany: async ({ data, skipDuplicates }: { data: Array<{ organizationId: string; teamId: string;
+        createdByUserId: string; campaignId: string; trialId: string; selector: ToolGroupEvaluationSelector;
+        sourceRevision: string | null }>; skipDuplicates: boolean }) => {
         assert.equal(skipDuplicates, true)
         const input = data[0]!
         assert.deepEqual(Object.keys(input).sort(), ['organizationId', 'teamId', 'createdByUserId',
-          'trialId', 'bankHash', 'caseId', 'variantId', 'modelPreset', 'repeat', 'sourceRevision'].sort(),
-        'claim persistence must not copy the session, UOA identity or profile')
-        if (rows.some(row => row.organizationId === input.organizationId && row.teamId === input.teamId
-          && row.trialId === input.trialId)) return { count: 0 }
+          'campaignId', 'trialId', 'selector', 'sourceRevision'].sort())
+        if (rows.some(row => row.campaignId === input.campaignId && row.trialId === input.trialId)) return { count: 0 }
         rows.push({ id: randomUUID(), state: 'started', journal: [], result: null, failureCode: null,
-          sourceRevision: null, meteringStatus: 'not_recorded', invocationIds: [], usageEventIds: [],
-          startedAt: new Date(), finishedAt: null, ...input })
+          meteringStatus: 'not_recorded', invocationIds: [], usageEventIds: [],
+          startedAt: new Date(), finishedAt: null, ...input.selector, ...input })
         return { count: 1 }
       },
       findFirst: async ({ where }: { where: Record<string, unknown> }) => rows.find(row => matches(row, where)) ?? null,
-      updateMany: async ({ where, data }: {
-        where: Record<string, unknown>; data: Partial<ToolGroupEvaluationTrial>
-      }) => {
+      updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Partial<ToolGroupEvaluationTrial> }) => {
         if (failJournal && data.journal) throw new Error('Fixture journal write failed')
         const row = rows.find(candidate => matches(candidate, where))
         if (!row) return { count: 0 }
@@ -75,6 +92,16 @@ export const evaluationFixture = () => {
       baseUrl: `${(process.env.LEDGER_PUBLIC_URL ?? 'https://ledger.unlikeotherai.com').replace(/\/$/, '')}/v1/deepseek`,
       apiKey: 'fixture-key', backends: ['https://unused.example'] }),
     sourceRevision: 'fixture-compiled-revision',
+    assertCampaignSpendReady: async () => {},
+    suites: () => {
+      const manifest = getToolGroupEvaluationManifest()
+      const { bankHash, caseBankHash, catalogueHash, protocol, settings, models } = manifest
+      return [{ manifest: { suiteId: 'core-v1', bankHash, caseBankHash, catalogueHash, protocol, settings, models,
+        rubricVersion: 'fixture-rubric-v1', rubricHash: 'b'.repeat(64),
+        trials: manifest.trials.map(({ bankHash: hash, caseId, variantId, modelPreset, repeat, trialId }) =>
+          ({ bankHash: hash, caseId, variantId, modelPreset, repeat, trialId })) },
+      validate: validateToolGroupTrialSelector, evaluate: evaluateToolGroupTrial }]
+    },
     ledgerIdentity: { requestHeaders: async (attribution: LedgerAttribution, options: unknown) => {
       assert.deepEqual(options, { requireUoaIdentity: true })
       signed.push(attribution)
@@ -104,7 +131,7 @@ export const evaluationFixture = () => {
       run: async () => { throw new Error('Fixture must use its streaming transport once') },
       stream: async function* (request: InferenceRequest) {
         assert.equal(rows.length, 1, 'claim exists before provider transport')
-        assert.equal((rows[0]!.journal as Array<{ type: string }>).at(-1)!.type, 'inference_started')
+        assert.equal((rows[0]!.journal as Array<{ type: string }>).at(-1)!.type, 'dispatch_started')
         calls.push(request)
         await beforeAnswer?.()
         if (partialStream) yield { type: 'text_delta', text: 'partial fixture response' }
@@ -122,7 +149,7 @@ export const evaluationFixture = () => {
     const { bankHash, caseId, variantId, modelPreset, repeat, trialId } = trial
     return { bankHash, caseId, variantId, modelPreset, repeat, trialId }
   }
-  return { deps, actor, rows, signed, usage, persistedInvocations, configs, calls, selector,
+  return { deps, actor, rows, legacyRows, campaigns, signed, usage, persistedInvocations, configs, calls, selector,
     revoke: () => { revoked = true }, unavailable: () => { available = false },
     failJournal: () => { failJournal = true }, failUsage: () => { failUsage = true },
     providerError: (error: Error) => { providerError = error },
@@ -133,4 +160,18 @@ export const evaluationFixture = () => {
     beforeAnswer: (callback: () => Promise<void>) => { beforeAnswer = callback },
     get closed() { return closed },
   }
+}
+
+/** A fixture exercises the production campaign admission path, with one explicit plan per fixture. */
+export const runFixtureToolGroupEvaluation = async (deps: ToolGroupEvaluationDeps,
+  actor: AuthorizedActionContext, selector: ToolGroupEvaluationSelector) => {
+  validateToolGroupTrialSelector(selector)
+  const fixture = deps.prisma as unknown as { fixtureCampaignId: string | null }
+  if (!fixture.fixtureCampaignId) {
+    const campaign = await createToolGroupEvaluationCampaign(deps, actor, {
+      suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [selector.trialId],
+    })
+    fixture.fixtureCampaignId = campaign.campaignId
+  }
+  return runToolGroupEvaluationCampaignTrial(deps, actor, fixture.fixtureCampaignId, { trialId: selector.trialId })
 }

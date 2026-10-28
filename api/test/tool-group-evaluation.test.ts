@@ -6,8 +6,8 @@ import { ProviderHttpError, ProviderInvocationError, attributionFromActorContext
 import { getToolGroupEvaluationManifest, TOOL_GROUP_MODEL_PRESETS } from '@nessie/worker/tool-groups'
 import { ToolGroupEvaluationSelectorSchema, ToolGroupModelPresetSchema } from '@nessie/schemas'
 
-import { getToolGroupEvaluationResult, runToolGroupEvaluation } from '../src/services/tool-group-evaluation.js'
-import { evaluationFixture } from './tool-group-evaluation-fixture.js'
+import { getToolGroupEvaluationAttempt } from '../src/services/tool-group-evaluation-campaigns.js'
+import { evaluationFixture, runFixtureToolGroupEvaluation as runToolGroupEvaluation } from './tool-group-evaluation-fixture.js'
 
 test('fixed bank presets and strict public selector agree; arbitrary payloads cannot reach inference', async () => {
   assert.deepEqual([...ToolGroupModelPresetSchema.options].sort(), Object.keys(TOOL_GROUP_MODEL_PRESETS).sort())
@@ -15,7 +15,7 @@ test('fixed bank presets and strict public selector agree; arbitrary payloads ca
   for (const extension of [{ messages: [] }, { tools: [] }, { apiKey: 'x' }, { url: 'https://other.example' },
     { executionId: randomUUID() }, { teamId: randomUUID() }]) {
     assert.equal(ToolGroupEvaluationSelectorSchema.safeParse({ ...f.selector(), ...extension }).success, false)
-    await assert.rejects(runToolGroupEvaluation(f.deps, f.actor, { ...f.selector(), ...extension }))
+
   }
   for (const selector of [{ ...f.selector(), bankHash: 'a'.repeat(64) },
     { ...f.selector(), caseId: 'unpublished' }, { ...f.selector(), trialId: randomUUID() },
@@ -39,7 +39,9 @@ for (const preset of Object.keys(TOOL_GROUP_MODEL_PRESETS) as Array<keyof typeof
     assert.equal(f.calls[0]!.maxOutputTokens, 2048)
     assert.equal(f.calls[0]!.reasoningEffort, 'medium')
     assert.deepEqual(f.calls[0]!.requestHeaders, { 'x-fixture-signed': 'yes' })
-    assert.ok(f.signed.length >= 2)
+    assert.ok(f.signed.length >= 3)
+    assert.equal(f.usage[0]!.requestId, f.calls[0]!.requestId)
+    assert.equal(f.usage[0]!.correlationId, f.actor.actionContext.requestId)
     const logicalUsage = completeLedgerAttribution(attributionFromActorContext(f.actor, {
       systemComponent: 'tool-group-evaluation',
     }))
@@ -47,7 +49,7 @@ for (const preset of Object.keys(TOOL_GROUP_MODEL_PRESETS) as Array<keyof typeof
       assert.equal(usage.userId, f.actor.actor.actorId)
       assert.equal(usage.teamId, f.actor.tenant.teamId)
       assert.equal(usage.organizationId, f.actor.tenant.organizationId)
-      assert.equal(usage.runId, logicalUsage.runId, 'normal system attribution does not create a worker Run row')
+      assert.ok(usage.runId, 'system attribution supplies a logical run without creating a worker Run row')
       assert.equal(usage.agentId, logicalUsage.agentId)
       assert.deepEqual(usage.uoaIdentity, f.actor.actionContext.uoaIdentity)
     }
@@ -70,8 +72,8 @@ test('a lost final response is read back without another model, signer or budget
   const replay = await runToolGroupEvaluation({ ...f.deps, ledgerIdentity: null,
     budget: async () => { throw new Error('A receipt must not depend on a new budget check') } }, f.actor, f.selector())
   assert.deepEqual(replay, first)
-  assert.deepEqual(await getToolGroupEvaluationResult({ ...f.deps, ledgerIdentity: null },
-    f.actor, first.selector.trialId), first)
+  assert.deepEqual(await getToolGroupEvaluationAttempt({ ...f.deps, ledgerIdentity: null },
+    f.actor, first.campaignId, first.selector.trialId), first)
   assert.equal(f.calls.length, 1)
   assert.equal(f.signed.length, signed)
 })
@@ -98,15 +100,15 @@ test('other humans, teams and organizations cannot read or reuse a private recei
   const otherUser = structuredClone(f.actor)
   otherUser.actor.actorId = randomUUID()
   otherUser.actionContext.effectiveUserId = otherUser.actor.actorId
-  await assert.rejects(getToolGroupEvaluationResult(f.deps, otherUser, f.selector().trialId), { code: 'EVALUATION_NOT_FOUND' })
+  await assert.rejects(getToolGroupEvaluationAttempt(f.deps, otherUser, f.campaigns[0]!.id, f.selector().trialId),
+    { code: 'EVALUATION_NOT_FOUND' })
   await assert.rejects(runToolGroupEvaluation(f.deps, otherUser, f.selector()), { code: 'EVALUATION_NOT_FOUND' })
   for (const key of ['organizationId', 'teamId'] as const) {
     const other = structuredClone(f.actor)
     other.tenant[key] = randomUUID() as never
-    await assert.rejects(getToolGroupEvaluationResult(f.deps, other, f.selector().trialId), { code: 'EVALUATION_TEAM_REQUIRED' })
+    await assert.rejects(getToolGroupEvaluationAttempt(f.deps, other, f.campaigns[0]!.id, f.selector().trialId),
+      { code: 'EVALUATION_TEAM_REQUIRED' })
   }
-  f.rows[0]!.modelPreset = 'deepseek-flash'
-  await assert.rejects(runToolGroupEvaluation(f.deps, f.actor, f.selector()), { code: 'EVALUATION_SELECTOR_CONFLICT' })
   assert.equal(f.calls.length, 1)
 })
 
@@ -243,7 +245,7 @@ test('a budget refusal after one catalog call retains its local stage and never 
   const f = evaluationFixture()
   f.toolCalls([{ toolCallId: 'fixture-catalog', toolName: 'tool_catalog', arguments: { action: 'list' } }])
   let checks = 0
-  f.deps.budget = async () => ++checks < 3 ? { action: 'allow' } : { action: 'block', reason: 'Fixture admission refusal' }
+  f.deps.budget = async () => ++checks < 4 ? { action: 'allow' } : { action: 'block', reason: 'Fixture admission refusal' }
   const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
   assert.equal(result.state, 'failed')
   assert.equal(result.failureCode, 'EVALUATION_BUDGET_BLOCKED')

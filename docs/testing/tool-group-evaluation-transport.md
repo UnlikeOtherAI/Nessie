@@ -122,3 +122,60 @@ independent clients to prove the unique claim and final-state fence. The old
 native registration/retirement and transport dispatch, not a browser UI suite.
 The coordinator verifies live page-tool discovery and the actual deployed
 authenticated flow separately before running the requested bank.
+
+## Admitted campaigns
+
+New paid experiments use `GET /api/inference/tool-group-evaluations/suites`,
+`POST /api/inference/tool-group-evaluations/campaigns`, and the campaign's
+`POST .../campaigns/:campaignId/trials` doorway. The legacy trial POST returns
+an existing creator-private receipt; an unclaimed selector returns typed
+`CAMPAIGN_REQUIRED` without inference. The original unique claim and all
+historical receipts remain unchanged.
+
+The campaign create body is strictly `{suiteId, trialIds, lineage}`. Suite IDs
+are `core-v1` (the unchanged 936 selectors) and `heldout-v1` (312 additional
+selectors). A plan contains at most 936 distinct IDs, all from its selected
+compiled suite. The server generates the campaign UUID and pins its bank,
+catalogue, rubric version/hash, exact models, settings and trusted runtime
+revision. No caller supplies prompts, source metadata, endpoints, execution
+namespaces, actors, teams, keys or funding settings. The server composition
+must supply the compiled suite definitions; missing definitions fail closed.
+
+`lineage: {kind: "initial"}` is allowed only when the selected team has no
+previous legacy or campaign history. Otherwise lineage names a legacy bank
+owned by the same human in the same selected team, or that person's existing
+campaign in that team. A new campaign records a separately admitted experiment;
+it never resumes, replaces or releases its parent claim. Initial admission
+checks fresh human administrator authority, exact model availability, ordinary
+Ledger budgets and the required server-owned expenditure-readiness hook. A
+missing or refusing readiness hook creates no campaign or new paid claim.
+It must account for unresolved prior expenditure: invocation or local usage-row
+presence alone cannot establish settlement or make new expenditure permissible.
+
+`GET .../campaigns/:campaignId` reads the pinned plan. Trial input is only
+`{trialId}`. Before spend, an atomic unique `(campaignId, trialId)` insert creates
+a permanent attempt UUID, which is the fresh provider-request namespace.
+Concurrent replicas receive the same attempt. An existing attempt returns its
+saved or running/unknown receipt without fresh budget/model admission, even
+when the runtime suite has changed. A new attempt refuses a changed pinned
+suite or runtime revision. A timeout, lost response or ambiguous dispatch never
+reclaims or redispatches an attempt. `GET
+.../campaigns/:campaignId/trials/:trialId` reads it without inference.
+
+The shared bounded execution service records `inference_attempted`,
+`inference_admitted`, `dispatch_started` and `usage_settled` separately. The
+worker's `inference_started` still means an attempted turn before admission.
+`dispatch_started` is persisted only after fresh authority, model, budget,
+capability and expenditure checks, immediately before the adapter call; it
+proves that local boundary, not upstream acceptance or paid settlement. Each
+turn signs the evaluator's server-generated request ID, retaining the outer
+HTTP request as correlation. Historical request IDs and starts are unchanged.
+
+`ToolGroupEvaluationUsageEvidence` is an append-only, scoped sidecar for the
+trusted reconciliation collector. Its exact legacy-trial-or-attempt foreign key,
+invocation ID, source and digest bind classified evidence to the original claim.
+Unique `(source, evidenceSha256)` and an audited append transaction provide
+idempotency. Database checks reject cross-scope targets, duplicate targets,
+invalid resolutions and updates/deletes. No public campaign route accepts
+proofs, settlement claims or a trusted source. Original trial and usage rows
+are not rewritten when evidence is appended.

@@ -66,13 +66,20 @@ test('HTTP plan never spends; a fixed trial and readback return the same private
   assert.equal(plan.statusCode, 200, plan.body)
   assert.equal(plan.json().data.mode, 'PLAN_ONLY')
   assert.equal(f.calls.length, 0)
-  const first = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/trials', payload: f.selector() })
+  const created = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/campaigns',
+    payload: { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId] } })
+  assert.equal(created.statusCode, 200, created.body)
+  const campaignId = created.json().data.campaignId as string
+  const first = await f.app.inject({ method: 'POST',
+    url: `/api/inference/tool-group-evaluations/campaigns/${campaignId}/trials`, payload: { trialId: f.selector().trialId } })
   assert.equal(first.statusCode, 200, first.body)
   assert.equal(first.headers['cache-control'], 'private, no-store')
-  const read = await f.app.inject({ method: 'GET', url: `/api/inference/tool-group-evaluations/trials/${f.selector().trialId}` })
+  const read = await f.app.inject({ method: 'GET',
+    url: `/api/inference/tool-group-evaluations/campaigns/${campaignId}/trials/${f.selector().trialId}` })
   assert.equal(read.statusCode, 200, read.body)
   assert.deepEqual(read.json(), first.json())
-  const repeat = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/trials', payload: f.selector() })
+  const repeat = await f.app.inject({ method: 'POST',
+    url: `/api/inference/tool-group-evaluations/campaigns/${campaignId}/trials`, payload: { trialId: f.selector().trialId } })
   assert.deepEqual(repeat.json(), first.json())
   assert.equal(f.calls.length, 1)
 })
@@ -83,8 +90,8 @@ test('typed Ledger credit refusal is a 402 before a claim; a generic provider fa
   Object.assign(f.deps.ledgerIdentity!, { requestHeaders: async () => {
     throw new ProviderHttpError('Fixture credit refusal', { statusCode: 402, creditRefusal: 'ledger' })
   } })
-  const response = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/trials',
-    payload: f.selector() })
+  const response = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/campaigns',
+    payload: { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId] } })
   assert.equal(response.statusCode, 402, response.body)
   assert.equal(response.json().error.code, 'CREDITS_EXHAUSTED')
   assert.equal(f.rows.length, 0)

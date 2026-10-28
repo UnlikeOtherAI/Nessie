@@ -1807,6 +1807,8 @@ model Organization {
   inferenceProviders               InferenceProvider[]
   inferenceModels                  InferenceModel[]
   toolGroupEvaluationTrials        ToolGroupEvaluationTrial[]
+  toolGroupEvaluationCampaigns     ToolGroupEvaluationCampaign[]
+  toolGroupEvaluationAttempts      ToolGroupEvaluationAttempt[]
   inferenceCredentialBindings      InferenceCredentialBinding[]
   inferenceRoutingProfiles         InferenceRoutingProfile[]
   mcpCatalogEntries                McpCatalogEntry[]
@@ -3063,6 +3065,8 @@ model Team {
   incomingResourceShares   ResourceShare[]           @relation("ResourceShareRecipientTeam")
   inferenceModelAvailability TeamInferenceModelAvailability[]
   toolGroupEvaluationTrials ToolGroupEvaluationTrial[]
+  toolGroupEvaluationCampaigns ToolGroupEvaluationCampaign[]
+  toolGroupEvaluationAttempts ToolGroupEvaluationAttempt[]
   dashboardDataSources       DashboardDataSource[]
   enteredSessions            AuthSession[]             @relation("AuthSessionOrganizationWideTeam")
 
@@ -4615,9 +4619,89 @@ model ToolGroupEvaluationTrial {
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
+  usageEvidence ToolGroupEvaluationUsageEvidence[] @relation("EvaluationLegacyUsageEvidence")
+
   @@unique([organizationId, teamId, trialId])
+  @@unique([id, organizationId, teamId, createdByUserId], map: "tool_group_evaluation_trials_scope_key")
   @@index([organizationId, teamId, createdByUserId, startedAt], map: "tool_group_evaluation_trials_owner_started_idx")
   @@map("tool_group_evaluation_trials")
+}
+
+/// An explicitly admitted experiment; its code-owned plan is immutable after creation.
+model ToolGroupEvaluationCampaign {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  suiteId         String   @map("suite_id")
+  bankHash        String   @map("bank_hash")
+  lineage         Json
+  manifest        Json
+  plannedSelectors Json    @map("planned_selectors")
+  sourceRevision  String?  @map("source_revision")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  attempts        ToolGroupEvaluationAttempt[]
+
+  @@unique([id, organizationId, teamId, createdByUserId], map: "tool_group_evaluation_campaigns_scope_key")
+  @@index([organizationId, teamId, createdByUserId, createdAt], map: "tool_group_evaluation_campaigns_owner_created_idx")
+  @@map("tool_group_evaluation_campaigns")
+}
+
+/// One permanent before-spend claim for a logical trial in an admitted campaign.
+model ToolGroupEvaluationAttempt {
+  id              String   @id @default(uuid()) @db.Uuid
+  campaignId      String   @map("campaign_id") @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  trialId         String   @map("trial_id") @db.Uuid
+  selector        Json
+  state           String   @default("started")
+  sourceRevision  String?  @map("source_revision")
+  journal         Json     @default("[]")
+  result          Json?
+  failureCode     String?  @map("failure_code")
+  meteringStatus  String   @default("not_recorded") @map("metering_status")
+  invocationIds   String[] @default([]) @map("invocation_ids")
+  usageEventIds   String[] @default([]) @map("usage_event_ids")
+  startedAt       DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz(6)
+  campaign        ToolGroupEvaluationCampaign @relation(fields: [campaignId, organizationId, teamId, createdByUserId], references: [id, organizationId, teamId, createdByUserId], onDelete: Cascade)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  usageEvidence ToolGroupEvaluationUsageEvidence[] @relation("EvaluationAttemptUsageEvidence")
+
+  @@unique([campaignId, trialId])
+  @@unique([id, organizationId, teamId, createdByUserId], map: "tool_group_evaluation_attempts_scope_key")
+  @@index([organizationId, teamId, createdByUserId, startedAt], map: "tool_group_evaluation_attempts_owner_started_idx")
+  @@map("tool_group_evaluation_attempts")
+}
+
+/// Append-only classified evidence; original trial and usage receipts remain unchanged.
+model ToolGroupEvaluationUsageEvidence {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  legacyTrialId   String?  @map("legacy_trial_id") @db.Uuid
+  attemptId       String?  @map("attempt_id") @db.Uuid
+  invocationId    String   @map("invocation_id")
+  source          String
+  evidenceSha256  String   @map("evidence_sha256") @db.Char(64)
+  resolution      String
+  proof           Json
+  observedAt      DateTime @map("observed_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  legacyTrial ToolGroupEvaluationTrial? @relation("EvaluationLegacyUsageEvidence", fields: [legacyTrialId, organizationId, teamId, createdByUserId], references: [id, organizationId, teamId, createdByUserId], onDelete: Restrict, map: "tool_group_evaluation_usage_evidence_legacy_fkey")
+  attempt ToolGroupEvaluationAttempt? @relation("EvaluationAttemptUsageEvidence", fields: [attemptId, organizationId, teamId, createdByUserId], references: [id, organizationId, teamId, createdByUserId], onDelete: Restrict, map: "tool_group_evaluation_usage_evidence_attempt_fkey")
+
+  @@unique([source, evidenceSha256])
+  @@index([legacyTrialId])
+  @@index([attemptId])
+  @@map("tool_group_evaluation_usage_evidence")
 }
 
 model InferenceProvider {
