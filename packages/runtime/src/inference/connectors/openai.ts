@@ -35,7 +35,7 @@ import {
   type OpenAiEmbeddingResponse,
   resolveOpenAiTemperature,
 } from './openai-chat-protocol.js'
-import { OpenAiProtocolError } from './openai-tool-protocol.js'
+import { OpenAiProtocolError, OpenAiStreamTransportError } from './openai-tool-protocol.js'
 import { applyReasoningDialect, resolveReasoningDialect } from './reasoning-dialect.js'
 import { applyVercelAnthropicContinuation } from './vercel-anthropic-messages.js'
 
@@ -408,7 +408,8 @@ export const createOpenAiLikeConnector = (
           operationType: 'chat',
           provider,
           requestId: request.requestId,
-          ...(error instanceof OpenAiProtocolError ? { usage: error.usage, finishReason: error.finishReason } : {}),
+          ...(error instanceof OpenAiProtocolError || error instanceof OpenAiStreamTransportError
+            ? { usage: error.usage, finishReason: error.finishReason } : {}),
         })
       }
     },
@@ -465,7 +466,8 @@ export const createOpenAiLikeConnector = (
           operationType: 'chat',
           provider,
           requestId: request.requestId,
-          ...(error instanceof OpenAiProtocolError ? { usage: error.usage, finishReason: error.finishReason } : {}),
+          ...(error instanceof OpenAiProtocolError || error instanceof OpenAiStreamTransportError
+            ? { usage: error.usage, finishReason: error.finishReason } : {}),
         })
       }
     },

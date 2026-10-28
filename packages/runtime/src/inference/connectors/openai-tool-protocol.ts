@@ -1,7 +1,7 @@
 import type { InvocationUsage, NormalizedFinishReason, ProviderToolCall } from '../types.js'
 
 export type OpenAiProtocolErrorCode = 'malformed_frame' | 'invalid_chunk' | 'invalid_tool_call'
-  | 'missing_tool_identity' | 'invalid_tool_arguments' | 'incomplete_tool_call' | 'invalid_usage'
+  | 'missing_tool_identity' | 'invalid_tool_arguments' | 'incomplete_tool_call' | 'incomplete_stream' | 'invalid_usage'
 
 /** Protocol failures carry structural facts and received usage, never provider payload text. */
 export class OpenAiProtocolError extends Error {
@@ -13,6 +13,18 @@ export class OpenAiProtocolError extends Error {
     super(`Provider chat protocol failed: ${code}`)
     this.name = 'OpenAiProtocolError'
     this.providerCode = `openai_protocol_${code}`
+  }
+}
+
+/** A read failure is transport evidence; untrusted foreign errors are neither mutated nor copied into receipts. */
+export class OpenAiStreamTransportError extends Error {
+  readonly providerCode = 'openai_transport_interrupted'
+  readonly usage: InvocationUsage
+
+  constructor(usage: InvocationUsage, readonly finishReason: NormalizedFinishReason | undefined) {
+    super('Provider chat stream interrupted')
+    this.name = 'OpenAiStreamTransportError'
+    this.usage = { ...usage }
   }
 }
 
