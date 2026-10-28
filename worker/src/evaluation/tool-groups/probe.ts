@@ -3,7 +3,8 @@ import type { InferenceRequest, InferenceResult, InvocationRecord,
   ProviderMessage, ProviderToolCall } from '@nessie/runtime'
 import { discoveryCatalog, discoveryMembers } from './catalog.js'
 import type { GroupCase } from './cases.js'
-import { getToolGroupFixtureSetup } from './fixture-setup.js'
+import { getToolGroupFixtureSetup, type ToolGroupFixtureSetup } from './fixture-setup.js'
+import type { ToolGroupEvaluationSettings } from './manifest.js'
 
 export type ProbeVariant = GroupCase['variants'][number]
 export type ProbeInference = (request: InferenceRequest) => Promise<InferenceResult>
@@ -14,9 +15,12 @@ export type ProbeEvent = { toolName: string; arguments: Record<string, unknown>;
 export const probeGroup = async (input: {
   scenario: GroupCase; variant: ProbeVariant; infer: ProbeInference
   withheld?: boolean; maxTurns?: number; expectedModel?: string
+  fixtureSetup?: ToolGroupFixtureSetup
+  settings?: ToolGroupEvaluationSettings
 }) => {
-  const { scenario, variant, infer, withheld = false, maxTurns = 8 } = input
-  const fixtureSetup = getToolGroupFixtureSetup()
+  const { scenario, variant, infer, withheld = false } = input
+  const maxTurns = input.maxTurns ?? input.settings?.maxTurns ?? 8
+  const fixtureSetup = structuredClone(input.fixtureSetup ?? getToolGroupFixtureSetup())
   const operations = discoveryMembers()
   const target = new Set(scenario.operationIds)
   const targetGroups = new Set(operations.filter(operation => target.has(operation.descriptor.toolName))
@@ -50,7 +54,8 @@ export const probeGroup = async (input: {
     let answer: InferenceResult
     try {
       answer = await infer({ requestId: randomUUID(), messages: structuredClone(messages),
-        tools: snapshot.descriptors, maxOutputTokens: 2048, reasoningEffort: 'medium',
+        tools: snapshot.descriptors, maxOutputTokens: input.settings?.maxOutputTokens ?? 2048,
+        reasoningEffort: input.settings?.reasoningEffort ?? 'medium',
         signal: AbortSignal.timeout(60_000) })
     } catch (error) {
       const failure = error as { name?: unknown; statusCode?: unknown; providerCode?: unknown } | null
