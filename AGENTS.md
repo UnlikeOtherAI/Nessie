@@ -91,7 +91,7 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
   gate; an automatic wake-up never re-ships or rolls back what is live, and a
   run that promotes nothing says so in its title and summary. Read
   [`docs/deployment/redeploying.md`](docs/deployment/redeploying.md) before
-  changing deployment automation.
+  changing deployment automation or runtime source-revision metadata.
   Bounded GitHub metadata deadline recovery and its diagnostic limits follow
   the same guide; a request timeout never grants promotion eligibility.
 - Local dev runs with hot reload via `pnpm dev` (root) — API (nodemon) + admin (Vite HMR) in parallel, on this worktree's ports (5454/5455 by default; see "Ports"). (Defaults moved from 5554/5555 to dodge an Android emulator squatting on those ports; production internal port stays 5554.) Admin and API source edits reload automatically; **do not hand-build the admin to see changes.** The repo sits on a macOS data-volume path where fsevents is dead, so watchers must poll: Vite `server.watch.usePolling` and `nodemon --legacy-watch`. Don't remove these.
@@ -257,7 +257,7 @@ never here.
   run relevant UI suites locally and headless when verifying UI changes.
   See [the testing standard](docs/standards/testing.md).
 
-- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers `test:tool-groups` and the opt-in probe; its machine-only Models-page WebMCP/API doorway follows the [authenticated transport](docs/testing/tool-group-evaluation-transport.md).
+- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers the opt-in probe; its machine-only Models-page WebMCP/API doorway uses finite campaign preparation, creator-owned reconciliation and immutable legacy readback under the [authenticated transport](docs/testing/tool-group-evaluation-transport.md), with the scoped Turbo checks in [reliability focused gates](docs/testing/agent-reliability-focused-gates.md).
 
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
@@ -308,7 +308,7 @@ that make it followable. When your change touches a routed area, open the linked
 file first. Standards files live in `docs/standards/` and are authoritative;
 when one changes, the same turn updates it, not this section.
 
-- All standards, specs, and design decisions live in `docs/`.
+- All standards, specs, and design decisions live in `docs/`; bounded skill discovery, exact-release search and empty-page recovery follow [platform skills](docs/standards/platform-skills.md).
 - AI model customer prices are advisory UOA-rated credits; the backend-only Ledger card path and disclosure contract follow [model availability](docs/standards/inference-model-availability.md#customer-price-disclosure).
 - Designer tool-policy overrides and their catalogue defaults follow
   [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
@@ -796,8 +796,8 @@ when one changes, the same turn updates it, not this section.
 - Built-in agents keep requester-private checklist inventories in their exact home
   conversations; shared blueprints never own personal working state. Automatic
   recall and private checklist writes share the intrinsic owner/home/agent source boundary.
-  Tool catalog entries distinguish callable operations from instructional references and refresh
-  on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+  Tool catalog operation/reference separation, dynamic discovery and authorized recovery follow [operation discovery](docs/standards/personal-assistant-tools.md#discover-operations).
+  See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
 - Board column emoji is optional in the existing column create/update tools and
   travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
 - The CFO and its selectable drafts or full bookkeeping workflow use the existing global-agent

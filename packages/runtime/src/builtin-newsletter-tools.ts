@@ -61,13 +61,19 @@ export const NEWSLETTER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'List the team’s newsletter campaigns, newest first: id, name, status, subject, list, sender, what a draft '
       + 'still needs, and a sent one’s counts. Also lists what a campaign can be addressed with: the team’s '
-      + 'contact lists, the mailboxes you may send from and the agents that may follow up, by id.',
+      + 'contact lists, the mailboxes you may send from and the agents that may follow up, by id. '
+      + 'Carry the requested campaign state into status: a request for drafts requires status="draft". '
+      + 'Include the requested count in limit; a limit never selects a state. Omit status only when the request '
+      + 'leaves the campaign state open. For a list-only request, return the campaign list; do not then read '
+      + 'campaign emails or recipients, create or update a campaign, or save a template.',
     id: NEWSLETTER_CAMPAIGN_LIST_TOOL_ID,
     label: 'List Newsletter Campaigns',
     parameters: {
       properties: {
-        status: { description: 'Only campaigns in this state.', enum: [...NEWSLETTER_CAMPAIGN_STATUSES], type: 'string' },
-        limit: { description: 'How many campaigns (1–100, default 25).', type: 'number' },
+        status: { description: 'Requested campaign state, for example draft for drafts. Include it for a '
+          + 'state-specific request; omit for all states.', enum: [...NEWSLETTER_CAMPAIGN_STATUSES], type: 'string' },
+        limit: { description: 'Requested maximum campaigns (1–100, default 25); does not select a state.',
+          type: 'integer', minimum: 1, maximum: 100 },
       },
       type: 'object',
     },

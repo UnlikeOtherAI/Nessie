@@ -6,6 +6,7 @@ import { createUoaAssuranceResolver, encryptWithKeyRing, toEncryptionKeyRing,
   UoaOrgRequestRejectedError } from '@nessie/runtime'
 import { registerInferenceModelCatalogRoutes } from '../src/routes/inference-model-catalog.js'
 import { evaluationFixture } from './tool-group-evaluation-fixture.js'
+import { requireToolGroupEvaluationAuthority, ToolGroupEvaluationError } from '../src/services/tool-group-evaluation-authority.js'
 
 test('model-route composition retains the owning resolver for a modern original session and refuses invalid custody', async t => {
   const f = evaluationFixture()
@@ -70,4 +71,44 @@ test('a missing prepared instance authorizer fails closed instead of using a leg
   assert.equal(response.statusCode, 503)
   assert.equal(response.json().error.code, 'EVALUATION_AUTHORITY_UNAVAILABLE')
   assert.equal(f.calls.length, 0)
+})
+
+test('evaluation admission retains sanitized UOA status and public code through its top-level error', async () => {
+  const f = evaluationFixture()
+  for (const status of ['unavailable', 'forbidden'] as const) {
+    const authorityFailure = { kind: 'http' as const, statusCode: status === 'unavailable' ? 500 : 403,
+      publicCode: status === 'unavailable' ? 'CONFIG_FETCH_FAILED' : 'SSO_TEAM_REAUTH_REQUIRED',
+      body: 'private-body', headers: { authorization: 'private-token' }, subject: 'private-person' }
+    await assert.rejects(requireToolGroupEvaluationAuthority({ prisma: f.deps.prisma, actor: f.actor,
+      ledgerIdentity: f.deps.ledgerIdentity, authorize: async () => ({ status, authorityFailure }) }), (error: unknown) => {
+      assert.ok(error instanceof ToolGroupEvaluationError)
+      assert.equal(error.code, status === 'unavailable' ? 'EVALUATION_AUTHORITY_UNAVAILABLE' : 'EVALUATION_TEAM_REQUIRED')
+      assert.deepEqual(error.authorityFailure, { kind: 'http', statusCode: authorityFailure.statusCode,
+        publicCode: authorityFailure.publicCode })
+      assert.equal(JSON.stringify(error).includes('private'), false)
+      return true
+    })
+  }
+  assert.equal(f.calls.length, 0)
+  assert.equal(f.rows.length, 0)
+})
+
+test('evaluation admission rejects wrong-team, withdrawn membership and expired original assurance before spend', async () => {
+  for (const mode of ['wrong-team', 'withdrawn', 'expired-assurance'] as const) {
+    const f = evaluationFixture()
+    let authorityReads = 0
+    const authorize: typeof f.deps.authorize = async () => {
+      authorityReads += 1
+      return mode === 'wrong-team' ? { status: 'allowed', role: 'admin', externalTeamIds: [randomUUID()] }
+        : { status: 'forbidden', authorityFailure: { kind: 'http', statusCode: 403,
+          publicCode: mode === 'expired-assurance' ? 'SSO_TEAM_REAUTH_REQUIRED' : 'SUBJECT_REVOKED' } }
+    }
+    await assert.rejects(requireToolGroupEvaluationAuthority({ prisma: f.deps.prisma, actor: f.actor,
+      ledgerIdentity: f.deps.ledgerIdentity, authorize, spend: true, baseUrl: f.deps.config.baseUrl }),
+    { code: 'EVALUATION_TEAM_REQUIRED' })
+    assert.equal(authorityReads, 1)
+    assert.equal(f.signed.length, 0)
+    assert.equal(f.calls.length, 0)
+    assert.equal(f.rows.length, 0)
+  }
 })

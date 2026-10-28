@@ -6,11 +6,26 @@ This evaluates catalog navigation and the first active operation choice; it
 never dispatches an application, connector or executor handler. Real handler
 execution and the full worker loop remain `NOT_RUN`.
 
+New experiments use server-composed `core-v1` and `heldout-v1` suites, with the
+actual [versioned structural rubric](tool-group-scoring.md) pinned separately
+from bank identity. The original 936 receipts and historical grades remain
+immutable. [Focused gates](agent-reliability-focused-gates.md) verify composition
+and readiness without paid inference.
+
 `@nessie/worker/tool-groups` exports `getToolGroupEvaluationManifest()`,
 `selectToolGroupTrials()`, `validateToolGroupTrialSelector()`,
 `evaluateToolGroupTrial()` and `runToolGroupEvaluationBatch()`. The fixed bank lives in
 [`worker/src/evaluation/tool-groups`](../../worker/src/evaluation/tool-groups).
 The CLI remains in `worker/test-harness/tool-group-evaluation`.
+
+Compiled campaign composition uses `createToolGroupEvaluationSuite` to bind a
+manifest, selector validator and evaluator to one code-owned definition. The
+shared implementation takes cases, completed setup, settings and frozen rubric
+metadata. It preserves this core bank's serialization and behavior while
+supporting the separate [312-selector held-out bank](tool-group-heldout-evaluation.md).
+Suite validators reject selectors from the other bank before journal or
+inference activity. Both suites use the current catalog fingerprint; changing
+a suite label never substitutes for hashing its actual compiled inputs.
 
 Every request selects only `bankHash`, `caseId`, `variantId`, `modelPreset`,
 `repeat` and a deterministic UUID `trialId`. The server reconstructs the exact

@@ -121,6 +121,64 @@ its server may refuse the fields. Both are the executor transport's decision
 
 ## Provider-specific behavior
 
+### Chat tool arguments and synthetic diagnostics
+
+The OpenAI-shaped connector accepts a tool call only after receiving a complete
+object JSON argument value, a nonempty call ID and function name, and the
+`tool_calls` finish reason. A streamed tool turn also requires `[DONE]`.
+Text-only, reasoning-only and usage-only streams require both a finish reason
+and `[DONE]` too; EOF alone is never a successful completion. A finish reason
+such as `length` remains available to the caller when the transport completes.
+Interleaved calls assemble by their integer index; mixed text/tool chunks feed
+both paths in their original order. Duplicate call IDs, changing identities,
+missing or invalid indices, malformed data frames, non-object arguments,
+early EOF and output-limited tool turns fail before handlers receive a call.
+SSE comments and named ping events are framed separately from chat JSON.
+There is no `_raw` fallback and no malformed-argument conversion to `{}`.
+An explicit `{}` remains valid. Empty argument strings remain rejected until
+completed exact-route evidence establishes a legitimate provider convention.
+
+`OpenAiProtocolError` carries a structural code. The connector wraps it as a
+`ProviderInvocationError` whose `providerCode` is `openai_protocol_<code>`;
+received usage and the terminal finish reason survive rejection. Unknown usage
+remains absent. Argument validation does not authorize retry or redispatch.
+Call-free incomplete streams use `incomplete_stream`; tool turns retain
+`incomplete_tool_call`. A missing terminator has capture outcome
+`incomplete_transport`, a terminator without a finish reason is a
+`protocol_error`, and a read exception is a `transport_error` with safe code
+`openai_transport_interrupted`. Read failures retain observed usage and finish
+facts without copying an untrusted error message or mutating its object.
+Both streamed and nonstreamed chat responses use fatal UTF-8 decoding. Invalid
+or truncated byte sequences fail as `malformed_frame` before argument parsing;
+they never become replacement characters inside a tool argument. One decoder
+tracks the full SSE stream, including its single leading BOM. Earlier complete
+usage frames survive a later byte error even in the same network chunk.
+
+The machine-only `providerProtocolCapture` request option supports the fictional
+reliability suite through a local callback. Only the trusted server adapter may
+construct it from a compiled manifest, with purpose
+`agent-reliability-synthetic-bank-v1`, a 64-hex bank hash and code-owned synthetic
+tool names. It is never deserialized from client JSON, read from ordinary
+metadata or sent to a provider. The server binds each callback to its campaign,
+dispatch and exact turn request ID. Scripted unit tests exercise this seam;
+they do not constitute captured provider evidence.
+
+Capture contains tool indices, identity presence, allowlisted names, argument
+presence and exact fragments, plus terminal completion, usage and failure
+facts. It never records prompts, headers, credentials, ordinary output,
+reasoning or raw malformed frames. Limits are 64 names of at most 128
+characters, 256 fragments, 8 KiB per fragment and 64 KiB of argument text.
+Omitted or oversized data marks capture incomplete; a terminal record remains
+available after the fragment cap. Callback failures do not affect inference.
+Capture does not change argument values or emitted stream ordering.
+
+The focused scripted regressions are `provider-protocol-capture.test.ts`,
+`chat-stream-tool-deltas.test.ts`, `usage-cache.test.ts` and the independent
+provider argument conformance corpus. Run them through the runtime Turbo gate;
+paid exact-route capture remains a separate server-owned acceptance step.
+Completion, cached-usage and bound-identity regressions and the documented
+provider limits are in [stream completion](../testing/provider-stream-completion.md).
+
 ### Kimi continuation ordering
 
 Only leading system messages are hoisted into the Messages API's top-level

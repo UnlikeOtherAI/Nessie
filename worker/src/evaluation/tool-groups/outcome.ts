@@ -2,7 +2,7 @@ import type { ToolGroupProviderFailure, ToolGroupTrialResult } from './evaluate.
 import type { ToolGroupTrialSelector } from './manifest.js'
 
 export type ToolGroupTransportFailure = {
-  stage: 'authority' | 'budget' | 'capabilities' | 'usage' | 'bounds' | 'journal' | 'evaluation'
+  stage: 'authority' | 'model' | 'budget' | 'capabilities' | 'usage' | 'bounds' | 'journal' | 'evaluation'
   code: string
 }
 export type ToolGroupUsageUncertainty = { stage: 'usage'; code: string }

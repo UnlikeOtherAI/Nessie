@@ -267,15 +267,22 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'List customer conversations on the Clients channels you were added to, newest first. '
       + 'Returns one line per conversation: its id, the customer, the channel, its state, when the '
-      + 'last message arrived, and whether a reply is still possible. Without a channel it says so.',
+      + 'last message arrived, and whether a reply is still possible. Without a channel it says so. '
+      + 'Carry every requested filter into this call: a supplied channel ID belongs in endpointId, '
+      + 'a conversation state in state, and the requested count in limit. A limit never selects a channel. '
+      + 'Use a supplied endpointId unchanged; do not replace a channel-specific request with an unfiltered list. '
+      + 'Omit filters only when the request leaves that scope open. For a list-only request, return the list; '
+      + 'do not then read conversations, reply, text a customer or hand one over.',
     id: CLIENTS_LIST_TOOL_ID,
     label: 'List Client Conversations',
     parameters: {
       properties: {
-        endpointId: { description: 'Only this channel.', type: 'string' },
-        limit: { description: 'How many conversations (1–25, default 10).', type: 'number' },
+        endpointId: { description: 'Exact Clients channel ID. Include it when the request specifies a channel; '
+          + 'omit only for all accessible channels in the selected team.', type: 'string' },
+        limit: { description: 'Requested maximum conversations (1–25, default 10); does not select a channel.',
+          type: 'integer', minimum: 1, maximum: 25 },
         state: {
-          description: 'Only conversations in this state.',
+          description: 'Requested conversation state. Include it for a state-specific request; omit for all states.',
           enum: ['needs_reply', 'waiting_on_customer', 'snoozed', 'resolved', 'closed_inactivity', 'needs_routing'],
           type: 'string',
         },
