@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util'
 import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { createInferenceService, type ModelProviderConfig } from '@nessie/runtime'
 import { CASES } from './cases.js'
 import { discoveryInventory } from './catalog.js'
@@ -26,6 +27,7 @@ const positiveInteger = (value: string): number => {
   return number
 }
 const repeats = positiveInteger(values.repeats)
+if (repeats > 2) throw new Error('This matched evaluation supports at most two fresh repeats.')
 const limit = positiveInteger(values.limit)
 const inventory = discoveryInventory()
 const scenarios = CASES.filter(scenario => !values.case || scenario.id === values.case)
@@ -33,11 +35,12 @@ const plan = scenarios.flatMap(scenario => scenario.variants.filter(variant =>
   (!values.language || variant.language === values.language) && (!values.variant || variant.id === values.variant))
   .flatMap(variant => Array.from({ length: repeats }, (_, repeat) => ({ scenario, variant, repeat: repeat + 1 }))))
 if (!plan.length) throw new Error('No cases match the exact case/language/variant filters.')
+if (values.model && !Object.hasOwn(profiles, values.model)) throw new Error('Choose an exact evaluation model ID.')
 const config = values.model ? profiles[values.model] : undefined
-if (values.model && !config) throw new Error('Choose one of the three exact evaluation model IDs.')
 const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+const caseBankFingerprint = createHash('sha256').update(JSON.stringify(CASES)).digest('hex')
 if (!values.run) {
-  console.log(JSON.stringify({ mode: 'PLAN_ONLY', sourceRevision, inventory,
+  console.log(JSON.stringify({ mode: 'PLAN_ONLY', sourceRevision, caseBankFingerprint, inventory,
     modelIds: Object.keys(profiles), matchingTrialsPerModel: plan.length,
     selectedTrials: plan.slice(0, limit).map(({ scenario, variant, repeat }) => ({
       caseId: scenario.id, capabilityId: scenario.capabilityId, variantId: variant.id,
@@ -51,9 +54,11 @@ if (!values.run) {
   if (!baseUrl || !apiKey || !values.output) {
     throw new Error('--run requires TOOL_GROUP_EVAL_BASE_URL, TOOL_GROUP_EVAL_API_KEY and --output.')
   }
-  const url = new URL(baseUrl)
+  let url: URL
+  try { url = new URL(baseUrl) } catch { throw new Error('Invalid provider endpoint URL.') }
   const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
-  if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:' && !(local && url.protocol === 'http:'))) {
+  if (url.username || url.password || url.search || url.hash
+    || (url.protocol !== 'https:' && !(local && url.protocol === 'http:'))) {
     throw new Error('Use an HTTPS provider endpoint or loopback HTTP endpoint without URL credentials/query/fragment.')
   }
   const output = resolve(values.output)
@@ -70,7 +75,7 @@ if (!values.run) {
           return next.value
         }, withheld: values.withheld })
       const modelMismatch = result.stop === 'model_mismatch'
-      const record = { mode: 'SYNTHETIC_MODEL_SELECTION', sourceRevision,
+      const record = { mode: 'SYNTHETIC_MODEL_SELECTION', sourceRevision, caseBankFingerprint,
         catalogueFingerprint: inventory.fingerprint, repeat, configuredService: config.serviceId,
         configuredModel: config.modelName, ...result,
         invocations: result.invocations.map(invocation => ({ invocationId: invocation.invocationId,

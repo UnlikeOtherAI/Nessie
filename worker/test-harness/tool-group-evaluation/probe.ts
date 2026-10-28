@@ -10,14 +10,16 @@ export type ProbeEvent = { toolName: string; arguments: Record<string, unknown>;
 
 /** A model-selection probe, not a product handler or a replacement for the worker run loop. */
 export const probeGroup = async (input: {
-  scenario: GroupCase; variant: ProbeVariant; infer: ProbeInference; withheld?: boolean; maxTurns?: number; expectedModel?: string
+  scenario: GroupCase; variant: ProbeVariant; infer: ProbeInference
+  withheld?: boolean; maxTurns?: number; expectedModel?: string
 }) => {
   const { scenario, variant, infer, withheld = false, maxTurns = 8 } = input
   const operations = discoveryMembers()
   const target = new Set(scenario.operationIds)
   const targetGroups = new Set(operations.filter(operation => target.has(operation.descriptor.toolName))
     .map(operation => operation.groupId))
-  const catalog = discoveryCatalog(withheld ? { capabilityId: scenario.capabilityId, groupIds: [...targetGroups] } : undefined)
+  const catalog = discoveryCatalog(withheld
+    ? { capabilityId: scenario.capabilityId, groupIds: [...targetGroups] } : undefined)
   const events: ProbeEvent[] = []
   const invocations: InvocationRecord[] = []
   const snapshots: Array<{ revision: string; activeIds: string[]; schemaBytes: number; schemaTokens: number }> = []
@@ -47,7 +49,8 @@ export const probeGroup = async (input: {
         signal: AbortSignal.timeout(60_000) })
     } catch (error) {
       const failure = error as { name?: string; statusCode?: number; providerCode?: string }
-      providerFailure = { name: failure.name ?? 'Error', statusCode: failure.statusCode, providerCode: failure.providerCode }
+      providerFailure = { name: failure.name ?? 'Error',
+        statusCode: failure.statusCode, providerCode: failure.providerCode }
       stop = 'provider_error'
       break
     }
