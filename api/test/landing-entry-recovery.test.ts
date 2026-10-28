@@ -22,6 +22,7 @@ const fixture = () => {
   let reads = 0
   let consumeAttempts = 0
   let failure: 'admission' | 'directory' | 'address' | null = null
+  let failOnce = false
   let status = 503
   let linked = true
   const identity = { subject: 'person', organizationId: 'org-acme', teamId: 'team-design',
@@ -57,11 +58,13 @@ const fixture = () => {
       assuranceResolver: async () => 'held-original-reference',
       fetchImpl: (async (_url, init) => {
         reads += 1
+        assert.equal(init?.method, 'GET', 'entry recovery retries only the read boundary')
         const jwt = new Headers(init?.headers).get('x-uoa-subject-assertion')!
         const claims = JSON.parse(Buffer.from(jwt.split('.')[1]!, 'base64url').toString())
         assert.equal(claims.sub, identity.subject)
         assert.equal(claims.assurance_ref, 'held-original-reference')
-        if (failure === 'admission' || failure === 'directory' && reads === 2) {
+        if (failure === 'admission' || failure === 'directory' && reads >= 2) {
+          if (failOnce) failure = null
           return new Response(JSON.stringify({ error: 'An error occurred' }), { status })
         }
         return new Response(JSON.stringify({ org: { org_id: identity.organizationId, org_role: 'member',
@@ -71,8 +74,10 @@ const fixture = () => {
       }) as PinnedFetch,
     },
   }
-  return { prisma, entry, deps, consumeAttempts: () => consumeAttempts,
-    fail: (phase: typeof failure, httpStatus = 503) => { failure = phase; status = httpStatus; reads = 0 },
+  return { prisma, entry, deps, consumeAttempts: () => consumeAttempts, readAttempts: () => reads,
+    fail: (phase: typeof failure, httpStatus = 503, options: { once?: boolean } = {}) => {
+      failure = phase; status = httpStatus; reads = 0; failOnce = options.once ?? false
+    },
     unlink: () => { linked = false }, resetReads: () => { reads = 0 } }
 }
 
@@ -104,6 +109,8 @@ test('entry authority outages return503 without consuming or clearing the source
       assert.equal(unavailable.json().error.code, 'LANDING_ENTRY_UNAVAILABLE')
       assert.equal(unavailable.headers['set-cookie'], undefined)
       assert.equal(f.consumeAttempts(), 0)
+      const expectedReads = phase === 'admission' ? 3 : phase === 'directory' && status !== 400 ? 4 : 2
+      assert.equal(f.readAttempts(), expectedReads, 'the outage persists through the bounded read attempts')
       f.fail(null)
       assert.equal(await admitsLandingEntry(f.prisma, f.entry, 'held-cookie', f.deps), true)
       f.resetReads()
@@ -112,6 +119,24 @@ test('entry authority outages return503 without consuming or clearing the source
       assert.equal(retry.json().message, 'ordinary refresh consumption reached')
       assert.equal(f.consumeAttempts(), 1, 'the identical selector resumes ordinary consumption')
       assert.equal(retry.headers['set-cookie'], undefined)
+    } finally { await app.close() }
+  }
+})
+
+test('one transient entry read recovers before ordinary refresh consumes the source exactly once', async () => {
+  for (const phase of ['admission', 'directory'] as const) {
+    const f = fixture()
+    const app = await appFor(f)
+    f.fail(phase, 503, { once: true })
+    try {
+      const response = await app.inject({ method: 'POST', url: '/api/auth/refresh',
+        headers: { origin: CANONICAL, cookie: `nessie_refresh_${SLOT}=held-cookie` },
+        payload: { landingEntry: issueLandingEntry(f.entry, SECRET), landingTarget: f.entry.targetHref } })
+      assert.equal(response.statusCode, 500, response.body)
+      assert.equal(response.json().message, 'ordinary refresh consumption reached')
+      assert.equal(f.consumeAttempts(), 1, 'GET recovery reaches the single-use consume boundary only once')
+      assert.equal(f.readAttempts(), 3, 'one failed GET retries once alongside the other fresh authority read')
+      assert.equal(response.headers['set-cookie'], undefined)
     } finally { await app.close() }
   }
 })
