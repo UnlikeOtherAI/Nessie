@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ToolGroupEvaluationSelectorSchema, ToolGroupEvaluationTrialParamsSchema,
   ToolGroupEvaluationCampaignCreateSchema, ToolGroupEvaluationCampaignParamsSchema,
+  ToolGroupEvaluationCampaignListQuerySchema,
   ToolGroupEvaluationCampaignTrialSchema, ToolGroupEvaluationCampaignTrialParamsSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentModelSelectionError, LedgerAgentModelCatalogError } from '@nessie/team-admin'
@@ -11,6 +12,7 @@ import { getToolGroupEvaluationResult, readToolGroupEvaluationManifest, runToolG
   type ToolGroupEvaluationDeps } from '../services/tool-group-evaluation.js'
 import { ToolGroupEvaluationError } from '../services/tool-group-evaluation-authority.js'
 import { listToolGroupEvaluationSuites, createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign,
+  listToolGroupEvaluationCampaigns,
   runToolGroupEvaluationCampaignTrial, getToolGroupEvaluationAttempt } from '../services/tool-group-evaluation-campaigns.js'
 
 type Helpers = ToolGroupEvaluationDeps & {
@@ -41,6 +43,14 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
     if (!body) return reply
     return respond(reply, () => createToolGroupEvaluationCampaign(helpers, actor, body))
   })
+  app.get('/api/inference/tool-group-evaluations/campaigns', async (request, reply) => {
+    const actor = admit(request, reply)
+    if (!actor) return reply
+    const query = parseInput(ToolGroupEvaluationCampaignListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    return respond(reply, () => listToolGroupEvaluationCampaigns(helpers, actor, query),
+      page => createApiResponse(page.data, page.meta))
+  })
   app.get('/api/inference/tool-group-evaluations/campaigns/:campaignId', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
@@ -63,8 +73,9 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
     if (!params) return reply
     return respond(reply, () => getToolGroupEvaluationAttempt(helpers, actor, params.campaignId, params.trialId))
   })
-  const respond = async (reply: FastifyReply, operation: () => Promise<unknown>) => {
-    try { return createApiResponse(await operation()) } catch (error) {
+  const respond = async <T>(reply: FastifyReply, operation: () => Promise<T>,
+    format: (value: T) => unknown = value => createApiResponse(value)) => {
+    try { return format(await operation()) } catch (error) {
       if (error instanceof ToolGroupEvaluationError) {
         return sendApiError(reply, error.statusCode, error.code, error.message)
       }

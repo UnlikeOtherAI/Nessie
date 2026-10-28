@@ -152,7 +152,13 @@ missing or refusing readiness hook creates no campaign or new paid claim.
 It must account for unresolved prior expenditure: invocation or local usage-row
 presence alone cannot establish settlement or make new expenditure permissible.
 
-`GET .../campaigns/:campaignId` reads the pinned plan. Trial input is only
+`GET .../campaigns` returns creator-private summaries with standard bounded
+cursor pagination (at most 100 per page). It uses fresh selected-team authority,
+requires no paid admission and recovers a lost campaign-create response. A client
+reads that history instead of retrying creation. Summaries contain the campaign
+ID, suite/bank, lineage, trusted source revision, planned count and creation time;
+the full plan remains behind its owning read. `GET .../campaigns/:campaignId`
+reads the pinned plan. Trial input is only
 `{trialId}`. Before spend, an atomic unique `(campaignId, trialId)` insert creates
 a permanent attempt UUID, which is the fresh provider-request namespace.
 Concurrent replicas receive the same attempt. An existing attempt returns its
