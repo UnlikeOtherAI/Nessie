@@ -137,8 +137,8 @@ dbTest('retained worker skill sources pin chunk continuation and fail closed aft
       skillId: fixture.relevant.id, path: 'SKILL.md' } })
     await updatePlatformSkillPage(fixture.prisma, fixture.user.id, fixture.relevant.id, root.id,
       { revision: root.revision, body: `${ROOT_BODY}\nNew release instruction.\n` })
-    const newer = await fixture.publish(fixture.relevant.id)
-    assert.notEqual(newer.publishedReleaseId, old.receipt.releaseId)
+    const { releaseId: newReleaseId } = await fixture.publish(fixture.relevant.id)
+    assert.notEqual(newReleaseId, old.receipt.releaseId)
     await fixture.select([fixture.relevant, fixture.unrelated]
       .map(skill => ({ skillId: skill.id, loadMode: 'available' })))
     const resumed = await fixture.context({ reuse: original })
@@ -158,7 +158,7 @@ dbTest('retained worker skill sources pin chunk continuation and fail closed aft
       && source.hash === hashBody(ROOT_BODY)),
     'chunk continuation preserves the exact trusted integrity receipt')
     assert.equal((await read(fixture, resumed, { skillId: fixture.relevant.id,
-      releaseId: newer.publishedReleaseId })).success, false, 'a new publication does not replace the admitted release')
+      releaseId: newReleaseId })).success, false, 'a new publication does not replace the admitted release')
     assert.equal((await read(fixture, resumed, { skillId: fixture.unrelated.id })).success, false,
       'later grants cannot widen a resumed run')
     assert.equal((await read(fixture, resumed, { skillId: fixture.relevant.id,

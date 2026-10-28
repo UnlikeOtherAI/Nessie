@@ -81,7 +81,11 @@ export const skillBehaviorFixture = async () => {
     await prisma.catalogContentReview.create({ data: { subjectId: skillId, subjectKind: 'skill_bundle',
       digest: catalogContentDigest(snapshot), snapshot, requestKey: randomUUID(), requestedBy: user.id,
       state: 'clean', model: 'SCRIPTED-fixture-review', completedAt: new Date() } })
-    return publishPlatformSkill(prisma, user.id, skillId, (await getPlatformSkill(prisma, skillId)).revision)
+    const release = await publishPlatformSkill(prisma, user.id, skillId,
+      (await getPlatformSkill(prisma, skillId)).revision)
+    assert.equal((await getPlatformSkill(prisma, skillId)).publishedReleaseId, release.releaseId,
+      'the publication response names the exact persisted release')
+    return release
   }
   const create = async (name: string, description: string, documents: Array<{ path: string; body: string }>) => {
     const skill = await createPlatformSkill(prisma, user.id, {
@@ -94,8 +98,8 @@ export const skillBehaviorFixture = async () => {
       kind: 'document', title: document.path.split('/').at(-1)!, body: document.body,
       ...(document.path.startsWith('references/') ? { parentPageId: referenceFolder!.id } : {}),
     })
-    const release = await publish(skill.id)
-    return { id: skill.id, releaseId: release.publishedReleaseId!, name, description }
+    const { releaseId } = await publish(skill.id)
+    return { id: skill.id, releaseId, name, description }
   }
   const relevant = await create('Shared mailbox setup', 'Guide shared support mailbox responders and draft approval.', [
     { path: 'SKILL.md', body: ROOT_BODY }, { path: 'references/responders.md', body: REFERENCE_BODY },
