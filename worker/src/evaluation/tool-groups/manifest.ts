@@ -10,7 +10,7 @@ export const TOOL_GROUP_MODEL_PRESETS = {
 } as const
 export type ToolGroupModelPreset = keyof typeof TOOL_GROUP_MODEL_PRESETS
 export const TOOL_GROUP_EVALUATION_SETTINGS = {
-  maxTurns: 8, maxOutputTokens: 2048, reasoningEffort: 'medium', repeats: 2,
+  maxTurns: 8, maxOutputTokens: 2048, maxTotalOutputTokens: 16_384, reasoningEffort: 'medium', repeats: 2,
 } as const
 export const TOOL_GROUP_EVALUATION_PROTOCOL = 'tool-group-selection-v1'
 
@@ -47,7 +47,7 @@ const trialId = (selector: Omit<ToolGroupTrialSelector, 'trialId'>): string => {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
-export const getToolGroupEvaluationManifest = () => {
+const buildManifest = () => {
   const { bankHash, caseBankHash, catalogueHash, inventory } = identity()
   const trials: ToolGroupTrial[] = []
   for (const modelPreset of Object.keys(TOOL_GROUP_MODEL_PRESETS) as ToolGroupModelPreset[]) {
@@ -64,20 +64,23 @@ export const getToolGroupEvaluationManifest = () => {
     inventory, trials, mode: 'PLAN_ONLY' as const, taskExecution: 'NOT_RUN' as const,
     fullWorkerLoop: 'NOT_RUN' as const, realHandlerExecution: 'NOT_RUN' as const }
 }
-export type ToolGroupEvaluationManifest = ReturnType<typeof getToolGroupEvaluationManifest>
+export type ToolGroupEvaluationManifest = ReturnType<typeof buildManifest>
+let cachedManifest: ToolGroupEvaluationManifest | undefined
+const manifest = (): ToolGroupEvaluationManifest => cachedManifest ??= buildManifest()
+export const getToolGroupEvaluationManifest = (): ToolGroupEvaluationManifest => structuredClone(manifest())
 
 export const validateToolGroupTrialSelector = (selector: ToolGroupTrialSelector) => {
   const keys = ['bankHash', 'caseId', 'variantId', 'modelPreset', 'repeat', 'trialId']
   if (!selector || Object.keys(selector).some(key => !keys.includes(key))) {
     throw new Error('Only fixed tool-group trial selectors are accepted.')
   }
-  const manifest = getToolGroupEvaluationManifest()
-  if (selector.bankHash !== manifest.bankHash) throw new Error('The tool-group evaluation bank has changed.')
-  const trial = manifest.trials.find(row => row.caseId === selector.caseId && row.variantId === selector.variantId
+  const bank = manifest()
+  if (selector.bankHash !== bank.bankHash) throw new Error('The tool-group evaluation bank has changed.')
+  const trial = bank.trials.find(row => row.caseId === selector.caseId && row.variantId === selector.variantId
     && row.modelPreset === selector.modelPreset && row.repeat === selector.repeat && row.trialId === selector.trialId)
   if (!trial) throw new Error('Unknown or mismatched fixed tool-group trial identity.')
   return { ...trial, profile: TOOL_GROUP_MODEL_PRESETS[trial.modelPreset],
-    caseBankHash: manifest.caseBankHash, catalogueHash: manifest.catalogueHash }
+    caseBankHash: bank.caseBankHash, catalogueHash: bank.catalogueHash }
 }
 
 /** Disjoint deterministic partitions allow separate owners without changing the bank or trial IDs. */
@@ -88,7 +91,7 @@ export const selectToolGroupTrials = (input: {
   const partition = input.partition ?? { index: 0, count: 1 }
   if (!Number.isSafeInteger(partition.count) || partition.count < 1 || !Number.isSafeInteger(partition.index)
     || partition.index < 0 || partition.index >= partition.count) throw new Error('Invalid trial partition.')
-  return getToolGroupEvaluationManifest().trials.filter((trial, index) => index % partition.count === partition.index
+  return manifest().trials.filter((trial, index) => index % partition.count === partition.index
     && (!input.modelPreset || trial.modelPreset === input.modelPreset)
     && (!input.caseId || trial.caseId === input.caseId) && (!input.variantId || trial.variantId === input.variantId)
     && (!input.language || trial.language === input.language))

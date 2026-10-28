@@ -50,9 +50,10 @@ export const probeGroup = async (input: {
         tools: snapshot.descriptors, maxOutputTokens: 2048, reasoningEffort: 'medium',
         signal: AbortSignal.timeout(60_000) })
     } catch (error) {
-      const failure = error as { name?: string; statusCode?: number; providerCode?: string }
-      providerFailure = { name: failure.name ?? 'Error',
-        statusCode: failure.statusCode, providerCode: failure.providerCode }
+      const failure = error as { name?: unknown; statusCode?: unknown; providerCode?: unknown } | null
+      providerFailure = { name: typeof failure?.name === 'string' ? failure.name : 'Error',
+        ...(typeof failure?.statusCode === 'number' ? { statusCode: failure.statusCode } : {}),
+        ...(typeof failure?.providerCode === 'string' ? { providerCode: failure.providerCode } : {}) }
       stop = 'provider_error'
       break
     }
