@@ -20,6 +20,7 @@ export type ToolGroupLedgerEvidence = {
   requestId: string; dispatchId: string; service: string; model: string
   dispatchStatus: string; originalReceiptId: string | null
   correctionChainComplete: boolean; receipts: ToolGroupLedgerReceipt[]
+  noProviderDispatch?: boolean
 }
 export type ToolGroupUsageProof = {
   contract: 'nessie-evaluation-usage-evidence-v1'
@@ -30,6 +31,7 @@ export type ToolGroupUsageProof = {
   receiptChain: string[]
   usage: { inputTokens: number; cacheReadTokens: number; outputTokens: number } | null
   providerCost: { amount: string; currency: string } | null
+  physicalAttempts: Array<{ dispatchId: string | null; receiptId: string | null; reason: string }>
 }
 
 const safeId = (value: unknown): value is string =>
@@ -51,7 +53,7 @@ export const classifyToolGroupUsageEvidence = (target: ToolGroupUsageTarget,
     contract: 'nessie-evaluation-usage-evidence-v1', invocationId: target.invocationId,
     usageEventId: target.usageEventId, requestId: target.requestId, service: target.service, model: target.model,
     resolution: 'unknown', correlation: 'unmatched', reason: 'LEDGER_RECEIPT_UNAVAILABLE',
-    dispatchId: null, receiptId: null, receiptChain: [], usage: null, providerCost: null,
+    dispatchId: null, receiptId: null, receiptChain: [], usage: null, providerCost: null, physicalAttempts: [],
   }
   if (!evidence) return proof
   if (evidence.organizationId !== target.organizationId || evidence.teamId !== target.teamId
@@ -67,7 +69,9 @@ export const classifyToolGroupUsageEvidence = (target: ToolGroupUsageTarget,
   if (!proof.dispatchId || evidence.service !== target.service || evidence.model !== target.model) {
     return { ...proof, reason: 'LEDGER_DISPATCH_MISMATCH' }
   }
-  if (evidence.dispatchStatus !== 'metered') return { ...proof, reason: 'LEDGER_DISPATCH_UNSETTLED' }
+  if (evidence.dispatchStatus !== 'metered' && !evidence.noProviderDispatch) {
+    return { ...proof, reason: 'LEDGER_DISPATCH_UNSETTLED' }
+  }
   if (!safeId(evidence.originalReceiptId) || !evidence.correctionChainComplete
     || evidence.receipts.length === 0 || evidence.receipts.length > 32) {
     return { ...proof, reason: 'LEDGER_RECEIPT_CHAIN_INCOMPLETE' }
@@ -84,6 +88,15 @@ export const classifyToolGroupUsageEvidence = (target: ToolGroupUsageTarget,
   }
   const receipt = evidence.receipts[evidence.receipts.length - 1]!
   proof.receiptId = receipt.id
+  if (evidence.noProviderDispatch && evidence.dispatchStatus === 'not_dispatched'
+    && receipt.billingStatus === 'nonbillable' && receipt.costProvenance === 'provider_not_dispatched'
+    && receipt.rawActualCost === null
+    && receipt.inputTokens === 0 && receipt.cachedInputTokens === 0 && receipt.outputTokens === 0) {
+    return { ...proof, resolution: 'settled', reason: 'LEDGER_PROVIDER_NOT_DISPATCHED',
+      usage: { inputTokens: 0, cacheReadTokens: 0, outputTokens: 0 },
+      providerCost: typeof receipt.currency === 'string' && /^[A-Z]{3}$/.test(receipt.currency)
+        ? { amount: '0.000000000000000000', currency: receipt.currency } : null }
+  }
   if (receipt.billingStatus !== 'metered' || receipt.costProvenance !== 'provider_actual'
     || !count(receipt.inputTokens) || !count(receipt.cachedInputTokens) || !count(receipt.outputTokens)) {
     return { ...proof, reason: 'LEDGER_USAGE_UNSETTLED' }
@@ -91,6 +104,40 @@ export const classifyToolGroupUsageEvidence = (target: ToolGroupUsageTarget,
   return { ...proof, resolution: 'settled', reason: 'LEDGER_TERMINAL_USAGE_RECEIPT',
     usage: { inputTokens: receipt.inputTokens, cacheReadTokens: receipt.cachedInputTokens,
       outputTokens: receipt.outputTokens }, providerCost: exactCost(receipt) }
+}
+
+/** Every physical attempt belongs to the invocation; a final successful key cannot hide an earlier liability. */
+export const classifyToolGroupUsageEvidenceSet = (target: ToolGroupUsageTarget,
+  evidence: ToolGroupLedgerEvidence[] | null): ToolGroupUsageProof => {
+  if (!evidence?.length) return classifyToolGroupUsageEvidence(target, null)
+  const proofs = evidence.map(item => classifyToolGroupUsageEvidence(target, item))
+  const physicalAttempts = proofs.map(item => ({ dispatchId: item.dispatchId,
+    receiptId: item.receiptId, reason: item.reason }))
+  const base = { ...proofs[0]!, physicalAttempts }
+  const receiptIds = proofs.flatMap(item => item.receiptChain)
+  if (evidence.length > 32 || new Set(evidence.map(item => item.dispatchId)).size !== evidence.length
+    || new Set(receiptIds).size !== receiptIds.length
+    || proofs.some(item => item.resolution !== 'settled' || !item.usage)) {
+    return { ...base, resolution: 'unknown', reason: 'LEDGER_PHYSICAL_ATTEMPT_UNSETTLED', usage: null, providerCost: null }
+  }
+  const usage = { inputTokens: 0, cacheReadTokens: 0, outputTokens: 0 }
+  for (const proof of proofs) for (const field of ['inputTokens', 'cacheReadTokens', 'outputTokens'] as const) {
+    usage[field] += proof.usage![field]
+    if (!Number.isSafeInteger(usage[field])) {
+      return { ...base, resolution: 'unknown', reason: 'LEDGER_USAGE_OVERFLOW', usage: null, providerCost: null }
+    }
+  }
+  let providerCost: ToolGroupUsageProof['providerCost'] = null
+  if (proofs.every(item => item.providerCost && item.providerCost.currency === proofs[0]!.providerCost?.currency)) {
+    const units = proofs.reduce((sum, item) => {
+      const [whole, fraction = ''] = item.providerCost!.amount.split('.')
+      return sum + BigInt(whole!) * 10n ** 18n + BigInt(fraction.padEnd(18, '0'))
+    }, 0n)
+    providerCost = { amount: `${units / 10n ** 18n}.${(units % 10n ** 18n).toString().padStart(18, '0')}`,
+      currency: proofs[0]!.providerCost!.currency }
+  }
+  return { ...base, usage, providerCost, reason: 'LEDGER_COMPLETE_PHYSICAL_ATTEMPT_SET',
+    receiptChain: proofs.flatMap(item => item.receiptChain) }
 }
 
 /** Observation time does not make an unchanged immutable receipt a new fact. */

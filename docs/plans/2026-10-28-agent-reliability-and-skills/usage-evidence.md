@@ -53,22 +53,33 @@ Ledger's audited `/v1/metering/paid-receipt-set` and
 `/v1/metering/budget-receipt-set` are UOA-only billing-reader contracts. Nessie
 must not consume them or acquire those credentials. The private operator ledger
 list uses a capped substring query and includes identity fields; it is not an
-exact sanitized invocation-receipt API. A general network receipt collector
-therefore remains unavailable. A separate Ledger change needs its own reviewed
-operator contract and owned worktree before implementation.
+exact sanitized invocation-receipt API. The reviewed Ledger upstream change
+adds `/v1/operations/invocations/:requestId/receipts` under the existing
+execution key and fresh signed requester scope. It returns the complete
+bounded physical-attempt/correction set and a content-free scope digest,
+without identities, content, headers or customer credit data. Both deployments
+and live acceptance remain pending; no generic Alibaba/DeepSeek lookup or
+provider receipt import has been added.
 
 ## Append-only reconciliation seam
 
 `reconcileToolGroupUsageEvidence` is an internal operator service, with a
 deliberate machine-only surface. It rechecks the existing session, selected
 team and UOA administrator authority. There is no HTTP route accepting trusted
-receipt fields. A server-configured reader supplies bounded safe evidence;
-without a reader, the service fails closed and leaves the saved outcome alone.
+receipt fields. Its production reader uses the existing execution credential,
+fresh signer and pinned safe-fetch transport. It validates the exact local and
+UOA scope digest, request ID, complete response digest and bounded schema.
+Missing configuration or malformed evidence fails closed; an exact request
+with no receipt remains unknown. It does not request a UOA financial-reader key.
 
 The service loads invocation and usage-event IDs from the owned legacy trial
 or campaign attempt. It requires a unique persisted per-turn request ID,
 matching scope, service and model, a metered dispatch and a complete immutable
-receipt/correction chain. Pending, unresolved, missing, mismatched or merely
+receipt/correction chain for every physical attempt. A successful final key
+cannot hide an earlier pending or missing attempt. Counts and exact decimal
+costs aggregate only across complete matching physical sets; duplicates and
+overflows fail closed. Proven no-provider attempts require Ledger's existing
+exact no-egress predicate. Pending, unresolved, missing, mismatched or merely
 cohort-correlated evidence remains unknown. Known token usage and known raw
 provider cost are separate facts; an absent cost remains null.
 
@@ -76,8 +87,12 @@ Each observation appends `ToolGroupEvaluationUsageEvidence` beside exactly one
 legacy trial or campaign attempt. A source plus evidence digest makes repeated
 observations idempotent, independent of collection time. A new terminal receipt
 can append another fact; it cannot rewrite a prior observation. The evidence
-row and tamper-evident audit append commit together, and database constraints
-reject updates, deletes and references to another owner or team. Original
+row and tamper-evident audit append commit together. Existing evidence survives
+content deletion, retaining scalar references and digests rather than blocking
+ordinary deletion through parent foreign keys. Updates/deletes of evidence
+remain forbidden. A final exact-parent key-share lock and owned source reload
+serialize new reconciliation with deletion: once the parent is gone, no new
+reconciliation may append evidence. Original
 claims, local token rows, evaluation results and historical scores are never
 rewritten, and reconciliation cannot dispatch inference.
 
@@ -92,7 +107,8 @@ image's existing OCI revision label, as described in
 The focused API gate includes `tool-group-usage-evidence.test.ts`,
 `tool-group-usage-reconciliation.test.ts`,
 `tool-group-usage-evidence-postgres.test.ts` and
-`runtime-source-revision.test.ts`. Export an exclusive migrated `DATABASE_URL`
+`runtime-source-revision.test.ts`, plus `tool-group-ledger-receipt-reader.test.ts`.
+Export an exclusive migrated `DATABASE_URL`
 and run `pnpm exec turbo run test:tool-groups --filter=@nessie/api
 --concurrency=2`. The PostgreSQL fixture retains its random evidence namespace
 because the evidence is immutable; dispose of the test database after the run.

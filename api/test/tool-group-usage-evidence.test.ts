@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { classifyToolGroupUsageEvidence, toolGroupUsageEvidenceDigest,
+import { classifyToolGroupUsageEvidence, classifyToolGroupUsageEvidenceSet, toolGroupUsageEvidenceDigest,
   type ToolGroupLedgerEvidence, type ToolGroupUsageTarget } from '../src/services/tool-group-usage-evidence.js'
 
 const target: ToolGroupUsageTarget = {
@@ -104,4 +104,22 @@ test('evidence digest is stable for the same immutable fact and changes across t
   assert.equal(digest, toolGroupUsageEvidenceDigest({ ...target }, structuredClone(proof)))
   assert.notEqual(digest, toolGroupUsageEvidenceDigest({ ...target, legacyTrialId: 'other-trial' }, proof))
   assert.notEqual(digest, toolGroupUsageEvidenceDigest(target, { ...proof, receiptId: 'new-receipt' }))
+})
+
+test('all physical attempts must settle, including an unsuccessful earlier key', () => {
+  const first = evidence(), second = evidence()
+  second.dispatchId = 'pd_second'; second.originalReceiptId = 'le_pd_second'
+  second.receipts[0]!.id = 'le_pd_second'
+  first.dispatchStatus = 'pending'; first.receipts = []
+  const unknown = classifyToolGroupUsageEvidenceSet(target, [first, second])
+  assert.equal(unknown.resolution, 'unknown')
+  assert.equal(unknown.usage, null)
+  assert.equal(unknown.providerCost, null)
+  assert.equal(unknown.physicalAttempts.length, 2)
+  first.dispatchStatus = 'metered'; first.receipts = evidence().receipts
+  const settled = classifyToolGroupUsageEvidenceSet(target, [first, second])
+  assert.equal(settled.resolution, 'settled')
+  assert.deepEqual(settled.usage, { inputTokens: 3184, cacheReadTokens: 8192, outputTokens: 4096 })
+  assert.equal(settled.providerCost?.amount, '0.017976000000000000')
+  assert.equal(classifyToolGroupUsageEvidenceSet(target, [first, first]).resolution, 'unknown')
 })
