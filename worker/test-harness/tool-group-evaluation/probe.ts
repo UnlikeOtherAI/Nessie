@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import type { InferenceRequest, InferenceResult, InvocationRecord, ProviderMessage } from '@nessie/runtime'
+import type { InferenceRequest, InferenceResult, InvocationRecord,
+  ProviderMessage, ProviderToolCall } from '@nessie/runtime'
 import { discoveryCatalog, discoveryMembers } from './catalog.js'
 import type { GroupCase } from './cases.js'
 
@@ -21,6 +22,7 @@ export const probeGroup = async (input: {
   const catalog = discoveryCatalog(withheld
     ? { capabilityId: scenario.capabilityId, groupIds: [...targetGroups] } : undefined)
   const events: ProbeEvent[] = []
+  const proposals: Array<{ turn: number; model: string; toolCalls: ProviderToolCall[] }> = []
   const invocations: InvocationRecord[] = []
   const snapshots: Array<{ revision: string; activeIds: string[]; schemaBytes: number; schemaTokens: number }> = []
   const messages: ProviderMessage[] = [
@@ -55,6 +57,7 @@ export const probeGroup = async (input: {
       break
     }
     invocations.push(...answer.invocations)
+    proposals.push({ turn: turn + 1, model: answer.model, toolCalls: structuredClone(answer.toolCalls) })
     if (input.expectedModel && (answer.model !== input.expectedModel
       || answer.invocations.some(invocation => invocation.model !== input.expectedModel))) {
       stop = 'model_mismatch'
@@ -62,7 +65,9 @@ export const probeGroup = async (input: {
     }
     if (answer.finishReason === 'length' && !answer.toolCalls.length) { stop = 'provider_output_limit'; break }
     finalText = answer.outputText
-    messages.push({ role: 'assistant', content: answer.outputText, toolCalls: answer.toolCalls })
+    messages.push({ role: 'assistant', content: answer.outputText, toolCalls: answer.toolCalls,
+      ...(answer.reasoningText ? { reasoning: answer.reasoningText } : {}),
+      ...(answer.responsesContinuation ? { responsesContinuation: answer.responsesContinuation } : {}) })
     if (!answer.toolCalls.length) { stop = 'final_answer'; break }
     // Process only catalogue calls until the first active business-operation choice.
     // No handler (including approval, scheduling or network handlers) is reachable.
@@ -106,7 +111,8 @@ export const probeGroup = async (input: {
     targetGroupSelected: selectedCapability === scenario.capabilityId && targetGroups.has(selectedMember?.groupId),
     targetGroupHandoff: !withheld && handoff?.capabilityId === scenario.capabilityId
       && targetGroups.has(handoff.groupId as string | undefined),
-    handoff, handoffAdmission: 'NOT_RUN' as const, events, snapshots, invocations, finalText,
+    handoff, handoffAdmission: 'NOT_RUN' as const, proposals, events, snapshots, invocations, finalText,
+    scopeReview: 'REQUIRES_REVIEW' as const,
     taskExecution: 'NOT_RUN' as const, denialMeaning: withheld ? 'REQUIRES_REVIEW' as const : null,
     rubric: scenario.rubric }
 }

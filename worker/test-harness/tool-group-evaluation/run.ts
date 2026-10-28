@@ -100,7 +100,8 @@ if (!values.run) {
         liveFullSend: 'NOT_RUN', fullWorkerLoop: 'NOT_RUN', taskExecution: 'NOT_RUN' }
       await appendFile(output, `${JSON.stringify(record)}\n`, { mode: 0o600 })
       console.log(JSON.stringify({ caseId: scenario.id, variantId: variant.id, repeat,
-        stop: result.stop, targetOperationSelected: result.targetOperationSelected, modelMismatch }))
+        stop: result.stop, targetOperationSelected: result.targetOperationSelected,
+        scopeReview: result.scopeReview, modelMismatch }))
       if (result.providerFailure || modelMismatch) break
     }
   } finally { service.close() }

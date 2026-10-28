@@ -38,9 +38,12 @@ test('every current builtin category and every fixture dynamic group has a multi
     }
     assert.ok(scenario.variants.length >= 6)
     assert.equal(new Set(scenario.variants.map(variant => variant.id)).size, scenario.variants.length)
-    for (const language of ['en', 'cs', 'es']) {
-      assert.ok(scenario.variants.some(variant => variant.language === language), `${scenario.id}: missing ${language}`)
+    for (const [id, language] of [['en-direct', 'en'], ['en-informal', 'en'], ['en-misspelled', 'en'],
+      ['cs-natural', 'cs'], ['es-natural', 'es'], ['de-natural', 'de']]) {
+      assert.ok(scenario.variants.some(variant => variant.id === id && variant.language === language),
+        `${scenario.id}: missing ${id}/${language}`)
     }
+    assert.equal(new Set(scenario.variants.map(variant => variant.prompt)).size, scenario.variants.length)
     assert.ok(scenario.variants.some(variant => variant.phrasing === 'misspelled'))
     assert.ok(scenario.variants.some(variant => ['synonym', 'informal'].includes(variant.phrasing)))
     for (const variant of scenario.variants) {
@@ -178,4 +181,30 @@ test('default CLI plans one selected trial without a model call and supports exp
   assert.equal(plan.remainingTrials, 1)
   assert.equal(plan.taskExecution, 'NOT_RUN')
   assert.equal(output.includes('fixture-key-never-print'), false)
+})
+
+test('continuations retain provider reasoning without putting it in public result evidence', async () => {
+  const scenario = todo()
+  let turn = 0
+  const result = await probeGroup({ scenario, variant: scenario.variants[0]!, infer: async request => {
+    if (++turn === 1) return { ...answer(call('tool_catalog', { action: 'load', operationIds: ['todo_start'] })),
+      reasoningText: 'fixture reasoning state' }
+    const previous = request.messages.find(message => message.role === 'assistant')
+    assert.equal(previous?.role === 'assistant' ? previous.reasoning : null, 'fixture reasoning state')
+    return answer(call('todo_start'))
+  } })
+  assert.equal(result.targetOperationSelected, true)
+  assert.equal(JSON.stringify(result).includes('fixture reasoning state'), false)
+})
+
+test('unexecuted later tool choices remain visible for scope review after a correct first selection', async () => {
+  const scenario = todo()
+  let turn = 0
+  const result = await probeGroup({ scenario, variant: scenario.variants[0]!, infer: async () => ++turn === 1
+    ? answer(call('tool_catalog', { action: 'load', operationIds: ['todo_start'] }))
+    : answer(call('todo_start'), call('unrequested_send', { text: 'Do not hide this choice.' })) })
+  assert.equal(result.targetOperationSelected, true)
+  assert.ok(result.proposals.at(-1)?.toolCalls.some(proposal => proposal.toolName === 'unrequested_send'))
+  assert.equal(result.scopeReview, 'REQUIRES_REVIEW')
+  assert.equal(result.taskExecution, 'NOT_RUN')
 })
