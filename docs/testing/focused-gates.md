@@ -1,5 +1,11 @@
 # Focused verification gates
 
+Multilingual tool-group coverage: `turbo run test:tool-groups --filter=@nessie/worker`
+with `DATABASE_URL` exported. This unit gate checks catalog coverage and probe
+behavior without a database connection or provider call. The separate opt-in
+`eval:tool-groups` command defaults to a plan; see
+[tool-group language evaluation](tool-group-language-evaluation.md).
+
 Inbound SMS delivery, passive sender boundaries and automatic receipt recovery:
 `test:sms-inbox` through Turbo on team-admin, API and admin with an exclusive
 migrated `DATABASE_URL`; see [SMS inbox delivery](sms-inbox-delivery.md).
