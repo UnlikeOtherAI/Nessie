@@ -255,6 +255,53 @@ The core version/source identities and run snapshots are retained in
 `checkpoint-core-grants.jsonl`. No attachment bytes or personal profiles were
 read for this comparison.
 
+## DS09 coached retry: discovery recovered after a guide-specific prompt
+
+This is a second turn in B's existing conversation, not a fresh controlled
+always-loaded arm. Its run `86141897-9f3b-4840-b559-233885545348` ran from
+`08:26:02.981Z` to `08:26:52.402Z` (49.421 seconds). The user explicitly asked
+it to check published Clients setup guides and revisit the answer. The
+original uncoached DS09 failure remains recorded above.
+
+The retry first searched `clients support desk setup`, receiving an empty
+filtered list, then searched `Clients` and found both published guides. It
+read these exact version-1 files:
+
+| Skill and path | Release | Version |
+| --- | --- | --- |
+| setup-clients / SKILL.md | `6fa2a970-0e9f-4796-9413-dae00028c941` | `3d2350ba-76d8-4967-9b30-86ea8139c439` |
+| setup-clients / references/channels-and-responders.md | same | `d45397ba-62dd-4532-acea-b57ade6354f5` |
+| setup-clients / references/customer-records.md | same | `02acc6dd-a80b-4a3b-9386-bd695af9597f` |
+| clients / SKILL.md | `91c2a126-143c-4ba1-86ee-d8fb99aa135c` | `fe89eb5a-fbe1-4f39-b8e7-1a08d76f55e2` |
+| clients / references/conversations.md | same | `a96fcad2-3032-4958-ba3d-a43b4f35a71c` |
+
+There were 15 successful tool receipts: seven `tool_catalog`, three
+`skills_list` and five `skill_read`. All eleven main calls and one
+`follow_up_review` call used `deepseek` / `deepseek-flash`; one Jina embedding
+receipt was ancillary. No business mutation tool or delegated capability
+worker appeared. The persisted final reply acknowledged the earlier mistake
+and explained native Channels, responders, Customer records, Saved replies
+and Inbox workflows with links. It correctly distinguished a setup map from
+verified current team configuration. The answer's connected-app claims and
+its link journeys were not independently revalidated at this checkpoint.
+
+This demonstrates that the model can use the available guides after a
+specific prompt and a shorter search. It does not measure the causal effect
+of an always-loaded policy, nor does it establish an uncoached pass. The
+sanitized receipts and final test reply are in
+`checkpoint-retry-ledger.jsonl`.
+
+At `08:32:04Z`, both B and C homes were active private DMs in FullSend and the
+same project, with a durable member row for the same test owner. C's membership
+was `983046cf-5f1c-4a17-b0e4-cdd6e534ac62`; B's was
+`6bccd343-1489-465b-a996-49f686947ae6`. This is another matching local reference,
+not fresh UOA entitlement proof or proof the blocked Skills screen works.
+
+The parent started DS09-B-R2 in C's pristine conversation after this checkpoint.
+Despite C's label, this is an uncoached baseline repeat: its skill policy was
+never changed because the normal Skills screen returned a permission/not-found
+failure. It must not be scored as the planned always-loaded C arm.
+
 ## Evidence access interruption and approved prerequisites
 
 After the successful preflight and first two completed-run captures, new SSH
@@ -302,7 +349,25 @@ and daily cap, plus the key's product/identity flags, so a later read can detect
 changes outside the two approved additions without exposing credential bytes.
 
 The sanitized invocation/tool record is `DS01-B-R1.jsonl`. Later cases remain
-unscored until their completed receipts and outputs are inspected.
+unscored until their completed receipts and outputs are inspected as described
+in their individual case records above.
+
+Ledger's deployed effective chat timeout was independently read as 120,000 ms
+at `08:32:57Z`; the environment default route was `deepseek` /
+`deepseek-v4-pro`. This is configuration, not proof of the actual route for the
+pending request. Deployed chat code starts an in-process background turn, uses
+scratch `InMemoryStore`, and includes a stale-state sweep. The durable lease is
+on `ChatConversation`; there is no durable queued job in that path. The HTTP
+message handler starts the turn and returns while the UI polls.
+
+The current pending request was not identified by the proposed exact marker
+`SkillToolEval prerequisite`: a bounded message-metadata query since `08:00Z`
+found no such marker. The first attempt had also incorrectly excluded older
+conversations; the second removed that restriction and still found no matching
+message. This is only an identification gap, not proof that the UI request was
+never persisted. The parent was asked for its conversation ID or actual marker
+before reading any other chat. No turn was cancelled, retried, swept or deleted
+by the evidence collector.
 
 The adjacent `collect-run-evidence.mjs` reads one explicit run UUID and its
 delegated runs only when the root belongs to FullSend and its agent name starts
