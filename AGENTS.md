@@ -258,6 +258,7 @@ never here.
   See [the testing standard](docs/standards/testing.md).
 
 - Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md) as functionality changes; execute selected sections or the whole guide only on request, never as a mandatory release checklist.
+- Multilingual tool-group coverage uses the focused `test:tool-groups` gate and opt-in `eval:tool-groups` probe; follow [tool-group evaluation](docs/testing/tool-group-language-evaluation.md), which separates catalog contracts, synthetic model selection and real product outcomes.
 
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.

@@ -1,0 +1,88 @@
+/** Opt-in provider selection evaluation. No application, connector or executor handler is dispatched. */
+import { parseArgs } from 'node:util'
+import { appendFile, mkdir } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { createInferenceService, type ModelProviderConfig } from '@nessie/runtime'
+import { CASES } from './cases.js'
+import { discoveryInventory } from './catalog.js'
+import { probeGroup } from './probe.js'
+
+const { values } = parseArgs({ options: {
+  run: { type: 'boolean', default: false }, model: { type: 'string' }, case: { type: 'string' },
+  language: { type: 'string' }, variant: { type: 'string' }, limit: { type: 'string', default: '1' },
+  repeats: { type: 'string', default: '2' }, withheld: { type: 'boolean', default: false },
+  output: { type: 'string' },
+} })
+const profiles: Record<string, ModelProviderConfig> = {
+  'deepseek-flash': { provider: 'deepseek', serviceId: 'deepseek', modelName: 'deepseek-flash' },
+  'qwen3.8-27b': { provider: 'openai-compatible', serviceId: 'alibaba', modelName: 'qwen3.8-27b' },
+  'anthropic/claude-haiku-5.5': { provider: 'openai-compatible', serviceId: 'vercel',
+    modelName: 'anthropic/claude-haiku-5.5' },
+}
+const positiveInteger = (value: string): number => {
+  const number = Number(value)
+  if (!Number.isSafeInteger(number) || number < 1) throw new Error('Limits and repeats must be positive integers.')
+  return number
+}
+const repeats = positiveInteger(values.repeats)
+const limit = positiveInteger(values.limit)
+const inventory = discoveryInventory()
+const scenarios = CASES.filter(scenario => !values.case || scenario.id === values.case)
+const plan = scenarios.flatMap(scenario => scenario.variants.filter(variant =>
+  (!values.language || variant.language === values.language) && (!values.variant || variant.id === values.variant))
+  .flatMap(variant => Array.from({ length: repeats }, (_, repeat) => ({ scenario, variant, repeat: repeat + 1 }))))
+if (!plan.length) throw new Error('No cases match the exact case/language/variant filters.')
+const config = values.model ? profiles[values.model] : undefined
+if (values.model && !config) throw new Error('Choose one of the three exact evaluation model IDs.')
+const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+if (!values.run) {
+  console.log(JSON.stringify({ mode: 'PLAN_ONLY', sourceRevision, inventory,
+    modelIds: Object.keys(profiles), matchingTrialsPerModel: plan.length,
+    selectedTrials: plan.slice(0, limit).map(({ scenario, variant, repeat }) => ({
+      caseId: scenario.id, capabilityId: scenario.capabilityId, variantId: variant.id,
+      language: variant.language, phrasing: variant.phrasing, prompt: variant.prompt, repeat })),
+    remainingTrials: Math.max(0, plan.length - limit),
+    taskExecution: 'NOT_RUN', liveFullSend: 'NOT_RUN' }))
+} else {
+  if (!config) throw new Error('--run requires an explicit exact --model; there is no default or fallback.')
+  const baseUrl = process.env['TOOL_GROUP_EVAL_BASE_URL']
+  const apiKey = process.env['TOOL_GROUP_EVAL_API_KEY']
+  if (!baseUrl || !apiKey || !values.output) {
+    throw new Error('--run requires TOOL_GROUP_EVAL_BASE_URL, TOOL_GROUP_EVAL_API_KEY and --output.')
+  }
+  const url = new URL(baseUrl)
+  const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+  if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:' && !(local && url.protocol === 'http:'))) {
+    throw new Error('Use an HTTPS provider endpoint or loopback HTTP endpoint without URL credentials/query/fragment.')
+  }
+  const output = resolve(values.output)
+  await mkdir(dirname(output), { recursive: true })
+  const service = createInferenceService({ ...config, baseUrl, apiKey })
+  try {
+    for (const { scenario, variant, repeat } of plan.slice(0, limit)) {
+      const result = await probeGroup({ scenario, variant, expectedModel: config.modelName,
+        infer: async request => {
+          if (!service.stream) return service.run(request)
+          const stream = service.stream(request)
+          let next = await stream.next()
+          while (!next.done) next = await stream.next()
+          return next.value
+        }, withheld: values.withheld })
+      const modelMismatch = result.stop === 'model_mismatch'
+      const record = { mode: 'SYNTHETIC_MODEL_SELECTION', sourceRevision,
+        catalogueFingerprint: inventory.fingerprint, repeat, configuredService: config.serviceId,
+        configuredModel: config.modelName, ...result,
+        invocations: result.invocations.map(invocation => ({ invocationId: invocation.invocationId,
+          requestId: invocation.requestId, provider: invocation.provider, model: invocation.model,
+          usage: invocation.usage, latencyMs: invocation.latencyMs, finishReason: invocation.finishReason,
+          providerReportedCost: invocation.providerReportedCost })), modelMismatch,
+        providerTransport: service.stream ? 'canonical-stream' : 'canonical-run',
+        liveFullSend: 'NOT_RUN', fullWorkerLoop: 'NOT_RUN', taskExecution: 'NOT_RUN' }
+      await appendFile(output, `${JSON.stringify(record)}\n`, { mode: 0o600 })
+      console.log(JSON.stringify({ caseId: scenario.id, variantId: variant.id, repeat,
+        stop: result.stop, targetOperationSelected: result.targetOperationSelected, modelMismatch }))
+      if (result.providerFailure || modelMismatch) break
+    }
+  } finally { service.close() }
+}
