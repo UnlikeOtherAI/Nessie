@@ -6,7 +6,7 @@ import type { GroupCase } from './cases.js'
 export type ProbeVariant = GroupCase['variants'][number]
 export type ProbeInference = (request: InferenceRequest) => Promise<InferenceResult>
 export type ProbeEvent = { toolName: string; arguments: Record<string, unknown>; active: boolean;
-  success: boolean; output?: string }
+  success: boolean | null; output?: string }
 
 /** A model-selection probe, not a product handler or a replacement for the worker run loop. */
 export const probeGroup = async (input: {
@@ -74,7 +74,7 @@ export const probeGroup = async (input: {
         messages.push({ role: 'tool', toolCallId: call.toolCallId, content: result.output })
       } else {
         const active = offeredIds.has(call.toolName) && catalog.isActive(call.toolName)
-        events.push({ toolName: call.toolName, arguments: call.arguments, active, success: false })
+        events.push({ toolName: call.toolName, arguments: call.arguments, active, success: active ? null : false })
         if (!active) {
           messages.push({ role: 'tool', toolCallId: call.toolCallId,
             content: 'Operation is not active or is unavailable. Inspect the catalogue; loading cannot grant access.' })

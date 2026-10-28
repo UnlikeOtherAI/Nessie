@@ -78,6 +78,8 @@ if (!values.run) {
       const record = { mode: 'SYNTHETIC_MODEL_SELECTION', sourceRevision, caseBankFingerprint,
         catalogueFingerprint: inventory.fingerprint, repeat, configuredService: config.serviceId,
         configuredModel: config.modelName, ...result,
+        requestedSettings: { reasoningEffort: 'medium', maxOutputTokens: 2048, maxTurns: 8 },
+        enforcedProviderSettings: 'UNKNOWN', fixtureVersion: 1, skillBodies: 'NONE',
         invocations: result.invocations.map(invocation => ({ invocationId: invocation.invocationId,
           requestId: invocation.requestId, provider: invocation.provider, model: invocation.model,
           usage: invocation.usage, latencyMs: invocation.latencyMs, finishReason: invocation.finishReason,
