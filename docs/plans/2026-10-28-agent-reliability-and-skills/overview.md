@@ -1,0 +1,110 @@
+# Agent reliability and skills
+
+The 28 October FullSend evaluation attempted 936 fixed selectors across 22
+built-in categories, four synthetic dynamic cases, six phrasing variants,
+three exact models and two repeats. There were 893 completed probes, 36
+authority failures, six usage-unknown outcomes and one output-limit failure.
+Of 894 scorable trials, 851 selected the frozen target operation and 780 also
+passed independent argument and proposed-scope review. Eleven exact-group
+handoffs remain separate from operation selection.
+
+The implementation and deployed native To-do acceptance are recorded on
+[PR 1486](https://github.com/UnlikeOtherAI/Nessie/pull/1486#issuecomment-6474608121).
+The canonical receipt export has SHA-256
+`2763b3f6cd1ca710a7eb61085523b9ff69dcf9a5692937646870c56bcf755f08`.
+The original bank is
+`4df203d7b7495206eb7d955fcaa0d1e780503c8c86e295f57f50f35aa474a5b0`.
+Those receipts and their historical scores are retained unchanged.
+
+## Review and scope
+
+Astra reviewed this plan at extra-high reasoning before implementation.
+The review approved six workstreams with the acceptance gates below. A
+transport failure is distinct from model behavior, and a catalog choice is
+distinct from an executed result. No product-tier UI is authorized by these
+measurements alone. Use the existing routing-profile and Skills surfaces;
+do not introduce another catalog, credential store or identity authority.
+
+The exact baseline routes remain:
+
+| Preset | Compiled dialect | Ledger service | Model |
+| --- | --- | --- | --- |
+| `deepseek-flash` | `deepseek` | `deepseek` | `deepseek-flash` |
+| `qwen3.8-27b` | `openai-compatible` | `alibaba` | `qwen3.8-27b` |
+| `anthropic/claude-haiku-5.5` | `openai-compatible` | `vercel` | `anthropic/claude-haiku-5.5` |
+
+Additional local-model evidence must identify the exact artifact, quantization,
+context and tool adapter. It cannot replace one of these routes. Missing access
+or unsupported capabilities remain explicit gaps rather than substitute calls.
+
+## Invariants
+
+- Original claims, invocation IDs, usage events and outcomes stay immutable.
+  No timeout reclaims an ambiguous execution. A new experiment has a
+  server-owned campaign identity, explicit lineage and fresh authority,
+  model and budget admission. Reconciliation does not imply redispatch.
+- UOA remains the sole identity and membership authority. Recoverable reads
+  may retry within a bounded deadline; one-use confidential assertion exchange
+  and ambiguous POST results require distinct handling. There is no stale
+  authority fallback, new model grant or funding change.
+- A usage row is not settlement. All six original uncertain trials already
+  have invocation and local usage-event IDs. Authoritative new evidence must
+  append an audited, idempotent settlement or leave the outcome unknown.
+- Attempt, admission, dispatch and settlement are separate boundaries.
+  Historical `inference_started` precedes fresh admission and does not prove
+  a paid provider request. Capture trusted runtime revision and sanitized
+  protocol evidence before interpreting new results.
+- Invalid or incomplete tool arguments cannot reach handlers as `_raw` or
+  silently become `{}`. Legitimate empty arguments require unambiguous
+  completed protocol evidence. Filters, IDs and intended scope are never
+  repaired by keyword matching.
+- Skill discovery, loading and continuation preserve admitted IDs, releases,
+  exact document versions and hashes. Exclusions and withdrawal remain
+  effective. A skill grants no tool or identity permission.
+- Production intent and relevance remain model-judged. Structural validation
+  and fixture scoring may inspect typed IDs, schemas and explicit expected
+  arguments; they do not classify natural-language messages with heuristics.
+
+## Workstreams and acceptance
+
+| Workstream | Required evidence |
+| --- | --- |
+| UOA availability | Correlate the failing revision/window with sanitized internal errors, reproduce the identified cause, and verify recovery while denial, revocation, wrong-team and stale-assurance checks remain closed. An upstream source fix uses the UOA repository and its own release workflow. |
+| Campaigns, claims and usage | Preserve the original 936 receipts. Prove one dispatch under concurrent replicas and lost responses, read-only legacy claims, idempotent audited reconciliation, fresh campaign admission, trusted source revision and distinct dispatch evidence. Unknown usage remains unknown without authoritative receipts. |
+| Provider arguments | Capture sanitized synthetic responses for the exact routes. Cover streaming/non-streaming, main/continuation, empty objects, split/interleaved calls, mixed content, malformed frames, non-object arguments, missing identity, EOF, output limits and terminal usage. Valid values survive; incomplete values fail before handlers. |
+| Arguments and scope | Exercise omitted endpoint/draft filters, incorrect IDs, exact titles, ordered pending steps and trailing proposals at validation/dispatch boundaries. Preserve legitimate unfiltered selected-team requests. Include multilingual and misspelled variants and negative side-effect cases. |
+| Skills | Compare matched excluded, discoverable and always-loaded runs. Record metadata exposure, search/page results, body/reference reads and exact admitted releases. Recover from narrow empty searches and paginated empty pages without widening policy. Demonstrate useful application and appropriate behavior when no guide is relevant. |
+| Evaluation and profiles | Freeze the rubric before replays. Report schema validity, arguments, proposed scope, valid alternatives/prerequisites, executed effects, handoff admission/completion and answer grounding separately. Profile recommendations require measured outcomes, latency and settled cost. |
+
+## Execution order
+
+1. Freeze the baseline and campaign, settlement and diagnostic contracts.
+2. Investigate UOA, provider wire behavior and the existing skill path in
+   independent ownership areas. Integrate contract prerequisites before
+   dependent implementations begin.
+3. Run focused captured-response and database regressions on Maxis with
+   bounded concurrency and dedicated migrated databases. No native build is
+   required unless a native component's own inputs change.
+4. Run a small readiness set on the exact three routes, then representative
+   real worker journeys: private pending To-dos, grounded support guidance,
+   a filtered read, a prerequisite-dependent task and a bounded handoff.
+   Verify completion review and reopen persisted results.
+5. Run the full matrix and held-out variants on the frozen candidate.
+   Candidate checks precede the integration PR where an authenticated
+   candidate environment is available. If only production supplies the
+   necessary authority, label that acceptance as post-deployment and keep
+   delivery open through those checks.
+6. Merge only green required checks, verify the deployed revision, finish
+   production evidence and preserve artifacts outside removable worktrees.
+
+Repository skill Markdown does not update an existing published installation.
+Any content correction must use the existing check/publication workflow and
+verify the exact release admitted to the replay. Exploratory model-profile
+notes stay outside live records because the existing editor publishes on save.
+
+## Delivery status
+
+Plan review is complete. Implementation, focused verification, readiness,
+native journeys and the new campaign remain pending. Update this section with
+measured outcomes as each gate completes; do not infer completion from CI or
+from the existence of an API.
