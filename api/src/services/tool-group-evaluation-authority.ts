@@ -2,16 +2,19 @@ import type { PrismaClient } from '@prisma/client'
 import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import { isSelectedTeam } from '@nessie/db'
 import { attributionFromActorContext, completeLedgerAttribution, isLedgerEndpoint,
-  type LedgerIdentityService } from '@nessie/runtime'
+  sanitizeUoaAuthorityFailure, type UoaAuthorityFailure, type LedgerIdentityService } from '@nessie/runtime'
 
 import { hasActiveUserSession } from './refresh-session-management.js'
 import { isAuthSessionRevoked } from './auth-session-registry.js'
 import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
 export class ToolGroupEvaluationError extends Error {
-  constructor(public readonly code: string, message: string, public readonly statusCode = 403) {
+  readonly authorityFailure?: UoaAuthorityFailure
+  constructor(public readonly code: string, message: string, public readonly statusCode = 403,
+    authorityFailure?: UoaAuthorityFailure) {
     super(message)
     this.name = 'ToolGroupEvaluationError'
+    this.authorityFailure = sanitizeUoaAuthorityFailure(authorityFailure)
   }
 }
 
@@ -54,10 +57,12 @@ export const requireToolGroupEvaluationAuthority = async (input: {
   }
   const live = await input.authorize(scope.identity.organizationId, scope.identity)
   if (live.status === 'unavailable') {
-    throw new ToolGroupEvaluationError('EVALUATION_AUTHORITY_UNAVAILABLE', 'Team access could not be verified.', 503)
+    throw new ToolGroupEvaluationError('EVALUATION_AUTHORITY_UNAVAILABLE', 'Team access could not be verified.',
+      503, live.authorityFailure)
   }
   if (live.status !== 'allowed' || !isAdminRole(live.role) || !live.externalTeamIds?.includes(scope.identity.teamId)) {
-    throw new ToolGroupEvaluationError('EVALUATION_TEAM_REQUIRED', 'Administrator access to the selected team is required.')
+    throw new ToolGroupEvaluationError('EVALUATION_TEAM_REQUIRED', 'Administrator access to the selected team is required.',
+      403, live.status === 'forbidden' ? live.authorityFailure : undefined)
   }
   const usage = completeLedgerAttribution(attributionFromActorContext(input.actor, {
     systemComponent: 'tool-group-evaluation',

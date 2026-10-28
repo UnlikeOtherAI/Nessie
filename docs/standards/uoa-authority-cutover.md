@@ -31,6 +31,30 @@ membership rows, persisted profile fields or an earlier successful directory
 when the authority is unavailable. Existing request/in-flight sharing is scoped
 to the exact immutable identity and per-instance custody resolver.
 
+The shared pinned request boundary can recover an idempotent `GET` from HTTP
+408, 429, 500, 502, 503 or 504, or an explicitly transient transport code. It
+makes at most three attempts with 100/200 ms backoff, honors a longer
+`Retry-After`, and includes every attempt, response body and wait in the original
+ten-second deadline. An earlier caller deadline shortens that budget. A wait
+that would consume the remaining budget returns the last failure without
+another request. HTTP 400 integration failures remain unavailable but are not
+retried; authentication, membership and assurance refusals remain denied.
+`GET /org/me` reuses only its still-valid short-lived subject assertion; UOA
+checks the current epoch, assurance and membership again on every attempt. That
+GET verifier does not consume the token-exchange route's one-use assertion ID.
+Malformed successful responses and generic transport failures do not retry.
+POST, PUT and DELETE never retry through this boundary, including one-use
+confidential token exchange and assurance validation. Recovery creates no new
+authority cache, grants or stale-membership fallback.
+
+The runtime, roster and request-authority boundaries preserve an optional
+`authorityFailure` diagnostic with a closed kind, HTTP status and allowlisted
+public protocol code. Unknown codes remain internal for refusal semantics;
+upstream messages, bodies, headers and human identity do not enter the
+projection. Evaluation authority errors carry the same projection beside their
+existing top-level code so availability failures remain distinguishable from
+revocation and selected-team refusal.
+
 Organization summaries and team directories read live UOA names and roles.
 Only exact UOA team identifiers map into the local selected organization. A
 selected team's member count comes from the same canonical exact-team roster;
