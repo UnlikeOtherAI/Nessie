@@ -532,6 +532,11 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:provider-compatibility": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:provider-admission": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],
@@ -606,6 +611,10 @@
       "cache": false,
       "outputs": []
     },
+    "test:todo-source-admission": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:tool-groups": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
@@ -613,6 +622,9 @@
     "eval:tool-groups": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["TOOL_GROUP_EVAL_BASE_URL", "TOOL_GROUP_EVAL_API_KEY"]
+    },
+    "eval:tool-group-matrix": {
+      "dependsOn": ["^build"], "cache": false, "outputs": []
     },
     "test:generic-workers": {
       "dependsOn": ["^build", "^test:generic-workers"],
