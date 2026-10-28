@@ -9,6 +9,17 @@ launchers remain installed and refuse floor two. Follow
 [credential-authority cutover](server-codex-retirement.md) before reviewed identity
 cleanup. The floor never substitutes for the reviewed migration digest.
 
+## Runtime source revision
+
+After verifying the backend image, `redeploy.sh` reads its
+`org.opencontainers.image.revision` label and supplies it to the API and worker
+as `NESSIE_SOURCE_REVISION`. Evaluation claims record that server-owned value.
+The image tag, client request and release checkout cannot supply it. An
+identical-tree promotion retains the source image's revision, which may name
+the verified branch commit rather than the main commit used for its tag.
+An unlabelled local image leaves the value unknown; a failed metadata read
+stops deployment. Existing claims are never backfilled with a later revision.
+
 ## Redeploying a new version
 
 **Automatic (default):** a push to `main` or a completed `CI` run for `main`
