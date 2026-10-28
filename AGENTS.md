@@ -257,7 +257,7 @@ never here.
   run relevant UI suites locally and headless when verifying UI changes.
   See [the testing standard](docs/standards/testing.md).
 
-- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers `test:tool-groups` and the opt-in probe; its machine-only Models-page WebMCP/API doorway follows the [authenticated transport](docs/testing/tool-group-evaluation-transport.md).
+- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers `test:tool-groups` and the opt-in probe; its machine-only Models-page WebMCP/API doorway, admitted campaigns and immutable usage evidence follow the [authenticated transport](docs/testing/tool-group-evaluation-transport.md).
 
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.

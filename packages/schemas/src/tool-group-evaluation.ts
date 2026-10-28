@@ -30,6 +30,54 @@ export const ToolGroupEvaluationRecordSchema = z.object({
 })
 export type ToolGroupEvaluationRecord = z.infer<typeof ToolGroupEvaluationRecordSchema>
 
+export const ToolGroupEvaluationSuiteIdSchema = z.enum(['core-v1', 'heldout-v1'])
+export const ToolGroupEvaluationLineageSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('initial') }).strict(),
+  z.object({ kind: z.literal('legacy-bank'), bankHash: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
+  z.object({ kind: z.literal('campaign'), campaignId: z.string().uuid() }).strict(),
+])
+export const ToolGroupEvaluationCampaignCreateSchema = z.object({
+  suiteId: ToolGroupEvaluationSuiteIdSchema,
+  trialIds: z.array(z.string().uuid()).min(1).max(936).refine(ids => new Set(ids).size === ids.length,
+    'Each planned trial must appear once.'),
+  lineage: ToolGroupEvaluationLineageSchema,
+}).strict()
+export const ToolGroupEvaluationCampaignParamsSchema = z.object({ campaignId: z.string().uuid() }).strict()
+export const ToolGroupEvaluationCampaignTrialSchema = z.object({ trialId: z.string().uuid() }).strict()
+export const ToolGroupEvaluationCampaignTrialParamsSchema = ToolGroupEvaluationCampaignParamsSchema.extend({
+  trialId: z.string().uuid(),
+}).strict()
+export const ToolGroupEvaluationSuiteSchema = z.object({
+  suiteId: ToolGroupEvaluationSuiteIdSchema,
+  bankHash: z.string().regex(/^[a-f0-9]{64}$/),
+  caseBankHash: z.string().regex(/^[a-f0-9]{64}$/),
+  catalogueHash: z.string().regex(/^[a-f0-9]{64}$/),
+  rubricVersion: z.string().min(1).max(100),
+  rubricHash: z.string().regex(/^[a-f0-9]{64}$/),
+  protocol: z.string().min(1),
+  settings: z.object({ maxTurns: z.literal(8), maxOutputTokens: z.literal(2048),
+    maxTotalOutputTokens: z.literal(16384), reasoningEffort: z.literal('medium'),
+    repeats: z.union([z.literal(1), z.literal(2)]) }).strict(),
+  models: z.record(z.object({ provider: z.string(), serviceId: z.string(), modelName: z.string() }).strict()),
+  trials: z.array(ToolGroupEvaluationSelectorSchema).min(1).max(936),
+}).strict()
+export const ToolGroupEvaluationCampaignSchema = ToolGroupEvaluationSuiteSchema.omit({ trials: true }).extend({
+  campaignId: z.string().uuid(),
+  lineage: ToolGroupEvaluationLineageSchema,
+  sourceRevision: z.string().nullable(),
+  plannedSelectors: z.array(ToolGroupEvaluationSelectorSchema).min(1).max(936),
+  createdAt: z.string().datetime(),
+}).strict()
+export const ToolGroupEvaluationAttemptSchema = ToolGroupEvaluationRecordSchema.extend({
+  campaignId: z.string().uuid(), attemptId: z.string().uuid(),
+}).strict()
+export type ToolGroupEvaluationSuiteId = z.infer<typeof ToolGroupEvaluationSuiteIdSchema>
+export type ToolGroupEvaluationLineage = z.infer<typeof ToolGroupEvaluationLineageSchema>
+export type ToolGroupEvaluationCampaignCreate = z.infer<typeof ToolGroupEvaluationCampaignCreateSchema>
+export type ToolGroupEvaluationSuite = z.infer<typeof ToolGroupEvaluationSuiteSchema>
+export type ToolGroupEvaluationCampaign = z.infer<typeof ToolGroupEvaluationCampaignSchema>
+export type ToolGroupEvaluationAttempt = z.infer<typeof ToolGroupEvaluationAttemptSchema>
+
 export const TOOL_GROUP_EVALUATION_SELECTOR_JSON_SCHEMA = {
   type: 'object', additionalProperties: false,
   properties: {

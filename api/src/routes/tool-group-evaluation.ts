@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ToolGroupEvaluationSelectorSchema, ToolGroupEvaluationTrialParamsSchema,
+  ToolGroupEvaluationCampaignCreateSchema, ToolGroupEvaluationCampaignParamsSchema,
+  ToolGroupEvaluationCampaignTrialSchema, ToolGroupEvaluationCampaignTrialParamsSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentModelSelectionError, LedgerAgentModelCatalogError } from '@nessie/team-admin'
 import { isCreditsExhaustedError, isRequesterIdentityRefusal, LedgerIdentityError } from '@nessie/runtime'
@@ -8,6 +10,8 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getToolGroupEvaluationResult, readToolGroupEvaluationManifest, runToolGroupEvaluation,
   type ToolGroupEvaluationDeps } from '../services/tool-group-evaluation.js'
 import { ToolGroupEvaluationError } from '../services/tool-group-evaluation-authority.js'
+import { listToolGroupEvaluationSuites, createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign,
+  runToolGroupEvaluationCampaignTrial, getToolGroupEvaluationAttempt } from '../services/tool-group-evaluation-campaigns.js'
 
 type Helpers = ToolGroupEvaluationDeps & {
   requireActorContext: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null
@@ -25,6 +29,40 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
     reply.header('Cache-Control', 'private, no-store')
     return actor
   }
+  app.get('/api/inference/tool-group-evaluations/suites', async (request, reply) => {
+    const actor = admit(request, reply)
+    if (!actor) return reply
+    return respond(reply, () => listToolGroupEvaluationSuites(helpers, actor))
+  })
+  app.post('/api/inference/tool-group-evaluations/campaigns', async (request, reply) => {
+    const actor = admit(request, reply)
+    if (!actor) return reply
+    const body = parseInput(ToolGroupEvaluationCampaignCreateSchema, request.body, reply)
+    if (!body) return reply
+    return respond(reply, () => createToolGroupEvaluationCampaign(helpers, actor, body))
+  })
+  app.get('/api/inference/tool-group-evaluations/campaigns/:campaignId', async (request, reply) => {
+    const actor = admit(request, reply)
+    if (!actor) return reply
+    const params = parseInput(ToolGroupEvaluationCampaignParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    return respond(reply, () => getToolGroupEvaluationCampaign(helpers, actor, params.campaignId))
+  })
+  app.post('/api/inference/tool-group-evaluations/campaigns/:campaignId/trials', async (request, reply) => {
+    const actor = admit(request, reply)
+    if (!actor) return reply
+    const params = parseInput(ToolGroupEvaluationCampaignParamsSchema, request.params, reply, 'params')
+    const body = parseInput(ToolGroupEvaluationCampaignTrialSchema, request.body, reply)
+    if (!params || !body) return reply
+    return respond(reply, () => runToolGroupEvaluationCampaignTrial(helpers, actor, params.campaignId, body))
+  })
+  app.get('/api/inference/tool-group-evaluations/campaigns/:campaignId/trials/:trialId', async (request, reply) => {
+    const actor = admit(request, reply)
+    if (!actor) return reply
+    const params = parseInput(ToolGroupEvaluationCampaignTrialParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    return respond(reply, () => getToolGroupEvaluationAttempt(helpers, actor, params.campaignId, params.trialId))
+  })
   const respond = async (reply: FastifyReply, operation: () => Promise<unknown>) => {
     try { return createApiResponse(await operation()) } catch (error) {
       if (error instanceof ToolGroupEvaluationError) {
