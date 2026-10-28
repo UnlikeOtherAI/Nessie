@@ -38,6 +38,19 @@ built-ins require a personal assistant, a shared agent, an explicit grant,
 approval or live requester. Presenting their schema in a synthetic fixture does
 not grant any of those rights in FullSend.
 
+## Decision after comparison
+
+Use the plan's [measured-improvement gate](../plans/2026-10-28-agent-reliability-and-skills/overview.md#keep-changes-only-after-measured-improvement)
+before retaining or promoting a candidate change. Declare the intended gain
+and protected outcomes before running a matched current-versus-candidate
+comparison. Inspect repeated and held-out results by exact model, group and
+language. If the benefit is absent or inconclusive, keep the current behavior.
+
+Structural coverage, a passing scorer and additional prompts do not establish
+an improvement in model behavior. Selection evidence can support a selection
+claim; claims about saved work or completed worker journeys require their
+independently verified real outcomes. Keep the evidence levels above separate.
+
 ## Case inventory
 
 Only the prompt text goes to the model. Golden operation names and rubrics are
