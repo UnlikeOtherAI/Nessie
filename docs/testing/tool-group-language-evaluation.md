@@ -7,7 +7,7 @@ synthetic dynamic cases. Each case has six equivalent variants. It does not
 claim to test every operation in a category.
 
 The case bank is
-[`worker/test-harness/tool-group-evaluation/cases.ts`](../../worker/test-harness/tool-group-evaluation/cases.ts).
+[`worker/src/evaluation/tool-groups/cases.ts`](../../worker/src/evaluation/tool-groups/cases.ts).
 Its built-in operation names come from `BUILTIN_TOOL_DEFINITIONS` in
 [`builtin-tools.ts`](../../packages/runtime/src/builtin-tools.ts) and its imported
 definitions. Category membership comes from
@@ -244,9 +244,12 @@ distinct from the opt-in model probe and requires no live provider or real
 handler. The command is documented here; no suite was executed while authoring
 the case bank.
 
-The ordinary worker typecheck also includes these harness files. Production
-compilation remains explicitly limited to `worker/src`; it does not package
-the evaluation CLI, case bank or provider-test configuration.
+The ordinary worker typecheck also includes the CLI files. Production compiles
+the code-owned case bank, catalog and intercepted probe under `worker/src` and
+exports the fixed maintainer contract through `@nessie/worker/tool-groups`.
+The CLI and its operator-supplied endpoint configuration stay outside production
+source. The [FullSend matrix contract](fullsend-tool-group-matrix.md) describes
+the fixed selectors, mandatory authorized adapter and durable claim boundary.
 
 The requested model matrix preserves these exact live-pilot identities:
 

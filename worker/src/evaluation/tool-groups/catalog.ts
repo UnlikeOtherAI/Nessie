@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { BUILTIN_TOOL_DEFINITIONS, ToolCatalog, type CatalogOperation } from '@nessie/runtime'
-import { runCatalogMembers } from '../../src/run/tool-catalog-adapter.js'
-import type { McpToolEntry, McpToolset } from '../../src/run/mcp-toolset.js'
+import { runCatalogMembers } from '../../run/tool-catalog-adapter.js'
+import type { McpToolEntry, McpToolset } from '../../run/mcp-toolset.js'
 
 const entry = (name: string, instance: string, description: string, label = instance): McpToolEntry => ({
   registryEntryId: name, originalToolName: name, exposedName: name, title: name,
