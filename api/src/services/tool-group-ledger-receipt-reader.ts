@@ -11,7 +11,8 @@ const contract = 'ledger-operational-invocation-receipts-v1'
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/)
 const digest = z.string().regex(/^[a-f0-9]{64}$/)
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
-const receipt = z.object({ id, supersedesReceiptId: id.nullable(), service: z.string().max(256), model: z.string().max(256),
+const receipt = z.object({ id, supersedesReceiptId: id.nullable(),
+  service: z.string().max(256), model: z.string().max(256),
   billingStatus: z.string().max(64), costProvenance: z.string().max(64), inputTokens: count,
   cachedInputTokens: count, outputTokens: count,
   rawActualCost: z.string().regex(/^(?:0|[1-9][0-9]{0,37})(?:\.[0-9]{1,18})?$/).nullable(),
@@ -61,7 +62,8 @@ export const createToolGroupLedgerReceiptReader = (input: {
     const identity = input.actor.actionContext.uoaIdentity
     if (!identity || target.organizationId !== input.actor.tenant.organizationId
       || target.teamId !== input.actor.tenant.teamId || target.createdByUserId !== input.actor.actor.actorId) {
-      throw new ToolGroupEvaluationError('EVALUATION_RECEIPT_SCOPE_MISMATCH', 'The saved receipt is outside your selected team.', 403)
+      throw new ToolGroupEvaluationError('EVALUATION_RECEIPT_SCOPE_MISMATCH',
+        'The saved receipt is outside your selected team.', 403)
     }
     const attribution = { ...attributionFromActorContext(input.actor, { systemComponent: 'tool-group-evaluation' }),
       requestId: target.requestId, correlationId: input.actor.actionContext.requestId }
