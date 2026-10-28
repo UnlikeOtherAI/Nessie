@@ -8,6 +8,7 @@ import { createToolGroupEvaluationCampaign, getToolGroupEvaluationAttempt, getTo
 } from '../src/services/tool-group-evaluation-campaigns.js'
 import { getToolGroupEvaluationResult, runToolGroupEvaluation } from '../src/services/tool-group-evaluation.js'
 import { prepareToolGroupEvaluationCampaign } from '../src/services/tool-group-campaign-funding.js'
+import { hasPairedScriptedExposureAuthority } from '../src/services/tool-group-campaign-exposure.js'
 import { reconcileToolGroupEvaluation } from '../src/services/tool-group-evaluation-reconciliation.js'
 import { evaluationFixture } from './tool-group-evaluation-fixture.js'
 
@@ -18,6 +19,8 @@ const create = async (f: Fixture, lineage: unknown = { kind: 'initial' }) => {
     suiteId: 'core-v1', lineage, trialIds: [f.selector().trialId],
     creditBudgetIntent: { limitCredits: '100' },
   })
+  assert.equal(hasPairedScriptedExposureAuthority(f.deps), true,
+    'A successful setup must retain its paired SCRIPTED inference and budget adapters')
   assert.equal(campaign.funding.state, 'ready', 'Scope fixtures require valid typed funding admission')
   return campaign
 }
@@ -31,6 +34,8 @@ const refuseSpending = (f: Fixture): void => {
   f.deps.reconcileUsage = async () => unexpected()
   f.deps.createInference = () => unexpected()
   f.deps.ledgerIdentity = { requestHeaders: async () => unexpected() } as never
+  assert.equal(hasPairedScriptedExposureAuthority(f.deps), false,
+    'Refusal sentinels must not inherit the positive fixture exposure capability')
 }
 
 for (const column of ['organizationId', 'teamId', 'createdByUserId'] as const) {
@@ -76,6 +81,7 @@ for (const column of ['organizationId', 'teamId', 'createdByUserId'] as const) {
     f.campaigns[0]![column] = randomUUID()
     const before = structuredClone(f.campaigns)
     f.deps.createInference = () => assert.fail('Invalid lineage constructed a provider')
+    assert.equal(hasPairedScriptedExposureAuthority(f.deps), false)
 
     await assert.rejects(create(f, { kind: 'campaign', campaignId: campaign.campaignId }),
       { code: 'EVALUATION_NOT_FOUND' })
@@ -106,6 +112,8 @@ test('campaign and reconciliation bodies cannot override actors, native origins 
       { budgetScope: { scopeType: 'organization', scopeId: randomUUID() } },
       { billingOrigin: {} }, { fundingReceipt: {} }, { policyReceipt: {} },
       { source: 'client-authored-receipt' }, { proof: { resolution: 'settled' } },
+      { scriptedCampaignExposureAuthority: { kind: 'SCRIPTED' } },
+      { fundingScope: 'SCRIPTED' }, { requiredAtomicFence: 'SCRIPTED' }, { contextHash: 'a'.repeat(64) },
     ]) assert.equal(schema.safeParse({ ...body, ...override }).success, false)
   }
   assert.equal(ToolGroupEvaluationCampaignCreateSchema.safeParse({ ...createBody,

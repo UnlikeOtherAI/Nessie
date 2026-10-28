@@ -5,6 +5,11 @@ readback, local protocol diagnostics and retained skill source authority. It
 does not establish live provider behavior, authoritative usage settlement,
 deployment or the new paid campaign's admission.
 
+At reviewed integration `95ccd00309`, production campaign preparation, new
+attempts and subsequent turns remain held. The installed canonical protocol
+has no positive complete-exposure capability. No policy-ready row, finite cap,
+generic paid authorization or deterministic fixture result removes that hold.
+
 ## Ownership and reviewed source
 
 The API owns campaign creation, lineage and permanent attempt claims. The
@@ -28,6 +33,7 @@ The independent source review inspected these supplied commits:
 | `cfc7521ba1` | Integrated finite funding | Preparation binds the persisted campaign ID, birth, original human and selected team to a typed canonical policy receipt. Client bodies cannot choose that authority or native scope. |
 | `73d6b8427b` | Trusted usage evidence | Complete invocation and dispatch sets plus exact actual-cost strings are required before paid usage settles. |
 | `d4a915937e` | Evidence retention | Content-parent foreign keys are removed; trusted append locks and rechecks the live owned parent while existing evidence remains immutable after content deletion. |
+| `95ccd00309` | Independent exposure authority | Production has no positive exposure authority. SCRIPTED positives require identity pairing with both injected synthetic inference and budget adapters plus an exact context hash. Scope denials still precede that gate. |
 
 For skill metadata, `context-source-authority.ts` sends a retained
 `platform_skill_release` receipt to `authorizeRunSkillMetadata`. That function
@@ -65,11 +71,20 @@ assertions are not duplicated here.
 
 ## Dependent funding and reconciliation checkpoint
 
-The scope fixtures now supply `creditBudgetIntent: { limitCredits: '100' }`
-and assert that preparation returned `ready` before exercising a denial. Their
-existing injected server fixtures return typed `CampaignPolicyReceipt` values;
-no test contacts a policy service or writes a live cap. This prevents a missing
-cap or malformed readiness callback from satisfying a scope assertion early.
+The scope fixtures supply `creditBudgetIntent: { limitCredits: '100' }`
+and assert that preparation returned `ready` under the shared paired
+`SCRIPTED` authority before exercising a denial. Their injected server fixtures
+return typed `CampaignPolicyReceipt` values; no test contacts a policy service
+or writes a live cap. This prevents a missing cap, malformed readiness callback
+or missing fixture authority from satisfying a scope assertion early.
+
+The refusal sentinels deliberately replace `createInference` without re-pairing
+the authority. The tests assert that pairing is absent and still require the
+specific foreign-scope or unplanned-selector error. Reaching the exposure guard
+first would return an exposure error and fail those assertions. Owned
+reconciliation and immutable legacy readback remain available without the
+positive fixture capability. The client-contract negatives also reject the
+new SCRIPTED authority and exposure fields in all four request bodies.
 
 At `cfc7521ba1`, campaign admission persists its native `RunBillingOrigin` in
 the same transaction as the real campaign and immutable credit intent. It
@@ -77,9 +92,15 @@ creates no `Run` or `run.execute` queue row. The stored campaign ID and birth,
 original UOA subject, exact local/UOA organisation and selected team define
 the financial tuple; project is explicitly null for the synthetic bank. The
 same-ID preparation route accepts only `{}`. Its generation fences late
-acknowledgements, and current/root policy readback remains required before new
-dispatch. Client schemas reject actor, owner, run ID, funding-root and policy
-scope overrides, including extra fields inside the credit intent.
+acknowledgements. At `95ccd00309`, current/root policy readback is necessary
+but cannot supply complete exposure authority. Production therefore stops
+before canonical policy preparation or paid dispatch with
+`EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE`; active enforce/degrade project
+caps independently hold this explicitly project-null campaign. No environment
+or HTTP field enables a positive authority, and production composition does
+not inject the SCRIPTED test dependency. Client schemas reject actor, owner,
+run ID, funding-root and policy-scope overrides, including extra fields inside
+the credit intent.
 
 Reconciliation accepts only a saved invocation ID and resolves the owned
 attempt or legacy record itself. The operational reader source is exactly
@@ -122,7 +143,7 @@ part of root's central verification; this tranche has not run them.
 Authored and source-reviewed on macOS. No package test, build, database gate or
 live call has run for this tranche. Root schedules the focused Turbo checks on
 Maxis with bounded concurrency and a dedicated migrated `DATABASE_URL`, UTC and
-the hosted fixture encryption ring. At `cfc7521ba1`, all three test files are
+the hosted fixture encryption ring. At `95ccd00309`, all three test files are
 included in the centrally maintained focused scripts:
 
 - API `test:tool-groups`: `tool-group-evaluation-security.test.ts`.
