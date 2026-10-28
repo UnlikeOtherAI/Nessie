@@ -94,7 +94,7 @@ test('campaign claims are permanent after response loss and source drift; readba
     { trialId: f.selector().trialId }), first)
   assert.equal(f.calls.length, 1)
   assert.deepEqual(first.journal.map(event => (event as { type: string }).type), [
-    'inference_started', 'inference_attempted', 'inference_admitted', 'dispatch_started', 'usage_settled', 'inference_finished',
+    'inference_started', 'inference_attempted', 'inference_admitted', 'dispatch_started', 'usage_recorded', 'inference_finished',
   ])
   assert.equal(f.usage[0]!.requestId, f.calls[0]!.requestId)
 })
@@ -167,5 +167,23 @@ test('campaign recovery pages only the creator selected-team history without pai
   for (const query of [{ limit: 101 }, { cursor: 'invalid' }, { teamId: randomUUID() }]) {
     await assert.rejects(listToolGroupEvaluationCampaigns(f.deps, f.actor, query))
   }
+  assert.equal(f.calls.length, 0)
+})
+
+
+test('a second administrator can admit their own initial history without reading the first creator parent', async () => {
+  const f = evaluationFixture()
+  const first = await create(f)
+  const other = structuredClone(f.actor)
+  other.actor.actorId = randomUUID()
+  other.actionContext.effectiveUserId = other.actor.actorId
+  other.actionContext.uoaIdentity!.subject = randomUUID()
+  const second = await createToolGroupEvaluationCampaign(f.deps, other, {
+    suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId],
+  })
+  assert.notEqual(first.campaignId, second.campaignId)
+  await assert.rejects(createToolGroupEvaluationCampaign(f.deps, other, {
+    suiteId: 'core-v1', lineage: { kind: 'campaign', campaignId: first.campaignId }, trialIds: [f.selector().trialId],
+  }), { code: 'EVALUATION_NOT_FOUND' })
   assert.equal(f.calls.length, 0)
 })

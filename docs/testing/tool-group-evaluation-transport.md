@@ -157,8 +157,8 @@ supplies both compiled suites with the actual structural rubric version/hash;
 missing definitions fail closed. A changed catalog or rubric receives its new
 identity without rewriting historical claims or grades.
 
-`lineage: {kind: "initial"}` is allowed only when the selected team has no
-previous legacy or campaign history. Otherwise lineage names a legacy bank
+`lineage: {kind: "initial"}` is allowed only when that creator has no
+previous legacy or campaign history in the selected team. Otherwise lineage names a legacy bank
 owned by the same human in the same selected team, or that person's existing
 campaign in that team. A new campaign records a separately admitted experiment;
 it never resumes, replaces or releases its parent claim. Initial admission
@@ -197,7 +197,7 @@ read that campaign and trial's receipt. There is no network-error retry loop,
 timeout-based claim reset or settlement mutation in this client transport.
 
 The shared bounded execution service records `inference_attempted`,
-`inference_admitted`, `dispatch_started` and `usage_settled` separately. The
+`inference_admitted`, `dispatch_started` and `usage_recorded` separately. The
 worker's `inference_started` still means an attempted turn before admission.
 `dispatch_started` is persisted only after fresh authority, model, budget,
 capability and expenditure checks, immediately before the adapter call; it
@@ -206,11 +206,15 @@ turn signs the evaluator's server-generated request ID, retaining the outer
 HTTP request as correlation. Historical request IDs and starts are unchanged.
 
 `ToolGroupEvaluationUsageEvidence` is an append-only, scoped sidecar for the
-trusted reconciliation collector. Its exact legacy-trial-or-attempt foreign key,
+trusted reconciliation collector. Its retained legacy-trial-or-attempt scalar ID, scoped owner reference,
 invocation ID, source and digest bind classified evidence to the original claim.
 Unique `(source, evidenceSha256)` and an audited append transaction provide
-idempotency. Database checks reject cross-scope targets, duplicate targets,
-invalid resolutions and updates/deletes. No public campaign route accepts
+idempotency. The trusted append transaction locks and verifies the exact live owned target;
+database checks reject duplicate targets, invalid resolutions and updates/deletes.
+Financial observations are retained indefinitely without content foreign keys,
+like captured run billing origins. Deleting source content remains possible and
+prevents any new reconciliation; retained observations keep only restricted
+content-free references and classified proof. No purge timer or endpoint is added. No public campaign route accepts
 proofs, settlement claims or a trusted source. Original trial and usage rows
 are not rewritten when evidence is appended.
 
@@ -227,3 +231,18 @@ A completed capture is not handler success or settled billing. Authority
 failures retain only the runtime's sanitized kind, HTTP status and public code
 under `transportFailure.authorityFailure`; upstream bodies, headers and identity
 fields are excluded.
+
+
+Machine-only reconciliation uses `POST .../trials/:trialId/reconcile` or
+`POST .../campaigns/:campaignId/trials/:trialId/reconcile`, with strict body
+`{invocationId}`. The server resolves the original owned saved row and the
+configured operational receipt reader. There is no receipt, proof, cost,
+source or hash input. Readback exposes only an evidence ID/hash, resolution,
+observation timestamp and whether the append was new; private proof and
+provider costs remain inside the trusted collector. Reconciliation performs
+no inference and changes no budget or original evaluation outcome.
+
+New local journal events are `usage_recorded` or `usage_unknown`. A completed
+local token-ledger write proves local recording only. Authoritative exact-Ledger
+reconciliation appends settlement evidence separately; it never rewrites a
+historical journal, outcome or receipt.

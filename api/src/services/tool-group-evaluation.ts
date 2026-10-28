@@ -20,6 +20,8 @@ export type ToolGroupEvaluationDeps = {
   validateModel?: typeof assertAgentModelSelection
   budget?: typeof checkBudget
   evaluate?: typeof evaluateToolGroupTrial
+  reconcileUsage?: typeof import('./tool-group-usage-reconciliation.js').reconcileToolGroupUsageEvidence
+  usageEvidenceReader?: import('./tool-group-usage-reconciliation.js').ToolGroupUsageEvidenceReader
   suites?: () => import('./tool-group-evaluation-suites.js').EvaluationSuiteDefinition[]
   assertCampaignSpendReady?: (scope: ReturnType<typeof toolGroupEvaluationScope>,
     lineage: import('@nessie/schemas').ToolGroupEvaluationLineage) => Promise<void>

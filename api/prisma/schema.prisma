@@ -4619,8 +4619,6 @@ model ToolGroupEvaluationTrial {
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  usageEvidence ToolGroupEvaluationUsageEvidence[] @relation("EvaluationLegacyUsageEvidence")
-
   @@unique([organizationId, teamId, trialId])
   @@unique([id, organizationId, teamId, createdByUserId], map: "tool_group_evaluation_trials_scope_key")
   @@index([organizationId, teamId, createdByUserId, startedAt], map: "tool_group_evaluation_trials_owner_started_idx")
@@ -4672,15 +4670,15 @@ model ToolGroupEvaluationAttempt {
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  usageEvidence ToolGroupEvaluationUsageEvidence[] @relation("EvaluationAttemptUsageEvidence")
-
   @@unique([campaignId, trialId])
   @@unique([id, organizationId, teamId, createdByUserId], map: "tool_group_evaluation_attempts_scope_key")
   @@index([organizationId, teamId, createdByUserId, startedAt], map: "tool_group_evaluation_attempts_owner_started_idx")
   @@map("tool_group_evaluation_attempts")
 }
 
-/// Append-only classified evidence; original trial and usage receipts remain unchanged.
+/// Retained content-free financial evidence, with scalar source IDs and no content FK.
+/// The trusted writer locks the exact live source; deletion prevents new reconciliation.
+/// Original trial and usage receipts remain unchanged; these observations are append-only.
 model ToolGroupEvaluationUsageEvidence {
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
@@ -4695,8 +4693,6 @@ model ToolGroupEvaluationUsageEvidence {
   proof           Json
   observedAt      DateTime @map("observed_at") @db.Timestamptz(6)
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  legacyTrial ToolGroupEvaluationTrial? @relation("EvaluationLegacyUsageEvidence", fields: [legacyTrialId, organizationId, teamId, createdByUserId], references: [id, organizationId, teamId, createdByUserId], onDelete: Restrict, map: "tool_group_evaluation_usage_evidence_legacy_fkey")
-  attempt ToolGroupEvaluationAttempt? @relation("EvaluationAttemptUsageEvidence", fields: [attemptId, organizationId, teamId, createdByUserId], references: [id, organizationId, teamId, createdByUserId], onDelete: Restrict, map: "tool_group_evaluation_usage_evidence_attempt_fkey")
 
   @@unique([source, evidenceSha256])
   @@index([legacyTrialId])

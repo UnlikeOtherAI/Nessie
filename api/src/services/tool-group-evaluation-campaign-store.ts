@@ -67,10 +67,10 @@ export const listEvaluationCampaigns = async (prisma: PrismaClient, scope: Scope
   })), meta: page.meta }
 }
 const validateLineage = async (db: Database, scope: Scope, lineage: ToolGroupEvaluationLineage) => {
-  const team = { organizationId: scope.organizationId, teamId: scope.teamId }
+  const history = scopeColumns(scope)
   if (lineage.kind === 'initial') {
-    if (await db.toolGroupEvaluationTrial.findFirst({ where: team })
-      || await db.toolGroupEvaluationCampaign.findFirst({ where: team })) {
+    if (await db.toolGroupEvaluationTrial.findFirst({ where: history })
+      || await db.toolGroupEvaluationCampaign.findFirst({ where: history })) {
       throw new ToolGroupEvaluationError('EVALUATION_LINEAGE_REQUIRED', 'Choose the existing experiment as lineage.', 409)
     }
   } else if (lineage.kind === 'legacy-bank') {

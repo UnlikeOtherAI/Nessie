@@ -13,7 +13,7 @@ import type { ToolGroupEvaluationDeps } from './tool-group-evaluation.js'
 export type EvaluationReceiptWrite = Pick<Prisma.ToolGroupEvaluationTrialUpdateManyMutationInput,
   'state' | 'journal' | 'result' | 'finishedAt' | 'meteringStatus' | 'invocationIds' | 'usageEventIds' | 'failureCode'>
 export type EvaluationJournalEvent = ToolGroupInferenceEvent | {
-  type: 'inference_attempted' | 'inference_admitted' | 'dispatch_started' | 'usage_settled'
+  type: 'inference_attempted' | 'inference_admitted' | 'dispatch_started' | 'usage_recorded' | 'usage_unknown'
   executionId: string; trialId: string; requestId: string; at: string
 } | {
   type: 'provider_protocol_capture'; executionId: string; trialId: string; requestId: string
@@ -64,7 +64,8 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
   const protocolCapture = { dispatches: 0, events: 0, terminals: 0, complete: 0 }
   const adapterCapabilities: Array<{ model: string; provider: string;
     toolCallingMode: string; supportsStreaming: boolean }> = []
-  const boundary = async (type: 'inference_attempted' | 'inference_admitted' | 'dispatch_started' | 'usage_settled',
+  const boundary = async (type: Exclude<EvaluationJournalEvent['type'],
+    'inference_started' | 'inference_finished' | 'provider_protocol_capture'>,
     requestId: string) => {
     journal.push({ type, executionId, trialId: selector.trialId, requestId, at: new Date().toISOString() })
     try { await persist({ journal: evaluationJson(journal) }) } catch (error) {
@@ -172,7 +173,7 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
             protocolCapture.events += 1
             if (event.type === 'terminal') {
               protocolCapture.terminals += 1
-              if (event.captureComplete && event.done) protocolCapture.complete += 1
+              if (event.captureComplete && event.done && event.outcome === 'complete') protocolCapture.complete += 1
             }
             journal.push({ type: 'provider_protocol_capture', executionId, trialId: selector.trialId,
               requestId: request.requestId!, event: structuredClone(event) })
@@ -198,12 +199,13 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
           const invocation = (error as { invocation?: LedgerInvocation } | null)?.invocation
           // Preserve the original provider error even when its usage receipt is partial or absent.
           await writeUsage(invocation ? [invocation] : [], current.usage, true)
+          await boundary('usage_unknown', request.requestId!)
           await persistCapture()
           throw error
         }
         await persistCapture()
         await writeUsage(response.invocations, current.usage)
-        if (metering.status === 'recorded') await boundary('usage_settled', request.requestId!)
+        await boundary(metering.status === 'recorded' ? 'usage_recorded' : 'usage_unknown', request.requestId!)
         return response
       },
     })
