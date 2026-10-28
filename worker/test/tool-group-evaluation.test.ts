@@ -3,7 +3,8 @@ import test from 'node:test'
 import { TOOL_CATEGORIES } from '@nessie/schemas'
 import type { InferenceResult, ProviderToolCall } from '@nessie/runtime'
 import { CASES } from '../test-harness/tool-group-evaluation/cases.js'
-import { discoveryCatalog, discoveryInventory, discoveryMembers } from '../test-harness/tool-group-evaluation/catalog.js'
+import { discoveryCatalog, discoveryInventory,
+  discoveryMembers } from '../test-harness/tool-group-evaluation/catalog.js'
 import { probeGroup, type ProbeInference } from '../test-harness/tool-group-evaluation/probe.js'
 
 const answer = (...toolCalls: ProviderToolCall[]): InferenceResult => ({
@@ -72,7 +73,8 @@ test('a real catalogue load must be offered in a later model request before sele
   let turn = 0
   const infer: ProbeInference = async request => {
     turn += 1
-    if (turn === 1) return answer(call('tool_catalog', { action: 'load', operationIds: ['todo_start'] }), call('todo_start'))
+    if (turn === 1) return answer(
+      call('tool_catalog', { action: 'load', operationIds: ['todo_start'] }), call('todo_start'))
     assert.ok(request.tools?.some(tool => tool.toolName === 'todo_start'))
     return answer(call('todo_start', { title: 'Fixture pending work', steps: [] }))
   }
@@ -127,7 +129,8 @@ test('language variants are supplied unchanged and scored from structural tool r
 test('provider rejection is recorded separately from tool-selection failure', async () => {
   const scenario = todo()
   const result = await probeGroup({ scenario, variant: scenario.variants[0]!, infer: async () => {
-    throw Object.assign(new Error('credential must not be serialized'), { statusCode: 400, providerCode: 'invalid_request' })
+    throw Object.assign(new Error('credential must not be serialized'),
+      { statusCode: 400, providerCode: 'invalid_request' })
   } })
   assert.equal(result.stop, 'provider_error')
   assert.deepEqual(result.providerFailure, { name: 'Error', statusCode: 400, providerCode: 'invalid_request' })
@@ -150,7 +153,10 @@ test('an unexpected provider model stops before more inference or operation sele
   const scenario = todo()
   let calls = 0
   const result = await probeGroup({ scenario, variant: scenario.variants[0]!, expectedModel: 'requested-model',
-    infer: async () => { calls += 1; return answer(call('tool_catalog', { action: 'load', operationIds: ['todo_start'] })) } })
+    infer: async () => {
+      calls += 1
+      return answer(call('tool_catalog', { action: 'load', operationIds: ['todo_start'] }))
+    } })
   assert.equal(calls, 1)
   assert.equal(result.stop, 'model_mismatch')
   assert.deepEqual(result.events, [])
