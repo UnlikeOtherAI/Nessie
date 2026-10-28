@@ -9,9 +9,21 @@ import { evaluateToolGroupTrial, getToolGroupEvaluationManifest,
   validateToolGroupTrialSelector } from '@nessie/worker/tool-groups'
 import type { ToolGroupEvaluationDeps } from '../../src/services/tool-group-evaluation.js'
 import type { CampaignFundingContext } from '../../src/services/tool-group-campaign-funding-types.js'
-import { fixtureCampaignPolicyReceipt } from '../tool-group-evaluation-fixture.js'
+import { fixtureCampaignPolicyReceipt,
+  fixtureScriptedCampaignExposureAuthority } from '../tool-group-evaluation-fixture.js'
 
 export const recoveryCreditBudgetIntent = { limitCredits: '100' }
+
+/** Positive recovery paths use only the explicitly paired SCRIPTED authority. */
+const scriptedRecoveryDeps = (deps: ToolGroupEvaluationDeps): ToolGroupEvaluationDeps => {
+  const budgetClient: NonNullable<ToolGroupEvaluationDeps['campaignBudgetClient']> = {
+    register: async () => {},
+    list: async () => { throw new Error('SCRIPTED recovery fixture has no canonical policy inventory') },
+    put: async () => { throw new Error('SCRIPTED recovery fixture must not write a live policy') },
+  }
+  return { ...deps, campaignBudgetClient: budgetClient,
+    scriptedCampaignExposureAuthority: fixtureScriptedCampaignExposureAuthority(deps.createInference!, budgetClient) }
+}
 
 export const deferred = () => {
   let resolve!: () => void
@@ -125,7 +137,7 @@ export const recoveryFixture = async (t: TestContext) => {
     prepareFunding: async (context: CampaignFundingContext) => { assert.equal(context.stage, 'prepare') },
     spendReady: async (context: CampaignFundingContext) => { assert.ok(['attempt', 'turn'].includes(context.stage)) },
   }
-  const deps = (prisma: PrismaClient): ToolGroupEvaluationDeps => ({
+  const deps = (prisma: PrismaClient): ToolGroupEvaluationDeps => scriptedRecoveryDeps({
     prisma,
     config: ModelConfigSchema.parse({ provider: 'deepseek', modelName: 'deployment-default',
       baseUrl: `${(process.env.LEDGER_PUBLIC_URL ?? 'https://ledger.unlikeotherai.com').replace(/\/$/, '')}/v1/deepseek`,

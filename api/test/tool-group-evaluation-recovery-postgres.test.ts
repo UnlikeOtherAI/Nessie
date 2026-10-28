@@ -11,14 +11,17 @@ import { recoveryFixture, observedRecoveryClient, overlapBarrier, deferred, with
   recoveryCreditBudgetIntent, type RecoveryBoundary } from './support/tool-group-evaluation-recovery.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const create = async (f: Awaited<ReturnType<typeof recoveryFixture>>) =>
-  createToolGroupEvaluationCampaign(f.deps(f.first), f.actor,
+const create = async (f: Awaited<ReturnType<typeof recoveryFixture>>) => {
+  const campaign = await createToolGroupEvaluationCampaign(f.deps(f.first), f.actor,
     { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId],
       creditBudgetIntent: recoveryCreditBudgetIntent })
+  assert.equal(campaign.funding.state, 'ready', 'the paired SCRIPTED fixture must reach the intended recovery boundary')
+  return campaign
+}
 const run = (f: Awaited<ReturnType<typeof recoveryFixture>>, prisma: PrismaClient, campaignId: string) =>
   runToolGroupEvaluationCampaignTrial(f.deps(prisma), f.actor, campaignId, { trialId: f.selector.trialId })
 
-dbTest('overlapping API instances share one permanent campaign claim and one provider dispatch', async t => {
+dbTest('SCRIPTED overlapping API instances share one permanent campaign claim and one provider dispatch', async t => {
   const f = await recoveryFixture(t)
   const campaign = await create(f)
   const barrier = overlapBarrier(2), entered = deferred(), release = deferred()
@@ -63,7 +66,7 @@ const boundaries: RecoveryBoundary[] = [
   'claim', 'inference_admitted', 'dispatch_started', 'usage_recorded', 'usage_unknown', 'terminal',
 ]
 for (const boundary of boundaries) {
-  dbTest(`a lost ${boundary} write acknowledgment survives a fresh API client without redispatch`, async t => {
+  dbTest(`SCRIPTED lost ${boundary} write acknowledgment survives a fresh API client without redispatch`, async t => {
     const f = await recoveryFixture(t)
     const campaign = await create(f)
     if (boundary === 'usage_unknown') f.control.usage = { inputTokens: 80 }
@@ -81,6 +84,8 @@ for (const boundary of boundaries) {
     restartedDeps.suites = undefined
     restartedDeps.assertCampaignSpendReady = undefined
     restartedDeps.prepareCampaignFunding = undefined
+    restartedDeps.scriptedCampaignExposureAuthority = undefined
+    restartedDeps.campaignBudgetClient = undefined
     const beforeCalls = f.calls.length
     const read = await runToolGroupEvaluationCampaignTrial(restartedDeps, f.actor, campaign.campaignId,
       { trialId: f.selector.trialId })
@@ -95,7 +100,7 @@ for (const boundary of boundaries) {
   })
 }
 
-dbTest('response loss after dispatch preserves uncertainty and cannot be reclaimed by an old timestamp', async t => {
+dbTest('SCRIPTED response loss preserves uncertainty and cannot be reclaimed by an old timestamp', async t => {
   const f = await recoveryFixture(t)
   const campaign = await create(f)
   f.control.providerResponseLost = true
@@ -113,7 +118,7 @@ dbTest('response loss after dispatch preserves uncertainty and cannot be reclaim
   assert.deepEqual(await f.second.toolGroupEvaluationAttempt.findUnique({ where: { id: first.attemptId } }), saved)
 })
 
-dbTest('a lost canonical usage-write acknowledgment keeps the persisted usage row but does not settle or redispatch', async t => {
+dbTest('SCRIPTED lost canonical usage acknowledgment keeps the local row without settling or redispatching', async t => {
   const f = await recoveryFixture(t)
   const campaign = await create(f)
   const deps = f.deps(f.first)
@@ -139,7 +144,7 @@ dbTest('a lost canonical usage-write acknowledgment keeps the persisted usage ro
   assert.equal(await f.second.tokenLedgerEvent.count({ where: { organizationId: f.scope.organizationId } }), 1)
 })
 
-dbTest('campaign identity cannot bypass expenditure refusal at creation, claim or final dispatch admission', async t => {
+dbTest('SCRIPTED campaign identity cannot bypass refusal at preparation, claim or final dispatch', async t => {
   const f = await recoveryFixture(t)
   const campaign = await create(f)
   const blocked = () => {
@@ -170,7 +175,7 @@ dbTest('campaign identity cannot bypass expenditure refusal at creation, claim o
   assert.ok(!held.journal.some(event => (event as { type: string }).type === 'dispatch_started'))
 })
 
-dbTest('all 936 legacy selector receipts remain byte-for-byte unchanged through readback and campaign refusal', async t => {
+dbTest('SCRIPTED campaign refusal and readback preserve all 936 legacy selector receipts byte-for-byte', async t => {
   const f = await recoveryFixture(t)
   assert.equal(f.selectors.length, 936)
   await f.first.toolGroupEvaluationTrial.createMany({ data: f.selectors.map((selector, index) => ({
@@ -196,4 +201,26 @@ dbTest('all 936 legacy selector receipts remain byte-for-byte unchanged through 
   await assert.rejects(run(f, f.second, refused.campaignId), { code: 'EVALUATION_FUNDING_HELD' })
   assert.equal(JSON.stringify(await readAll()), before)
   assert.equal(f.calls.length, 0)
+})
+
+dbTest('missing SCRIPTED exposure authority keeps production admission held before claims and dispatch', async t => {
+  const f = await recoveryFixture(t)
+  const deps = f.deps(f.first)
+  deps.scriptedCampaignExposureAuthority = undefined
+  const campaign = await createToolGroupEvaluationCampaign(deps, f.actor, {
+    suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId],
+    creditBudgetIntent: recoveryCreditBudgetIntent,
+  })
+  assert.equal(campaign.funding.state, 'held')
+  assert.equal(campaign.funding.failureCode, 'EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE')
+  assert.equal(f.fundingContexts.length, 0, 'native policy hooks alone cannot supply independent exposure authority')
+  await assert.rejects(runToolGroupEvaluationCampaignTrial(deps, f.actor, campaign.campaignId,
+    { trialId: f.selector.trialId }), { code: 'EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE' })
+  const saved = await f.second.toolGroupEvaluationCampaign.findUniqueOrThrow({ where: { id: campaign.campaignId } })
+  assert.equal(saved.fundingState, 'held')
+  assert.deepEqual(saved.creditBudgetIntent, recoveryCreditBudgetIntent)
+  assert.equal(await f.second.toolGroupEvaluationAttempt.count({ where: { campaignId: campaign.campaignId } }), 0)
+  assert.equal(await f.second.tokenLedgerEvent.count({ where: { organizationId: f.scope.organizationId } }), 0)
+  assert.equal(f.calls.length, 0)
+  assert.equal(f.invocations.length, 0)
 })

@@ -3,11 +3,21 @@
 This focused gate verifies the campaign services against real PostgreSQL. Two
 independent Prisma clients stand in for API replicas; the second and a newly
 constructed third client read the same persisted claims. The fixture provides
-synthetic external authority and provider responses. It uses the production
+SCRIPTED external authority and synthetic provider responses. It uses the production
 campaign, execution, usage writer, evidence classifier and audit writer.
 Campaign creation pins a synthetic explicit `100` CREDIT intent and the actual
 immutable origin rows. The typed funding hooks use the shared policy receipt
-fixture; they never contact a billing authority.
+fixture. Every dependency object pairs its own injected synthetic inference
+factory and nondefault synthetic budget client with
+`fixtureScriptedCampaignExposureAuthority`. Its decision binds the exact plan,
+cap, origin, root, policy, stage and per-turn context. These positive trajectories
+are SCRIPTED; they never contact a billing authority or prove production exposure.
+
+The installed production protocol supplies no positive exposure authority.
+The separate PostgreSQL negative removes the SCRIPTED authority while leaving
+the synthetic policy hooks configured. Preparation stays `held` with
+`EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE`, and no attempt, usage event or
+provider dispatch occurs. The fixture does not weaken that guard.
 
 Run on Maxis with an exclusive disposable database migrated through the campaign
 schema. Export `DATABASE_URL`, `TZ=UTC` and the deterministic hosted test ring
@@ -28,6 +38,7 @@ No native, browser or paid provider work is needed for this gate.
 
 | Scenario | Required persisted result |
 | --- | --- |
+| SCRIPTED authority is absent while policy hooks remain configured | Campaign metadata stays held; no paid claim or dispatch occurs |
 | Two services rendezvous immediately before the actual claim insert | Both reach the barrier, one attempt row wins, one provider dispatch occurs, and both calls refer to the same attempt |
 | Winning transport stays open while another instance reads and retries | The held attempt reads `running_or_unknown`; neither readback nor replay dispatches |
 | Claim insert commits but its acknowledgment is lost | A fresh client reads the original permanent attempt; no dispatch occurs |
