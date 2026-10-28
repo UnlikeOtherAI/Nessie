@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { collectChatStream, usageFromOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
+import { OpenAiProtocolError } from '../src/inference/connectors/openai-tool-protocol.js'
 import { usageFromCodex } from '../src/inference/connectors/codex-responses-protocol.js'
 import { usageFromAnthropic } from '../src/inference/connectors/kimi-anthropic-protocol.js'
 
@@ -39,12 +40,15 @@ test('Responses cache reads are split from its inclusive input total', () => {
   assert.equal(usage.cacheReadTokens, 400)
 })
 
-test('a final OpenAI usage frame without a newline is consumed', async () => {
+test('a final OpenAI usage frame without a newline survives rejection of incomplete transport', async () => {
   const response = new Response('data: {"usage":{"prompt_tokens":10,"completion_tokens":2}}')
   const stream = collectChatStream(response)
-  let result = await stream.next()
-  while (!result.done) result = await stream.next()
-  assert.equal(result.value.usage.totalTokens, 12)
+  await assert.rejects(stream.next(), (error: unknown) => {
+    assert.ok(error instanceof OpenAiProtocolError)
+    assert.equal(error.code, 'incomplete_stream')
+    assert.equal(error.usage.totalTokens, 12)
+    return true
+  })
 })
 
 test('usageFromAnthropic keeps input separate from cache_read_input_tokens', () => {

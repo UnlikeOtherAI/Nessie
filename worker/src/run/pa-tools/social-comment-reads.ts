@@ -9,6 +9,7 @@ import {
 
 import { socialCommentReachOf, type SocialCommentWake } from '../social-comment-reach.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { resolveRunTeamId } from './access.js'
 
 /*
  * Reading public comments for a run (docs/plans/2026-09-28-comms/event-triggers.md
@@ -45,7 +46,9 @@ export const socialReachFacts = async (context: BuiltinToolRuntimeContext): Prom
     actorContext: context.actorContext, agentId: context.agentId,
   })
   const channels = reach
-    ? await listSocialCommentChannels(context.prisma, { organizationId: context.channel.organizationId, reach })
+    ? await listSocialCommentChannels(context.prisma, {
+      organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context), reach,
+    })
     : []
   if (channels.length === 0) throw new Error(SOCIAL_NO_CHANNEL)
   return { channels, wake, personUserId: reach?.kind === 'person' ? reach.userId : null }

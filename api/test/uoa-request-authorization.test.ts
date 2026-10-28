@@ -81,25 +81,48 @@ test('a burst of concurrent requests from one session costs UOA one read', async
 test('membership removal and deactivation reject a formerly authorized bearer', async () => {
   for (const status of [401, 403, 404]) {
     const deps = requestDeps((async () => json({ error: 'ACCESS_DENIED' }, status)) as PinnedFetch)
-    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'forbidden' })
+    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
+      status: 'forbidden', authorityFailure: { kind: 'http', statusCode: status },
+    })
   }
 })
 
 test('known authentication refusals remain forbidden at HTTP 400', async () => {
   for (const code of ['ACCESS_DENIED', 'INVALID_TOKEN', 'SUBJECT_REVOKED']) {
     const deps = requestDeps((async () => json({ code }, 400)) as PinnedFetch)
-    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'forbidden' })
+    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
+      status: 'forbidden', authorityFailure: { kind: 'http', statusCode: 400, publicCode: code },
+    })
   }
 })
 
 test('outages fail closed and a recovery is checked afresh', async () => {
   let status = 503
   const deps = requestDeps((async () => json({ org: { org_id: 'org_acme', org_role: 'admin' } }, status)) as PinnedFetch)
-  assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'unavailable' })
+  assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
+    status: 'unavailable', authorityFailure: { kind: 'http', statusCode: 503 },
+  })
   status = 200
   assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
     status: 'allowed', role: 'admin', teamRoles: {},
   })
+})
+
+test('an isolated UOA 500 recovers with a live read and a later revocation remains forbidden', async () => {
+  let calls = 0
+  const deps = requestDeps(async () => {
+    calls += 1
+    return calls === 1 ? json({ code: 'CONFIG_FETCH_FAILED' }, 500)
+      : calls === 2 ? json({ org: { org_id: identity.organizationId, org_role: 'admin', teams: [identity.teamId] } })
+        : json({ code: 'SUBJECT_REVOKED' }, 403)
+  })
+  assert.deepEqual(await authorizeUoaRequest(identity.organizationId, identity, deps), {
+    status: 'allowed', role: 'admin', teamRoles: {}, externalTeamIds: [identity.teamId],
+  })
+  assert.deepEqual(await authorizeUoaRequest(identity.organizationId, identity, deps), {
+    status: 'forbidden', authorityFailure: { kind: 'http', statusCode: 403, publicCode: 'SUBJECT_REVOKED' },
+  })
+  assert.equal(calls, 3)
 })
 
 test('config fetch failures and rate limits do not become membership revocations', async () => {
@@ -113,7 +136,10 @@ test('config fetch failures and rate limits do not become membership revocations
     const deps = requestDeps((async () => recovering
       ? json({ org: { org_id: 'org_acme', org_role: 'member' } })
       : json(payload, status)) as PinnedFetch)
-    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'unavailable' })
+    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
+      status: 'unavailable', authorityFailure: { kind: 'http', statusCode: status,
+        ...('code' in payload ? { publicCode: payload.code } : {}) },
+    })
     recovering = true
     assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
       status: 'allowed', role: 'member', teamRoles: {},
@@ -165,11 +191,15 @@ test('missing identity and cross-organisation credentials never reach UOA', asyn
 })
 
 test('unknown roles and wrong organisation responses never recover local owner powers', async () => {
-  for (const org of [
-    { org_id: 'org_acme', org_role: 'unknown' },
-    { org_id: 'org_other', org_role: 'owner' },
-  ]) {
-    const deps = requestDeps((async () => json({ org })) as PinnedFetch)
-    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'forbidden' })
+  for (const [org, expected] of [
+    [{ org_id: 'org_acme', org_role: 'unknown' }, { status: 'forbidden' }],
+    [{ org_id: 'org_other', org_role: 'owner' }, {
+      status: 'forbidden', authorityFailure: { kind: 'http', statusCode: 403 },
+    }],
+  ] as const) {
+    let calls = 0
+    const deps = requestDeps(async () => { calls += 1; return json({ org }) })
+    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), expected)
+    assert.equal(calls, 1, 'unknown roles and wrong-organisation denials never retry')
   }
 })

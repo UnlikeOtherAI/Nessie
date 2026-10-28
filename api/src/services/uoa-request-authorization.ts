@@ -1,5 +1,5 @@
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { isUoaAuthorizationUnavailableRejection } from '@nessie/runtime'
+import { isUoaAuthorizationUnavailableRejection, type UoaAuthorityFailure } from '@nessie/runtime'
 import {
   readUoaOrganizationRoleContext,
   UoaRosterIdentityError,
@@ -12,8 +12,8 @@ import { mapUoaMemberRole } from './uoa-roles.js'
 
 export type UoaRequestAuthorization =
   | { status: 'allowed'; role: string; teamRoles?: Record<string, string>; externalTeamIds?: string[] }
-  | { status: 'forbidden' }
-  | { status: 'unavailable' }
+  | { status: 'forbidden'; authorityFailure?: UoaAuthorityFailure }
+  | { status: 'unavailable'; authorityFailure?: UoaAuthorityFailure }
 
 /**
  * A local access JWT is not proof of current UOA membership. The signed
@@ -33,13 +33,14 @@ export const authorizeUoaRequest = async (
     return role ? { status: 'allowed', role, teamRoles: current.teamRoles,
       ...(current.teamIds ? { externalTeamIds: current.teamIds } : {}) } : { status: 'forbidden' }
   } catch (error) {
-    if (error instanceof UoaRosterUnavailableError) return { status: 'unavailable' }
+    if (error instanceof UoaRosterUnavailableError) return { status: 'unavailable',
+      ...(error.authorityFailure ? { authorityFailure: error.authorityFailure } : {}) }
     if (error instanceof UoaRosterRejectedError) {
       // UOA returns 400 when fetching the product's config JWT fails, and
       // production may omit the error code. Neither that integration failure
       // nor a timeout/rate limit proves this person's access was revoked.
-      if (isUoaAuthorizationUnavailableRejection(error)) return { status: 'unavailable' }
-      return { status: 'forbidden' }
+      return { status: isUoaAuthorizationUnavailableRejection(error) ? 'unavailable' : 'forbidden',
+        authorityFailure: error.authorityFailure }
     }
     if (error instanceof UoaRosterIdentityError) {
       return { status: 'forbidden' }

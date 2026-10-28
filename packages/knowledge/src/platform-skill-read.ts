@@ -2,10 +2,12 @@ import type { Prisma, PrismaClient, PlatformSkill, PlatformSkillCategory, Platfo
   PlatformSkillVersion } from '@prisma/client'
 import { createHash } from 'node:crypto'
 import { ReadPlatformSkillSchema, PlatformSkillPageSchema, PlatformSkillSchema,
-  PlatformSkillVersionSchema } from '@nessie/schemas'
+  PlatformSkillVersionSchema, type PublishedSkillSummary } from '@nessie/schemas'
 import { assertBundlePath, sliceDocumentRevision } from './document-primitives.js'
 import { platformSkillReferences } from './platform-skill-references.js'
 import { assertPlatformSkillReleaseReview, getPlatformSkillReview, platformSkillSource } from './platform-skill-review.js'
+import { platformSkillCatalogueDiscovery, platformSkillCatalogueMetadataHash,
+  type PlatformSkillCataloguePage } from './platform-skill-catalogue.js'
 
 export class PlatformSkillError extends Error {
   constructor(public readonly status: number, message: string,
@@ -58,11 +60,19 @@ export const platformPageRecord = (row: PlatformSkillPage & { versions: Platform
     createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(),
   })
 
-export const listPlatformSkills = async (
-  prisma: PrismaClient, input: { cursor?: string; limit: number; category?: string; categoryId?: string;
-    query?: string; status?: 'draft' | 'published'; allowedIds?: readonly string[];
-    releasesBySkill?: Readonly<Record<string, string>> }, publishedOnly = false,
-) => {
+export type PlatformSkillListInput = { cursor?: string; limit: number; category?: string; categoryId?: string;
+  query?: string; status?: 'draft' | 'published'; allowedIds?: readonly string[];
+  releasesBySkill?: Readonly<Record<string, string>> }
+type PlatformSkillManagementPage = { data: Awaited<ReturnType<typeof platformSkillDetailRecord>>[];
+  meta: { hasMore: boolean; prevCursor: null; nextCursor: string | null } }
+
+export function listPlatformSkills(prisma: PrismaClient, input: PlatformSkillListInput,
+  publishedOnly: true): Promise<PlatformSkillCataloguePage>
+export function listPlatformSkills(prisma: PrismaClient, input: PlatformSkillListInput,
+  publishedOnly?: false): Promise<PlatformSkillManagementPage>
+export async function listPlatformSkills(
+  prisma: PrismaClient, input: PlatformSkillListInput, publishedOnly = false,
+): Promise<PlatformSkillCataloguePage | PlatformSkillManagementPage> {
   const historicalCategory = input.category && !input.categoryId
     ? await prisma.platformSkillCategoryAlias.findUnique({ where: { name: input.category } }) : null
   const rows = await prisma.platformSkill.findMany({
@@ -71,31 +81,51 @@ export const listPlatformSkills = async (
         : input.status === 'draft' ? { publishedReleaseId: null } : {}),
       ...(input.categoryId || historicalCategory ? { categoryId: input.categoryId ?? historicalCategory!.categoryId }
         : input.category ? { category: { name: input.category } } : {}),
-      ...(input.allowedIds ? { AND: [{ id: { in: [...input.allowedIds] } }] } : {}),
-      ...(input.query ? publishedOnly ? { releases: { some: { revokedAt: null, OR: [
-        { name: { contains: input.query, mode: 'insensitive' } },
-        { description: { contains: input.query, mode: 'insensitive' } },
-      ] } } } : { OR: [{ name: { contains: input.query, mode: 'insensitive' } },
+      AND: [...(input.allowedIds ? [{ id: { in: [...input.allowedIds] } }] : []),
+        ...(publishedOnly && input.releasesBySkill ? [{ id: { in: Object.keys(input.releasesBySkill) } }] : [])],
+      ...(input.query && !publishedOnly ? { OR: [{ name: { contains: input.query, mode: 'insensitive' } },
         { description: { contains: input.query, mode: 'insensitive' } }] } : {}),
     }, include: { category: true }, orderBy: { id: 'asc' }, take: input.limit + 1,
   })
   const page = rows.slice(0, input.limit)
-  const data = publishedOnly ? (await Promise.all(page.map(async (skill) => {
+  const meta = { hasMore: rows.length > input.limit, prevCursor: null,
+    nextCursor: rows.length > input.limit ? page.at(-1)!.id : null }
+  if (!publishedOnly) return { data: await Promise.all(page.map(row => platformSkillDetailRecord(prisma, row))), meta }
+  const data = (await Promise.all(page.map(async (skill): Promise<PublishedSkillSummary | null> => {
+    const releaseId = input.releasesBySkill ? input.releasesBySkill[skill.id] : skill.publishedReleaseId
+    if (!releaseId) return null
     const release = await prisma.platformSkillRelease.findFirst({
-      where: { id: input.releasesBySkill?.[skill.id] ?? skill.publishedReleaseId!, skillId: skill.id, revokedAt: null },
+      where: { id: releaseId, skillId: skill.id, revokedAt: null },
     })
     if (!release) return null
-    if (input.query && !`${release.name}\n${release.description}`.toLocaleLowerCase()
-      .includes(input.query.toLocaleLowerCase())) return null
+    // Explicit search is literal; only the exact readable release participates. Relevance belongs to the model.
+    if (input.query && !`${release.name}\n${release.description}`.toLowerCase()
+      .includes(input.query.toLowerCase())) return null
     try { await assertPlatformSkillReleaseReview(prisma, skill.slug, release) } catch { return null }
     return { id: skill.id, slug: skill.slug, name: release.name,
       description: release.description, categoryId: skill.categoryId, category: release.category, releaseId: release.id,
       classification: releaseClassification(release),
       source: platformSkillSource(release.source),
         defaultLoadMode: skill.defaultLoadMode as 'available' | 'always' | null }
-  }))).filter((row) => row !== null) : await Promise.all(page.map(row => platformSkillDetailRecord(prisma, row)))
-  return { data, meta: { hasMore: rows.length > input.limit, prevCursor: null,
-    nextCursor: rows.length > input.limit ? page.at(-1)!.id : null } }
+  }))).filter((row) => row !== null)
+  return { data, meta: { ...meta, discovery: platformSkillCatalogueDiscovery({ ...input,
+    returned: data.length, scanned: page.length, hasMore: meta.hasMore }) } }
+}
+
+/** Metadata exposure is a release receipt, never evidence of reading or applying a document body. */
+export const authorizePublishedPlatformSkillMetadata = async (
+  prisma: PrismaClient, source: { id: string; version: string; hash: string },
+): Promise<void> => {
+  const skill = await prisma.platformSkill.findUnique({ where: { id: source.id } })
+  const release = skill?.publishedReleaseId && await prisma.platformSkillRelease.findFirst({
+    where: { id: source.version, skillId: skill.id, revokedAt: null },
+  })
+  if (!skill || !release || platformSkillCatalogueMetadataHash({ id: skill.id, slug: skill.slug,
+    name: release.name, description: release.description, category: release.category,
+    releaseId: release.id }) !== source.hash) {
+    throw new PlatformSkillError(403, 'An admitted platform skill metadata release was revoked or changed')
+  }
+  await assertPlatformSkillReleaseReview(prisma, skill.slug, release)
 }
 
 /** No content cache: publication, deletion and revocation are rechecked for every chunk. */

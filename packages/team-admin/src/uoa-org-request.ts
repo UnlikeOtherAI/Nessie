@@ -2,6 +2,8 @@ import {
   requestUoaOrganization,
   UoaOrgRequestRejectedError,
   UoaOrgRequestUnavailableError,
+  sanitizeUoaAuthorityFailure,
+  type UoaAuthorityFailure,
   type PinnedFetch,
   type ResolveHost,
   type UoaOrgMeRequestScope,
@@ -12,14 +14,17 @@ import { isUoaConfigured, loadUoaSettings, type UoaSettings } from './uoa-settin
 
 /** The upstream could not be consulted, or answered with something unusable. */
 export class UoaRosterUnavailableError extends Error {
-  constructor(message: string) {
+  readonly authorityFailure?: UoaAuthorityFailure
+  constructor(message: string, failure?: UoaAuthorityFailure) {
     super(message)
     this.name = 'UoaRosterUnavailableError'
+    this.authorityFailure = sanitizeUoaAuthorityFailure(failure)
   }
 }
 
 /** UOA refused the request (4xx). The caller's problem, not an outage. */
 export class UoaRosterRejectedError extends Error {
+  readonly authorityFailure: UoaAuthorityFailure
   constructor(
     message: string,
     public readonly statusCode: number,
@@ -27,6 +32,8 @@ export class UoaRosterRejectedError extends Error {
   ) {
     super(message)
     this.name = 'UoaRosterRejectedError'
+    this.authorityFailure = sanitizeUoaAuthorityFailure({ kind: 'http', statusCode,
+      publicCode: upstreamCode })!
   }
 }
 
@@ -68,7 +75,7 @@ export const toRosterError = (error: unknown): unknown => {
     return new UoaRosterRejectedError(error.message, error.statusCode, error.upstreamCode)
   }
   if (error instanceof UoaOrgRequestUnavailableError) {
-    return new UoaRosterUnavailableError(error.message)
+    return new UoaRosterUnavailableError(error.message, error.authorityFailure)
   }
   return error
 }

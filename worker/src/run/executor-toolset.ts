@@ -26,6 +26,7 @@ import { HOST_OUTPUT_OPERATION_KEYS, type ExecutorHostOutputDisclosure } from '.
 import { createExecutorMcpCatalogs, type ExecutorMcpCatalogAnswer } from './executor-mcp-catalog.js'
 import { descriptorFor, executorToolName } from './executor-tool-descriptors.js'
 import { shapeExecutorToolArguments } from './executor-tool-arguments.js'
+import { coerceToolArgumentsToSchema, toolArgumentShapeFailure } from './tool-argument-coercion.js'
 import {
   TICKET_WORK_CODING_WAIT_TIMING,
   TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS,
@@ -387,6 +388,11 @@ export const buildExecutorToolset = async (
   let browserControl: ReturnType<typeof createExecutorBrowserControl> | null = null
   const dispatch: ExecutorToolset['dispatch'] = async (toolName, modelArgs, providerToolCallId, options) => {
     options?.signal?.throwIfAborted()
+    try { modelArgs = coerceToolArgumentsToSchema(undefined, modelArgs) } catch (error) {
+      const failure = toolArgumentShapeFailure(error)
+      if (failure) return failure
+      throw error
+    }
     if (browserControl && toolName === EXECUTOR_BROWSER_CONTROL_TOOL_NAME) {
       return browserControl.execute(modelArgs, providerToolCallId, options)
     }
