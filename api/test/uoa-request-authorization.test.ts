@@ -191,11 +191,15 @@ test('missing identity and cross-organisation credentials never reach UOA', asyn
 })
 
 test('unknown roles and wrong organisation responses never recover local owner powers', async () => {
-  for (const org of [
-    { org_id: 'org_acme', org_role: 'unknown' },
-    { org_id: 'org_other', org_role: 'owner' },
-  ]) {
-    const deps = requestDeps((async () => json({ org })) as PinnedFetch)
-    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'forbidden' })
+  for (const [org, expected] of [
+    [{ org_id: 'org_acme', org_role: 'unknown' }, { status: 'forbidden' }],
+    [{ org_id: 'org_other', org_role: 'owner' }, {
+      status: 'forbidden', authorityFailure: { kind: 'http', statusCode: 403 },
+    }],
+  ] as const) {
+    let calls = 0
+    const deps = requestDeps(async () => { calls += 1; return json({ org }) })
+    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), expected)
+    assert.equal(calls, 1, 'unknown roles and wrong-organisation denials never retry')
   }
 })
