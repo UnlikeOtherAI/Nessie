@@ -1,6 +1,7 @@
 import { checkBudget } from '@nessie/runtime'
 import { assertAgentModelSelection } from '@nessie/team-admin'
 import { ToolGroupEvaluationCampaignCreateSchema, ToolGroupEvaluationCampaignTrialSchema,
+  ToolGroupEvaluationCampaignListQuerySchema,
   ToolGroupEvaluationSelectorSchema, type AuthorizedActionContext, type ToolGroupEvaluationLineage } from '@nessie/schemas'
 import type { ToolGroupEvaluationDeps } from './tool-group-evaluation.js'
 import { requireToolGroupEvaluationAuthority, ToolGroupEvaluationError,
@@ -8,6 +9,7 @@ import { requireToolGroupEvaluationAuthority, ToolGroupEvaluationError,
 import { evaluationSuite, evaluationSuites, assertPinnedEvaluationSuite } from './tool-group-evaluation-suites.js'
 import { executeClaimedToolGroupEvaluation } from './tool-group-evaluation-execution.js'
 import { createEvaluationCampaign, readEvaluationCampaign, campaignRecord, attemptRecord,
+  listEvaluationCampaigns,
   claimEvaluationAttempt, readEvaluationAttempt, writeEvaluationAttempt } from './tool-group-evaluation-campaign-store.js'
 
 const authority = (deps: ToolGroupEvaluationDeps, actor: AuthorizedActionContext, spend = false) =>
@@ -30,6 +32,12 @@ export const getToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluationDe
   actor: AuthorizedActionContext, campaignId: string) => {
   const admitted = await authority(deps, actor)
   return campaignRecord(await readEvaluationCampaign(deps.prisma, admitted.scope, campaignId))
+}
+export const listToolGroupEvaluationCampaigns = async (deps: ToolGroupEvaluationDeps,
+  actor: AuthorizedActionContext, received: unknown = {}) => {
+  const query = ToolGroupEvaluationCampaignListQuerySchema.parse(received)
+  const admitted = await authority(deps, actor)
+  return listEvaluationCampaigns(deps.prisma, admitted.scope, query)
 }
 export const createToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluationDeps,
   actor: AuthorizedActionContext, received: unknown) => {

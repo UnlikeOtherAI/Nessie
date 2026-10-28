@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PaginationParamsSchema } from './api.js'
 
 /** Selectors only. Prompts, schemas, endpoints and credentials are server-owned. */
 export const ToolGroupModelPresetSchema = z.enum([
@@ -71,12 +72,23 @@ export const ToolGroupEvaluationCampaignSchema = ToolGroupEvaluationSuiteSchema.
 export const ToolGroupEvaluationAttemptSchema = ToolGroupEvaluationRecordSchema.extend({
   campaignId: z.string().uuid(), attemptId: z.string().uuid(),
 }).strict()
+export const ToolGroupEvaluationCampaignListQuerySchema = PaginationParamsSchema.extend({
+  cursor: z.string().min(1).max(200).optional(),
+}).strict()
+export const ToolGroupEvaluationCampaignSummarySchema = z.object({
+  campaignId: z.string().uuid(), suiteId: ToolGroupEvaluationSuiteIdSchema,
+  bankHash: z.string().regex(/^[a-f0-9]{64}$/), lineage: ToolGroupEvaluationLineageSchema,
+  sourceRevision: z.string().nullable(), plannedTrialCount: z.number().int().min(1).max(936),
+  createdAt: z.string().datetime(),
+}).strict()
 export type ToolGroupEvaluationSuiteId = z.infer<typeof ToolGroupEvaluationSuiteIdSchema>
 export type ToolGroupEvaluationLineage = z.infer<typeof ToolGroupEvaluationLineageSchema>
 export type ToolGroupEvaluationCampaignCreate = z.infer<typeof ToolGroupEvaluationCampaignCreateSchema>
 export type ToolGroupEvaluationSuite = z.infer<typeof ToolGroupEvaluationSuiteSchema>
 export type ToolGroupEvaluationCampaign = z.infer<typeof ToolGroupEvaluationCampaignSchema>
 export type ToolGroupEvaluationAttempt = z.infer<typeof ToolGroupEvaluationAttemptSchema>
+export type ToolGroupEvaluationCampaignListQuery = z.infer<typeof ToolGroupEvaluationCampaignListQuerySchema>
+export type ToolGroupEvaluationCampaignSummary = z.infer<typeof ToolGroupEvaluationCampaignSummarySchema>
 
 export const TOOL_GROUP_EVALUATION_SELECTOR_JSON_SCHEMA = {
   type: 'object', additionalProperties: false,

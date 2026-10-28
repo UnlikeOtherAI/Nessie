@@ -1,7 +1,9 @@
 import type { Prisma, PrismaClient, ToolGroupEvaluationCampaign, ToolGroupEvaluationAttempt } from '@prisma/client'
-import { ToolGroupEvaluationCampaignSchema, ToolGroupEvaluationAttemptSchema,
+import { ToolGroupEvaluationCampaignSchema, ToolGroupEvaluationAttemptSchema, ToolGroupEvaluationCampaignSummarySchema,
+  ToolGroupEvaluationCampaignParamsSchema,
+  buildPage, decodeKeysetCursor, resolvePageLimit,
   type ToolGroupEvaluationLineage, type ToolGroupEvaluationSelector,
-  type ToolGroupEvaluationSuite } from '@nessie/schemas'
+  type ToolGroupEvaluationSuite, type ToolGroupEvaluationCampaignListQuery } from '@nessie/schemas'
 import { ToolGroupEvaluationError, type toolGroupEvaluationScope } from './tool-group-evaluation-authority.js'
 import { evaluationJson } from './tool-group-evaluation-store.js'
 import type { EvaluationReceiptWrite } from './tool-group-evaluation-execution.js'
@@ -36,6 +38,33 @@ export const readEvaluationAttempt = async (db: Database, scope: Scope, campaign
   const row = await db.toolGroupEvaluationAttempt.findFirst({ where: { ...scopeColumns(scope), campaignId, trialId } })
   if (!row) throw new ToolGroupEvaluationError('EVALUATION_NOT_FOUND', 'This attempt is unavailable in your selected team.', 404)
   return row
+}
+export const listEvaluationCampaigns = async (prisma: PrismaClient, scope: Scope,
+  query: ToolGroupEvaluationCampaignListQuery) => {
+  const cursor = decodeKeysetCursor(query.cursor)
+  const validCursor = cursor && ToolGroupEvaluationCampaignParamsSchema.safeParse({ campaignId: cursor.id }).success
+  if (query.cursor && !validCursor) {
+    throw new ToolGroupEvaluationError('EVALUATION_CURSOR_INVALID', 'Choose a campaign cursor returned by the server.', 400)
+  }
+  const backward = query.direction === 'backward'
+  const boundary: Prisma.ToolGroupEvaluationCampaignWhereInput = cursor ? { OR: [
+    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
+    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
+  ] } : {}
+  const limit = resolvePageLimit(query.limit)
+  const [total, rows] = await prisma.$transaction([
+    prisma.toolGroupEvaluationCampaign.count({ where: scopeColumns(scope) }),
+    prisma.toolGroupEvaluationCampaign.findMany({ where: { AND: [scopeColumns(scope), boundary] },
+      orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }], take: limit + 1,
+      select: { id: true, suiteId: true, bankHash: true, lineage: true, sourceRevision: true,
+        createdAt: true, plannedSelectors: true } }),
+  ], { isolationLevel: 'RepeatableRead' })
+  const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
+  return { data: page.data.map(row => ToolGroupEvaluationCampaignSummarySchema.parse({
+    campaignId: row.id, suiteId: row.suiteId, bankHash: row.bankHash, lineage: row.lineage,
+    sourceRevision: row.sourceRevision, createdAt: row.createdAt.toISOString(),
+    plannedTrialCount: Array.isArray(row.plannedSelectors) ? row.plannedSelectors.length : 0,
+  })), meta: page.meta }
 }
 const validateLineage = async (db: Database, scope: Scope, lineage: ToolGroupEvaluationLineage) => {
   const team = { organizationId: scope.organizationId, teamId: scope.teamId }

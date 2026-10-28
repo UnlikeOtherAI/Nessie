@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { ToolGroupEvaluationCampaignCreateSchema } from '@nessie/schemas'
-import { createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign,
+import { createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign, listToolGroupEvaluationCampaigns,
   runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
 import { runToolGroupEvaluation } from '../src/services/tool-group-evaluation.js'
 import { evaluationFixture } from './tool-group-evaluation-fixture.js'
@@ -115,4 +115,35 @@ test('synthetic protocol captures retain exact fragments under the server-owned 
   assert.equal((result.result as { providerProtocolCapture: { status: string } }).providerProtocolCapture.status, 'complete')
   assert.equal(f.calls[0]!.providerProtocolCapture!.bankSha256, campaign.bankHash)
   assert.ok(!JSON.stringify(result).includes('onEvent'))
+})
+
+
+test('campaign recovery pages only the creator selected-team history without paid admission', async () => {
+  const f = evaluationFixture()
+  const first = await create(f)
+  await create(f, { kind: 'campaign', campaignId: first.campaignId })
+  await create(f, { kind: 'campaign', campaignId: first.campaignId })
+  f.campaigns.forEach((row, index) => { row.createdAt = new Date(Date.UTC(2026, 9, 28, 12, index)) })
+  f.campaigns.push({ ...f.campaigns[0]!, id: randomUUID(), createdByUserId: randomUUID() })
+  f.campaigns.push({ ...f.campaigns[0]!, id: randomUUID(), teamId: randomUUID() })
+  f.campaigns.push({ ...f.campaigns[0]!, id: randomUUID(), organizationId: randomUUID() })
+  f.deps.suites = undefined
+  f.deps.ledgerIdentity = null
+  f.deps.assertCampaignSpendReady = undefined
+  f.deps.budget = async () => { throw new Error('Readback must not ask for paid admission') }
+  const newest = await listToolGroupEvaluationCampaigns(f.deps, f.actor, { limit: 1 })
+  assert.equal(newest.meta.total, 3)
+  assert.equal(newest.data[0]!.campaignId, f.campaigns[2]!.id)
+  assert.equal(newest.data[0]!.plannedTrialCount, 1)
+  assert.ok(!('plannedSelectors' in newest.data[0]!))
+  assert.ok(!('manifest' in newest.data[0]!))
+  const next = await listToolGroupEvaluationCampaigns(f.deps, f.actor, { limit: 1, cursor: newest.meta.nextCursor! })
+  assert.equal(next.data[0]!.campaignId, f.campaigns[1]!.id)
+  const previous = await listToolGroupEvaluationCampaigns(f.deps, f.actor,
+    { limit: 1, cursor: next.meta.prevCursor!, direction: 'backward' })
+  assert.equal(previous.data[0]!.campaignId, newest.data[0]!.campaignId)
+  for (const query of [{ limit: 101 }, { cursor: 'invalid' }, { teamId: randomUUID() }]) {
+    await assert.rejects(listToolGroupEvaluationCampaigns(f.deps, f.actor, query))
+  }
+  assert.equal(f.calls.length, 0)
 })

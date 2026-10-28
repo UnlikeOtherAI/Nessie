@@ -70,6 +70,14 @@ test('HTTP plan never spends; a fixed trial and readback return the same private
     payload: { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId] } })
   assert.equal(created.statusCode, 200, created.body)
   const campaignId = created.json().data.campaignId as string
+  const recovered = await f.app.inject({ method: 'GET', url: '/api/inference/tool-group-evaluations/campaigns?limit=1' })
+  assert.equal(recovered.statusCode, 200, recovered.body)
+  assert.equal(recovered.json().data[0].campaignId, campaignId)
+  assert.equal(recovered.json().meta.total, 1)
+  assert.equal(recovered.headers['cache-control'], 'private, no-store')
+  const invalidRecovery = await f.app.inject({ method: 'GET',
+    url: '/api/inference/tool-group-evaluations/campaigns?teamId=other' })
+  assert.equal(invalidRecovery.statusCode, 400)
   const first = await f.app.inject({ method: 'POST',
     url: `/api/inference/tool-group-evaluations/campaigns/${campaignId}/trials`, payload: { trialId: f.selector().trialId } })
   assert.equal(first.statusCode, 200, first.body)

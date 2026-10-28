@@ -34,6 +34,20 @@ export const evaluationFixture = () => {
   let beforeAnswer: (() => Promise<void>) | undefined
   const matches = (row: ToolGroupEvaluationTrial, where: Record<string, unknown>) =>
     Object.entries(where).every(([key, value]) => row[key as keyof ToolGroupEvaluationTrial] === value)
+  const matchesCampaign = (row: ToolGroupEvaluationCampaign, where: Record<string, unknown>): boolean =>
+    Object.entries(where).every(([key, value]) => {
+      if (key === 'AND') return (value as Record<string, unknown>[]).every(part => matchesCampaign(row, part))
+      if (key === 'OR') return (value as Record<string, unknown>[]).some(part => matchesCampaign(row, part))
+      const actual = row[key as keyof ToolGroupEvaluationCampaign]
+      if (value && typeof value === 'object' && !(value instanceof Date)) {
+        const order = value as { lt?: string | Date; gt?: string | Date }
+        const compare = (boundary: string | Date) => actual instanceof Date && boundary instanceof Date
+          ? actual.getTime() - boundary.getTime() : String(actual).localeCompare(String(boundary))
+        if (order.lt !== undefined) return compare(order.lt) < 0
+        if (order.gt !== undefined) return compare(order.gt) > 0
+      }
+      return actual instanceof Date && value instanceof Date ? actual.getTime() === value.getTime() : actual === value
+    })
   const prisma = {
     refreshToken: { findFirst: async () => revoked ? null : { id: 'live-refresh' } },
     authSession: { findUnique: async () => ({ revokedAt: revoked ? new Date() : null }) },
@@ -43,10 +57,20 @@ export const evaluationFixture = () => {
           project: { organization: { externalOrgId: identity.organizationId } } } : null },
     fixtureCampaignId: null as string | null,
     $executeRaw: async () => 1,
-    $transaction: async (operation: (tx: unknown) => Promise<unknown>) => operation(prisma),
+    $transaction: async (operation: ((tx: unknown) => Promise<unknown>) | Array<Promise<unknown>>) =>
+      Array.isArray(operation) ? Promise.all(operation) : operation(prisma),
     toolGroupEvaluationCampaign: {
       findFirst: async ({ where }: { where: Record<string, unknown> }) => campaigns.find(row =>
         Object.entries(where).every(([key, value]) => row[key as keyof ToolGroupEvaluationCampaign] === value)) ?? null,
+      count: async ({ where }: { where: Record<string, unknown> }) =>
+        campaigns.filter(row => matchesCampaign(row, where)).length,
+      findMany: async ({ where, orderBy, take }: { where: Record<string, unknown>;
+        orderBy: Array<Record<string, string>>; take: number }) => campaigns.filter(row => matchesCampaign(row, where))
+        .sort((left, right) => {
+          const byDate = left.createdAt.getTime() - right.createdAt.getTime()
+          const compared = byDate || left.id.localeCompare(right.id)
+          return orderBy[0]!.createdAt === 'asc' ? compared : -compared
+        }).slice(0, take),
       create: async ({ data }: { data: Omit<ToolGroupEvaluationCampaign, 'id' | 'createdAt'> }) => {
         assert.deepEqual(Object.keys(data).sort(), ['organizationId', 'teamId', 'createdByUserId', 'suiteId',
           'bankHash', 'manifest', 'lineage', 'plannedSelectors', 'sourceRevision'].sort())

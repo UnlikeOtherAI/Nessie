@@ -6,7 +6,7 @@ import { selectToolGroupTrials } from '@nessie/worker/tool-groups'
 import { claimToolGroupEvaluation, readToolGroupEvaluation,
   writeToolGroupEvaluation } from '../src/services/tool-group-evaluation-store.js'
 
-import { claimEvaluationAttempt, readEvaluationAttempt, writeEvaluationAttempt }
+import { claimEvaluationAttempt, readEvaluationAttempt, writeEvaluationAttempt, listEvaluationCampaigns }
   from '../src/services/tool-group-evaluation-campaign-store.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -56,6 +56,13 @@ dbTest('campaign logical trial claims fence two replicas without altering the le
     suiteId: 'core-v1', bankHash: selector.bankHash, lineage: { kind: 'initial' }, manifest: {},
     plannedSelectors: [selector], sourceRevision: 'trusted-fixture-revision',
   } })
+  await first.toolGroupEvaluationCampaign.create({ data: { ...scope, createdByUserId: randomUUID(),
+    suiteId: 'core-v1', bankHash: selector.bankHash, lineage: { kind: 'initial' }, manifest: {},
+    plannedSelectors: [selector], sourceRevision: 'trusted-fixture-revision',
+  } })
+  const owned = await listEvaluationCampaigns(second, scope, { limit: 1 })
+  assert.equal(owned.meta.total, 1)
+  assert.equal(owned.data[0]!.campaignId, campaign.id)
   const legacy = await claimToolGroupEvaluation(first, scope, selector, null)
   const before = await first.toolGroupEvaluationTrial.findUniqueOrThrow({ where: { id: legacy.row.id } })
   const [left, right] = await Promise.all([
