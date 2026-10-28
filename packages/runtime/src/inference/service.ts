@@ -45,6 +45,7 @@ const buildProviderRequest = (
   requestHeaders: request.requestHeaders,
   model,
   promptCacheKey: request.promptCacheKey,
+  providerProtocolCapture: request.providerProtocolCapture,
   reasoningEffort: request.reasoningEffort,
   requestId,
   responseFormat: request.responseFormat,
