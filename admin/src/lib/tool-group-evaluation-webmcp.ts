@@ -1,9 +1,15 @@
-import { TOOL_GROUP_EVALUATION_SELECTOR_JSON_SCHEMA } from '@nessie/schemas'
+import { TOOL_GROUP_EVALUATION_SELECTOR_JSON_SCHEMA, ToolGroupEvaluationSuiteIdSchema } from '@nessie/schemas'
 
 type Transport = {
   manifest: () => Promise<unknown>
+  suites: () => Promise<unknown>
+  createCampaign: (input: unknown) => Promise<unknown>
+  campaigns: (input: unknown) => Promise<unknown>
+  campaign: (input: unknown) => Promise<unknown>
   run: (input: unknown) => Promise<unknown>
   read: (input: unknown) => Promise<unknown>
+  legacy: (input: unknown) => Promise<unknown>
+  readLegacy: (input: unknown) => Promise<unknown>
 }
 type Tool = {
   name: string; description: string; inputSchema: Record<string, unknown>
@@ -11,44 +17,102 @@ type Tool = {
   execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown>
 }
 type ModelContext = { registerTool: (tool: Tool, options: { signal: AbortSignal }) => Promise<void> }
+const uuid = { type: 'string', format: 'uuid' }
+const params = (properties: Record<string, unknown>) => ({
+  type: 'object', properties, required: Object.keys(properties), additionalProperties: false,
+})
+const empty = params({})
+const noInput = (input: unknown) => {
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length) {
+    throw new Error('Only an empty input is accepted.')
+  }
+}
+const campaignCreate = params({
+  suiteId: { type: 'string', enum: ToolGroupEvaluationSuiteIdSchema.options },
+  trialIds: { type: 'array', items: uuid, minItems: 1, maxItems: 936, uniqueItems: true },
+  lineage: { oneOf: [
+    params({ kind: { const: 'initial' } }),
+    params({ kind: { const: 'legacy-bank' }, bankHash: { type: 'string', pattern: '^[a-f0-9]{64}$' } }),
+    params({ kind: { const: 'campaign' }, campaignId: uuid }),
+  ] },
+})
+const definitions = [
+  { name: 'tool_group_evaluation_manifest',
+    description: 'Read the original fixed synthetic bank. No model call or real handler runs.',
+    inputSchema: empty, readOnly: true,
+    execute: (transport: Transport, input: unknown) => { noInput(input); return transport.manifest() } },
+  { name: 'tool_group_evaluation_trial',
+    description: 'Read an existing original-bank receipt by its exact selector. Legacy claims are read-only; no inference runs.',
+    inputSchema: TOOL_GROUP_EVALUATION_SELECTOR_JSON_SCHEMA, readOnly: true,
+    execute: (transport: Transport, input: unknown) => transport.legacy(input) },
+  { name: 'tool_group_evaluation_result',
+    description: 'Read your selected-team original-bank receipt. This never dispatches inference.',
+    inputSchema: params({ trialId: uuid }), readOnly: true,
+    execute: (transport: Transport, input: unknown) => transport.readLegacy(input) },
+  { name: 'tool_group_evaluation_suites',
+    description: 'Read server-compiled suites, exact models, pinned rubric and stable trial selectors. No inference runs.',
+    inputSchema: empty, readOnly: true,
+    execute: (transport: Transport, input: unknown) => { noInput(input); return transport.suites() } },
+  { name: 'tool_group_evaluation_campaign_create',
+    description: 'Admit a new fixed-suite experiment with explicit lineage and server-owned campaign identity. '
+      + 'No inference runs at creation. If the response is lost, read campaign history; never automatically retry creation.',
+    inputSchema: campaignCreate, readOnly: false,
+    execute: (transport: Transport, input: unknown) => transport.createCampaign(input) },
+  { name: 'tool_group_evaluation_campaigns',
+    description: 'Read your selected-team campaign history with opaque cursor pagination, including after a lost creation response. '
+      + 'Read each candidate plan to reconcile it; history never creates a campaign or dispatches inference.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {
+      cursor: { type: 'string', minLength: 1, maxLength: 200 },
+      limit: { type: 'integer', minimum: 1, maximum: 100 },
+      direction: { type: 'string', enum: ['forward', 'backward'] },
+    } }, readOnly: true,
+    execute: (transport: Transport, input: unknown) => transport.campaigns(input) },
+  { name: 'tool_group_evaluation_campaign',
+    description: 'Read one owned campaign and its pinned plan, lineage, runtime revision and selectors. No inference runs.',
+    inputSchema: params({ campaignId: uuid }), readOnly: true,
+    execute: (transport: Transport, input: unknown) => transport.campaign(input) },
+  { name: 'tool_group_evaluation_campaign_trial',
+    description: 'Execute one admitted campaign selector, at most eight billed calls and 16384 requested output tokens total. '
+      + 'No business handler runs. An existing permanent claim is read without redispatch. '
+      + 'After a lost response, use tool_group_evaluation_campaign_result; never infer that the provider did not accept the call.',
+    inputSchema: params({ campaignId: uuid, trialId: uuid }), readOnly: false,
+    execute: (transport: Transport, input: unknown) => transport.run(input) },
+  { name: 'tool_group_evaluation_campaign_result',
+    description: 'Read one owned campaign claim, including running or uncertain outcomes after a lost response. '
+      + 'Reading never dispatches inference, retries a claim or asserts billing settlement.',
+    inputSchema: params({ campaignId: uuid, trialId: uuid }), readOnly: true,
+    execute: (transport: Transport, input: unknown) => transport.read(input) },
+]
 
-/** Native document-first registration, independent of the optional page-help pilot. Never installs a fake API. */
-export const registerToolGroupEvaluationWebMcp = async (document: Document, transport: Transport) => {
+/** Stable within one admitted scope; a rotating token updates the transport without replacing native handles. */
+export const registerToolGroupEvaluationWebMcp = async (
+  document: Document, transport: Transport | (() => Transport), scopeSignal?: AbortSignal,
+) => {
   const context = (document as Document & { modelContext?: ModelContext }).modelContext
-  if (!context?.registerTool) return () => undefined
+  if (!context?.registerTool || scopeSignal?.aborted) return () => undefined
+  const currentTransport = typeof transport === 'function' ? transport : () => transport
   const owner = new AbortController()
-  const definitions = [
-    { name: 'tool_group_evaluation_manifest',
-      description: 'Read the fixed synthetic tool-selection bank and exact stable trial selectors. No model call or real handler runs.',
-      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-      readOnly: true, execute: (input: unknown) => {
-        if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length) {
-          throw new Error('Only an empty manifest input is accepted.')
-        }
-        return transport.manifest()
-      } },
-    { name: 'tool_group_evaluation_trial',
-      description: 'Run one fixed billed synthetic trial, at most eight model calls and 16384 requested output tokens total. '
-        + 'No business handler runs. A repeated selector reads the durable receipt; a started/unsettled trial never runs again.',
-      inputSchema: TOOL_GROUP_EVALUATION_SELECTOR_JSON_SCHEMA,
-      readOnly: false, execute: transport.run },
-    { name: 'tool_group_evaluation_result',
-      description: 'Read your selected-team trial receipt after completion or a lost response. This never dispatches inference.',
-      inputSchema: { type: 'object', properties: { trialId: { type: 'string', format: 'uuid' } },
-        required: ['trialId'], additionalProperties: false },
-      readOnly: true, execute: transport.read },
-  ]
+  const retire = () => { scopeSignal?.removeEventListener('abort', retire); owner.abort() }
+  scopeSignal?.addEventListener('abort', retire, { once: true })
+  const assertActive = (signal?: AbortSignal) => {
+    if (owner.signal.aborted || signal?.aborted) throw new Error('The evaluation page capability has expired.')
+  }
   try {
-    for (const definition of definitions) await context.registerTool({
-      name: definition.name, description: definition.description, inputSchema: definition.inputSchema,
-      annotations: { readOnlyHint: definition.readOnly, consequentialHint: !definition.readOnly,
-        untrustedContentHint: true },
-      execute: (input, { signal }) => {
-        if (owner.signal.aborted || signal.aborted) throw new Error('The evaluation page capability has expired.')
-        // Once accepted, a lost/aborted browser response must leave the server claim intact for readback.
-        return definition.execute(input)
-      },
-    }, { signal: owner.signal })
-  } catch (error) { owner.abort(); throw error }
-  return () => owner.abort()
+    for (const definition of definitions) {
+      assertActive()
+      await context.registerTool({
+        name: definition.name, description: definition.description, inputSchema: definition.inputSchema,
+        annotations: { readOnlyHint: definition.readOnly, consequentialHint: !definition.readOnly,
+          untrustedContentHint: true },
+        execute: async (input, { signal }) => {
+          assertActive(signal)
+          // Browser cancellation retires the response, never the accepted server claim or its receipt.
+          const result = await definition.execute(currentTransport(), input)
+          assertActive(signal)
+          return result
+        },
+      }, { signal: owner.signal })
+    }
+  } catch (error) { retire(); throw error }
+  return retire
 }

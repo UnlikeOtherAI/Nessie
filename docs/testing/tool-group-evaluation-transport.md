@@ -19,11 +19,18 @@ prove what reached the provider wire.
 | Page tool | Application endpoint | Effect |
 | --- | --- | --- |
 | `tool_group_evaluation_manifest` | `GET /api/inference/tool-group-evaluations/manifest` | Read the compiled plan, bank/catalog hashes, settings and exact stable selectors; no inference |
-| `tool_group_evaluation_trial` | `POST /api/inference/tool-group-evaluations/trials` | Claim and evaluate one fixed selector, or read its existing receipt |
+| `tool_group_evaluation_trial` | `GET /api/inference/tool-group-evaluations/trials/:trialId` | Read an existing original-bank receipt after validating its exact legacy selector |
 | `tool_group_evaluation_result` | `GET /api/inference/tool-group-evaluations/trials/:trialId` | Read an owned receipt without inference or new billing admission |
+| `tool_group_evaluation_suites` | `GET /api/inference/tool-group-evaluations/suites` | Read server-compiled suites, selectors and pinned rubric |
+| `tool_group_evaluation_campaign_create` | `POST /api/inference/tool-group-evaluations/campaigns` | Admit a separate experiment and obtain its server-owned identity; no inference |
+| `tool_group_evaluation_campaigns` | `GET /api/inference/tool-group-evaluations/campaigns` | Read creator-private paged history, including recovery after a lost creation response |
+| `tool_group_evaluation_campaign` | `GET /api/inference/tool-group-evaluations/campaigns/:campaignId` | Read the pinned plan and lineage |
+| `tool_group_evaluation_campaign_trial` | `POST /api/inference/tool-group-evaluations/campaigns/:campaignId/trials` | Claim and execute one selector from that admitted plan |
+| `tool_group_evaluation_campaign_result` | `GET /api/inference/tool-group-evaluations/campaigns/:campaignId/trials/:trialId` | Read a permanent attempt without inference or settlement claims |
 
-The only trial input is `{bankHash, caseId, variantId, modelPreset, repeat,
-trialId}`. Unknown fields are rejected. The worker's public `./tool-groups`
+The legacy selector input is `{bankHash, caseId, variantId, modelPreset, repeat,
+trialId}`. Both legacy page tools are read-only; the exact selector must match
+the saved receipt. Unknown fields are rejected. The worker's public `./tool-groups`
 fixture export reconstructs the prompt and catalog and verifies the exact
 deterministic trial UUID, current bank hash, case, variant, repeat and preset.
 The public schema admits only `deepseek-flash`, `qwen3.8-27b` and
@@ -104,8 +111,13 @@ a separate `usageUncertainty` sidecar: a genuine provider HTTP refusal and its
 structured code stay intact even when its usage is missing. `failureStage`
 distinguishes that main inference error from local admission or usage failures.
 
-Native registration is document-first and retires with the Models page/team
-client. It does not depend on the optional page-help pilot. Browsers without
+Native registration is document-first and retires with the Models page or its
+admitted content scope (API origin, person, organisation and selected team).
+Token renewal within that scope updates the transport behind the same native
+handles. Scope retirement aborts those handles synchronously, including while
+registration is pending; callbacks and late results from the old scope are
+refused. Browser cancellation leaves accepted server claims intact for readback.
+Registration does not depend on the optional page-help pilot. Browsers without
 native `document.modelContext` receive no substitute API. No credential or
 session value is exposed to the WebMCP caller.
 
@@ -119,7 +131,9 @@ one-call/no-retry behavior, stable creator-private readback, concurrent claims,
 lost responses, unsettled journals and metering. A PostgreSQL test uses two
 independent clients to prove the unique claim and final-state fence. The old
 `Hi` model-test tests remain in the focused gate. Admin coverage is render-free
-native registration/retirement and transport dispatch, not a browser UI suite.
+native registration/retirement, same-scope transport renewal, strict fixed-route
+dispatch, read-only legacy access and lost-response recovery without automatic
+creation or execution retries. These are unit tests, not a browser UI suite.
 The coordinator verifies live page-tool discovery and the actual deployed
 authenticated flow separately before running the requested bank.
 
@@ -167,6 +181,15 @@ when the runtime suite has changed. A new attempt refuses a changed pinned
 suite or runtime revision. A timeout, lost response or ambiguous dispatch never
 reclaims or redispatches an attempt. `GET
 .../campaigns/:campaignId/trials/:trialId` reads it without inference.
+
+The page tools accept only strict campaign creation, pagination and UUID
+parameters from the shared schemas. Campaign creation accepts no caller-owned
+campaign ID. History preserves the server's opaque cursors and pagination
+metadata. After a lost creation response, inspect candidate campaign plans and
+their lineage; the client neither creates another experiment automatically nor
+assumes the newest summary is the lost request. After a lost trial response,
+read that campaign and trial's receipt. There is no network-error retry loop,
+timeout-based claim reset or settlement mutation in this client transport.
 
 The shared bounded execution service records `inference_attempted`,
 `inference_admitted`, `dispatch_started` and `usage_settled` separately. The
