@@ -29,7 +29,9 @@ changes, or model substitutions were used.
 | Case | Arm/repeat | Thread | State | Saved output and UI verification |
 | --- | --- | --- | --- | --- |
 | 01, operations document | B/R1 | `b6c630a9-9b2a-4a5b-b371-cd3f33bce784` | FAILED run; partial output | Saved version 1 reopened correctly; final UI showed error and no document link |
-| 09, setup/navigation | B/R1 | `36689c6b-f495-4e77-bd17-435ffbbe7e24` | Submitted once before coordinator hold; send receipt uncertain | Original message appeared, alongside a failed optimistic row and safe-retry alert; no retry |
+| 09, setup/navigation | B/R1 | `36689c6b-f495-4e77-bd17-435ffbbe7e24` | FAILED: provider rejection | No answer or links; a safe-retry send alert remained despite accepted execution |
+| 01 R2; 02, 04, 05, 06; 09 R2 | B | — | NOT RUN: coordinator held expansion after provider failure | No retry or substitute model |
+| 09, setup/navigation | A/C, both repeats | — | BLOCKED: ordinary Skills UI cannot load the owned shared agent | No policy bypass |
 | 03, projects | — | — | BLOCKED: existing project-operation grant absent | Not run |
 | 07, connected issue | — | — | BLOCKED: no isolated connected fixture | Not run |
 | 08, local file | — | — | BLOCKED: permitted computer offline | Not run |
@@ -100,3 +102,35 @@ original message, a failed optimistic copy and:
 
 No retry or cancellation was attempted. Backend acceptance and outcome remain
 separate from that uncertain client receipt.
+
+The independent evidence agent reconciled accepted run
+`61dcc1c6-625f-4880-9549-6d73d13d582e`, started
+`2026-10-28T08:52:33.422Z`, terminal FAILED at
+`2026-10-28T08:54:41.365Z`, typed `provider_rejected`. Five main
+Alibaba `qwen3.8-27b` calls completed before a follow-up-review record with null
+usage. The trace has eight successful `tool_catalog` calls, no `skills_list`
+or `skills_read`, no customer/app tool and no mutation. All five skills were
+admitted with none always loaded. The final UI again showed the configured
+Qwen provider rejection, with no explanation or navigation links. The
+safe-retry transport alert remained visible alongside the persisted original
+message and final agent error. Durable message count awaits reconciliation;
+the evaluator did not submit a second copy.
+
+## What this establishes
+
+The exact requested model can perform main inference and a saved document
+write through this Nessie deployment. Both observed runs failed later with a
+generic provider rejection, so these are bounded readiness failures rather
+than a completed capability or skill comparison. The structured HTTP cause is
+not yet known. The classification source maps otherwise-unexplained HTTP 400
+to `provider_rejected` (`worker/src/run/error-classification.ts`); the notice
+alone does not establish absent model access. A review-stage integration
+problem remains a hypothesis until the exact error is available.
+
+The next useful work is to diagnose the failed continuation/review request,
+retain reachable receipts for already-saved output when a run fails, repair the
+owned shared Skills doorway, then resume the original fresh-conversation
+matrix without replacing these first failures. The accepted-run/client-send
+receipt disagreement also needs a focused recovery check before using the UI
+alert to decide whether work ran. No code fix, suite run, access grant or
+published skill-library change was made in this tranche.
