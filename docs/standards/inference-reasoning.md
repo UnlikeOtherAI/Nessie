@@ -148,6 +148,11 @@ Call-free incomplete streams use `incomplete_stream`; tool turns retain
 `protocol_error`, and a read exception is a `transport_error` with safe code
 `openai_transport_interrupted`. Read failures retain observed usage and finish
 facts without copying an untrusted error message or mutating its object.
+Both streamed and nonstreamed chat responses use fatal UTF-8 decoding. Invalid
+or truncated byte sequences fail as `malformed_frame` before argument parsing;
+they never become replacement characters inside a tool argument. One decoder
+tracks the full SSE stream, including its single leading BOM. Earlier complete
+usage frames survive a later byte error even in the same network chunk.
 
 The machine-only `providerProtocolCapture` request option supports the fictional
 reliability suite through a local callback. Only the trusted server adapter may

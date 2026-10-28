@@ -16,6 +16,7 @@ invocation or permission to dispatch tools.
 | `[DONE]` without a finish reason | `openai_protocol_incomplete_stream`, or `incomplete_tool_call` for a tool turn | `protocol_error` |
 | A response-body read throws | `openai_transport_interrupted` | `transport_error` |
 | A data frame contains malformed JSON | `openai_protocol_malformed_frame` | `protocol_error` |
+| Chat response bytes contain invalid or truncated UTF-8 | `openai_protocol_malformed_frame` | `protocol_error` |
 
 Received usage, including cached-input tokens, and a received finish reason
 survive every failure above. Missing usage remains unknown. A read failure uses
@@ -28,6 +29,35 @@ different provider.
 `captureComplete` describes diagnostic omissions and limits. A completed model
 turn additionally requires `done`, a finish reason and `outcome: complete`.
 An error terminal can contain a complete record of an incomplete transport.
+
+## UTF-8 argument integrity
+
+Both response paths decode UTF-8 with `fatal: true`. The SSE parser keeps one
+decoder for the whole response and flushes it at EOF, so valid multibyte
+sequences can span network chunks and truncated sequences fail. Complete lines
+are decoded and parsed before later bytes in the same chunk. An invalid byte
+cannot erase a preceding complete usage or finish frame or become a replacement
+character in dispatched arguments. Nonstreamed responses pass their received
+bytes into the same argument-parser failure boundary; an undecodable JSON body
+has no trustworthy parsed usage to retain.
+
+The [SSE standard](https://html.spec.whatwg.org/multipage/server-sent-events.html#parsing-an-event-stream)
+specifies UTF-8 and consumption of one leading BOM. Nessie preserves that normal
+BOM behavior with `ignoreBOM: false` and uses the
+[Encoding API's fatal decoder mode](https://encoding.spec.whatwg.org/#interface-textdecoder)
+to reject malformed sequences. BOM state is never reset per line. A real
+U+FEFF or U+FFFD character encoded validly inside a JSON string remains an
+ordinary argument value. There is no byte replacement, stripping inside values
+or JSON semantic repair.
+
+`packages/runtime/test/provider-utf8.test.ts` contains 120 SCRIPTED cases:
+20 byte scenarios across the three routes and main/continuation lanes. Positive
+controls split valid Unicode and the leading BOM at every byte, retain embedded
+BOM and replacement characters, and use CRLF and standalone CR framing.
+Negative cases cover invalid leading and continuation bytes, overlong forms,
+encoded surrogates and truncated multibyte EOF. Complete usage and finish frames
+preceding a bad byte are checked in one network chunk, including both newline
+forms. No malformed response reaches the handler sentinel or triggers a retry.
 
 ## Function identity evidence
 

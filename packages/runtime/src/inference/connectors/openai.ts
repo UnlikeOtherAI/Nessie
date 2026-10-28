@@ -379,7 +379,8 @@ export const createOpenAiLikeConnector = (
         )
 
         const { outputText, reasoningText, toolCalls, finishReason, usage, model: returnedModel }
-          = parseOpenAiChatResponse(await response.text(), { capture: request.providerProtocolCapture })
+          = parseOpenAiChatResponse(new Uint8Array(await response.arrayBuffer()),
+            { capture: request.providerProtocolCapture })
 
         return {
           finishReason,
