@@ -172,6 +172,14 @@ billing of zero is not evidence of zero machine/electricity cost.
 
 ## Recommendation gate
 
+Apply the plan's [measured-improvement gate](overview.md#keep-changes-only-after-measured-improvement)
+to profile, routing, skill and model-choice proposals. Keep the current setup
+when matched results show no useful gain or remain inconclusive. A quality tie
+may support a change only if a declared latency or settled-cost improvement is
+demonstrated and the protected outcomes do not regress. Do not save a profile,
+publish a skill change or simplify the model picker merely because a candidate
+was evaluated.
+
 Keep the exact three routes as evaluation candidates. No purpose profile or
 five-level quality mapping is recommended from the existing counts alone.
 Before recommending a route for a purpose, require the matched held-out report,
