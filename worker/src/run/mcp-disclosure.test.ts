@@ -84,3 +84,31 @@ test('compact search records only connector metadata actually returned to the mo
   assert.deepEqual(sink.list(), [{ scopeType: 'user', scopeId: 'person-1' }])
   assert.deepEqual(catalog.snapshot().activeIds, [])
 })
+
+test('a refused catalogue selection fences the connector metadata it exposed without loading schemas', async () => {
+  const catalog = new ToolCatalog(entries.map(entry => ({
+    capabilityId: 'connected-apps', capabilityLabel: 'Connected apps', capabilityBrief: 'Connected sources.',
+    groupId: entry.instanceId, summary: entry.exposedName,
+    descriptor: { toolName: entry.exposedName, description: entry.exposedName,
+      inputSchema: { type: 'object' } },
+  })))
+  const result = catalog.execute({ action: 'open', capabilityId: 'connected-apps', groupId: 'private_read' })
+  assert.equal(result.success, false)
+  assert.ok(result.selectionError)
+  assert.equal(result.loaded, undefined)
+  const sink = createConsumedSourceSink()
+  await recordMcpGuidePageSources({} as never, sink, entries, result.output, room)
+  assert.deepEqual(sink.list(), entries.map(entry => ({ scopeType: entry.scopeType, scopeId: entry.scopeId })))
+  assert.deepEqual(catalog.snapshot().activeIds, [])
+})
+
+test('wrong-namespace reference metadata retains DeepCRM team provenance on a refusal', async () => {
+  const catalog = new ToolCatalog([], undefined, [{ capabilityId: 'deep-crm', capabilityLabel: 'DeepCRM',
+    capabilityBrief: 'Team CRM.', entries: [{ id: 'guide:crm', summary: 'Private team playbook', guide: 'CRM guide' }] }])
+  const result = catalog.execute({ action: 'load', operationIds: ['guide:crm'] })
+  assert.equal(result.success, false)
+  const sink = createConsumedSourceSink()
+  await recordMcpGuidePageSources({} as never, sink, [{ exposedName: 'crm_read', instanceId: 'crm',
+    scopeType: 'team', scopeId: 'team-1', deepCrm: { role: 'tool' } } as McpToolEntry], result.output, room)
+  assert.deepEqual(sink.list(), [{ scopeType: 'team', scopeId: 'team-1' }])
+})
