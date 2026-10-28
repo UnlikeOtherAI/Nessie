@@ -257,7 +257,7 @@ never here.
   run relevant UI suites locally and headless when verifying UI changes.
   See [the testing standard](docs/standards/testing.md).
 
-- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers the focused `test:tool-groups` gate and opt-in `eval:tool-groups` probe.
+- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers `test:tool-groups` and the opt-in probe; its machine-only Models-page WebMCP/API doorway follows the [authenticated transport](docs/testing/tool-group-evaluation-transport.md).
 
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
@@ -795,7 +795,7 @@ when one changes, the same turn updates it, not this section.
   [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
 - Built-in agents keep requester-private checklist inventories in their exact home
   conversations; shared blueprints never own personal working state. Automatic
-  recall and private checklist writes share the intrinsic owner/home source boundary.
+  recall and private checklist writes share the intrinsic owner/home/agent source boundary.
   Tool catalog entries distinguish callable operations from instructional references and refresh
   on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
 - Board column emoji is optional in the existing column create/update tools and

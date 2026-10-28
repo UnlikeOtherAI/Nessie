@@ -5,9 +5,10 @@ import { dirname, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createInferenceService, type ModelProviderConfig } from '@nessie/runtime'
-import { CASES } from './cases.js'
-import { discoveryInventory } from './catalog.js'
-import { probeGroup } from './probe.js'
+import { CASES } from '../../src/evaluation/tool-groups/cases.js'
+import { discoveryInventory } from '../../src/evaluation/tool-groups/catalog.js'
+import { probeGroup } from '../../src/evaluation/tool-groups/probe.js'
+import { getToolGroupFixtureSetup } from '../../src/evaluation/tool-groups/fixture-setup.js'
 
 const { values } = parseArgs({ options: {
   run: { type: 'boolean', default: false }, model: { type: 'string' }, case: { type: 'string' },
@@ -31,6 +32,7 @@ const repeats = positiveInteger(values.repeats)
 if (repeats > 2) throw new Error('This matched evaluation supports at most two fresh repeats.')
 const limit = positiveInteger(values.limit)
 const inventory = discoveryInventory()
+const fixtureSetup = getToolGroupFixtureSetup()
 const scenarios = CASES.filter(scenario => !values.case || scenario.id === values.case)
 const plan = scenarios.flatMap(scenario => scenario.variants.filter(variant =>
   (!values.language || variant.language === values.language) && (!values.variant || variant.id === values.variant))
@@ -51,7 +53,7 @@ const config: ModelProviderConfig | undefined = values.provider
 const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const caseBankFingerprint = createHash('sha256').update(JSON.stringify(CASES)).digest('hex')
 if (!values.run) {
-  console.log(JSON.stringify({ mode: 'PLAN_ONLY', sourceRevision, caseBankFingerprint, inventory,
+  console.log(JSON.stringify({ mode: 'PLAN_ONLY', sourceRevision, caseBankFingerprint, fixtureSetup, inventory,
     modelIds: Object.keys(profiles), configuredModel: config?.modelName, configuredService: config?.serviceId,
     matchingTrialsPerModel: plan.length,
     selectedTrials: plan.slice(0, limit).map(({ scenario, variant, repeat }) => ({
@@ -95,7 +97,7 @@ if (!values.run) {
         catalogueFingerprint: inventory.fingerprint, repeat, configuredService: config.serviceId,
         configuredModel: config.modelName, ...result,
         requestedSettings: { reasoningEffort: 'medium', maxOutputTokens: 2048, maxTurns: 8 },
-        enforcedProviderSettings: 'UNKNOWN', fixtureVersion: 1, skillBodies: 'NONE',
+        enforcedProviderSettings: 'UNKNOWN', skillBodies: 'NONE',
         adapterCapabilities, providerWireExposure: 'NOT_CAPTURED',
         invocations: result.invocations.map(invocation => ({ invocationId: invocation.invocationId,
           requestId: invocation.requestId, provider: invocation.provider, model: invocation.model,
