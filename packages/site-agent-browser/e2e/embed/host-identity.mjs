@@ -24,6 +24,7 @@ export const runHostIdentityJourney = async ({ page, hostOrigin, frameOrigin, se
   await page.evaluate(() => window.NessieSiteAgent.open())
   const frame = await loaded
   assert.ok(frame)
+  await frame.waitForFunction(() => window.__embedFixture)
   await frame.getByRole('button', { name: 'Continue test sign-in' }).click()
   await frame.waitForFunction(() => window.__embedFixture?.connected === true)
   const observed = await frame.evaluate(async () => window.__embedFixture.transport.inspect())

@@ -15,6 +15,7 @@ export const SiteAgentHostEmbedPage = ({ publicId, hostOrigin, assistantName }: 
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
+    document.title = assistantName
     const controller = new AbortController()
     let connected: SiteAgentFrameTransport | null = null
     setFailed(false)
