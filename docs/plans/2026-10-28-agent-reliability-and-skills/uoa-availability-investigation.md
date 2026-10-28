@@ -2,9 +2,9 @@
 
 The four HTTP 500 responses in the assigned 28 October window were Prisma
 transaction failures. The logs contain no HTTP 429 for those four requests.
-Source inspection identifies a plausible cross-pool lock cycle; a focused
-PostgreSQL reproduction is still required before treating that mechanism as
-proven or changing UOA source.
+A focused production-base PostgreSQL regression now proves the cross-pool
+lock cycle with a passing control. The narrow UOA repair is pushed for review;
+candidate verification, release and live acceptance remain separate gates.
 
 ## Verified scope and revision
 
@@ -61,7 +61,7 @@ failures. Their source frames distinguish them from the four transaction
 failures. The latest observed `/org/me` success began at
 `16:05:14.996944Z`; this is historical recovery evidence, not proof of a repair.
 
-## Source mechanism to reproduce
+## Measured source mechanism
 
 `API/src/routes/org/me.ts` opens an app-pool tenant transaction through
 `request.withTenantTx` with a shared user epoch lock. The tenant authority
@@ -77,24 +77,60 @@ while waiting for the reader's shared user lock. The reader then waits for an
 admin connection held by those writers. Prisma's default transaction timeout
 ends the cycle with the observed expiry and acquisition failures.
 
-This is a high-confidence source explanation, not yet a measured reproduction.
+The production-base PostgreSQL run below reproduces this source mechanism.
 The existing same-pool checkout guard deliberately permits cross-pool reads,
 so it does not detect this cycle. Increasing timeouts, replaying token POSTs,
 downgrading writer locks or returning stale authority would leave the cause
 unrepaired.
 
-The proposed regression uses the actual `/org/me` route and confidential
+The regression uses the actual `/org/me` route and confidential
 exchange with separate production-sized Prisma pools and a disposable database.
 A barrier pauses the reader after its shared user lock, starts two exchanges
 at the exclusive lock, then resumes the reader's admin lookup. The repaired
 path must complete all three operations while retaining exact current epoch,
 domain, team, assurance and one-use assertion checks.
 
-An implementation decision remains pending. One candidate is a single
-shared-epoch-pinned admin transaction for the `/org/me` authority and directory
-projection, with every admin read explicitly receiving that transaction.
-This would need a narrow documented exception to UOA's existing tenant-client
-rule; it must not become a general RLS bypass for product data APIs.
+The candidate in UOA commit `da95d352991e6d1031fe88781324ce0dba8f5295`
+uses one shared-epoch-pinned admin transaction for the complete `/org/me`
+projection, with every authority, assurance, role, policy, directory, invitation
+and self read explicitly receiving it. UOA's RLS §10.15 documents the narrow
+bootstrap exception. Explicit ACTIVE membership and lifecycle predicates bound
+directory reads; ordinary product data APIs keep tenant RLS. Candidate tests
+are authored but not yet executed.
+
+## Production-base PostgreSQL proof
+
+Maxis verified regression-only source
+`a3893f65545a6640ff20b7c56d1bed8c7adc9a4a`, whose production inputs match
+deployed base `f744cc177c974ad21e81647e9da20163a6dd12e3`. It used the assigned
+`D:\Worktrees\uoa\ars-1028` worktree and disposable PostgreSQL 16 database
+`uoa_ars_20261028`, with the production app/admin caps of three/two.
+
+Lint, Prisma generation and the two API package prerequisite builds passed.
+The first cold run failed its suite before either case executed. Its helper's
+`unexpected_green` label is rejected: the actual report has `success=false`,
+failed suites and two skipped cases. Those files remain immutable.
+
+The warmed `warm-20261028T200222264Z` run completed one passing control and
+one expected failing contention case, with no skipped cases. The control
+verified real runtime RLS roles, same-proof GET reuse and one-use POST exchange.
+The contention case measured `{sharedReaders:1, adminReaders:0, waitingWriters:2}`
+before releasing the reader. `/org/me` then returned 500 where 200 was required,
+with sanitized `P2028` errors on that read and both exchanges.
+
+The files live in `D:\BuildArtifacts\uoa\agent-reliability-20261028`:
+
+| File | SHA-256 |
+| --- | --- |
+| `warm-20261028T200222264Z-manifest.json` | `36f52ee2a80ce8d0d75e3e41d8b6338a53a24461e4a961c2fb89e27ae2bde542` |
+| `warm-20261028T200222264Z-vitest.json` | `0df99bf99fbe33d49c309435dafe8abe45d73e7bfdcd45408a94ef2bbcc4a395` |
+| `warm-20261028T200222264Z-regression.log` | `afbcb292bb9274e7d41c21925450742210f41cff0006c334008e17dd30fdb418` |
+| `source-proof.json` | `5a7e4dee7cdae7b5ce349ff3f453149b40fa684a8511ac993696aae6c81961e2` |
+
+The read-only refresh after reproduction confirmed `origin/main` remains
+`f744cc177c974ad21e81647e9da20163a6dd12e3`; no newer implementation of the
+affected path exists there. Cloud Run still reports `uoa-auth-00349-fxk` as both
+latest ready and latest created, with the same image digest recorded above.
 
 ## Subject assertions and bounded GET retries
 
@@ -121,8 +157,10 @@ The fixed-field extraction script's SHA-256 is
 The coordinator must copy and hash both files outside the removable worktree
 before cleanup.
 
-No heavy job has run and no upstream source has changed. The remaining gates
-are the bounded-pool reproduction, reviewed narrow implementation, focused
-regressions on Maxis, the UOA repository's green release workflow, and live
-recovery/denial evidence under coordinator authority. This 75-second window
+The source repair is pushed on UOA branch
+`codex/agent-reliability-uoa-20261028` for coordinator/Astra review. The next gates
+are candidate lint/typecheck/focused regressions on a newly assigned serial
+Maxis slot, the UOA repository's green release workflow, and live recovery/denial
+evidence under coordinator authority. The worker created no PR and made no live
+state change. This 75-second window
 does not establish that all 36 original authority failures share one cause.
