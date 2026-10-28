@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext, ToolGroupEvaluationSelector } from '@nessie/schemas'
-import { checkBudget, createInferenceService, recordInferenceUsage, isCreditsExhaustedError, LedgerIdentityError, sanitizeUoaAuthorityFailure,
+import { checkBudget, createInferenceService, recordInferenceUsage, isCreditsExhaustedError,
+  LedgerIdentityError, sanitizeUoaAuthorityFailure,
   type LedgerInvocation, type ProviderProtocolCapture, type ProviderProtocolCaptureEvent, type UoaAuthorityFailure } from '@nessie/runtime'
 import { assertAgentModelSelection } from '@nessie/team-admin'
 import { evaluateToolGroupTrial, type ToolGroupInferenceEvent } from '@nessie/worker/tool-groups'
@@ -43,11 +44,14 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
   const metering = { status: 'not_recorded' as 'not_recorded' | 'recorded' | 'unknown',
     uncertainty: null as { stage: 'usage'; code: string } | null }
   type FailureStage = 'authority' | 'model' | 'budget' | 'capabilities' | 'usage' | 'bounds' | 'journal' | 'evaluation'
-  const local = { failure: null as { stage: FailureStage; code: string; authorityFailure?: UoaAuthorityFailure } | null }
+  const local = { failure: null as {
+    stage: FailureStage; code: string; authorityFailure?: UoaAuthorityFailure
+  } | null }
   const captureFailure = (stage: FailureStage, error: unknown, fallback: string) => {
     const authorityFailure = stage === 'authority'
       ? sanitizeUoaAuthorityFailure((error as { authorityFailure?: unknown } | null)?.authorityFailure) : undefined
-    local.failure = { stage, ...(authorityFailure ? { authorityFailure } : {}), code: error instanceof ToolGroupEvaluationError || error instanceof LedgerIdentityError
+    local.failure = { stage, ...(authorityFailure ? { authorityFailure } : {}),
+      code: error instanceof ToolGroupEvaluationError || error instanceof LedgerIdentityError
       ? error.code : isCreditsExhaustedError(error) ? 'CREDITS_EXHAUSTED' : fallback }
   }
   const uncertainUsage = (code: string) => {
