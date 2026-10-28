@@ -74,6 +74,39 @@ or unsupported capabilities remain explicit gaps rather than substitute calls.
   and fixture scoring may inspect typed IDs, schemas and explicit expected
   arguments; they do not classify natural-language messages with heuristics.
 
+## Keep changes only after measured improvement
+
+The current implementation is the default. Apply this gate to every proposed
+runtime, discovery, prompt, skill, routing and model-choice change in this plan.
+Try candidates in isolation; retain or promote a change only when a matched
+comparison shows a repeatable, useful improvement without regressions in the
+protected outcomes. If results are unchanged, worse or inconclusive, leave the
+current behavior and configuration in place.
+
+Before measuring, name the problem, the one candidate change, the primary
+outcome, the smallest useful improvement and the outcomes that must not regress.
+Examples include correct group discovery, faithful arguments, a verified saved
+result, completion time or settled cost per verified result. A rewritten prompt,
+more instructions, extra test coverage or green checks alone is not evidence
+that an agent performs better.
+
+Compare the current and candidate conditions on matched tasks and exact model
+routes. Hold unrelated fixtures, permissions, skill releases, context, effort,
+output bounds and scoring constant; record both source revisions and every
+intentional difference. Repeat the comparison enough to distinguish the gain
+from ordinary run variation, and confirm behavioral gains on held-out wording.
+Report results by model, tool group and language so an aggregate gain cannot
+hide a regression. Preserve failed attempts, blocked trials and unknown usage;
+do not select only favorable runs or tune the rubric after seeing the result.
+
+A bug repair can qualify through a reproducible before-fail/after-pass case
+with unaffected control behavior. That proves the repaired boundary only.
+Scripted fixtures do not establish live model quality, and a schema-selection
+gain does not establish successful handler or worker execution. Use the
+required evidence for the outcome being claimed. Cost claims require settled
+receipts; an unknown cost is not a saving. This gate does not authorize new
+inference or bypass the campaign readiness and spending requirements.
+
 ## Workstreams and acceptance
 
 | Workstream | Required evidence |
