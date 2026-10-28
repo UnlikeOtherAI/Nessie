@@ -43,6 +43,7 @@ dbTest('usage evidence appends once across replicas, audits atomically and prese
   assert.equal(left.id, right.id)
   const receipt: ToolGroupLedgerEvidence = { ...scope, requestId, service: target.service, model: target.model,
     dispatchId: 'pd_usage_fixture', dispatchStatus: 'metered', originalReceiptId: 'le_pd_usage_fixture',
+    invocationComplete: true, dispatchComplete: true,
     correctionChainComplete: true, receipts: [{ id: 'le_pd_usage_fixture', supersedesReceiptId: null,
       service: target.service, model: target.model, billingStatus: 'metered', costProvenance: 'provider_actual',
       inputTokens: 1592, cachedInputTokens: 4096, outputTokens: 2048,
