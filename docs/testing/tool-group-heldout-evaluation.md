@@ -67,8 +67,24 @@ source groups. All resource facts are fictional and grant no authority.
 
 ## Execution and evidence
 
-The shared suite factory and intercepted probe must select this compiled bank;
-there is no copied evaluator or separate dispatch path. Use suite ID
+`createToolGroupEvaluationSuite({ suiteId, version, cases, fixtureSetup,
+settings, rubric, caseBankMetadata? })` builds the strict campaign manifest and
+binds `validate` and `evaluate` to that compiled definition. The optional
+case-bank metadata is added to a hash of the actual case content; it cannot
+replace that content's identity. The factory always reads the current catalog
+fingerprint. It clones its inputs, and public manifest changes cannot alter
+the validator or evaluator. Its detailed `getManifest()` and `select()` methods
+support deterministic inspection without inference.
+
+Composition supplies the frozen scoring rubric's version/hash. The held-out
+bank preserves all 26 case IDs and task facts, so it uses the same complete
+structural scoring rules. The original core suite retains its legacy hash
+serialization, prompts, settings and 936 trial identities for unchanged
+catalog inputs. Other suite identities bind the suite ID, version and optional
+case-bank provenance as well as the actual cases, setup, settings and models.
+
+The shared intercepted probe receives the selected definition's setup and
+settings; there is no copied evaluator or separate dispatch path. Use suite ID
 `heldout-v1` for the new campaign, preserving lineage to the frozen baseline.
 Settings stay at eight turns, medium effort and 2,048 output tokens per turn;
 the held-out suite has one repeat. Exact routes remain DeepSeek
@@ -79,9 +95,13 @@ Run the focused `test:tool-groups` Turbo gate on the integrated candidate with
 `DATABASE_URL` exported. `tool-group-heldout.test.ts` checks all 104 new prompts,
 one-to-one pairing, all declared category/dynamic groups, exact task literals,
 golden-name/rubric leakage, distinctness and the shared intercepted prompt path.
-The suite-manifest checks must additionally prove 312 distinct selectors,
+`tool-group-suites.test.ts` additionally checks 312 distinct selectors,
 one repeat, exact model routes, separate bank identities, setup/hash binding
-and rejection of cross-suite or mismatched selectors before inference.
+and rejection of cross-suite or mismatched selectors before journal or
+inference activity. It also checks core-manifest parity, strict API projection,
+caller-mutation isolation and the finite eight-call bound. These fixtures use
+scripted inference and placeholder rubric metadata; the root composition must
+provide the actual frozen rubric before campaign admission.
 
 Live held-out execution belongs to the root coordinator after readiness and
 canonical spending admission. New campaign identity alone does not authorize
