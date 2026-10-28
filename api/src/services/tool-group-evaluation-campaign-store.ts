@@ -15,17 +15,18 @@ const scopeColumns = ({ organizationId, teamId, createdByUserId }: Scope) => ({
   organizationId, teamId, createdByUserId,
 })
 const fundingRecord = (row: Pick<ToolGroupEvaluationCampaign,
-  'fundingState' | 'fundingReceipt' | 'fundingFailureCode'>) => {
+  'fundingState' | 'fundingReceipt' | 'fundingFailureCode'>, exposureAvailable = false) => {
   const receipt = row.fundingReceipt as { policyId?: string; policyVersion?: number } | null
-  return { state: row.fundingState, policyId: receipt?.policyId ?? null,
-    policyVersion: receipt?.policyVersion ?? null, failureCode: row.fundingFailureCode }
+  const unavailable = row.fundingState === 'ready' && !exposureAvailable
+  return { state: unavailable ? 'held' : row.fundingState, policyId: receipt?.policyId ?? null,
+    policyVersion: receipt?.policyVersion ?? null, failureCode: unavailable ? 'EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE' : row.fundingFailureCode }
 }
-export const campaignRecord = (row: ToolGroupEvaluationCampaign) => {
+export const campaignRecord = (row: ToolGroupEvaluationCampaign, exposureAvailable = false) => {
   const manifest: Partial<ToolGroupEvaluationSuite> = { ...row.manifest as unknown as ToolGroupEvaluationSuite }
   delete manifest.trials
   return ToolGroupEvaluationCampaignSchema.parse({
     ...manifest, campaignId: row.id, lineage: row.lineage,
-    creditBudgetIntent: row.creditBudgetIntent, funding: fundingRecord(row),
+    creditBudgetIntent: row.creditBudgetIntent, funding: fundingRecord(row, exposureAvailable),
     sourceRevision: row.sourceRevision, plannedSelectors: row.plannedSelectors, createdAt: row.createdAt.toISOString(),
   })
 }
@@ -48,7 +49,7 @@ export const readEvaluationAttempt = async (db: Database, scope: Scope, campaign
   return row
 }
 export const listEvaluationCampaigns = async (prisma: PrismaClient, scope: Scope,
-  query: ToolGroupEvaluationCampaignListQuery) => {
+  query: ToolGroupEvaluationCampaignListQuery, exposureAvailable = false) => {
   const cursor = decodeKeysetCursor(query.cursor)
   const validCursor = cursor && ToolGroupEvaluationCampaignParamsSchema.safeParse({ campaignId: cursor.id }).success
   if (query.cursor && !validCursor) {
@@ -73,7 +74,7 @@ export const listEvaluationCampaigns = async (prisma: PrismaClient, scope: Scope
     campaignId: row.id, suiteId: row.suiteId, bankHash: row.bankHash, lineage: row.lineage,
     sourceRevision: row.sourceRevision, createdAt: row.createdAt.toISOString(),
     plannedTrialCount: Array.isArray(row.plannedSelectors) ? row.plannedSelectors.length : 0,
-    funding: fundingRecord(row),
+    funding: fundingRecord(row, exposureAvailable),
   })), meta: page.meta }
 }
 const validateLineage = async (db: Database, scope: Scope, lineage: ToolGroupEvaluationLineage) => {

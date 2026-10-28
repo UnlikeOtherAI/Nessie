@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { billingCreditBudgetV1ConformanceFixture, type BillingCreditBudgetV1 } from '@unlikeotherai/billing-statement-protocol'
-import { createToolGroupEvaluationCampaign, runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
+import { createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign, runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
 import { prepareToolGroupEvaluationCampaign } from '../src/services/tool-group-campaign-funding.js'
-import { evaluationFixture, fixtureCampaignPolicyReceipt } from './tool-group-evaluation-fixture.js'
+import { evaluationFixture, fixtureCampaignPolicyReceipt, fixtureScriptedCampaignExposureAuthority } from './tool-group-evaluation-fixture.js'
 
 const setup = (options: { lostAck?: boolean; conflicting?: boolean; race?: boolean } = {}) => {
   const f = evaluationFixture()
@@ -50,13 +50,15 @@ const setup = (options: { lostAck?: boolean; conflicting?: boolean; race?: boole
       return {}
     },
   }
+  f.deps.scriptedCampaignExposureAuthority = fixtureScriptedCampaignExposureAuthority(
+    f.deps.createInference!, f.deps.campaignBudgetClient!)
   const create = (lineage: unknown = { kind: 'initial' }) => createToolGroupEvaluationCampaign(f.deps, f.actor, {
     suiteId: 'core-v1', trialIds: [f.selector().trialId], lineage, creditBudgetIntent: { limitCredits: '100' },
   })
   return { ...f, create, calls, policies }
 }
 
-test('finite preparation binds the real campaign UUID/birth and confirms exact canonical policy before inference', async () => {
+test('SCRIPTED finite preparation binds the real campaign UUID/birth and confirms exact canonical policy before inference', async () => {
   const f = setup()
   f.actor.tenant.projectId = randomUUID() as never
   const campaign = await f.create()
@@ -65,7 +67,7 @@ test('finite preparation binds the real campaign UUID/birth and confirms exact c
   assert.equal(f.origins[0]!.runId, campaign.campaignId)
   assert.equal(f.origins[0]!.projectId, null)
   assert.equal(f.origins[0]!.admittedAt.toISOString(), campaign.createdAt)
-  assert.deepEqual(f.calls, [`register:${campaign.campaignId}`, 'get', 'put', 'get'])
+  assert.deepEqual(f.calls, ['get', `register:${campaign.campaignId}`, 'get', 'put', 'get'])
   assert.equal(f.rows.length, 0)
   assert.equal(f.calls.filter(row => row === 'put').length, 1)
   const result = await runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
@@ -81,7 +83,7 @@ test('finite preparation binds the real campaign UUID/birth and confirms exact c
   assert.equal(admitted.fundingPolicy.policyId, campaign.funding.policyId)
 })
 
-test('lost policy acknowledgement recovers the same campaign and intent without another policy write', async () => {
+test('SCRIPTED lost policy acknowledgement recovers the same campaign and intent without another policy write', async () => {
   const f = setup({ lostAck: true })
   const held = await f.create()
   assert.equal(held.funding.state, 'unknown')
@@ -102,10 +104,10 @@ for (const conflicting of [true, false]) {
   test(`a ${conflicting ? 'preexisting' : 'concurrently created'} differing policy is never overwritten`, async () => {
     const f = setup({ conflicting, race: !conflicting })
     const held = await f.create()
-    assert.equal(held.funding.state, 'unknown')
+    assert.equal(held.funding.state, 'held')
     assert.equal(f.policies.get(held.campaignId)!.limit_credits, '101')
     const again = await prepareToolGroupEvaluationCampaign(f.deps, f.actor, held.campaignId)
-    assert.equal(again.funding.state, 'unknown')
+    assert.equal(again.funding.state, 'held')
     assert.equal(again.funding.failureCode, 'EVALUATION_FUNDING_POLICY_CONFLICT')
     assert.equal(f.calls.filter(row => row === 'put').length, conflicting ? 0 : 1)
     assert.equal(f.rows.length, 0)
@@ -127,7 +129,7 @@ test('canonical applicable unknown obligations and exhausted caps fence all fres
   }
 })
 
-test('funding preserves the captured root cap and refuses an unrepresentable intermediate parent', async () => {
+test('SCRIPTED funding preserves the captured root cap and refuses an unrepresentable intermediate parent', async () => {
   const f = setup()
   const original = await f.create()
   const child = await f.create({ kind: 'campaign', campaignId: original.campaignId })
@@ -159,4 +161,95 @@ test('late failed preparation cannot replace a newer successful same-ID confirma
   assert.equal((await old).funding.state, 'ready')
   assert.equal(f.campaigns.length, 1)
   assert.equal(f.origins.length, 1)
+})
+
+
+test('historical unknowns outside a new root with no enclosing cap never inherit a false exposure proof', async () => {
+  const f = setup()
+  const campaign = await f.create() // SCRIPTED policy preparation only.
+  const originalPolicy = f.policies.get(campaign.campaignId)!
+  assert.equal(originalPolicy.evidence_complete, true)
+  assert.equal(f.policies.size, 1, 'there is no enclosing organisation or team cap')
+  f.legacyRows.push({ ...f.selector(), id: randomUUID(), organizationId: f.actor.tenant.organizationId,
+    teamId: f.actor.tenant.teamId!, createdByUserId: f.actor.actor.actorId, sourceRevision: null,
+    state: 'unknown', meteringStatus: 'unknown', invocationIds: [randomUUID()], usageEventIds: [randomUUID()],
+    journal: [], result: null, failureCode: 'HISTORICAL_UNBOUNDED_PAYG',
+    startedAt: new Date(Date.parse(campaign.createdAt) - 60_000), finishedAt: null })
+  const historical = structuredClone(f.legacyRows[0])
+  f.deps.scriptedCampaignExposureAuthority = undefined
+  const safeRead = await getToolGroupEvaluationCampaign(f.deps, f.actor, campaign.campaignId)
+  assert.equal(safeRead.funding.state, 'held')
+  assert.equal(safeRead.funding.failureCode, 'EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE')
+  assert.equal(safeRead.funding.policyId, campaign.funding.policyId)
+  const writes = f.calls.filter(row => row === 'put').length
+  const held = await prepareToolGroupEvaluationCampaign(f.deps, f.actor, campaign.campaignId)
+  assert.equal(held.funding.state, 'held')
+  assert.equal(held.funding.failureCode, 'EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE')
+  await assert.rejects(runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
+    { trialId: f.selector().trialId }), { code: 'EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE' })
+  assert.equal(f.calls.filter(row => row === 'put').length, writes)
+  assert.equal(f.policies.size, 1)
+  assert.deepEqual(f.legacyRows[0], historical)
+  assert.equal(f.rows.length, 0)
+  assert.equal(f.configs.length, 0)
+  assert.equal(f.usage.length, 0)
+})
+
+test('a native policy hook or an unmatched SCRIPTED adapter cannot enable production exposure authority', async () => {
+  const f = evaluationFixture()
+  f.deps.scriptedCampaignExposureAuthority!.inference = (() => { throw new Error('Not the paired adapter') }) as never
+  const campaign = await createToolGroupEvaluationCampaign(f.deps, f.actor, { suiteId: 'core-v1',
+    lineage: { kind: 'initial' }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' } })
+  assert.equal(campaign.funding.state, 'held')
+  assert.equal(campaign.funding.failureCode, 'EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE')
+  assert.equal(f.rows.length, 0)
+  assert.equal(f.configs.length, 0)
+})
+
+test('SCRIPTED exposure decisions must bind the exact plan, cap, policy, origin and request context', async () => {
+  const f = evaluationFixture()
+  f.deps.scriptedCampaignExposureAuthority!.check = async () => ({ kind: 'SCRIPTED', fundingScope: 'SCRIPTED',
+    requiredAtomicFence: 'SCRIPTED', outcome: 'complete', contextHash: 'a'.repeat(64) })
+  const campaign = await createToolGroupEvaluationCampaign(f.deps, f.actor, { suiteId: 'core-v1',
+    lineage: { kind: 'initial' }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' } })
+  assert.equal(campaign.funding.state, 'held')
+  assert.equal(campaign.funding.failureCode, 'EVALUATION_EXPOSURE_CONTEXT_UNPROVEN')
+  assert.equal(f.configs.length, 0)
+})
+
+for (const mode of ['enforce', 'degrade', 'off', 'warn'] as const) {
+  test(`project-free admission ${mode === 'enforce' || mode === 'degrade' ? 'is unsupported' : 'is not blocked'} by an active ${mode} project policy`, async () => {
+    const f = setup()
+    f.actor.tenant.projectId = randomUUID() as never
+    f.policies.set('project-policy', { ...billingCreditBudgetV1ConformanceFixture.budgets[0]!,
+      policy_id: 'cbp_project', scope_type: 'project', scope_id: randomUUID(), mode,
+      degrade_model: mode === 'degrade' ? 'fixed-existing-model' : null,
+      degrade_provider: mode === 'degrade' ? 'fixed-existing-provider' : null })
+    const campaign = await f.create() // The only positive authority here is explicitly SCRIPTED.
+    const unsupported = mode === 'enforce' || mode === 'degrade'
+    assert.equal(campaign.funding.state, unsupported ? 'held' : 'ready')
+    if (unsupported) {
+      assert.equal(campaign.funding.failureCode, 'EVALUATION_PROJECT_FREE_ADMISSION_UNSUPPORTED')
+      await assert.rejects(runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
+        { trialId: f.selector().trialId }), { code: 'EVALUATION_PROJECT_FREE_ADMISSION_UNSUPPORTED' })
+      assert.equal(f.calls.filter(row => row === 'put').length, 0)
+    }
+    assert.equal(f.origins[0]!.projectId, null)
+    assert.equal(f.rows.length, 0)
+    assert.equal(f.configs.length, 0)
+  })
+}
+
+test('losing exposure authority between SCRIPTED turns prevents the next physical dispatch', async () => {
+  const f = evaluationFixture()
+  const campaign = await createToolGroupEvaluationCampaign(f.deps, f.actor, { suiteId: 'core-v1',
+    lineage: { kind: 'initial' }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' } })
+  f.toolCalls([{ toolCallId: 'scripted-catalog', toolName: 'tool_catalog', arguments: { action: 'list' } }])
+  f.beforeAnswer(async () => { f.deps.scriptedCampaignExposureAuthority = undefined })
+  const result = await runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
+    { trialId: f.selector().trialId })
+  assert.equal(result.failureCode, 'EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE')
+  assert.equal(f.calls.length, 1, 'no second adapter dispatch after exposure became unproved')
+  assert.equal(f.rows.length, 1, 'the original claim remains permanently held')
+  assert.equal(f.campaigns[0]!.fundingState, 'held')
 })
