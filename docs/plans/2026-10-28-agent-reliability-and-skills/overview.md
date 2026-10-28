@@ -122,18 +122,28 @@ scientific lineage is creator-scoped, and local usage recording no longer
 claims authoritative settlement. Retained evidence no longer prevents
 deletion of removable campaign content.
 
-Focused Maxis execution remains pending dependency preparation. The authored
+Focused Nessie checks on Maxis remain pending the upstream UOA regression.
+UOA's lint, Prisma generation and prerequisite builds passed; its real
+PostgreSQL control/contention regression is running, with no verdict yet.
+The authored
 provider suites contain 348 argument cases, 96 completion cases and 120
 byte-decoding cases; these are scripted regressions, not provider results.
 Commands and coverage live in
 [the focused gates](../../testing/agent-reliability-focused-gates.md).
-The real PostgreSQL UOA pool-contention reproducer and upstream Ledger
-receipt/correlation regressions also await execution. No native application
-build is part of this change.
+The upstream Ledger receipt/correlation regressions also await execution.
+Native verification follows changed component inputs only.
 
 The new 936-selector core campaign, 312-selector held-out campaign and live
 worker/skill journeys have not run. Typed campaign budget preparation is
-still being integrated, and the operator's finite CREDIT ceiling is pending.
+integrated, and the operator's finite CREDIT ceiling is pending. Astra's
+funding review found that a fresh root policy does not prove completeness of
+older obligations outside that root. The installed UOA/Ledger contract has no
+independent atomic funding-scope fence, so production campaigns remain held
+before preparation, claims or provider dispatch. Positive deterministic
+fixtures are explicitly SCRIPTED and paired with synthetic dependencies.
+Project-free campaigns also report the installed contract's unsupported case
+when an active enforced project policy exists in the selected team. See
+[campaign funding](../../testing/tool-group-campaign-funding.md).
 The current Ledger path cannot establish a maximum charge for the exact
 Alibaba Qwen or Vercel Haiku routes. The source-backed
 [Qwen](qwen-cost-bound-readiness.md) and

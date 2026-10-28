@@ -65,10 +65,12 @@ admission.
 
 Campaign creation requires an explicit immutable CREDIT limit and prepares a
 canonical native policy through the existing UOA client. Readback and an
-explicit same-ID preparation action recover lost responses. Canonical
-Ledger/UOA admission still accounts for applicable budgets and historical
-uncertainty on each paid call. Missing authority, an unsupported provider cost
-bound or incomplete exposure holds execution. See
+explicit same-ID preparation action recover lost responses. The installed
+canonical contract has no independent request-bound atomic fence covering the
+complete funding scope. Production preparation and dispatch therefore remain
+held; a matching native policy or generic PAYG admission cannot open them.
+Positive deterministic fixtures use explicitly paired SCRIPTED dependencies.
+An unsupported provider cost bound remains a separate live blocker. See
 [campaign funding](tool-group-campaign-funding.md). Deterministic readiness
 tests are not live admission, authoritative settlement or permission to issue
 paid calls.
