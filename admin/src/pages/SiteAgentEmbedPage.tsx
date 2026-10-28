@@ -12,6 +12,8 @@ import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { SiteAgentProvider } from '../providers/SiteAgentProvider'
 
+import { SiteAgentHostEmbedPage } from './SiteAgentHostEmbedPage'
+
 export const SiteAgentEmbedPage = () => {
   const { publicId = '' } = useParams()
   const [params] = useSearchParams()
@@ -26,6 +28,8 @@ export const SiteAgentEmbedPage = () => {
     {session.state === 'failed' ? <button className="admin-button admin-button-secondary min-h-11"
       onClick={session.retry} type="button">{t('siteAgent.retry')}</button> : null}
   </main>
+  if (session.hostIdentity) return <SiteAgentHostEmbedPage publicId={publicId}
+    hostOrigin={params.get('hostOrigin') ?? ''} assistantName={session.hostIdentity.assistantName} />
   return <TeamQueryProvider key={content.generation}>
     <SiteAgentEmbedContent reconnect={session.retry} />
   </TeamQueryProvider>

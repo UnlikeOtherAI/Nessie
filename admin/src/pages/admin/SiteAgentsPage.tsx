@@ -23,6 +23,8 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { siteAgentSnippet } from '../../lib/site-agent-snippet'
 
+import { SiteAgentHostIdentityForm } from '../../components/features/site-agents/SiteAgentHostIdentityForm'
+
 const home = '/admin/site-agents'
 const detailPath = (id: string) => `${home}/${encodeURIComponent(id)}`
 const errorText = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback
@@ -193,6 +195,7 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
         </FormActions>
       </form>
     </Section>
+    <SiteAgentHostIdentityForm id={row.id} />
     <ConfirmDialog title={t('deleteTitle', { name: row.name })} body={t('deleteBody')}
       cancelLabel={t('cancel')} confirmLabel={t('delete')} destructive open={confirmDelete}
       pending={remove.isPending} onCancel={() => setConfirmDelete(false)}

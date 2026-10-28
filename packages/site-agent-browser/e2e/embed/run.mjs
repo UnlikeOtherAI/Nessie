@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { runScreenshotJourney } from './screenshot-journey.mjs'
+import { runHostIdentityJourney } from './host-identity.mjs'
 import { runHostCapabilitiesJourney } from './host-capabilities.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
@@ -20,6 +21,9 @@ await mkdir(evidence, { recursive: true })
 const script = await readFile(resolve(root, 'dist/site-agent.js'))
 assert.ok(script.every((byte) => byte < 128), 'the drop-in script must render correctly in a legacy host charset')
 const id = '82bef2fb-6ce3-425b-8f97-27ad14803ce6'
+const hostId = '82bef2fb-6ce3-425b-8f97-27ad14803ce7'
+let hostAllowed = true
+let hostContext = 'a'.repeat(43)
 const refusedId = 'ed27bdf7-f66b-44e3-bd8b-cf3d4a8a3818'
 let hostOrigin = ''
 let frameOrigin = ''
@@ -43,11 +47,12 @@ frameServer.middlewares.use((request, response, next) => {
     assert.equal(request.headers.cookie, undefined)
     response.setHeader('access-control-allow-origin', hostOrigin)
     response.setHeader('content-type', 'application/json')
-    if (!url.pathname.includes(id) || url.searchParams.get('origin') !== hostOrigin) {
+    const currentId = url.pathname.split('/').at(-2)
+    if (![id, hostId].includes(currentId) || url.searchParams.get('origin') !== hostOrigin) {
       response.statusCode = 403; response.end('{"error":{"code":"INSTALLATION_REFUSED"}}'); return
     }
-    response.end(JSON.stringify({ data: { installationPublicId: id, hostOrigin, frameOrigin,
-      framePath: `/site-agent/embed/${id}` } })); return
+    response.end(JSON.stringify({ data: { installationPublicId: currentId, hostOrigin, frameOrigin,
+      framePath: `/site-agent/embed/${currentId}`, ...(currentId === hostId ? { hostIdentity: true, assistantName: 'Your Guy' } : {}) } })); return
   }
   if (url.pathname.startsWith('/site-agent/embed/')) {
     response.setHeader('content-type', 'text/html')
@@ -67,6 +72,25 @@ frameServer.middlewares.use((request, response, next) => {
 await frameServer.listen()
 frameOrigin = `http://127.0.0.1:${frameServer.httpServer.address().port}`
 const hostServer = createServer((request, response) => {
+  if (request.url === '/host-session') {
+    response.setHeader('content-type', 'application/json')
+    if (!hostAllowed || request.method !== 'POST' || request.headers.origin !== hostOrigin) {
+      response.statusCode = 403; response.end('{}'); return
+    }
+    response.end(JSON.stringify({ token: 'nessie-site-host-v1.' + 'x'.repeat(43), contextRef: hostContext })); return
+  }
+  if (request.url === '/sponsored') {
+    response.setHeader('content-type', 'text/html')
+    response.end(`<!doctype html><html lang="en"><title>Authenticated product</title><body>
+      <h1>Current Team page</h1><button id="counter" onclick="this.dataset.count='1'">Press counter</button>
+      <script>window.nativeTools=new Map();Object.defineProperty(document,'modelContext',{value:{
+        registerTool:async(tool,options)=>{nativeTools.set(tool.name,tool);
+          options.signal.addEventListener('abort',()=>nativeTools.delete(tool.name));}}});</script>
+      <script id="sdk" async src="${frameOrigin}/api/site-agent/script.js" data-installation="${hostId}"
+        data-assistant-name="Your Guy" data-session-endpoint="/host-session"></script></body></html>`)
+    return
+  }
+
   if (request.url.startsWith('/capture-resource.png')) {
     captureResourceRequests += 1
     response.setHeader('content-type', 'image/png')
@@ -138,6 +162,8 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
+    await runHostIdentityJourney({ page, hostOrigin, frameOrigin,
+      setAllowed: (value) => { hostAllowed = value }, setContext: (value) => { hostContext = value } })
     await page.goto(`${hostOrigin}/head`)
     await page.waitForFunction(() => window.NessieSiteAgent?.frame)
     await page.evaluate(() => window.NessieSiteAgent.dispose())

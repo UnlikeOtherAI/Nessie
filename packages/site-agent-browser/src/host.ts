@@ -1,3 +1,4 @@
+import { siteAgentPresentation } from './presentation.js'
 import { readSiteAgentSessionRequest } from './session-handoff.js'
 import { registerSiteAgentCapabilities, type SiteAgentCapabilityDefinition } from './capability-registry.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
@@ -12,7 +13,7 @@ import { registerPageWebMcp } from './webmcp.js'
 
 export type SiteAgentHostOptions = {
   installationId: string; apiOrigin: string; document?: Document
-  mount?: HTMLElement; launcher?: boolean; open?: boolean
+  mount?: HTMLElement; launcher?: boolean; open?: boolean; assistantName?: string
   routeTemplate?: () => string | null; roots?: () => readonly Element[]
   /** Local observation identity. Default: the complete URL. Never sent over the bridge. */
   pageAddress?: () => string
@@ -20,7 +21,8 @@ export type SiteAgentHostOptions = {
   allowNavigation?: (destination: URL) => boolean
   showHelp?: (mode: 'help' | 'chat') => void; back?: () => void
   /** Mint an opaque installation/origin-bound grant using the host’s authenticated backend. */
-  sessionHandoff?: () => Promise<string>
+  sessionHandoff?: () => Promise<string | { token: string; contextRef: string }>
+  onSessionChanged?: () => void
   sessionEndpoint?: string
   beforeInspect?: () => Promise<void>; beforeAction?: () => Promise<void>
   onState?: (state: 'loading' | 'waiting' | 'ready' | 'closed' | 'refused' | 'disposed') => void
@@ -35,7 +37,8 @@ export type SiteAgentHostHandle = {
   registerCapabilities: (rootElement: HTMLElement,
     definitions: readonly SiteAgentCapabilityDefinition[]) => () => void
 }
-type Bootstrap = { installationPublicId: string; hostOrigin: string; frameOrigin: string; framePath: string }
+type Bootstrap = { installationPublicId: string; hostOrigin: string; frameOrigin: string; framePath: string
+  hostIdentity?: true }
 
 const bootstrap = async (
   options: SiteAgentHostOptions, document: Document, signal: AbortSignal,
@@ -53,16 +56,18 @@ const bootstrap = async (
   const envelope: unknown = JSON.parse(body)
   const value = isRecord(envelope) ? envelope.data : null
   if (!isRecord(value) || Object.keys(value).some((key) =>
-    !['installationPublicId', 'hostOrigin', 'frameOrigin', 'framePath'].includes(key))
+    !['installationPublicId', 'hostOrigin', 'frameOrigin', 'framePath', 'hostIdentity', 'assistantName'].includes(key))
     || value.installationPublicId !== options.installationId || value.hostOrigin !== document.location.origin
+    || (value.hostIdentity !== undefined && value.hostIdentity !== true)
     || typeof value.frameOrigin !== 'string' || typeof value.framePath !== 'string'
     || value.framePath !== `/site-agent/embed/${options.installationId}`) throw new Error('installation_refused')
   return { installationPublicId: options.installationId, hostOrigin: document.location.origin,
-    frameOrigin: exactEmbedOrigin(value.frameOrigin, local), framePath: value.framePath }
+    frameOrigin: exactEmbedOrigin(value.frameOrigin, local), framePath: value.framePath,
+    ...(value.hostIdentity === true ? { hostIdentity: true } : {}) }
 }
 
 const requestHostSession = async (endpointPath: string, installationId: string,
-  document: Document, signal: AbortSignal): Promise<string> => {
+  document: Document, signal: AbortSignal): Promise<{ token: string; contextRef?: string }> => {
   const endpoint = new URL(endpointPath, document.location.href)
   if (endpoint.origin !== document.location.origin) throw new Error('invalid_session_endpoint')
   const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', redirect: 'error',
@@ -77,7 +82,9 @@ const requestHostSession = async (endpointPath: string, installationId: string,
   if (!isRecord(body) || typeof body.token !== 'string' || body.token.length > 4096) {
     throw new Error('session_unavailable')
   }
-  return body.token
+  if (body.contextRef !== undefined && (typeof body.contextRef !== 'string'
+    || !/^[A-Za-z0-9_-]{43}$/u.test(body.contextRef))) throw new Error('session_unavailable')
+  return { token: body.token, ...(typeof body.contextRef === 'string' ? { contextRef: body.contextRef } : {}) }
 }
 
 /** A self-contained browser SDK: public bootstrap and an optional same-origin authenticated host handoff. */
@@ -87,6 +94,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   const lifetime = new AbortController()
   const instanceId = crypto.randomUUID()
   let epoch = crypto.randomUUID()
+  let admittedContext: string | null = null
   let disposed = false
   let opened = options.open ?? Boolean(options.mount)
   let frame: HTMLIFrameElement | null = null
@@ -144,8 +152,29 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     active.clear(); tools.invalidate(); send({ type: 'suspended' }); shell.close()
     options.onState?.('closed')
   }
+  const hostSession = async () => {
+    const received = await (options.sessionHandoff?.() ?? (options.sessionEndpoint
+      ? requestHostSession(options.sessionEndpoint, options.installationId, document, lifetime.signal)
+      : Promise.resolve(null)))
+    const grant: { token: string; contextRef?: string } | null = typeof received === 'string' ? { token: received } : received
+    if (configuration?.hostIdentity) {
+      if (!grant?.token.startsWith('nessie-site-host-v1.') || !grant.contextRef) throw new Error('host_session_required')
+      if (admittedContext && admittedContext !== grant.contextRef) {
+        dispose(); options.onSessionChanged?.(); throw new Error('host_session_changed')
+      }
+      admittedContext = grant.contextRef
+    }
+    return grant?.token ?? null
+  }
+  const authorizePage = async () => {
+    if (!configuration || disposed) return false
+    if (!configuration.hostIdentity) return true
+    try { await hostSession(); return !disposed }
+    catch { if (!disposed) retire(); return false }
+  }
   const shell = createSiteAgentShell(document, { ...options, onOpen: open, onClose: close })
-  const tools = createPageTools({ document, epoch: () => epoch, roots,
+  const tools = createPageTools({ document, epoch: () => epoch, roots, authorize: authorizePage,
+    beforeInspect: options.beforeInspect,
     showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') { open(); return true }; return false }),
     back: options.back ?? (() => false), beforeAction: options.beforeAction,
     allowNavigation: (destination) => destination.origin === document.location.origin
@@ -188,7 +217,6 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
       if (controller.signal.aborted || message.epoch !== epoch || !port) return
       const value = await shell.uncover(async () => {
         if (message.type === 'inspect') {
-          await options.beforeInspect?.()
           if (controller.signal.aborted || message.epoch !== epoch) return { status: 'failed', error: 'stale_page' } as const
           return tools.inspect(controller.signal)
         }
@@ -209,9 +237,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
       const request = readSiteAgentSessionRequest(event.data)
       if (request?.installationId === options.installationId) {
         const target = frame.contentWindow!
-        void (options.sessionHandoff?.() ?? (options.sessionEndpoint
-          ? requestHostSession(options.sessionEndpoint, options.installationId, document, lifetime.signal)
-          : Promise.resolve(null))).then((token) => {
+        void hostSession().then((token) => {
           if (!disposed && frame?.contentWindow === target) target.postMessage({
             protocol: SITE_AGENT_EMBED_PROTOCOL, type: 'session_handoff', installationId: options.installationId,
             attempt: request.attempt, token,
@@ -257,7 +283,8 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     if (disposed) return
     configuration = config
     frame = document.createElement('iframe')
-    frame.title = 'Nessie'; frame.referrerPolicy = 'no-referrer'
+    frame.title = siteAgentPresentation(options.assistantName, document.documentElement.lang).title
+    frame.referrerPolicy = 'no-referrer'
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox')
     frame.src = opened ? frameUrl(config) : 'about:blank'
     shell.mountFrame(frame)

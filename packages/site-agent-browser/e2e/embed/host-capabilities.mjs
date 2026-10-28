@@ -49,14 +49,16 @@ export const runHostCapabilitiesJourney = async ({ context, hostOrigin }) => {
   snapshot = await inspect()
   assert.equal(snapshot.value.capabilities.some((item) => item.name === 'stock_levels'), false)
   await page.evaluate(() => {
-    window.NessieSiteAgent.registerCapabilities(document.body, [{
+    const handle = window.NessieSiteAgent
+    handle.registerCapabilities(document.body, [{
       name: 'stock_levels', description: 'Registered once more, then dropped by dispose.',
       inputSchema: { type: 'object' }, execute: async () => 'ok',
     }])
-    window.NessieSiteAgent.dispose()
-    window.__afterDispose = window.NessieSiteAgent.registerCapabilities(document.body, [])
+    handle.dispose()
+    window.__afterDispose = handle.registerCapabilities(document.body, [])
   })
   assert.equal(await page.evaluate(() => typeof window.__afterDispose), 'function')
+  assert.equal(await page.evaluate(() => window.NessieSiteAgent), undefined)
   assert.deepEqual(errors, [])
   await page.close()
 }

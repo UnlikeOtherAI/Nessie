@@ -7,6 +7,8 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { siteAgentKeys } from './keys'
 
+export type SiteAgentChatApi = ReturnType<typeof useSiteAgentChatApi>
+
 export const useSiteAgentPilot = (enabled = true) => {
   const api = useApiClient()
   return useQuery({ queryKey: siteAgentKeys.pilot(), retry: false, enabled,

@@ -10,6 +10,8 @@ import {
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
+import { registerSiteAgentHostAdminRoutes } from './site-agent-host-admin.js'
+
 const Params = z.object({ installationId: z.string().uuid() }).strict()
 const Name = z.string().trim().min(2).max(80)
 const Origin = z.string().max(255)
@@ -24,6 +26,7 @@ const Update = z.object({
 
 /** Registration is admin-only. Consumer access still needs its own exact UOA authority. */
 export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerSiteAgentHostAdminRoutes(app, deps)
   const { prisma, requireActorContext, requireUserActor } = deps
   const scriptOrigin = deps.siteAgentFrameOrigin
     ? deps.config.api.publicUrl ? new URL(deps.config.api.publicUrl).origin : deps.siteAgentFrameOrigin
