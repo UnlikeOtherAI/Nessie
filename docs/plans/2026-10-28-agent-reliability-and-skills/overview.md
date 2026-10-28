@@ -122,16 +122,21 @@ scientific lineage is creator-scoped, and local usage recording no longer
 claims authoritative settlement. Retained evidence no longer prevents
 deletion of removable campaign content.
 
-Focused Nessie checks on Maxis remain pending the upstream UOA regression.
-UOA's lint, Prisma generation and prerequisite builds passed; its real
-PostgreSQL control/contention regression is running, with no verdict yet.
-The authored
-provider suites contain 348 argument cases, 96 completion cases and 120
-byte-decoding cases; these are scripted regressions, not provider results.
-Commands and coverage live in
-[the focused gates](../../testing/agent-reliability-focused-gates.md).
-The upstream Ledger receipt/correlation regressions also await execution.
-Native verification follows changed component inputs only.
+The Maxis provider gate passed 645 tests with zero failures or skips on
+`01307d13e5`. CI's full runtime suite passed 1,525 tests with zero skips,
+including all 348 argument, 96 completion and 120 byte-decoding cases. These
+are scripted regressions, not provider results. CI exposed stale retry,
+campaign and selected-team fixtures plus incomplete skill-test authority;
+their corrections await the updated focused and CI gates. Commands and
+coverage live in [the focused gates](../../testing/agent-reliability-focused-gates.md).
+
+The real PostgreSQL UOA baseline passed its uncontended control and reproduced
+the shared-reader/two-writer pool cycle with `P2028`. Astra approved the narrow
+single-transaction source repair for candidate execution; that execution is
+pending. [Ledger PR 141](https://github.com/UnlikeOtherAI/ledger/pull/141) merged
+after all 35 selected receipt/stream/recovery tests passed in its normal CI;
+production promotion remains separately verified. Native verification follows
+changed component inputs only.
 
 The new 936-selector core campaign, 312-selector held-out campaign and live
 worker/skill journeys have not run. Typed campaign budget preparation is
