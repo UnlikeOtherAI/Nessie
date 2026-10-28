@@ -1,0 +1,5 @@
+{"phase":"apply","serviceId":"alibaba","addedModels":["qwen3.8-27b"],"addedEndpoints":[],"retainedModelCount":64,"resultingModelCount":65,"allowedEndpoints":["chat/completions"],"existingBudget":null,"needed":true}
+{"phase":"verified","serviceId":"alibaba","requestId":"maintenance_fullsend_eval_20261028_alibaba","modelCount":65,"allowedEndpoints":["chat/completions"]}
+{"phase":"apply","serviceId":"vercel","addedModels":["anthropic/claude-haiku-5.5"],"addedEndpoints":["chat/completions"],"retainedModelCount":1,"resultingModelCount":2,"allowedEndpoints":["evaluate","chat/completions"],"existingBudget":null,"needed":true}
+{"phase":"verified","serviceId":"vercel","requestId":"maintenance_fullsend_eval_20261028_vercel","modelCount":2,"allowedEndpoints":["evaluate","chat/completions"]}
+{"phase":"complete","applied":true,"unchangedServiceCount":14,"tokenIdentityAndFundingFlagsPreserved":true}
