@@ -764,6 +764,17 @@ The FullSend opening-dependencies evaluation checks this with an unchanged
 ordinary employee request. A prose plan or a promise to create tracking later
 does not prove a saved checklist; a prompt-string assertion cannot prove model behavior.
 
+The loaded To-do schemas distinguish saving current pending work from reusable
+instructions. A fresh checklist needs `title` and ordered `{ title, instructions }`
+steps, with no existing id. Preserve an exact requested title and stated order;
+use only a selected existing checklist or template when resuming or copying it.
+Saving pending work does not authorize executing steps, reading prerequisites,
+or adding file/workbook associations. Template proposals remain available for
+repeatable work and do not start an instance. These are model-facing instructions,
+not content classifiers. The handler validates structure and the existing scope,
+source and run-ownership boundaries independently; see
+[To-do lifecycle verification](../testing/agent-todo-lifecycle.md).
+
 ## Exact scheduled messages for every agent
 
 `schedule_message` saves the exact agent-authored content for later delivery. Its
