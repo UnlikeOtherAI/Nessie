@@ -12,8 +12,8 @@ export const createSiteAgentShell = (document: Document, options: {
   owner.tabIndex = 0
   owner.setAttribute('role', 'group')
   owner.setAttribute('aria-label', presentation.title)
-  owner.style.cssText = options.mount ? 'display:block;width:100%;height:100%;min-height:0'
-    : 'position:fixed;right:20px;bottom:20px;z-index:2147483000;font:14px/1.5 system-ui,sans-serif'
+  owner.style.cssText = 'container-type:normal;' + (options.mount ? 'display:block;width:100%;height:100%;min-height:0'
+    : 'position:fixed;right:20px;bottom:20px;z-index:2147483000;font:14px/1.5 system-ui,sans-serif')
   const shadow = owner.attachShadow({ mode: 'closed', delegatesFocus: true })
   const style = document.createElement('style')
   style.textContent = `:host{color-scheme:light}*{box-sizing:border-box}button{font:inherit;cursor:pointer}
