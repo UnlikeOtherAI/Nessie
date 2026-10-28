@@ -14,6 +14,7 @@ import {
 } from '@nessie/team-admin'
 
 import { socialCommentReachOf } from '../social-comment-reach.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 import { liveApproverOrNull } from './approver.js'
 import { commsRoomImpliedScopes } from './comms-room-scopes.js'
 import { subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
@@ -87,7 +88,10 @@ const loadTarget = async (
   if (typeof commentId !== 'string' || commentId.length === 0 || commentId.length > 200) return null
   const { reach } = await socialCommentReachOf(prisma, { actorContext: run.actorContext, agentId: context.agent.id })
   if (!reach) return null
-  const channels = await listSocialCommentChannels(prisma, { organizationId: context.channel.organizationId, reach })
+  const channels = await listSocialCommentChannels(prisma, {
+    organizationId: context.channel.organizationId,
+    teamId: resolveRunTeamId({ channel: context.channel, actorContext: run.actorContext }), reach,
+  })
   const comment = await prisma.commsMetaComment.findFirst({
     where: {
       organizationId: context.channel.organizationId,
