@@ -74,6 +74,28 @@ allowance and hiding continuation fields. The optional reference inventory
 lists at most eight targets and reports its listed/available counts; the
 Markdown retains its links. Catalogue output has a 28,000-character JSON
 budget and resumes at the last returned entry, so a shorter page loses no skills.
+The shared catalogue formatter exposes only skill ID, slug, release name,
+description, category and exact release ID. A smaller prompt-index budget also
+keeps complete entries; if none fits, it marks truncation and retains the input
+cursor so the ordinary catalogue reader can continue with its larger budget.
+
+An explicit catalogue query is a literal substring of the exact readable
+release's name and description. An empty result for a natural language query
+does not establish that no guide is relevant. Candidate pages
+are bounded before release, review and query filtering, so even an empty page
+may have a continuation. Discovery metadata states the query mode, returned
+and scanned counts, whether that page chain is exhausted and whether a budget
+shortened the output. An empty literal search includes a recovery descriptor
+that removes the query and restarts inside the same category. The model may
+continue the filtered pages or browse metadata and judge relevance itself.
+Neither action changes admitted IDs, frozen releases or live policy. An absent
+frozen release binding never falls back to the current published release.
+Metadata exposure carries its own skill/release/hash receipt. That receipt
+rechecks publication, withdrawal, review evidence and the same six metadata
+fields at provider-call and resume boundaries; the worker also checks the live
+agent policy and admitted release. It records discovery, not a body read or
+proof that the guide was applied. Body reads retain their separate exact
+document-version receipts.
 
 Publication checks local instruction links. Each read checks the published
 bundle, release, document and version again. An exact version/release/hash
