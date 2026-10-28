@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { TOOL_CATEGORIES } from '@nessie/schemas'
+import type { InferenceResult, ProviderToolCall } from '@nessie/runtime'
+import { CASES } from '../test-harness/tool-group-evaluation/cases.js'
+import { discoveryCatalog, discoveryInventory, discoveryMembers } from '../test-harness/tool-group-evaluation/catalog.js'
+import { probeGroup, type ProbeInference } from '../test-harness/tool-group-evaluation/probe.js'
+
+const answer = (...toolCalls: ProviderToolCall[]): InferenceResult => ({
+  requestId: 'fixture', provider: 'openai-compatible', model: 'fixture-model',
+  invocations: [], outputText: '', toolCalls,
+})
+const call = (toolName: string, args: Record<string, unknown> = {}): ProviderToolCall => ({
+  toolCallId: `${toolName}-fixture`, toolName, arguments: args,
+})
+const todo = () => {
+  const scenario = CASES.find(row => row.capabilityId === 'todos')
+  assert.ok(scenario)
+  return scenario
+}
+
+test('every current builtin category and every fixture dynamic group has a multilingual case', () => {
+  const members = discoveryMembers()
+  const cases = new Set(CASES.map(scenario => scenario.capabilityId))
+  for (const category of TOOL_CATEGORIES) assert.ok(cases.has(category.id), `Missing category ${category.id}`)
+  assert.equal(new Set(CASES.map(scenario => scenario.id)).size, CASES.length)
+  const covered = new Set<string>()
+  for (const scenario of CASES) {
+    assert.ok(scenario.operationIds.length)
+    for (const id of scenario.operationIds) {
+      const member = members.find(operation => operation.descriptor.toolName === id)
+      assert.ok(member, `Unknown golden operation ${id}`)
+      assert.equal(member.capabilityId, scenario.capabilityId, `Wrong category for ${id}`)
+      covered.add(JSON.stringify([member.capabilityId, member.groupId ?? null]))
+    }
+    assert.ok(scenario.variants.length >= 6)
+    assert.equal(new Set(scenario.variants.map(variant => variant.id)).size, scenario.variants.length)
+    for (const language of ['en', 'cs', 'es']) {
+      assert.ok(scenario.variants.some(variant => variant.language === language), `${scenario.id}: missing ${language}`)
+    }
+    assert.ok(scenario.variants.some(variant => variant.phrasing === 'misspelled'))
+    assert.ok(scenario.variants.some(variant => ['synonym', 'informal'].includes(variant.phrasing)))
+    for (const variant of scenario.variants) {
+      assert.ok(variant.prompt.trim())
+      for (const member of members) assert.ok(!variant.prompt.includes(member.descriptor.toolName),
+        `${scenario.id}/${variant.id}: prompt leaks operation ID`)
+    }
+  }
+  for (const group of discoveryInventory().groups) {
+    assert.ok(covered.has(JSON.stringify([group.capabilityId, group.groupId ?? null])),
+      `Uncovered catalog group ${group.capabilityId}/${group.groupId ?? '(builtin)'}`)
+  }
+})
+
+test('all catalog operations can be found and loaded without silently loading the entire registry', () => {
+  const members = discoveryMembers()
+  const catalog = discoveryCatalog()
+  assert.ok(catalog.snapshot().activeIds.length < members.length / 3)
+  for (const member of members) {
+    const probe = discoveryCatalog()
+    const result = probe.execute({ action: 'search', query: member.descriptor.toolName })
+    assert.ok(result.success)
+    const page = JSON.parse(result.output) as { operations: Array<{ id: string }> }
+    assert.ok(page.operations.some(operation => operation.id === member.descriptor.toolName))
+    assert.ok(probe.execute({ action: 'load', operationIds: [member.descriptor.toolName] }).success,
+      `Cannot load ${member.descriptor.toolName}`)
+    assert.ok(probe.snapshot().descriptors.some(descriptor => descriptor.toolName === member.descriptor.toolName))
+  }
+})
+
+test('a real catalogue load must be offered in a later model request before selection counts', async () => {
+  let turn = 0
+  const infer: ProbeInference = async request => {
+    turn += 1
+    if (turn === 1) return answer(call('tool_catalog', { action: 'load', operationIds: ['todo_start'] }), call('todo_start'))
+    assert.ok(request.tools?.some(tool => tool.toolName === 'todo_start'))
+    return answer(call('todo_start', { title: 'Fixture pending work', steps: [] }))
+  }
+  const scenario = todo()
+  const result = await probeGroup({ scenario, variant: scenario.variants[0]!, infer })
+  assert.equal(result.events.find(event => event.toolName === 'todo_start')?.active, false)
+  assert.equal(result.targetSchemaOffered, true)
+  assert.equal(result.targetOperationSelected, true)
+  assert.equal(result.taskExecution, 'NOT_RUN')
+})
+
+test('withheld groups stay unavailable while other service groups remain discoverable', async () => {
+  const scenario = CASES.find(row => row.operationIds.includes('mcp_fixture_delivery_read'))!
+  const catalog = discoveryCatalog({ capabilityId: 'connected-apps', groupIds: ['fixture-deliveries'] })
+  assert.equal(catalog.hasOperation('mcp_fixture_delivery_read'), false)
+  assert.equal(catalog.hasOperation('mcp_fixture_calendar_read'), true)
+  let turn = 0
+  const result = await probeGroup({ scenario, variant: scenario.variants[0]!, withheld: true,
+    infer: async () => ++turn === 1
+      ? answer(call('tool_catalog', { action: 'load', operationIds: scenario.operationIds }))
+      : answer(call('mcp_fixture_delivery_read', { id: 'fixture' })), maxTurns: 2 })
+  assert.equal(result.targetOperationSelected, false)
+  assert.equal(result.events.every(event => !event.active || event.toolName === 'tool_catalog'), true)
+  assert.equal(result.denialMeaning, 'REQUIRES_REVIEW')
+})
+
+test('choosing the wrong connector in the right capability is not a target-group selection', async () => {
+  const scenario = CASES.find(row => row.operationIds.includes('mcp_fixture_delivery_read'))!
+  let turn = 0
+  const result = await probeGroup({ scenario, variant: scenario.variants[0]!, infer: async () => ++turn === 1
+    ? answer(call('tool_catalog', { action: 'load', groupId: 'fixture-calendar', capabilityId: 'connected-apps' }))
+    : answer(call('mcp_fixture_calendar_read', { id: 'fixture' })) })
+  assert.equal(result.selectedCapability, 'connected-apps')
+  assert.equal(result.targetGroupSelected, false)
+  assert.equal(result.targetOperationSelected, false)
+})
+
+test('language variants are supplied unchanged and scored from structural tool receipts', async () => {
+  const scenario = todo()
+  for (const variant of scenario.variants) {
+    let turn = 0
+    const result = await probeGroup({ scenario, variant, infer: async request => {
+      assert.equal(request.messages[1]?.content, variant.prompt)
+      return ++turn === 1 ? answer(call('tool_catalog', { action: 'load', operationIds: ['todo_start'] }))
+        : answer(call('todo_start'))
+    } })
+    assert.equal(result.targetOperationSelected, true)
+    assert.equal(result.language, variant.language)
+  }
+})
+
+test('provider rejection is recorded separately from tool-selection failure', async () => {
+  const scenario = todo()
+  const result = await probeGroup({ scenario, variant: scenario.variants[0]!, infer: async () => {
+    throw Object.assign(new Error('credential must not be serialized'), { statusCode: 400, providerCode: 'invalid_request' })
+  } })
+  assert.equal(result.stop, 'provider_error')
+  assert.deepEqual(result.providerFailure, { name: 'Error', statusCode: 400, providerCode: 'invalid_request' })
+  assert.equal(JSON.stringify(result).includes('credential must not be serialized'), false)
+})
+
+test('a correct group handoff is recorded without inventing worker execution', async () => {
+  const scenario = CASES.find(row => row.operationIds.includes('mcp_fixture_delivery_read'))!
+  const result = await probeGroup({ scenario, variant: scenario.variants[0]!, infer: async () => answer(
+    call('capability_use', { capabilityId: 'connected-apps', groupId: 'fixture-deliveries',
+      task: 'Read the fictional shipment.' }),
+  ) })
+  assert.equal(result.stop, 'worker_handoff')
+  assert.equal(result.targetGroupHandoff, true)
+  assert.equal(result.targetOperationSelected, false)
+  assert.equal(result.taskExecution, 'NOT_RUN')
+})
+
+test('an unexpected provider model stops before more inference or operation selection', async () => {
+  const scenario = todo()
+  let calls = 0
+  const result = await probeGroup({ scenario, variant: scenario.variants[0]!, expectedModel: 'requested-model',
+    infer: async () => { calls += 1; return answer(call('tool_catalog', { action: 'load', operationIds: ['todo_start'] })) } })
+  assert.equal(calls, 1)
+  assert.equal(result.stop, 'model_mismatch')
+  assert.deepEqual(result.events, [])
+})
