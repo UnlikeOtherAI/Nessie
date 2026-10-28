@@ -89,6 +89,10 @@ changed by the evidence collector.
 
 ## Run evidence
 
+The subsequent matched agents with MCP disabled, actual three-model routes,
+saved-output checks and Qwen's exact review-stage compatibility error are
+recorded in [safe-model-pilots.md](safe-model-pilots.md).
+
 ### DS01-B-R1: saved opening plan
 
 **PARTIAL** overall: saved-content checks pass, but the returned link failed
