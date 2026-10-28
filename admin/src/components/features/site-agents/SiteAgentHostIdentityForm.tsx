@@ -24,7 +24,7 @@ const Editor = ({ id, current }: { id: string; current: SiteAgentHostIdentity | 
     try { await mutation.mutateAsync({ publicKey, externalTenantRef: tenant, enabled }); setSaved(true) }
     catch { /* The form displays the rejected authorization. */ }
   }
-  return <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
+  return <form className="grid min-w-0 grid-cols-1 gap-5" onSubmit={(event) => void submit(event)}>
     <p className="text-sm text-[color:var(--tx2)]">{t('hostIdentityHelp')}</p>
     {current?.health === 'reauthorization_required' || current?.health === 'unavailable'
       ? <p role="status">{t(current.health === 'reauthorization_required' ? 'hostReauthorize' : 'hostUnavailable')}</p> : null}
@@ -34,7 +34,7 @@ const Editor = ({ id, current }: { id: string; current: SiteAgentHostIdentity | 
       onChange={(event) => setKey(event.target.value)} /></FormField>
     <FormError>{invalid ? t('hostKeyInvalid') : mutation.error ? t('saveError') : null}</FormError>
     <FormSuccess>{saved ? t('saved') : null}</FormSuccess>
-    <FormActions destructive={current?.enabled ? <button type="button" disabled={mutation.isPending}
+    <FormActions className="flex-wrap" destructive={current?.enabled ? <button type="button" disabled={mutation.isPending}
       className="admin-button admin-button-danger" onClick={(event) => void submit(event, false)}>
       {t('hostDisable')}</button> : undefined}>
       <button type="submit" disabled={mutation.isPending} className="admin-button admin-button-primary">
