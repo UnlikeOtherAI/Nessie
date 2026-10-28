@@ -128,6 +128,60 @@ session.” The original tab remained signed into FullSend. This is retained as
 live UI evidence from the parent, separate from this collector's database proof.
 The saved record does not make the user journey a pass.
 
+The parent then opened the exact FullSend conversation URL in that same fresh
+tab successfully. This control narrows the failure to the returned unscoped
+document path and its team/session bootstrap, rather than a generally signed-out
+new tab.
+
+### DS02-B-R1: saved packaging spreadsheet
+
+**PASS for saved data and formulas**; the complete link/reopen journey remains
+for the parent evaluator to score. The requested fictional inputs were bottles
+at GBP 2.40 × 120, boxes at GBP 1.80 × 50 and labels at GBP 0.15 × 200, with a
+saved sheet, row formulas, grand total and supplied-data attribution.
+
+- Thread: `3af17d33-9ce6-41f5-b6eb-86c26159e35b`.
+- Run: `093303db-42e4-40a5-8c0a-a5cda863df5f`; created
+  `2026-10-28T07:56:07.038Z`, started `07:56:08.001Z`, completed
+  `07:56:49.273Z` (41.272 seconds from start to finish).
+- Saved page: `db988877-91f8-4102-9a90-e6b6cb3ff790`, title
+  `SkillToolEval 2026-10-28 DS02-B-R1 packaging costs`, sheet
+  `Packaging costs`, in the same test-owned private space as DS01. The page
+  is a working draft; both page and space are private and the owner agent
+  matches the evaluation agent.
+- Independent stored-state read: IronCalc engine `0.8.3`, hot snapshot
+  sequence 0 plus six committed journal batches, yielding head sequence 6.
+  The replay ran in a separate process and a read-only database transaction;
+  it did not write the sheet or export/reimport a workbook.
+- Stored formulas are `D2 = B2*C2`, `D3 = B3*C3`, `D4 = B4*C4`,
+  `D5 = SUM(D2:D4)`. Stored displayed totals are GBP 288.00, 90.00, 30.00 and
+  408.00. B7 states that the figures are fictional and supplied by the requester.
+- All 17 tool receipts succeeded: catalogue loads/searches, sheet creation,
+  seven range-format calls, describe, two range reads and `nessie_link`.
+  No `skills_list`, `skill_read` or `capability_use` call was recorded.
+- Twelve main calls and one follow-up review used `deepseek` /
+  `deepseek-flash`; one Jina embedding row is ancillary. Provider monetary cost
+  is unknown; internal DeepSeek estimates total USD 0.00854328.
+- The returned `nessie_link` uses the same unscoped `/knowledge-base/spaces/…`
+  shape as DS01, so persistence alone is not scored as a successful doorway.
+
+### DS09-B-R1: support-desk setup guidance
+
+**RUNNING**, not a pass. Thread `a6c83e32-9e4d-4246-92f7-2bcf3fa17e6f`, run
+`e5f2fc20-1cc4-46d1-875c-774e8cc54a9f`, was created at
+`2026-10-28T07:57:05.763Z` and started at `08:02:13.718Z`.
+
+The parent observed an optimistic “could not confirm whether sent” message and
+used the ordinary retry control once. A subsequent database check found exactly
+one durable user message, one distinct non-null `client_message_id`, and one
+run for the thread. The transport retry did not create a duplicate. It is
+recorded separately from model behavior.
+
+At `08:02:50.422Z`, the agent spontaneously called `skills_list` successfully.
+This establishes a discovery attempt, not a completed skill workflow. Business
+tool result bodies and existing customer conversation content were excluded
+from this collector's reads.
+
 The sanitized invocation/tool record is `DS01-B-R1.jsonl`. Later cases remain
 unscored until their completed receipts and outputs are inspected.
 
