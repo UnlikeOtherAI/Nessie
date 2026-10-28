@@ -210,9 +210,12 @@ recovery merit comparison; this one attempt does not establish their frequency.
 Eleven main invocations and one follow-up review used `deepseek` /
 `deepseek-flash`, with no capability worker. Two Jina embedding rows were
 ancillary. The DeepSeek internal estimates sum to USD 0.01757849; provider costs
-remain unknown. Business tool result bodies and existing customer conversation
-content were excluded from this collector's reads. The completed receipts and
-matched-agent metadata are retained in `checkpoint-BC-DS09.jsonl`.
+remain unknown. All 16 recorded tool calls succeeded: twelve `tool_catalog`,
+two `app_search`, one `skills_list` and one `agent_specialist_status`. No
+business-data mutation tool ran. Business tool result bodies and existing
+customer conversation content were excluded from this collector's reads. The
+completed receipts and matched-agent metadata are retained in
+`checkpoint-BC-DS09.jsonl`.
 
 ### Matched DeepSeek C setup blocker
 
@@ -226,14 +229,31 @@ skill-policy write was attempted.
 A bounded independent read found B and C have identical owner reference
 `4e58e193-6591-45d7-80a2-e8c04b98712b` (UOA subject
 `cmlushqjc0000s601ceym8wpn`), FullSend team/project/organisation references,
-private visibility, `deepseek` / `deepseek-flash`, medium effort, empty custom
-instructions, null tool policy, to-dos enabled, and no explicit skill-policy
-rows or selections. Neither was deleted. Durable team and organisation member
+private visibility, `deepseek` / `deepseek-flash`, medium effort, empty legacy
+`system_prompt` fields, null tool policy, to-dos enabled, and no explicit
+skill-policy rows or selections. The empty legacy field does not describe the
+live instructions: the canonical comparison below confirms the same nonempty
+instructions on both agents. Neither was deleted. Durable team and organisation member
 references exist for that owner, stored role `owner`, with no organisation
 deactivation. Those local reference rows do not replace a fresh UOA entitlement
 decision. The persisted agent metadata shows no ownership or configuration
 difference explaining the UI denial; the matched policy intervention remains
 blocked until its normal authorized surface works.
+
+Both agents have published canonical `AGENTS.md` version 1 with the same
+source SHA-256
+`06147856610174320f149c49ac333782ca932b932ae267e3b6dfa63438754c6f`
+and 279 characters in the derived text projection. B's version is
+`363f877f-186a-4787-b97e-308112a79b05`; C's is
+`e841366c-1956-4f2f-b8e7-e36c18644a46`. Both also have published, empty
+`personality.md` documents with the empty-source SHA-256. DS01, DS02 and DS09
+each pinned B's exact active core versions in their run snapshots. Thus the
+canonical instruction content matches; legacy `Agent.systemPrompt` was not a
+valid basis for calling these agents' instructions empty.
+
+The core version/source identities and run snapshots are retained in
+`checkpoint-core-grants.jsonl`. No attachment bytes or personal profiles were
+read for this comparison.
 
 ## Evidence access interruption and approved prerequisites
 
@@ -272,6 +292,14 @@ did not create one or export session credentials. The parent obtained a real
 Ledger SSO session and is reviewing canonical admin-tool proposals in that
 session. The grants remain awaiting independent saved-diff and audit-ID readback
 in this record; an approved proposal is not reported as an applied mutation.
+
+At `2026-10-28T08:24:05.773Z`, an independent read found the grants unchanged:
+Alibaba still had 64 models with `chat/completions`, Vercel still had one model
+with `evaluate`, and neither requested exact model was present. There were no
+token-service audit entries for these two targets since `07:30Z`. The compact
+checkpoint retains each existing service's sorted model-set SHA-256, endpoints
+and daily cap, plus the key's product/identity flags, so a later read can detect
+changes outside the two approved additions without exposing credential bytes.
 
 The sanitized invocation/tool record is `DS01-B-R1.jsonl`. Later cases remain
 unscored until their completed receipts and outputs are inspected.
