@@ -32,10 +32,15 @@ attempt. An unresolved claim is not an invitation to retry. The normal selected
 team authority, Ledger signer, funding admission and usage recording remain the
 transport's responsibility. The pure evaluator cannot mint authority.
 
-`evaluateToolGroupTrial({ selector, infer, recordEvent })` requires a fresh
+`evaluateToolGroupTrial({ selector, executionId, infer, recordEvent })` requires a fresh
 authorized inference adapter and an asynchronous durable event writer. It waits
 for `inference_started` before each provider call and records the terminal
 receipt IDs or typed failure afterward. A journal failure stops the evaluator.
+The mandatory `executionId` is the server-owned UUID of the persisted scoped
+claim, never a public request field. Provider request identities hash that UUID,
+the fixed trial ID and turn. Different teams or callers cannot share provider
+request IDs merely by selecting the same fixture. Events and results retain the
+claim UUID; readback of one claim retains its stable identity.
 The caller persists the final result before reporting completion. Each trial
 has at most eight calls, with medium effort and 2,048 output tokens per call:
 16,384 requested output tokens per trial. The transport must admit that finite
@@ -57,6 +62,13 @@ Provider failures, model mismatches and output limits stop the batch, including
 when encountered on resume. A lost transport response remains unknown until
 the authoritative product receipt is reconciled; it is never automatically
 resubmitted. The journal's `complete` must persist before it resolves.
+
+Batch output `remaining` counts selectors outside the bounded plan.
+`uncompletedPlanned` counts planned selectors without a terminal journal result,
+including the held attempt. Neither count implies that selected trials ran or
+succeeded; inspect `completed`, its stop reasons, and `held`. Journal instances
+must bind the same selected-team and caller namespace as the authenticated
+transport; a globally deterministic fixture ID is not an authorization scope.
 
 `selectToolGroupTrials({ partition: { index, count } })` returns disjoint stable
 partitions. Twenty partitions cover the same 936 identities once; they do not
