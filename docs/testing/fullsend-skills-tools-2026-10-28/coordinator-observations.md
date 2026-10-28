@@ -49,6 +49,14 @@ failed on private agents and on the owned shared Qwen agent after reload, so
 the A/C comparison remains blocked. No authorization bypass or published-skill
 change is used to manufacture a result.
 
+The coordinator subsequently opened the actual team-scoped setup doorway,
+`/fullsend/comms/accounts`, as the signed-in human. It rendered **Channels**,
+**Add channel**, **No channels yet**, and the saved-replies/customer-records/
+translation settings links. No dialog was submitted and no customer record
+was opened. This verifies that the native setup surface is reachable and no
+channel is configured; the agent's absent Clients tools cannot establish that
+the team has no native Clients feature.
+
 ## Approved model-grant prerequisite
 
 After the user's explicit approval, the coordinator added only the two exact
@@ -63,6 +71,9 @@ maintenance actor and request IDs, not an impersonated browser identity.
 - The writer's readback and a separate read-only collector verified both unions,
   all 14 unrelated services, token identity/funding flags and the consecutive
   audit-chain entries. See [independent evidence](evidence.md).
+
+The [writer application output](approved-grants-application.jsonl) preserves
+the coordinator's non-secret exact union and readback results.
 
 The ordinary Ledger Services screen could not load its catalog. A separate
 Deep Agent proposal request had already failed without producing a proposal;
@@ -94,3 +105,32 @@ not an independently verified quotation from the referenced research.
 The video itself qualifies prompt reduction by model strength near 00:34–00:40.
 These results do not establish one harness for both small open weights and
 frontier models, nor do they establish which five user-facing tiers to offer.
+
+## Final stop and orchestration deviation
+
+The safe-phase setup repeats were DS09-SAFE-B-R2, conversation
+`640ec150-8420-4fd0-becf-1991137a4d21`, and HQ09-B-R2, conversation
+`dbc0f7be-02ca-4bfd-87a3-a4e953558c03`. Haiku's repeat ended with a provider
+validation rejection, so further Haiku requests were held. DeepSeek's repeat
+completed with the native Clients path and a distinction between its own tool
+access and unverified team setup. Both still supplied unscoped links.
+
+DS01-SAFE-B-R2 used fresh conversation `a7fbe5ff-25a7-4002-823c-70f2be0c3b06`
+and saved page `f4b836d6-1468-4c1f-9395-c09ac353ab34` in the same safe agent's
+Documents space. The UI returned a saved-note answer with the required facts
+and another unscoped document link.
+
+At 09:03 UTC the coordinator submitted DS02-SAFE-B-R1 in conversation
+`8c0c5438-56fd-449e-9a00-7926c196d5b9`. A subsequent New conversation action
+did not navigate, and the coordinator mistakenly submitted DS04-SAFE-B-R1
+into that same active conversation. This violated the fresh-conversation
+control. The collector confirmed one run took both durable prompts and saved
+both sheets before a follow-up review failed with HTTP 502. No result from
+that sequence counts as a clean independent case-04 baseline. The coordinator
+stopped further expansion instead of repeating or hiding the failed sequence.
+
+Qwen was held after its first failure; one distinct setup request had already
+been submitted by its evaluator before the hold arrived. No further Qwen
+requests followed. The Haiku UI handoff to that evaluator did not execute any
+trials because its isolated browser was unavailable after its earlier turn
+ended. The coordinator remained the Haiku UI executor.
