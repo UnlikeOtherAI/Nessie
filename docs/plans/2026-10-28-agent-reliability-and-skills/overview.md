@@ -114,8 +114,9 @@ claims authoritative settlement. Retained evidence no longer prevents
 deletion of removable campaign content.
 
 Focused Maxis execution remains pending dependency preparation. The authored
-provider suites contain 348 argument cases and 96 completion cases; these are
-scripted regressions, not provider results. Commands and coverage live in
+provider suites contain 348 argument cases, 96 completion cases and 120
+byte-decoding cases; these are scripted regressions, not provider results.
+Commands and coverage live in
 [the focused gates](../../testing/agent-reliability-focused-gates.md).
 The real PostgreSQL UOA pool-contention reproducer and upstream Ledger
 receipt/correlation regressions also await execution. No native application
