@@ -649,6 +649,12 @@ delivery expiry, completion review, and the existing selected-team
 
 ### Discover operations
 
+Builtin and executor dispatch reject malformed whole-call arguments before
+handlers or command queues run; invalid input never becomes an empty object.
+Domain schemas retain their own strict or permissive unknown-key contracts,
+and optional filters stay optional. Explicit filters must survive dispatch.
+See [argument and scope verification](../testing/tool-argument-contract.md).
+
 Every inference boundary carries the same execution-scoped `tool_catalog`
 snapshot: bounded capability briefs, paginated guides, and only the exact
 operations the model selected. Builtins, connected apps and local computers
