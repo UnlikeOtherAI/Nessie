@@ -347,7 +347,7 @@ runDatabaseTest('a private Designer recalls only intrinsic material and can save
       channel: runChannel, run: { id: run.id, threadId: thread.id, messageId: randomUUID() },
       runContext: { agent, channel: runChannel } } as unknown as BuiltinToolRuntimeContext
     const privateTodoScope = privateTodoRecallScopeForTools(
-      resolveRunAgentTodoScope(context.runContext!, context.actorContext), channel.id, new Set(['todo_start']))
+      resolveRunAgentTodoScope(context.runContext!, context.actorContext), channel.id, new Set(['todo_start']), agent)
     assert.ok(privateTodoScope)
     const memories = await retrieveRelevantMemories({ prisma,
       searchConfig: { modelClient: { embed: async () => vector() }, pool } } as never,

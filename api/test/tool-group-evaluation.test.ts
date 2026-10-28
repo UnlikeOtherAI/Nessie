@@ -70,7 +70,8 @@ test('a lost final response is read back without another model, signer or budget
   const replay = await runToolGroupEvaluation({ ...f.deps, ledgerIdentity: null,
     budget: async () => { throw new Error('A receipt must not depend on a new budget check') } }, f.actor, f.selector())
   assert.deepEqual(replay, first)
-  assert.deepEqual(await getToolGroupEvaluationResult({ ...f.deps, ledgerIdentity: null }, f.actor, first.selector.trialId), first)
+  assert.deepEqual(await getToolGroupEvaluationResult({ ...f.deps, ledgerIdentity: null },
+    f.actor, first.selector.trialId), first)
   assert.equal(f.calls.length, 1)
   assert.equal(f.signed.length, signed)
 })
