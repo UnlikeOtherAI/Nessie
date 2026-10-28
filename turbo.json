@@ -532,6 +532,11 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:provider-compatibility": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:provider-admission": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],

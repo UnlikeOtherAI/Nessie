@@ -40,6 +40,7 @@ import {
   usageFromOpenAi,
 } from './openai-chat-protocol.js'
 import { applyReasoningDialect, resolveReasoningDialect } from './reasoning-dialect.js'
+import { applyVercelAnthropicContinuation } from './vercel-anthropic-messages.js'
 
 /** Internal test seam for the pinned direct-DeepSeek transport. */
 export type OpenAiLikeConnectorOptions = {
@@ -85,9 +86,9 @@ export const createOpenAiLikeConnector = (
     signal?: AbortSignal,
     invocation?: ProviderInvocationRequest,
   ): Promise<Response> => {
+    const wireBody = applyVercelAnthropicContinuation(config, applyReasoningDialect(dialect, body))
     const init: RequestInit = {
-      body: invocation ? serializeProviderWire(invocation, applyReasoningDialect(dialect, body), 'openai_chat')
-        : JSON.stringify(applyReasoningDialect(dialect, body)),
+      body: invocation ? serializeProviderWire(invocation, wireBody, 'openai_chat') : JSON.stringify(wireBody),
       headers: { ...requestHeaders, ...headers },
       method: 'POST',
       signal,

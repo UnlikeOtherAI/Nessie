@@ -1,5 +1,11 @@
 # Focused verification gates
 
+Qwen non-thinking utilities and Vercel Anthropic continuations:
+`turbo run test:provider-compatibility --filter=@nessie/runtime --concurrency=1`
+with `DATABASE_URL` exported. This synthetic emitted-wire gate covers main,
+tool continuation, worker-shaped, silent/JSON review and raw Designer requests;
+it makes no live provider calls. See [provider reasoning](../standards/inference-reasoning.md).
+
 Multilingual tool-group coverage: `turbo run test:tool-groups --filter=@nessie/worker`
 with `DATABASE_URL` exported. This unit gate checks catalog coverage and probe
 behavior without a database connection or provider call. The separate opt-in
