@@ -104,9 +104,9 @@ export const probeGroup = async (input: {
     targetOperationSelected: selected !== null && target.has(selected), selectedOperation: selected,
     selectedCapability, selectedGroupId: selectedMember?.groupId ?? null,
     targetGroupSelected: selectedCapability === scenario.capabilityId && targetGroups.has(selectedMember?.groupId),
-    targetGroupHandoff: handoff?.capabilityId === scenario.capabilityId
+    targetGroupHandoff: !withheld && handoff?.capabilityId === scenario.capabilityId
       && targetGroups.has(handoff.groupId as string | undefined),
-    handoff, events, snapshots, invocations, finalText,
+    handoff, handoffAdmission: 'NOT_RUN' as const, events, snapshots, invocations, finalText,
     taskExecution: 'NOT_RUN' as const, denialMeaning: withheld ? 'REQUIRES_REVIEW' as const : null,
     rubric: scenario.rubric }
 }
