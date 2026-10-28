@@ -45,5 +45,7 @@
   "hostKey": "Public signing key (JWK)",
   "hostKeyInvalid": "Enter a public RSA signing key as JSON.",
   "hostAuthorize": "Authorize product visitors",
-  "hostDisable": "Disable product visitors"
+  "hostDisable": "Disable product visitors",
+  "hostReauthorize": "Authorization needs renewal. Sign in as an administrator and authorize product visitors again.",
+  "hostUnavailable": "Authorization could not be checked. Retry shortly."
 }

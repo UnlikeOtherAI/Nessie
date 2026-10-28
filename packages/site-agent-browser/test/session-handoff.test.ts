@@ -33,6 +33,12 @@ test('session handoff ignores foreign window, origin and attempt, and accepts no
     send('https://host.test', parent, { token: 'access-token' })
     send('https://host.test', parent)
     assert.equal(await promise, 'nessie-site-session-v1.opaque')
+    const host = requestSiteAgentSession({ installationId, hostOrigin: 'https://host.test',
+      signal: new AbortController().signal, mode: 'host' })
+    // A human login code cannot become a sponsored visitor request.
+    send('https://host.test', parent)
+    send('https://host.test', parent, { token: 'nessie-site-host-v1.opaque' })
+    assert.equal(await host, 'nessie-site-host-v1.opaque')
     const controller = new AbortController()
     const cancelled = requestSiteAgentSession({ installationId, hostOrigin: 'https://host.test',
       signal: controller.signal })

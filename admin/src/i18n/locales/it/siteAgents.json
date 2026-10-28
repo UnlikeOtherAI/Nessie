@@ -45,5 +45,7 @@
   "hostKey": "Chiave pubblica di firma (JWK)",
   "hostKeyInvalid": "Inserisci una chiave pubblica RSA in formato JSON.",
   "hostAuthorize": "Autorizza i visitatori del prodotto",
-  "hostDisable": "Disattiva i visitatori del prodotto"
+  "hostDisable": "Disattiva i visitatori del prodotto",
+  "hostReauthorize": "L’autorizzazione deve essere rinnovata. Accedi come amministratore e autorizza nuovamente i visitatori.",
+  "hostUnavailable": "Impossibile verificare l’autorizzazione. Riprova tra poco."
 }
