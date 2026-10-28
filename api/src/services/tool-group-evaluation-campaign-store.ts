@@ -12,7 +12,8 @@ const scopeColumns = ({ organizationId, teamId, createdByUserId }: Scope) => ({
   organizationId, teamId, createdByUserId,
 })
 export const campaignRecord = (row: ToolGroupEvaluationCampaign) => {
-  const { trials: _trials, ...manifest } = row.manifest as unknown as ToolGroupEvaluationSuite
+  const manifest: Partial<ToolGroupEvaluationSuite> = { ...row.manifest as unknown as ToolGroupEvaluationSuite }
+  delete manifest.trials
   return ToolGroupEvaluationCampaignSchema.parse({
     ...manifest, campaignId: row.id, lineage: row.lineage,
     sourceRevision: row.sourceRevision, plannedSelectors: row.plannedSelectors, createdAt: row.createdAt.toISOString(),
