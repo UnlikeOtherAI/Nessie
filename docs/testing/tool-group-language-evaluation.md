@@ -239,9 +239,10 @@ The focused structural contract gate is:
 DATABASE_URL=<unit-only-placeholder> pnpm exec turbo run test:tool-groups --filter=@nessie/worker --concurrency=1
 ```
 
-That gate is distinct from the opt-in model probe and requires no live provider
-or real handler. The command is documented here; no suite was executed while
-authoring the case bank.
+That gate typechecks the harness and runs its catalog/probe contracts. It is
+distinct from the opt-in model probe and requires no live provider or real
+handler. The command is documented here; no suite was executed while authoring
+the case bank.
 
 The requested model matrix preserves these exact live-pilot identities:
 
