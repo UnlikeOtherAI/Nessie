@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { recordInferenceUsage } from '@nessie/runtime'
+import { createToolGroupEvaluationCampaign, getToolGroupEvaluationAttempt,
+  runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
+import { getToolGroupEvaluationResult, runToolGroupEvaluation } from '../src/services/tool-group-evaluation.js'
+import { ToolGroupEvaluationError } from '../src/services/tool-group-evaluation-authority.js'
+import { recoveryFixture, observedRecoveryClient, overlapBarrier, deferred, within,
+  type RecoveryBoundary } from './support/tool-group-evaluation-recovery.fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const create = async (f: Awaited<ReturnType<typeof recoveryFixture>>) =>
+  createToolGroupEvaluationCampaign(f.deps(f.first), f.actor,
+    { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId] })
+const run = (f: Awaited<ReturnType<typeof recoveryFixture>>, prisma: PrismaClient, campaignId: string) =>
+  runToolGroupEvaluationCampaignTrial(f.deps(prisma), f.actor, campaignId, { trialId: f.selector.trialId })
+
+dbTest('overlapping API instances share one permanent campaign claim and one provider dispatch', { timeout: 30_000 }, async t => {
+  const f = await recoveryFixture(t)
+  const campaign = await create(f)
+  const barrier = overlapBarrier(2), entered = deferred(), release = deferred()
+  const left = observedRecoveryClient(f.first, { beforeClaim: barrier.wait })
+  const right = observedRecoveryClient(f.second, { beforeClaim: barrier.wait })
+  f.control.beforeAnswer = async () => { entered.resolve(); await release.promise }
+  const requests = [run(f, left.prisma, campaign.campaignId), run(f, right.prisma, campaign.campaignId)]
+  const outcomes = Promise.all(requests)
+  // Observe rejection now, while retaining the original promise for the assertions below.
+  void outcomes.catch(() => {})
+  try {
+    await within(entered.promise)
+    assert.equal(barrier.arrivals, 2, 'both independent services reached the real INSERT before racing')
+    assert.equal((await within(Promise.race(requests))).state, 'running_or_unknown',
+      'the losing service returns its held claim while the winning dispatch remains blocked')
+    const held = await getToolGroupEvaluationAttempt(f.deps(f.second), f.actor, campaign.campaignId, f.selector.trialId)
+    assert.equal(held.state, 'running_or_unknown')
+    assert.equal(f.calls.length, 1)
+    assert.equal((await run(f, f.second, campaign.campaignId)).attemptId, held.attemptId)
+    assert.equal(f.calls.length, 1)
+  } finally { release.resolve() }
+  const receipts = await outcomes
+  assert.equal(receipts[0]!.attemptId, receipts[1]!.attemptId)
+  assert.equal(receipts.filter(row => row.state === 'completed').length, 1)
+  assert.equal(f.calls.length, 1)
+  assert.equal(await f.first.toolGroupEvaluationAttempt.count({ where: { campaignId: campaign.campaignId } }), 1)
+  assert.equal(await f.first.tokenLedgerEvent.count({ where: { organizationId: f.scope.organizationId } }), 1)
+  const replay = await run(f, f.second, campaign.campaignId)
+  assert.equal(replay.state, 'completed')
+  assert.deepEqual(replay.invocationIds, [f.invocations[0]!.invocationId])
+})
+
+for (const boundary of ['claim', 'inference_admitted', 'dispatch_started', 'usage_settled', 'terminal'] as RecoveryBoundary[]) {
+  dbTest(`a lost ${boundary} write acknowledgment survives a fresh API client without redispatch`, async t => {
+    const f = await recoveryFixture(t)
+    const campaign = await create(f)
+    const observed = observedRecoveryClient(f.first, { dropAcknowledgment: boundary })
+    await run(f, observed.prisma, campaign.campaignId).catch(() => undefined)
+    assert.equal(observed.dropped, true, 'the intended committed write was reached')
+    const saved = await f.second.toolGroupEvaluationAttempt.findFirstOrThrow({ where: { campaignId: campaign.campaignId } })
+    const restarted = new PrismaClient()
+    t.after(() => restarted.$disconnect())
+    const restartedDeps = f.deps(restarted)
+    restartedDeps.sourceRevision = 'restarted-runtime-revision'
+    restartedDeps.ledgerIdentity = null
+    restartedDeps.suites = undefined
+    restartedDeps.assertCampaignSpendReady = undefined
+    const beforeCalls = f.calls.length
+    const read = await runToolGroupEvaluationCampaignTrial(restartedDeps, f.actor, campaign.campaignId,
+      { trialId: f.selector.trialId })
+    assert.equal(read.attemptId, saved.id)
+    assert.equal(read.state, boundary === 'terminal' ? 'completed' : boundary === 'claim' ? 'running_or_unknown' : 'unknown')
+    assert.equal(f.calls.length, beforeCalls)
+    assert.equal(beforeCalls, boundary === 'usage_settled' || boundary === 'terminal' ? 1 : 0)
+    assert.deepEqual(await restarted.toolGroupEvaluationAttempt.findUnique({ where: { id: saved.id } }), saved)
+  })
+}
+
+dbTest('response loss after dispatch preserves uncertainty and cannot be reclaimed by an old timestamp', async t => {
+  const f = await recoveryFixture(t)
+  const campaign = await create(f)
+  f.control.providerResponseLost = true
+  const first = await run(f, f.first, campaign.campaignId)
+  assert.equal(first.state, 'unknown')
+  assert.equal(first.meteringStatus, 'unknown')
+  assert.equal(f.calls.length, 1)
+  // A local fixture date simulates a claim left by a stopped process, without waiting for a clock horizon.
+  await f.first.toolGroupEvaluationAttempt.update({ where: { id: first.attemptId }, data: { startedAt: new Date(0) } })
+  f.control.providerResponseLost = false
+  const saved = await f.second.toolGroupEvaluationAttempt.findUniqueOrThrow({ where: { id: first.attemptId } })
+  assert.equal((await run(f, f.second, campaign.campaignId)).attemptId, first.attemptId)
+  assert.equal(f.calls.length, 1)
+  assert.deepEqual(await f.second.toolGroupEvaluationAttempt.findUnique({ where: { id: first.attemptId } }), saved)
+})
+
+dbTest('a lost canonical usage-write acknowledgment keeps the persisted usage row but does not settle or redispatch', async t => {
+  const f = await recoveryFixture(t)
+  const campaign = await create(f)
+  const deps = f.deps(f.first)
+  deps.recordUsage = async (prisma, input) => {
+    await recordInferenceUsage(prisma, input)
+    throw new Error('Synthetic lost canonical usage acknowledgment')
+  }
+  const receipt = await runToolGroupEvaluationCampaignTrial(deps, f.actor, campaign.campaignId,
+    { trialId: f.selector.trialId })
+  assert.equal(receipt.state, 'unknown')
+  assert.equal(receipt.meteringStatus, 'unknown')
+  assert.equal(f.calls.length, 1)
+  const local = await f.second.tokenLedgerEvent.findUniqueOrThrow({
+    where: { inferenceInvocationId: f.invocations[0]!.invocationId },
+  })
+  assert.equal(local.teamId, f.scope.teamId)
+  assert.equal(local.provider, 'alibaba')
+  assert.equal(local.requestId, f.calls[0]!.requestId)
+  assert.equal((await run(f, f.second, campaign.campaignId)).attemptId, receipt.attemptId)
+  assert.equal(f.calls.length, 1)
+  assert.equal(await f.second.tokenLedgerEvent.count({ where: { organizationId: f.scope.organizationId } }), 1)
+})
+
+dbTest('campaign identity cannot bypass expenditure refusal at creation, claim or final dispatch admission', async t => {
+  const f = await recoveryFixture(t)
+  const campaign = await create(f)
+  const blocked = () => { throw new ToolGroupEvaluationError('FIXTURE_CANONICAL_SPEND_UNRESOLVED', 'Unresolved expenditure.', 409) }
+  f.control.spendReady = async () => blocked()
+  await assert.rejects(createToolGroupEvaluationCampaign(f.deps(f.second), f.actor, {
+    suiteId: 'core-v1', lineage: { kind: 'campaign', campaignId: campaign.campaignId }, trialIds: [f.selector.trialId],
+  }), { code: 'FIXTURE_CANONICAL_SPEND_UNRESOLVED' })
+  await assert.rejects(run(f, f.second, campaign.campaignId), { code: 'FIXTURE_CANONICAL_SPEND_UNRESOLVED' })
+  assert.equal(await f.second.toolGroupEvaluationAttempt.count({ where: { campaignId: campaign.campaignId } }), 0)
+  const admitted = deferred(), resume = deferred()
+  const observed = observedRecoveryClient(f.first, { pause: { boundary: 'claim',
+    entered: admitted.resolve, release: resume.promise } })
+  f.control.spendReady = async () => {}
+  const running = run(f, observed.prisma, campaign.campaignId)
+  void running.catch(() => {})
+  try { await within(admitted.promise); f.control.spendReady = async () => blocked() } finally { resume.resolve() }
+  const held = await running
+  assert.equal(held.state, 'failed')
+  assert.equal(held.failureCode, 'FIXTURE_CANONICAL_SPEND_UNRESOLVED')
+  assert.equal(f.calls.length, 0)
+  assert.ok(!held.journal.some(event => (event as { type: string }).type === 'dispatch_started'))
+})
+
+dbTest('all 936 legacy selector receipts remain byte-for-byte unchanged through readback and campaign refusal', async t => {
+  const f = await recoveryFixture(t)
+  assert.equal(f.selectors.length, 936)
+  await f.first.toolGroupEvaluationTrial.createMany({ data: f.selectors.map((selector, index) => ({
+    ...f.scope, ...selector, sourceRevision: 'immutable-legacy-fixture', state: index < 6 ? 'unknown' : 'completed',
+    meteringStatus: index < 6 ? 'unknown' : 'recorded', journal: [], result: { fixtureOrdinal: index },
+    invocationIds: [`legacy-invocation-${index}`], usageEventIds: [randomUUID()],
+  })) })
+  const readAll = () => f.second.toolGroupEvaluationTrial.findMany({ where: f.scope, orderBy: { trialId: 'asc' } })
+  const before = JSON.stringify(await readAll())
+  for (const selector of f.selectors) {
+    const receipt = await runToolGroupEvaluation(f.deps(f.first), f.actor, selector)
+    assert.equal(receipt.selector.trialId, selector.trialId)
+  }
+  await getToolGroupEvaluationResult(f.deps(f.second), f.actor, f.selector.trialId)
+  f.control.spendReady = async () => {
+    throw new ToolGroupEvaluationError('FIXTURE_CANONICAL_SPEND_UNRESOLVED', 'Unresolved legacy expenditure.', 409)
+  }
+  await assert.rejects(createToolGroupEvaluationCampaign(f.deps(f.second), f.actor, { suiteId: 'core-v1',
+    lineage: { kind: 'legacy-bank', bankHash: f.selector.bankHash }, trialIds: [f.selector.trialId] }),
+  { code: 'FIXTURE_CANONICAL_SPEND_UNRESOLVED' })
+  assert.equal(JSON.stringify(await readAll()), before)
+  assert.equal(f.calls.length, 0)
+})
