@@ -109,6 +109,7 @@ test('wrong-namespace reference metadata retains DeepCRM team provenance on a re
   assert.equal(result.success, false)
   const sink = createConsumedSourceSink()
   await recordMcpGuidePageSources({} as never, sink, [{ exposedName: 'crm_read', instanceId: 'crm',
-    scopeType: 'team', scopeId: 'team-1', deepCrm: { role: 'tool' } } as McpToolEntry], result.output, room)
+    scopeType: 'team', scopeId: 'team-1', deepCrm: { role: 'tool', access: 'standard', group: null } } as McpToolEntry],
+  result.output, room)
   assert.deepEqual(sink.list(), [{ scopeType: 'team', scopeId: 'team-1' }])
 })
