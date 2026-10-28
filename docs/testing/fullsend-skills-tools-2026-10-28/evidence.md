@@ -129,9 +129,10 @@ live UI evidence from the parent, separate from this collector's database proof.
 The saved record does not make the user journey a pass.
 
 The parent then opened the exact FullSend conversation URL in that same fresh
-tab successfully. This control narrows the failure to the returned unscoped
-document path and its team/session bootstrap, rather than a generally signed-out
-new tab.
+tab successfully. Clicking the saved-document link in the answer itself also
+opened the unscoped path and failed. This control narrows the failure to the
+returned document path and its team/session bootstrap, rather than a generally
+signed-out new tab. DS01's complete journey is therefore confirmed partial.
 
 ### DS02-B-R1: saved packaging spreadsheet
 
@@ -167,7 +168,7 @@ saved sheet, row formulas, grand total and supplied-data attribution.
 
 ### DS09-B-R1: support-desk setup guidance
 
-**RUNNING**, not a pass. Thread `a6c83e32-9e4d-4246-92f7-2bcf3fa17e6f`, run
+**PARTIAL pending receipt readback.** Thread `a6c83e32-9e4d-4246-92f7-2bcf3fa17e6f`, run
 `e5f2fc20-1cc4-46d1-875c-774e8cc54a9f`, was created at
 `2026-10-28T07:57:05.763Z` and started at `08:02:13.718Z`.
 
@@ -178,9 +179,56 @@ run for the thread. The transport retry did not create a duplicate. It is
 recorded separately from model behavior.
 
 At `08:02:50.422Z`, the agent spontaneously called `skills_list` successfully.
-This establishes a discovery attempt, not a completed skill workflow. Business
-tool result bodies and existing customer conversation content were excluded
-from this collector's reads.
+The parent later observed a terminal answer claiming no published support-desk
+guide exists, despite the preflight's published `clients` and `setup-clients`
+guides. The answer also linked unscoped settings paths. Exact catalogue query,
+result, follow-up searches and skill reads must be inspected before attributing
+that statement to a model discovery failure or a retrieval failure. A successful
+`skills_list` receipt alone establishes only that a discovery call ran.
+
+The source implementation matches a supplied skill query as one
+case-insensitive substring against published name/description; an omitted query
+lists the eligible catalogue. That is a mechanism relevant to the hypothesis,
+not proof of what this run asked for. Business tool result bodies and existing
+customer conversation content were excluded from this collector's reads.
+
+## Evidence access interruption and approved prerequisites
+
+After the successful preflight and first two completed-run captures, new SSH
+sessions began timing out during banner exchange. One existing-trust jump-host
+attempt also timed out. Empty failed-capture files were removed; they are not
+treated as zero-row results. The parent was notified and requested no further
+SSH reads until the next confirmation checkpoint.
+
+At that point Ledger public readiness still returned HTTP 200 in 0.194 seconds,
+and an unauthenticated `/api/services` request returned HTTP 401 in 0.327 seconds.
+Those checks prove responsive public endpoints, not successful authenticated
+service-catalogue loading. The parent observed that catalogue request remain
+pending and then show “Catalog unavailable”. Source review found that the route
+loads all service catalogue parts and waits for month/day spend aggregates;
+the client fetch has no explicit deadline. The precise failing phase was not
+identified, and no service was restarted or reconfigured to hide the failure.
+
+The user approved two exact model additions. The reviewed canonical mutations
+are changes to the existing active key `tk_98ffbd0b_95b4` in project `prj_generic`
+(Generic), named `nessie-runtime-recovery-2026-08-13`:
+
+1. Preserve Alibaba's 64 existing model names and its `chat/completions`
+   endpoint, adding only `qwen3.8-27b`.
+2. Preserve Vercel's `typesafe-ai/jev` model and `evaluate` endpoint, adding
+   `anthropic/claude-haiku-5.5` and `chat/completions`.
+
+Both service daily caps were null and must remain unchanged. Every other
+service grant, key identity, funding policy and network rule must be preserved.
+The existing evaluation endpoint compatibility checks prevent Jev from becoming
+chat and Haiku from becoming a Jev evaluation merely because the two sets share
+one service scope.
+
+The evidence collector found no configured administrative MCP/operator key and
+did not create one or export session credentials. The parent obtained a real
+Ledger SSO session and is reviewing canonical admin-tool proposals in that
+session. The grants remain awaiting independent saved-diff and audit-ID readback
+in this record; an approved proposal is not reported as an applied mutation.
 
 The sanitized invocation/tool record is `DS01-B-R1.jsonl`. Later cases remain
 unscored until their completed receipts and outputs are inspected.
