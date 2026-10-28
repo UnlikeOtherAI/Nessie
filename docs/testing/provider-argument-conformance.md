@@ -41,6 +41,8 @@ connector and splits UTF-8 bytes independently of SSE frames.
   bank. The callback and its configuration never enter the request JSON.
 - Content and reasoning survive frames that also carry tool arguments.
 - Explicit `{}` succeeds. An initial empty fragment followed by `{}` succeeds.
+  An announcement without an argument field followed by `{}` also succeeds;
+  the capture still marks that announcement's field as absent.
   A completed empty string and an absent argument field fail separately. There
   is no inferred empty-argument convention.
 - Invalid JSON, non-string argument fields and JSON scalar, array and null

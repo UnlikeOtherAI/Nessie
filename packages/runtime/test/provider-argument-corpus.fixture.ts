@@ -10,6 +10,7 @@ export type ScriptedArgumentCase = {
     accepted: true
     calls: ProviderToolCall[]
     rawArguments: Record<number, string>
+    fragmentPresence?: boolean[]
     outputText: string
     reasoningText?: string
     finishReason: 'tool-call' | 'stop'
@@ -83,6 +84,11 @@ export const scriptedAcceptedArguments: ScriptedArgumentCase[] = [
   accepted('empty-fragment-before-object', 'sse', sse(
     delta([call('')]), delta([{ index: 0, function: { arguments: '{}' } }]), finish(), usageFrame, '[DONE]',
   ), { calls: [readCall()], rawArguments: { 0: '{}' }, outputText: '', finishReason: 'tool-call', usage: expectedUsage }),
+  accepted('missing-announcement-arguments-before-object', 'sse', sse(
+    delta([{ index: 0, id: 'call-0', type: 'function', function: { name: 'fixture_read' } }]),
+    delta([{ index: 0, function: { arguments: '{}' } }]), finish(), usageFrame, '[DONE]',
+  ), { calls: [readCall()], rawArguments: { 0: '{}' }, fragmentPresence: [false, true],
+    outputText: '', finishReason: 'tool-call', usage: expectedUsage }),
   accepted('finish-and-usage-same-frame', 'sse', sse(delta([call('{}')]), {
     choices: [{ delta: {}, finish_reason: 'tool_call' }], usage: scriptedUsage,
   }, '[DONE]'), { calls: [readCall()], rawArguments: { 0: '{}' }, outputText: '',
