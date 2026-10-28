@@ -18,8 +18,8 @@ reuse another agent's database, build output or running service.
 | Runtime `test:provider-arguments` | Argument transport corpus, split/interleaved tool deltas, capture completeness/privacy, incomplete text streams, strict UTF-8 decoding, interrupted cached usage, and existing exact-route compatibility, reasoning and continuation wire fixtures |
 | Runtime `test:tool-groups` | Catalog load/search/dynamic/navigation contracts and typed Clients/social/newsletter scope schemas |
 | Worker `test:tool-groups` | Existing probe/matrix/catalog adapter checks, versioned scorer, held-out fixtures and shared suite factory; includes the focused TypeScript harness check |
-| API `test:tool-groups` | Existing routes/custody/storage/model tests, campaigns, compiled suites, runtime source provenance, exact Ledger receipt reads, usage evidence/reconciliation and security boundaries |
-| API `test:tool-group-recovery` | PostgreSQL response-loss/replica recovery and content-independent retention of the immutable evidence sidecar |
+| API `test:tool-groups` | Existing routes/custody/storage/model tests, campaigns, canonical finite-policy preparation, compiled suites, runtime source provenance, exact Ledger receipt reads, usage evidence/reconciliation and security boundaries |
+| API `test:tool-group-recovery` | PostgreSQL response-loss/replica recovery, immutable campaign funding origins and content-independent retention of the evidence sidecar |
 | `test:platform-skills` | Existing publication/policy/catalog/admission checks plus scripted worker behavior over PostgreSQL and personal-input security |
 | `test:todo-lifecycle` | Existing persistence/lifecycle checks plus exact title, ordered steps and pending To-do start contract |
 | Worker `test:tool-argument-contract` | Actual builtin/executor dispatch, both coercion suites, executor arguments/toolset and PostgreSQL filtered-read/negative-effect checks |
@@ -63,11 +63,15 @@ fresh paid readiness, even if an injected test spending hook would allow it.
 Saved attempt and legacy receipt readback remain available without new spending
 admission.
 
-Suite composition does not install a production spending hook. Canonical
-Ledger/UOA admission must independently account for applicable budgets and
-historical uncertainty. Until that gate is supplied, campaign creation and new
-dispatch remain closed. Deterministic readiness tests are not live admission,
-authoritative settlement or permission to issue paid calls.
+Campaign creation requires an explicit immutable CREDIT limit and prepares a
+canonical native policy through the existing UOA client. Readback and an
+explicit same-ID preparation action recover lost responses. Canonical
+Ledger/UOA admission still accounts for applicable budgets and historical
+uncertainty on each paid call. Missing authority, an unsupported provider cost
+bound or incomplete exposure holds execution. See
+[campaign funding](tool-group-campaign-funding.md). Deterministic readiness
+tests are not live admission, authoritative settlement or permission to issue
+paid calls.
 
 Focused results, candidate checks and later live acceptance remain separate.
 Record the actual host, source revision, database, passed/skipped counts and
