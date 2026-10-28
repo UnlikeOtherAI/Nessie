@@ -20,6 +20,12 @@ or provider call. The plan-only `eval:tool-group-matrix` export is described in
 `eval:tool-groups` command defaults to a plan; see
 [tool-group language evaluation](tool-group-language-evaluation.md).
 
+The same `test:tool-groups` task on API and admin checks the authenticated
+[fixed-bank transport](tool-group-evaluation-transport.md), durable scoped
+PostgreSQL claims, exact provider dialects, readback and render-free WebMCP
+registration. Export an exclusive migrated `DATABASE_URL`; live provider calls
+remain opt-in and are never part of this gate.
+
 Inbound SMS delivery, passive sender boundaries and automatic receipt recovery:
 `test:sms-inbox` through Turbo on team-admin, API and admin with an exclusive
 migrated `DATABASE_URL`; see [SMS inbox delivery](sms-inbox-delivery.md).
