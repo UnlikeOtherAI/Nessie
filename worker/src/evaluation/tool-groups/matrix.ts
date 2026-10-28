@@ -19,7 +19,10 @@ export type ToolGroupMatrixAdapter = {
 export type ToolGroupMatrixBatchResult = {
   mode: 'PLAN_ONLY' | 'EXECUTED'
   planned: ToolGroupTrialSelector[]
+  /** Selectors outside this bounded plan, not the number of accepted or successful trials. */
   remaining: number
+  /** Planned selectors without a terminal journal result, including an unresolved held attempt. */
+  uncompletedPlanned: number
   completed: Array<{ trialId: string; stop: ToolGroupTrialResult['stop']; replayed: boolean }>
   held: { trialId: string; reason: 'unknown_acceptance' | 'adapter_error' | 'receipt_mismatch'
     | 'provider_error' | 'model_mismatch' | 'provider_output_limit' } | null
@@ -63,7 +66,8 @@ export const runToolGroupEvaluationBatch = async (input: {
   }
   const planned = selectors.slice(0, limit).map(selector => ({ ...selector }))
   const output: ToolGroupMatrixBatchResult = { mode: input.execute ? 'EXECUTED' : 'PLAN_ONLY', planned,
-    remaining: Math.max(0, selectors.length - planned.length), completed: [], held: null,
+    remaining: Math.max(0, selectors.length - planned.length), uncompletedPlanned: planned.length,
+    completed: [], held: null,
     taskExecution: 'NOT_RUN', fullWorkerLoop: 'NOT_RUN', realHandlerExecution: 'NOT_RUN' }
   if (!input.execute) return output
   const { adapter, journal } = input
@@ -92,6 +96,7 @@ export const runToolGroupEvaluationBatch = async (input: {
     }
     if (claim.status === 'claimed') await journal.complete({ claimId: claim.claimId, result })
     output.completed.push({ trialId: selector.trialId, stop: result.stop, replayed: claim.status === 'completed' })
+    output.uncompletedPlanned = planned.length - output.completed.length
     if (['provider_error', 'model_mismatch', 'provider_output_limit'].includes(result.stop)) {
       const reason = result.stop as 'provider_error' | 'model_mismatch' | 'provider_output_limit'
       output.held = { trialId: selector.trialId, reason }

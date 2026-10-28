@@ -8,13 +8,14 @@ import { TOOL_GROUP_EVALUATION_SETTINGS, validateToolGroupTrialSelector,
 export type ToolGroupInvocationReceipt = Omit<InvocationRecord, 'metadata'>
 export type ToolGroupProviderFailure = { name: string; statusCode?: number; providerCode?: string }
 export type ToolGroupInferenceEvent = {
-  type: 'inference_started'; trialId: string; turn: number; requestId: string
+  type: 'inference_started'; executionId: string; trialId: string; turn: number; requestId: string
 } | {
-  type: 'inference_finished'; trialId: string; turn: number; requestId: string
+  type: 'inference_finished'; executionId: string; trialId: string; turn: number; requestId: string
   receipts: ToolGroupInvocationReceipt[]; failure: ToolGroupProviderFailure | null
 }
 export type ToolGroupTrialResult = Omit<Awaited<ReturnType<typeof probeGroup>>, 'invocations'> & {
   selector: ToolGroupTrialSelector
+  executionId: string
   configuredService: string
   configuredModel: string
   caseBankHash: string
@@ -52,10 +53,14 @@ const failedReceipt = (error: unknown): ToolGroupInvocationReceipt[] => {
  */
 export const evaluateToolGroupTrial = async (input: {
   selector: ToolGroupTrialSelector
+  executionId: string
   infer: ProbeInference
   recordEvent: (event: ToolGroupInferenceEvent) => Promise<void>
 }): Promise<ToolGroupTrialResult> => {
   const trial = validateToolGroupTrialSelector(input.selector)
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.executionId)) {
+    throw new Error('A server-owned persisted execution UUID is required.')
+  }
   if (typeof input.infer !== 'function' || typeof input.recordEvent !== 'function') {
     throw new Error('An authorized inference adapter and durable event journal are required.')
   }
@@ -75,8 +80,9 @@ export const evaluateToolGroupTrial = async (input: {
   const result = await probeGroup({ scenario, variant, expectedModel: trial.profile.modelName,
     maxTurns: TOOL_GROUP_EVALUATION_SETTINGS.maxTurns, infer: async request => {
       turn += 1
-      const requestId = `tool-group-${createHash('sha256').update(`${trial.trialId}:${turn}`).digest('hex')}`
-      const event = { trialId: trial.trialId, turn, requestId }
+      const namespace = `${input.executionId}:${trial.trialId}:${turn}`
+      const requestId = `tool-group-${createHash('sha256').update(namespace).digest('hex')}`
+      const event = { executionId: input.executionId, trialId: trial.trialId, turn, requestId }
       await write({ ...event, type: 'inference_started' })
       let answer
       try { answer = await input.infer({ ...request, requestId }) } catch (error) {
@@ -89,7 +95,8 @@ export const evaluateToolGroupTrial = async (input: {
       return answer
     } })
   if (journalFailed) throw journalFailure
-  return { ...result, selector: { ...input.selector }, configuredService: trial.profile.serviceId,
+  return { ...result, selector: { ...input.selector }, executionId: input.executionId,
+    configuredService: trial.profile.serviceId,
     configuredModel: trial.profile.modelName, caseBankHash: trial.caseBankHash, catalogueHash: trial.catalogueHash,
     requestedSettings: TOOL_GROUP_EVALUATION_SETTINGS,
     invocations: [...result.invocations.map(receipt), ...failedInvocations],

@@ -7,11 +7,12 @@ import { evaluateToolGroupTrial, getToolGroupEvaluationManifest, runToolGroupEva
   type ToolGroupTrialResult, type ToolGroupTrialSelector } from '../src/tool-groups.js'
 
 const selector = () => selectToolGroupTrials({ modelPreset: 'qwen3.8-27b', caseId: 'builtin-todos' })[0]!
+const executionId = '00000000-0000-4000-8000-000000000001'
 const answer = (selected: ToolGroupTrialSelector): InferenceResult => ({
   requestId: 'fixture', provider: 'openai-compatible',
   model: TOOL_GROUP_MODEL_PRESETS[selected.modelPreset].modelName, invocations: [], outputText: '', toolCalls: [],
 })
-const result = (selected: ToolGroupTrialSelector) => evaluateToolGroupTrial({ selector: selected,
+const result = (selected: ToolGroupTrialSelector) => evaluateToolGroupTrial({ selector: selected, executionId,
   infer: async () => answer(selected), recordEvent: async () => {} })
 
 class Journal implements ToolGroupMatrixJournal {
@@ -78,6 +79,7 @@ test('default batch plans one trial and does not touch even supplied adapters or
   assert.equal(planned.mode, 'PLAN_ONLY')
   assert.equal(planned.planned.length, 1)
   assert.equal(planned.remaining, 935)
+  assert.equal(planned.uncompletedPlanned, 1)
   assert.deepEqual(planned.completed, [])
   await assert.rejects(runToolGroupEvaluationBatch({ execute: true }), /authorized adapter/)
 })
@@ -87,7 +89,7 @@ test('inference waits for its start receipt and uses a stable request identity',
   const events: ToolGroupInferenceEvent[] = []
   const ids: string[] = []
   for (let repeat = 0; repeat < 2; repeat += 1) {
-    const evaluated = await evaluateToolGroupTrial({ selector: selected,
+    const evaluated = await evaluateToolGroupTrial({ selector: selected, executionId,
       recordEvent: async event => { events.push(event) },
       infer: async request => {
         const start = events.at(-1)
@@ -105,7 +107,7 @@ test('inference waits for its start receipt and uses a stable request identity',
 
 test('a failed event journal prevents inference and never becomes a provider failure result', async () => {
   let calls = 0
-  await assert.rejects(evaluateToolGroupTrial({ selector: selector(),
+  await assert.rejects(evaluateToolGroupTrial({ selector: selector(), executionId,
     recordEvent: async () => { throw new Error('journal unavailable') },
     infer: async () => { calls += 1; return answer(selector()) } }), /journal unavailable/)
   assert.equal(calls, 0)
@@ -117,7 +119,8 @@ test('provider failures retain sanitized failed invocation receipts and stop the
   const invocation: InvocationRecord = { invocationId: 'failed-invocation', requestId: 'failed-request',
     provider: 'openai-compatible', model: 'qwen3.8-27b', operationType: 'chat', usage: {}, latencyMs: 1,
     metadata: { credential: 'never-retain-this' } }
-  const failed = await evaluateToolGroupTrial({ selector: selected, recordEvent: async event => { events.push(event) },
+  const failed = await evaluateToolGroupTrial({ selector: selected, executionId,
+    recordEvent: async event => { events.push(event) },
     infer: async () => { throw Object.assign(new Error('never-retain-provider-body'),
       { statusCode: 400, providerCode: 'invalid_request', invocation }) } })
   assert.equal(failed.stop, 'provider_error')
@@ -135,6 +138,7 @@ test('provider failures retain sanitized failed invocation receipts and stop the
   const resumed = await runToolGroupEvaluationBatch(batch)
   assert.equal(calls, 1)
   assert.equal(first.held?.reason, 'provider_error')
+  assert.equal(first.uncompletedPlanned, 1)
   assert.equal(resumed.completed[0]?.replayed, true)
   assert.equal(resumed.held?.reason, 'provider_error')
 })
@@ -173,6 +177,44 @@ test('mismatched returned trial receipts are fenced rather than accepted as anot
     adapter: { execute: async () => wrong } })
   assert.equal(batch.held?.reason, 'receipt_mismatch')
   assert.deepEqual(batch.completed, [])
+})
+
+test('the same fixed selector uses separate provider request identities for different scoped claims', async () => {
+  const selected = selector()
+  const ids: string[] = []
+  const events: ToolGroupInferenceEvent[] = []
+  const executions = [executionId, '00000000-0000-4000-8000-000000000002']
+  for (const claimId of executions) {
+    const evaluated = await evaluateToolGroupTrial({ selector: selected, executionId: claimId,
+      recordEvent: async event => { events.push(event) }, infer: async request => {
+        ids.push(request.requestId!)
+        return answer(selected)
+      } })
+    assert.equal(evaluated.executionId, claimId)
+  }
+  assert.notEqual(ids[0], ids[1])
+  const recordedClaims = events.filter(event => event.type === 'inference_started').map(event => event.executionId)
+  assert.deepEqual(recordedClaims, executions)
+  await assert.rejects(evaluateToolGroupTrial({ selector: selected, executionId: 'client-selected',
+    recordEvent: async () => {}, infer: async () => { throw new Error('must not dispatch') } }), /execution UUID/)
+})
+
+test('one fixed trial cannot request more than eight turns or 16,384 output tokens', async () => {
+  const selected = selector()
+  let calls = 0
+  let tokens = 0
+  const evaluated = await evaluateToolGroupTrial({ selector: selected, executionId, recordEvent: async () => {},
+    infer: async request => {
+      calls += 1
+      tokens += request.maxOutputTokens ?? 0
+      assert.equal(request.reasoningEffort, 'medium')
+      return { ...answer(selected), toolCalls: [{ toolCallId: `catalog-${calls}`, toolName: 'tool_catalog',
+        arguments: { action: 'search', query: 'fixture search without a selected operation' } }] }
+    } })
+  assert.equal(calls, 8)
+  assert.equal(tokens, 16_384)
+  assert.equal(evaluated.stop, 'turn_limit')
+  assert.equal(evaluated.requestedSettings.maxTotalOutputTokens, tokens)
 })
 
 test('concurrent owners observe an unresolved claim without duplicate dispatch', async () => {
