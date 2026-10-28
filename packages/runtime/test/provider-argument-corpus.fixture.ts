@@ -18,7 +18,7 @@ export type ScriptedArgumentCase = {
   } | {
     accepted: false
     code: 'malformed_frame' | 'invalid_chunk' | 'invalid_tool_call' | 'missing_tool_identity'
-      | 'invalid_tool_arguments' | 'incomplete_tool_call'
+      | 'invalid_tool_arguments' | 'incomplete_tool_call' | 'incomplete_stream'
     usage?: InvocationUsage
     finishReason?: 'length'
   }
