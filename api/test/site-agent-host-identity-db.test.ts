@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import Fastify from 'fastify'
+import { registerSiteAgentEmbedRoutes } from '../src/routes/site-agent-embed.js'
 import { exportJWK, generateKeyPair, SignJWT } from 'jose'
 import type { HumanAuthorityAdmission, HumanAuthorityDecision, HumanAuthorityReceipt } from '@nessie/runtime'
 import { configureSiteAgentHostIdentity } from '../src/services/site-agent-host-authority.js'
@@ -27,7 +29,8 @@ const setup = async () => {
   sponsor.actionContext.uoaIdentity!.assuranceCredentialId = randomUUID()
   let admitted = true
   const decide = (): HumanAuthorityDecision => admitted ? { status: 'allowed', recheckBy: null,
-    entitlements: { kind: 'uoa', organizationId: sponsor.tenant.organizationId, userId: sponsor.actor.actorId, organizationRole: 'admin', teamIds: [sponsor.tenant.teamId!],
+    entitlements: { kind: 'uoa', organizationId: sponsor.tenant.organizationId, userId: sponsor.actor.actorId,
+      organizationRole: 'admin', teamIds: [sponsor.tenant.teamId!],
       teamRoles: { [sponsor.actionContext.uoaIdentity!.teamId]: 'admin' } } }
     : { status: 'denied', interactionRequired: true }
   const admission: HumanAuthorityAdmission = Object.assign(async () => decide(), {
@@ -119,4 +122,52 @@ dbTest('expiry, grant rotation and sponsor revocation fence outstanding handoffs
     await assert.rejects(answerSiteAgent(f.deps, actor, input), { code: 'SITE_AGENT_SCOPE_REQUIRED' })
     await assert.rejects(f.issue(), { code: 'SITE_AGENT_SCOPE_REQUIRED' })
   } finally { await f.close() }
+})
+
+
+dbTest('host HTTP routes use only one-use product admission and never fall back to a Nessie login', async () => {
+  const f = await setup()
+  const app = Fastify()
+  const frameOrigin = 'https://frame.example.test'
+  try {
+    type Deps = Parameters<typeof registerSiteAgentEmbedRoutes>[1]
+    registerSiteAgentEmbedRoutes(app, { prisma: f.prisma, humanAuthority: f.admission,
+      siteAgentFrameOrigin: frameOrigin, siteAgentPilot: null,
+      sharedModelClient: f.deps.modelClient as Deps['sharedModelClient'], ledgerIdentity: f.deps.ledgerIdentity,
+      config: { mode: 'hosted', model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' } } as Deps['config'],
+      requireActorContext: () => { throw new Error('A product visitor must not use ordinary Nessie authentication') },
+      requireUserActor: (_actor): _actor is Parameters<Deps['requireUserActor']>[0] & {
+        actor: { actorType: 'user'; actorId: string }
+      } => false,
+      isJsonContentType: (request) => request.headers['content-type']?.includes('application/json') ?? false,
+    })
+    const prefix = `/api/site-agent/host/${f.installation.publicId}`
+    const exchange = await app.inject({ method: 'POST', url: `${prefix}/handoff`,
+      payload: { assertion: await f.assertion() } })
+    assert.equal(exchange.statusCode, 200, exchange.body)
+    const headers = (token: string) => ({ origin: frameOrigin, 'x-nessie-site-origin': ORIGIN,
+      'x-nessie-site-handoff': token })
+    const config = await app.inject({ method: 'POST', url: `${prefix}/config`, payload: {},
+      headers: headers(exchange.json().data.token) })
+    assert.equal(config.statusCode, 200, config.body)
+    assert.equal(config.json().data.canTeach, false)
+    assert.equal(config.json().data.hostIdentity, true)
+    const replay = await app.inject({ method: 'POST', url: `${prefix}/config`, payload: {},
+      headers: headers(exchange.json().data.token) })
+    assert.equal(replay.statusCode, 403, replay.body)
+    const input = f.input(); input.page.routeTemplate = '/'
+    const chat = await app.inject({ method: 'POST', url: `${prefix}/chat`, payload: input,
+      headers: headers((await f.issue()).token) })
+    assert.equal(chat.statusCode, 200, chat.body)
+    assert.equal(chat.json().data.canTeach, false)
+    const stale = (await f.issue()).token
+    await configureSiteAgentHostIdentity(f.prisma, f.admission, f.sponsor, f.installation.id,
+      { publicKey: f.publicKey, externalTenantRef: f.tenant, enabled: false })
+    const disabled = await app.inject({ method: 'POST', url: `${prefix}/config`, payload: {}, headers: headers(stale) })
+    assert.equal(disabled.statusCode, 403, disabled.body)
+    const bootstrap = await app.inject({ url: `/api/site-agent/installations/${f.installation.publicId}`
+      + `/bootstrap?origin=${encodeURIComponent(ORIGIN)}`, headers: { origin: ORIGIN } })
+    assert.equal(bootstrap.statusCode, 200, bootstrap.body)
+    assert.equal(bootstrap.json().data.hostIdentity, true, 'disabled sponsorship must keep the host-only frame mode')
+  } finally { await app.close(); await f.close() }
 })
