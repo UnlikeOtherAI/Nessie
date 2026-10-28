@@ -81,6 +81,20 @@ when encountered on resume. A lost transport response remains unknown until
 the authoritative product receipt is reconciled; it is never automatically
 resubmitted. The journal's `complete` must persist before it resolves.
 
+`ToolGroupEvaluationResult` also accepts a minimal `transport_error` record:
+the fixed selector, scoped execution UUID and typed `transportFailure.stage`
+and `code`. Local authority, budget, capability, journal or usage faults can
+occur before a probe exists; they must not invent successful probe fields or
+be presented as model rejection. A full probe may retain `probeStop` and
+`probeProviderFailure` separately. The driver preserves the local failure and
+holds on it, including readback on resume. Any non-null usage uncertainty also
+holds the batch even when the raw probe ended normally. Normal probe results
+still require complete fixture, bank and catalog identity checks.
+
+An unrecognized runtime stop value holds as `unknown_stop`, is fenced in the
+journal and cannot advance or automatically redispatch. Unknown metering and
+local transport failures never count as successful model-selection evidence.
+
 Batch output `remaining` counts selectors outside the bounded plan.
 `uncompletedPlanned` counts planned selectors without a terminal journal result,
 including the held attempt. Neither count implies that selected trials ran or

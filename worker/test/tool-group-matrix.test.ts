@@ -6,8 +6,10 @@ import type { InferenceResult, InvocationRecord } from '@nessie/runtime'
 import { evaluateToolGroupTrial, getToolGroupEvaluationManifest, runToolGroupEvaluationBatch,
   selectToolGroupTrials, TOOL_GROUP_MODEL_PRESETS, validateToolGroupTrialSelector,
   type ToolGroupInferenceEvent, type ToolGroupMatrixClaim, type ToolGroupMatrixJournal,
-  type ToolGroupTrialResult, type ToolGroupTrialSelector } from '../src/tool-groups.js'
-import { fingerprintToolGroupFixtureSetup, getToolGroupFixtureSetup } from '../src/evaluation/tool-groups/fixture-setup.js'
+  type ToolGroupTrialResult, type ToolGroupTrialSelector, type ToolGroupEvaluationResult,
+  type ToolGroupTransportErrorResult } from '../src/tool-groups.js'
+import { fingerprintToolGroupFixtureSetup,
+  getToolGroupFixtureSetup } from '../src/evaluation/tool-groups/fixture-setup.js'
 import { toolGroupEvaluationBankHash } from '../src/evaluation/tool-groups/manifest.js'
 
 const selector = () => selectToolGroupTrials({ modelPreset: 'qwen3.8-27b', caseId: 'builtin-todos' })[0]!
@@ -28,7 +30,7 @@ class Journal implements ToolGroupMatrixJournal {
     this.entries.set(selected.trialId, { status: 'unknown' })
     return { status: 'claimed', claimId: selected.trialId }
   }
-  async complete(input: { claimId: string; result: ToolGroupTrialResult }) {
+  async complete(input: { claimId: string; result: ToolGroupEvaluationResult }) {
     assert.equal(input.claimId, input.result.selector.trialId)
     this.entries.set(input.claimId, { status: 'completed', result: input.result })
   }
@@ -282,5 +284,68 @@ test('concurrent owners observe an unresolved claim without duplicate dispatch',
   assert.equal(second.held?.reason, 'unknown_acceptance')
   release!()
   assert.equal((await first).completed.length, 1)
+  assert.equal(calls, 1)
+})
+
+test('a minimal local transport failure is retained and fences both the batch and resume', async () => {
+  const selected = selector()
+  const failed: ToolGroupTransportErrorResult = { selector: selected, executionId, stop: 'transport_error',
+    transportFailure: { stage: 'authority', code: 'EVALUATION_AUTHORITY_UNSETTLED' } }
+  const journal = new Journal()
+  let calls = 0
+  const input = { selectors: selectToolGroupTrials({ modelPreset: selected.modelPreset,
+    caseId: selected.caseId, variantId: selected.variantId }), limit: 2, execute: true, journal,
+    adapter: { execute: async () => { calls += 1; return failed } } }
+  const first = await runToolGroupEvaluationBatch(input)
+  const resumed = await runToolGroupEvaluationBatch(input)
+  assert.equal(calls, 1)
+  assert.equal(first.held?.reason, 'transport_error')
+  assert.deepEqual(first.held?.transportFailure, failed.transportFailure)
+  assert.equal(first.completed[0]?.stop, 'transport_error')
+  assert.equal(first.uncompletedPlanned, 1)
+  assert.equal(resumed.held?.reason, 'transport_error')
+  assert.equal(resumed.completed[0]?.replayed, true)
+  const saved = journal.entries.get(selected.trialId)
+  assert.equal(saved?.status, 'completed')
+  assert.equal(saved?.status === 'completed' && Object.hasOwn(saved.result, 'caseId'), false)
+})
+
+test('unknown metering retains a selected operation as diagnostic while fencing resume', async () => {
+  const selected = selector()
+  let turn = 0
+  const evaluated = await evaluateToolGroupTrial({ selector: selected, executionId, recordEvent: async () => {},
+    infer: async () => ({ ...answer(selected), toolCalls: [++turn === 1
+      ? { toolCallId: 'load', toolName: 'tool_catalog', arguments: { action: 'load', operationIds: ['todo_start'] } }
+      : { toolCallId: 'selected', toolName: 'todo_start', arguments: {} }] }) })
+  assert.equal(evaluated.targetOperationSelected, true)
+  const uncertain: ToolGroupEvaluationResult = { ...evaluated,
+    usageUncertainty: { stage: 'usage', code: 'EVALUATION_USAGE_UNSETTLED' } }
+  const journal = new Journal()
+  let calls = 0
+  const input = { selectors: [selected], execute: true, journal,
+    adapter: { execute: async () => { calls += 1; return uncertain } } }
+  const first = await runToolGroupEvaluationBatch(input)
+  assert.equal(first.completed[0]?.stop, 'operation_selected')
+  assert.equal(first.held?.reason, 'transport_error')
+  assert.equal(first.held?.transportFailure?.stage, 'usage')
+  assert.equal((await runToolGroupEvaluationBatch(input)).held?.reason, 'transport_error')
+  assert.equal(calls, 1)
+})
+
+test('an unknown terminal stop cannot advance the batch or redispatch when resumed', async () => {
+  const selected = selector()
+  const evaluated = await result(selected)
+  const unknown = { ...evaluated, stop: 'future_unreviewed_stop' } as unknown as ToolGroupEvaluationResult
+  const journal = new Journal()
+  let calls = 0
+  const input = { selectors: selectToolGroupTrials({ modelPreset: selected.modelPreset,
+    caseId: selected.caseId, variantId: selected.variantId }), limit: 2, execute: true, journal,
+    adapter: { execute: async () => { calls += 1; return unknown } } }
+  const first = await runToolGroupEvaluationBatch(input)
+  assert.equal(first.held?.reason, 'unknown_stop')
+  assert.equal(first.completed.length, 0)
+  assert.equal(first.uncompletedPlanned, 2)
+  assert.deepEqual(journal.unknownReasons, ['unknown_stop'])
+  assert.equal((await runToolGroupEvaluationBatch(input)).held?.reason, 'unknown_acceptance')
   assert.equal(calls, 1)
 })
