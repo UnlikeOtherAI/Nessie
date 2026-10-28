@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { ToolGroupEvaluationError } from './tool-group-evaluation-authority.js'
 import { toolGroupUsageEvidenceDigest, type ToolGroupUsageProof, type ToolGroupUsageReference,
@@ -6,7 +6,7 @@ import { toolGroupUsageEvidenceDigest, type ToolGroupUsageProof, type ToolGroupU
 
 type Scope = Pick<ToolGroupUsageTarget, 'organizationId' | 'teamId' | 'createdByUserId'>
 type Client = PrismaClient | Prisma.TransactionClient
-export const TOOL_GROUP_USAGE_EVIDENCE_SOURCE = 'ledger_operator_snapshot_v1' as const
+export const TOOL_GROUP_USAGE_EVIDENCE_SOURCE = 'ledger_operational_receipt_v1' as const
 
 const object = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
@@ -59,6 +59,20 @@ export const appendToolGroupUsageEvidence = async (prisma: PrismaClient, input: 
   source: typeof TOOL_GROUP_USAGE_EVIDENCE_SOURCE; observedAt: Date; auditRequestId: string
 }, audit = writeAuditEntryInTransaction) => prisma.$transaction(async tx => {
   const { target, proof } = input
+  const parentTable = target.legacyTrialId
+    ? Prisma.sql`tool_group_evaluation_trials` : Prisma.sql`tool_group_evaluation_attempts`
+  // Retained scalar evidence has no content-parent FK. Lock the still-owned
+  // parent explicitly so deletion cannot race this final authorization read.
+  const parent = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT id FROM ${parentTable}
+    WHERE id = ${target.legacyTrialId ?? target.attemptId}::uuid
+      AND organization_id = ${target.organizationId}::uuid
+      AND team_id = ${target.teamId}::uuid AND created_by_user_id = ${target.createdByUserId}::uuid
+    FOR KEY SHARE
+  `)
+  if (parent.length !== 1) {
+    throw new ToolGroupEvaluationError('EVALUATION_USAGE_NOT_FOUND', 'The saved evaluation is no longer available.', 404)
+  }
   const current = await readToolGroupUsageTarget(tx, target, target, target.invocationId)
   if ((Object.keys(current) as Array<keyof ToolGroupUsageTarget>).some(key => current[key] !== target[key])
     || proof.invocationId !== target.invocationId
