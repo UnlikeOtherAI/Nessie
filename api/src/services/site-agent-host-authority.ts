@@ -63,7 +63,8 @@ export const prepareSiteAgentHostAuthorization = async (prisma: PrismaClient,
 }
 
 export const loadSiteAgentHostAuthority = async (input: { prisma: PrismaClient;
-  actor: AuthorizedActionContext; installationId: string; origin: string; humanAuthority?: HumanAuthorityAdmission }) => {
+  actor: AuthorizedActionContext; installationId: string; origin: string; humanAuthority?: HumanAuthorityAdmission
+}) => {
   const marker = input.actor.actionContext.siteAgentHost
   if (!marker) return hostIdentityDenied()
   const grant = await input.prisma.siteAgentHostAuthorization.findUnique({ where: { id: marker.authorizationId } })
@@ -77,7 +78,9 @@ export const loadSiteAgentHostAuthority = async (input: { prisma: PrismaClient;
     || input.actor.tenant.organizationId !== installation.organizationId
     || input.actor.tenant.teamId !== installation.teamId
     || billing?.userId !== sponsor.actor.actorId
-    || JSON.stringify(billing.uoaIdentity) !== JSON.stringify(sponsor.actionContext.uoaIdentity)) return hostIdentityDenied()
+    || JSON.stringify(billing.uoaIdentity) !== JSON.stringify(sponsor.actionContext.uoaIdentity)) {
+    return hostIdentityDenied()
+  }
   await input.prisma.$transaction(async (tx) => {
     await lockSiteAgentHostAuthorization(tx, grant.id)
     const current = await tx.siteAgentHostAuthorization.findUnique({ where: { id: grant.id } })

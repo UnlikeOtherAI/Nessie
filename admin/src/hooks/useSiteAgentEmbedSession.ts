@@ -26,7 +26,8 @@ export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | 
       const response = await fetch(`${getBaseUrl()}/api/site-agent/installations/${encodeURIComponent(publicId)}`
         + `/bootstrap?origin=${encodeURIComponent(hostOrigin)}`, { credentials: 'omit', signal: controller.signal })
       if (!response.ok) throw new Error('registration_unavailable')
-      const body = await response.json() as { data?: { hostOrigin?: string; frameOrigin?: string; hostIdentity?: boolean; assistantName?: string } }
+      const body = await response.json() as { data?: { hostOrigin?: string; frameOrigin?: string;
+        hostIdentity?: boolean; assistantName?: string } }
       if (body.data?.hostOrigin !== hostOrigin || body.data.frameOrigin !== window.location.origin) {
         throw new Error('registration_changed')
       }

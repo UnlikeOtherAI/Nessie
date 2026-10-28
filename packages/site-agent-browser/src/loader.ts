@@ -21,7 +21,9 @@ if (script instanceof HTMLScriptElement && script.isConnected && !window.NessieS
     if (mountId && !mount) return
     const handle = loadSiteAgentHost({ installationId, apiOrigin,
       ...(mount ? { mount } : {}),
-      onSessionChanged: () => script.dispatchEvent(new Event('site-agent-session-changed')),
+      onSessionChanged: () => {
+        handle.dispose(); script.dispatchEvent(new Event('site-agent-session-changed'))
+      },
       ...(sessionEndpoint ? { sessionEndpoint } : {}),
       ...(assistantName !== undefined ? { assistantName } : {}), launcher: launcher && !mount })
     const dispose = handle.dispose

@@ -36,7 +36,8 @@ export const sendSiteAgentFailure = (reply: FastifyReply, error: unknown) => {
 }
 export const siteAgentServiceFor = (deps: SiteAgentRouteDeps, pilot: SiteAgentPilotConfig | null,
   authorize?: typeof authorizeUoaRequest) => ({
-  humanAuthority: deps.humanAuthority, prisma: deps.prisma, modelClient: deps.sharedModelClient, ledgerIdentity: deps.ledgerIdentity, pilot,
+  humanAuthority: deps.humanAuthority, prisma: deps.prisma, modelClient: deps.sharedModelClient,
+  ledgerIdentity: deps.ledgerIdentity, pilot,
   ledgerRouted: isLedgerEndpoint(deps.config.model.baseUrl), decisionClient: deps.decisionClient, authorize,
 })
 
