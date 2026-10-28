@@ -2,5 +2,6 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": { "noEmit": true, "composite": false },
   "include": ["./**/*.ts", "../../test/tool-group-evaluation.test.ts", "../../test/tool-group-matrix.test.ts",
-    "../../test/tool-group-heldout.test.ts", "../../test/tool-group-suites.test.ts"]
+    "../../test/tool-group-heldout.test.ts", "../../test/tool-group-suites.test.ts",
+    "../../test/tool-group-scoring.test.ts"]
 }

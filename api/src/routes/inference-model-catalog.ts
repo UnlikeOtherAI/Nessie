@@ -33,6 +33,7 @@ import { createUoaBillingClient, UoaBillingError } from '../services/uoa-billing
 import { readModelCustomerPrices } from '../services/model-customer-pricing.js'
 import { registerToolGroupEvaluationRoutes } from './tool-group-evaluation.js'
 import type { ToolGroupEvaluationDeps } from '../services/tool-group-evaluation.js'
+import { getCompiledToolGroupEvaluationSuites } from '../services/tool-group-evaluation-compiled-suites.js'
 
 /**
  * The owner-facing model catalogue: what this deployment can run, what is
@@ -79,7 +80,8 @@ export const registerInferenceModelCatalogRoutes = (
 ): void => {
   const { config, ledgerIdentity, prisma, requireActorContext, requireOrgAdmin } = helpers
   const widenedPrisma = prisma as WidenedPrismaClient
-  registerToolGroupEvaluationRoutes(app, { ...helpers, sourceRevision: resolveRuntimeSourceRevision() })
+  registerToolGroupEvaluationRoutes(app, { ...helpers, sourceRevision: resolveRuntimeSourceRevision(),
+    suites: getCompiledToolGroupEvaluationSuites })
 
   const catalogueInput = async (actorContext: AuthorizedActionContext) => ({
     config,

@@ -147,13 +147,15 @@ an existing creator-private receipt; an unclaimed selector returns typed
 historical receipts remain unchanged.
 
 The campaign create body is strictly `{suiteId, trialIds, lineage}`. Suite IDs
-are `core-v1` (the unchanged 936 selectors) and `heldout-v1` (312 additional
+are `core-v1` (936 selectors over the original prompts) and `heldout-v1` (312 additional
 selectors). A plan contains at most 936 distinct IDs, all from its selected
 compiled suite. The server generates the campaign UUID and pins its bank,
 catalogue, rubric version/hash, exact models, settings and trusted runtime
 revision. No caller supplies prompts, source metadata, endpoints, execution
 namespaces, actors, teams, keys or funding settings. The server composition
-must supply the compiled suite definitions; missing definitions fail closed.
+supplies both compiled suites with the actual structural rubric version/hash;
+missing definitions fail closed. A changed catalog or rubric receives its new
+identity without rewriting historical claims or grades.
 
 `lineage: {kind: "initial"}` is allowed only when the selected team has no
 previous legacy or campaign history. Otherwise lineage names a legacy bank
@@ -163,6 +165,9 @@ it never resumes, replaces or releases its parent claim. Initial admission
 checks fresh human administrator authority, exact model availability, ordinary
 Ledger budgets and the required server-owned expenditure-readiness hook. A
 missing or refusing readiness hook creates no campaign or new paid claim.
+An absent or invalid trusted runtime revision also refuses fresh paid readiness
+before that hook, claim or provider dispatch. Revision provenance comes from the
+deployed server's `NESSIE_SOURCE_REVISION` resolution, never the request body.
 It must account for unresolved prior expenditure: invocation or local usage-row
 presence alone cannot establish settlement or make new expenditure permissible.
 

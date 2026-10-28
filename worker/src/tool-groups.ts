@@ -17,3 +17,10 @@ export { HELDOUT_CASES, HELDOUT_CASE_BANK_VERSION, HELDOUT_REPEATS,
   getToolGroupHeldOutCaseBankMetadata } from './evaluation/tool-groups/heldout/cases.js'
 export { CASES as TOOL_GROUP_CORE_CASES } from './evaluation/tool-groups/cases.js'
 export { getToolGroupFixtureSetup } from './evaluation/tool-groups/fixture-setup.js'
+export { TOOL_GROUP_RUBRIC_VERSION, TOOL_GROUP_RUBRIC_ALGORITHM, getToolGroupRubricMetadata,
+  getToolGroupScoringRules } from './evaluation/tool-groups/rubric.js'
+export { scoreToolGroupEvidence } from './evaluation/tool-groups/scoring.js'
+export type { ToolGroupRubricMetadata, ToolGroupScoringRule, ToolGroupScoringOperation,
+  ToolGroupScoringEvidence, ToolGroupScoreReport, ToolGroupCallScore, ToolGroupScore,
+  ToolGroupScoreStatus, ToolGroupScoreDimension, ToolGroupScoreReview,
+  ToolGroupArgumentExpectation } from './evaluation/tool-groups/scoring-types.js'
