@@ -10,6 +10,7 @@ import { executeClaimedToolGroupEvaluation } from './tool-group-evaluation-execu
 import { createEvaluationCampaign, readEvaluationCampaign, campaignRecord, attemptRecord,
   listEvaluationCampaigns,
   claimEvaluationAttempt, readEvaluationAttempt, writeEvaluationAttempt } from './tool-group-evaluation-campaign-store.js'
+import { hasPairedScriptedExposureAuthority } from './tool-group-campaign-exposure.js'
 import { requireCampaignRevision, prepareToolGroupEvaluationCampaign, campaignFundingContext,
   assertToolGroupCampaignSpendReady } from './tool-group-campaign-funding.js'
 
@@ -27,13 +28,14 @@ export const listToolGroupEvaluationSuites = async (deps: ToolGroupEvaluationDep
 export const getToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluationDeps,
   actor: AuthorizedActionContext, campaignId: string) => {
   const admitted = await authority(deps, actor)
-  return campaignRecord(await readEvaluationCampaign(deps.prisma, admitted.scope, campaignId))
+  return campaignRecord(await readEvaluationCampaign(deps.prisma, admitted.scope, campaignId),
+    hasPairedScriptedExposureAuthority(deps))
 }
 export const listToolGroupEvaluationCampaigns = async (deps: ToolGroupEvaluationDeps,
   actor: AuthorizedActionContext, received: unknown = {}) => {
   const query = ToolGroupEvaluationCampaignListQuerySchema.parse(received)
   const admitted = await authority(deps, actor)
-  return listEvaluationCampaigns(deps.prisma, admitted.scope, query)
+  return listEvaluationCampaigns(deps.prisma, admitted.scope, query, hasPairedScriptedExposureAuthority(deps))
 }
 export const createToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluationDeps,
   actor: AuthorizedActionContext, received: unknown) => {

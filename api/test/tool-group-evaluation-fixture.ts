@@ -7,6 +7,7 @@ import type { InferenceRequest, LedgerAttribution, LedgerInvocation, ModelProvid
   ProviderToolCall, ProviderProtocolCaptureEvent } from '@nessie/runtime'
 import { evaluateToolGroupTrial, validateToolGroupTrialSelector, getToolGroupEvaluationManifest } from '@nessie/worker/tool-groups'
 import { createToolGroupEvaluationCampaign, runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
+import { scriptedCampaignExposureContextHash, type ScriptedCampaignExposureAuthority } from '../src/services/tool-group-campaign-exposure.js'
 import type { CampaignFundingContext, CampaignPolicyReceipt } from '../src/services/tool-group-campaign-funding-types.js'
 import type { ToolGroupEvaluationSelector } from '@nessie/schemas'
 import type { ToolGroupEvaluationDeps } from '../src/services/tool-group-evaluation.js'
@@ -205,6 +206,7 @@ export const evaluationFixture = () => {
       }, close: () => { closed += 1 } } as never
     },
   }
+  deps.scriptedCampaignExposureAuthority = fixtureScriptedCampaignExposureAuthority(deps.createInference!, deps.campaignBudgetClient!)
   const selector = (preset = 'qwen3.8-27b') => {
     const trial = getToolGroupEvaluationManifest().trials.find(row => row.modelPreset === preset)!
     const { bankHash, caseId, variantId, modelPreset, repeat, trialId } = trial
@@ -250,4 +252,14 @@ export const fixtureCampaignPolicyReceipt = (context: CampaignFundingContext): C
   policyId: `cbp_${context.campaign.id}`, policyVersion: 1,
   rootLimitCredits: (context.rootCampaign.creditBudgetIntent as { limitCredits: string }).limitCredits,
   rootPolicyId: `cbp_${context.root.runId}`, rootPolicyVersion: 1,
+})
+
+
+/** Positive exposure decisions exist only in SCRIPTED fixtures paired with their synthetic inference adapter. */
+export const fixtureScriptedCampaignExposureAuthority = (
+  inference: NonNullable<ToolGroupEvaluationDeps['createInference']>,
+  budgetClient: NonNullable<ToolGroupEvaluationDeps['campaignBudgetClient']>,
+): ScriptedCampaignExposureAuthority => ({ kind: 'SCRIPTED', inference, budgetClient,
+  check: async context => ({ kind: 'SCRIPTED', fundingScope: 'SCRIPTED', requiredAtomicFence: 'SCRIPTED',
+    outcome: 'complete', contextHash: scriptedCampaignExposureContextHash(context) }),
 })

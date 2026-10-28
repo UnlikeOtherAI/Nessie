@@ -11,6 +11,7 @@ import { requireToolGroupEvaluationAuthority, ToolGroupEvaluationError,
   type toolGroupEvaluationScope } from './tool-group-evaluation-authority.js'
 import { evaluationJson } from './tool-group-evaluation-store.js'
 import { resolveRuntimeSourceRevision } from '../lib/runtime-source-revision.js'
+import { assertCampaignFundingExposure, isCampaignExposureHold, hasPairedScriptedExposureAuthority } from './tool-group-campaign-exposure.js'
 import type { CampaignFundingContext, CampaignPolicyReceipt } from './tool-group-campaign-funding-types.js'
 
 const fail = (code: string, message: string, status = 409): never => {
@@ -126,6 +127,23 @@ const readPolicies = async (deps: ToolGroupEvaluationDeps, context: CampaignFund
     return fail('EVALUATION_FUNDING_AUTHORITY_UNAVAILABLE', 'Canonical native credit authority is unavailable.', 503)
   }
 }
+/** The installed project-free dispatch contract rejects any active enforce/degrade project cap in this team. */
+const assertCampaignExposure = async (deps: ToolGroupEvaluationDeps, context: CampaignFundingContext) => {
+  // This inventory is diagnostic only. Its absence or evidence_complete flag never supplies exposure authority.
+  const inventory = await readPolicies(deps, context).catch(() => null)
+  if (inventory?.budgets.some(row => row.scope_type === 'project' && ['enforce', 'degrade'].includes(row.mode))) {
+    return fail('EVALUATION_PROJECT_FREE_ADMISSION_UNSUPPORTED',
+      'This project-free campaign is unsupported while the selected team has an enforced project cap.')
+  }
+  await assertCampaignFundingExposure(deps, context)
+}
+const retainExposureHold = async (deps: ToolGroupEvaluationDeps, context: CampaignFundingContext,
+  error: ToolGroupEvaluationError) => {
+  await deps.prisma.toolGroupEvaluationCampaign.updateMany({ where: { id: context.campaign.id,
+    organizationId: context.scope.organizationId, teamId: context.scope.teamId,
+    createdByUserId: context.scope.createdByUserId, fundingPreparationId: context.campaign.fundingPreparationId },
+  data: { fundingState: 'held', fundingFailureCode: error.code } })
+}
 const prepareCanonicalPolicy = async (deps: ToolGroupEvaluationDeps,
   context: CampaignFundingContext): Promise<CampaignPolicyReceipt> => {
   const client = nativeClient(deps), currentIdentity = identity(context)
@@ -139,10 +157,16 @@ const prepareCanonicalPolicy = async (deps: ToolGroupEvaluationDeps,
   let policy = exactPolicy(list, context)
   if (!policy) {
     // null is canonical create-if-absent. A concurrent existing policy causes a version conflict, never overwrite.
-    await client.put(currentIdentity, { product: 'nessie', organization_id: context.origin.uoaOrgId,
+    try { await client.put(currentIdentity, { product: 'nessie', organization_id: context.origin.uoaOrgId,
       team_id: context.origin.uoaTeamId, scope_type: 'run', scope_id: context.campaign.id,
       period: 'per_run', mode: 'enforce', limit_credits: creditLimit(context), warn_threshold_percent: 80,
       block_humans_when_over: true, degrade_model: null, degrade_provider: null, expected_version: null })
+    } catch (error) {
+      // A 409 race must never overwrite the competing policy. Read only to classify a confirmed conflict.
+      const after = await readPolicies(deps, context, client).catch(() => null)
+      if (after) exactPolicy(after, context)
+      throw error
+    }
     list = await readPolicies(deps, context, client)
     policy = exactPolicy(list, context)
   }
@@ -164,6 +188,7 @@ export const prepareToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluati
   } })
   if (claimed.count !== 1) return fail('EVALUATION_NOT_FOUND', 'This campaign is unavailable in your selected team.', 404)
   try {
+    await assertCampaignExposure(deps, context)
     const result = assertReceipt(context, await (deps.prepareCampaignFunding
       ? deps.prepareCampaignFunding(context) : prepareCanonicalPolicy(deps, context)))
     await deps.prisma.toolGroupEvaluationCampaign.updateMany({ where: { id: campaignId,
@@ -172,16 +197,23 @@ export const prepareToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluati
     } })
   } catch (error) {
     await deps.prisma.toolGroupEvaluationCampaign.updateMany({ where: { id: campaignId,
-      fundingPreparationId: preparationId }, data: { fundingState: 'unknown',
+      fundingPreparationId: preparationId }, data: { fundingState: isCampaignExposureHold(error)
+        || error instanceof ToolGroupEvaluationError && ['EVALUATION_FUNDING_POLICY_CONFLICT',
+          'EVALUATION_FUNDING_ROOT_CHANGED'].includes(error.code) ? 'held' : 'unknown',
       fundingFailureCode: error instanceof ToolGroupEvaluationError ? error.code : 'EVALUATION_FUNDING_UNCONFIRMED' } })
   }
-  return campaignRecord(await readEvaluationCampaign(deps.prisma, admitted.scope, campaignId))
+  return campaignRecord(await readEvaluationCampaign(deps.prisma, admitted.scope, campaignId),
+    hasPairedScriptedExposureAuthority(deps))
 }
 
 /** Canonical policy data covers every applicable funding scope; local rows never settle old obligations. */
 export const assertToolGroupCampaignSpendReady = async (deps: ToolGroupEvaluationDeps,
   context: CampaignFundingContext): Promise<CampaignPolicyReceipt> => {
   requireCampaignRevision(deps)
+  try { await assertCampaignExposure(deps, context) } catch (error) {
+    if (isCampaignExposureHold(error)) await retainExposureHold(deps, context, error)
+    throw error
+  }
   if (context.campaign.fundingState !== 'ready' || !context.policyReceipt) {
     return fail('EVALUATION_FUNDING_HELD', 'The campaign credit policy is not ready.', 402)
   }
@@ -205,6 +237,6 @@ export const assertToolGroupCampaignSpendReady = async (deps: ToolGroupEvaluatio
       return fail('EVALUATION_BUDGET_BLOCKED', 'The applicable canonical credit cap is exhausted.', 402)
     }
   }
-  // Fresh Ledger/UOA admission on the actual paid call remains the final authority for account-wide obligations.
+  // Generic paid admission alone does not prove complete funding exposure; the independent gate above is required.
   return current
 }

@@ -181,6 +181,14 @@ checks fresh human administrator authority, exact model availability, ordinary
 Ledger budgets and canonical finite-policy preparation/readiness. Unconfirmed
 preparation retains the admitted immutable metadata
 while refusing every new paid claim.
+The installed protocol has no independent complete funding-exposure fence.
+Production preparation, fresh attempts and turns stay held with
+`EVALUATION_EXPOSURE_AUTHORITY_UNAVAILABLE`; a new root policy or generic paid
+authorization cannot stand in for complete/bounded historical exposure. An
+active enforce/degrade project cap makes the project-free admission explicitly
+unsupported. No ambient project is inferred and no shared policy is created.
+Only explicitly paired SCRIPTED fixtures have a positive test authority.
+
 An absent or invalid trusted runtime revision also refuses fresh paid readiness
 before preparation, a new claim or provider dispatch. Revision provenance comes from the
 deployed server's `NESSIE_SOURCE_REVISION` resolution, never the request body.
@@ -212,8 +220,9 @@ their lineage; the client neither creates another experiment automatically nor
 assumes the newest summary is the lost request. After a lost trial response,
 read that campaign and trial's receipt. After a lost preparation response, read
 the saved campaign ID; an explicit same-ID preparation can reconcile its policy
-state. `ready` means canonical policy preparation, not provider acceptance or
-permission to bypass fresh Ledger/UOA admission. There is no automatic retry
+state. `ready` is available only in the current SCRIPTED positive fixtures. Production
+projects policy-ready records as held while independent exposure authority is
+unavailable; neither policy preparation nor provider authorization proves it. There is no automatic retry
 loop, timeout-based claim reset or caller-supplied settlement mutation.
 
 The shared bounded execution service records `inference_attempted`,
