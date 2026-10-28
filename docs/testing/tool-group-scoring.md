@@ -9,8 +9,9 @@ The machine-only entry point is
 [`scoreToolGroupEvidence`](../../worker/src/evaluation/tool-groups/scoring.ts).
 It consumes the retained proposals, the pre-adapter snapshot for each inference,
 the selected operation and final text. It never runs a handler, provider,
-browser, executor or worker. The public maintainer export and campaign wiring
-are separate integration steps.
+browser, executor or worker. The maintainer API exports it through
+`@nessie/worker/tool-groups`; server campaign composition pins the actual rubric
+metadata for both compiled suites.
 
 ## Freeze before inference
 

@@ -6,6 +6,12 @@ This evaluates catalog navigation and the first active operation choice; it
 never dispatches an application, connector or executor handler. Real handler
 execution and the full worker loop remain `NOT_RUN`.
 
+New experiments use server-composed `core-v1` and `heldout-v1` suites, with the
+actual [versioned structural rubric](tool-group-scoring.md) pinned separately
+from bank identity. The original 936 receipts and historical grades remain
+immutable. [Focused gates](agent-reliability-focused-gates.md) verify composition
+and readiness without paid inference.
+
 `@nessie/worker/tool-groups` exports `getToolGroupEvaluationManifest()`,
 `selectToolGroupTrials()`, `validateToolGroupTrialSelector()`,
 `evaluateToolGroupTrial()` and `runToolGroupEvaluationBatch()`. The fixed bank lives in
