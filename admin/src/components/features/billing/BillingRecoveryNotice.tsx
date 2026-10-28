@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { useUoaBillingCapability, useUoaBillingCredits } from '../../../facades/billing/hooks'
 import { rememberBillingReturn } from '../../../navigation/billing-return'
+import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Notice } from '../../primitives/Notice'
 import { BillingFundingRequest } from './BillingFundingRequest'
 
@@ -48,7 +49,10 @@ const EmbeddedFunding = () => {
   </>
 }
 
-/** The same credit refusal in a chat and in the Designer, with UOA-owned authority. */
+/**
+ * The same credit refusal in a chat and in the Designer, with UOA-owned authority. A billing manager in an App
+ * Store app is told only that credits ran out: adding them is a purchase, which those apps do not offer.
+ */
 export const BillingRecoveryNotice = ({ message, sms = false, unconfirmedSms = false, embedded = false }: {
   message?: string; sms?: boolean; unconfirmedSms?: boolean; embedded?: boolean
 } = {}) => {
@@ -71,7 +75,8 @@ export const BillingRecoveryNotice = ({ message, sms = false, unconfirmedSms = f
               {t('recovery.retry')}
             </button>
           </>
-        ) : !capability.data ? null : canManage && embedded ? <EmbeddedFunding /> : canManage ? (
+        ) : !capability.data ? null : canManage && isAppStoreApp() ? null
+          : canManage && embedded ? <EmbeddedFunding /> : canManage ? (
           <>
             {sms && <p>{t('recovery.smsManagerNext')}</p>}
             <Link className="admin-button admin-button-primary max-w-full whitespace-normal justify-self-start"

@@ -13,6 +13,9 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 # Direct downloads use Tauri's signed updater. Store and development builds do
 # not enable this feature, leaving the relevant store responsible for updates.
 direct-updater = ["dep:tauri-plugin-updater"]
+# The Mac App Store build. It tells the hosted admin it is an App Store app,
+# which then shows no purchases (App Store guideline 3.1.1).
+app-store = []
 
 [build-dependencies]
 tauri-build = { version = "2.6.2", features = [] }
