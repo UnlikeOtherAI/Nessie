@@ -38,7 +38,7 @@ dbTest('fresh-authorized wrong creators and teams cannot read or run another cam
 
 // Evidence is append-only and restricts deletion of its parent. Retain this
 // namespace until the exclusive disposable test database is removed as a whole.
-dbTest('overlapping reconciliation after a lost response appends one audited fact and leaves the attempt unknown', async t => {
+dbTest('overlapping reconciliation appends one audited fact and leaves the incomplete-usage attempt unknown', async t => {
   const f = await recoveryFixture(t, true)
   const campaign = await createToolGroupEvaluationCampaign(f.deps(f.first), f.actor,
     { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector.trialId] })
@@ -68,8 +68,10 @@ dbTest('overlapping reconciliation after a lost response appends one audited fac
   } }
   const reference = { attemptId: original.attemptId }
   const [left, right] = await Promise.all([
-    reconcileToolGroupUsageEvidence({ ...f.deps(f.first), usageEvidenceReader: reader }, f.actor, reference, invocationId),
-    reconcileToolGroupUsageEvidence({ ...f.deps(f.second), usageEvidenceReader: reader }, f.actor, reference, invocationId),
+    reconcileToolGroupUsageEvidence({ ...f.deps(f.first), usageEvidenceReader: reader },
+      f.actor, reference, invocationId),
+    reconcileToolGroupUsageEvidence({ ...f.deps(f.second), usageEvidenceReader: reader },
+      f.actor, reference, invocationId),
   ])
   assert.equal(barrier.arrivals, 2)
   assert.equal(Number(left.appended) + Number(right.appended), 1)

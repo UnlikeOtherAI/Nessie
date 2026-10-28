@@ -81,7 +81,9 @@ export const recoveryFixture = async (t: TestContext, preserveEvidence = false) 
   const identity = { organizationId: randomUUID(), teamId: randomUUID(), subject: randomUUID(), tokenVersion: 1,
     assuranceCredentialId: randomUUID() }
   const organization = await first.organization.create({ data: { externalOrgId: identity.organizationId } })
-  const project = await first.project.create({ data: { organizationId: organization.id, name: 'Evaluation recovery fixture' } })
+  const project = await first.project.create({ data: {
+    organizationId: organization.id, name: 'Evaluation recovery fixture',
+  } })
   const team = await first.team.create({ data: { projectId: project.id,
     externalOrgId: identity.organizationId, externalTeamId: identity.teamId } })
   const user = await first.user.create({ data: { uoaSub: identity.subject } })
@@ -170,7 +172,8 @@ export const recoveryFixture = async (t: TestContext, preserveEvidence = false) 
       const session = randomUUID()
       await first.authSession.create({ data: { id: session, userId: person.id } })
       await first.refreshToken.create({ data: { userId: person.id, familyId: randomUUID(), sessionId: session,
-        providerId: 'uoa', providerType: 'uoa', tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 3_600_000) } })
+        providerId: 'uoa', providerType: 'uoa', tokenHash: randomUUID(),
+        expiresAt: new Date(Date.now() + 3_600_000) } })
       other.actor.actorId = person.id
       other.actionContext.effectiveUserId = person.id
       other.actionContext.sessionId = session
@@ -185,5 +188,6 @@ export const recoveryFixture = async (t: TestContext, preserveEvidence = false) 
     }
     return other
   }
-  return { first, second, actor, scope, selector, selectors, deps, control, calls, signed, invocations, additionalActor }
+  return { first, second, actor, scope, selector, selectors, deps, control,
+    calls, signed, invocations, additionalActor }
 }
