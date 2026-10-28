@@ -56,7 +56,8 @@ export const evaluationFixture = () => {
       },
     },
     toolGroupEvaluationTrial: {
-      findFirst: async ({ where }: { where: Record<string, unknown> }) => legacyRows.find(row => matches(row, where)) ?? null,
+      findFirst: async ({ where }: { where: Record<string, unknown> }) =>
+        legacyRows.find(row => matches(row, where)) ?? null,
     },
     toolGroupEvaluationAttempt: {
       createMany: async ({ data, skipDuplicates }: { data: Array<{ organizationId: string; teamId: string;
@@ -73,7 +74,9 @@ export const evaluationFixture = () => {
         return { count: 1 }
       },
       findFirst: async ({ where }: { where: Record<string, unknown> }) => rows.find(row => matches(row, where)) ?? null,
-      updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Partial<ToolGroupEvaluationTrial> }) => {
+      updateMany: async ({ where, data }: {
+        where: Record<string, unknown>; data: Partial<ToolGroupEvaluationTrial>
+      }) => {
         if (failJournal && data.journal) throw new Error('Fixture journal write failed')
         const row = rows.find(candidate => matches(candidate, where))
         if (!row) return { count: 0 }

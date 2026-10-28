@@ -21,7 +21,8 @@ export const campaignRecord = (row: ToolGroupEvaluationCampaign) => {
 export const attemptRecord = (row: ToolGroupEvaluationAttempt) => ToolGroupEvaluationAttemptSchema.parse({
   campaignId: row.campaignId, attemptId: row.id, selector: row.selector,
   state: row.state === 'started' ? 'running_or_unknown' : row.state,
-  sourceRevision: row.sourceRevision, startedAt: row.startedAt.toISOString(), finishedAt: row.finishedAt?.toISOString() ?? null,
+  sourceRevision: row.sourceRevision, startedAt: row.startedAt.toISOString(),
+  finishedAt: row.finishedAt?.toISOString() ?? null,
   journal: row.journal, result: row.result, failureCode: row.failureCode, meteringStatus: row.meteringStatus,
   invocationIds: row.invocationIds, usageEventIds: row.usageEventIds,
 })
@@ -43,7 +44,10 @@ const validateLineage = async (db: Database, scope: Scope, lineage: ToolGroupEva
       throw new ToolGroupEvaluationError('EVALUATION_LINEAGE_REQUIRED', 'Choose the existing experiment as lineage.', 409)
     }
   } else if (lineage.kind === 'legacy-bank') {
-    if (!await db.toolGroupEvaluationTrial.findFirst({ where: { ...scopeColumns(scope), bankHash: lineage.bankHash } })) {
+    const parent = await db.toolGroupEvaluationTrial.findFirst({ where: {
+      ...scopeColumns(scope), bankHash: lineage.bankHash,
+    } })
+    if (!parent) {
       throw new ToolGroupEvaluationError('EVALUATION_NOT_FOUND', 'This lineage is unavailable in your selected team.', 404)
     }
   } else await readEvaluationCampaign(db, scope, lineage.campaignId)
