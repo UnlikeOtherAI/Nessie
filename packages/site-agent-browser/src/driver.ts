@@ -80,7 +80,9 @@ export const executeSiteCommand = async (
       }
       if (gesture === 'context') dispatch('contextmenu', 0)
       else {
-        dispatch('click', 1)
+        // A primary command is semantic activation, like HTMLElement.click().
+        // Press abstractions use detail=0 to distinguish it from an incomplete mouse gesture.
+        dispatch('click', gesture === 'primary' ? 0 : 1)
         if (gesture === 'double') {
           await Promise.resolve()
           if (signal?.aborted || !current() || !observer.contains(element)
