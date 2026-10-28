@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { ProviderHttpError } from '@nessie/runtime'
+import { ProviderHttpError, ProviderInvocationError, attributionFromActorContext, completeLedgerAttribution,
+  type LedgerInvocation } from '@nessie/runtime'
 import { getToolGroupEvaluationManifest, TOOL_GROUP_MODEL_PRESETS } from '@nessie/worker/tool-groups'
 import { ToolGroupEvaluationSelectorSchema, ToolGroupModelPresetSchema } from '@nessie/schemas'
 
@@ -38,15 +39,21 @@ for (const preset of Object.keys(TOOL_GROUP_MODEL_PRESETS) as Array<keyof typeof
     assert.equal(f.calls[0]!.reasoningEffort, 'medium')
     assert.deepEqual(f.calls[0]!.requestHeaders, { 'x-fixture-signed': 'yes' })
     assert.ok(f.signed.length >= 2)
+    const logicalUsage = completeLedgerAttribution(attributionFromActorContext(f.actor, {
+      systemComponent: 'tool-group-evaluation',
+    }))
     for (const usage of [...f.signed, ...f.usage]) {
       assert.equal(usage.userId, f.actor.actor.actorId)
       assert.equal(usage.teamId, f.actor.tenant.teamId)
       assert.equal(usage.organizationId, f.actor.tenant.organizationId)
-      assert.equal(usage.runId, null, 'an evaluation never forges a worker run')
+      assert.equal(usage.runId, logicalUsage.runId, 'normal system attribution does not create a worker Run row')
+      assert.equal(usage.agentId, logicalUsage.agentId)
       assert.deepEqual(usage.uoaIdentity, f.actor.actionContext.uoaIdentity)
     }
     assert.equal(result.usageEventIds.length, 1)
     assert.equal(result.invocationIds.length, 1)
+    assert.equal(f.persistedInvocations[0]!.provider, TOOL_GROUP_MODEL_PRESETS[preset].serviceId)
+    assert.equal(f.persistedInvocations[0]!.metadata!.connectorProvider, TOOL_GROUP_MODEL_PRESETS[preset].provider)
     assert.equal(result.sourceRevision, 'fixture-compiled-revision')
     assert.equal((result.result as { executionId: string }).executionId, f.rows[0]!.id)
     assert.equal((result.journal[0] as { executionId: string }).executionId, f.rows[0]!.id)
@@ -58,11 +65,13 @@ for (const preset of Object.keys(TOOL_GROUP_MODEL_PRESETS) as Array<keyof typeof
 test('a lost final response is read back without another model, signer or budget request', async () => {
   const f = evaluationFixture()
   const first = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
+  const signed = f.signed.length
   const replay = await runToolGroupEvaluation({ ...f.deps, ledgerIdentity: null,
     budget: async () => { throw new Error('A receipt must not depend on a new budget check') } }, f.actor, f.selector())
   assert.deepEqual(replay, first)
   assert.deepEqual(await getToolGroupEvaluationResult({ ...f.deps, ledgerIdentity: null }, f.actor, first.selector.trialId), first)
   assert.equal(f.calls.length, 1)
+  assert.equal(f.signed.length, signed)
 })
 
 test('parallel callers cannot take a started claim; it stays busy/unknown without redispatch', async () => {
@@ -122,6 +131,7 @@ test('a journal failure fences inference and remains unknown on replay', async (
   f.failJournal()
   const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
   assert.equal(result.state, 'unknown')
+  assert.equal((result.result as { transportFailure: { stage: string } }).transportFailure.stage, 'journal')
   assert.equal(f.calls.length, 0)
   assert.equal((await runToolGroupEvaluation(f.deps, f.actor, f.selector())).state, 'unknown')
   assert.equal(f.configs.length, 1)
@@ -133,6 +143,10 @@ test('session revocation between catalog turns prevents a second paid call', asy
   f.beforeAnswer(async () => { f.revoke() })
   const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
   assert.equal(result.state, 'failed')
+  assert.equal(result.failureCode, 'EVALUATION_SESSION_REQUIRED')
+  assert.equal((result.result as { failureStage: string }).failureStage, 'authority')
+  assert.equal((result.result as { stop: string }).stop, 'transport_error')
+  assert.equal((result.result as { providerFailure: unknown }).providerFailure, null)
   assert.equal(f.calls.length, 1)
   const finishes = result.journal.filter(event => (event as { type: string }).type === 'inference_finished')
   assert.equal(finishes.length, 2, 'the second turn records an authority refusal without a provider invocation')
@@ -142,11 +156,99 @@ test('a provider refusal gets one call, no fallback and a persisted final result
   const f = evaluationFixture()
   f.providerError(new ProviderHttpError('Fixture refusal', { statusCode: 429 }))
   const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
-  assert.equal(result.state, 'failed')
+  assert.equal(result.state, 'unknown', 'the provider refusal did not include a usage receipt')
   assert.equal((result.result as { stop: string }).stop, 'provider_error')
   assert.equal(f.calls.length, 1)
   assert.equal(f.configs.length, 1)
   assert.deepEqual(await runToolGroupEvaluation(f.deps, f.actor, f.selector()), result)
+  assert.equal(f.calls.length, 1)
+})
+
+for (const incomplete of [{}, { inputTokens: 80 }, { outputTokens: 3 }, { totalTokens: 83 }] as LedgerInvocation['usage'][]) {
+  test(`successful inference with incomplete usage ${JSON.stringify(incomplete)} retains rows and fences the next call`, async () => {
+    const f = evaluationFixture()
+    f.responseUsage(incomplete)
+    f.toolCalls([{ toolCallId: 'fixture-catalog', toolName: 'tool_catalog', arguments: { action: 'list' } }])
+    const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
+    assert.equal(result.state, 'unknown')
+    assert.equal(result.meteringStatus, 'unknown')
+    assert.equal(result.invocationIds.length, 1)
+    assert.equal(result.usageEventIds.length, 1, 'a canonical ledger row exists without proving settled usage')
+    assert.equal((result.result as { usageUncertainty: { code: string } }).usageUncertainty.code,
+      'EVALUATION_USAGE_INCOMPLETE')
+    assert.equal(f.calls.length, 1)
+  })
+}
+
+for (const preset of ['qwen3.8-27b', 'anthropic/claude-haiku-5.5'] as const) {
+  test(`${preset} HTTP 400 retains its typed provider refusal alongside unknown metering and exact service pricing`, async () => {
+    const f = evaluationFixture()
+    f.beforeAnswer(async () => {
+      f.providerError(new ProviderInvocationError('Fixture HTTP 400', {
+        invocationId: randomUUID(), requestId: f.calls[0]!.requestId!, provider: 'openai-compatible',
+        model: preset, operationType: 'chat', usage: {}, latencyMs: 1,
+      }, undefined, { statusCode: 400, providerCode: 'FixtureInvalidParameter' }))
+    })
+    const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector(preset))
+    assert.equal(result.state, 'unknown')
+    const outcome = result.result as { stop: string; providerFailure: { statusCode: number; providerCode: string };
+      usageUncertainty: { stage: string }; transportFailure: unknown }
+    assert.equal(outcome.stop, 'provider_error')
+    assert.equal(outcome.providerFailure.statusCode, 400)
+    assert.equal(outcome.providerFailure.providerCode, 'FixtureInvalidParameter')
+    assert.equal(outcome.transportFailure, null)
+    assert.equal(outcome.usageUncertainty.stage, 'usage')
+    assert.equal(result.failureCode, 'FixtureInvalidParameter')
+    assert.equal(f.persistedInvocations[0]!.provider, TOOL_GROUP_MODEL_PRESETS[preset].serviceId)
+    assert.equal(result.usageEventIds.length, 1)
+    assert.equal(f.calls.length, 1)
+  })
+}
+
+test('an interrupted stream retains its partial receipt, original failure and unknown acceptance without retry', async () => {
+  const f = evaluationFixture()
+  f.partialStream()
+  f.beforeAnswer(async () => {
+    f.providerError(new ProviderInvocationError('Fixture interrupted stream', {
+      invocationId: randomUUID(), requestId: f.calls[0]!.requestId!, provider: 'openai-compatible',
+      model: 'qwen3.8-27b', operationType: 'chat', usage: { inputTokens: 80 }, latencyMs: 1,
+    }, undefined, { statusCode: 502, providerCode: 'FixtureStreamInterrupted' }))
+  })
+  const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
+  assert.equal(result.state, 'unknown')
+  assert.equal(result.meteringStatus, 'unknown')
+  assert.equal(result.invocationIds.length, 1)
+  assert.equal(result.usageEventIds.length, 1)
+  assert.equal((result.result as { providerFailure: { providerCode: string } }).providerFailure.providerCode,
+    'FixtureStreamInterrupted')
+  assert.equal(f.calls.length, 1)
+})
+
+test('capability resolution failures are local transport failures, with no main inference or provider rejection', async () => {
+  const f = evaluationFixture()
+  f.failCapabilities()
+  const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
+  assert.equal(result.state, 'failed')
+  assert.equal(result.failureCode, 'EVALUATION_CAPABILITIES_UNAVAILABLE')
+  const outcome = result.result as { stop: string; failureStage: string; providerFailure: unknown }
+  assert.equal(outcome.stop, 'transport_error')
+  assert.equal(outcome.failureStage, 'capabilities')
+  assert.equal(outcome.providerFailure, null)
+  assert.equal(f.calls.length, 0)
+})
+
+test('a budget refusal after one catalog call retains its local stage and never reaches the provider again', async () => {
+  const f = evaluationFixture()
+  f.toolCalls([{ toolCallId: 'fixture-catalog', toolName: 'tool_catalog', arguments: { action: 'list' } }])
+  let checks = 0
+  f.deps.budget = async () => ++checks < 3 ? { action: 'allow' } : { action: 'block', reason: 'Fixture admission refusal' }
+  const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
+  assert.equal(result.state, 'failed')
+  assert.equal(result.failureCode, 'EVALUATION_BUDGET_BLOCKED')
+  const outcome = result.result as { failureStage: string; providerFailure: unknown; stop: string }
+  assert.equal(outcome.failureStage, 'budget')
+  assert.equal(outcome.stop, 'transport_error')
+  assert.equal(outcome.providerFailure, null)
   assert.equal(f.calls.length, 1)
 })
 

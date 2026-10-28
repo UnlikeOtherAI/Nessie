@@ -37,6 +37,10 @@ selected-team authority. UOA remains the authority for the person, organisation
 and exact team. Revocation, current admin standing, the selected team's external
 binding and live membership are checked again before each inference turn.
 Neither a request-supplied team nor an ambient project decides scope.
+The route receives the API instance's existing prepared `authorizeUoa` factory,
+including its encrypted assurance resolver. A modern session's captured
+`assuranceCredentialId` is preserved; missing, expired or mismatched custody is
+refused, without an unprepared global authorizer or a legacy/no-assurance fallback.
 
 New work also checks the canonical model selection/availability validator and
 the normal budget observer. Inference requires the configured Ledger origin
@@ -66,7 +70,14 @@ request IDs independently from the globally deterministic bank trial UUID.
 Each `inference_started` journal event is persisted before that call can run.
 Each finish event includes sanitized invocation receipts. The service invokes
 the canonical `recordInferenceUsage` writer and stores actual invocation IDs
-and local usage-event IDs. Missing usage is `unknown`, never zero or an estimate.
+and local usage-event IDs. Persisted usage names the exact Ledger service
+(`deepseek`, `alibaba`, `vercel`); the raw compiled dialect is retained separately
+as `metadata.connectorProvider`. The normal `completeLedgerAttribution` helper
+supplies logical system agent/run UUIDs without creating a worker `Run` row.
+Rows alone do not prove metering: complete nonnegative integer input and output
+counts and an uninterrupted result are required. Missing or partial counts,
+an interrupted stream, or an unconfirmed write remains `unknown`, with the
+original row and receipt IDs retained. Unknown usage is never zero or an estimate.
 A journal or metering failure fences further paid work.
 
 An existing `started` claim returns `running_or_unknown`, including after a
@@ -83,6 +94,14 @@ fixture result, not fabricated handler success. `sourceRevision` remains null
 when no trusted runtime revision is available; external deployment evidence
 must supply the active image revision independently. The bank hash always
 comes from the compiled manifest, never a cached browser literal.
+
+Local failures carry `transportFailure.stage/code` and a typed `failureCode`;
+their normalized result stop is `transport_error`, with the raw probe stop
+retained as `probeStop`. Authority, budget, capabilities, bounds and journal
+failures must not be counted as model/provider rejections. Usage uncertainty is
+a separate `usageUncertainty` sidecar: a genuine provider HTTP refusal and its
+structured code stay intact even when its usage is missing. `failureStage`
+distinguishes that main inference error from local admission or usage failures.
 
 Native registration is document-first and retires with the Models page/team
 client. It does not depend on the optional page-help pilot. Browsers without

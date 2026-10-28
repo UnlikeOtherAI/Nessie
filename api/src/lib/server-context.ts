@@ -400,6 +400,7 @@ export const createServerContext = () => {
     authSecret,
     encryptionKeyRing,
     uoaAssuranceResolver,
+    authorizeUoa,
     uoaReadDeps,
     humanAuthority,
     allowedCorsOrigins,
