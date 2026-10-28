@@ -38,7 +38,7 @@ const fixtureMembers = () => {
 export const discoveryMembers = (): CatalogOperation[] => fixtureMembers().operations
 
 export const discoveryInventory = () => {
-  const operations = discoveryMembers()
+  const { operations, guides } = fixtureMembers()
   const groups = new Map<string, { capabilityId: string; groupId?: string; operationIds: string[] }>()
   for (const operation of operations) {
     const key = JSON.stringify([operation.capabilityId, operation.groupId ?? null])
@@ -47,7 +47,7 @@ export const discoveryInventory = () => {
     row.operationIds.push(operation.descriptor.toolName)
     groups.set(key, row)
   }
-  return { fingerprint: createHash('sha256').update(JSON.stringify(operations)).digest('hex'),
+  return { fingerprint: createHash('sha256').update(JSON.stringify({ operations, guides })).digest('hex'),
     operationCount: operations.length, groups: [...groups.values()] }
 }
 
