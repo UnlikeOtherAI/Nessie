@@ -1806,6 +1806,7 @@ model Organization {
   // by 20260530170100_reinstate_inference_org_fkeys.
   inferenceProviders               InferenceProvider[]
   inferenceModels                  InferenceModel[]
+  toolGroupEvaluationTrials        ToolGroupEvaluationTrial[]
   inferenceCredentialBindings      InferenceCredentialBinding[]
   inferenceRoutingProfiles         InferenceRoutingProfile[]
   mcpCatalogEntries                McpCatalogEntry[]
@@ -3061,6 +3062,7 @@ model Team {
   outgoingResourceShares   ResourceShare[]           @relation("ResourceShareSourceTeam")
   incomingResourceShares   ResourceShare[]           @relation("ResourceShareRecipientTeam")
   inferenceModelAvailability TeamInferenceModelAvailability[]
+  toolGroupEvaluationTrials ToolGroupEvaluationTrial[]
   dashboardDataSources       DashboardDataSource[]
   enteredSessions            AuthSession[]             @relation("AuthSessionOrganizationWideTeam")
 
@@ -4584,6 +4586,36 @@ model OutcomeJobArtifact {
   @@unique([outcomeJobId, kind, resourceId])
   @@index([organizationId, resourceId])
   @@map("outcome_job_artifacts")
+}
+
+/// Product-owned evaluation receipts. No prompt, endpoint, credentials or copied identity/profile data.
+model ToolGroupEvaluationTrial {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  trialId         String   @map("trial_id") @db.Uuid
+  bankHash        String   @map("bank_hash")
+  caseId          String   @map("case_id")
+  variantId       String   @map("variant_id")
+  modelPreset     String   @map("model_preset")
+  repeat          Int
+  state           String   @default("started")
+  sourceRevision  String?  @map("source_revision")
+  journal         Json     @default("[]")
+  result          Json?
+  failureCode     String?  @map("failure_code")
+  meteringStatus  String   @default("not_recorded") @map("metering_status")
+  invocationIds   String[] @default([]) @map("invocation_ids")
+  usageEventIds   String[] @default([]) @map("usage_event_ids")
+  startedAt       DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz(6)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, teamId, trialId])
+  @@index([organizationId, teamId, createdByUserId, startedAt], map: "tool_group_evaluation_trials_owner_started_idx")
+  @@map("tool_group_evaluation_trials")
 }
 
 model InferenceProvider {
