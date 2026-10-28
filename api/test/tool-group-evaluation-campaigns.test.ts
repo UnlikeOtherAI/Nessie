@@ -92,3 +92,27 @@ test('legacy paid creation is retired while claimed records remain private immut
   assert.deepEqual(f.legacyRows[0], before)
   assert.equal(f.calls.length, 0)
 })
+
+
+test('synthetic protocol captures retain exact fragments under the server-owned attempt/request journal', async () => {
+  const f = evaluationFixture()
+  const campaign = await create(f)
+  f.protocolEvents([
+    { type: 'tool_fragment', sequence: 0, index: 0, idPresent: true, toolName: 'fixture_read',
+      argumentsPresent: true, argumentBytes: 2, argumentFragment: '{}', omitted: false },
+    { type: 'terminal', sequence: 1, transport: 'stream', done: true, usage: { inputTokens: 80, outputTokens: 3 },
+      outcome: 'complete', captureComplete: true, omittedEvents: 0 },
+  ])
+  const result = await runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
+    { trialId: f.selector().trialId })
+  const captures = result.journal.filter(row => (row as { type: string }).type === 'provider_protocol_capture')
+  assert.equal(captures.length, 2)
+  for (const capture of captures as Array<{ executionId: string; requestId: string; trialId: string }>) {
+    assert.equal(capture.executionId, result.attemptId)
+    assert.equal(capture.requestId, f.calls[0]!.requestId)
+    assert.equal(capture.trialId, f.selector().trialId)
+  }
+  assert.equal((result.result as { providerProtocolCapture: { status: string } }).providerProtocolCapture.status, 'complete')
+  assert.equal(f.calls[0]!.providerProtocolCapture!.bankSha256, campaign.bankHash)
+  assert.ok(!JSON.stringify(result).includes('onEvent'))
+})

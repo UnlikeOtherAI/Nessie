@@ -4,7 +4,7 @@ import type { ToolGroupEvaluationTrial, ToolGroupEvaluationCampaign } from '@pri
 import { ModelConfigSchema } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { InferenceRequest, LedgerAttribution, LedgerInvocation, ModelProviderConfig,
-  ProviderToolCall } from '@nessie/runtime'
+  ProviderToolCall, ProviderProtocolCaptureEvent } from '@nessie/runtime'
 import { evaluateToolGroupTrial, validateToolGroupTrialSelector, getToolGroupEvaluationManifest } from '@nessie/worker/tool-groups'
 import { createToolGroupEvaluationCampaign, runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
 import type { ToolGroupEvaluationSelector } from '@nessie/schemas'
@@ -27,6 +27,7 @@ export const evaluationFixture = () => {
   let revoked = false, available = true, failJournal = false, failUsage = false, closed = 0
   let providerError: Error | null = null
   let toolCalls: ProviderToolCall[] = []
+  let protocolEvents: ProviderProtocolCaptureEvent[] = []
   let responseUsage: LedgerInvocation['usage'] = { inputTokens: 80, outputTokens: 3 }
   let partialStream = false
   let failedCapabilities = false
@@ -133,6 +134,7 @@ export const evaluationFixture = () => {
         assert.equal(rows.length, 1, 'claim exists before provider transport')
         assert.equal((rows[0]!.journal as Array<{ type: string }>).at(-1)!.type, 'dispatch_started')
         calls.push(request)
+        for (const event of protocolEvents) request.providerProtocolCapture?.onEvent(event)
         await beforeAnswer?.()
         if (partialStream) yield { type: 'text_delta', text: 'partial fixture response' }
         if (providerError) throw providerError
@@ -154,6 +156,7 @@ export const evaluationFixture = () => {
     failJournal: () => { failJournal = true }, failUsage: () => { failUsage = true },
     providerError: (error: Error) => { providerError = error },
     toolCalls: (value: ProviderToolCall[]) => { toolCalls = value },
+    protocolEvents: (value: ProviderProtocolCaptureEvent[]) => { protocolEvents = value },
     responseUsage: (value: LedgerInvocation['usage']) => { responseUsage = value },
     partialStream: () => { partialStream = true },
     failCapabilities: () => { failedCapabilities = true },

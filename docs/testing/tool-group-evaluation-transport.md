@@ -179,3 +179,17 @@ idempotency. Database checks reject cross-scope targets, duplicate targets,
 invalid resolutions and updates/deletes. No public campaign route accepts
 proofs, settlement claims or a trusted source. Original trial and usage rows
 are not rewritten when evidence is appended.
+
+
+New synthetic calls also opt into the runtime's bounded protocol recorder. Only
+fixture-generated request tool names are admitted for argument fragments; the
+callback and configuration never enter provider payloads. Capture journal rows
+bind the sanitized event to the server attempt, trial and per-turn request ID.
+A persisted terminal event, `done`, outcome and capture bounds must be inspected
+together; a missing terminal or omitted fragment is incomplete evidence. The
+result's protocol-capture sidecar describes this recorder, while the worker's
+historical `providerWireExposure` flag continues to state its original boundary.
+A completed capture is not handler success or settled billing. Authority
+failures retain only the runtime's sanitized kind, HTTP status and public code
+under `transportFailure.authorityFailure`; upstream bodies, headers and identity
+fields are excluded.

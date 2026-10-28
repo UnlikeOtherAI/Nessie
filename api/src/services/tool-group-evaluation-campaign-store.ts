@@ -8,7 +8,9 @@ import type { EvaluationReceiptWrite } from './tool-group-evaluation-execution.j
 
 type Scope = Pick<ReturnType<typeof toolGroupEvaluationScope>, 'organizationId' | 'teamId' | 'createdByUserId'>
 type Database = PrismaClient | Prisma.TransactionClient
-const scopeColumns = ({ organizationId, teamId, createdByUserId }: Scope) => ({ organizationId, teamId, createdByUserId })
+const scopeColumns = ({ organizationId, teamId, createdByUserId }: Scope) => ({
+  organizationId, teamId, createdByUserId,
+})
 export const campaignRecord = (row: ToolGroupEvaluationCampaign) => {
   const { trials: _trials, ...manifest } = row.manifest as unknown as ToolGroupEvaluationSuite
   return ToolGroupEvaluationCampaignSchema.parse({
