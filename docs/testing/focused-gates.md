@@ -1,10 +1,30 @@
 # Focused verification gates
 
+Private checklist source admission: `turbo run test:todo-source-admission
+--filter=@nessie/worker --concurrency=1` with an exclusive migrated `DATABASE_URL`
+and the hosted test encryption ring exported. This gate covers the exact agent
+audience, owner/home lineage and private handler persistence; see
+[personal checklist scope](../plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Qwen non-thinking utilities and Vercel Anthropic continuations:
+`turbo run test:provider-compatibility --filter=@nessie/runtime --concurrency=1`
+with `DATABASE_URL` exported. This synthetic emitted-wire gate covers main,
+tool continuation, worker-shaped, silent/JSON review and raw Designer requests;
+it makes no live provider calls. See [provider reasoning](../standards/inference-reasoning.md).
+
 Multilingual tool-group coverage: `turbo run test:tool-groups --filter=@nessie/worker`
-with `DATABASE_URL` exported. This unit gate checks catalog coverage and probe
-behavior without a database connection or provider call. The separate opt-in
+with `DATABASE_URL` exported. This unit gate checks catalog coverage, probe
+behavior and fixed-matrix identity/replay/fencing without a database connection
+or provider call. The plan-only `eval:tool-group-matrix` export is described in
+[the FullSend matrix contract](fullsend-tool-group-matrix.md). The separate opt-in
 `eval:tool-groups` command defaults to a plan; see
 [tool-group language evaluation](tool-group-language-evaluation.md).
+
+The same `test:tool-groups` task on API and admin checks the authenticated
+[fixed-bank transport](tool-group-evaluation-transport.md), durable scoped
+PostgreSQL claims, exact provider dialects, readback and render-free WebMCP
+registration. Export an exclusive migrated `DATABASE_URL`; live provider calls
+remain opt-in and are never part of this gate.
 
 Inbound SMS delivery, passive sender boundaries and automatic receipt recovery:
 `test:sms-inbox` through Turbo on team-admin, API and admin with an exclusive

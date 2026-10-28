@@ -160,7 +160,7 @@ export const prepareRunExecution = async (
   // what it answers from is what it reads through the tools it is allowed.
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
     && !admission.clientsReply && !admission.confined && !context.emailTriggerReply
-  const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds)
+  const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)
   // Mail is not a Message row, so a run woken by email would otherwise see only
   // the one-line reference. This is also where its disclosure scope is fed.
   const emailContext =

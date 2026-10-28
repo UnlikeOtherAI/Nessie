@@ -113,9 +113,10 @@ const assertTodoPayloadSources = (
   context: BuiltinToolRuntimeContext,
   scope: ReturnType<typeof todoScopeForTool>,
 ): void => {
-  if (canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id)) return
+  if (canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id,
+    context.runContext?.agent ?? { id: context.agentId })) return
   if (scope.principalUserId) {
-    throw new Error('Private checklist text can use only your own checklist and home conversation material.')
+    throw new Error('Private checklist text must stay within this agent and your own checklist or home conversation.')
   }
   throw new Error('Restricted information cannot be saved to this team checklist.')
 }
@@ -134,7 +135,8 @@ export const runTodoTemplateProposeTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = AgentTodoTemplateProposalInputSchema.parse(input)
   const scope = todoScopeForTool(context)
-  if (!canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id)) {
+  if (!canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id,
+    context.runContext?.agent ?? { id: context.agentId })) {
     throw new Error(PROPOSAL_RESTRICTED_MESSAGE)
   }
   const organizationId = String(context.channel.organizationId)

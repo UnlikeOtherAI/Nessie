@@ -32,7 +32,7 @@ export const TOOL_CATEGORIES = [
     description: 'Finding, joining and administering channels.',
     discoveryBrief: 'Find channels and their members, join reachable rooms, and manage channel settings when the requester has authority. A channel being discoverable does not grant management rights.',
     operatingGuide: [
-      'List or inspect channels by the requester’s entitlements; narrow to a team or project only when explicitly chosen.',
+      'List or inspect channels inside the selected team by the requester’s entitlements; narrow further by project or channel only when explicitly chosen.',
       'Inspect membership and channel policy before changing a room or inviting someone.',
       'For example, resolve a channel by its returned ID, inspect its details, then apply the requested membership or settings change.',
     ],
