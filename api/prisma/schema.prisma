@@ -4640,6 +4640,11 @@ model ToolGroupEvaluationCampaign {
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  creditBudgetIntent Json? @map("credit_budget_intent")
+  fundingState String @default("held") @map("funding_state")
+  fundingReceipt Json? @map("funding_receipt")
+  fundingFailureCode String? @map("funding_failure_code")
+  fundingPreparationId String? @map("funding_preparation_id") @db.Uuid
   attempts        ToolGroupEvaluationAttempt[]
 
   @@unique([id, organizationId, teamId, createdByUserId], map: "tool_group_evaluation_campaigns_scope_key")

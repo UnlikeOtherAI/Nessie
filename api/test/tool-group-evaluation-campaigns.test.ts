@@ -5,15 +5,15 @@ import { ToolGroupEvaluationCampaignCreateSchema } from '@nessie/schemas'
 import { createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign, listToolGroupEvaluationCampaigns,
   runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
 import { runToolGroupEvaluation } from '../src/services/tool-group-evaluation.js'
-import { evaluationFixture } from './tool-group-evaluation-fixture.js'
+import { evaluationFixture, fixtureCampaignPolicyReceipt } from './tool-group-evaluation-fixture.js'
 
 const create = (f: ReturnType<typeof evaluationFixture>, lineage: unknown = { kind: 'initial' }) =>
   createToolGroupEvaluationCampaign(f.deps, f.actor, {
-    suiteId: 'core-v1', lineage, trialIds: [f.selector().trialId],
+    suiteId: 'core-v1', lineage, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' },
   })
 
 test('campaign input admits only bounded planned IDs and explicit lineage', () => {
-  const base = { suiteId: 'core-v1', trialIds: [randomUUID()], lineage: { kind: 'initial' } }
+  const base = { suiteId: 'core-v1', trialIds: [randomUUID()], lineage: { kind: 'initial' }, creditBudgetIntent: { limitCredits: '100' } }
   assert.equal(ToolGroupEvaluationCampaignCreateSchema.safeParse(base).success, true)
   for (const extra of [{ campaignId: randomUUID() }, { sourceRevision: 'caller' }, { messages: [] },
     { model: 'arbitrary' }, { teamId: randomUUID() }, { budget: 1 }, { url: 'https://example.test' }]) {
@@ -42,21 +42,23 @@ test('new campaigns pin code-owned inputs and require lineage after any selected
   await assert.rejects(getToolGroupEvaluationCampaign(f.deps, other, first.campaignId), { code: 'EVALUATION_NOT_FOUND' })
 })
 
-test('missing or refusing expenditure admission cannot create new exposure', async () => {
-  for (const hook of [undefined, async () => { throw new Error('Unresolved prior expenditure') }]) {
-    const f = evaluationFixture()
-    f.deps.assertCampaignSpendReady = hook
-    await assert.rejects(create(f))
-    assert.equal(f.campaigns.length, 0)
-    assert.equal(f.rows.length, 0)
-    assert.equal(f.calls.length, 0)
-  }
+test('unconfirmed preparation retains the same campaign but admits no paid claim', async () => {
   const f = evaluationFixture()
+  f.deps.prepareCampaignFunding = async () => { throw new Error('Canonical authority unavailable') }
   const campaign = await create(f)
-  f.deps.assertCampaignSpendReady = undefined
+  assert.equal(campaign.funding.state, 'unknown')
+  assert.equal(f.campaigns.length, 1)
+  assert.equal(f.origins.length, 1)
   await assert.rejects(runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
-    { trialId: f.selector().trialId }), { code: 'EVALUATION_SPEND_READINESS_UNAVAILABLE' })
+    { trialId: f.selector().trialId }), { code: 'EVALUATION_FUNDING_HELD' })
   assert.equal(f.rows.length, 0)
+  assert.equal(f.calls.length, 0)
+  const ready = evaluationFixture()
+  const prepared = await create(ready)
+  ready.deps.assertCampaignSpendReady = undefined
+  await assert.rejects(runToolGroupEvaluationCampaignTrial(ready.deps, ready.actor, prepared.campaignId,
+    { trialId: ready.selector().trialId }), { code: 'EVALUATION_FUNDING_AUTHORITY_UNAVAILABLE' })
+  assert.equal(ready.rows.length, 0)
 })
 
 test('unavailable trusted source revision refuses paid readiness even when the spend hook would allow', async () => {
@@ -64,7 +66,7 @@ test('unavailable trusted source revision refuses paid readiness even when the s
     const f = evaluationFixture()
     let readinessCalls = 0
     f.deps.sourceRevision = revision
-    f.deps.assertCampaignSpendReady = async () => { readinessCalls += 1 }
+    f.deps.assertCampaignSpendReady = async context => { readinessCalls += 1; return fixtureCampaignPolicyReceipt(context) }
     await assert.rejects(create(f), { code: 'EVALUATION_SOURCE_REVISION_UNAVAILABLE' })
     assert.equal(readinessCalls, 0)
     assert.equal(f.campaigns.length, 0)
@@ -179,11 +181,11 @@ test('a second administrator can admit their own initial history without reading
   other.actionContext.effectiveUserId = other.actor.actorId
   other.actionContext.uoaIdentity!.subject = randomUUID()
   const second = await createToolGroupEvaluationCampaign(f.deps, other, {
-    suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId],
+    suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' },
   })
   assert.notEqual(first.campaignId, second.campaignId)
   await assert.rejects(createToolGroupEvaluationCampaign(f.deps, other, {
-    suiteId: 'core-v1', lineage: { kind: 'campaign', campaignId: first.campaignId }, trialIds: [f.selector().trialId],
+    suiteId: 'core-v1', lineage: { kind: 'campaign', campaignId: first.campaignId }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' },
   }), { code: 'EVALUATION_NOT_FOUND' })
   assert.equal(f.calls.length, 0)
 })

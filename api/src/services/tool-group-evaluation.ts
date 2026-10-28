@@ -23,8 +23,11 @@ export type ToolGroupEvaluationDeps = {
   reconcileUsage?: typeof import('./tool-group-usage-reconciliation.js').reconcileToolGroupUsageEvidence
   usageEvidenceReader?: import('./tool-group-usage-reconciliation.js').ToolGroupUsageEvidenceReader
   suites?: () => import('./tool-group-evaluation-suites.js').EvaluationSuiteDefinition[]
-  assertCampaignSpendReady?: (scope: ReturnType<typeof toolGroupEvaluationScope>,
-    lineage: import('@nessie/schemas').ToolGroupEvaluationLineage) => Promise<void>
+  campaignBudgetClient?: NonNullable<ReturnType<typeof import('@nessie/runtime').createNativeBudgetClientFromEnv>>
+  prepareCampaignFunding?: (context: import('./tool-group-campaign-funding-types.js').CampaignFundingContext) =>
+    Promise<import('./tool-group-campaign-funding-types.js').CampaignPolicyReceipt>
+  assertCampaignSpendReady?: (context: import('./tool-group-campaign-funding-types.js').CampaignFundingContext) =>
+    Promise<import('./tool-group-campaign-funding-types.js').CampaignPolicyReceipt>
 }
 
 const authority = (deps: ToolGroupEvaluationDeps, actor: AuthorizedActionContext, spend = false) =>

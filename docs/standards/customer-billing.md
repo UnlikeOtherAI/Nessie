@@ -193,6 +193,11 @@ action can start newly authorized owed work while retaining the earlier failure.
   see and reauthorise only their own held runs, and billing managers can
   manage held runs in their selected team, from Usage and limits. Retry
   replaces only the fresh UOA authorizer assertion, not the cap or origin.
+  Machine-only tool-group campaigns admit their own real persisted UUID/birth
+  and explicit finite CREDIT instruction as a named execution origin, without
+  a fabricated Run or queue job. Their same-ID policy preparation, exact root
+  inheritance and per-turn campaign attribution follow
+  [campaign funding](../testing/tool-group-campaign-funding.md).
   A captured run billing origin is content-free financial evidence. Deleting
   its run or thread content must leave the immutable physical/root birth,
   original owner and cap authority available for reconciliation; the origin

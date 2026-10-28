@@ -146,27 +146,32 @@ an existing creator-private receipt; an unclaimed selector returns typed
 `CAMPAIGN_REQUIRED` without inference. The original unique claim and all
 historical receipts remain unchanged.
 
-The campaign create body is strictly `{suiteId, trialIds, lineage}`. Suite IDs
+The campaign create body is strictly `{suiteId, trialIds, lineage, creditBudgetIntent}`.
+The explicit whole-campaign finite CREDIT instruction and preparation/readback
+contract follow [campaign funding](tool-group-campaign-funding.md). Suite IDs
 are `core-v1` (936 selectors over the original prompts) and `heldout-v1` (312 additional
 selectors). A plan contains at most 936 distinct IDs, all from its selected
 compiled suite. The server generates the campaign UUID and pins its bank,
 catalogue, rubric version/hash, exact models, settings and trusted runtime
 revision. No caller supplies prompts, source metadata, endpoints, execution
-namespaces, actors, teams, keys or funding settings. The server composition
+namespaces, actors, teams, keys or funding scopes. Only the exact finite credit
+intent is human-supplied. The server composition
 supplies both compiled suites with the actual structural rubric version/hash;
 missing definitions fail closed. A changed catalog or rubric receives its new
 identity without rewriting historical claims or grades.
 
 `lineage: {kind: "initial"}` is allowed only when that creator has no
-previous legacy or campaign history in the selected team. Otherwise lineage names a legacy bank
+previous legacy or campaign history in the selected team. Otherwise lineage names
+a legacy bank
 owned by the same human in the same selected team, or that person's existing
 campaign in that team. A new campaign records a separately admitted experiment;
 it never resumes, replaces or releases its parent claim. Initial admission
 checks fresh human administrator authority, exact model availability, ordinary
-Ledger budgets and the required server-owned expenditure-readiness hook. A
-missing or refusing readiness hook creates no campaign or new paid claim.
+Ledger budgets and canonical finite-policy preparation/readiness. Unconfirmed
+preparation retains the admitted immutable metadata
+while refusing every new paid claim.
 An absent or invalid trusted runtime revision also refuses fresh paid readiness
-before that hook, claim or provider dispatch. Revision provenance comes from the
+before preparation, a new claim or provider dispatch. Revision provenance comes from the
 deployed server's `NESSIE_SOURCE_REVISION` resolution, never the request body.
 It must account for unresolved prior expenditure: invocation or local usage-row
 presence alone cannot establish settlement or make new expenditure permissible.
@@ -197,7 +202,7 @@ read that campaign and trial's receipt. There is no network-error retry loop,
 timeout-based claim reset or settlement mutation in this client transport.
 
 The shared bounded execution service records `inference_attempted`,
-`inference_admitted`, `dispatch_started` and `usage_recorded` separately. The
+`inference_admitted`, `dispatch_started`, `usage_recorded` and `usage_unknown` separately. The
 worker's `inference_started` still means an attempted turn before admission.
 `dispatch_started` is persisted only after fresh authority, model, budget,
 capability and expenditure checks, immediately before the adapter call; it
