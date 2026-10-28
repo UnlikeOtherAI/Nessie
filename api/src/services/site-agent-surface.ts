@@ -38,7 +38,7 @@ export const siteAgentSurface = (policy: SiteAgentSurfacePolicy, installation: I
   if (!hostOrigin || !policy.siteAgentFrameOrigin) return null
   return { installation, config: { installationPublicId: installation.publicId, hostOrigin,
     frameOrigin: policy.siteAgentFrameOrigin, framePath: `/site-agent/embed/${installation.publicId}`,
-    ...(installation.hostAuthorization?.enabled ? { hostIdentity: true, assistantName: installation.name } : {}) },
+    ...(installation.hostAuthorization ? { hostIdentity: true, assistantName: installation.name } : {}) },
   // The persisted registration still fences authority and observations. The
   // deployment's browser address is presentation, never a replacement owner.
   pilot: { installationId: installation.id, origin: installation.frontendOrigin },

@@ -45,5 +45,7 @@
   "hostKey": "Öffentlicher Signaturschlüssel (JWK)",
   "hostKeyInvalid": "Geben Sie einen öffentlichen RSA-Signaturschlüssel als JSON ein.",
   "hostAuthorize": "Produktbesucher autorisieren",
-  "hostDisable": "Produktbesucher deaktivieren"
+  "hostDisable": "Produktbesucher deaktivieren",
+  "hostReauthorize": "Die Genehmigung muss erneuert werden. Melden Sie sich als Administrator an und autorisieren Sie die Produktbesucher erneut.",
+  "hostUnavailable": "Die Genehmigung konnte nicht geprüft werden. Versuchen Sie es gleich erneut."
 }

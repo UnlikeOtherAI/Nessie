@@ -26,6 +26,8 @@ const Editor = ({ id, current }: { id: string; current: SiteAgentHostIdentity | 
   }
   return <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
     <p className="text-sm text-[color:var(--tx2)]">{t('hostIdentityHelp')}</p>
+    {current?.health === 'reauthorization_required' || current?.health === 'unavailable'
+      ? <p role="status">{t(current.health === 'reauthorization_required' ? 'hostReauthorize' : 'hostUnavailable')}</p> : null}
     <FormField label={t('hostTenant')} required><Input value={tenant} maxLength={128}
       onChange={(event) => setTenant(event.target.value)} /></FormField>
     <FormField label={t('hostKey')} required><Textarea value={key} rows={8}

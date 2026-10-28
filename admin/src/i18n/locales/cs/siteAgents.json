@@ -45,5 +45,7 @@
   "hostKey": "Veřejný podpisový klíč (JWK)",
   "hostKeyInvalid": "Zadejte veřejný podpisový klíč RSA ve formátu JSON.",
   "hostAuthorize": "Povolit návštěvníky produktu",
-  "hostDisable": "Zakázat návštěvníky produktu"
+  "hostDisable": "Zakázat návštěvníky produktu",
+  "hostReauthorize": "Oprávnění je nutné obnovit. Přihlaste se jako správce a znovu povolte návštěvníky produktu.",
+  "hostUnavailable": "Oprávnění se nepodařilo ověřit. Zkuste to za chvíli."
 }

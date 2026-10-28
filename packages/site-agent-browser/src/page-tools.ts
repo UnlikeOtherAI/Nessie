@@ -24,6 +24,8 @@ export type PageToolOptions = {
   showHelp: (mode: 'help' | 'chat') => void | boolean
   back: () => void | boolean | Promise<void | boolean>
   allowNavigation?: (destination: URL) => boolean
+  authorize?: () => Promise<boolean>
+  beforeInspect?: () => Promise<void>
   beforeAction?: () => Promise<void>
   available?: () => boolean
   onCapabilitiesChanged?: () => void
@@ -245,6 +247,9 @@ export const createPageTools = (options: PageToolOptions) => {
   const inspect = async (signal?: AbortSignal, limit = 200,
     selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteAgentResult> => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
+    if (options.authorize && !await options.authorize()) return failed('host_session_required')
+    await options.beforeInspect?.()
+    if (signal?.aborted) return failed('cancelled')
     const epoch = options.epoch()
     const root = await settleForeground(options.document, options.roots, signal)
     if (!root) {
@@ -277,6 +282,7 @@ export const createPageTools = (options: PageToolOptions) => {
 
   const execute = async (name: string, args: unknown, signal?: AbortSignal): Promise<SiteAgentResult> => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
+    if (name !== 'page_inspect' && options.authorize && !await options.authorize()) return failed('host_session_required')
     if (!isRecord(args) || !PAGE_TOOL_NAMES.some((item) => item === name)) return failed('invalid_tool')
     if (signal?.aborted) return failed('cancelled')
     if (name === 'page_inspect') {
