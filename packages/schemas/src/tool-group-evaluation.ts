@@ -81,6 +81,14 @@ export const ToolGroupEvaluationCampaignSummarySchema = z.object({
   sourceRevision: z.string().nullable(), plannedTrialCount: z.number().int().min(1).max(936),
   createdAt: z.string().datetime(),
 }).strict()
+export const ToolGroupEvaluationReconcileBodySchema = z.object({
+  invocationId: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),
+}).strict()
+export const ToolGroupEvaluationReconciliationSchema = z.object({
+  id: z.string().uuid(), evidenceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  resolution: z.enum(['unknown', 'settled']), observedAt: z.string().datetime(), appended: z.boolean(),
+}).strict()
+export type ToolGroupEvaluationReconciliation = z.infer<typeof ToolGroupEvaluationReconciliationSchema>
 export type ToolGroupEvaluationSuiteId = z.infer<typeof ToolGroupEvaluationSuiteIdSchema>
 export type ToolGroupEvaluationLineage = z.infer<typeof ToolGroupEvaluationLineageSchema>
 export type ToolGroupEvaluationCampaignCreate = z.infer<typeof ToolGroupEvaluationCampaignCreateSchema>

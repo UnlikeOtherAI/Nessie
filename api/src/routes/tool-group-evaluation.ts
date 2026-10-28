@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ToolGroupEvaluationSelectorSchema, ToolGroupEvaluationTrialParamsSchema,
   ToolGroupEvaluationCampaignCreateSchema, ToolGroupEvaluationCampaignParamsSchema,
   ToolGroupEvaluationCampaignListQuerySchema,
+  ToolGroupEvaluationReconcileBodySchema,
   ToolGroupEvaluationCampaignTrialSchema, ToolGroupEvaluationCampaignTrialParamsSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentModelSelectionError, LedgerAgentModelCatalogError } from '@nessie/team-admin'
@@ -14,6 +15,7 @@ import { ToolGroupEvaluationError } from '../services/tool-group-evaluation-auth
 import { listToolGroupEvaluationSuites, createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign,
   listToolGroupEvaluationCampaigns,
   runToolGroupEvaluationCampaignTrial, getToolGroupEvaluationAttempt } from '../services/tool-group-evaluation-campaigns.js'
+import { reconcileToolGroupEvaluation } from '../services/tool-group-evaluation-reconciliation.js'
 
 type Helpers = ToolGroupEvaluationDeps & {
   requireActorContext: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null
@@ -72,6 +74,23 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
     const params = parseInput(ToolGroupEvaluationCampaignTrialParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     return respond(reply, () => getToolGroupEvaluationAttempt(helpers, actor, params.campaignId, params.trialId))
+  })
+  app.post('/api/inference/tool-group-evaluations/campaigns/:campaignId/trials/:trialId/reconcile',
+    async (request, reply) => {
+      const actor = admit(request, reply)
+      if (!actor) return reply
+      const params = parseInput(ToolGroupEvaluationCampaignTrialParamsSchema, request.params, reply, 'params')
+      const body = parseInput(ToolGroupEvaluationReconcileBodySchema, request.body, reply)
+      if (!params || !body) return reply
+      return respond(reply, () => reconcileToolGroupEvaluation(helpers, actor, params, body))
+    })
+  app.post('/api/inference/tool-group-evaluations/trials/:trialId/reconcile', async (request, reply) => {
+    const actor = admit(request, reply)
+    if (!actor) return reply
+    const params = parseInput(ToolGroupEvaluationTrialParamsSchema, request.params, reply, 'params')
+    const body = parseInput(ToolGroupEvaluationReconcileBodySchema, request.body, reply)
+    if (!params || !body) return reply
+    return respond(reply, () => reconcileToolGroupEvaluation(helpers, actor, params, body))
   })
   const respond = async <T>(reply: FastifyReply, operation: () => Promise<T>,
     format: (value: T) => unknown = value => createApiResponse(value)) => {
