@@ -355,7 +355,9 @@ runDatabaseTest('a private Designer recalls only intrinsic material and can save
     { actorContext: context.actorContext } as never, 'webhook',
     { kind: 'local', organizationId: s.organizationId, userId: s.requesterId }, { privateTodoScope })
     assert.deepEqual(memories.map(({ id }) => id), [ids.own])
-    assert.deepEqual(sink.privateConversationSources(), [{ sourceChannelId: channel.id, sourceAuthorUserId: s.requesterId }])
+    assert.deepEqual(sink.privateConversationSources(), [
+      { sourceChannelId: channel.id, sourceAuthorUserId: s.requesterId },
+    ])
     const thoughtIds = [...Object.values(ids), ...Object.values(s.thoughts)]
     const recalls = await pool.query<{ thought_id: string }>(
       'SELECT thought_id FROM thought_recalls WHERE thought_id=ANY($1::uuid[])', [thoughtIds])
