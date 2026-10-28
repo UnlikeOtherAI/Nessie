@@ -72,8 +72,11 @@ export const createToolGroupLedgerReceiptReader = (input: {
     let response: Response
     try {
       response = await safeFetch(url.toString(), { method: 'GET', headers: {
-        ...headers, Authorization: `Bearer ${input.config.apiKey}`, Accept: 'application/json', 'Cache-Control': 'no-store',
-      }, signal: AbortSignal.timeout(10_000) }, { fetchImpl: input.fetchImpl, resolveHost: input.resolveHost, maxRedirects: 0 })
+        ...headers, Authorization: `Bearer ${input.config.apiKey}`,
+        Accept: 'application/json', 'Cache-Control': 'no-store',
+      }, signal: AbortSignal.timeout(10_000) }, {
+        fetchImpl: input.fetchImpl, resolveHost: input.resolveHost, maxRedirects: 0,
+      })
     } catch { throw unavailable() }
     if (response.status === 404) { await response.body?.cancel(); return { evidence: null, observedAt: new Date() } }
     if (!response.ok) { await response.body?.cancel(); throw unavailable() }
@@ -86,9 +89,11 @@ export const createToolGroupLedgerReceiptReader = (input: {
         .filter(([key]) => key !== 'evidenceSha256' && key !== 'observedAt'))
       if (createHash('sha256').update(JSON.stringify(facts)).digest('hex') !== evidenceSha256) throw unavailable()
     } catch { throw unavailable() }
-    const expectedScope = createHash('sha256').update(JSON.stringify([contract, 'nessie', sourceDomain, target.requestId,
-    identity.organizationId, identity.teamId, identity.subject, target.organizationId, target.teamId,
-    target.createdByUserId])).digest('hex')
+    const expectedScope = createHash('sha256').update(JSON.stringify([
+      contract, 'nessie', sourceDomain, target.requestId,
+      identity.organizationId, identity.teamId, identity.subject, target.organizationId, target.teamId,
+      target.createdByUserId,
+    ])).digest('hex')
     if (value.requestId !== target.requestId || value.scopeDigest !== expectedScope
       || new Set(value.dispatches.map(item => item.dispatchId)).size !== value.dispatches.length) throw unavailable()
     return { observedAt: new Date(value.observedAt), evidence: value.dispatches.map(item => ({
