@@ -180,12 +180,27 @@ test('a second administrator can admit their own initial history without reading
   other.actor.actorId = randomUUID()
   other.actionContext.effectiveUserId = other.actor.actorId
   other.actionContext.uoaIdentity!.subject = randomUUID()
+  const validatedActors: string[] = []
+  // This admission deliberately uses a second actor, so bind the fake validator to that exact request owner.
+  f.deps.validateModel = async (_prisma, input) => {
+    assert.equal(input.organizationId, other.tenant.organizationId)
+    assert.equal(input.teamId, other.tenant.teamId)
+    assert.equal(input.actingUserId, other.actor.actorId)
+    validatedActors.push(input.actingUserId)
+    return { modelSubscriptionId: null }
+  }
   const second = await createToolGroupEvaluationCampaign(f.deps, other, {
     suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' },
   })
   assert.notEqual(first.campaignId, second.campaignId)
+  assert.equal(f.campaigns.find(row => row.id === second.campaignId)!.createdByUserId, other.actor.actorId)
+  assert.deepEqual(validatedActors, [other.actor.actorId])
+  await assert.rejects(getToolGroupEvaluationCampaign(f.deps, other, first.campaignId), { code: 'EVALUATION_NOT_FOUND' })
+  await assert.rejects(getToolGroupEvaluationCampaign(f.deps, f.actor, second.campaignId), { code: 'EVALUATION_NOT_FOUND' })
   await assert.rejects(createToolGroupEvaluationCampaign(f.deps, other, {
     suiteId: 'core-v1', lineage: { kind: 'campaign', campaignId: first.campaignId }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' },
   }), { code: 'EVALUATION_NOT_FOUND' })
+  assert.equal(f.campaigns.filter(row => row.createdByUserId === f.actor.actor.actorId).length, 1)
+  assert.equal(f.campaigns.filter(row => row.createdByUserId === other.actor.actorId).length, 1)
   assert.equal(f.calls.length, 0)
 })
