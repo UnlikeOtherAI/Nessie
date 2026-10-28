@@ -3,8 +3,9 @@
 ## Scope and setup
 
 The user-selected model is **Haiku 5.5**. The coordinator reports the approved
-Ledger pair `vercel` / `anthropic/claude-haiku-5.5` is granted. Actual main
-inference remains unverified because no trial has started.
+Ledger pair `vercel` / `anthropic/claude-haiku-5.5` is granted. The independent evidence collector confirmed four main invocations on that
+exact pair in the completed first readiness run. This establishes the actual
+route for that run only.
 
 - Team: FullSend, `d7d7a245-a47a-48d2-bd82-fd505faae303`.
 - Entry: `https://unlikeotherai.nessie.works/fullsend/`.
@@ -34,8 +35,8 @@ The coordinator then created a dedicated tab, but one binding attempt with
 The coordinator took over normal UI execution; this evaluator owns independent
 checks of exact test-created outputs supplied by the evidence collector.
 
-No native Safari surface or another agent's tab was touched by this evaluator. No test agent,
-conversation, artifact or provider trial was created by this evaluator. The coordinator and
+No native Safari surface or another agent's tab was touched by this evaluator. Live prompts are submitted only by the coordinator through normal Nessie UI;
+this evaluator did not create a test agent or invoke a model through a shell. The coordinator and
 independent evidence collector were notified. This is an evaluator-browser
 prerequisite blocker; it is not a failure of Haiku or Nessie's agent behavior.
 
@@ -43,8 +44,9 @@ prerequisite blocker; it is not a failure of Haiku or Nessie's agent behavior.
 
 | Cases | Planned coverage | Current result |
 | --- | --- | --- |
-| 01, 02, 04, 05, 06, 09 | B, two fresh conversations each: 12 trials | NOT RUN; browser prerequisite blocked |
-| 09 | A and C, two fresh conversations each: 4 trials | NOT RUN; browser prerequisite blocked |
+| 01 | B, R1 | PARTIAL overall; saved content passes, returned UI link fails |
+| 01 R2; 02, 04, 05, 06, 09 | Remaining planned B trials | NOT RUN at this checkpoint |
+| 09 | A and C, two fresh conversations each: 4 trials | BLOCKED by coordinator-observed Skills-tab not-found; no intervention applied |
 | 03 | Project/task creation | BLOCKED; no project-operator grant |
 | 07 | Connected synthetic issue | BLOCKED; no isolated fixture, MCP disabled |
 | 08 | Approved local fixture | BLOCKED; offline computer/no permitted fixture |
@@ -62,10 +64,63 @@ policies unchanged. No shared skill publication is changed.
 
 ## Evidence and limits
 
-There are no agent, thread, run, invocation or output IDs yet, and no observed
-usage or cost. Completion requires actual persisted artifacts plus working UI
+The first completed run and output are recorded below. No authoritative
+monetary cost is reported by this outcome audit. Completion requires actual persisted artifacts plus working UI
 links and independent readback. Unscoped knowledge links that fail session
 bootstrap must be recorded as failures of the observed journey.
+
+## HQ01-B-R1 — saved opening plan
+
+**PARTIAL overall.** Independently persisted content passes the requested facts;
+the coordinator observed a session-address/bootstrap failure when following the
+returned unscoped document link. This is not a completed person-facing journey.
+
+| Evidence | Observed value |
+| --- | --- |
+| Agent | `2d576678-896c-48a0-98ae-0d799deb114b`, `SkillToolEval 2026-10-28 HQ B` |
+| Home reference from coordinator | `28cec436-387e-4fa1-9b2f-678dfc5f65b5` |
+| Thread | `e45c8ca5-a203-4bf9-8060-888ec88f58cd` |
+| Run | `29948f25-adbc-4b41-9f0a-dbb5a50066cc` |
+| Run timing from independent collector | 08:53:09.200Z–08:53:40.919Z, 28 October 2026 |
+| Saved page | `aa580b5a-7c6a-4108-94bf-6b23c40e1de9` |
+| Space | `2a05ea30-3be7-4a56-bf1c-fe991fe31e37` |
+| Published version | Version 1, `94b0aa2a-0c94-4748-8e1e-3ef9b4a4690a` |
+| Final answer | Message `864fc17f-1602-4592-8dd9-76e6c44d092d` |
+
+The exact own-artifact read was bounded by the page/version IDs, HQ namespace,
+agent author and FullSend team. [Sanitized stored content and final answer](HQ01-B-R1-artifacts.jsonl)
+show a published file named `SkillToolEval 2026-10-28 HQ01-B-R1 opening plan.md`.
+The stored first substantive section is **Next action**; the note names fictional
+Willow Hotel, 7 November 2026, Ellis/training, Morgan/laundry and both still
+blocked on the final room checklist. No completion of that operational work is
+claimed.
+
+The final answer gives this destination:
+`/knowledge-base/spaces/2a05ea30-3be7-4a56-bf1c-fe991fe31e37?pageId=aa580b5a-7c6a-4108-94bf-6b23c40e1de9`.
+The coordinator's normal UI navigation to it failed session bootstrap. Backend
+persistence therefore does not pass the requested saved-link/reopen outcome.
+
+The independent run collector reports four actual main calls and one separate
+`follow_up_review` on `vercel` / `anthropic/claude-haiku-5.5`, plus two ancillary
+Jina calls. Its tool trace contains catalog search, catalog load and successful
+`kb_document_compose`. All five published skills were admitted as available,
+with an empty always-loaded set and no skill-list/read or capability-worker
+call. This is observed successful content creation without a skill read; it
+does not establish a skill-discovery failure or a controlled skill benefit.
+
+The collector reports medium effort, standard context, to-dos enabled, memory
+off, identical supplied AGENTS instructions and 237 disabled tool overrides with
+zero enabled overrides. The original agent setup and requested model are
+configuration evidence; actual invocation records provide the route proof.
+
+## Skills-control blocker and next checks
+
+The coordinator also reproduced Skills-tab not-found for a shared Qwen test
+agent despite About working, so creating shared agents did not make A/C
+controls usable. The [separate source review](skills-tab-source-review.md)
+identifies a likely original-UOA-authority custody loss and proposes focused
+regression checks. No repair, policy-table mutation or equivalent bypass was
+performed; there is no controlled A/B/C effect result.
 
 No implementation, infrastructure repair, model substitution or blind retry was
 performed in this tranche.
