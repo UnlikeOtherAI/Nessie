@@ -244,6 +244,10 @@ distinct from the opt-in model probe and requires no live provider or real
 handler. The command is documented here; no suite was executed while authoring
 the case bank.
 
+The ordinary worker typecheck also includes these harness files. Production
+compilation remains explicitly limited to `worker/src`; it does not package
+the evaluation CLI, case bank or provider-test configuration.
+
 The requested model matrix preserves these exact live-pilot identities:
 
 | Requested model | Configured provider/model from the prior receipts |
