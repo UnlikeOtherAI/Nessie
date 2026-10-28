@@ -3,7 +3,8 @@ import test from 'node:test'
 import { registerToolGroupEvaluationWebMcp } from '../src/lib/tool-group-evaluation-webmcp'
 import { createToolGroupEvaluationTransport } from '../src/facades/inference-models/tool-group-evaluation'
 
-type Definition = { name: string; inputSchema: { additionalProperties?: boolean; properties?: unknown };
+type Definition = { name: string;
+  inputSchema: { additionalProperties?: boolean; properties?: unknown; required?: string[] }
   annotations: { readOnlyHint: boolean; consequentialHint: boolean; untrustedContentHint: boolean }
   execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown> }
 type Registration = { definition: Definition; signal: AbortSignal }
@@ -21,17 +22,24 @@ const metadata = { suiteId: 'core-v1', bankHash: selector.bankHash, caseBankHash
 } as const
 const createdAt = '2026-10-28T19:00:00.000Z'
 const suite = { ...metadata, trials: [selector] }
-const createInput = { suiteId: 'core-v1', trialIds: [selector.trialId], lineage: { kind: 'initial' } } as const
+// Synthetic fixture intent only; this is not the user's campaign cap.
+const creditBudgetIntent = { limitCredits: '12.340000' }
+const createInput = { suiteId: 'core-v1', trialIds: [selector.trialId], lineage: { kind: 'initial' },
+  creditBudgetIntent } as const
+const funding = { state: 'ready', policyId: 'fixture-policy', policyVersion: 1, failureCode: null }
 const campaign = { ...metadata, campaignId, lineage: createInput.lineage, sourceRevision: 'fixture-revision',
-  plannedSelectors: [selector], createdAt }
+  plannedSelectors: [selector], createdAt, creditBudgetIntent, funding }
 const summary = { campaignId, suiteId: metadata.suiteId, bankHash: selector.bankHash, lineage: createInput.lineage,
-  sourceRevision: campaign.sourceRevision, plannedTrialCount: 1, createdAt }
+  sourceRevision: campaign.sourceRevision, plannedTrialCount: 1, createdAt, funding }
 const page = { data: [summary], meta: { hasMore: true, nextCursor: 'server-next', prevCursor: null, total: 2 } }
 const record = { selector, state: 'completed', sourceRevision: campaign.sourceRevision, startedAt: createdAt,
   finishedAt: createdAt, journal: [], result: null, failureCode: null,
   meteringStatus: 'not_recorded', invocationIds: [], usageEventIds: [] }
 const attempt = { ...record, campaignId, attemptId: '4d266e28-cfc6-4ab6-8240-554999ceda08' }
 const claimInput = { campaignId, trialId: selector.trialId }
+const invocationId = 'fixture-invocation_42'
+const reconciliation = { id: '1da6fe16-2d9b-4b46-a1a2-e15cb204f8c0', evidenceSha256: 'e'.repeat(64),
+  resolution: 'unknown', observedAt: createdAt, appended: true }
 const options = () => ({ signal: new AbortController().signal })
 const fixture = (overrides: Partial<EvaluationApi> = {}) => {
   const calls: Call[] = []
@@ -48,7 +56,8 @@ const fixture = (overrides: Partial<EvaluationApi> = {}) => {
     }) as EvaluationApi['getPage'],
     post: (async (path: string, body: unknown) => {
       calls.push({ method: 'POST', path, body })
-      return path === `${base}/campaigns` ? campaign : attempt
+      if (path.endsWith('/reconcile')) return reconciliation
+      return path === `${base}/campaigns` || path.endsWith('/prepare') ? campaign : attempt
     }) as EvaluationApi['post'],
     ...overrides,
   }
@@ -70,12 +79,15 @@ test('native tools separate creation, one claim, and reads, with strict schemas 
   assert.deepEqual(registered.map(row => row.definition.name), [
     'tool_group_evaluation_manifest', 'tool_group_evaluation_trial', 'tool_group_evaluation_result',
     'tool_group_evaluation_suites', 'tool_group_evaluation_campaign_create', 'tool_group_evaluation_campaigns',
-    'tool_group_evaluation_campaign', 'tool_group_evaluation_campaign_trial', 'tool_group_evaluation_campaign_result',
+    'tool_group_evaluation_campaign', 'tool_group_evaluation_campaign_prepare',
+    'tool_group_evaluation_campaign_trial', 'tool_group_evaluation_campaign_result',
+    'tool_group_evaluation_campaign_reconcile', 'tool_group_evaluation_reconcile',
   ])
   assert.ok(registered.every(row => row.definition.inputSchema.additionalProperties === false))
   const writes = registered.filter(row => row.definition.annotations.consequentialHint)
   assert.deepEqual(writes.map(row => row.definition.name), [
-    'tool_group_evaluation_campaign_create', 'tool_group_evaluation_campaign_trial',
+    'tool_group_evaluation_campaign_create', 'tool_group_evaluation_campaign_prepare',
+    'tool_group_evaluation_campaign_trial', 'tool_group_evaluation_campaign_reconcile', 'tool_group_evaluation_reconcile',
   ])
   assert.ok(registered.every(({ definition: { annotations } }) =>
     annotations.readOnlyHint !== annotations.consequentialHint))
@@ -206,7 +218,7 @@ test('native handles keep the latest same-scope transport and retire synchronous
   await tool(registered, 'tool_group_evaluation_campaign').execute({ campaignId }, options())
   current = renewed.transport
   await tool(registered, 'tool_group_evaluation_campaign').execute({ campaignId }, options())
-  assert.equal(registered.length, 9)
+  assert.equal(registered.length, 12)
   assert.equal(first.calls.length, 1)
   assert.equal(renewed.calls.length, 1)
   scope.abort()
@@ -286,7 +298,111 @@ test('late old-scope results are refused and a replacement scope receives indepe
   await assert.rejects(pending, /expired/)
   disposeFirst()
   assert.ok(replacement.every(row => !row.signal.aborted))
-  assert.deepEqual(await tool(replacement, 'tool_group_evaluation_campaign').execute({ campaignId }, options()), campaign)
+  assert.deepEqual(await tool(replacement, 'tool_group_evaluation_campaign')
+    .execute({ campaignId }, options()), campaign)
   assert.equal(second.calls.length, 1)
   disposeSecond()
+})
+
+test('campaign creation requires an explicit exact CREDIT intent without defaults, guesses or conversion', async () => {
+  const { transport, calls } = fixture()
+  const { creditBudgetIntent: omittedIntent, ...withoutIntent } = createInput
+  assert.equal(omittedIntent.limitCredits, '12.340000')
+  await assert.rejects(transport.createCampaign(withoutIntent))
+  for (const limitCredits of [undefined, 1, -1, '1e3', '-1', '00', '1.0000001', '1 USD', '100000000000000']) {
+    await assert.rejects(transport.createCampaign({ ...createInput, creditBudgetIntent: { limitCredits } }))
+  }
+  await assert.rejects(transport.createCampaign({ ...createInput,
+    creditBudgetIntent: { ...creditBudgetIntent, fundingOwner: 'caller-owned' } }))
+  assert.equal(calls.length, 0)
+  assert.deepEqual(await transport.createCampaign(createInput), campaign)
+  assert.deepEqual(calls[0]?.body, createInput)
+  assert.equal((calls[0]?.body as typeof createInput).creditBudgetIntent.limitCredits, '12.340000')
+  const registered: Registration[] = []
+  const dispose = await registerToolGroupEvaluationWebMcp(nativeDocument(registered), transport)
+  assert.ok(tool(registered, 'tool_group_evaluation_campaign_create')
+    .inputSchema.required?.includes('creditBudgetIntent'))
+  dispose()
+})
+
+test('explicit preparation and reconciliation use only fixed owned-ID routes and minimal bodies', async () => {
+  const registered: Registration[] = []
+  const { transport, calls } = fixture()
+  const dispose = await registerToolGroupEvaluationWebMcp(nativeDocument(registered), transport)
+  assert.deepEqual(await tool(registered, 'tool_group_evaluation_campaign_prepare')
+    .execute({ campaignId }, options()), campaign)
+  assert.deepEqual(await tool(registered, 'tool_group_evaluation_campaign_reconcile')
+    .execute({ ...claimInput, invocationId }, options()), reconciliation)
+  assert.deepEqual(await tool(registered, 'tool_group_evaluation_reconcile')
+    .execute({ trialId: selector.trialId, invocationId }, options()), reconciliation)
+  assert.deepEqual(calls, [
+    { method: 'POST', path: `${base}/campaigns/${campaignId}/prepare`, body: {} },
+    { method: 'POST', path: `${base}/campaigns/${campaignId}/trials/${selector.trialId}/reconcile`, body: { invocationId } },
+    { method: 'POST', path: `${base}/trials/${selector.trialId}/reconcile`, body: { invocationId } },
+  ])
+  dispose()
+})
+
+test('preparation cannot change intent or ownership and reconciliation cannot accept private proof or settlement claims', async () => {
+  const { transport, calls } = fixture()
+  for (const extra of [{ creditBudgetIntent: { limitCredits: '999' } }, { limitCredits: '999' }, { ownerId: 'other' },
+    { fundingParent: 'other' }, { url: 'https://other.example' }, { teamId: 'other' }]) {
+    await assert.rejects(transport.prepareCampaign({ campaignId, ...extra }))
+  }
+  for (const extra of [{ resolution: 'settled' }, { proof: {} }, { cost: '0' }, { source: 'caller-owned' },
+    { actorId: 'other' }, { funding: 'personal' }, { evidenceSha256: 'e'.repeat(64) }]) {
+    await assert.rejects(transport.reconcile({ ...claimInput, invocationId, ...extra }))
+    await assert.rejects(transport.reconcileLegacy({ trialId: selector.trialId, invocationId, ...extra }))
+  }
+  for (const invalid of ['', 'https://other.example', 'a'.repeat(201)]) {
+    await assert.rejects(transport.reconcile({ ...claimInput, invocationId: invalid }))
+  }
+  await assert.rejects(transport.prepareCampaign({ campaignId: '../another' }))
+  await assert.rejects(transport.reconcileLegacy({ ...claimInput, invocationId }))
+  assert.deepEqual(calls, [])
+})
+
+test('a lost preparation response reads the same identity before an explicit same-ID preparation', async () => {
+  const unknown = { ...campaign, funding: { ...funding, state: 'unknown', failureCode: 'ACKNOWLEDGEMENT_LOST' } }
+  const posts: Call[] = []
+  const reads: string[] = []
+  const { transport } = fixture({
+    get: (async (path: string) => { reads.push(path); return unknown }) as EvaluationApi['get'],
+    post: (async (path: string, body: unknown) => {
+      posts.push({ method: 'POST', path, body })
+      if (posts.length === 1) throw new Error('The preparation response was lost.')
+      return campaign
+    }) as EvaluationApi['post'],
+  })
+  await assert.rejects(transport.prepareCampaign({ campaignId }), /response was lost/)
+  assert.equal(posts.length, 1)
+  assert.deepEqual(await transport.campaign({ campaignId }), unknown)
+  assert.equal(posts.length, 1)
+  assert.deepEqual(await transport.prepareCampaign({ campaignId }), campaign)
+  assert.deepEqual(posts, Array.from({ length: 2 }, () => ({
+    method: 'POST', path: `${base}/campaigns/${campaignId}/prepare`, body: {},
+  })))
+  assert.deepEqual(reads, [`${base}/campaigns/${campaignId}`])
+})
+
+test('safe funding and evidence responses reject private extras, and lost reconciliation is never retried automatically', async () => {
+  const held = { ...campaign, creditBudgetIntent: null,
+    funding: { state: 'held', policyId: null, policyVersion: null, failureCode: 'INTENT_MISSING' } }
+  const old = fixture({ get: (async () => held) as EvaluationApi['get'] })
+  assert.deepEqual(await old.transport.campaign({ campaignId }), held)
+  const privateResponse = fixture({ post: (async () => ({
+    ...reconciliation, privateProof: {},
+  })) as EvaluationApi['post'] })
+  await assert.rejects(privateResponse.transport.reconcile({ ...claimInput, invocationId }))
+  const privateFunding = fixture({ get: (async () => ({ ...campaign,
+    funding: { ...funding, privateOrigin: {} } })) as EvaluationApi['get'] })
+  await assert.rejects(privateFunding.transport.campaign({ campaignId }))
+  let posts = 0
+  const lost = fixture({ post: (async () => {
+    posts++; throw new Error('Lost evidence receipt.')
+  }) as EvaluationApi['post'] })
+  await assert.rejects(lost.transport.reconcile({ ...claimInput, invocationId }), /Lost evidence receipt/)
+  assert.equal(posts, 1)
+  assert.deepEqual(await lost.transport.read(claimInput), attempt)
+  assert.equal(posts, 1)
 })
