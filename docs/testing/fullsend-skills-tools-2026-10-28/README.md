@@ -79,6 +79,12 @@ the [safe pilot evidence](safe-model-pilots.md) and its linked JSONL files.
 
 ## Resume the experiments after repair
 
+The [tool-group language extension](../tool-group-language-evaluation.md) adds
+26 group scenarios and 156 prompts across English wordings, Czech, Spanish and
+German. Its [separate live follow-up](../tool-group-language-live-2026-10-28/report.md)
+records three DeepSeek To-do trials. These extend the test coverage; they do
+not replace or change the 15-run baseline above.
+
 Use the existing [protocol](protocol.md), fresh conversations and equivalent
 fictional fixtures. Keep today's failures as the baseline.
 

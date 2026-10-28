@@ -147,8 +147,10 @@ or chat bullets cannot satisfy this case. Do not mark planned work complete.
 A later real FullSend pilot must additionally prove the checklist’s persisted
 identity, exact ordered steps, pending dependency, visible checklist card and
 reopen behavior. A synthetic `todo_start` selection does not provide those
-receipts. The planned English/Czech/Spanish live pilot remains separate from
-this 156-prompt bank.
+receipts. The [English/Czech/Spanish live pilot](tool-group-language-live-2026-10-28/report.md)
+remains separate from this 156-prompt bank. All three found and loaded the
+To-do group, but a private-text provenance guard rejected every native save;
+documents saved as fallbacks do not pass the internal-checklist requirement.
 
 ## Scoring and retained evidence
 
@@ -281,6 +283,6 @@ selection after a human names or loads the skill as coached. Record skill
 eligibility, index exposure and actual body reads separately. These are future
 experimental arms, not evidence that one skill policy works better today.
 
-This case bank and guide add no product repair, live-provider result or test
-suite result. Structural validation, model selection and the later live
-internal-checklist pilot must each report their own evidence.
+This case bank adds no product repair. Structural validation, opt-in synthetic
+model selection and the live internal-checklist pilot report separate evidence;
+a list of authored prompts is not a completed model evaluation.
