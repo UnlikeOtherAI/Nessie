@@ -56,8 +56,8 @@ The final UI message read:
 No final artifact link was presented. The evaluator preserved the first failure
 without retry or model substitution. Route readiness is established; successful
 task completion is not. Saved content, a final chat reply, and a usable UI link
-remain separate acceptance conditions. Exact refusal details, token usage and
-cost await actual receipts.
+remain separate acceptance conditions. Token usage and authoritative cost remain
+separate receipt fields.
 
 The saved output is page `6720ac76-fee2-4cd0-b3a1-8e27f43c2d74` in space
 `2ae1ee8f-a1c6-483b-8457-a2deae57be5a`, published version 1 (635 characters),
@@ -113,19 +113,25 @@ or `skills_read`, no customer/app tool and no mutation. All five skills were
 admitted with none always loaded. The final UI again showed the configured
 Qwen provider rejection, with no explanation or navigation links. The
 safe-retry transport alert remained visible alongside the persisted original
-message and final agent error. Durable message count awaits reconciliation;
-the evaluator did not submit a second copy.
+message and final agent error. The evaluator did not submit a second copy. A
+later independent checkpoint confirmed exactly one durable user message, one
+client key, one assistant message and one run for this trial.
 
 ## What this establishes
 
 The exact requested model can perform main inference and a saved document
 write through this Nessie deployment. Both observed runs failed later with a
 generic provider rejection, so these are bounded readiness failures rather
-than a completed capability or skill comparison. The structured HTTP cause is
-not yet known. The classification source maps otherwise-unexplained HTTP 400
-to `provider_rejected` (`worker/src/run/error-classification.ts`); the notice
-alone does not establish absent model access. A review-stage integration
-problem remains a hypothesis until the exact error is available.
+than a completed capability or skill comparison. The independent collector
+subsequently recovered the exact structured failure from both run-owned review
+diagnostics: HTTP 400, `InternalError.Algo.InvalidParameter`, with
+`'reasoning_effort' must be 'none' when 'enable_thinking' is false`. The failed
+invocation in each case was `utilityPurpose=follow_up_review`:
+`065b1cce-d58f-4e96-abb2-83a883ea62b8` and
+`69372bc0-c8e4-44fd-9fc3-5f2d6049cdc0` respectively. This establishes a
+DashScope request compatibility failure in these two review calls. It does not
+establish model unavailability or weak tool discovery. The generic terminal
+classification obscured the actionable error and the already-saved document.
 
 The next useful work is to diagnose the failed continuation/review request,
 retain reachable receipts for already-saved output when a run fails, repair the
