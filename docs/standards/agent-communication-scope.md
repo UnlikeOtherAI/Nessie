@@ -41,6 +41,12 @@ target lookup and the final social send recheck. A stale run cannot substitute
 its agent's home team for the selected team. A valid unattended wake still
 reaches its own endpoint inside that team.
 
+Social fixtures expose the team created with their endpoint and carry it on
+the agent, actor tenant/action and owning channel. A fixture without a selected
+team is a denial case for both comment wakes and manager requests; reads,
+replies and hides return no content and produce no provider or database effect.
+The ordinary social tools and approval regressions use the same scoped fixture.
+
 `packages/runtime/test/builtin-communication-scope.test.ts` checks the optional
 filters, count bounds and complete catalogue projection. Dispatcher regressions
 in `worker/test/db/tool-argument-scope.test.ts` exercise explicit filters,
