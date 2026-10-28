@@ -109,7 +109,8 @@ runDatabaseTest('SCRIPTED: filtered prerequisite survives a bounded worker and r
     const calls = await prisma.toolCall.findMany({ where: { runId: seeded.runId } })
     const filtered = calls.filter(row => row.toolName === 'newsletter_campaign_list' && row.success)
     assert.equal(filtered.length, 1)
-    assert.equal(filtered[0]!.inputSummary, 'draft', 'the exact filter reaches the actual handler')
+    assert.deepEqual(JSON.parse(filtered[0]!.inputSummary), { status: 'draft', limit: 10 },
+      'the exact filter reaches the actual handler')
     assert(filtered[0]!.outputPreview?.includes(`campaignId=${draft.id}`))
     assert(!filtered[0]!.outputPreview?.includes(sent.id), 'a sent campaign is absent from the draft read')
     assert(!filtered[0]!.outputPreview?.includes(foreign.id), 'another team is absent despite owner membership')
@@ -152,7 +153,7 @@ runDatabaseTest('SCRIPTED: filtered prerequisite survives a bounded worker and r
     const childRead = childCalls.find(row => row.toolName === 'newsletter_campaign_read')
     assert(childRead)
     assert.equal(childRead.success, true, 'the admitted worker actually reads the fixture')
-    assert.equal(childRead.inputSummary, `campaignId=${draft.id}`)
+    assert.deepEqual(JSON.parse(childRead.inputSummary), { campaignId: draft.id })
     assert(childRead.outputPreview?.includes(draft.subject))
     assert(childRead.outputPreview.includes(
       'It still needs a contact list, a mailbox to send from and a from name, an email.'),
