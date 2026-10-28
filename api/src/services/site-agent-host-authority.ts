@@ -3,7 +3,7 @@ import type { Prisma, PrismaClient, SiteAgentHostAuthorization } from '@prisma/c
 import { AuthorizedActionContextSchema, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import { captureHumanAuthorityReference, consumeActorHumanAuthority, prepareActorHumanAuthority,
   type HumanAuthorityAdmission } from '@nessie/runtime'
-import { SiteAgentError } from './site-agent-authority.js'
+import { SiteAgentError } from './site-agent-error.js'
 
 export const hostIdentityDenied = (): never => {
   throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'Site assistance could not verify this session.')

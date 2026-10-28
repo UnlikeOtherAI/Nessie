@@ -12,12 +12,9 @@ import { isAuthSessionRevoked } from './auth-session-registry.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { loadSiteAgentHostAuthority } from './site-agent-host-authority.js'
 
-export type SiteAgentErrorCode = 'SITE_AGENT_UNAVAILABLE' | 'SITE_AGENT_SCOPE_REQUIRED'
-  | 'SITE_AGENT_TEACHER_REQUIRED' | 'SITE_AGENT_PAGE_CHANGED' | 'SITE_AGENT_RATE_LIMIT'
-  | 'SITE_AGENT_MODEL_INVALID' | 'SITE_AGENT_ROUTE_UNSUPPORTED'
-export class SiteAgentError extends Error {
-  constructor(public readonly code: SiteAgentErrorCode, message: string) { super(message) }
-}
+import { SiteAgentError } from './site-agent-error.js'
+export { SiteAgentError } from './site-agent-error.js'
+
 export const siteAgentUsage = (actor: AuthorizedActionContext, agentId: string) => completeLedgerAttribution(
   attributionFromActorContext(actor, { systemComponent: 'site-agent-pilot', agentId }),
 )
