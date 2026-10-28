@@ -11,6 +11,7 @@ import { probeGroup } from './probe.js'
 
 const { values } = parseArgs({ options: {
   run: { type: 'boolean', default: false }, model: { type: 'string' }, case: { type: 'string' },
+  provider: { type: 'string' }, service: { type: 'string' },
   language: { type: 'string' }, variant: { type: 'string' }, limit: { type: 'string', default: '1' },
   repeats: { type: 'string', default: '2' }, withheld: { type: 'boolean', default: false },
   output: { type: 'string' },
@@ -35,13 +36,24 @@ const plan = scenarios.flatMap(scenario => scenario.variants.filter(variant =>
   (!values.language || variant.language === values.language) && (!values.variant || variant.id === values.variant))
   .flatMap(variant => Array.from({ length: repeats }, (_, repeat) => ({ scenario, variant, repeat: repeat + 1 }))))
 if (!plan.length) throw new Error('No cases match the exact case/language/variant filters.')
-if (values.model && !Object.hasOwn(profiles, values.model)) throw new Error('Choose an exact evaluation model ID.')
-const config = values.model ? profiles[values.model] : undefined
+const providers = ['openai', 'openai-compatible', 'deepseek', 'kimi']
+if (values.provider && (!providers.includes(values.provider) || !values.model)) {
+  throw new Error('An explicit API provider requires an exact model ID and a supported provider dialect.')
+}
+if (values.service && !values.provider) throw new Error('A custom service requires an explicit provider and model.')
+if (values.model && !values.provider && !Object.hasOwn(profiles, values.model)) {
+  throw new Error('Choose an exact preset model ID, or supply an explicit provider/model pair.')
+}
+const config: ModelProviderConfig | undefined = values.provider
+  ? { provider: values.provider as ModelProviderConfig['provider'], modelName: values.model,
+    serviceId: values.service ?? values.provider }
+  : values.model ? profiles[values.model] : undefined
 const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const caseBankFingerprint = createHash('sha256').update(JSON.stringify(CASES)).digest('hex')
 if (!values.run) {
   console.log(JSON.stringify({ mode: 'PLAN_ONLY', sourceRevision, caseBankFingerprint, inventory,
-    modelIds: Object.keys(profiles), matchingTrialsPerModel: plan.length,
+    modelIds: Object.keys(profiles), configuredModel: config?.modelName, configuredService: config?.serviceId,
+    matchingTrialsPerModel: plan.length,
     selectedTrials: plan.slice(0, limit).map(({ scenario, variant, repeat }) => ({
       caseId: scenario.id, capabilityId: scenario.capabilityId, variantId: variant.id,
       language: variant.language, phrasing: variant.phrasing, prompt: variant.prompt, repeat })),

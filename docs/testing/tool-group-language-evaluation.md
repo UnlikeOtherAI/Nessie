@@ -253,6 +253,15 @@ fixtures and permitted skills constant for matched cases; record the real
 provider-specific settings rather than assuming the same effort label emits
 equivalent requests.
 
+The same case bank can evaluate a smaller local/open-weight model or another
+API model with an explicit `--provider openai-compatible --model <exact-id>`
+pair, and optional `--service <exact-service-id>`. Supported API dialects are
+`openai`, `openai-compatible`, `deepseek` and `kimi`. The operator supplies its
+own authorized endpoint and key through the same environment variables.
+There is no model discovery default, fallback or extraction of Nessie credentials.
+Personal subscription/executor authentication remains in its normal product
+flow. Adding an explicit model to a plan does not mean it has been tested.
+
 After the bounded readiness results are reviewed, the operator may manually
 expand to other cases, languages and the second fresh repeat. The complete
 26 × 6 × 3 × 2 matrix would contain **936 trials** before any additional
