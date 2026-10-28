@@ -15,7 +15,7 @@ reuse another agent's database, build output or running service.
 
 | Gate | Included regression areas |
 | --- | --- |
-| Runtime `test:provider-arguments` | Argument transport corpus, split/interleaved tool deltas, capture completeness/privacy, incomplete text streams, interrupted cached usage, and existing exact-route compatibility, reasoning and continuation wire fixtures |
+| Runtime `test:provider-arguments` | Argument transport corpus, split/interleaved tool deltas, capture completeness/privacy, incomplete text streams, strict UTF-8 decoding, interrupted cached usage, and existing exact-route compatibility, reasoning and continuation wire fixtures |
 | Runtime `test:tool-groups` | Catalog load/search/dynamic/navigation contracts and typed Clients/social/newsletter scope schemas |
 | Worker `test:tool-groups` | Existing probe/matrix/catalog adapter checks, versioned scorer, held-out fixtures and shared suite factory; includes the focused TypeScript harness check |
 | API `test:tool-groups` | Existing routes/custody/storage/model tests, campaigns, compiled suites, runtime source provenance, exact Ledger receipt reads, usage evidence/reconciliation and security boundaries |
