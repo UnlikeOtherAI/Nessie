@@ -72,10 +72,6 @@ mailbox grants it cannot use.
 
 ### Shared mailbox enrollment in Clients
 
-Clients list calls preserve a requested channel and conversation state. A
-list-only request authorizes no follow-up read or send; see
-[communication list scope](agent-communication-scope.md).
-
 Whole-mailbox No action means no generic mailbox-reader wake. An activated
 Clients channel retains its explicit Draft intake, including accounts with absent
 settings or a legacy root Inherit. No mailbox-policy backfill or new grant is
