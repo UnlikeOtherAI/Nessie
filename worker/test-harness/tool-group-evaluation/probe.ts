@@ -106,6 +106,7 @@ export const probeGroup = async (input: {
       && event.arguments['action'] === 'open' && event.arguments['capabilityId'] === scenario.capabilityId
       && targetGroups.has(event.arguments['groupId'] as string | undefined)),
     targetSchemaOffered: snapshots.some(snapshot => snapshot.activeIds.some(id => target.has(id))),
+    schemaExposureStage: 'PRE_ADAPTER' as const,
     targetOperationSelected: selected !== null && target.has(selected), selectedOperation: selected,
     selectedCapability, selectedGroupId: selectedMember?.groupId ?? null,
     targetGroupSelected: selectedCapability === scenario.capabilityId && targetGroups.has(selectedMember?.groupId),
