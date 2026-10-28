@@ -9,7 +9,7 @@ export type SiteAgentHostIdentity = { enabled: boolean; revision?: number;
 const path = (id: string) => `/api/site-agents/${encodeURIComponent(id)}/host-identity`
 export const useSiteAgentHostIdentity = (id: string) => {
   const api = useApiClient()
-  return useQuery({ queryKey: [...siteAgentKeys.all, 'host-identity', id],
+  return useQuery({ queryKey: siteAgentKeys.hostIdentity(id),
     queryFn: () => api.get<SiteAgentHostIdentity | null>(path(id)) })
 }
 export const useConfigureSiteAgentHostIdentity = (id: string) => {
