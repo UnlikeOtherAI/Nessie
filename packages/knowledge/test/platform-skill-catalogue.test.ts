@@ -20,7 +20,8 @@ test('metadata formatting whitelists fields and preserves every entry across the
     const page = formatPlatformSkillCatalogue({ data: data.map(row => ({ ...row, body: 'Private body',
       source: { license: 'Private provenance' }, classification: 'checked' })),
     meta: { hasMore, nextCursor: null, prevCursor: null,
-      discovery: platformSkillCatalogueDiscovery({ returned: data.length, scanned: data.length, hasMore }) } }, { cursor })
+      discovery: platformSkillCatalogueDiscovery({ returned: data.length, scanned: data.length, hasMore }),
+    } }, { cursor })
     assert.ok(JSON.stringify(page).length <= 28_000)
     assert.doesNotMatch(JSON.stringify(page), /Private body|Private provenance|classification|source/)
     assert.deepEqual(Object.keys(page.data[0]!).sort(), ['category', 'description', 'id', 'name', 'releaseId', 'slug'])

@@ -34,7 +34,8 @@ export const platformSkillCatalogueDiscovery = (input: {
   mode: input.query ? 'literal_substring' : 'browse', query: input.query || null,
   returned: input.returned, scanned: input.scanned, exhausted: !input.hasMore, budgetTruncated: false,
   recovery: input.query && input.returned === 0 ? { query: null, cursor: null,
-    ...(input.categoryId ? { categoryId: input.categoryId } : input.category ? { category: input.category } : {}) } : null,
+    ...(input.categoryId ? { categoryId: input.categoryId }
+      : input.category ? { category: input.category } : {}) } : null,
 })
 
 /** Bound the complete JSON and resume after the last emitted entry, including when no index entry fits. */
