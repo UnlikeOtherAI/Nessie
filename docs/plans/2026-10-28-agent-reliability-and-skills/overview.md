@@ -125,18 +125,25 @@ deletion of removable campaign content.
 The Maxis provider gate passed 645 tests with zero failures or skips on
 `01307d13e5`. CI's full runtime suite passed 1,525 tests with zero skips,
 including all 348 argument, 96 completion and 120 byte-decoding cases. These
-are scripted regressions, not provider results. Updated CI on `9956e480a5`
-passed all 2,727 worker unit tests and 1,497 tests in API shard 3. Worker
-database shard 1 passed 538 tests with one existing browser-prerequisite skip.
-The remaining skill fixtures now use the canonical publication response ID
-and check it against the persisted release; their rerun and the remaining
-focused and CI gates are pending. Commands and
+are scripted regressions, not provider results. All required CI checks passed
+on `2026359561`: 2,727 worker unit tests, 538 worker database tests with one
+existing browser-prerequisite skip, all 520 tests in the skill-bearing database
+shard, and 4,158 API tests with eight existing skips. The ordinary worker
+typecheck includes the full evaluation harness and all five evaluation test
+files; its uncached compilation passed. The skill fixtures use the canonical
+publication response ID and check it against the persisted release. Commands and
 coverage live in [the focused gates](../../testing/agent-reliability-focused-gates.md).
 
 The real PostgreSQL UOA baseline passed its uncontended control and reproduced
 the shared-reader/two-writer pool cycle with `P2028`. Astra approved the narrow
-single-transaction source repair for candidate execution; that execution is
-pending. [Ledger PR 141](https://github.com/UnlikeOtherAI/ledger/pull/141) merged
+single-transaction source repair. Its first candidate selection passed 45 of
+47 cases, including the control, overlap and six post-preflight denials; two
+fixture assumptions were corrected. The next run passed 32 unit cases but
+timed out provisioning three disposable schemas, leaving 15 database cases
+unverified. A bounded rerun increases only the runner's provisioning-hook
+budget, preserving behavioral and production transaction limits. Its final
+result and UOA release remain pending.
+[Ledger PR 141](https://github.com/UnlikeOtherAI/ledger/pull/141) merged
 after all 35 selected receipt/stream/recovery tests passed in its normal CI.
 Its merged-source deployment passed those tests again, and the normal
 Scaleway deployment verified the requested immutable image and ready status;
