@@ -11,6 +11,10 @@
     "./context-policy": {
       "types": "./src/context-policy.ts",
       "default": "./dist/context-policy.js"
+    },
+    "./tool-groups": {
+      "types": "./src/tool-groups.ts",
+      "default": "./dist/tool-groups.js"
     }
   },
   "scripts": {

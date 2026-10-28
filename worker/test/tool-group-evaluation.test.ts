@@ -4,10 +4,10 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { TOOL_CATEGORIES } from '@nessie/schemas'
 import type { InferenceResult, ProviderToolCall } from '@nessie/runtime'
-import { CASES } from '../test-harness/tool-group-evaluation/cases.js'
+import { CASES } from '../src/evaluation/tool-groups/cases.js'
 import { discoveryCatalog, discoveryInventory,
-  discoveryMembers } from '../test-harness/tool-group-evaluation/catalog.js'
-import { probeGroup, type ProbeInference } from '../test-harness/tool-group-evaluation/probe.js'
+  discoveryMembers } from '../src/evaluation/tool-groups/catalog.js'
+import { probeGroup, type ProbeInference } from '../src/evaluation/tool-groups/probe.js'
 
 const answer = (...toolCalls: ProviderToolCall[]): InferenceResult => ({
   requestId: 'fixture', provider: 'openai-compatible', model: 'fixture-model',

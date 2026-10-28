@@ -5,9 +5,9 @@ import { dirname, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createInferenceService, type ModelProviderConfig } from '@nessie/runtime'
-import { CASES } from './cases.js'
-import { discoveryInventory } from './catalog.js'
-import { probeGroup } from './probe.js'
+import { CASES } from '../../src/evaluation/tool-groups/cases.js'
+import { discoveryInventory } from '../../src/evaluation/tool-groups/catalog.js'
+import { probeGroup } from '../../src/evaluation/tool-groups/probe.js'
 
 const { values } = parseArgs({ options: {
   run: { type: 'boolean', default: false }, model: { type: 'string' }, case: { type: 'string' },
