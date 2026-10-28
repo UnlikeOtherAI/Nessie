@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext, ToolGroupEvaluationSelector } from '@nessie/schemas'
-import { checkBudget, createInferenceService, recordInferenceUsage, isCreditsExhaustedError, LedgerIdentityError,
-  type LedgerInvocation } from '@nessie/runtime'
+import { checkBudget, createInferenceService, recordInferenceUsage, isCreditsExhaustedError, LedgerIdentityError, sanitizeUoaAuthorityFailure,
+  type LedgerInvocation, type ProviderProtocolCapture, type ProviderProtocolCaptureEvent, type UoaAuthorityFailure } from '@nessie/runtime'
 import { assertAgentModelSelection } from '@nessie/team-admin'
 import { evaluateToolGroupTrial, type ToolGroupInferenceEvent } from '@nessie/worker/tool-groups'
 import { requireToolGroupEvaluationAuthority, ToolGroupEvaluationError,
@@ -14,6 +14,9 @@ export type EvaluationReceiptWrite = Pick<Prisma.ToolGroupEvaluationTrialUpdateM
 export type EvaluationJournalEvent = ToolGroupInferenceEvent | {
   type: 'inference_attempted' | 'inference_admitted' | 'dispatch_started' | 'usage_settled'
   executionId: string; trialId: string; requestId: string; at: string
+} | {
+  type: 'provider_protocol_capture'; executionId: string; trialId: string; requestId: string
+  event: ProviderProtocolCaptureEvent
 }
 export type EvaluationExecution = {
   selector: ToolGroupEvaluationSelector
@@ -40,9 +43,11 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
   const metering = { status: 'not_recorded' as 'not_recorded' | 'recorded' | 'unknown',
     uncertainty: null as { stage: 'usage'; code: string } | null }
   type FailureStage = 'authority' | 'model' | 'budget' | 'capabilities' | 'usage' | 'bounds' | 'journal' | 'evaluation'
-  const local = { failure: null as { stage: FailureStage; code: string } | null }
+  const local = { failure: null as { stage: FailureStage; code: string; authorityFailure?: UoaAuthorityFailure } | null }
   const captureFailure = (stage: FailureStage, error: unknown, fallback: string) => {
-    local.failure = { stage, code: error instanceof ToolGroupEvaluationError || error instanceof LedgerIdentityError
+    const authorityFailure = stage === 'authority'
+      ? sanitizeUoaAuthorityFailure((error as { authorityFailure?: unknown } | null)?.authorityFailure) : undefined
+    local.failure = { stage, ...(authorityFailure ? { authorityFailure } : {}), code: error instanceof ToolGroupEvaluationError || error instanceof LedgerIdentityError
       ? error.code : isCreditsExhaustedError(error) ? 'CREDITS_EXHAUSTED' : fallback }
   }
   const uncertainUsage = (code: string) => {
@@ -52,6 +57,7 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
   let client: ReturnType<typeof createInferenceService> | undefined
   const settings = input.settings
   let inferenceCount = 0
+  const protocolCapture = { dispatches: 0, events: 0, terminals: 0, complete: 0 }
   const adapterCapabilities: Array<{ model: string; provider: string;
     toolCallingMode: string; supportsStreaming: boolean }> = []
   const boundary = async (type: 'inference_attempted' | 'inference_admitted' | 'dispatch_started' | 'usage_settled',
@@ -111,7 +117,8 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
           throw error
         }
         inferenceCount += 1
-        if (inferenceCount > settings.maxTurns
+        if (typeof request.requestId !== 'string' || !request.requestId
+          || inferenceCount > settings.maxTurns
           || inferenceCount * settings.maxOutputTokens > settings.maxTotalOutputTokens
           || request.maxOutputTokens !== settings.maxOutputTokens
           || request.reasoningEffort !== settings.reasoningEffort) {
@@ -153,10 +160,30 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
         }
         await boundary('inference_admitted', request.requestId!)
         await boundary('dispatch_started', request.requestId!)
+        protocolCapture.dispatches += 1
+        const providerProtocolCapture: ProviderProtocolCapture = {
+          scope: 'agent-reliability-synthetic-bank-v1', bankSha256: selector.bankHash,
+          toolNames: (request.tools ?? []).map(tool => tool.toolName),
+          onEvent: event => {
+            protocolCapture.events += 1
+            if (event.type === 'terminal') {
+              protocolCapture.terminals += 1
+              if (event.captureComplete && event.done) protocolCapture.complete += 1
+            }
+            journal.push({ type: 'provider_protocol_capture', executionId, trialId: selector.trialId,
+              requestId: request.requestId!, event: structuredClone(event) })
+          },
+        }
+        const persistCapture = async () => {
+          try { await persist({ journal: evaluationJson(journal) }) } catch (error) {
+            captureFailure('journal', error, 'EVALUATION_PROTOCOL_CAPTURE_UNSETTLED')
+            throw error
+          }
+        }
         let response
         try {
           const authorized = { ...request, model: trial.profile.modelName, actorContext: turnActor,
-            requestHeaders: current.headers }
+            requestHeaders: current.headers, providerProtocolCapture }
           if (active.stream) {
             const stream = active.stream(authorized)
             let next = await stream.next()
@@ -167,13 +194,17 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
           const invocation = (error as { invocation?: LedgerInvocation } | null)?.invocation
           // Preserve the original provider error even when its usage receipt is partial or absent.
           await writeUsage(invocation ? [invocation] : [], current.usage, true)
+          await persistCapture()
           throw error
         }
+        await persistCapture()
         await writeUsage(response.invocations, current.usage)
         if (metering.status === 'recorded') await boundary('usage_settled', request.requestId!)
         return response
       },
     })
+    const providerProtocolCapture = { ...protocolCapture, status: protocolCapture.dispatches > 0
+      && protocolCapture.terminals === protocolCapture.dispatches && protocolCapture.complete === protocolCapture.dispatches ? 'complete' : protocolCapture.events ? 'incomplete' : 'not_captured' }
     const state = metering.status === 'unknown' ? 'unknown' : local.failure
       || ['provider_error', 'model_mismatch', 'provider_output_limit'].includes(result.stop) ? 'failed' : 'completed'
     const failureCode = local.failure?.code ?? (result.stop === 'provider_error'
@@ -185,7 +216,7 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
         ...(local.failure ? { probeProviderFailure: result.providerFailure } : {}),
         transportFailure: local.failure, usageUncertainty: metering.uncertainty,
         failureStage: local.failure?.stage ?? (result.stop === 'provider_error' ? 'inference'
-          : metering.status === 'unknown' ? 'usage' : null), adapterCapabilities }),
+          : metering.status === 'unknown' ? 'usage' : null), adapterCapabilities, providerProtocolCapture }),
       finishedAt: new Date(), meteringStatus: metering.status,
       invocationIds: [...invocationIds], usageEventIds: [...usageEventIds],
       failureCode,
@@ -195,7 +226,8 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
     if (!local.failure) captureFailure('evaluation', error, 'EVALUATION_UNSETTLED')
     await persist({ state: 'unknown', finishedAt: new Date(),
       result: evaluationJson({ selector, executionId, stop: 'transport_error',
-        transportFailure: local.failure, usageUncertainty: metering.uncertainty, adapterCapabilities }),
+        transportFailure: local.failure, usageUncertainty: metering.uncertainty, adapterCapabilities,
+        providerProtocolCapture: { ...protocolCapture, status: 'incomplete' } }),
       failureCode: local.failure!.code, invocationIds: [...invocationIds], usageEventIds: [...usageEventIds],
       meteringStatus: metering.status })
   } finally { client?.close() }

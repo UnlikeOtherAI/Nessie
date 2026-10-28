@@ -66,7 +66,8 @@ dbTest('campaign logical trial claims fence two replicas without altering the le
   assert.equal(left.row.id, right.row.id)
   assert.notEqual(left.row.id, legacy.row.id)
   assert.notEqual(left.row.id, selector.trialId)
-  await assert.rejects(readEvaluationAttempt(second, { ...scope, createdByUserId: randomUUID() }, campaign.id, selector.trialId),
+  await assert.rejects(readEvaluationAttempt(second, { ...scope, createdByUserId: randomUUID() },
+    campaign.id, selector.trialId),
     { code: 'EVALUATION_NOT_FOUND' })
   await writeEvaluationAttempt(first, left.row, { state: 'unknown', failureCode: 'FIXTURE_AMBIGUOUS_DISPATCH' })
   const held = await claimEvaluationAttempt(second, scope, campaign, selector, 'trusted-fixture-revision')

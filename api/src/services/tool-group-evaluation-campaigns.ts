@@ -88,7 +88,8 @@ export const runToolGroupEvaluationCampaignTrial = async (deps: ToolGroupEvaluat
   await checkCampaignBudget(deps, actor)
   const lineage = campaignRecord(campaign).lineage
   await spendReady(deps, admitted.scope, lineage)
-  const claim = await claimEvaluationAttempt(deps.prisma, admitted.scope, campaign, selector, deps.sourceRevision ?? null)
+  const claim = await claimEvaluationAttempt(deps.prisma, admitted.scope, campaign, selector,
+    deps.sourceRevision ?? null)
   if (!claim.claimed) return attemptRecord(claim.row)
   await executeClaimedToolGroupEvaluation(deps, actor, { selector, trial, executionId: claim.row.id,
     campaignId, scope: admitted.scope, settings: suite.manifest.settings, evaluate: deps.evaluate ?? suite.evaluate,
