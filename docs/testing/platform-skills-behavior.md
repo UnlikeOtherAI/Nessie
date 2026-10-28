@@ -141,11 +141,11 @@ the next inference. They cannot prove a model understands any language or
 would choose those calls. The fixture's synthetic guides are not platform
 publication candidates.
 
-Run the worker's `test:platform-skills` task through Turbo after the test files
-are included in its focused manifest. Export a dedicated migrated
+Run the worker's `test:platform-skills` task through Turbo; its focused manifest
+includes the behavior and personal-input security regressions. Export a dedicated migrated
 `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring described in
 [testing](../standards/testing.md), then use `--filter=@nessie/worker
---concurrency=2`. Maxis is the portable verification host. No browser suite,
+--concurrency=1`. Maxis is the portable verification host. No browser suite,
 native package or provider call is required by these regression files.
 
 Live acceptance uses Nessie's existing authenticated worker route and exact

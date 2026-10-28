@@ -34,12 +34,16 @@ evaluation separately scores natural-language intent, expected arguments and
 every proposed operation, including trailing proposals. A correct first
 operation does not accept a later unrelated read or action.
 
-Run these files through the centrally configured worker Turbo gate with an
+Run these files through the centrally configured worker `test:tool-argument-contract` Turbo gate with an
 exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted fixture encryption
 ring. The ordinary worker `test` task discovers both files; the unit file is
 also discovered by `test:unit` and the database file by `test:db`. Source and
 database checks must run on the same built dependency revision. No provider,
 browser or native-app work is part of this gate.
+
+```sh
+pnpm exec turbo run test:tool-argument-contract --filter=@nessie/worker --concurrency=1
+```
 
 These are deterministic contract and scope checks. They do not measure a
 model's understanding of English, Czech, Spanish, German or misspellings, and

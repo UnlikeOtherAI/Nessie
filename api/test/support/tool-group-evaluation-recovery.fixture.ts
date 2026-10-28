@@ -124,7 +124,7 @@ export const recoveryFixture = async (t: TestContext, preserveEvidence = false) 
     config: ModelConfigSchema.parse({ provider: 'deepseek', modelName: 'deployment-default',
       baseUrl: `${(process.env.LEDGER_PUBLIC_URL ?? 'https://ledger.unlikeotherai.com').replace(/\/$/, '')}/v1/deepseek`,
       apiKey: 'synthetic-recovery-fixture-key' }),
-    sourceRevision: 'recovery-fixture-trusted-revision',
+    sourceRevision: '584a5d1a68e7011949a5d0dcb15c031ab8a48c93',
     suites: () => [{ manifest: { suiteId: 'core-v1', bankHash: manifest.bankHash,
       caseBankHash: manifest.caseBankHash, catalogueHash: manifest.catalogueHash,
       protocol: manifest.protocol, settings: manifest.settings, models: manifest.models,

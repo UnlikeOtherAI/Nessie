@@ -119,7 +119,7 @@ export const evaluationFixture = () => {
     config: ModelConfigSchema.parse({ provider: 'deepseek', modelName: 'deployment-default',
       baseUrl: `${(process.env.LEDGER_PUBLIC_URL ?? 'https://ledger.unlikeotherai.com').replace(/\/$/, '')}/v1/deepseek`,
       apiKey: 'fixture-key', backends: ['https://unused.example'] }),
-    sourceRevision: 'fixture-compiled-revision',
+    sourceRevision: '584a5d1a68e7011949a5d0dcb15c031ab8a48c93',
     assertCampaignSpendReady: async () => {},
     suites: () => {
       const manifest = getToolGroupEvaluationManifest()
