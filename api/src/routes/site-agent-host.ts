@@ -11,7 +11,8 @@ import { findSiteAgentInstallation, siteAgentSurface } from '../services/site-ag
 import { sendSiteAgentFailure, siteAgentServiceFor, type SiteAgentRouteDeps } from './site-agent-conversation.js'
 import type { RouteDeps } from './types.js'
 
-const PUBLIC = { config: { public: true, cors: false }, bodyLimit: 192 * 1024 } as const
+const PUBLIC = { config: { public: true }, bodyLimit: 192 * 1024 } as const
+const HANDOFF = { config: { public: true, cors: false }, bodyLimit: 16 * 1024 } as const
 const Params = z.object({ publicId: z.string().uuid() }).strict()
 const Assertion = z.object({ assertion: z.string().min(100).max(8192) }).strict()
 const Page = z.object({ pageEpoch: z.string().uuid(), instanceId: z.string().uuid(),
@@ -20,7 +21,7 @@ type Deps = SiteAgentRouteDeps & Pick<RouteDeps, 'siteAgentFrameOrigin' | 'siteA
 
 /** A product visitor receives no Nessie login, refresh family, ordinary API or teaching authority. */
 export const registerSiteAgentHostRoutes = (app: FastifyInstance, deps: Deps): void => {
-  app.post('/api/site-agent/host/:publicId/handoff', PUBLIC, async (request, reply) => {
+  app.post('/api/site-agent/host/:publicId/handoff', HANDOFF, async (request, reply) => {
     reply.header('Cache-Control', 'no-store')
     const params = parseInput(Params, request.params, reply, 'params')
     const body = parseInput(Assertion, request.body, reply)
