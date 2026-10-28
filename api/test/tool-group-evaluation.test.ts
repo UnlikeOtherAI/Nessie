@@ -34,7 +34,8 @@ for (const preset of Object.keys(TOOL_GROUP_MODEL_PRESETS) as Array<keyof typeof
     assert.equal(f.calls.length, 1)
     assert.deepEqual({ provider: f.configs[0]!.provider, serviceId: f.configs[0]!.serviceId,
       modelName: f.configs[0]!.modelName }, TOOL_GROUP_MODEL_PRESETS[preset])
-    assert.deepEqual(f.configs[0]!.backends, [])
+    assert.deepEqual(Object.keys(f.configs[0]!).sort(), ['apiKey', 'baseUrl', 'modelName', 'provider', 'serviceId'],
+      'only one compiled route and its deployment transport reach the direct inference service')
     assert.equal(f.calls[0]!.maxOutputTokens, 2048)
     assert.equal(f.calls[0]!.reasoningEffort, 'medium')
     assert.deepEqual(f.calls[0]!.requestHeaders, { 'x-fixture-signed': 'yes' })
