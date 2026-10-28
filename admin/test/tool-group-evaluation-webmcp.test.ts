@@ -4,7 +4,8 @@ import { registerToolGroupEvaluationWebMcp } from '../src/lib/tool-group-evaluat
 import { createToolGroupEvaluationTransport } from '../src/facades/inference-models/tool-group-evaluation'
 
 type Definition = { name: string; inputSchema: { additionalProperties?: boolean };
-  annotations: { readOnlyHint: boolean }; execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown> }
+  annotations: { readOnlyHint: boolean }
+  execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown> }
 
 test('native evaluation tools use the normal injected transport, signal their spend, and retire with the page', async () => {
   const registered: Array<{ definition: Definition; signal: AbortSignal }> = []

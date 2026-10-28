@@ -47,8 +47,9 @@ the normal budget observer. Inference requires the configured Ledger origin
 and its signer, with `requireUoaIdentity: true`. Every call carries fresh
 attribution from the signed-in actor and selected team. Each exact preset
 chooses its compiled provider dialect, Ledger service and model together;
-Alibaba and Vercel cannot retain the deployment's DeepSeek dialect. Backends
-are cleared. There is no retry, model or account fallback.
+Alibaba and Vercel cannot retain the deployment's DeepSeek dialect. Only that
+single route and the deployment's Ledger transport reach the direct inference
+service; backend configuration is omitted. There is no retry, model or account fallback.
 
 The fixed bank allows at most eight inference calls, each requesting at most
 2,048 output tokens: a 16,384 total requested output ceiling. The ordinary

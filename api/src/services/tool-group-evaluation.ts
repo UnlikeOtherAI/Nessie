@@ -122,7 +122,8 @@ export const runToolGroupEvaluation = async (deps: ToolGroupEvaluationDeps,
   }
   try {
     // The preset supplies the compiled dialect too: changing only serviceId would retain DeepSeek on Alibaba/Vercel.
-    client = (deps.createInference ?? createInferenceService)({ ...deps.config, ...trial.profile, backends: [] })
+    client = (deps.createInference ?? createInferenceService)({ ...trial.profile,
+      apiKey: deps.config.apiKey, baseUrl: deps.config.baseUrl })
     const result = await (deps.evaluate ?? evaluateToolGroupTrial)({ selector, executionId: claim.row.id,
       recordEvent: async event => {
         if (event.executionId !== claim.row.id || event.trialId !== selector.trialId) {
