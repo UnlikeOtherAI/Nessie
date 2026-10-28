@@ -1,0 +1,118 @@
+import type { InvocationUsage, NormalizedFinishReason } from '../types.js'
+import { createProviderProtocolCapture, type ProviderProtocolCapture } from '../provider-protocol-capture.js'
+import type { ProviderStreamCapture } from './stream-readers.js'
+import { normalizeFinishReason, reasoningTextFromOpenAi, usageFromOpenAi } from './openai-chat-protocol.js'
+import { readOpenAiEvents } from './openai-sse.js'
+import { finalizeOpenAiToolCalls, isProtocolObject, OpenAiProtocolError } from './openai-tool-protocol.js'
+
+type ToolFragments = { args: string; id: string; name: string; argumentsPresent: boolean }
+
+const optionalText = (value: unknown): string => {
+  if (value === undefined || value === null) return ''
+  if (typeof value !== 'string') throw new OpenAiProtocolError('invalid_chunk')
+  return value
+}
+
+const identityText = (value: unknown): string => {
+  if (value === undefined || value === null) return ''
+  if (typeof value !== 'string') throw new OpenAiProtocolError('missing_tool_identity')
+  return value
+}
+
+export const collectChatStream = async function* (
+  response: Response,
+  options: { capture?: ProviderProtocolCapture } = {},
+): ProviderStreamCapture {
+  const capture = createProviderProtocolCapture(options.capture)
+  const toolCalls = new Map<number, ToolFragments>()
+  let finishReason: NormalizedFinishReason | undefined
+  let usage: InvocationUsage = {}
+  let outputText = ''
+  let reasoningText = ''
+  let fallbackContent = ''
+  let done = false
+  try {
+    for await (const data of readOpenAiEvents(response)) {
+      if (data === '[DONE]') { done = true; break }
+      let chunk: unknown
+      try { chunk = JSON.parse(data) } catch { throw new OpenAiProtocolError('malformed_frame') }
+      if (!isProtocolObject(chunk)) throw new OpenAiProtocolError('invalid_chunk')
+      if (chunk.usage !== undefined && chunk.usage !== null) usage = usageFromOpenAi(chunk.usage)
+      if (chunk.choices === undefined && !chunk.usage) throw new OpenAiProtocolError('invalid_chunk')
+      if (chunk.choices !== undefined && (!Array.isArray(chunk.choices) || chunk.choices.length > 1)) {
+        throw new OpenAiProtocolError('invalid_chunk')
+      }
+      const choice: unknown = (chunk.choices as unknown[] | undefined)?.[0]
+      if (choice === undefined) continue
+      if (!isProtocolObject(choice)) throw new OpenAiProtocolError('invalid_chunk')
+      if (choice.finish_reason !== undefined && choice.finish_reason !== null
+        && typeof choice.finish_reason !== 'string') throw new OpenAiProtocolError('invalid_chunk')
+      const nextFinish = normalizeFinishReason(choice.finish_reason as string | null | undefined)
+      if (finishReason && nextFinish && finishReason !== nextFinish) throw new OpenAiProtocolError('invalid_chunk')
+      if (choice.delta !== undefined && !isProtocolObject(choice.delta)) throw new OpenAiProtocolError('invalid_chunk')
+      const delta = choice.delta as Record<string, unknown> | undefined
+      const text = optionalText(delta?.content)
+      const reasoning = reasoningTextFromOpenAi({ reasoning_content: optionalText(delta?.reasoning_content),
+        reasoning: optionalText(delta?.reasoning) })
+      const calls = delta?.tool_calls
+      if (calls !== undefined && !Array.isArray(calls)) throw new OpenAiProtocolError('invalid_tool_call')
+      if (finishReason && (text || reasoning || Array.isArray(calls) && calls.length)) {
+        throw new OpenAiProtocolError('invalid_chunk')
+      }
+      if (reasoning) { reasoningText += reasoning; yield { type: 'reasoning_text.delta', text: reasoning } }
+      if (text) { outputText += text; yield { type: 'output_text.delta', text } }
+      for (const call of calls as unknown[] | undefined ?? []) {
+        if (!isProtocolObject(call) || !Number.isSafeInteger(call.index) || Number(call.index) < 0) {
+          throw new OpenAiProtocolError('invalid_tool_call')
+        }
+        if (call.type !== undefined && call.type !== 'function') throw new OpenAiProtocolError('invalid_tool_call')
+        if (call.function !== undefined && !isProtocolObject(call.function)) {
+          throw new OpenAiProtocolError('invalid_tool_call')
+        }
+        const index = Number(call.index)
+        const existing = toolCalls.get(index) ?? { args: '', id: '', name: '', argumentsPresent: false }
+        const fn = call.function as Record<string, unknown> | undefined
+        const id = identityText(call.id)
+        const name = identityText(fn?.name)
+        if (id && existing.id && id !== existing.id || name && existing.name && name !== existing.name) {
+          throw new OpenAiProtocolError('invalid_tool_call')
+        }
+        if (id) existing.id = id
+        if (name) existing.name = name
+        const argumentsPresent = fn !== undefined && Object.hasOwn(fn, 'arguments')
+        capture.fragment({ index, idPresent: Boolean(existing.id), name: existing.name,
+          argumentsPresent, argument: fn?.arguments })
+        if (argumentsPresent && typeof fn?.arguments !== 'string') {
+          throw new OpenAiProtocolError('invalid_tool_arguments')
+        }
+        if (argumentsPresent) existing.argumentsPresent = true
+        const fragment = typeof fn?.arguments === 'string' ? fn.arguments : ''
+        toolCalls.set(index, existing)
+        if (fragment) {
+          existing.args += fragment
+          yield { type: 'tool_call.delta', id: existing.id, index, text: fragment, toolName: existing.name }
+        }
+      }
+      if (choice.message !== undefined && !isProtocolObject(choice.message)) {
+        throw new OpenAiProtocolError('invalid_chunk')
+      }
+      if (isProtocolObject(choice.message)) fallbackContent = optionalText(choice.message.content) || fallbackContent
+      if (nextFinish) finishReason = nextFinish
+    }
+    const finalized = finalizeOpenAiToolCalls(Array.from(toolCalls.entries())
+      .sort(([left], [right]) => left - right)
+      .map(([, call]) => ({ ...call, args: call.argumentsPresent ? call.args : undefined })), finishReason, done)
+    if (!outputText && fallbackContent) {
+      outputText = fallbackContent
+      yield { type: 'output_text.delta', text: fallbackContent }
+    }
+    capture.terminal({ transport: 'stream', done, finishReason, usage: { ...usage }, outcome: 'complete' })
+    return { finishReason, outputText, reasoningText, toolCalls: finalized, usage }
+  } catch (error) {
+    if (error instanceof OpenAiProtocolError) { error.usage = { ...usage }; error.finishReason = finishReason }
+    capture.terminal({ transport: 'stream', done, finishReason, usage: { ...usage },
+      outcome: error instanceof OpenAiProtocolError ? 'protocol_error' : 'transport_error',
+      ...(error instanceof OpenAiProtocolError ? { errorCode: error.code } : {}) })
+    throw error
+  }
+}

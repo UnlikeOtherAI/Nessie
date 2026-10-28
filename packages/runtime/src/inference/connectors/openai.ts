@@ -30,15 +30,12 @@ import {
   DEFAULT_OPENAI_MODEL,
   embeddingUsageFromOpenAi,
   mapMessagesToOpenAi,
-  mapToolCallsFromOpenAi,
   mapToolsToOpenAi,
-  normalizeFinishReason,
-  type OpenAiChatResponse,
+  parseOpenAiChatResponse,
   type OpenAiEmbeddingResponse,
-  reasoningTextFromOpenAi,
   resolveOpenAiTemperature,
-  usageFromOpenAi,
 } from './openai-chat-protocol.js'
+import { OpenAiProtocolError } from './openai-tool-protocol.js'
 import { applyReasoningDialect, resolveReasoningDialect } from './reasoning-dialect.js'
 import { applyVercelAnthropicContinuation } from './vercel-anthropic-messages.js'
 
@@ -381,14 +378,8 @@ export const createOpenAiLikeConnector = (
           request,
         )
 
-        const json = (await response.json()) as OpenAiChatResponse
-        const message = json.choices?.[0]?.message
-        const outputText = message?.content ?? ''
-        const reasoningText = reasoningTextFromOpenAi(message)
-        const toolCalls = mapToolCallsFromOpenAi(message?.tool_calls)
-        const finishReason = normalizeFinishReason(
-          json.choices?.[0]?.finish_reason,
-        )
+        const { outputText, reasoningText, toolCalls, finishReason, usage, model: returnedModel }
+          = parseOpenAiChatResponse(await response.text(), { capture: request.providerProtocolCapture })
 
         return {
           finishReason,
@@ -397,11 +388,11 @@ export const createOpenAiLikeConnector = (
             finishReason,
             latencyMs: Date.now() - startedAt,
             metadata: request.metadata,
-            model: json.model ?? model,
+            model: returnedModel ?? model,
             operationType: 'chat',
             provider,
             requestId: request.requestId,
-            usage: usageFromOpenAi(json.usage),
+            usage,
           }),
           outputText,
           ...(reasoningText ? { reasoningText } : {}),
@@ -417,6 +408,7 @@ export const createOpenAiLikeConnector = (
           operationType: 'chat',
           provider,
           requestId: request.requestId,
+          ...(error instanceof OpenAiProtocolError ? { usage: error.usage, finishReason: error.finishReason } : {}),
         })
       }
     },
@@ -439,7 +431,7 @@ export const createOpenAiLikeConnector = (
           request,
         )
 
-        const stream = collectChatStream(response)
+        const stream = collectChatStream(response, { capture: request.providerProtocolCapture })
         let next = await stream.next()
         while (!next.done) {
           yield next.value
@@ -473,6 +465,7 @@ export const createOpenAiLikeConnector = (
           operationType: 'chat',
           provider,
           requestId: request.requestId,
+          ...(error instanceof OpenAiProtocolError ? { usage: error.usage, finishReason: error.finishReason } : {}),
         })
       }
     },

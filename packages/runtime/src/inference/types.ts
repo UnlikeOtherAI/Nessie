@@ -1,4 +1,5 @@
 import type { AuthorizedActionContext, ProviderReasoningEffort, ResponsesContinuation } from '@nessie/schemas'
+import type { ProviderProtocolCapture } from './provider-protocol-capture.js'
 
 export type ModelProviderName =
   | 'openai'
@@ -163,6 +164,8 @@ export type InvocationRecord = {
 }
 
 export type ProviderInvocationRequest = {
+  /** Code-owned opt-in for the fixed fictional bank; never serialized to the provider. */
+  providerProtocolCapture?: ProviderProtocolCapture
   requestId: string
   correlationId?: string
   messages: ProviderMessage[]
@@ -290,6 +293,7 @@ export interface CapabilityCatalog {
 }
 
 export type InferenceRequest = {
+  providerProtocolCapture?: ProviderProtocolCapture
   actorContext?: AuthorizedActionContext
   correlationId?: string
   maxOutputTokens?: number
