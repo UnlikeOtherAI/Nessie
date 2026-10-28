@@ -1,20 +1,20 @@
-import type { ToolGroupTrialResult } from './evaluate.js'
+import type { ToolGroupEvaluationResult, ToolGroupTransportFailure } from './outcome.js'
 import { selectToolGroupTrials, validateToolGroupTrialSelector, type ToolGroupTrialSelector } from './manifest.js'
 
 export type ToolGroupMatrixClaim = { status: 'claimed'; claimId: string }
-  | { status: 'completed'; result: ToolGroupTrialResult }
+  | { status: 'completed'; result: ToolGroupEvaluationResult }
   | { status: 'unknown' }
 
 /** A journal implementation must claim atomically and persist before resolving. No lease reclaim is implied. */
 export type ToolGroupMatrixJournal = {
   claim: (selector: ToolGroupTrialSelector) => Promise<ToolGroupMatrixClaim>
-  complete: (input: { claimId: string; result: ToolGroupTrialResult }) => Promise<void>
+  complete: (input: { claimId: string; result: ToolGroupEvaluationResult }) => Promise<void>
   markUnknown: (input: { claimId: string; trialId: string;
-    reason: 'adapter_error' | 'receipt_mismatch' }) => Promise<void>
+    reason: 'adapter_error' | 'receipt_mismatch' | 'unknown_stop' }) => Promise<void>
 }
 /** Only the normal authenticated product transport implements this; the driver never receives credentials. */
 export type ToolGroupMatrixAdapter = {
-  execute: (selector: ToolGroupTrialSelector) => Promise<ToolGroupTrialResult>
+  execute: (selector: ToolGroupTrialSelector) => Promise<ToolGroupEvaluationResult>
 }
 export type ToolGroupMatrixBatchResult = {
   mode: 'PLAN_ONLY' | 'EXECUTED'
@@ -23,24 +23,43 @@ export type ToolGroupMatrixBatchResult = {
   remaining: number
   /** Planned selectors without a terminal journal result, including an unresolved held attempt. */
   uncompletedPlanned: number
-  completed: Array<{ trialId: string; stop: ToolGroupTrialResult['stop']; replayed: boolean }>
+  completed: Array<{ trialId: string; stop: ToolGroupEvaluationResult['stop']; replayed: boolean }>
   held: { trialId: string; reason: 'unknown_acceptance' | 'adapter_error' | 'receipt_mismatch'
-    | 'provider_error' | 'model_mismatch' | 'provider_output_limit' } | null
+    | 'provider_error' | 'model_mismatch' | 'provider_output_limit' | 'transport_error' | 'unknown_stop'
+    transportFailure?: ToolGroupTransportFailure } | null
   taskExecution: 'NOT_RUN'
   fullWorkerLoop: 'NOT_RUN'
   realHandlerExecution: 'NOT_RUN'
 }
 
-const resultMatches = (selector: ToolGroupTrialSelector, result: ToolGroupTrialResult): boolean => {
+const resultIdentityMatches = (selector: ToolGroupTrialSelector, result: ToolGroupEvaluationResult): boolean => {
   try {
-    const trial = validateToolGroupTrialSelector(result.selector)
+    validateToolGroupTrialSelector(result.selector)
     return Object.keys(selector).every(key => selector[key as keyof ToolGroupTrialSelector]
       === result.selector[key as keyof ToolGroupTrialSelector])
-      && result.caseId === trial.caseId && result.variantId === trial.variantId
+      && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(result.executionId)
+  } catch { return false }
+}
+const knownStops = new Set(['final_answer', 'operation_selected', 'worker_handoff', 'turn_limit',
+  'provider_error', 'model_mismatch', 'provider_output_limit', 'transport_error'])
+const failureIsValid = (failure: ToolGroupTransportFailure): boolean => !!failure
+  && ['authority', 'budget', 'capabilities', 'usage', 'bounds', 'journal', 'evaluation'].includes(failure.stage)
+  && typeof failure.code === 'string' && failure.code.length > 0
+
+const resultMatches = (selector: ToolGroupTrialSelector, result: ToolGroupEvaluationResult): boolean => {
+  try {
+    if (!resultIdentityMatches(selector, result)) return false
+    if (result.transportFailure != null && !failureIsValid(result.transportFailure)) return false
+    if (result.usageUncertainty != null && (result.usageUncertainty.stage !== 'usage'
+      || !failureIsValid(result.usageUncertainty))) return false
+    if (result.stop === 'transport_error') return failureIsValid(result.transportFailure)
+    const trial = validateToolGroupTrialSelector(result.selector)
+    return result.caseId === trial.caseId && result.variantId === trial.variantId
       && result.capabilityId === trial.capabilityId && result.language === trial.language
       && result.configuredModel === trial.profile.modelName && result.configuredService === trial.profile.serviceId
       && result.caseBankHash === trial.caseBankHash && result.catalogueHash === trial.catalogueHash
-      && result.fixtureSetup.hash === trial.fixtureSetup.hash && result.fixtureSetup.version === trial.fixtureSetup.version
+      && result.fixtureSetup.hash === trial.fixtureSetup.hash
+      && result.fixtureSetup.version === trial.fixtureSetup.version
       && JSON.stringify(result.fixtureSetup.content) === JSON.stringify(trial.fixtureSetup.content)
       && result.taskExecution === 'NOT_RUN' && result.fullWorkerLoop === 'NOT_RUN'
       && result.realHandlerExecution === 'NOT_RUN'
@@ -80,7 +99,7 @@ export const runToolGroupEvaluationBatch = async (input: {
       output.held = { trialId: selector.trialId, reason: 'unknown_acceptance' }
       break
     }
-    let result: ToolGroupTrialResult
+    let result: ToolGroupEvaluationResult
     if (claim.status === 'completed') result = claim.result
     else {
       try { result = await adapter.execute(selector) } catch {
@@ -89,16 +108,23 @@ export const runToolGroupEvaluationBatch = async (input: {
         break
       }
     }
-    if (!resultMatches(selector, result)) {
+    const unknownStop = resultIdentityMatches(selector, result) && !knownStops.has(result.stop)
+    if (unknownStop || !resultMatches(selector, result)) {
+      const reason = unknownStop ? 'unknown_stop' : 'receipt_mismatch'
       if (claim.status === 'claimed') {
-        await journal.markUnknown({ claimId: claim.claimId, trialId: selector.trialId, reason: 'receipt_mismatch' })
+        await journal.markUnknown({ claimId: claim.claimId, trialId: selector.trialId, reason })
       }
-      output.held = { trialId: selector.trialId, reason: 'receipt_mismatch' }
+      output.held = { trialId: selector.trialId, reason }
       break
     }
     if (claim.status === 'claimed') await journal.complete({ claimId: claim.claimId, result })
     output.completed.push({ trialId: selector.trialId, stop: result.stop, replayed: claim.status === 'completed' })
     output.uncompletedPlanned = planned.length - output.completed.length
+    if (result.stop === 'transport_error' || result.transportFailure || result.usageUncertainty) {
+      output.held = { trialId: selector.trialId, reason: 'transport_error',
+        transportFailure: result.transportFailure ?? result.usageUncertainty ?? undefined }
+      break
+    }
     if (['provider_error', 'model_mismatch', 'provider_output_limit'].includes(result.stop)) {
       const reason = result.stop as 'provider_error' | 'model_mismatch' | 'provider_output_limit'
       output.held = { trialId: selector.trialId, reason }
