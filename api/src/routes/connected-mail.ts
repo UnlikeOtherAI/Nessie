@@ -78,6 +78,7 @@ export const requireMailMutationRequest = (
   if (!origin || !isOriginAllowed({
     allowedOrigins: deps.allowedCorsOrigins,
     mode: deps.config.mode,
+    teamHostBaseDomain: deps.teamHostBaseDomain,
     origin,
   })) {
     sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'A permitted browser origin is required')
