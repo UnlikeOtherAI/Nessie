@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
+import cors from '@fastify/cors'
+import { createApiCorsOptions } from '../src/lib/server-origin-policy.js'
 import { registerSiteAgentEmbedRoutes } from '../src/routes/site-agent-embed.js'
 import { exportJWK, generateKeyPair, SignJWT } from 'jose'
 import type { HumanAuthorityAdmission, HumanAuthorityDecision, HumanAuthorityReceipt } from '@nessie/runtime'
@@ -130,6 +132,7 @@ dbTest('host HTTP routes use only one-use product admission and never fall back 
   const app = Fastify()
   const frameOrigin = 'https://frame.example.test'
   try {
+    await app.register(cors, createApiCorsOptions({ allowedOrigins: new Set([frameOrigin]), mode: 'hosted' }))
     type Deps = Parameters<typeof registerSiteAgentEmbedRoutes>[1]
     registerSiteAgentEmbedRoutes(app, { prisma: f.prisma, humanAuthority: f.admission,
       siteAgentFrameOrigin: frameOrigin, siteAgentPilot: null,
@@ -147,9 +150,17 @@ dbTest('host HTTP routes use only one-use product admission and never fall back 
     assert.equal(exchange.statusCode, 200, exchange.body)
     const headers = (token: string) => ({ origin: frameOrigin, 'x-nessie-site-origin': ORIGIN,
       'x-nessie-site-handoff': token })
+    const preflight = await app.inject({ method: 'OPTIONS', url: `${prefix}/config`, headers: {
+      origin: frameOrigin, 'access-control-request-method': 'POST',
+      'access-control-request-headers': 'content-type,x-nessie-site-origin,x-nessie-site-handoff',
+    } })
+    assert.equal(preflight.statusCode, 204, preflight.body)
+    assert.equal(preflight.headers['access-control-allow-origin'], frameOrigin)
+    assert.match(String(preflight.headers['access-control-allow-headers']), /x-nessie-site-handoff/u)
     const config = await app.inject({ method: 'POST', url: `${prefix}/config`, payload: {},
       headers: headers(exchange.json().data.token) })
     assert.equal(config.statusCode, 200, config.body)
+    assert.equal(config.headers['access-control-allow-origin'], frameOrigin)
     assert.equal(config.json().data.canTeach, false)
     assert.equal(config.json().data.hostIdentity, true)
     const replay = await app.inject({ method: 'POST', url: `${prefix}/config`, payload: {},
