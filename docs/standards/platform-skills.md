@@ -146,6 +146,36 @@ most a quarter of the estimated input window, capped at 80,000 characters.
 External MCP agent bridges bypass this inference setup, so their Skills tab
 explains that loading is unsupported and offers no misleading edit control.
 
+## Run discovery context
+
+When both skill readers survive tool policy and the worker's capability scope,
+the task prompt receives a thin page of the admitted published catalogue.
+Each entry contains only its ID, slug, name, description, category and pinned
+release ID. The same policy-aware catalogue reader supplies this page and
+`skills_list`; missing admission never opens an unscoped catalogue. Reviewed
+email-reply confinement receives neither the index nor a discovery doorway.
+The index's JSON is bounded to the smaller of 8,000 characters and one sixteenth
+of the estimated input character window. Whole entries are retained, with
+pagination metadata for the rest. If even the empty envelope cannot fit, the
+prompt retains only the ordinary reader doorway. This budget does not change
+the separate always-loaded dependency budget or its failure behavior.
+
+The model judges relevance from descriptions, reads a relevant `SKILL.md`
+before applying it, and follows references only as needed. It may proceed
+without unrelated reads when no guide applies. Empty literal searches and
+empty pages with continuation are not evidence that no guide is available.
+The prompt explains clearing a narrow query, following cursors and retrying
+ordinary `skills_list` when the thin index has no room for an entry.
+
+Only metadata actually exposed by the index or a catalogue tool result enters
+the consumed-source system as a `platform_skill_release` receipt. Its hash
+binds the exact six-field projection and release. The provider/resume source
+gate checks current publication, release review, policy and admitted pins.
+This receipt proves metadata exposure only. Document reads and always-loaded
+documents retain their separate `platform_skill_version` receipts; useful
+application requires observed work and grounded output, not a listing or read
+alone. Repository source edits do not update an existing published release.
+
 ## Shipped source material
 
 The original [starter corpus](../platform-skills/README.md) covers Browser,

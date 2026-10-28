@@ -48,7 +48,7 @@ export type AdmittedSourceVersion = {
   disclosureGrantId?: string
   sharedIntoChannelId?: string
   sharedByUserId?: string
-  kind: 'knowledge_version' | 'message' | 'platform_skill_version' | 'email_message'
+  kind: 'knowledge_version' | 'message' | 'platform_skill_version' | 'platform_skill_release' | 'email_message'
   id: string
   version: string
   hash: string

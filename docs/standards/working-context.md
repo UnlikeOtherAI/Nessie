@@ -281,6 +281,13 @@ manifests and changed scope fail closed. A technical root marker alone never
 exposes sibling runs, and inline worker keys do not inherit the parent's archive
 directory. Every returned archive still passes its own current source/hash gate.
 
+Published skill metadata is a retained source separately from a document read.
+`platform_skill_release` receipts bind the visible metadata projection to the
+admitted release and current agent policy. They are rechecked at provider and
+resume boundaries through the same source gate. They do not claim that a body
+was read or that its guidance was applied; body/reference receipts remain
+`platform_skill_version`.
+
 A reclaimed running physical turn without a crash snapshot restores its own
 validated durable working view through the explicit executor takeover path.
 Rebuilt prompts cannot replace admitted history; an ordinary transcript mismatch
