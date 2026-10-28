@@ -92,6 +92,7 @@ export const createToolGroupLedgerReceiptReader = (input: {
     return { observedAt: new Date(value.observedAt), evidence: value.dispatches.map(item => ({
       ...item, requestId: value.requestId, organizationId: target.organizationId,
       teamId: target.teamId, createdByUserId: target.createdByUserId,
+      invocationComplete: value.complete, dispatchComplete: item.complete,
     })) }
   } }
 }

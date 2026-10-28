@@ -12,6 +12,7 @@ const evidence = (): ToolGroupLedgerEvidence => ({
   organizationId: target.organizationId, teamId: target.teamId, createdByUserId: target.createdByUserId,
   requestId: 'per-turn', dispatchId: 'pd_test', service: target.service, model: target.model,
   dispatchStatus: 'metered', originalReceiptId: 'le_pd_test', correctionChainComplete: true,
+  invocationComplete: true, dispatchComplete: true,
   receipts: [{ id: 'le_pd_test', supersedesReceiptId: null, service: target.service, model: target.model,
     billingStatus: 'metered', costProvenance: 'provider_actual',
     inputTokens: 1592, cachedInputTokens: 4096, outputTokens: 2048,
@@ -85,17 +86,31 @@ test('incomplete, negative and fractional usage never settles', () => {
   }
 })
 
-test('known usage does not imply known provider cost', () => {
+test('complete token counts cannot settle absent or malformed actual cost', () => {
   for (const amount of [null, '-0.1', 'NaN', '1e-3']) {
     const receipt = evidence()
     receipt.receipts[0]!.rawActualCost = amount
     const proof = classifyToolGroupUsageEvidence(target, receipt)
-    assert.equal(proof.resolution, 'settled')
+    assert.equal(proof.resolution, 'unknown')
+    assert.equal(proof.reason, 'LEDGER_ACTUAL_COST_UNSETTLED')
+    assert.equal(proof.usage, null)
     assert.equal(proof.providerCost, null)
   }
   const zero = evidence()
   zero.receipts[0]!.rawActualCost = '0.000000000000000000'
   assert.equal(classifyToolGroupUsageEvidence(target, zero).providerCost?.amount, '0.000000000000000000')
+})
+
+test('authoritative invocation and dispatch completeness are each required despite complete tokens and cost', () => {
+  for (const field of ['invocationComplete', 'dispatchComplete'] as const) {
+    const receipt = evidence()
+    receipt[field] = false
+    const proof = classifyToolGroupUsageEvidence(target, receipt)
+    assert.equal(proof.resolution, 'unknown')
+    assert.equal(proof.usage, null)
+    assert.equal(proof.providerCost, null)
+    assert.equal(classifyToolGroupUsageEvidenceSet(target, [receipt]).resolution, 'unknown')
+  }
 })
 
 test('evidence digest is stable for the same immutable fact and changes across targets or new receipts', () => {

@@ -19,6 +19,7 @@ export type ToolGroupLedgerEvidence = {
   organizationId: string; teamId: string; createdByUserId: string
   requestId: string; dispatchId: string; service: string; model: string
   dispatchStatus: string; originalReceiptId: string | null
+  invocationComplete: boolean; dispatchComplete: boolean
   correctionChainComplete: boolean; receipts: ToolGroupLedgerReceipt[]
   noProviderDispatch?: boolean
 }
@@ -44,7 +45,7 @@ const exactCost = (receipt: ToolGroupLedgerReceipt): ToolGroupUsageProof['provid
     ? { amount: receipt.rawActualCost, currency: receipt.currency } : null
 
 /**
- * Resolves operational usage only. A local event, estimate, pending dispatch or
+ * Resolves authoritative receipt settlement. Token counts alone, a pending dispatch or
  * matching outer request cohort cannot settle a particular inference invocation.
  */
 export const classifyToolGroupUsageEvidence = (target: ToolGroupUsageTarget,
@@ -88,6 +89,10 @@ export const classifyToolGroupUsageEvidence = (target: ToolGroupUsageTarget,
   }
   const receipt = evidence.receipts[evidence.receipts.length - 1]!
   proof.receiptId = receipt.id
+  if (evidence.invocationComplete !== true || evidence.dispatchComplete !== true) {
+    return { ...proof, reason: evidence.invocationComplete !== true
+      ? 'LEDGER_INVOCATION_SET_INCOMPLETE' : 'LEDGER_DISPATCH_INCOMPLETE' }
+  }
   if (evidence.noProviderDispatch && evidence.dispatchStatus === 'not_dispatched'
     && receipt.billingStatus === 'nonbillable' && receipt.costProvenance === 'provider_not_dispatched'
     && receipt.rawActualCost === null
@@ -101,9 +106,11 @@ export const classifyToolGroupUsageEvidence = (target: ToolGroupUsageTarget,
     || !count(receipt.inputTokens) || !count(receipt.cachedInputTokens) || !count(receipt.outputTokens)) {
     return { ...proof, reason: 'LEDGER_USAGE_UNSETTLED' }
   }
+  const providerCost = exactCost(receipt)
+  if (!providerCost) return { ...proof, reason: 'LEDGER_ACTUAL_COST_UNSETTLED' }
   return { ...proof, resolution: 'settled', reason: 'LEDGER_TERMINAL_USAGE_RECEIPT',
     usage: { inputTokens: receipt.inputTokens, cacheReadTokens: receipt.cachedInputTokens,
-      outputTokens: receipt.outputTokens }, providerCost: exactCost(receipt) }
+      outputTokens: receipt.outputTokens }, providerCost }
 }
 
 /** Every physical attempt belongs to the invocation; a final successful key cannot hide an earlier liability. */

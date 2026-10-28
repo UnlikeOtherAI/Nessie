@@ -270,7 +270,8 @@ The `GET /api/ledger/tokens/pricing/{profileId}/audit` endpoint queries the audi
 Operational evaluation reconciliation appends scoped audited evidence beside a
 saved evaluation; it never overwrites `token_ledger_events` or treats an
 existing row as settlement. Exact per-turn Ledger correlation and terminal
-provider usage are required, while missing cost remains unknown. See
+provider usage, authoritative complete-set flags and exact paid actual cost are
+required; token counts alone leave settlement unknown. See
 [evaluation usage evidence](plans/2026-10-28-agent-reliability-and-skills/usage-evidence.md)
 for the immutable sidecar contract and the six historical unknowns.
 

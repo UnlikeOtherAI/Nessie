@@ -80,8 +80,11 @@ cannot hide an earlier pending or missing attempt. Counts and exact decimal
 costs aggregate only across complete matching physical sets; duplicates and
 overflows fail closed. Proven no-provider attempts require Ledger's existing
 exact no-egress predicate. Pending, unresolved, missing, mismatched or merely
-cohort-correlated evidence remains unknown. Known token usage and known raw
-provider cost are separate facts; an absent cost remains null.
+cohort-correlated evidence remains unknown. The reader preserves Ledger's
+invocation-set and per-dispatch completeness flags, and both must be true before
+settlement. Complete token counts alone cannot settle a receipt: paid attempts
+also require a valid exact actual cost and currency. Missing cost stays null and
+leaves the observation unknown; it is never replaced with zero.
 
 Each observation appends `ToolGroupEvaluationUsageEvidence` beside exactly one
 legacy trial or campaign attempt. A source plus evidence digest makes repeated
@@ -116,7 +119,7 @@ The root provenance contract uses
 `node --test scripts/runtime-source-revision.test.mjs`.
 
 Authored regressions cover exact and cohort correlation, wrong scope/model,
-missing usage, independent unknown cost, correction chains, concurrent duplicate
+missing usage, incomplete authoritative flags, unknown actual cost, correction chains, concurrent duplicate
 observations, atomic audit failure, immutable rows and unchanged legacy data.
 Execution on Maxis is pending. This source work does not establish production
 receipt recovery or permission to replay the four unbounded Qwen exposures.
