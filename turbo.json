@@ -606,6 +606,14 @@
       "cache": false,
       "outputs": []
     },
+    "test:tool-groups": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "eval:tool-groups": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["TOOL_GROUP_EVAL_BASE_URL", "TOOL_GROUP_EVAL_API_KEY"]
+    },
     "test:generic-workers": {
       "dependsOn": ["^build", "^test:generic-workers"],
       "cache": false,
