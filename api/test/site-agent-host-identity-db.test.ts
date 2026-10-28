@@ -27,8 +27,8 @@ const setup = async () => {
   sponsor.actionContext.uoaIdentity!.assuranceCredentialId = randomUUID()
   let admitted = true
   const decide = (): HumanAuthorityDecision => admitted ? { status: 'allowed', recheckBy: null,
-    entitlements: { kind: 'uoa', organizationRole: 'admin', teamIds: [sponsor.tenant.teamId!],
-      teamRoles: { [sponsor.actionContext.uoaIdentity!.teamId]: 'admin' } } } as HumanAuthorityDecision
+    entitlements: { kind: 'uoa', organizationId: sponsor.tenant.organizationId, userId: sponsor.actor.actorId, organizationRole: 'admin', teamIds: [sponsor.tenant.teamId!],
+      teamRoles: { [sponsor.actionContext.uoaIdentity!.teamId]: 'admin' } } }
     : { status: 'denied', interactionRequired: true }
   const admission: HumanAuthorityAdmission = Object.assign(async () => decide(), {
     prepare: async () => ({ decision: decide(), receipt: {} as HumanAuthorityReceipt }),

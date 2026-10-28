@@ -53,13 +53,13 @@ export const issueSiteAgentHostHandoff = async (prisma: PrismaClient,
       redeemBefore: new Date(Math.min(now + 15_000, claims.exp * 1000)),
       expiresAt: new Date(claims.exp * 1000 + 30_000) } })
   })
-  return { token }
+  return { token: `nessie-site-host-v1.${token}` }
 }
 
 export const redeemSiteAgentHostHandoff = async (prisma: PrismaClient, publicId: string,
   hostOrigin: string, token: string, requestId: string) => prisma.$transaction(async (tx) => {
-  if (!/^[A-Za-z0-9_-]{43}$/u.test(token)) return hostIdentityDenied()
-  const tokenDigest = digest(token)
+  if (!/^nessie-site-host-v1\.[A-Za-z0-9_-]{43}$/u.test(token)) return hostIdentityDenied()
+  const tokenDigest = digest(token.slice('nessie-site-host-v1.'.length))
   const row = await tx.siteAgentHostHandoff.findUnique({ where: { tokenDigest },
     include: { authorization: { include: { installation: true } } } })
   if (!row) return hostIdentityDenied()
