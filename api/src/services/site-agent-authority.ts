@@ -13,7 +13,7 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { loadSiteAgentHostAuthority } from './site-agent-host-authority.js'
 
 import { SiteAgentError } from './site-agent-error.js'
-export { SiteAgentError } from './site-agent-error.js'
+export { SiteAgentError, type SiteAgentErrorCode } from './site-agent-error.js'
 
 export const siteAgentUsage = (actor: AuthorizedActionContext, agentId: string) => completeLedgerAttribution(
   attributionFromActorContext(actor, { systemComponent: 'site-agent-pilot', agentId }),
