@@ -356,6 +356,7 @@ export const buildApp = async (
   // gate as the control plane above; separate module because the source of the
   // list is Ledger rather than the local rows.
   registerInferenceModelCatalogRoutes(app, {
+    authorize: serverContext.authorizeUoa,
     config: { ...config.model, apiKey: modelApiKey },
     ledgerIdentity,
     prisma,

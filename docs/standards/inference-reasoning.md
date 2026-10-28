@@ -11,10 +11,9 @@ invariant and points here; **this file is the rule**.
    `delta.reasoning_content` is DeepSeek's name, adopted by DashScope, vLLM
    and SGLang; OpenRouter normalises every upstream to `delta.reasoning`.
    `reasoningTextFromOpenAi` (`@nessie/runtime`) is the one reader, used by
-   the connector and the Designer alike. Production's default route is
-   OpenRouter, and a reader that knew only the first spelling showed no
-   thinking at all there — the bubble sat on "Thinking…" until the answer
-   landed.
+   the connector and the Designer alike. A reader that knew only the first
+   spelling showed no thinking on OpenRouter — the bubble sat on "Thinking…"
+   until the answer landed.
 2. **The thinking switch is a dialect decision made at the transport
    boundary.** `resolveReasoningDialect` maps the provider plus the Ledger
    service id — never a caller, a stored record or a model — onto one of
@@ -35,8 +34,8 @@ invariant and points here; **this file is the rule**.
    the other dialects. Stream usage options, temperature, tools and tool choice
    use DeepSeek's documented chat fields.
 
-   `reasoning_effort` is sent on every dialect exactly as `Agent.effort` maps
-   it ([tech-and-run-budgets.md](tech-and-run-budgets.md)); DeepSeek
+   While thinking is enabled, `reasoning_effort` follows the mapped
+   `Agent.effort` ([tech-and-run-budgets.md](tech-and-run-budgets.md)); DeepSeek
    documents that it maps `medium` to `high` itself. **No provider
    standardises these levels and none offers an endpoint that lists what a
    model accepts** — OpenAI takes `low/medium/high` (+`xhigh`, `minimal`,
@@ -61,7 +60,14 @@ invariant and points here; **this file is the rule**.
    `enable_thinking` must be set to false for non-streaming calls") and
    refuses JSON mode with thinking on ("Json mode response is not supported
    when enable_thinking is true"), so a hybrid model that defaults to thinking
-   would otherwise reject every utility call.
+   would otherwise reject every utility call. When DashScope thinking is off,
+   the transport also omits `reasoning_effort`; sending a positive effort with
+   `enable_thinking: false` caused the Qwen 3.8 27B follow-up review to fail
+   after its requested document had already been saved. This applies to silent
+   calls, streamed JSON and explicit effort `none`, including raw Designer
+   bodies. It does not change the configured effort or switch models. See the
+   [Model Studio Chat API](https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)
+   for thinking and effort parameters.
 4. **A turn's reasoning travels with its assistant message.** The connector
    returns `reasoningText`; the stage carries it out as `finalReasoning`; the
    agentic loop stores it as `reasoning` on the assistant `ProviderMessage`
@@ -145,11 +151,41 @@ their position relative to the assistant answer and completed tool results.
 The [Responses message roles](https://developers.openai.com/api/docs/guides/prompt-engineering)
 support this representation without reducing instruction priority.
 
-OpenAI Chat Completions, the shared OpenAI-compatible connector (including
-OpenRouter, DashScope and Grok), DeepSeek and local Ollama already preserve message
-order. Transport tests cover each path, including correction placement, tool
-availability and returned tool calls; Ollama also retains prior reasoning.
+OpenAI Chat Completions, OpenRouter, DashScope, Grok, DeepSeek and local Ollama
+preserve message order. The Vercel Anthropic route needs the application
+instruction representation below. Transport tests cover correction placement,
+tool availability and returned tool calls; Ollama also retains prior reasoning.
 These are protocol tests, not a claim that every hosted model was live-tested.
+
+### Vercel Anthropic continuation instructions
+
+For the declared `openai-compatible` / `vercel` service and an
+`anthropic/` model, only leading system messages remain wire system messages.
+An existing system message after the conversation starts stays in its original
+position inside a user-role protocol container, explicitly labelled
+`<nessie_application_instruction source_role="system">`. This identifies a
+Nessie application instruction, not a human message. Its exact source text is
+retained. Other services and Vercel models keep their existing representation.
+
+This prevents the gateway from hoisting a completion correction or output
+recovery instruction and leaving the preceding assistant answer as a prefill.
+Haiku 5.5 rejects assistant prefill even without thinking, as documented in its
+[migration guide](https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide#replace-assistant-prefill).
+The retained FullSend error followed a successful completion review and then
+a main continuation. It did not retain the exact wire role list; the source
+path and emitted-body regression fixture establish the repair mechanism.
+
+The transport never appends a made-up user turn, invents continuation text,
+or re-roles assistant/tool content. A transcript ending in a genuine assistant
+prefill with no later application instruction is not padded. Source
+`ProviderMessage` objects and their provenance remain unchanged; tool call IDs,
+tool results and ordering survive. Normalization happens before wire receipt
+hashing in the common request function, covering main/worker inference,
+silent and JSON utilities, follow-up review and raw Designer requests.
+
+The focused `test:provider-compatibility` gate inspects these final emitted
+bodies with synthetic data. Real model acceptance, a successful repeated task
+and the saved side effects still require the separately authorized live replay.
 
 ### Provider limitations
 

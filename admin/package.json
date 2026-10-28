@@ -322,7 +322,8 @@
     "test:e2e:live-directory": "node e2e/live-directory/run.mjs",
     "test:live-directory": "node scripts/run-tests.mjs unit test/live-directory.test.ts test/person-directory.test.ts test/knowledge-directory.test.ts test/clients-directory.test.ts test/task-identity-directory.test.ts test/spreadsheet-directory.test.ts test/spreadsheet-live.test.ts",
     "test:e2e:clients-directory": "node e2e/clients-directory/run.mjs",
-    "test:e2e:helper-availability": "node e2e/help-header/availability.mjs"
+    "test:e2e:helper-availability": "node e2e/help-header/availability.mjs",
+    "test:tool-groups": "node scripts/run-tests.mjs unit test/tool-group-evaluation-webmcp.test.ts"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

@@ -30,6 +30,8 @@ import { runInferenceModelTest } from '../services/inference-model-test.js'
 import type { PrismaClient as WidenedPrismaClient } from '../services/inference-control-plane-core.js'
 import { createUoaBillingClient, UoaBillingError } from '../services/uoa-billing-client.js'
 import { readModelCustomerPrices } from '../services/model-customer-pricing.js'
+import { registerToolGroupEvaluationRoutes } from './tool-group-evaluation.js'
+import type { ToolGroupEvaluationDeps } from '../services/tool-group-evaluation.js'
 
 /**
  * The owner-facing model catalogue: what this deployment can run, what is
@@ -45,6 +47,7 @@ import { readModelCustomerPrices } from '../services/model-customer-pricing.js'
 export type InferenceModelCatalogRouteHelpers = {
   config: ModelConfig
   ledgerIdentity: LedgerIdentityService | null
+  authorize: ToolGroupEvaluationDeps['authorize']
   prisma: PrismaClient
   requireActorContext: (
     request: FastifyRequest,
@@ -75,6 +78,7 @@ export const registerInferenceModelCatalogRoutes = (
 ): void => {
   const { config, ledgerIdentity, prisma, requireActorContext, requireOrgAdmin } = helpers
   const widenedPrisma = prisma as WidenedPrismaClient
+  registerToolGroupEvaluationRoutes(app, helpers)
 
   const catalogueInput = async (actorContext: AuthorizedActionContext) => ({
     config,
