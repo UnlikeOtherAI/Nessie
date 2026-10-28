@@ -302,6 +302,40 @@ Despite C's label, this is an uncoached baseline repeat: its skill policy was
 never changed because the normal Skills screen returned a permission/not-found
 failure. It must not be scored as the planned always-loaded C arm.
 
+## DS09-B-R2: uncoached discovery failure reproduced
+
+The fresh repeat used agent C's private thread
+`20e2fa1f-a75c-4e3d-940b-a64744c1328b`, run
+`17126e30-93cf-425e-870a-2b34c2ca291a`. It completed from
+`08:33:08.839Z` to `08:34:39.978Z` (91.139 seconds), with the same five skills
+admitted and `always: []`. Thirteen main calls and one `follow_up_review`
+used `deepseek` / `deepseek-flash`; one Jina embedding was ancillary.
+
+Its sole `skills_list` query was `support desk inbox customer messages`,
+which returned an empty filtered list with `hasMore: false`. It did not retry
+with a shorter query, list the unfiltered catalogue or call `skill_read`.
+The final persisted answer said the native Clients route was unavailable and
+sent the person toward an external app and Agent Designer instead of the
+published native setup workflow. Thus the relevant guide-discovery failure
+occurred in both fresh uncoached runs. Two runs are a reproduced defect,
+not a population success-rate estimate or a cross-model comparison.
+
+All 21 tool receipts were successful: 14 `tool_catalog`, one `skills_list`,
+one `app_search`, one `channel_list`, three `nessie_link` and one
+`mcp_conversation_contacts_list`. There were no mutation tools. The successful
+contacts-list call (`7ff2e7e0-2b08-4898-85d4-498103a08c67`) is a separate data
+minimization concern for a setup-map task. The collector did not read or export
+its output, customer contact rows or existing customer conversations. Its
+success alone does not establish how many records it returned. The parent was
+notified before continuing any broad-default-grant experiment. The recorded
+final reply also asserted that live customer traffic was present; that claim
+was not independently checked by opening customer data.
+
+The exact input, final test reply, admitted policy, tool names and inference
+receipts are retained in `DS09-B-R2.jsonl`. The team's current Clients setup,
+the returned link journeys and the intended policy intervention remain
+separate unverified outcomes.
+
 ## Evidence access interruption and approved prerequisites
 
 After the successful preflight and first two completed-run captures, new SSH
