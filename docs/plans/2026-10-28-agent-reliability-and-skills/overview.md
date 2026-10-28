@@ -104,7 +104,33 @@ notes stay outside live records because the existing editor publishes on save.
 
 ## Delivery status
 
-Plan review is complete. Implementation, focused verification, readiness,
-native journeys and the new campaign remain pending. Update this section with
-measured outcomes as each gate completes; do not infer completion from CI or
-from the existence of an API.
+Plan review and the first implementation checkpoint are complete. The
+integration branch contains the strict argument/stream repair, bounded GET
+recovery, selected-team communication checks, pinned skill metadata,
+versioned scoring, held-out suite, permanent campaign claims and exact
+operational receipt reader. Astra's two checkpoint findings are corrected:
+scientific lineage is creator-scoped, and local usage recording no longer
+claims authoritative settlement. Retained evidence no longer prevents
+deletion of removable campaign content.
+
+Focused Maxis execution remains pending dependency preparation. The authored
+provider suites contain 348 argument cases and 96 completion cases; these are
+scripted regressions, not provider results. Commands and coverage live in
+[the focused gates](../../testing/agent-reliability-focused-gates.md).
+The real PostgreSQL UOA pool-contention reproducer and upstream Ledger
+receipt/correlation regressions also await execution. No native application
+build is part of this change.
+
+The new 936-selector core campaign, 312-selector held-out campaign and live
+worker/skill journeys have not run. Typed campaign budget preparation is
+still being integrated, and the operator's finite CREDIT ceiling is pending.
+The current Ledger path cannot establish a maximum charge for the exact
+Alibaba Qwen or Vercel Haiku routes. The source-backed
+[Qwen](qwen-cost-bound-readiness.md) and
+[Haiku](haiku-cost-bound-readiness.md) notes separate prospective designs from
+missing route, pricing and provider-limit proof. They do not open admission,
+settle historical unknowns or authorize a substitute model.
+
+Keep readiness, deterministic checks, deployment and later live acceptance
+separate. Record measured outcomes as each gate completes; neither source
+review nor the existence of an API establishes a passing evaluation.
