@@ -798,7 +798,9 @@ when one changes, the same turn updates it, not this section.
   conversations; shared blueprints never own personal working state. Automatic
   recall and private checklist writes share the intrinsic owner/home/agent source boundary.
   Tool catalog entries distinguish callable operations from instructional references and refresh
-  on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+  on dynamic discovery. Structural selection errors expose only authorized recovery metadata;
+  see [operation discovery](docs/standards/personal-assistant-tools.md#discover-operations) and
+  [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
 - Board column emoji is optional in the existing column create/update tools and
   travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
 - The CFO and its selectable drafts or full bookkeeping workflow use the existing global-agent

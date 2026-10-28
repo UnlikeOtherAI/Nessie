@@ -76,3 +76,11 @@ page and load each admitted builtin for ordinary, personal-assistant, agent-
 designer and dashboard-designer personas. Workflow authoring schemas enumerate
 the canonical executable step types and validation errors retain actionable
 issues; internal checklists use to-do tools rather than invented workflow steps.
+
+Structural selection errors now return bounded, typed namespace recovery
+metadata from that same current projection. Exact operation IDs supplied as
+groups point to an explicit `load`; references point to `open`. Unknown filters
+return a correctable refusal with paginated authorized children rather than a
+successful empty search. Refusals never activate schemas, and metadata they
+expose feeds the existing disclosure sink independently of success. The current
+error contract is in [operation discovery](../standards/personal-assistant-tools.md#discover-operations).

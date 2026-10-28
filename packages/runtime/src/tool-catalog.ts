@@ -1,6 +1,10 @@
 import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.js'
 import type { ToolSchemaDescriptor } from './inference/types.js'
+import { validateCatalogNavigation, type CatalogSelectionError } from './tool-catalog-navigation.js'
 import { searchCatalogOperations } from './tool-catalog-search.js'
+
+export type { CatalogEntryKind, CatalogNavigationCall, CatalogSelectionEntry,
+  CatalogSelectionError } from './tool-catalog-navigation.js'
 
 /** A callable operation already filtered by the caller's authorization policy. */
 export type CatalogOperation = {
@@ -36,6 +40,8 @@ export type ToolCatalogResult = {
   loaded?: string[]
   /** Selection errors can be corrected without counting a service failure. */
   correctable?: true
+  /** Authorized discovery metadata returned by a correctable selection refusal. */
+  selectionError?: CatalogSelectionError
 }
 
 export type ToolCatalogSnapshot = {
@@ -64,7 +70,6 @@ const size = (value: unknown): number => new TextEncoder().encode(JSON.stringify
 const RESULT_BUDGET_BYTES = 8_000
 const LOAD_NEEDS_SELECTION = 'Name what to load: operationIds from a capability guide, '
   + 'or a groupId to load that whole group.'
-const UNKNOWN_GROUP = 'Unknown or unavailable group. Open the capability first.'
 const GUIDE_CHUNK_BYTES = 1_500
 const boundedSummary = (value: string): string => value.length > 600
   ? `${value.slice(0, 597)}...` : value
@@ -290,6 +295,9 @@ export class ToolCatalog {
     const capabilityId = args['capabilityId']
     const cursor = Number.isInteger(args['cursor']) && Number(args['cursor']) >= 0
       ? Number(args['cursor']) : 0
+    const selectionError = validateCatalogNavigation({ operations: [...this.operations.values()],
+      guides: [...this.guides.values()] }, args)
+    if (selectionError) return selectionError
     if (action === 'search') return searchCatalogOperations([...this.operations.values()], args, this.active)
     if (action === 'list') {
       const all = [...new Set([...this.capabilities.keys(), ...this.guides.keys()])].sort(compare)
@@ -335,7 +343,7 @@ export class ToolCatalog {
           brief: entry.groupBrief ?? group?.brief })
       }
       if (groupId && !groups.has(groupId)) {
-        return { output: UNKNOWN_GROUP, success: false, correctable: true }
+        throw new Error('Catalog group validation disagrees with its guide projection.')
       }
       const selected = groupId ? entries.filter((entry) => entry.groupId === groupId)
         : entries.filter((entry) => !entry.groupId)
@@ -383,21 +391,9 @@ export class ToolCatalog {
         // budget refusal with the group's operations as the choices.
         if (typeof args['groupId'] !== 'string') return { output: LOAD_NEEDS_SELECTION, success: false, correctable: true }
         const group = this.groupOperationIds(args['groupId'], capabilityId)
-        return group.length ? this.load(group) : { output: UNKNOWN_GROUP, success: false, correctable: true }
+        return this.load(group)
       }
       if (ids.length > 20) return { output: 'Select at most 20 operation IDs per call.', success: false, correctable: true }
-      const unknown = ids.filter((id) => !this.operations.has(id))
-      if (unknown.length) {
-        const shown: string[] = []
-        for (const id of unknown) {
-          const label = id.length > 120 ? `${id.slice(0, 117)}...` : id
-          if (size({ unknown: [...shown, label], unknownCount: unknown.length,
-            omittedCount: unknown.length - shown.length - 1 }) > RESULT_BUDGET_BYTES) break
-          shown.push(label)
-        }
-        return { output: JSON.stringify({ unknown: shown, unknownCount: unknown.length,
-          omittedCount: unknown.length - shown.length }), success: false, correctable: true }
-      }
       if (action === 'release') {
         // The door stays active: it is part of the gateway, not a loaded selection.
         const released = ids.filter((id) => id !== CAPABILITY_USE_TOOL_ID

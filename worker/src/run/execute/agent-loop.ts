@@ -321,13 +321,14 @@ export const runExecutionAgentLoop = async (
         return { inputSummary: summarizeToolInput(args), ...result }
       }
       const { loaded, ...result } = catalog.execute(args)
-      if (result.success && (args.action === 'search'
-        || (args.action === 'open' && isConnectorGuidePage(args.capabilityId)))) {
+      if (result.selectionError || (result.success && (args.action === 'search'
+        || (args.action === 'open' && isConnectorGuidePage(args.capabilityId))))) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
           input.mcpToolset.entries, result.output, context.channel)
       }
-      if (result.success && args.action === 'open' && args.capabilityId === 'agent-design'
-        && input.catalogGuideSourceUserId) {
+      if (input.catalogGuideSourceUserId && ((result.success && args.action === 'open'
+        && args.capabilityId === 'agent-design') || [...(result.selectionError?.matches ?? []),
+        ...(result.selectionError?.availableChildren ?? [])].some((entry) => entry.capabilityId === 'agent-design'))) {
         context.consumedSources?.add({ scopeType: 'user', scopeId: input.catalogGuideSourceUserId })
       }
       // What the catalog loaded, a whole group included — not what the model named.

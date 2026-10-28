@@ -212,3 +212,28 @@ test('the machine operations a person launched a run with are loaded before the 
   assert.deepEqual(launchedExecutorOperationIds(catalog, descriptors), [])
   assert.ok(catalog.snapshot().descriptors.some((descriptor) => descriptor.toolName === 'executor_file_read'))
 })
+
+test('namespace recovery uses the run projection after operation and capability policy filters', () => {
+  const entry = (name: string) => ({ exposedName: name, originalToolName: name, title: name,
+    connectorLabel: 'Example', description: `Use ${name}`, inputSchema: { type: 'object' },
+    scopeType: 'organization', scopeId: 'org-1', instanceId: 'instance-1' })
+  const catalog = createRunToolCatalog({
+    builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.id === 'web_search'),
+    executorDescriptors: [{ toolName: 'executor_file_read', description: 'Read local file',
+      inputSchema: { type: 'object' } }],
+    mcpToolset: { entries: [entry('allowed_read'), entry('denied_read')] } as never,
+    additionalGuides: [{ capabilityId: 'agent-design', capabilityLabel: 'Design', capabilityBrief: 'Design facts.',
+      entries: [{ id: 'excluded-reference', summary: 'Excluded guide', guide: 'Excluded content' }] }],
+    selectedOperationIds: new Set(['allowed_read']), capabilityIds: new Set(['connected-apps']),
+  })
+  const before = catalog.snapshot()
+  const known = catalog.execute({ action: 'open', capabilityId: 'connected-apps', groupId: 'allowed_read' })
+  assert.deepEqual(known.selectionError?.matches.map((item) => item.id), ['allowed_read'])
+  for (const id of ['denied_read', 'web_search', 'executor_file_read', 'excluded-reference']) {
+    const result = catalog.execute({ action: 'load', operationIds: [id] })
+    assert.equal(result.success, false)
+    assert.deepEqual(result.selectionError?.matches, [])
+    assert.deepEqual(result.selectionError?.availableChildren.map((item) => item.id), ['connected-apps'])
+  }
+  assert.deepEqual(catalog.snapshot(), before)
+})

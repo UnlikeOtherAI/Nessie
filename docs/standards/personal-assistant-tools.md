@@ -706,11 +706,31 @@ call names one, provided the group fits the schema budget; a group that does
 not fit is refused exactly like an over-budget selection (`reason:
 'schema_budget'`, the group's operation ids as `choices`), so the model picks
 from them. Named `operationIds` win over a `groupId`. A `load` with neither
-fails with a sentence saying to name `operationIds` or a `groupId`, and an
-unknown group with the same sentence `open` gives. A successful load returns
+fails with a sentence saying to name `operationIds` or a `groupId`. A successful load returns
 the ids it made active (`ToolCatalogResult.loaded`), and that list — not the
 model's arguments — is what records a connected app's source scope for
 disclosure.
+
+Wrong-namespace and unknown-ID refusals return a typed `selectionError` and
+the same JSON in `output`: `reason` (`wrong_namespace`, `unknown_id`, or
+`reference_only`), the supplied field, its expected kind, exact authorized
+`matches`, and explicit supported `recovery` calls. An operation supplied as a
+`groupId` points to `load` with that exact operation ID; a reference points to
+`open` with its capability and group. Recovery never activates or executes a
+tool. An unknown search filter is a correctable refusal, distinct from a valid
+search with no matches. Exact `operationIds` retain precedence over capability
+and group fields; there is no spelling repair or semantic selection.
+
+Refusals also page `availableChildren` from the current authorized projection,
+with `availableCount` and `nextCursor`; repeat the same request with that cursor
+to continue. Results stay within 8,000 serialized bytes. Oversized individual
+metadata entries are counted in `oversizedChildCount` and advance the cursor;
+exact IDs in recovery calls are never truncated. The result remains
+`success: false`, `correctable: true`, with no `loaded` receipt. Connector and
+Designer metadata actually exposed by a refusal feeds the existing disclosure
+sink independently of success. Withdrawn and policy-excluded members provide
+no matches or child metadata, and a dynamic refresh changes diagnostics with
+the catalogue rather than retaining a separate index.
 
 A main agent's catalogue also holds `capability_use`, always active beside
 `tool_catalog` and never releasable. The gateway text, each group doorway in an
