@@ -34,6 +34,26 @@ const documentLocations = [['/'], ['=', '/index.html'], ['~', '^/site-agent/embe
 const documentPolicies = documentLocations.map((location) => readNginxDocumentPolicy(adminConf, location, {
   upstream_http_x_nessie_frame_ancestor: '',
 }))
+const publicForm = readNginxDocumentPolicy(adminConf,
+  ['~', '^/(newsletter/subscribe|contact)/[0-9a-fA-F-]{36}$'])
+
+test('hosted public forms can load and submit to the API without relaxing signed-in pages', () => {
+  assert.deepEqual(publicForm.directives.get('script-src'),
+    ["'self'", "'wasm-unsafe-eval'", 'https://api.nessie.works'])
+  assert.deepEqual(publicForm.directives.get('form-action'), ["'self'", 'https://api.nessie.works'])
+  assert.deepEqual(publicForm.directives.get('worker-src'), ["'self'", 'blob:'])
+  assert.deepEqual(publicForm.directives.get('frame-ancestors'), ["'none'"])
+  assert.deepEqual(publicForm.headers.get('x-frame-options'), { value: 'DENY', always: true })
+  assert.equal(publicForm.headers.get('content-security-policy')?.always, true)
+  assert.deepEqual(nginxDirectives(publicForm.location, 'try_files'), [['/index.html', '=404']])
+  for (const [name, sources] of documentPolicies[0].directives) {
+    if (['script-src', 'form-action', 'frame-ancestors'].includes(name)) continue
+    assert.deepEqual(publicForm.directives.get(name), sources, `${name} drifted from the admin policy`)
+  }
+  assert.deepEqual(documentPolicies[0].directives.get('script-src'), ["'self'", "'wasm-unsafe-eval'"])
+  assert.deepEqual(documentPolicies[0].directives.get('form-action'), ["'self'"])
+  assert.equal(documentPolicies[0].directives.has('worker-src'), false)
+})
 
 test('frames admit only the canonical helper and announcement provider beside local previews', () => {
   for (const policy of documentPolicies) {
