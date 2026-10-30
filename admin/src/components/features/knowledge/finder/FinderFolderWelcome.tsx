@@ -16,25 +16,21 @@ export const FinderFolderWelcome = ({
   const { t } = useTranslation('knowledgeFinder')
   const single = useNavigationLayout() === 'single'
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-center px-5 py-10 text-center"
+    <div className="mx-auto w-full max-w-[608px] px-5 py-8 text-center"
       data-testid="finder-folder-welcome">
-      <div aria-hidden="true" className="mb-6 flex h-28 w-28 items-center justify-center rounded-full bg-[color:var(--accent-soft)]"
-        data-folder-illustration>
-        <KnowledgeGlyph className="h-12 w-12 text-[color:var(--accent)]" icon={KNOWLEDGE_ICONS.folder} />
-      </div>
-      <h2 className="max-w-full break-words text-xl font-semibold text-[color:var(--tx)]">{folderName}</h2>
-      <p className="mt-2 max-w-md text-sm leading-6 text-[color:var(--tx2)]">
-        {t(onUpload ? (empty ? 'folderWelcomeEmpty' : 'folderWelcomeDescription')
-          : (empty ? 'folderWelcomeEmptyReadOnly' : 'folderWelcomeReadOnly'))}
-      </p>
-      {onUpload ? (
-        <EmptyState className="mt-6 w-full" title={t(single ? 'folderWelcomeAdd' : 'folderWelcomeDrop')}
-          action={<button className="admin-button admin-button-primary" onClick={onUpload} type="button">
+      <EmptyState dropTarget={Boolean(onUpload)}
+        illustration={<img alt="" aria-hidden="true" className="h-auto w-full max-w-[340px]"
+          data-folder-illustration height={270} src="/illustrations/docs-empty-state.svg" width={360} />}
+        title={<h2 className="break-words text-xl font-semibold">{empty ? t('folderWelcomeTitle') : folderName}</h2>}
+        hint={onUpload ? t('folderWelcomeFormats') : undefined}
+        action={onUpload ? <button className="admin-button admin-button-primary min-h-11" onClick={onUpload} type="button">
             <KnowledgeGlyph icon={KNOWLEDGE_ICONS.cloudUpload} />{t('folderWelcomeUpload')}
-          </button>}>
-          {t('folderWelcomeFormats')}
-        </EmptyState>
-      ) : null}
+          </button> : undefined}>
+        <p className="text-[color:var(--tx2)]">
+          {t(onUpload ? (empty ? (single ? 'folderWelcomeEmptyTouch' : 'folderWelcomeEmpty') : 'folderWelcomeDescription')
+            : (empty ? 'folderWelcomeEmptyReadOnly' : 'folderWelcomeReadOnly'))}
+        </p>
+      </EmptyState>
     </div>
   )
 }
