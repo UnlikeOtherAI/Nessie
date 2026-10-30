@@ -16,6 +16,7 @@ import { verifyMessageActionsFlow } from './message-actions-flow.mjs'
 import { verifyScreenshotStopCancellation } from './screenshot-stop-flow.mjs'
 import { verifyInviteJourney } from './invite-flow.mjs'
 import { closeChatRail, openChatDoorway, settleChatRail } from './header-doorway.mjs'
+import { verifyAdmissionDismissal } from './admission-dismissal.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -138,6 +139,7 @@ try {
     })
     const page = await context.newPage()
     activePage = page
+    await verifyAdmissionDismissal({ page, directory, origin: ADMIN_URL, width })
     const login = await context.newPage()
     activePage = login
     await login.goto(`${ADMIN_URL}/site-agent/sign-in/${publicId}?attempt=${crypto.randomUUID()}&fixtureLogin=1`)

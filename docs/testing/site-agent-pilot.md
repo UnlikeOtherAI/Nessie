@@ -24,6 +24,10 @@ with no Help option, empty-help notice or segmented control. Every admitted page
 keeps this doorway, including while `/api/site-agent/pilot` is loading or has
 failed. Chat shows the connection status and Retry in the same drawer. Only a
 successful pilot admission starts the protected frame; Retry repeats admission.
+Closing the rail clears the host's open state even while admission is pending,
+disabled or failed, before any protected frame exists. It does not depend on an
+SDK close notification. The frame journey checks close/reopen, Retry and closed
+state after reload on pages with and without guidance at both viewport widths.
 
 The deployment-selected helper follows the canonical admin origin and the
 configured organisation/team host policy. Its stored installation may still
