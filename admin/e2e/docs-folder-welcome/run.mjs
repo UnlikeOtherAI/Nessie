@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { installDocumentFixtures, spaceId, folderId, nestedId, projectId } from '../document-reader/fixtures.mjs'
+import { installDocumentFixtures, documentListing, spaceId, folderId, nestedId, projectId } from '../document-reader/fixtures.mjs'
 
 const output = process.env.DOCS_FOLDER_EVIDENCE_DIR
 assert.ok(output, 'Set DOCS_FOLDER_EVIDENCE_DIR outside the checkout')
@@ -21,6 +21,15 @@ try {
       const { documentFixture: state } = await installDocumentFixtures(context, { readOnly, projectDocuments: true })
       // Desktop also proves a populated folder gets useful next steps. Phone keeps its file list.
       if (width < 1024) state.listedPages.splice(2)
+      await context.route('**/api/knowledge-base/directory/pages/*', async route => {
+        const id = new URL(route.request().url()).pathname.split('/').at(-1)
+        const row = state.listedPages.find(page => page.id === id)
+        assert.ok(row)
+        await route.fulfill({ json: { data: { page: documentListing([row])[0], listInSpace: true, shared: null,
+          home: { spaceId, spaceName: state.visibleSpace.name, rootKind: 'project', projectId,
+            projectName: 'Hotel operations', ownerAgentId: null,
+            parentPath: [{ id: folderId, title: 'Hotel operations' }, { id: nestedId, title: 'Laundry' }] } } } })
+      })
       const writes = []
       await context.route('**/api/knowledge-base/spaces/*/files*', async route => {
         const url = new URL(route.request().url())
@@ -64,7 +73,7 @@ try {
           { name: 'Brief.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 fixture') },
           { name: 'Budget.xls', mimeType: 'application/vnd.ms-excel', buffer: Buffer.from('fixture') },
         ])
-        await page.waitForFunction(() => document.querySelectorAll('[data-upload-state="done"]').length === 2)
+        await page.waitForFunction(() => document.querySelectorAll('[data-upload-state="done"]').length >= 2)
         assert.deepEqual(writes, [{ parent: nestedId, filename: 'Brief.pdf' }, { parent: nestedId, filename: 'Budget.xls' }])
         // Reload with an empty folder on a phone, where uploaded rows replace the welcome.
         if (width < 1024) {
