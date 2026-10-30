@@ -14,6 +14,7 @@ import { familyForFilename } from '../../../shared/file-icons'
 import { knowledgeIconForFamily } from '../knowledge-icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { hasPendingIndexing } from './indexing-copy'
+import { useFinderUploadImports } from './useFinderUploadImports'
 import {
   useUploadQueue,
   failureLine,
@@ -276,6 +277,7 @@ export const UploadLeaveGuard = ({ queue }: { queue: UploadQueueApi }) => {
 // ── What the Finder mounts ──────────────────────────────────────────────────
 
 export type FinderUploads = {
+  importDialogs: ReactNode
   /** Whether the tray's per-file rows are open. Held here, not in the tray,
    *  because the rows render as a band above the status bar the tray sits in. */
   expanded: boolean
@@ -313,9 +315,11 @@ const REFUSED_HERE = 'Drop files into a folder to upload them'
 export const useFinderUploads = ({
   pages,
   spaceId,
+  onOpenSpreadsheet,
 }: {
   pages: readonly KnowledgePageRecord[]
   spaceId: string | undefined
+  onOpenSpreadsheet: (page: KnowledgePageRecord) => void
 }): FinderUploads => {
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const notice = useCallback((message: string) => {
@@ -323,7 +327,8 @@ export const useFinderUploads = ({
     setTimeout(() => setStatusMessage((current) => (current === message ? null : current)), 3_000)
   }, [])
 
-  const queue = useUploadQueue({ driver: useUploadDriver(), onNotice: notice })
+  const imports = useFinderUploadImports(onOpenSpreadsheet)
+  const queue = useUploadQueue({ driver: useUploadDriver(imports.onImported), onNotice: notice })
   useIndexingRefresh(spaceId, hasPendingIndexing(pages))
 
   const [expanded, setExpanded] = useState(false)
@@ -355,6 +360,7 @@ export const useFinderUploads = ({
   }, [notice])
 
   return {
+    importDialogs: imports.dialogs,
     expanded,
     notice,
     openPicker,

@@ -372,10 +372,8 @@
   "folderWelcomeDescription": "Add files to this folder, or open a saved file from the document list.",
   "folderWelcomeReadOnly": "You can view this folder but cannot add files. Choose a file from the document list to read it here.",
   "folderWelcomeDrop": "Drop your files here",
-  "folderWelcomeFormats": "PDFs, Word, Excel, images and more. Files are kept as they are.",
+  "folderWelcomeFormats": "PDFs, documents, images and spreadsheets. XLSX, CSV and TSV files become editable spreadsheets in Nessie.",
   "folderWelcomeUpload": "Choose files",
-  "folderWelcomeImport": "Import an editable spreadsheet",
-  "folderWelcomeImportHint": "Turn an XLSX, CSV or TSV file into a spreadsheet you can edit in Nessie, including its formulas.",
   "folderWelcomeEmpty": "This folder is empty. Add your first files here.",
   "folderWelcomeAdd": "Add files"
 }

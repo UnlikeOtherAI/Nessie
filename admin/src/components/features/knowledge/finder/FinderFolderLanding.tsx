@@ -4,10 +4,9 @@ import { useColumnFileDrop } from './useColumnFileDrop'
 import type { FinderUploads } from './UploadQueue'
 import type { UploadTarget } from './useUploadQueue'
 
-export const FinderFolderLanding = ({ canWrite, folderName, onImportSpreadsheet, target, uploads }: {
+export const FinderFolderLanding = ({ canWrite, folderName, target, uploads }: {
   canWrite: boolean
   folderName: string
-  onImportSpreadsheet: () => void
   target: UploadTarget
   uploads: FinderUploads
 }) => {
@@ -20,7 +19,6 @@ export const FinderFolderLanding = ({ canWrite, folderName, onImportSpreadsheet,
       data-testid="finder-folder-landing">
       <DropZoneOverlay active={columnProps.fileDropActive} count={columnProps.fileDropCount} destination={folderName} />
       <FinderFolderWelcome folderName={folderName}
-        onImportSpreadsheet={canWrite ? onImportSpreadsheet : undefined}
         onUpload={canWrite ? () => uploads.openPicker(target) : undefined} />
     </div>
   )

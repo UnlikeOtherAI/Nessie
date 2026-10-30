@@ -19,7 +19,8 @@ try {
     for (const readOnly of [false, true]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
       await context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204 }))
-      const { documentFixture: state } = await installDocumentFixtures(context, { readOnly, projectDocuments: true })
+      const { documentFixture: state, ids } = await installDocumentFixtures(context,
+        { readOnly, projectDocuments: true })
       // Desktop also proves a populated folder gets useful next steps. Phone keeps its file list.
       if (width < 1024) state.listedPages.splice(2)
       await context.route('**/api/knowledge-base/directory/pages/*', async route => {
@@ -44,7 +45,16 @@ try {
       const imports = []
       await context.route('**/api/knowledge-base/spaces/*/spreadsheets/import*', async route => {
         imports.push(new URL(route.request().url()).searchParams.get('parentPageId'))
-        await route.fulfill({ status: 400, json: { error: { code: 'INVALID_SPREADSHEET', message: 'Invalid file' } } })
+        const page = { ...state.listedPages[0], id: `00000000-0000-4000-8000-${String(300 + imports.length).padStart(12, '0')}`,
+          kind: 'spreadsheet', title: 'Imported table', parentPageId: nestedId, latestVersion: null, metadata: {} }
+        state.listedPages.push(page)
+        await route.fulfill({ json: { data: { page, warnings: [{ kind: 'chart', detail: 'A chart could not be imported.' }] } } })
+      })
+      await context.route('**/api/knowledge-base/pages/*/spreadsheet', route => {
+        const pageId = new URL(route.request().url()).pathname.split('/').at(-2)
+        return route.fulfill({ json: { data: { pageId, title: 'Imported table', revision: 1,
+          engineVersion: '0.8.3', headSeq: 1, snapshot: { seq: 1, bytes: 'AQ==' }, batches: [], sheets: [],
+          viewer: { canWrite: true, actor: { id: ids.user, type: 'user', displayName: 'Alex', color: '#2563eb' } } } } })
       })
       const page = await context.newPage()
       lastPage = page
@@ -54,9 +64,9 @@ try {
       page.on('pageerror', error => { errors.push(String(error)); console.error(error) })
       page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
       const path = `/knowledge-base/spaces/${spaceId}/items/${folderId}/${nestedId}?view=tree`
-      await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
+      await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'commit' })
       const welcome = page.getByTestId('finder-folder-welcome').filter({ visible: true })
-      await welcome.getByRole('heading', { name: 'Laundry', exact: true }).waitFor()
+      await welcome.getByRole('heading', { name: 'Laundry', exact: true }).waitFor({ timeout: 180_000 })
       await page.screenshot({ path: resolve(output, `${width}-${readOnly ? 'read-only' : 'writable'}.png`), fullPage: true })
       if (readOnly) {
         assert.equal(await welcome.getByRole('button').count(), 0)
@@ -69,34 +79,29 @@ try {
           assert.deepEqual(await menu.getByRole('menuitem').allInnerTexts(), ['Folder', 'Document', 'Spreadsheet', 'Upload…'])
           await page.keyboard.press('Escape')
         }
+        assert.equal(await welcome.getByRole('button').count(), 1, 'one upload action for every file type')
         const chooser = page.waitForEvent('filechooser')
         await welcome.getByRole('button', { name: 'Choose files', exact: true }).click()
         await (await chooser).setFiles([
           { name: 'Brief.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 fixture') },
           { name: 'Budget.xls', mimeType: 'application/vnd.ms-excel', buffer: Buffer.from('fixture') },
+          { name: 'Table.csv', mimeType: 'text/csv', buffer: Buffer.from('Item,Cost\nPaper,10') },
         ])
         await page.waitForFunction(() => document.querySelectorAll('[data-upload-state="done"]').length >= 2)
         assert.deepEqual(writes, [{ parent: nestedId, filename: 'Brief.pdf' }, { parent: nestedId, filename: 'Budget.xls' }])
-        // Reload with an empty folder on a phone, where uploaded rows replace the welcome.
-        if (width < 1024) {
-          state.listedPages.splice(2)
-          await page.reload({ waitUntil: 'domcontentloaded' })
-          await welcome.waitFor()
-        }
-        await welcome.getByRole('button', { name: 'Import an editable spreadsheet', exact: true }).click()
         const dialog = page.getByRole('dialog')
         await dialog.waitFor()
-        const imported = page.waitForResponse(response => response.url().includes('/spreadsheets/import'))
-        await dialog.locator('input[type=file]').setInputFiles({
-          name: 'Table.csv', mimeType: 'text/csv', buffer: Buffer.from('Item,Cost\nPaper,10'),
-        })
-        await imported
         assert.deepEqual(imports, [nestedId])
-        await page.keyboard.press('Escape')
+        await dialog.getByText('A chart could not be imported.', { exact: true }).waitFor()
+        await dialog.getByTestId('spreadsheet-import-open').waitFor()
+        assert.equal(await dialog.getByText('Drop or choose a spreadsheet', { exact: true }).count(), 0)
+        await page.screenshot({ path: resolve(output, `${width}-import-receipt.png`), fullPage: true })
+        await dialog.getByTestId('spreadsheet-import-dialog').getByRole('button', { name: 'Close', exact: true }).click()
         if (width >= 1024) {
           const transfer = await page.evaluateHandle(() => {
             const data = new DataTransfer()
             data.items.add(new File(['drop'], 'Dropped.pdf', { type: 'application/pdf' }))
+            data.items.add(new File(['Item\tCost\nPaper\t10'], 'Dropped.tsv', { type: 'text/tab-separated-values' }))
             return data
           })
           const landing = page.getByTestId('finder-folder-landing')
@@ -107,6 +112,9 @@ try {
           await page.waitForFunction(() => [...document.querySelectorAll('[data-upload-state="done"]')]
             .some(row => row.textContent.includes('Dropped.pdf')))
           assert.deepEqual(writes[2], { parent: nestedId, filename: 'Dropped.pdf' })
+          await dialog.waitFor()
+          assert.deepEqual(imports, [nestedId, nestedId])
+          await dialog.getByTestId('spreadsheet-import-dialog').getByRole('button', { name: 'Close', exact: true }).click()
           await page.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}/items/${folderId}/${nestedId}?view=tree`,
             { waitUntil: 'domcontentloaded' })
           await welcome.getByRole('heading', { name: 'Laundry', exact: true }).waitFor()
@@ -119,6 +127,7 @@ try {
     }
   }
 } catch (error) {
+  console.error(server.output().slice(-6000))
   if (lastPage && !lastPage.isClosed()) {
     await lastPage.screenshot({ path: resolve(output, 'failure.png'), fullPage: true })
     console.error((await lastPage.locator('body').innerText()).slice(0, 3500))

@@ -194,7 +194,8 @@ export const DocumentsFinder = ({
   })
 
   const transfers = useFinderTransfers({ pageById, root: rootQuery.data })
-  const uploads = useFinderUploads({ pages: knowledge.pages, spaceId: selectedSpaceId })
+  const uploads = useFinderUploads({ pages: knowledge.pages, spaceId: selectedSpaceId,
+    onOpenSpreadsheet: (page) => knowledge.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId }) })
   const drag = useFinderMove({
     onForeignDrop: transfers.onForeignDrop,
     pageById,
@@ -415,9 +416,7 @@ export const DocumentsFinder = ({
             emptyContent={single && selectedSpaceId ? <FinderFolderWelcome empty folderName={level.title}
               onUpload={spaceCanWrite ? () => uploads.openPicker({
                 parentPageId: level.parentPageId, spaceId: selectedSpaceId,
-              }) : undefined}
-              onImportSpreadsheet={spaceCanWrite
-                ? () => spreadsheets.openImport(level.parentPageId) : undefined} /> : undefined}
+              }) : undefined} /> : undefined}
             canWrite={spaceCanWrite}
             columnActive={activeKey === level.key}
             createFolderPending={knowledge.createFolderPending}
@@ -500,7 +499,7 @@ export const DocumentsFinder = ({
             documentPane={documentPane} footer={statusBar} header={toolbar}
             folderContent={selectedSpaceId && activeLevel ? <FinderFolderLanding canWrite={spaceCanWrite}
               folderName={activeLevel.title} target={{ parentPageId: activeParentPageId, spaceId: selectedSpaceId }}
-              onImportSpreadsheet={() => spreadsheets.openImport(activeParentPageId)} uploads={uploads} /> : undefined}
+              uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
             virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,
               openPageDeepLink: knowledge.openPageDeepLink, query: virtualQuery,
@@ -537,7 +536,8 @@ export const DocumentsFinder = ({
             <ColumnBrowserViewport
               activeColumn={displayedColumns.length - 1}
               columns={displayedColumns.map((column, index) => index === displayedColumns.length - 1
-                ? <Fragment key="finder-overlays">{column}{archiveDialog}{menus.dialogs}</Fragment> : column)}
+                ? <Fragment key="finder-overlays">{column}{archiveDialog}{menus.dialogs}
+                    {spreadsheets.dialogs}{uploads.importDialogs}</Fragment> : column)}
               columnWidths={displayedColumnSlots.map(widthFor)}
               stageScope="knowledge"
             />
@@ -554,7 +554,7 @@ export const DocumentsFinder = ({
         uploads={uploads}
       />
       <UploadLeaveGuard queue={uploads.queue} />
-      {spreadsheets.dialogs}
+      {treeView || view === 'list' ? <>{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
       {treeView || view === 'list' ? menus.dialogs : null}
       {treeView || view === 'list' ? archiveDialog : null}
       {transfers.prompt}
