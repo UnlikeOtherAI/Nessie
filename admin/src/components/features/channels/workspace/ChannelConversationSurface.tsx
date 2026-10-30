@@ -401,12 +401,12 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                 activeChannel={activeChannel}
                 boundAgents={boundAgents}
                 conversationAgent={conversationAgent}
-                isConversationSurface={isConversationSurface}
                 isPersonalAssistantConversation={isPersonalAssistantConversation}
                 personalAssistantPresences={personalAssistantPresences}
                 currentUserId={me.user.id}
                 visibleActiveTab={visibleActiveTab}
                 onCreateAgent={onCreateAgent}
+                onOpenMessages={() => setActiveTab('messages')}
               />
             </div>
           </div>
