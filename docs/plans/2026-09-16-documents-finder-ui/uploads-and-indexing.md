@@ -279,13 +279,17 @@ In Tree view, selecting a folder shows its name and useful next steps in the
 reading pane, even when it already contains files. Choose files and file drops
 use the Finder's existing upload queue, progress, retry and cancellation. The
 picker captures the selected space and parent folder before reading the files.
-PDF, Word, Excel (including legacy XLS) and other files remain ordinary files.
+There is one drop area and one **Choose files** button for every format. PDF,
+Word, legacy XLS and other files remain ordinary files. XLSX/CSV/TSV files use
+the existing spreadsheet importer automatically, including mixed selections
+and dropped folder trees. Each completed import retains its conversion warnings
+and ready-to-open receipt; the existing import dialog no longer asks for a
+second file selection. Cancelled uploads do not publish a receipt. Receipts
+are mounted with the active folder column on phones.
 
-A separate **Import an editable spreadsheet** button opens the existing
-XLSX/CSV/TSV import dialog for that same folder. It preserves validation,
-conversion warnings and the wait for the workbook to be ready. The toolbar's
-New menu has only the general Upload… action. The folder background menu also
-retains spreadsheet import.
+The toolbar's New menu has only the general Upload… action. The folder
+background menu retains its explicit spreadsheet import for the existing
+workflow. Both entry points use the same importer.
 
 The shared welcome appears in empty phone folders too. Read-only folders show
 reading guidance without upload or import actions. Loading, failed reads,

@@ -7,12 +7,11 @@ export type FinderFolderWelcomeProps = {
   folderName: string
   empty?: boolean
   onUpload?: () => void
-  onImportSpreadsheet?: () => void
 }
 
 /** The selected folder's next steps, shared by the reading pane and empty phone folders. */
 export const FinderFolderWelcome = ({
-  folderName, empty = false, onUpload, onImportSpreadsheet,
+  folderName, empty = false, onUpload,
 }: FinderFolderWelcomeProps) => {
   const { t } = useTranslation('knowledgeFinder')
   const single = useNavigationLayout() === 'single'
@@ -34,14 +33,6 @@ export const FinderFolderWelcome = ({
           </button>}>
           {t('folderWelcomeFormats')}
         </EmptyState>
-      ) : null}
-      {onImportSpreadsheet ? (
-        <div className="mt-6 max-w-sm">
-          <button className="admin-button admin-button-secondary" onClick={onImportSpreadsheet} type="button">
-            <KnowledgeGlyph icon={KNOWLEDGE_ICONS.spreadsheet} />{t('folderWelcomeImport')}
-          </button>
-          <p className="mt-2 text-xs leading-5 text-[color:var(--tx3)]">{t('folderWelcomeImportHint')}</p>
-        </div>
       ) : null}
     </div>
   )
