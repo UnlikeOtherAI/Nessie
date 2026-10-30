@@ -375,5 +375,6 @@
   "folderWelcomeFormats": "PDF, dokumenty, obrázky i tabulky. Soubory XLSX, CSV a TSV můžete po nahrání upravovat přímo v Nessie.",
   "folderWelcomeUpload": "Vybrat soubory",
   "folderWelcomeEmpty": "Složka je zatím prázdná. Nahrajte sem první soubory.",
-  "folderWelcomeAdd": "Přidat soubory"
+  "folderWelcomeAdd": "Přidat soubory",
+  "folderWelcomeEmptyReadOnly": "Složka je zatím prázdná. Můžete si ji prohlížet, ale nemůžete do ní přidávat soubory."
 }

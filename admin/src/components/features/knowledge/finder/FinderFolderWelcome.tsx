@@ -24,7 +24,8 @@ export const FinderFolderWelcome = ({
       </div>
       <h2 className="max-w-full break-words text-xl font-semibold text-[color:var(--tx)]">{folderName}</h2>
       <p className="mt-2 max-w-md text-sm leading-6 text-[color:var(--tx2)]">
-        {t(onUpload ? (empty ? 'folderWelcomeEmpty' : 'folderWelcomeDescription') : 'folderWelcomeReadOnly')}
+        {t(onUpload ? (empty ? 'folderWelcomeEmpty' : 'folderWelcomeDescription')
+          : (empty ? 'folderWelcomeEmptyReadOnly' : 'folderWelcomeReadOnly'))}
       </p>
       {onUpload ? (
         <EmptyState className="mt-6 w-full" title={t(single ? 'folderWelcomeAdd' : 'folderWelcomeDrop')}

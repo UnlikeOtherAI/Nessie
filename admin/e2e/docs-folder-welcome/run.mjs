@@ -94,9 +94,12 @@ try {
         assert.deepEqual(imports, [nestedId])
         await dialog.getByText('A chart could not be imported.', { exact: true }).waitFor()
         await dialog.getByTestId('spreadsheet-import-open').waitFor()
+        await dialog.getByRole('heading', { name: 'Spreadsheet imported', exact: true }).waitFor()
+        await dialog.getByText('Table.csv', { exact: true }).waitFor()
         assert.equal(await dialog.getByText('Drop or choose a spreadsheet', { exact: true }).count(), 0)
         await page.screenshot({ path: resolve(output, `${width}-import-receipt.png`), fullPage: true })
         await dialog.getByTestId('spreadsheet-import-dialog').getByRole('button', { name: 'Close', exact: true }).click()
+        await dialog.waitFor({ state: 'hidden' })
         if (width >= 1024) {
           const transfer = await page.evaluateHandle(() => {
             const data = new DataTransfer()

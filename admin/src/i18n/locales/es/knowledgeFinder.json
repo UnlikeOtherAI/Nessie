@@ -375,5 +375,6 @@
   "folderWelcomeFormats": "PDF, documentos, imágenes y hojas de cálculo. Los archivos XLSX, CSV y TSV se convierten en hojas editables en Nessie.",
   "folderWelcomeUpload": "Elegir archivos",
   "folderWelcomeEmpty": "Esta carpeta está vacía. Añade aquí tus primeros archivos.",
-  "folderWelcomeAdd": "Añadir archivos"
+  "folderWelcomeAdd": "Añadir archivos",
+  "folderWelcomeEmptyReadOnly": "Esta carpeta está vacía. Puedes verla, pero no añadir archivos."
 }

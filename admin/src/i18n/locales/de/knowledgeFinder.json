@@ -375,5 +375,6 @@
   "folderWelcomeFormats": "PDFs, Dokumente, Bilder und Tabellen. XLSX-, CSV- und TSV-Dateien werden zu bearbeitbaren Tabellen in Nessie.",
   "folderWelcomeUpload": "Dateien auswählen",
   "folderWelcomeEmpty": "Dieser Ordner ist leer. Fügen Sie hier die ersten Dateien hinzu.",
-  "folderWelcomeAdd": "Dateien hinzufügen"
+  "folderWelcomeAdd": "Dateien hinzufügen",
+  "folderWelcomeEmptyReadOnly": "Dieser Ordner ist leer. Sie können ihn ansehen, aber keine Dateien hinzufügen."
 }

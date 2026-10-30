@@ -223,6 +223,8 @@ export type StartUploadInput = {
   title?: string
 }
 
+export type SpreadsheetUploadReceipt = SpreadsheetImportResult & { fileName: string }
+
 /**
  * The queue's four calls, bound once. Passed into `useUploadQueue` rather than
  * imported by it, so the queue's ordering, concurrency and failure rules can
@@ -241,7 +243,7 @@ export type UploadDriver = {
 }
 
 export const useUploadDriver = (
-  onSpreadsheetImported?: (result: SpreadsheetImportResult) => void,
+  onSpreadsheetImported?: (result: SpreadsheetUploadReceipt) => void,
 ): UploadDriver => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
@@ -282,7 +284,7 @@ export const useUploadDriver = (
             void refreshWrittenKnowledgePage(queryClient, apiClient, result.page)
             return result.page
           }),
-          onComplete: () => { if (receipt) onSpreadsheetImported(receipt) },
+          onComplete: () => { if (receipt) onSpreadsheetImported({ ...receipt, fileName: file.name }) },
         }
       }
       const upload = startFileUpload<KnowledgePageRecord>({
