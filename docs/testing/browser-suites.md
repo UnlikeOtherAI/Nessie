@@ -606,7 +606,8 @@ They run locally on request, never in GitHub Actions; the rules are in
   generated pattern, while a fresh supported `v` answers with the uploaded logo.
   Both selected and inactive Hugo_org render yellow at 1280 and 390 px without
   CORS headers. A mutation observer checks that opening and reopening the menu
-  neither swaps the trigger image nor removes it. Pictures land in
+  neither swaps the trigger image nor removes it. A held team switch verifies that
+  the loading card uses the selected row’s exact image URL. Pictures land in
   `e2e/screenshots/team-avatar-switcher`.
   The 2026-10-30 repair was checked headlessly at both widths with explicit
   permission to use the local Mac because Minis was unavailable. The Opus
