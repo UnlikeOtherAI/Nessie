@@ -329,19 +329,9 @@
     "loadFailed": "Die Tickets konnten nicht geladen werden."
   },
   "files": {
-    "title": "Konversationsdateien",
-    "description": "In dieser {{surface}} geteilte Dateien findest du hier, getrennt von Ausführungen und Agentensteuerung.",
-    "uploadBackendNext": "Datei-Upload folgt",
-    "empty": "Noch keine Dateien",
-    "emptyDescription": "Der nächste Schritt ist der Upload von Anhängen. Danach kannst du Dateien aus Nachrichten und direkt hier suchen und verwalten.",
-    "scope": "Umfang",
-    "surface": "Bereich",
-    "conversation": "Unterhaltung",
-    "channel": "Kanal",
-    "owner": "Besitzer",
-    "personalAssistantDm": "Direktnachricht mit dem persönlichen Assistenten",
-    "currentChannel": "Aktueller Kanal",
-    "scopeDescription": "Dieser Tab ist bewusst in jedem Kanal sichtbar, damit die Dateiverwaltung einen festen Ort hat."
+    "unavailable": "Die Dateiübersicht ist noch nicht verfügbar",
+    "messageAttachments": "Geteilte Dateien können Sie in den Nachrichten öffnen, denen sie angehängt sind.",
+    "openMessages": "Nachrichten anzeigen"
   },
   "assistantPresences": {
     "title": "Präsenz persönlicher Assistenten",

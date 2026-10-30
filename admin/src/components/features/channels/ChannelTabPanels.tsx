@@ -13,7 +13,6 @@ import type { ChannelTab } from './channel-tabs'
 
 interface ChannelTabPanelsProps {
   visibleActiveTab: ChannelTab
-  isConversationSurface: boolean
   isPersonalAssistantConversation: boolean
   activeChannel: ChannelRecord | null
   activeThreadId: string | null
@@ -24,6 +23,7 @@ interface ChannelTabPanelsProps {
   conversationAgent: AgentRecord | null
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
   currentUserId: string
+  onOpenMessages: () => void
   onCreateAgent: () => void
 }
 
@@ -35,7 +35,6 @@ interface ChannelTabPanelsProps {
  */
 export const ChannelTabPanels = ({
   visibleActiveTab,
-  isConversationSurface,
   isPersonalAssistantConversation,
   activeChannel,
   activeThreadId,
@@ -44,6 +43,7 @@ export const ChannelTabPanels = ({
   personalAssistantPresences,
   currentUserId,
   onCreateAgent,
+  onOpenMessages,
 }: ChannelTabPanelsProps) => (
   <>
     {visibleActiveTab === 'automations' && activeChannel ? (
@@ -51,11 +51,7 @@ export const ChannelTabPanels = ({
     ) : null}
 
     {visibleActiveTab === 'files' ? (
-      <ChannelFilesPanel
-        activeChannel={activeChannel}
-        isConversationSurface={isConversationSurface}
-        isPersonalAssistantConversation={isPersonalAssistantConversation}
-      />
+      <ChannelFilesPanel onOpenMessages={onOpenMessages} />
     ) : null}
 
     {visibleActiveTab === 'agent' && conversationAgent ? (
