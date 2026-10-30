@@ -878,3 +878,7 @@ legacy project settings doorway, the signed upstream PUT and normalized name,
 provider refusals and outages, missing identity, selected-team isolation,
 organisation administration, unchanged names and ordinary local project edits.
 No admin rendering or native inputs change in this backend gate.
+
+The knowledge `test:live-directory` gate also covers spreadsheet inference
+provenance: separate CSV imports into project folders with nullable visibility
+team fields, worker completion, edits and snapshots, and foreign-team refusal.

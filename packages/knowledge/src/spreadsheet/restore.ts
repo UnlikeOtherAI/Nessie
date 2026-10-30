@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { Prisma } from '@prisma/client'
-import { captureSpreadsheetInferenceOrigin } from './inference-origin.js'
+import { captureSpreadsheetInferenceOrigin, spreadsheetInferenceScope } from './inference-origin.js'
 import type { LedgerAttribution } from '@nessie/runtime'
 
 import {
@@ -156,10 +156,10 @@ export const restoreSpreadsheetVersion = async (
     const next = Number(head.headSeq) + 1
     const page = await tx.knowledgePage.findFirstOrThrow({
       where: { id: input.pageId, organizationId: input.organizationId },
-      select: { organizationId: true, teamId: true },
+      select: { organizationId: true, spaceId: true },
     })
     const origin = captureSpreadsheetInferenceOrigin({
-      attribution: input.attribution, actor: input.actor, page, seq: next,
+      attribution: input.attribution, actor: input.actor, page: await spreadsheetInferenceScope(tx, page), seq: next,
     })
     // An empty-diff batch: a client cannot transform its model into the
     // restored one, so `structuralKind: 'restore'` is the instruction to

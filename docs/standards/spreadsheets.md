@@ -49,6 +49,14 @@ and `accessSpaceForPageCreate` for creating or importing one.
   the summary travels to the write door as a separate argument the access layer
   never sees.
 
+Spreadsheet inference provenance resolves the owning team through
+`resolveKnowledgeSpaceTeamId`, just as document access does: the owner agent
+or the project owns the space. A nullable page or space `teamId` is a visibility
+field, not evidence that the document has no team. Import, edits, restore and
+snapshots use the same scope check and still reject another team's attribution.
+Each uploaded CSV creates its own spreadsheet in the selected folder and keeps
+its original file attachment.
+
 ## One write door, one lock, one order
 
 `sheet_export` stores its generated attachment for the run's effective requester,
