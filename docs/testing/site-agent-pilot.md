@@ -30,6 +30,16 @@ live UOA membership check. A stored assurance reference cannot be resolved witho
 that instance's custody service; omitting it made current sign-ins return 503
 before a frame could connect. Missing or revoked proof still refuses admission.
 
+Admission success is separate from the frame's session handoff. The handoff
+preserves the issuing family's exact UOA config URL inside its encrypted
+envelope; dropping its organisation parameter caused successful issuance to be
+followed by HTTP 401 on redemption. The debug-login focused gate covers scoped
+and default configurations, exact relay through the frame route and rejection
+of foreign configuration before transport. Production diagnosis must distinguish
+pilot admission, handoff issuance, redemption and frame configuration; a green
+pilot response or a browser fixture with mocked redemption does not establish
+a working signed-in production frame.
+
 The shared screen header owns one trailing assistant doorway, including Inbox
 and connected mail on desktop. It moves into the existing More menu when
 space is tight. Pages with written guidance use the shared Help/Chat `TabBar`;
