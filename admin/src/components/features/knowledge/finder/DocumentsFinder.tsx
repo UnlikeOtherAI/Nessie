@@ -22,6 +22,8 @@ import { FinderStatusStrip } from './FinderStatusBar'
 import type { FinderVirtualRow } from './FinderVirtualColumn'
 import { FinderVirtualPane } from './FinderVirtualPane'
 import { FinderTreePane } from './FinderTreePane'
+import { FinderFolderLanding } from './FinderFolderLanding'
+import { FinderFolderWelcome } from './FinderFolderWelcome'
 import { FinderScopeReadState } from './FinderScopeReadState'
 import { FinderFolderHost, type FinderFolderLevel } from './FinderFolderColumn'
 import { emptyFinderSelection, finderSelectionReducer } from './finder-selection'
@@ -213,7 +215,6 @@ export const DocumentsFinder = ({
     onCreateDocument: (parentPageId) => knowledge.openCreate(parentPageId),
     onCreateRootFolder,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
-    onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
     onOpenSettings: () => onOpenSettings(
       activeParentPageId ? pageById(activeParentPageId) : undefined,
     ),
@@ -265,7 +266,9 @@ export const DocumentsFinder = ({
       parentPageId ? `folder:${parentPageId}` : `space:${selectedSpaceId}`,
     ),
     onRefresh: () => void virtualQuery.refetch(),
-    onUploadFiles: uploads.openPicker,
+    onUploadFiles: (parentPageId) => {
+      if (selectedSpaceId) uploads.openPicker({ parentPageId, spaceId: selectedSpaceId })
+    },
     // Injected rather than imported: the menu owns *when* a move opens, the
     // transfer wave owns what it does. Without this the item is absent, which
     // is the honest state — never an item that does nothing.
@@ -409,6 +412,12 @@ export const DocumentsFinder = ({
           title={level.title}
         >
           <FinderFolderHost
+            emptyContent={single && selectedSpaceId ? <FinderFolderWelcome empty folderName={level.title}
+              onUpload={spaceCanWrite ? () => uploads.openPicker({
+                parentPageId: level.parentPageId, spaceId: selectedSpaceId,
+              }) : undefined}
+              onImportSpreadsheet={spaceCanWrite
+                ? () => spreadsheets.openImport(level.parentPageId) : undefined} /> : undefined}
             canWrite={spaceCanWrite}
             columnActive={activeKey === level.key}
             createFolderPending={knowledge.createFolderPending}
@@ -489,6 +498,9 @@ export const DocumentsFinder = ({
             root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}
             scopedSpaceId={scope.kind === 'agent' ? selectedSpaceId : undefined}
             documentPane={documentPane} footer={statusBar} header={toolbar}
+            folderContent={selectedSpaceId && activeLevel ? <FinderFolderLanding canWrite={spaceCanWrite}
+              folderName={activeLevel.title} target={{ parentPageId: activeParentPageId, spaceId: selectedSpaceId }}
+              onImportSpreadsheet={() => spreadsheets.openImport(activeParentPageId)} uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
             virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,
               openPageDeepLink: knowledge.openPageDeepLink, query: virtualQuery,

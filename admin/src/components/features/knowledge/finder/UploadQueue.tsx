@@ -19,6 +19,7 @@ import {
   failureLine,
   queueHeadline,
   type UploadEntry,
+  type UploadTarget,
   type UploadQueue as UploadQueueApi,
 } from './useUploadQueue'
 
@@ -280,8 +281,9 @@ export type FinderUploads = {
   expanded: boolean
   toggleExpanded: () => void
   /** The file picker's own props; the toolbar's "Upload…" clicks it. */
-  openPicker: () => void
+  openPicker: (target?: UploadTarget) => void
   pickerRef: React.RefObject<HTMLInputElement | null>
+  pickerTargetRef: React.RefObject<UploadTarget | undefined>
   queue: UploadQueueApi
   /**
    * `onDragOver`/`onDrop` for a column that is not a place a file can live —
@@ -339,7 +341,11 @@ export const useFinderUploads = ({
   }, [busy])
 
   const pickerRef = useRef<HTMLInputElement>(null)
-  const openPicker = useCallback(() => pickerRef.current?.click(), [])
+  const pickerTargetRef = useRef<UploadTarget | undefined>(undefined)
+  const openPicker = useCallback((target?: UploadTarget) => {
+    pickerTargetRef.current = target
+    pickerRef.current?.click()
+  }, [])
 
   const refuse = useCallback((event: DragEvent<HTMLElement>) => {
     if (!Array.from(event.dataTransfer?.types ?? []).includes('Files')) return
@@ -353,6 +359,7 @@ export const useFinderUploads = ({
     notice,
     openPicker,
     pickerRef,
+    pickerTargetRef,
     queue,
     refuseProps: { onDragOver: refuse, onDrop: refuse },
     statusMessage,
@@ -381,8 +388,9 @@ export const FinderUploadInput = ({
       const files = Array.from(event.target.files ?? [])
       event.target.value = ''
       if (files.length === 0 || !spaceId) return
+      const target = uploads.pickerTargetRef.current ?? { parentPageId, spaceId }
       void readDroppedItems([], files)
-        .then((drop) => uploads.queue.enqueue(drop, { parentPageId, spaceId }))
+        .then((drop) => uploads.queue.enqueue(drop, target))
     }}
     ref={uploads.pickerRef}
     type="file"

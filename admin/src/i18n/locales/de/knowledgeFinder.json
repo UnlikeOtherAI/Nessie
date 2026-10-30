@@ -368,5 +368,14 @@
   "transferProgress": "{{done}} von {{total}}",
   "unarchive": "Entpacken",
   "unarchiveDone": "Nach „{{title}}“ entpackt",
-  "unarchiveFailed": "Die Datei konnte nicht entpackt werden."
+  "unarchiveFailed": "Die Datei konnte nicht entpackt werden.",
+  "folderWelcomeDescription": "Fügen Sie Dateien zu diesem Ordner hinzu oder öffnen Sie eine gespeicherte Datei aus der Dokumentenliste.",
+  "folderWelcomeReadOnly": "Sie können diesen Ordner ansehen, aber keine Dateien hinzufügen. Wählen Sie eine Datei aus der Dokumentenliste, um sie hier zu lesen.",
+  "folderWelcomeDrop": "Dateien hierher ziehen",
+  "folderWelcomeFormats": "PDF, Word, Excel, Bilder und mehr. Die Dateien bleiben in ihrem ursprünglichen Format.",
+  "folderWelcomeUpload": "Dateien auswählen",
+  "folderWelcomeImport": "Bearbeitbare Tabelle importieren",
+  "folderWelcomeImportHint": "Wandeln Sie eine XLSX-, CSV- oder TSV-Datei in eine Tabelle um, die Sie in Nessie einschließlich ihrer Formeln bearbeiten können.",
+  "folderWelcomeEmpty": "Dieser Ordner ist leer. Fügen Sie hier die ersten Dateien hinzu.",
+  "folderWelcomeAdd": "Dateien hinzufügen"
 }

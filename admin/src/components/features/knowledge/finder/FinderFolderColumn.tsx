@@ -97,6 +97,7 @@ export type FinderFolderColumnProps = {
   backgroundMenu?: HTMLAttributes<HTMLElement>
   /** Placeholder rows for files being uploaded into this folder. */
   uploadEntries?: FinderUploadEntry[]
+  emptyContent?: ReactNode
   /**
    * The file-drop overlay's handlers, which share `dragover` with the rows:
    * they are told apart by `dataTransfer.types` carrying `'Files'`.
@@ -125,6 +126,7 @@ export const FinderFolderColumn = ({
   dropHandlersForRow,
   dropTargetId,
   emptyLabel,
+  emptyContent,
   query,
   focusedRowId,
   leadingRows,
@@ -184,7 +186,7 @@ export const FinderFolderColumn = ({
           {() => null}
         </QueryState>
       ) : empty ? (
-        <EmptyState className="mt-2">{emptyLabel}</EmptyState>
+        emptyContent ?? <EmptyState className="mt-2">{emptyLabel}</EmptyState>
       ) : (
         <RowList label={t('items')} role="listbox" variant="finder">
           {rows.map((page) => {
@@ -286,6 +288,7 @@ type FinderFolderHostProps = {
   spaceId: string
   /** The Finder's one upload queue: where a drop on this column goes. */
   uploads?: UploadQueue
+  emptyContent?: ReactNode
   /** What a column that cannot take files says instead of taking them. */
   onUploadRefused?: (message: string) => void
 }
@@ -300,6 +303,7 @@ export const FinderFolderHost = ({
   menus,
   onUploadRefused,
   uploads,
+  emptyContent,
   createFolderPending,
   creatingFolder,
   dispatch,
@@ -368,6 +372,7 @@ export const FinderFolderHost = ({
       })}
       dropTargetId={drag.dropTargetKey}
       emptyLabel={canWrite ? t('emptyWritable', { newAction: t('new') }) : t('empty')}
+      emptyContent={emptyContent}
       query={query}
       leadingRows={siblingSpaces.length > 0
         ? (
