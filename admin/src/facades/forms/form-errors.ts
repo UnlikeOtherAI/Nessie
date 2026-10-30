@@ -38,7 +38,24 @@ const formCopy = (key: FormMessageKey): string =>
     ? i18n.t(`forms.${key}`, { ns: 'common' })
     : enGBCommon.forms[key]
 
+const bindingRefusalCopy = (error: ApiClientError): string | undefined => {
+  if (error.code === 'INVALID_AGENT_MENTION' && error.status === 400) {
+    return formCopy('agentMentionUnavailable')
+  }
+  if (error.code === 'CHANNEL_READ_ONLY' && error.status === 403) {
+    return formCopy('channelReadOnly')
+  }
+  if (error.code === 'AGENT_VISIBILITY_PRIVATE') return formCopy('agentBindingPrivate')
+  if (error.code === 'AGENT_BINDING_CROSS_TEAM') return formCopy('agentBindingDifferentTeam')
+  if (error.code === 'AGENT_BINDING_READ_ONLY_CHANNEL') return formCopy('agentBindingReadOnlyChannel')
+  return undefined
+}
+
 const refusalCopy = (error: ApiClientError | AuthSessionApiError, fallback: string): string => {
+  if (error instanceof ApiClientError) {
+    const bindingCopy = bindingRefusalCopy(error)
+    if (bindingCopy) return bindingCopy
+  }
   if (error.status === 401) return formCopy('signInAgain')
   if (error.status === 403) return formCopy('forbidden')
   if (error.status === 503 && error.code === 'UOA_AUTHORIZATION_UNAVAILABLE') {

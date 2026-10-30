@@ -368,9 +368,10 @@
   },
   "composer": {
     "creditCapInvalid": "Saisissez un montant de crédits positif ou nul avec au plus six décimales.",
-    "inviteAgent": "{{name}} ne fait pas encore partie de ce canal. Invitez-le à répondre à ce message.",
+    "inviteAgent": "ne fait pas encore partie de #{{channel}} et ne répondra pas tant qu’il n’y sera pas ajouté.",
     "inviting": "Invitation…",
-    "inviteAndReply": "Inviter et répondre",
+    "inviteAndReply": "Ajouter à #{{channel}} et répondre",
+    "askAdminToAddAgent": "Demandez à un administrateur de l’organisation d’ajouter {{name}} à #{{channel}}.",
     "dismiss": "Ignorer",
     "mentionPersonAgent": "Mentionner une personne ou un agent",
     "mentionChannel": "Mentionner un canal",
@@ -898,6 +899,9 @@
     },
     "sendError": "Impossible d’envoyer ce message. Réessayez.",
     "inviteAgentError": "Impossible d’inviter cet agent. Réessayez.",
+    "inviteAgentPolicyDenied": "La politique de Nessie n’autorise pas cet agent dans ce canal.",
+    "inviteAgentSystemChannel": "Les agents ne peuvent pas être ajoutés aux conversations système.",
+    "inviteAgentUnavailable": "Cet agent n’est plus disponible dans l’équipe sélectionnée.",
     "integrationStatus": {
       "integration": "Intégration",
       "idle": "Inactif",
