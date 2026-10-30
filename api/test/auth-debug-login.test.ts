@@ -8,6 +8,7 @@ import { loadSessionUserById } from '../src/services/users.js'
 import { buildMeResponse } from '../src/services/auth.js'
 import { registerAuthDebugLoginRoutes } from '../src/routes/auth-debug-login.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { readSiteAgentSessionHandoff } from '../src/services/site-agent-session-handoff.js'
 
 const token = 'a'.repeat(43)
 const config = { mode: 'local', api: { rateLimit: { loginIp: { max: 100, windowMs: 60_000 } } } }
@@ -115,16 +116,21 @@ test('issue relays renewal only for a live, exact source refresh/session binding
   let sessionId = 'source-session'
   let expectedIdentity = identity
   const relays: unknown[] = []
-  const deps = { config, rateLimiter, allowedCorsOrigins: new Set(['https://app.nessie.test']),
+  const scopedConfig = 'https://api.nessie.test/api/auth/uoa/config?organizationId=uoa-org&theme=nessie'
+  const siteAgent = { installationId: '78000000-0000-4000-8000-000000000011', hostOrigin: 'https://app.nessie.test' }
+  const deps = { config, rateLimiter, authSecret: 'fixture-secret',
+    allowedCorsOrigins: new Set(['https://app.nessie.test']),
     authenticateRequest: async () => ({ claims: { providerType: 'uoa', sub: 'person',
       sid: 'source-session', uoaIdentity: identity } }),
-    prisma: { refreshToken: { findUnique: async () => ({ userId: 'person', sessionId, revokedAt,
+    prisma: { siteAgentInstallation: { findFirst: async () => ({ id: 'installation',
+      publicId: siteAgent.installationId, frontendOrigin: siteAgent.hostOrigin }) },
+    refreshToken: { findUnique: async () => ({ userId: 'person', sessionId, revokedAt,
       expiresAt, familyId: 'source-family', providerId: 'uoa', providerType: 'uoa', id: 'source-token' }) } },
   } as unknown as RouteDeps
   registerAuthDebugLoginRoutes(app, deps, async () => { throw new Error('must not mint source cookie') }, {
     issue: async input => { relays.push(input); return { token, expiresIn: 1800 } },
     redeem: async () => { throw new Error('must not redeem') },
-    prepare: async () => ({ credential: { configUrl: 'https://api.nessie.test/api/auth/uoa/config' },
+    prepare: async () => ({ credential: { configUrl: scopedConfig },
       refreshToken: 'source-upstream-refresh', expectedIdentity }) as Awaited<ReturnType<typeof prepareUoaRefresh>>,
     resolveContext: resolveUoaLocalSessionContext, loadUser: loadSessionUserById, buildMe: buildMeResponse,
   })
@@ -137,8 +143,15 @@ test('issue relays renewal only for a live, exact source refresh/session binding
     assert.equal(success.json().data.expiresIn, 1800)
     assert.equal(success.json().data.token, token)
     assert.equal(success.headers['set-cookie'], undefined)
-    assert.deepEqual(relays, [{ configUrl: 'https://api.nessie.test/api/auth/uoa/config',
+    assert.deepEqual(relays, [{ configUrl: scopedConfig,
       refreshToken: 'source-upstream-refresh', previousToken: token }])
+    const frame = await app.inject({ method: 'POST', url: '/api/auth/debug-login/issue',
+      headers: { cookie: 'nessie_refresh=source-local-refresh', origin: siteAgent.hostOrigin },
+      payload: { siteAgent } })
+    assert.equal(frame.statusCode, 200, frame.body)
+    const handoff = readSiteAgentSessionHandoff(frame.json().data.token, siteAgent, 'fixture-secret')
+    assert.equal(handoff?.configUrl, scopedConfig)
+    assert.equal(handoff?.code, token)
     revokedAt = new Date()
     assert.equal((await issue()).statusCode, 403)
     revokedAt = null
@@ -150,6 +163,6 @@ test('issue relays renewal only for a live, exact source refresh/session binding
     sessionId = 'source-session'
     expectedIdentity = { ...identity, teamId: 'other-team' }
     assert.equal((await issue()).statusCode, 403)
-    assert.equal(relays.length, 1)
+    assert.equal(relays.length, 2)
   } finally { await app.close() }
 })
