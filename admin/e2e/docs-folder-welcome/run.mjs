@@ -66,8 +66,22 @@ try {
       const path = `/knowledge-base/spaces/${spaceId}/items/${folderId}/${nestedId}?view=tree`
       await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'commit' })
       const welcome = page.getByTestId('finder-folder-welcome').filter({ visible: true })
-      await welcome.getByRole('heading', { name: 'Laundry', exact: true }).waitFor({ timeout: 180_000 })
+      await welcome.getByRole('heading', { name: width < 1024 ? 'No files yet' : 'Laundry', exact: true })
+        .waitFor({ timeout: 180_000 })
       await page.screenshot({ path: resolve(output, `${width}-${readOnly ? 'read-only' : 'writable'}.png`), fullPage: true })
+      if (width >= 1024) {
+        assert.equal(await welcome.getByRole('heading', { name: 'No files yet', exact: true }).count(), 0)
+        state.listedPages.splice(2)
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await welcome.getByRole('heading', { name: 'No files yet', exact: true }).waitFor()
+        await page.screenshot({ path: resolve(output, `1280-empty-${readOnly ? 'read-only' : 'writable'}.png`), fullPage: true })
+      }
+      const artwork = welcome.locator('[data-folder-illustration]')
+      await artwork.evaluate(image => image.decode())
+      assert.ok(await artwork.evaluate(image => image.complete && image.naturalWidth > 0), 'supplied illustration loaded')
+      const frame = welcome.locator('.admin-empty-state')
+      assert.equal(await frame.count(), 1, 'one frame contains artwork, copy and upload action')
+      assert.equal(await frame.evaluate(element => getComputedStyle(element).borderStyle), readOnly ? 'solid' : 'dashed')
       if (readOnly) {
         assert.equal(await welcome.getByRole('button').count(), 0)
         assert.match(await welcome.innerText(), /cannot add files/)

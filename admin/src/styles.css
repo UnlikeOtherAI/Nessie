@@ -8929,6 +8929,21 @@ select.admin-input:disabled {
   padding: 20px;
 }
 
+.admin-empty-state[data-drop-target] {
+  border-width: 2px;
+  border-style: dashed;
+}
+
+.admin-empty-state[data-illustrated] {
+  padding: 32px 20px;
+}
+
+@media (min-width: 640px) {
+  .admin-empty-state[data-illustrated] {
+    padding: 40px 32px;
+  }
+}
+
 /* --- Dialog ------------------------------------------------------------- */
 .create-channel-header {
   align-items: flex-start;
