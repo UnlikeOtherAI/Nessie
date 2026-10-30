@@ -119,7 +119,7 @@ export const ScreenHeader = ({
   const showHelp = siteAgent?.enabled ? () => siteAgent.show(hasHelp ? siteAgent.mode : 'chat') : openHelpRail
   const actions: PageHeaderAction[] | undefined = showHelp && role === 'screen'
     ? [...suppliedActions ?? [], { id: 'site-agent-help',
-      label: t(siteAgent?.enabled ? hasHelp ? 'siteAgent.tabs' : 'siteAgent.chat' : 'helpRail.show'),
+      label: t(siteAgent?.enabled ? 'siteAgent.chat' : 'helpRail.show'),
       icon: siteAgent?.enabled && !hasHelp ? 'message' : 'circleHelp',
       compact: true, trailing: true, priority: 0, onSelect: showHelp }]
     : suppliedActions

@@ -366,8 +366,9 @@
     "conflict": "Gerade von jemand anderem geändert"
   },
   "siteAgent": {
-    "tabs": "Hilfe und Chat",
-    "chat": "Chat",
+    "tabs": "Hilfe und Assistent",
+    "chat": "Assistent",
+    "pageAssistant": "Seitenassistent",
     "intro": "Was möchtest du tun?",
     "teaching": "Der Lernmodus ist aktiv. Anleitungen werden vor dem Speichern auf private Informationen geprüft.",
     "you": "Du",
