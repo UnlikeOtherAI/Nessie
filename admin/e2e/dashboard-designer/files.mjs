@@ -22,7 +22,7 @@ try {
   for (const width of [1280, 390]) {
     for (const personalAssistant of [false, true]) {
       const fixture = createDashboardFixture({ workspaceChannel: true, personalAssistant })
-      const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+      const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390, locale: 'en-GB' })
       await context.addInitScript(() => {
         localStorage.setItem('nessie.admin.token', 'dashboard-eval')
         localStorage.setItem('nessie.theme.choice', 'nebula')
@@ -48,7 +48,13 @@ try {
         assert.equal(await page.getByText('Upload backend next', { exact: true }).count(), 0)
         assert.equal(await page.getByText('Scope', { exact: true }).count(), 0)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
-        await page.getByRole('button', { name: 'View messages', exact: true }).click()
+        const action = page.getByRole('button', { name: 'View messages', exact: true })
+        if (width === 390) {
+          const bounds = await action.boundingBox()
+          assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44)
+        }
+        await action.focus()
+        await action.press('Enter')
         await page.waitForURL((url) => url.searchParams.get('tab') !== 'files')
         assert.equal(await page.getByRole('heading', { name: 'File browsing isn’t available yet' }).count(), 0)
       }
