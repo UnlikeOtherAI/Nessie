@@ -68,6 +68,16 @@ const run = async (browser, scenario, width) => {
     await page.goto(`${ADMIN_URL}/`, { waitUntil: 'domcontentloaded' })
     const trigger = page.getByRole('button', { name: 'Switch team', exact: true })
     await trigger.locator('img').first().waitFor()
+    if (width === 1280) {
+      const radii = await trigger.evaluate((button) => ({
+        button: getComputedStyle(button).borderRadius,
+        tile: getComputedStyle(button.querySelector('img').parentElement).borderRadius,
+        buttonBounds: button.getBoundingClientRect().toJSON(),
+        imageBounds: button.querySelector('img').getBoundingClientRect().toJSON(),
+      }))
+      assert.equal(radii.button, radii.tile, 'the team control outline follows its identity tile')
+      assert.deepEqual(radii.buttonBounds, radii.imageBounds, 'the outline and picture occupy the same bounds')
+    }
     await page.waitForFunction(() => [...document.querySelectorAll('button[aria-label="Switch team"] img')]
       .some((img) => img.complete && img.naturalWidth > 0))
     const before = await imageSource(trigger)
