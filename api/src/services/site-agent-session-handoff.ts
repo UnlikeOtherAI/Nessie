@@ -5,6 +5,7 @@ const PREFIX = 'nessie-site-session-v1'
 const Scope = z.object({
   installationId: z.string().uuid(), hostOrigin: z.string().url(),
   subject: z.string().min(1), organizationId: z.string().min(1), teamId: z.string().min(1),
+  configUrl: z.string().url(),
   code: z.string().regex(/^[A-Za-z0-9_-]{43}$/), expiresAt: z.number().int(),
 }).strict()
 export type SiteAgentSessionTarget = { installationId: string; hostOrigin: string }

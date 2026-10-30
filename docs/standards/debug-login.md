@@ -90,6 +90,17 @@ UOA exchange before issuing a frame session. The underlying UOA grant remains
 the one-use and source-revocation authority; raw debug codes cannot impersonate
 this host-context contract. See [the SDK guide](../testing/site-agent-embed-sdk.md).
 
+The encrypted handoff also retains the source refresh family's verified config
+URL. Redemption and the resulting refresh family use that exact configuration:
+an `organizationId` query parameter is an authority boundary, not presentation.
+Redeeming an organisation-scoped grant against the default config makes UOA
+refuse it even when the grant is fresh. The server validates the sealed config
+against its configured endpoint before making an upstream request; clients
+cannot supply a replacement config in the redemption body. Ordinary debug
+codes continue to use the configured default endpoint.
+Failed redemption logs only a fixed processing stage and whether the request
+is embedded, never credentials, config URLs, identities or upstream error text.
+
 Site-agent redemption returns a rotating opaque `frameRefreshToken` instead of
 setting a browser refresh cookie. It renews through the shared refresh
 coordinator’s frame transport and expires locally within 30 minutes of the last
