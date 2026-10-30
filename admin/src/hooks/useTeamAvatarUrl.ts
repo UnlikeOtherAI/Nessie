@@ -1,16 +1,13 @@
-import { useAuthedObjectUrlStateFromPath } from './useAuthedFile'
-import { useTeamDirectoryAvatar } from '../facades/team/avatar'
-import { teamAvatarRead, type TeamAvatarSource } from '../lib/team-avatar'
+import { useAuthedObjectUrlFromPath } from './useAuthedFile'
+import { teamAvatarRead, teamDirectoryImageUrl, type TeamAvatarSource } from '../lib/team-avatar'
 
-/** Uploaded/provider pictures win; directory fallbacks are revalidated before painting. */
+/** Shell surfaces share the public picture; uploaded/provider relay images override theme defaults. */
 export const useTeamAvatarUrl = (source: TeamAvatarSource): string | null => {
   const { token, imageUrl, themeLogo, enabled = true } = source
   const read = teamAvatarRead(source)
-  const relayed = useAuthedObjectUrlStateFromPath(read.path, token, undefined, read.overrideOnly)
-  const directory = useTeamDirectoryAvatar(enabled && !themeLogo && !relayed.loading && !relayed.url
-    ? imageUrl ?? null : null)
+  const relayed = useAuthedObjectUrlFromPath(read.path, token, undefined, read.overrideOnly)
+  const directory = teamDirectoryImageUrl(imageUrl, source.revision)
   if (!enabled) return null
-  if (themeLogo) return relayed.url ?? `data:image/png;base64,${themeLogo.data}`
-  // Never paint a stale directory image while the uploaded picture is loading.
-  return relayed.url ?? directory
+  if (themeLogo) return relayed ?? `data:image/png;base64,${themeLogo.data}`
+  return read.useDirectoryImage ? directory ?? relayed : relayed ?? directory
 }

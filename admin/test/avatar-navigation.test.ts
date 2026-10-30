@@ -69,9 +69,9 @@ test('team pictures prefer the team relay and accept the UOA public fallback', (
   const tile = readFileSync(`${sourceRoot}/components/shared/TeamAvatar.tsx`, 'utf8')
   const menu = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamMenu.tsx`, 'utf8')
   const switcher = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamSwitcher.tsx`, 'utf8')
-  // The public UOA URL is passed through unchanged; see team-avatar-shell.test.ts
-  // for why a cache-buster on this lane breaks the image outright.
-  assert.match(avatar, /return relayed.url \?\? directory/)
+  // UOA public image versions are shared by every shell identity surface;
+  // only its supported v parameter changes.
+  assert.match(avatar, /return read\.useDirectoryImage \? directory \?\? relayed : relayed \?\? directory/)
   assert.match(tile, /const url = useTeamAvatarUrl\(/)
   assert.match(menu, /imageUrl=\{team\.avatarImageUrl\}/)
   assert.ok(
