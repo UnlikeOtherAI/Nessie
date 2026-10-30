@@ -376,5 +376,6 @@
   "folderWelcomeEmpty": "Trascina qui i file oppure selezionali dal tuo dispositivo.",
   "folderWelcomeEmptyReadOnly": "Puoi visualizzare questa cartella, ma non puoi aggiungere file.",
   "folderWelcomeTitle": "Nessun file per ora",
-  "folderWelcomeEmptyTouch": "Seleziona i file dal tuo dispositivo per aggiungerli a questa cartella."
+  "folderWelcomeEmptyTouch": "Seleziona i file dal tuo dispositivo per aggiungerli a questa cartella.",
+  "folderWelcomeRelease": "Rilascia i file per caricarli in questa cartella."
 }

@@ -376,5 +376,6 @@
   "folderWelcomeEmpty": "Arrastra archivos aquí o selecciónalos en tu dispositivo.",
   "folderWelcomeEmptyReadOnly": "Puedes ver esta carpeta, pero no añadir archivos.",
   "folderWelcomeTitle": "Aún no hay archivos",
-  "folderWelcomeEmptyTouch": "Selecciona archivos de tu dispositivo para añadirlos a esta carpeta."
+  "folderWelcomeEmptyTouch": "Selecciona archivos de tu dispositivo para añadirlos a esta carpeta.",
+  "folderWelcomeRelease": "Suelta los archivos para subirlos a esta carpeta."
 }

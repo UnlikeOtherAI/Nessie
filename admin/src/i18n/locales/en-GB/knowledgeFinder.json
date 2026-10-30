@@ -376,5 +376,6 @@
   "folderWelcomeEmpty": "Drop files here, or choose them from your device.",
   "folderWelcomeEmptyReadOnly": "You can view this folder, but cannot add files.",
   "folderWelcomeTitle": "No files yet",
-  "folderWelcomeEmptyTouch": "Choose files from your device to add them to this folder."
+  "folderWelcomeEmptyTouch": "Choose files from your device to add them to this folder.",
+  "folderWelcomeRelease": "Release to upload to this folder."
 }
