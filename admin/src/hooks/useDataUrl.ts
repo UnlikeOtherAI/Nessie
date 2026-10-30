@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { imageDataUrl } from '../lib/image-data-url'
 
 /**
  * A picture the native shell can render, from a picture the web app resolved.
@@ -29,15 +30,7 @@ export const useDataUrl = (objectUrl: string | null): string | null => {
     let cancelled = false
     fetch(objectUrl)
       .then((response) => response.blob())
-      .then(
-        (blob) =>
-          new Promise<string>((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onerror = () => reject(reader.error ?? new Error('avatar read failed'))
-            reader.onload = () => resolve(String(reader.result))
-            reader.readAsDataURL(blob)
-          }),
-      )
+      .then(imageDataUrl)
       .then((result) => {
         if (!cancelled) setDataUrl(result)
       })

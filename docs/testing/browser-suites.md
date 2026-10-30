@@ -730,3 +730,5 @@ caption there. The fixture replaces only HTTP and never touches live data.
   jumps, keyboard movement, stream and viewport growth, reset and mail arrival.
   See [the transcript contract](../standards/chat-virtualization.md) for the
   complete surface map, evidence location and limits.
+
+The team-avatar-switcher journey also covers Hugo_org as an inactive team: its public image is revalidated without a bearer, rendered from returned yellow image bytes, and menu reopening keeps the selected avatar source stable.

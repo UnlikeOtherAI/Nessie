@@ -3,27 +3,23 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { readDirectoryAvatar } from '../src/facades/team/avatar.js'
+
 import { teamAvatarRead } from '../src/lib/team-avatar.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
-test('the public UOA directory URL is never given a cache-buster', () => {
-  // UOA parses this route's query with `.strict()` (UnlikeOtherAuthenticator
-  // API/src/routes/avatar/public-team.ts), so a parameter it does not define
-  // makes the request throw and IdentityTile's onError drops the tile to
-  // initials. A per-tab revision would mean nothing to another browser anyway:
-  // a version belongs in the URL UOA's own directory hands out, which is
-  // passed through as it is, and the active team reads the relay first.
+test('directory images revalidate the original public URL without sending session credentials', () => {
+  const source = readSource('../src/facades/team/avatar.ts')
+  assert.match(source, /fetch\(url, \{ cache: 'no-cache', credentials: 'omit', signal \}\)/)
+  assert.doesNotMatch(source, /authorization|searchParams/)
+})
+
+test('the selected team waits for its relay before resolving a directory fallback', () => {
   const source = readSource('../src/hooks/useTeamAvatarUrl.ts')
-  assert.ok(
-    source.includes('? imageUrl ?? relayed : relayed ?? imageUrl ?? null'),
-    'the public directory URL must be passed through unchanged',
-  )
-  assert.ok(
-    !/v=\$\{revision\}`\s*$/m.test(source.split('const path =')[0] ?? ''),
-    'no cache-buster helper may be applied to the public directory URL',
-  )
+  assert.match(source, /!relayed.loading && !relayed.url/)
+  assert.match(source, /return relayed.url \?\? directory/)
 })
 
 const DIRECTORY_IMAGE = 'https://uoa.test/teams/uoa-team/avatar?size=128'
@@ -97,4 +93,28 @@ test('the team menu reserves the current-team relay for active upload refreshes'
     menu.includes('{...(isActive ? {} : { teamId:'),
     'TeamMenu must omit teamId for the active row and keep it for the rest',
   )
+})
+
+test('a directory read revalidates stale cache entries without changing UOA version or sending credentials', async (t) => {
+  const url = `${DIRECTORY_IMAGE}&v=provider-version`
+  const signal = new AbortController().signal
+  const originalReader = globalThis.FileReader
+  globalThis.FileReader = class {
+    result = 'data:image/png;base64,eWVsbG93'
+    onload: (() => void) | null = null
+    readAsDataURL() { this.onload?.() }
+  } as unknown as typeof FileReader
+  t.after(() => { globalThis.FileReader = originalReader })
+  const fetch = t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, options?: RequestInit) => {
+    assert.equal(input, url)
+    assert.deepEqual(options, { cache: 'no-cache', credentials: 'omit', signal })
+    return new Response('yellow', { headers: { 'content-type': 'image/png' } })
+  })
+  assert.equal(await readDirectoryAvatar(url, signal), 'data:image/png;base64,eWVsbG93')
+  assert.equal(fetch.mock.callCount(), 1)
+})
+
+test('a refused public image does not become cached image data', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('unavailable', { status: 503 }))
+  await assert.rejects(readDirectoryAvatar(DIRECTORY_IMAGE, new AbortController().signal), /503/)
 })
