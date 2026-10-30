@@ -7,7 +7,6 @@ const teamMembersKey = ['teams', 'members'] as const
 
 export const teamKeys = {
   all: ['teams'] as const,
-  directoryAvatar: (url: string | null) => ['teams', 'avatar', 'directory', url] as const,
   // Client-only cache-buster for the fixed `/api/team/avatar` URL; nothing
   // fetches it. It must stay nested under `all` (the key-family invariant
   // requires it), which means a NON-exact invalidation of `teamKeys.all`

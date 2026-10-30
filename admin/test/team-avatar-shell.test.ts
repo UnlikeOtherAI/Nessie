@@ -3,34 +3,38 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { readDirectoryAvatar } from '../src/facades/team/avatar.js'
-
-import { teamAvatarRead } from '../src/lib/team-avatar.js'
+import { teamAvatarRead, teamDirectoryImageUrl } from '../src/lib/team-avatar.js'
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
-test('directory images revalidate the original public URL without sending session credentials', () => {
-  const source = readSource('../src/facades/team/avatar.ts')
-  assert.match(source, /fetch\(url, \{ cache: 'no-cache', credentials: 'omit', signal \}\)/)
-  assert.doesNotMatch(source, /authorization|searchParams/)
+test('the public image version is shared across renders and changes with provider updates', () => {
+  const original = 'https://uoa.test/teams/hugo/avatar?size=128&v=provider-old'
+  const first = teamDirectoryImageUrl(original)!
+  assert.equal(teamDirectoryImageUrl(original), first)
+  const url = new URL(first)
+  assert.equal(url.origin + url.pathname, 'https://uoa.test/teams/hugo/avatar')
+  assert.equal(url.searchParams.get('size'), '128')
+  assert.deepEqual([...url.searchParams.keys()].sort(), ['size', 'v'])
+  assert.notEqual(url.searchParams.get('v'), 'provider-old')
+  assert.ok(url.searchParams.get('v')!.length <= 64)
+  assert.notEqual(teamDirectoryImageUrl(original.replace('provider-old', 'provider-new')), first)
+  assert.notEqual(teamDirectoryImageUrl(original, 1), first)
 })
 
-test('the selected team waits for its relay before resolving a directory fallback', () => {
-  const source = readSource('../src/hooks/useTeamAvatarUrl.ts')
-  assert.match(source, /!relayed.loading && !relayed.url/)
-  assert.match(source, /return relayed.url \?\? directory/)
+test('other image routes retain their own query contract', () => {
+  const custom = 'https://images.test/logo.png?signature=original'
+  assert.equal(teamDirectoryImageUrl(custom), custom)
+  assert.equal(teamDirectoryImageUrl(undefined), null)
 })
 
 const DIRECTORY_IMAGE = 'https://uoa.test/teams/uoa-team/avatar?size=128'
 
-test('the active team asks the relay for an upload before drawing the directory image', () => {
-  // UOA's public URL serves a generated picture with a day-long cache, so a
-  // browser that drew it once keeps it after an upload. Only an uploaded or
-  // provider answer may replace it; a generated one keeps the picker's style.
+test('the active team uses the same fresh public image as inactive rows', () => {
   assert.deepEqual(
     teamAvatarRead({ directoryImageFirst: true, imageUrl: DIRECTORY_IMAGE }),
-    { path: '/api/team/avatar', overrideOnly: true, useDirectoryImage: false },
+    { path: null, overrideOnly: true, useDirectoryImage: true },
   )
 })
 
@@ -95,26 +99,9 @@ test('the team menu reserves the current-team relay for active upload refreshes'
   )
 })
 
-test('a directory read revalidates stale cache entries without changing UOA version or sending credentials', async (t) => {
-  const url = `${DIRECTORY_IMAGE}&v=provider-version`
-  const signal = new AbortController().signal
-  const originalReader = globalThis.FileReader
-  globalThis.FileReader = class {
-    result = 'data:image/png;base64,eWVsbG93'
-    onload: (() => void) | null = null
-    readAsDataURL() { this.onload?.() }
-  } as unknown as typeof FileReader
-  t.after(() => { globalThis.FileReader = originalReader })
-  const fetch = t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, options?: RequestInit) => {
-    assert.equal(input, url)
-    assert.deepEqual(options, { cache: 'no-cache', credentials: 'omit', signal })
-    return new Response('yellow', { headers: { 'content-type': 'image/png' } })
-  })
-  assert.equal(await readDirectoryAvatar(url, signal), 'data:image/png;base64,eWVsbG93')
-  assert.equal(fetch.mock.callCount(), 1)
-})
-
-test('a refused public image does not become cached image data', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => new Response('unavailable', { status: 503 }))
-  await assert.rejects(readDirectoryAvatar(DIRECTORY_IMAGE, new AbortController().signal), /503/)
+test('an in-document team switch cannot reuse a public image from before an upload', () => {
+  const url = 'https://authentication.unlikeotherai.com/teams/hugo/avatar?size=128&v=old'
+  const before = teamDirectoryImageUrl(url)
+  activateTeamContent({ apiOrigin: 'https://nessie.test', userId: 'person', organizationId: 'org', teamId: 'other' })
+  try { assert.notEqual(teamDirectoryImageUrl(url), before) } finally { retireTeamContent() }
 })

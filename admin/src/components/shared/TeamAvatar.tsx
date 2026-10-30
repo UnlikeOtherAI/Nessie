@@ -16,12 +16,9 @@ type TeamAvatarProps = TeamAvatarSource & {
   // UOA's public, always-resolving team-avatar endpoint. It covers directory
   // entries that have not been materialised as local Nessie teams yet.
   imageUrl?: string
-  // The directory and native chrome identify the image by this public URL. Shell
-  // identity surfaces set this so a generated picture keeps one style rather
-  // than a second resolver's. The current team (no teamId) still asks the
-  // relay and keeps an uploaded/provider answer, because UOA caches the public
-  // generated picture for a day; a positive revision refetches that relay
-  // after an upload or removal.
+  // Shell identity surfaces use one public source with a stable session-context
+  // version so a cached generated image cannot mask an upload. A positive
+  // revision still asks the current-team relay after an upload or removal.
   directoryImageFirst?: boolean
   // A specific local team id makes the component use the membership-scoped
   // relay. `null` skips that relay so an unmaterialised SSO team can use
