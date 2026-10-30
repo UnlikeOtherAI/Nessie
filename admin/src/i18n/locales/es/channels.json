@@ -330,7 +330,7 @@
   },
   "files": {
     "unavailable": "La vista de archivos aún no está disponible",
-    "messageAttachments": "Puedes abrir los archivos compartidos desde los mensajes a los que están adjuntos.",
+    "messageAttachments": "Puedes abrir los archivos desde los mensajes a los que están adjuntos.",
     "openMessages": "Ver mensajes"
   },
   "assistantPresences": {

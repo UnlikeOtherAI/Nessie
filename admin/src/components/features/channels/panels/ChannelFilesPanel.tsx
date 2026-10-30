@@ -18,7 +18,7 @@ export const ChannelFilesPanel = ({ onOpenMessages }: { onOpenMessages: () => vo
           </>
         }
         action={
-          <button className="admin-button admin-button-primary min-h-11" onClick={onOpenMessages} type="button">
+          <button className="admin-button admin-button-primary" onClick={onOpenMessages} type="button">
             {t('files.openMessages')}
           </button>
         }

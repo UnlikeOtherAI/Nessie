@@ -810,7 +810,8 @@ Channel Files availability and the View messages action use `node e2e/dashboard-
 `admin/`: shared channel and private-assistant routes at both widths. Set
 `NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
 records the previous placeholder. The final journey checks the honest unavailable
-state, absence of the Scope card, message-tab navigation and phone overflow.
+state, absence of the Scope card, keyboard message-tab navigation, phone overflow
+and a minimum 44px action target with touch emulation at 390px.
 
 ## Reply broadcast control
 

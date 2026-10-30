@@ -332,7 +332,7 @@
   },
   "files": {
     "unavailable": "Přehled souborů zatím není dostupný",
-    "messageAttachments": "Sdílené soubory můžete otevřít ve zprávách, ke kterým jsou přiložené.",
+    "messageAttachments": "Soubory můžete otevřít ve zprávách, ke kterým jsou přiložené.",
     "openMessages": "Zobrazit zprávy"
   },
   "assistantPresences": {

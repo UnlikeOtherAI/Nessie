@@ -330,7 +330,7 @@
   },
   "files": {
     "unavailable": "File browsing isn’t available yet",
-    "messageAttachments": "You can open shared files from the messages they’re attached to.",
+    "messageAttachments": "You can open files from the messages they’re attached to.",
     "openMessages": "View messages"
   },
   "assistantPresences": {

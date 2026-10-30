@@ -330,7 +330,7 @@
   },
   "files": {
     "unavailable": "La liste des fichiers n’est pas encore disponible",
-    "messageAttachments": "Vous pouvez ouvrir les fichiers partagés depuis les messages auxquels ils sont joints.",
+    "messageAttachments": "Vous pouvez ouvrir les fichiers depuis les messages auxquels ils sont joints.",
     "openMessages": "Voir les messages"
   },
   "assistantPresences": {
