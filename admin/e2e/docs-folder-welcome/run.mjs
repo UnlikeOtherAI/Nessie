@@ -85,13 +85,19 @@ try {
       if (width >= 1024 && !readOnly) {
         const theme = await page.evaluate(() => document.documentElement.dataset.theme)
         await page.evaluate(() => { document.documentElement.dataset.theme = 'midnight' })
-        await page.screenshot({ path: resolve(output, '1280-empty-dark.png'), fullPage: true })
+        await page.waitForFunction(() => {
+          const element = document.querySelector('[data-testid="finder-folder-welcome"] .admin-empty-state')
+          return element && getComputedStyle(element).backgroundColor === 'rgb(17, 24, 39)'
+        })
+        await page.screenshot({ path: resolve(output, '1280-empty-dark.png'), fullPage: true, animations: 'disabled' })
         await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
         await page.setViewportSize({ width, height: 600 })
         const landingBounds = await page.getByTestId('finder-folder-landing').boundingBox()
         const welcomeBounds = await welcome.boundingBox()
         assert.ok(welcomeBounds.y >= landingBounds.y, 'short screens keep the top of the welcome reachable')
-        await welcome.getByRole('button').scrollIntoViewIfNeeded()
+        const frameBounds = await frame.boundingBox()
+        assert.ok(frameBounds.y + frameBounds.height <= landingBounds.y + landingBounds.height,
+          'short screens show the upload button and format help without scrolling')
         await page.screenshot({ path: resolve(output, '1280-short.png'), fullPage: true })
         await page.setViewportSize({ width, height: 900 })
       }

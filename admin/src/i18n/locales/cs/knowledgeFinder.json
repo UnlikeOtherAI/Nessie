@@ -376,5 +376,6 @@
   "folderWelcomeEmpty": "Přetáhněte sem soubory nebo je vyberte ze svého zařízení.",
   "folderWelcomeEmptyReadOnly": "Tuto složku si můžete prohlížet, ale nemůžete do ní přidávat soubory.",
   "folderWelcomeTitle": "Zatím žádné soubory",
-  "folderWelcomeEmptyTouch": "Vyberte ze svého zařízení soubory, které chcete přidat do této složky."
+  "folderWelcomeEmptyTouch": "Vyberte ze svého zařízení soubory, které chcete přidat do této složky.",
+  "folderWelcomeRelease": "Puštěním nahrajete soubory do této složky."
 }

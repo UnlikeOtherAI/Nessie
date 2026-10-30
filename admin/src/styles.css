@@ -8950,6 +8950,22 @@ select.admin-input:disabled {
   }
 }
 
+@media (max-height: 720px) {
+  .finder-folder-welcome {
+    padding-block: 16px;
+  }
+
+  .admin-empty-state[data-illustrated] {
+    padding-block: 24px;
+  }
+
+  .admin-empty-state[data-illustrated] [data-folder-illustration] {
+    max-height: 160px;
+    max-width: 100%;
+    width: auto;
+  }
+}
+
 /* --- Dialog ------------------------------------------------------------- */
 .create-channel-header {
   align-items: flex-start;

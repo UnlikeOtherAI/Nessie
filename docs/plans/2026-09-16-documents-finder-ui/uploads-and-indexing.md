@@ -303,8 +303,10 @@ upload button and format help sit in one shared `EmptyState` frame. Writable
 folders have a dashed border to identify the drop target; read-only folders keep
 a solid border and no upload action. Phone guidance describes the file picker.
 Dragging files highlights that same frame and replaces its heading with the
-file count and destination. It never adds a second drop overlay, on desktop or
-phone. Tall artwork remains scrollable from the top in a short viewport.
+file count and destination, with a release instruction and an inactive picker
+button. It never adds a second drop overlay, on desktop or phone. Short windows
+use smaller artwork and tighter spacing to keep the action and help visible;
+any remaining overflow stays scrollable from the top.
 
 The local headless `test:e2e:docs-folder-welcome` journey covers desktop and phone,
 empty and populated folders, the illustration and single drop frame, read-only
