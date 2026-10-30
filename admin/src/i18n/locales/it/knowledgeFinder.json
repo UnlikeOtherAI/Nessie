@@ -368,5 +368,13 @@
   "transferProgress": "{{done}} di {{total}}",
   "unarchive": "Estrai",
   "unarchiveDone": "Estratto in «{{title}}»",
-  "unarchiveFailed": "Impossibile estrarre il file."
+  "unarchiveFailed": "Impossibile estrarre il file.",
+  "folderWelcomeDescription": "Aggiungi file a questa cartella oppure apri un file salvato dall’elenco dei documenti.",
+  "folderWelcomeReadOnly": "Puoi visualizzare questa cartella, ma non aggiungere file. Scegli un file dall’elenco dei documenti per leggerlo qui.",
+  "folderWelcomeDrop": "Trascina qui i tuoi file",
+  "folderWelcomeFormats": "PDF, documenti, immagini e fogli di calcolo. I file XLSX, CSV e TSV diventano fogli modificabili in Nessie.",
+  "folderWelcomeUpload": "Scegli file",
+  "folderWelcomeEmpty": "Questa cartella è vuota. Aggiungi qui i tuoi primi file.",
+  "folderWelcomeAdd": "Aggiungi file",
+  "folderWelcomeEmptyReadOnly": "Questa cartella è vuota. Puoi visualizzarla, ma non aggiungere file."
 }

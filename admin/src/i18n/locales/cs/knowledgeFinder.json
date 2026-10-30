@@ -368,5 +368,13 @@
   "transferProgress": "{{done}} z {{total}}",
   "unarchive": "Rozbalit",
   "unarchiveDone": "Rozbaleno do „{{title}}“",
-  "unarchiveFailed": "Soubor se nepodařilo rozbalit."
+  "unarchiveFailed": "Soubor se nepodařilo rozbalit.",
+  "folderWelcomeDescription": "Přidejte soubory do této složky, nebo otevřete uložený soubor ze seznamu dokumentů.",
+  "folderWelcomeReadOnly": "Tuto složku si můžete prohlížet, ale nemůžete do ní přidávat soubory. Soubor otevřete ze seznamu dokumentů.",
+  "folderWelcomeDrop": "Přetáhněte soubory sem",
+  "folderWelcomeFormats": "PDF, dokumenty, obrázky i tabulky. Soubory XLSX, CSV a TSV můžete po nahrání upravovat přímo v Nessie.",
+  "folderWelcomeUpload": "Vybrat soubory",
+  "folderWelcomeEmpty": "Složka je zatím prázdná. Nahrajte sem první soubory.",
+  "folderWelcomeAdd": "Přidat soubory",
+  "folderWelcomeEmptyReadOnly": "Složka je zatím prázdná. Můžete si ji prohlížet, ale nemůžete do ní přidávat soubory."
 }
