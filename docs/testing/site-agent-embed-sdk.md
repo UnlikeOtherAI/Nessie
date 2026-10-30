@@ -184,7 +184,10 @@ purpose-specific grant, never a bearer, refresh credential or profile. No grant
 is placed in a URL. The API verifies registration and envelope expiry, redeems
 the UOA one-use code, then checks its exact subject, organisation and team before
 creating a frame session. UOA rechecks live membership, epoch and source-family
-revocation and prevents replay. The resulting bearer and rotating opaque refresh handle stay in frame memory;
+revocation. The encrypted envelope retains the issuing family's verified config
+URL, including organisation scope; redemption and renewal never substitute the
+default config for that scope. UOA also
+prevents replay. The resulting bearer and rotating opaque refresh handle stay in frame memory;
 no refresh cookie or account-menu slot is created, so they cannot overwrite
 another tab’s selected team. A reload
 requests a fresh handoff. Host team retirement disposes the frame and cancels

@@ -4,10 +4,12 @@ import { issueSiteAgentSessionHandoff,
   readSiteAgentSessionHandoff } from '../src/services/site-agent-session-handoff.js'
 
 const target = { installationId: '78000000-0000-4000-8000-000000000011', hostOrigin: 'https://site.example.test' }
-const value = { ...target, subject: 'person', organizationId: 'org', teamId: 'team', code: 'a'.repeat(43) }
+const value = { ...target, subject: 'person', organizationId: 'org', teamId: 'team', code: 'a'.repeat(43),
+  configUrl: 'https://api.nessie.test/api/auth/uoa/config?organizationId=org&theme=nessie' }
 test('site handoffs are confidential, exact-scope, purpose-bound and expire after sixty seconds', () => {
   const token = issueSiteAgentSessionHandoff(value, 'secret', 1000)
   assert.ok(!token.includes(value.code))
+  assert.ok(!token.includes(value.configUrl))
   assert.deepEqual(readSiteAgentSessionHandoff(token, target, 'secret', 1000), { ...value, expiresAt: 61000 })
   for (const changed of [{ ...target, hostOrigin: 'https://other.example.test' },
     { ...target, installationId: '78000000-0000-4000-8000-000000000012' }]) {
@@ -37,7 +39,8 @@ for (const firstParty of [false, true]) test(
       publicId: target.installationId, frontendOrigin: target.hostOrigin }) } },
   } as unknown as import('../src/routes/types.js').RouteDeps
   const upstream = {
-    redeem: async () => {
+    redeem: async (_code: string, configUrl?: string) => {
+      assert.equal(configUrl, value.configUrl, 'The UOA grant must retain its original organisation-bound config')
       calls += 1
       if (consumed) throw new Error('spent')
       consumed = true
