@@ -375,5 +375,6 @@
   "folderWelcomeFormats": "PDF, documents, images et tableaux. Les fichiers XLSX, CSV et TSV deviennent des tableaux modifiables dans Nessie.",
   "folderWelcomeUpload": "Choisir des fichiers",
   "folderWelcomeEmpty": "Ce dossier est vide. Ajoutez vos premiers fichiers ici.",
-  "folderWelcomeAdd": "Ajouter des fichiers"
+  "folderWelcomeAdd": "Ajouter des fichiers",
+  "folderWelcomeEmptyReadOnly": "Ce dossier est vide. Vous pouvez le consulter, mais pas y ajouter de fichiers."
 }

@@ -498,6 +498,7 @@ export const DocumentsFinder = ({
             scopedSpaceId={scope.kind === 'agent' ? selectedSpaceId : undefined}
             documentPane={documentPane} footer={statusBar} header={toolbar}
             folderContent={selectedSpaceId && activeLevel ? <FinderFolderLanding canWrite={spaceCanWrite}
+              empty={(activeParentPageId ? knowledge.childrenOf(activeParentPageId) : knowledge.rootPages).length === 0}
               folderName={activeLevel.title} target={{ parentPageId: activeParentPageId, spaceId: selectedSpaceId }}
               uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
@@ -554,9 +555,9 @@ export const DocumentsFinder = ({
         uploads={uploads}
       />
       <UploadLeaveGuard queue={uploads.queue} />
-      {treeView || view === 'list' ? <>{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
-      {treeView || view === 'list' ? menus.dialogs : null}
-      {treeView || view === 'list' ? archiveDialog : null}
+      {treeView || listView ? <>{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
+      {treeView || listView ? menus.dialogs : null}
+      {treeView || listView ? archiveDialog : null}
       {transfers.prompt}
     </div>
   )

@@ -375,5 +375,6 @@
   "folderWelcomeFormats": "PDFs, documents, images and spreadsheets. XLSX, CSV and TSV files become editable spreadsheets in Nessie.",
   "folderWelcomeUpload": "Choose files",
   "folderWelcomeEmpty": "This folder is empty. Add your first files here.",
-  "folderWelcomeAdd": "Add files"
+  "folderWelcomeAdd": "Add files",
+  "folderWelcomeEmptyReadOnly": "This folder is empty. You can view it, but cannot add files."
 }
