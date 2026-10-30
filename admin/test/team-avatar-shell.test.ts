@@ -102,6 +102,11 @@ test('the team menu reserves the current-team relay for active upload refreshes'
 test('team switches retain the provider-versioned image address', () => {
   const url = 'https://authentication.unlikeotherai.com/teams/hugo/avatar?size=128&v=old'
   const before = teamDirectoryImageUrl(url)
+  const legacy = url.replace('&v=old', '')
+  const legacyBefore = teamDirectoryImageUrl(legacy)
   activateTeamContent({ apiOrigin: 'https://nessie.test', userId: 'person', organizationId: 'org', teamId: 'other' })
-  try { assert.equal(teamDirectoryImageUrl(url), before) } finally { retireTeamContent() }
+  try {
+    assert.equal(teamDirectoryImageUrl(url), before)
+    assert.equal(teamDirectoryImageUrl(legacy), legacyBefore)
+  } finally { retireTeamContent() }
 })
