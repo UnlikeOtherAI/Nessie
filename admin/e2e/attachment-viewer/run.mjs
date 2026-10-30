@@ -1,28 +1,33 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { verifyPdfScroll } from './pdf-scroll.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const evidence = resolve(process.env.ATTACHMENT_VIEWER_EVIDENCE_DIR || 'e2e/screenshots/attachment-viewer')
-// This complete two-page document exercises the renderer, page controls and zoom.
+// Enough pages to unmount canvases outside the observer's overscan region.
+const pageCount = 20
 const pdf = () => {
+  const font = pageCount + 3
+  const stream = font + 1
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 600] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 600] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>',
+    `<< /Type /Pages /Kids [${Array.from({ length: pageCount }, (_, i) => `${i + 3} 0 R`).join(' ')}] /Count ${pageCount} >>`,
+    ...Array.from({ length: pageCount }, () =>
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 600] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${stream} 0 R >>`),
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
   ]
-  const content = 'BT /F1 24 Tf 40 500 Td (Attachment preview) Tj ET'
+  const content = '0.2 0.4 0.8 rg 40 40 320 520 re f BT /F1 24 Tf 40 570 Td (Attachment preview) Tj ET'
   objects.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`)
   let file = '%PDF-1.4\n'
   const offsets = [0]
   objects.forEach((object, index) => { offsets.push(file.length); file += `${index + 1} 0 obj\n${object}\nendobj\n` })
   const start = file.length
-  file += `xref\n0 7\n0000000000 65535 f \n${offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}`
-  return Buffer.from(file + `trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`)
+  const size = objects.length + 1
+  file += `xref\n0 ${size}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}`
+  return Buffer.from(file + `trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`)
 }
 const longText = Buffer.from(Array.from({ length: 4500 }, (_, index) => `line ${index}: <script>window.evil=true</script>`).join('\n'))
 const bytes = [longText, Buffer.from('{"answer":42}'), Buffer.from('const element = <h1>Safe source</h1>'), pdf(), Buffer.from('PK archive')]
@@ -104,15 +109,14 @@ try {
       await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
     }
     await files.nth(3).click()
-    const canvas = viewer.locator('canvas')
+    const canvas = viewer.locator('canvas').first()
     await canvas.waitFor()
     await page.waitForFunction(() => document.querySelector('canvas')?.width > 0)
     const originalWidth = await canvas.evaluate((element) => element.width)
     await viewer.getByRole('button', { name: 'Zoom in', exact: true }).click()
     await page.waitForFunction((before) => document.querySelector('canvas')?.width > before, originalWidth)
     await viewer.getByRole('button', { name: 'Zoom out', exact: true }).click()
-    await viewer.getByRole('button', { name: 'Next', exact: true }).click()
-    await viewer.getByText('Page 2 of 2', { exact: true }).waitFor()
+    await verifyPdfScroll(page, viewer.getByTestId('pdf-preview'))
     for (const button of await viewer.getByRole('button').all()) assert.ok((await button.boundingBox()).height >= 44)
     await page.screenshot({ path: resolve(evidence, `${width}-pdf.png`) })
     const chatPdfAppearance = await pdfAppearance(viewer.getByTestId('pdf-preview'))
@@ -165,11 +169,10 @@ try {
     assert.deepEqual(errors, [])
     await page.goto(`${ADMIN_URL}/e2e/attachment-viewer/index.html?documents=1`, { waitUntil: 'domcontentloaded' })
     const documentCanvas = page.locator('canvas').first()
-    const documentPreview = documentCanvas.locator('..').locator('..')
+    const documentPreview = page.getByTestId('pdf-preview')
     await documentCanvas.waitFor()
     await page.waitForFunction(() => document.querySelector('canvas')?.width > 0)
-    await documentPreview.getByRole('button', { name: 'Next', exact: true }).click()
-    await documentPreview.getByText('Page 2 of 2', { exact: true }).waitFor()
+    await verifyPdfScroll(page, documentPreview)
     await page.screenshot({ path: resolve(evidence, `${width}-documents-pdf.png`) })
     assert.deepEqual(await pdfAppearance(documentPreview), chatPdfAppearance,
       'Documents and chat use the same PDF frame')
