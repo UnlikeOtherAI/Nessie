@@ -9,7 +9,7 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
   const hasHelp = pathname === '/admin/site-agents'
   const heading = page.getByRole('heading', { name: pathname === '/projects' ? 'Projects' : 'Site agents', exact: true })
   const family = hasHelp ? 'page' : 'fallback'
-  const tabs = page.getByRole('tablist', { name: 'Help and chat', exact: true })
+  const tabs = page.getByRole('tablist', { name: 'Help and assistant', exact: true })
 
   if (!hasHelp) {
     assert.equal(await tabs.count(), 0, 'Projects has no written help and opens Chat directly')
@@ -19,7 +19,7 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
     await page.screenshot({ path: resolve(directory, `reload-${family}-chat-${width}.png`), animations: 'disabled' })
     await closeChatRail(page, { hasHelp: false })
     await page.getByTestId('help-rail').waitFor({ state: 'hidden' })
-    if (width === 390) await page.getByRole('dialog', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
+    if (width === 390) await page.getByRole('dialog', { name: 'Page assistant', exact: true }).waitFor({ state: 'hidden' })
     await page.reload()
     await heading.waitFor()
     const frame = await frameForPage(page)
@@ -28,7 +28,7 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
     assert.equal(await tabs.count(), 0, 'No-help routes never render a tablist')
     assert.equal(new URL(page.url()).searchParams.get('assistant'), 'chat', 'Chat mode survives a full reload')
     await page.getByTestId('help-rail').waitFor({ state: 'hidden' })
-    if (width === 390) await page.getByRole('dialog', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
+    if (width === 390) await page.getByRole('dialog', { name: 'Page assistant', exact: true }).waitFor({ state: 'hidden' })
     await openChatDoorway(page, { hasHelp: false })
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
     await settleChatRail(page)
@@ -36,15 +36,15 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
     return frame
   }
 
-  for (const mode of ['Help', 'Chat']) {
+  for (const mode of ['Help', 'Assistant']) {
     const selected = page.getByRole('tab', { name: mode, exact: true })
     if (!await selected.isVisible()) {
-      await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+      await page.getByRole('button', { name: 'Assistant', exact: true }).click()
       await selected.waitFor()
     }
     await selected.click()
     await page.waitForFunction((mode) => new URLSearchParams(location.search).get('assistant')
-      === (mode === 'Chat' ? 'chat' : null), mode)
+      === (mode === 'Assistant' ? 'chat' : null), mode)
     await page.reload()
     await heading.waitFor()
     await selected.waitFor()
@@ -63,13 +63,13 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
     await frame.waitForFunction(() => Boolean(document.querySelector('textarea')), undefined, { polling: 50 })
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     assert.equal(await tabs.isVisible(), false, `${mode} drawer stays closed after reload`)
-    assert.equal(new URL(page.url()).searchParams.get('assistant'), mode === 'Chat' ? 'chat' : null)
+    assert.equal(new URL(page.url()).searchParams.get('assistant'), mode === 'Assistant' ? 'chat' : null)
     await openChatDoorway(page, { hasHelp: true, mode: null })
     await selected.waitFor()
     assert.equal(await selected.getAttribute('aria-selected'), 'true', `${mode} selection survives close and reopen`)
-    assert.equal(new URL(page.url()).searchParams.get('assistant'), mode === 'Chat' ? 'chat' : null)
+    assert.equal(new URL(page.url()).searchParams.get('assistant'), mode === 'Assistant' ? 'chat' : null)
   }
-  await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+  await page.getByRole('tab', { name: 'Assistant', exact: true }).click()
   const frame = await frameForPage(page)
   await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
   return frame

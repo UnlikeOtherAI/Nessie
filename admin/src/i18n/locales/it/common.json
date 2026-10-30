@@ -366,8 +366,9 @@
     "conflict": "Aggiornato da qualcun altro proprio ora"
   },
   "siteAgent": {
-    "tabs": "Guida e chat",
-    "chat": "Chat",
+    "tabs": "Guida e assistente",
+    "chat": "Assistente",
+    "pageAssistant": "Assistente della pagina",
     "intro": "Cosa vuoi fare?",
     "teaching": "La modalità apprendimento è attiva. Prima di salvare le procedure, viene verificato che non contengano informazioni private.",
     "you": "Tu",

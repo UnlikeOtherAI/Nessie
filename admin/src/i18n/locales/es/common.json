@@ -366,8 +366,9 @@
     "conflict": "Alguien lo acaba de actualizar"
   },
   "siteAgent": {
-    "tabs": "Ayuda y chat",
-    "chat": "Chat",
+    "tabs": "Ayuda y asistente",
+    "chat": "Asistente",
+    "pageAssistant": "Asistente de la página",
     "intro": "¿Qué te gustaría hacer?",
     "teaching": "El modo de aprendizaje está activo. Se comprueba que los procedimientos no contengan información privada antes de guardarlos.",
     "you": "Tú",

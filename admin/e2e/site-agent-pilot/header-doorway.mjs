@@ -15,8 +15,8 @@ export const settleChatRail = async (page) => {
 }
 
 /** Open Chat through the screen action, including the existing narrow-header More menu. */
-export const openChatDoorway = async (page, { hasHelp, mode = 'Chat' }) => {
-  const label = hasHelp ? 'Help and chat' : 'Chat'
+export const openChatDoorway = async (page, { hasHelp, mode = 'Assistant' }) => {
+  const label = 'Assistant'
   const direct = page.getByRole('button', { name: label, exact: true }).filter({ visible: true })
   let focusLabel = label
   if (await direct.count()) {
@@ -30,7 +30,7 @@ export const openChatDoorway = async (page, { hasHelp, mode = 'Chat' }) => {
     await item.click()
   }
 
-  const tabs = page.getByRole('tablist', { name: 'Help and chat', exact: true })
+  const tabs = page.getByRole('tablist', { name: 'Help and assistant', exact: true })
   if (hasHelp) {
     await tabs.waitFor({ state: 'visible' })
     if (mode !== null) await page.getByRole('tab', { name: mode, exact: true }).click()

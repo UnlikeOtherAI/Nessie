@@ -16,6 +16,16 @@ selection/order, readonly and revision autosave conflicts at desktop and phone
 widths. It uses the same source-fixture compiler and outside-checkout evidence
 directory as the frame/workbook journeys; ordinary bundles and CI omit it.
 
+The doorway is labelled **Assistant** (**Pomocník** in Czech); the assistant-only
+panel is titled **Page assistant** (**Pomocník stránky**). Written Help remains
+separate from the Assistant tab. The existing `assistant` URL parameter and mode
+values do not change with these presentation labels.
+
+Pilot and protected-frame admission pass the app-owned assurance resolver to the
+live UOA membership check. A stored assurance reference cannot be resolved without
+that instance's custody service; omitting it made current sign-ins return 503
+before a frame could connect. Missing or revoked proof still refuses admission.
+
 The shared screen header owns one trailing assistant doorway, including Inbox
 and connected mail on desktop. It moves into the existing More menu when
 space is tight. Pages with written guidance use the shared Help/Chat `TabBar`;

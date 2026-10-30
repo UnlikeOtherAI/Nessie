@@ -56,7 +56,7 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
       queued: queue.length }), { cause: error }) })
   assert.equal(requests.length - first, 6)
   assert.equal(await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible(), true)
-  assert.equal(await page.getByRole('tablist', { name: 'Help and chat', exact: true }).count(), 0)
+  assert.equal(await page.getByRole('tablist', { name: 'Help and assistant', exact: true }).count(), 0)
   await page.getByRole('textbox', { name: 'Email', exact: true }).waitFor()
   await page.screenshot({ path: resolve(directory, `invite-email-form-${width}.png`), animations: 'disabled' })
 
