@@ -275,8 +275,10 @@ fact that forced it.
 
 ## Selected-folder welcome
 
-In Tree view, selecting a folder shows its name and useful next steps in the
-reading pane, even when it already contains files. Choose files and file drops
+In Tree view, selecting a folder shows useful next steps in the reading pane,
+even when it already contains files. Empty folders use **No files yet** (translated
+in every locale); populated folders keep their name so the pane never claims
+existing files are missing. Choose files and file drops
 use the Finder's existing upload queue, progress, retry and cancellation. The
 picker captures the selected space and parent folder before reading the files.
 There is one drop area and one **Choose files** button for every format. PDF,
@@ -293,12 +295,22 @@ workflow. Both entry points use the same importer.
 
 The shared welcome appears in empty phone folders too. Read-only folders show
 reading guidance without upload or import actions. Loading, failed reads,
-virtual listings and open documents do not show the upload welcome. The folder
-illustration currently uses the shared folder glyph; a supplied image can
-replace it in `FinderFolderWelcome`.
+virtual listings and open documents do not show the upload welcome. The supplied
+`Docs Empty State.html` illustration is stored as a static SVG at
+`admin/public/illustrations/docs-empty-state.svg`; none of the reference's runtime
+scripts or placeholder actions are included. Artwork, heading, guidance, one
+upload button and format help sit in one shared `EmptyState` frame. Writable
+folders have a dashed border to identify the drop target; read-only folders keep
+a solid border and no upload action. Phone guidance describes the file picker.
+Dragging files highlights that same frame and replaces its heading with the
+file count and destination, with a release instruction and an inactive picker
+button. It never adds a second drop overlay, on desktop or phone. Short windows
+use smaller artwork and tighter spacing to keep the action and help visible;
+any remaining overflow stays scrollable from the top.
 
 The local headless `test:e2e:docs-folder-welcome` journey covers desktop and phone,
-read-only access, the New menu, ordinary PDF/XLS uploads, drop destination,
+empty and populated folders, the illustration and single drop frame, read-only
+access, the New menu, ordinary PDF/XLS uploads, drop destination,
 spreadsheet-import destination and the project Docs doorway. It uses synthetic
 HTTP responses; it does not retest server storage or spreadsheet conversion.
 Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout for screenshots.

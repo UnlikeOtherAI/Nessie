@@ -369,12 +369,13 @@
   "unarchive": "Rozbalit",
   "unarchiveDone": "Rozbaleno do „{{title}}“",
   "unarchiveFailed": "Soubor se nepodařilo rozbalit.",
-  "folderWelcomeDescription": "Přidejte soubory do této složky, nebo otevřete uložený soubor ze seznamu dokumentů.",
-  "folderWelcomeReadOnly": "Tuto složku si můžete prohlížet, ale nemůžete do ní přidávat soubory. Soubor otevřete ze seznamu dokumentů.",
-  "folderWelcomeDrop": "Přetáhněte soubory sem",
-  "folderWelcomeFormats": "PDF, dokumenty, obrázky i tabulky. Soubory XLSX, CSV a TSV můžete po nahrání upravovat přímo v Nessie.",
+  "folderWelcomeDescription": "Otevřete soubor z postranního panelu nebo sem přidejte další soubory.",
+  "folderWelcomeReadOnly": "Tuto složku si můžete prohlížet, ale nemůžete do ní přidávat soubory. Soubor otevřete v postranním panelu.",
+  "folderWelcomeFormats": "Nahrajte soubory libovolného typu. Soubory XLSX, CSV a TSV se převedou na upravitelné tabulky.",
   "folderWelcomeUpload": "Vybrat soubory",
-  "folderWelcomeEmpty": "Složka je zatím prázdná. Nahrajte sem první soubory.",
-  "folderWelcomeAdd": "Přidat soubory",
-  "folderWelcomeEmptyReadOnly": "Složka je zatím prázdná. Můžete si ji prohlížet, ale nemůžete do ní přidávat soubory."
+  "folderWelcomeEmpty": "Přetáhněte sem soubory nebo je vyberte ze svého zařízení.",
+  "folderWelcomeEmptyReadOnly": "Tuto složku si můžete prohlížet, ale nemůžete do ní přidávat soubory.",
+  "folderWelcomeTitle": "Zatím žádné soubory",
+  "folderWelcomeEmptyTouch": "Vyberte ze svého zařízení soubory, které chcete přidat do této složky.",
+  "folderWelcomeRelease": "Puštěním nahrajete soubory do této složky."
 }

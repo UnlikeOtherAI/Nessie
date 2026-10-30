@@ -369,12 +369,13 @@
   "unarchive": "Estrai",
   "unarchiveDone": "Estratto in «{{title}}»",
   "unarchiveFailed": "Impossibile estrarre il file.",
-  "folderWelcomeDescription": "Aggiungi file a questa cartella oppure apri un file salvato dall’elenco dei documenti.",
-  "folderWelcomeReadOnly": "Puoi visualizzare questa cartella, ma non aggiungere file. Scegli un file dall’elenco dei documenti per leggerlo qui.",
-  "folderWelcomeDrop": "Trascina qui i tuoi file",
-  "folderWelcomeFormats": "PDF, documenti, immagini e fogli di calcolo. I file XLSX, CSV e TSV diventano fogli modificabili in Nessie.",
+  "folderWelcomeDescription": "Apri un file dalla barra laterale oppure aggiungine altri qui.",
+  "folderWelcomeReadOnly": "Puoi visualizzare questa cartella, ma non puoi aggiungere file. Apri un file dalla barra laterale per leggerlo.",
+  "folderWelcomeFormats": "Carica file di qualsiasi tipo. I file XLSX, CSV e TSV diventano fogli di calcolo modificabili.",
   "folderWelcomeUpload": "Scegli file",
-  "folderWelcomeEmpty": "Questa cartella è vuota. Aggiungi qui i tuoi primi file.",
-  "folderWelcomeAdd": "Aggiungi file",
-  "folderWelcomeEmptyReadOnly": "Questa cartella è vuota. Puoi visualizzarla, ma non aggiungere file."
+  "folderWelcomeEmpty": "Trascina qui i file oppure selezionali dal tuo dispositivo.",
+  "folderWelcomeEmptyReadOnly": "Puoi visualizzare questa cartella, ma non puoi aggiungere file.",
+  "folderWelcomeTitle": "Nessun file per ora",
+  "folderWelcomeEmptyTouch": "Seleziona i file dal tuo dispositivo per aggiungerli a questa cartella.",
+  "folderWelcomeRelease": "Rilascia i file per caricarli in questa cartella."
 }
