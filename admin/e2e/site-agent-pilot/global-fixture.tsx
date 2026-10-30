@@ -39,6 +39,13 @@ const page = (items: unknown[], permissions: unknown) => ({ data: { items, permi
   meta: { hasMore: false, limit: 25, total: items.length } })
 const hostPost = createApiClient({ baseUrl: location.origin, token: 'fixture-grant-source-token' }).post
 const api = { get: async (path: string) => {
+  if (path === '/api/site-agent/pilot' && new URLSearchParams(location.search).has('fixturePilot')) {
+    const response = await fetch('/__site-agent-fixture/pilot')
+    if (!response.ok || response.headers.has('x-fixture-admission-failed')) {
+      throw new Error('Fixture pilot admission failed')
+    }
+    return response.json()
+  }
   if (path === '/api/users') return [{ id: identity.userId, displayName: 'Fixture owner',
     email: 'owner@example.test', role: 'owner', roleIds: ['owner'] }]
   if (path === '/api/agents?scope=all') return []

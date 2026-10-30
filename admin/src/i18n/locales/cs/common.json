@@ -367,8 +367,9 @@
     "conflict": "Právě to upravil někdo jiný"
   },
   "siteAgent": {
-    "tabs": "Nápověda a chat",
-    "chat": "Chat",
+    "tabs": "Nápověda a pomocník",
+    "chat": "Pomocník",
+    "pageAssistant": "Pomocník stránky",
     "intro": "Co chcete udělat?",
     "teaching": "Učení je zapnuté. Před uložením se ověřuje, zda postup neobsahuje soukromé údaje.",
     "you": "Vy",
@@ -396,7 +397,7 @@
     "signInExplanation": "Chcete-li používat chat, přihlaste se.",
     "signingIn": "Přihlašuji…",
     "signIn": "Přihlásit se",
-    "connectionRefused": "Chat se nepodařilo připojit k této stránce. Zkuste to znovu.",
+    "connectionRefused": "Pomocníka se nepodařilo připojit k této stránce.",
     "connecting": "Připojuji se k této stránce…",
     "procedurePublished": "Postup webového agenta byl zveřejněn",
     "retry": "Zkusit znovu",
