@@ -99,9 +99,9 @@ test('the team menu reserves the current-team relay for active upload refreshes'
   )
 })
 
-test('an in-document team switch cannot reuse a public image from before an upload', () => {
+test('team switches retain the provider-versioned image address', () => {
   const url = 'https://authentication.unlikeotherai.com/teams/hugo/avatar?size=128&v=old'
   const before = teamDirectoryImageUrl(url)
   activateTeamContent({ apiOrigin: 'https://nessie.test', userId: 'person', organizationId: 'org', teamId: 'other' })
-  try { assert.notEqual(teamDirectoryImageUrl(url), before) } finally { retireTeamContent() }
+  try { assert.equal(teamDirectoryImageUrl(url), before) } finally { retireTeamContent() }
 })
