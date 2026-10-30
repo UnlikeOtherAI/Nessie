@@ -7,8 +7,8 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures } from '../sidebar-menus/fixtures.mjs'
 
 // The team switcher after a team avatar upload, in the real admin with only its HTTP boundary
-// answered here. UOA's public team URL still serves the generated picture the browser cached
-// before the upload; the current-team relay already serves whatever UOA now resolves.
+// answered here. Public reads must revalidate old browser-cache entries, and a slow
+// current-team relay must not flash the public fallback before the uploaded logo.
 const OUTPUT = resolve(REPO_ROOT, 'e2e/screenshots/team-avatar-switcher')
 const PUBLIC = 'https://uoa.test/teams'
 const team = (teamId, label, active = false) => ({
@@ -27,32 +27,42 @@ const SCENARIOS = [
   { name: 'uploaded', source: 'uploaded', activeBlob: true },
   // A generated relay answer yields to the public URL, so every row keeps one style.
   { name: 'generated', source: 'generated', activeBlob: false },
+  { name: 'hugo-inactive', source: 'uploaded', activeBlob: true, hugoInactive: true },
 ]
 
 const imageSource = (locator) => locator.locator('img').first().getAttribute('src')
 
-const run = async (browser, scenario) => {
+const run = async (browser, scenario, width) => {
+  const active = scenario.hugoInactive ? { ...OTHER, active: true } : ACTIVE
+  const other = scenario.hugoInactive ? { ...ACTIVE, active: false } : OTHER
   const fixture = createSidebarMenuFixtures({
     session: (account) => ({
       ...account,
       auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'uoa' },
-      uoaTeams: [ACTIVE, OTHER],
+      uoaTeams: [active, other],
     }),
   })
-  const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 800, width: 1280 } })
+  const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 844, width } })
   await context.addInitScript(() => window.localStorage.setItem('nessie.admin.token', 'team-avatar-fixture'))
-  await context.route('**/api/**', (route) => {
+  let releaseRelay
+  const relayGate = new Promise((resolve) => { releaseRelay = resolve })
+  await context.route('**/api/**', async (route) => {
     if (new URL(route.request().url()).pathname !== '/api/team/avatar') return fixture.respond(route)
     assert.ok(route.request().headers().authorization, 'the relay read stays authenticated')
+    await relayGate
     return route.fulfill({
-      body: picture(scenario.source === 'uploaded' ? '#2563eb' : '#64748b'),
+      body: picture(scenario.source === 'uploaded' ? '#facc15' : '#64748b'),
       contentType: 'image/svg+xml',
       headers: { 'x-uoa-avatar-source': scenario.source },
     })
   })
-  await context.route(`${PUBLIC}/**`, (route) => route.fulfill({
-    body: picture('#111827', true), contentType: 'image/svg+xml',
-  }))
+  await context.route(`${PUBLIC}/**`, (route) => {
+    assert.equal(route.request().headers().authorization, undefined, 'public reads carry no bearer')
+    return route.fulfill({
+      body: picture('#facc15'), contentType: 'image/svg+xml',
+      headers: { 'access-control-allow-origin': '*' },
+    })
+  })
   const page = await context.newPage()
   page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(300_000)
@@ -64,6 +74,9 @@ const run = async (browser, scenario) => {
       .catch(() => null)
     await page.goto(`${ADMIN_URL}/`, { waitUntil: 'domcontentloaded' })
     const trigger = page.getByRole('button', { name: 'Switch team', exact: true })
+    await trigger.waitFor()
+    assert.equal(await trigger.locator('img').count(), 0, 'no stale image while the relay is pending')
+    releaseRelay()
     await trigger.locator('img').first().waitFor()
     assert.ok(await relayed, 'the active team asked the relay')
     if (scenario.activeBlob) {
@@ -72,36 +85,46 @@ const run = async (browser, scenario) => {
     } else {
       // Let the relay's answer settle; a generated one must leave the public picture in place.
       await page.waitForTimeout(800)
-      assert.equal(await imageSource(trigger), ACTIVE.avatarImageUrl)
+      assert.ok((await imageSource(trigger))?.startsWith('data:image/svg+xml;base64,'))
     }
 
     await trigger.click()
-    const activeRow = page.getByRole('button', { name: /Hugo_org/ }).last()
-    const otherRow = page.getByRole('button', { name: /General/ }).last()
+    const activeRow = page.getByRole('button', { name: new RegExp(active.label) }).last()
+    const otherRow = page.getByRole('button', { name: new RegExp(other.label) }).last()
     await otherRow.locator('img').first().waitFor()
     const activeSource = await imageSource(activeRow)
     assert.equal(activeSource?.startsWith('blob:'), scenario.activeBlob,
       `the active row draws ${scenario.activeBlob ? 'the relay' : 'the public URL'}: ${activeSource}`)
-    assert.equal(await imageSource(otherRow), OTHER.avatarImageUrl, 'another team keeps its public URL')
+    const otherSource = await imageSource(otherRow)
+    assert.ok(otherSource?.startsWith('data:image/svg+xml;base64,'), 'the other team draws revalidated bytes')
+    assert.ok(Buffer.from(otherSource.split(',')[1], 'base64').toString().includes('#facc15'),
+      'the inactive team draws its uploaded yellow logo')
+    const before = await imageSource(trigger)
+    await trigger.click()
+    await trigger.click()
+    assert.equal(await imageSource(trigger), before, 'opening the menu must not change the selected image')
     assert.deepEqual(errors, [], 'the page threw')
     await mkdir(OUTPUT, { recursive: true })
-    await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}.png`), animations: 'disabled' })
+    await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}-${width}.png`), animations: 'disabled' })
   } catch (error) {
+    console.error('Browser errors:', errors)
     await mkdir(OUTPUT, { recursive: true })
-    await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}-failed.png`) }).catch(() => {})
+    await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}-${width}-failed.png`) }).catch(() => {})
     throw error
   } finally {
+    releaseRelay()
     await context.close()
   }
 }
 
-const admin = await startAdmin()
-const browser = await launchBrowser()
+const admin = await startAdmin({ reuseExisting: false })
+let browser
 let failed = 0
 try {
-  for (const scenario of SCENARIOS) {
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) for (const scenario of SCENARIOS) {
     try {
-      await run(browser, scenario)
+      await run(browser, scenario, width)
       console.log(`ok    ${scenario.name}`)
     } catch (error) {
       failed += 1
@@ -109,7 +132,7 @@ try {
     }
   }
 } finally {
-  await browser.close()
+  await browser?.close()
   await stopProcess(admin)
 }
 console.log(failed ? `${failed} failed` : `all passed; pictures in ${OUTPUT}`)
