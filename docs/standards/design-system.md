@@ -383,7 +383,11 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   for its kind; a call site says what it depicts and never assembles a tile. Its
   radius is proportional (`identityTileRadius`) because the `--radius-*` tokens
   are re-declared on `:root`, so `rounded-md` was a flat 10px at every size — a
-  96px portrait read as a square, an 18px tile a circle. An agent's picture
+  96px portrait read as a square, an 18px tile a circle. Rings around identity
+  tiles use `identityRingRadius`, including the rail's team switcher, so the
+  outline follows the picture instead of forming a circle behind it. Identity
+  wrappers use flex layout so inline baseline space cannot offset the picture
+  inside its ring. An agent's picture
   resolves from its **id** through `providers/AgentIdentityProvider.tsx`, since
   `GET /api/agents` omits `systemManaged` agents — which is why the Personal
   Assistant was a portrait in the sidebar and a `⚡` in the thread panel; see
