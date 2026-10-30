@@ -689,21 +689,23 @@ does: see [docs/standards/calls.md](calls.md).
 
 ## Changing what UOA owns, from inside Nessie
 
-"UOA is the authority" is a rule about **where the value is stored**, not about
-where a person is allowed to stand when they change it. Refusing the edit was
-never the invariant; writing a second copy was. So a team's name and its
-company picture are both changed from the team's page (`/admin/teams/:teamId`) → General, and both
-writes are relayed to UOA and then mirrored from the record UOA echoes back —
-never written locally and hoped for. Two consequences, both load-bearing:
+The team's profile (`/admin/teams/:teamId` → General) relays name and address
+changes to UOA. The legacy anchor project's Settings → General name field
+uses the same relay, so a person can rename the team from that existing doorway.
+Both require an organisation owner or admin, the selected team, and UOA's live
+`teams.manage` permission. Platform super-admin access is not required.
 
-- **The mirror is written from UOA's response, not from the request.** UOA
-  normalizes what it accepted, so mirroring the echoed value is what makes the
-  two agree by construction. A refusal or an outage upstream must change
-  nothing locally, or the next `syncExternalTeamNames` silently reverts it
-  and the rename looks like it worked for one page load.
-- **Both rows carry the label.** `createTeamEnvironment` names the Team and
-  the Project it fabricates identically, so a rename heals both through
-  `mirrorExternalTeamName` — the same function the directory sync uses.
+UOA stores the team identity. Its accepted response supplies the name returned
+to Nessie, and the live directory cache is invalidated. Bound Team rows retain
+only stable references; upstream mutations do not recreate durable identity
+copies (see [authority cutover](uoa-authority-cutover.md)). The legacy project's
+product label adopts the accepted name when edited through its own form;
+ordinary project names remain Nessie-owned and locally editable.
+
+A rejected or unavailable upstream write leaves local project fields untouched.
+Attachment validation runs before the external mutation. The UOA write and the
+local product update cannot share a transaction: if the latter fails after UOA
+accepts the rename, retrying the form reconciles the project label.
 
 ### Creation, renames, and the unbound install
 
