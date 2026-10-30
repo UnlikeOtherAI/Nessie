@@ -396,7 +396,7 @@
     "signInExplanation": "Inicia sesión para usar el chat.",
     "signingIn": "Iniciando sesión…",
     "signIn": "Iniciar sesión",
-    "connectionRefused": "El chat no pudo conectarse a esta página. Inténtalo de nuevo.",
+    "connectionRefused": "El asistente no pudo conectarse a esta página.",
     "connecting": "Conectando con esta página…",
     "procedurePublished": "Procedimiento del agente web publicado",
     "retry": "Reintentar",

@@ -29,7 +29,7 @@ export const verifyAdmissionDismissal = async ({ page, directory, origin, width 
       assert.ok(release, 'Admission must be pending before its controlled failure')
       release()
       release = undefined
-      const failure = page.getByRole('alert').filter({ hasText: 'Chat could not connect to this page.' })
+      const failure = page.getByRole('alert').filter({ hasText: 'The assistant could not connect to this page.' })
       await failure.waitFor()
       await page.screenshot({ path: resolve(directory, `admission-failed-${hasHelp}-${width}.png`) })
       await closeChatRail(page, { hasHelp })
