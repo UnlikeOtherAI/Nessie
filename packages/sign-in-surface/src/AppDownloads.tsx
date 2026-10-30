@@ -18,6 +18,7 @@ const Description = ({ detail, label }: { detail: string; label: string }) => (
 
 export type AppDownloadsCopy = {
   heading: string
+  more: string
   androidDetail: string
   comingSoon: string
   iphoneAndIpad: string
@@ -32,7 +33,8 @@ export type AppDownloadsCopy = {
 }
 
 const DEFAULT_COPY: AppDownloadsCopy = {
-  heading: 'Get the apps',
+  heading: 'Desktop & mobile apps',
+  more: 'More',
   androidDetail: APP_DOWNLOADS.android.detail,
   comingSoon: 'Coming soon',
   iphoneAndIpad: 'iPhone & iPad',
@@ -46,18 +48,7 @@ const DEFAULT_COPY: AppDownloadsCopy = {
   releases: 'Checksums and earlier releases on GitHub',
 }
 
-/**
- * The "Get the apps" block: the mobile builds on one row, the desktop builds
- * on the next. The Mac tile discloses its two architectures inline rather
- * than in a floating menu, so it works the same in the admin (which owns an
- * overlay framework) and on the landing (which has none).
- *
- * The Nessie Executor images sit below, labelled as the executor rather than the
- * chat app, because they are a different product for a different machine and two
- * tiles reading "Mac" would be a trap. Underneath is one quiet link to the
- * release page: people download from here, and GitHub is where the files live,
- * not where we send them.
- */
+/** Compact platform downloads; architecture choices and secondary tools expand inline. */
 export const AppDownloads = ({ copy = DEFAULT_COPY }: { copy?: AppDownloadsCopy }) => {
   const [macOpen, setMacOpen] = useState(false)
   const macChoicesId = useId()
@@ -65,35 +56,29 @@ export const AppDownloads = ({ copy = DEFAULT_COPY }: { copy?: AppDownloadsCopy 
   return (
     <div className="signin-downloads">
       <div className="signin-divider">{copy.heading}</div>
-      <div className="signin-apps signin-apps-mobile">
-        <a className="signin-app" href={downloadUrl(APP_DOWNLOADS.android)}>
-          <FontAwesomeIcon aria-hidden="true" className="signin-app-icon" icon={faAndroid} />
-          <Description detail={copy.androidDetail} label={APP_DOWNLOADS.android.label} />
-        </a>
-        <div aria-disabled="true" className="signin-app signin-app-muted">
-          <FontAwesomeIcon aria-hidden="true" className="signin-app-icon" icon={faApple} />
-          <Description detail={copy.comingSoon} label={copy.iphoneAndIpad} />
-        </div>
-      </div>
       <div className="signin-apps signin-apps-desktop">
         <button
           aria-controls={macChoicesId}
           aria-expanded={macOpen}
-          className="signin-app signin-app-dark"
+          className="signin-app"
           onClick={() => setMacOpen((open) => !open)}
           type="button"
         >
           <FontAwesomeIcon aria-hidden="true" className="signin-app-icon" icon={faApple} />
-          <Description detail={copy.appleSilicon} label="Mac" />
+          <span className="signin-app-label">Mac</span>
           <FontAwesomeIcon aria-hidden="true" className="signin-app-chevron" icon={faChevronDown} />
         </button>
-        <a className="signin-app signin-app-dark" href={downloadUrl(APP_DOWNLOADS.windows)}>
+        <a className="signin-app" href={downloadUrl(APP_DOWNLOADS.windows)}>
           <FontAwesomeIcon aria-hidden="true" className="signin-app-icon" icon={faWindows} />
-          <Description detail={copy.windowsDetail} label={APP_DOWNLOADS.windows.label} />
+          <span className="signin-app-label">{APP_DOWNLOADS.windows.label}</span>
         </a>
-        <a className="signin-app signin-app-dark" href={downloadUrl(APP_DOWNLOADS.linux)}>
+        <a className="signin-app" href={downloadUrl(APP_DOWNLOADS.linux)}>
           <FontAwesomeIcon aria-hidden="true" className="signin-app-icon" icon={faLinux} />
-          <Description detail={APP_DOWNLOADS.linux.detail} label={APP_DOWNLOADS.linux.label} />
+          <span className="signin-app-label">{APP_DOWNLOADS.linux.label}</span>
+        </a>
+        <a className="signin-app" href={downloadUrl(APP_DOWNLOADS.android)}>
+          <FontAwesomeIcon aria-hidden="true" className="signin-app-icon" icon={faAndroid} />
+          <span className="signin-app-label">{APP_DOWNLOADS.android.label}</span>
         </a>
       </div>
       <div
@@ -110,21 +95,24 @@ export const AppDownloads = ({ copy = DEFAULT_COPY }: { copy?: AppDownloadsCopy 
           <Description detail={copy.intelProcessors} label={copy.intel} />
         </a>
       </div>
-      <p className="signin-app-note">
-        {copy.executorNote}
-      </p>
-      <div className="signin-apps signin-apps-mobile">
-        <a className="signin-app" href={downloadUrl(EXECUTOR_DOWNLOADS.macAppleSilicon)}>
-          <FontAwesomeIcon aria-hidden="true" className="signin-app-icon" icon={faApple} />
-          <Description
-            detail={copy.appleSilicon}
-            label={copy.executorLabel}
-          />
+      <details className="signin-downloads-more">
+        <summary>{copy.more}</summary>
+        <p className="signin-app-note">
+          {copy.executorNote}
+        </p>
+        <div className="signin-apps signin-apps-mobile">
+          <a className="signin-app" href={downloadUrl(EXECUTOR_DOWNLOADS.macAppleSilicon)}>
+            <FontAwesomeIcon aria-hidden="true" className="signin-app-icon" icon={faApple} />
+            <Description
+              detail={copy.appleSilicon}
+              label={copy.executorLabel}
+            />
+          </a>
+        </div>
+        <a className="signin-app-releases" href={RELEASES_PAGE} rel="noreferrer" target="_blank">
+          {copy.releases}
         </a>
-      </div>
-      <a className="signin-app-releases" href={RELEASES_PAGE} rel="noreferrer" target="_blank">
-        {copy.releases}
-      </a>
+      </details>
     </div>
   )
 }
