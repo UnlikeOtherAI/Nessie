@@ -16,6 +16,7 @@ type EmptyStateProps = {
   hint?: ReactNode
   /** Dashed frames identify an actual file drop target, not every empty list. */
   dropTarget?: boolean
+  dropActive?: boolean
   /**
    * Spacing and placement only — the border, the fill and the text
    * scale are what make an empty state recognisable as one, and are not the
@@ -46,7 +47,9 @@ type EmptyStateProps = {
  * a person cannot tell from "Could not load documents." rendered in an empty
  * frame whether to wait, retry, or create something.
  */
-export const EmptyState = ({ action, children, className, dropTarget, hint, illustration, title }: EmptyStateProps) => (
+export const EmptyState = ({
+  action, children, className, dropActive, dropTarget, hint, illustration, title,
+}: EmptyStateProps) => (
   <div
     className={[
       'admin-empty-state text-sm leading-6 text-[color:var(--tx3)]',
@@ -55,6 +58,7 @@ export const EmptyState = ({ action, children, className, dropTarget, hint, illu
       .filter(Boolean)
       .join(' ')}
     data-drop-target={dropTarget || undefined}
+    data-drop-active={dropActive || undefined}
     data-illustrated={illustration ? true : undefined}
   >
     {illustration ? <div className="mb-6 flex justify-center">{illustration}</div> : null}
