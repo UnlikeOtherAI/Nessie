@@ -49,9 +49,17 @@ const sendMentionedMessage = async (text) => {
 
 const capture = async (name) => {
   await page.setViewportSize({ height: 900, width: 1280 })
-  await page.screenshot({ fullPage: true, path: join(screenshots, `${name}-desktop.png`) })
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  })
+  await page.screenshot({ fullPage: false, path: join(screenshots, `${name}-desktop.png`), scale: 'css' })
   await page.setViewportSize({ height: 844, width: 390 })
-  await page.screenshot({ fullPage: true, path: join(screenshots, `${name}-phone.png`) })
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  })
+  await page.screenshot({ fullPage: false, path: join(screenshots, `${name}-phone.png`), scale: 'css' })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     `${name} layout overflows at phone width`)
 }
@@ -60,7 +68,7 @@ try {
   await mkdir(screenshots, { recursive: true })
   browser = await launchBrowser()
   context = await browser.newContext({
-    deviceScaleFactor: 2,
+    deviceScaleFactor: 1,
     hasTouch: true,
     locale: 'en-GB',
     viewport: { height: 900, width: 1280 },
@@ -167,7 +175,11 @@ try {
   assert.deepEqual(errors, [])
   console.log(`Agent mention browser checks passed. Screenshots: ${screenshots}`)
 } catch (error) {
-  await page?.screenshot({ path: join(screenshots, 'failure.png'), fullPage: true }).catch(() => undefined)
+  await page?.screenshot({
+    fullPage: false,
+    path: join(screenshots, 'failure.png'),
+    scale: 'css',
+  }).catch(() => undefined)
   console.error('Agent mention browser errors:', errors)
   console.error(admin.output())
   throw error
