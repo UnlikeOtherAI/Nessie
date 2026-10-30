@@ -370,9 +370,10 @@
   },
   "composer": {
     "creditCapInvalid": "Zadejte nezáporný počet kreditů s nejvýše šesti desetinnými místy.",
-    "inviteAgent": "{{name}} zatím není v tomto kanálu. Pozvěte ho, aby odpověděl na tuto zprávu.",
+    "inviteAgent": "zatím není v kanálu #{{channel}} a bez přidání neodpoví.",
     "inviting": "Odesílání pozvánky…",
-    "inviteAndReply": "Pozvat a odpovědět",
+    "inviteAndReply": "Přidat do #{{channel}} a odpovědět",
+    "askAdminToAddAgent": "Požádejte správce organizace, aby přidal agenta {{name}} do kanálu #{{channel}}.",
     "dismiss": "Zavřít",
     "mentionPersonAgent": "Zmínit osobu nebo agenta",
     "mentionChannel": "Zmínit kanál",
@@ -900,6 +901,9 @@
     },
     "sendError": "Zprávu se nepodařilo odeslat. Zkuste to znovu.",
     "inviteAgentError": "Agenta se nepodařilo pozvat. Zkuste to znovu.",
+    "inviteAgentPolicyDenied": "Zásady Nessie nedovolují přidat tohoto agenta do tohoto kanálu.",
+    "inviteAgentSystemChannel": "Do systémových konverzací nelze přidávat agenty.",
+    "inviteAgentUnavailable": "Tento agent už ve vybraném týmu není dostupný.",
     "integrationStatus": {
       "integration": "Integrace",
       "idle": "Nečinné",

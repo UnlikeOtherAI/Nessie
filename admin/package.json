@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:agent-mentions": "node scripts/run-tests.mjs unit test/form-errors.test.ts test/channel-composer-invite-buttons.test.ts",
     "test:e2e:agent-memories": "node e2e/agent-setup/memories.mjs",
     "test:document-workflow": "node scripts/run-tests.mjs unit test/indexing-copy.test.ts test/query-key-invariants.test.ts",
     "test:product-usage": "node scripts/run-tests.mjs unit test/product-usage.test.ts test/product-usage-browser.test.ts test/entry-document-csp.test.ts",
@@ -265,6 +266,7 @@
     "test:e2e:billing-region": "node e2e/billing-region/run.mjs",
     "test:e2e:billing-region-creation": "node e2e/billing-region/create-organisation.mjs",
     "test:e2e:billing-region-credits": "node e2e/billing-region/credits.mjs",
+    "test:e2e:agent-mentions": "node e2e/agent-mentions/run.mjs",
     "test:e2e:composer-send-recovery": "node e2e/composer-send-recovery/run.mjs",
     "test:e2e:billing-recovery": "node e2e/billing-recovery/run.mjs",
     "test:e2e:sms-credit-recovery": "node e2e/billing-recovery/sms.mjs",

@@ -5,6 +5,11 @@
     "actionFailed": "Si è verificato un errore. Riprova.",
     "signInAgain": "La sessione è scaduta. Accedi di nuovo.",
     "forbidden": "Non hai il permesso di eseguire questa azione.",
+    "agentMentionUnavailable": "Messaggio non inviato. Questo agente non è disponibile in questo canale. Rimuovi la menzione o scegli un altro agente.",
+    "agentBindingPrivate": "Questo agente è privato e non può essere aggiunto a un canale.",
+    "agentBindingDifferentTeam": "Questo agente può essere aggiunto solo ai canali del suo team.",
+    "agentBindingReadOnlyChannel": "Questo canale accetta solo messaggi degli amministratori e non può includere agenti.",
+    "channelReadOnly": "Solo gli amministratori possono pubblicare in questo canale.",
     "accessUnavailable": "Al momento non è stato possibile verificare il tuo accesso. Riprova tra poco.",
     "serviceUnavailable": "Il servizio è temporaneamente non disponibile. Riprova tra poco."
   },
