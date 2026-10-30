@@ -409,7 +409,7 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 
 ## Documents and knowledge
 
-- Selected-folder guidance and uploads use the local headless `@nessie/admin test:e2e:docs-folder-welcome` journey. Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout; see [folder welcome](../plans/2026-09-16-documents-finder-ui/uploads-and-indexing.md#selected-folder-welcome).
+- Selected-folder guidance, illustrated empty states and uploads use the local headless `@nessie/admin test:e2e:docs-folder-welcome` journey. Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout; see [folder welcome](../plans/2026-09-16-documents-finder-ui/uploads-and-indexing.md#selected-folder-welcome). Shared `EmptyState` composition also uses local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts` from `admin/`.
 
 - Agent memory placement uses local headless `@nessie/admin test:e2e:agent-memories`
   with external `AGENT_MEMORY_EVIDENCE`; `AGENT_MEMORY_PHASE=before` captures

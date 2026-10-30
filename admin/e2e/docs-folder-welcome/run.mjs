@@ -66,8 +66,41 @@ try {
       const path = `/knowledge-base/spaces/${spaceId}/items/${folderId}/${nestedId}?view=tree`
       await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'commit' })
       const welcome = page.getByTestId('finder-folder-welcome').filter({ visible: true })
-      await welcome.getByRole('heading', { name: 'Laundry', exact: true }).waitFor({ timeout: 180_000 })
+      await welcome.getByRole('heading', { name: width < 1024 ? 'No files yet' : 'Laundry', exact: true })
+        .waitFor({ timeout: 180_000 })
       await page.screenshot({ path: resolve(output, `${width}-${readOnly ? 'read-only' : 'writable'}.png`), fullPage: true })
+      if (width >= 1024) {
+        assert.equal(await welcome.getByRole('heading', { name: 'No files yet', exact: true }).count(), 0)
+        state.listedPages.splice(2)
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await welcome.getByRole('heading', { name: 'No files yet', exact: true }).waitFor()
+        await page.screenshot({ path: resolve(output, `1280-empty-${readOnly ? 'read-only' : 'writable'}.png`), fullPage: true })
+      }
+      const artwork = welcome.locator('[data-folder-illustration]')
+      await artwork.evaluate(image => image.decode())
+      assert.ok(await artwork.evaluate(image => image.complete && image.naturalWidth > 0), 'supplied illustration loaded')
+      const frame = welcome.locator('.admin-empty-state')
+      assert.equal(await frame.count(), 1, 'one frame contains artwork, copy and upload action')
+      assert.equal(await frame.evaluate(element => getComputedStyle(element).borderStyle), readOnly ? 'solid' : 'dashed')
+      if (width >= 1024 && !readOnly) {
+        const theme = await page.evaluate(() => document.documentElement.dataset.theme)
+        await page.evaluate(() => { document.documentElement.dataset.theme = 'midnight' })
+        await page.waitForFunction(() => {
+          const element = document.querySelector('[data-testid="finder-folder-welcome"] .admin-empty-state')
+          return element && getComputedStyle(element).backgroundColor === 'rgb(17, 24, 39)'
+        })
+        await page.screenshot({ path: resolve(output, '1280-empty-dark.png'), fullPage: true, animations: 'disabled' })
+        await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+        await page.setViewportSize({ width, height: 600 })
+        const landingBounds = await page.getByTestId('finder-folder-landing').boundingBox()
+        const welcomeBounds = await welcome.boundingBox()
+        assert.ok(welcomeBounds.y >= landingBounds.y, 'short screens keep the top of the welcome reachable')
+        const frameBounds = await frame.boundingBox()
+        assert.ok(frameBounds.y + frameBounds.height <= landingBounds.y + landingBounds.height,
+          'short screens show the upload button and format help without scrolling')
+        await page.screenshot({ path: resolve(output, '1280-short.png'), fullPage: true })
+        await page.setViewportSize({ width, height: 900 })
+      }
       if (readOnly) {
         assert.equal(await welcome.getByRole('button').count(), 0)
         assert.match(await welcome.innerText(), /cannot add files/)
@@ -80,6 +113,19 @@ try {
           await page.keyboard.press('Escape')
         }
         assert.equal(await welcome.getByRole('button').count(), 1, 'one upload action for every file type')
+        if (width < 1024) {
+          const transfer = await page.evaluateHandle(() => {
+            const data = new DataTransfer()
+            data.items.add(new File(['phone drop'], 'Phone.pdf', { type: 'application/pdf' }))
+            return data
+          })
+          const host = welcome.locator('xpath=ancestor::*[contains(@class,"finder-drop-body")]')
+          await host.dispatchEvent('dragenter', { dataTransfer: transfer })
+          await welcome.getByRole('heading', { name: 'Drop 1 file into Laundry' }).waitFor()
+          assert.equal(await page.locator('.border-dashed').filter({ visible: true }).count(), 0, 'no extra drop overlay')
+          await page.screenshot({ path: resolve(output, '390-drop.png'), fullPage: true })
+          await host.dispatchEvent('dragleave', { dataTransfer: transfer })
+        }
         const chooser = page.waitForEvent('filechooser')
         await welcome.getByRole('button', { name: 'Choose files', exact: true }).click()
         await (await chooser).setFiles([
@@ -110,6 +156,8 @@ try {
           const landing = page.getByTestId('finder-folder-landing')
           await landing.dispatchEvent('dragenter', { dataTransfer: transfer })
           await landing.dispatchEvent('dragover', { dataTransfer: transfer })
+          await welcome.getByRole('heading', { name: 'Drop 2 files into Laundry' }).waitFor()
+          assert.equal(await page.locator('.border-dashed').filter({ visible: true }).count(), 0, 'no extra drop overlay')
           await page.screenshot({ path: resolve(output, '1280-drop.png'), fullPage: true })
           await landing.dispatchEvent('drop', { dataTransfer: transfer })
           await page.waitForFunction(() => [...document.querySelectorAll('[data-upload-state="done"]')]

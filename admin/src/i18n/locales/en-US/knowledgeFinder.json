@@ -369,12 +369,13 @@
   "unarchive": "Unarchive",
   "unarchiveDone": "Unarchived to “{{title}}”",
   "unarchiveFailed": "Could not unarchive this file.",
-  "folderWelcomeDescription": "Add files to this folder, or open a saved file from the document list.",
-  "folderWelcomeReadOnly": "You can view this folder but cannot add files. Choose a file from the document list to read it here.",
-  "folderWelcomeDrop": "Drop your files here",
-  "folderWelcomeFormats": "PDFs, documents, images and spreadsheets. XLSX, CSV and TSV files become editable spreadsheets in Nessie.",
+  "folderWelcomeDescription": "Open a file from the sidebar, or add more files here.",
+  "folderWelcomeReadOnly": "You can view this folder, but cannot add files. Open a file from the sidebar to read it.",
+  "folderWelcomeFormats": "Upload files of any type. XLSX, CSV and TSV files become editable spreadsheets.",
   "folderWelcomeUpload": "Choose files",
-  "folderWelcomeEmpty": "This folder is empty. Add your first files here.",
-  "folderWelcomeAdd": "Add files",
-  "folderWelcomeEmptyReadOnly": "This folder is empty. You can view it, but cannot add files."
+  "folderWelcomeEmpty": "Drop files here, or choose them from your device.",
+  "folderWelcomeEmptyReadOnly": "You can view this folder, but cannot add files.",
+  "folderWelcomeTitle": "No files yet",
+  "folderWelcomeEmptyTouch": "Choose files from your device to add them to this folder.",
+  "folderWelcomeRelease": "Release to upload to this folder."
 }
