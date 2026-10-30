@@ -20,6 +20,10 @@ The doorway is labelled **Assistant** (**Pomocník** in Czech); the assistant-on
 panel is titled **Page assistant** (**Pomocník stránky**). Written Help remains
 separate from the Assistant tab. The existing `assistant` URL parameter and mode
 values do not change with these presentation labels.
+Connection errors use the same Assistant name and leave the retry instruction
+to the existing button. The frame fixture explicitly controls the Documents
+activity WebSocket alongside its synthetic HTTP services; it never depends on
+a live local API or disables browser network protections.
 
 Pilot and protected-frame admission pass the app-owned assurance resolver to the
 live UOA membership check. A stored assurance reference cannot be resolved without

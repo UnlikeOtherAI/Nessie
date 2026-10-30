@@ -396,7 +396,7 @@
     "signInExplanation": "Sign in to use chat.",
     "signingIn": "Signing in…",
     "signIn": "Sign in",
-    "connectionRefused": "Chat could not connect to this page. Try again.",
+    "connectionRefused": "The assistant could not connect to this page.",
     "connecting": "Connecting to this page…",
     "procedurePublished": "Site agent procedure published",
     "retry": "Try again",
