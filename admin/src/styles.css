@@ -8932,6 +8932,12 @@ select.admin-input:disabled {
 .admin-empty-state[data-drop-target] {
   border-width: 2px;
   border-style: dashed;
+  border-color: var(--border-strong);
+}
+
+.admin-empty-state[data-drop-active] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .admin-empty-state[data-illustrated] {

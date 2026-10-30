@@ -413,7 +413,8 @@ export const DocumentsFinder = ({
           title={level.title}
         >
           <FinderFolderHost
-            emptyContent={single && selectedSpaceId ? <FinderFolderWelcome empty folderName={level.title}
+            emptyContent={single && selectedSpaceId ? (drop) => <FinderFolderWelcome empty folderName={level.title}
+              dropActive={drop.active} dropCount={drop.count}
               onUpload={spaceCanWrite ? () => uploads.openPicker({
                 parentPageId: level.parentPageId, spaceId: selectedSpaceId,
               }) : undefined} /> : undefined}

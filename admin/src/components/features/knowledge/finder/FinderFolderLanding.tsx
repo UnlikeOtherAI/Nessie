@@ -1,4 +1,3 @@
-import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { FinderFolderWelcome } from './FinderFolderWelcome'
 import { useColumnFileDrop } from './useColumnFileDrop'
 import type { FinderUploads } from './UploadQueue'
@@ -16,10 +15,10 @@ export const FinderFolderLanding = ({ canWrite, empty, folderName, target, uploa
     onRefused: uploads.notice, target, titleOf: () => undefined,
   })
   return (
-    <div className="relative flex h-full min-h-0 items-center overflow-y-auto" {...columnProps.dropHandlers}
+    <div className="relative flex h-full min-h-0 items-start overflow-y-auto" {...columnProps.dropHandlers}
       data-testid="finder-folder-landing">
-      <DropZoneOverlay active={columnProps.fileDropActive} count={columnProps.fileDropCount} destination={folderName} />
-      <FinderFolderWelcome empty={empty} folderName={folderName}
+      <FinderFolderWelcome dropActive={columnProps.fileDropActive} dropCount={columnProps.fileDropCount}
+        empty={empty} folderName={folderName}
         onUpload={canWrite ? () => uploads.openPicker(target) : undefined} />
     </div>
   )
