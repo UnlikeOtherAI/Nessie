@@ -15,9 +15,10 @@ let lastPage
 try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   browser = await launchBrowser()
-  for (const width of [1280, 390]) {
+  for (const width of [390, 1280]) {
     for (const readOnly of [false, true]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
+      await context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204 }))
       const { documentFixture: state } = await installDocumentFixtures(context, { readOnly, projectDocuments: true })
       // Desktop also proves a populated folder gets useful next steps. Phone keeps its file list.
       if (width < 1024) state.listedPages.splice(2)
@@ -48,11 +49,12 @@ try {
       const page = await context.newPage()
       lastPage = page
       page.setDefaultTimeout(30_000)
+      page.setDefaultNavigationTimeout(120_000)
       const errors = []
       page.on('pageerror', error => { errors.push(String(error)); console.error(error) })
       page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
       const path = `/knowledge-base/spaces/${spaceId}/items/${folderId}/${nestedId}?view=tree`
-      await page.goto(`${ADMIN_URL}${path}`, { timeout: 120_000 })
+      await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
       const welcome = page.getByTestId('finder-folder-welcome').filter({ visible: true })
       await welcome.getByRole('heading', { name: 'Laundry', exact: true }).waitFor()
       await page.screenshot({ path: resolve(output, `${width}-${readOnly ? 'read-only' : 'writable'}.png`), fullPage: true })
@@ -78,7 +80,7 @@ try {
         // Reload with an empty folder on a phone, where uploaded rows replace the welcome.
         if (width < 1024) {
           state.listedPages.splice(2)
-          await page.reload()
+          await page.reload({ waitUntil: 'domcontentloaded' })
           await welcome.waitFor()
         }
         await welcome.getByRole('button', { name: 'Import an editable spreadsheet', exact: true }).click()
@@ -105,7 +107,8 @@ try {
           await page.waitForFunction(() => [...document.querySelectorAll('[data-upload-state="done"]')]
             .some(row => row.textContent.includes('Dropped.pdf')))
           assert.deepEqual(writes[2], { parent: nestedId, filename: 'Dropped.pdf' })
-          await page.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}/items/${folderId}/${nestedId}?view=tree`)
+          await page.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}/items/${folderId}/${nestedId}?view=tree`,
+            { waitUntil: 'domcontentloaded' })
           await welcome.getByRole('heading', { name: 'Laundry', exact: true }).waitFor()
           await page.screenshot({ path: resolve(output, '1280-project-docs.png'), fullPage: true })
         }
