@@ -248,7 +248,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
-never here.
+never here. Team rename verification is listed there under General settings.
 
 - **UI tests must never run in CI.** This includes React component-rendering
   tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),

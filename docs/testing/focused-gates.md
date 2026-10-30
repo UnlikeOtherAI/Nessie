@@ -866,3 +866,12 @@ checks Mac architecture choices, More, runtime errors and horizontal overflow.
 selects an installed browser. This browser suite never runs in CI.
 For shared source changes also run Turbo lint/typecheck for
 `@nessie/sign-in-surface`, changed admin source ESLint and `pnpm lint:translations`.
+
+### Team rename from General settings
+
+Run `pnpm exec turbo run test:team-rename --filter=@nessie/api --concurrency=2`
+with `DATABASE_URL` exported. The two route suites cover the team profile and
+legacy project settings doorway, the signed upstream PUT and normalized name,
+provider refusals and outages, missing identity, selected-team isolation,
+organisation administration, unchanged names and ordinary local project edits.
+No admin rendering or native inputs change in this backend gate.
