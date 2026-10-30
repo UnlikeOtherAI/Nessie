@@ -38,6 +38,8 @@ const run = async (browser, scenario, width) => {
   await context.addInitScript(() => window.localStorage.setItem('nessie.admin.token', 'team-avatar-fixture'))
   let relayReads = 0
   await context.route('**/api/**', (route) => {
+    // Hold the switch so the real pending-team card can be inspected before navigation.
+    if (new URL(route.request().url()).pathname === '/api/auth/uoa/team') return
     if (new URL(route.request().url()).pathname === '/api/team/avatar') relayReads += 1
     return fixture.respond(route)
   })
@@ -102,6 +104,14 @@ const run = async (browser, scenario, width) => {
     assert.deepEqual(errors, [])
     await mkdir(OUTPUT, { recursive: true })
     await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}-${width}.png`), animations: 'disabled' })
+    const targetSource = await imageSource(otherRow)
+    await otherRow.click()
+    const opening = page.getByRole('dialog', { name: 'Opening your team…', exact: true })
+    await opening.waitFor()
+    assert.equal(await imageSource(opening), targetSource, 'the loading card keeps the selected row image')
+    await page.waitForFunction((src) => [...document.images].some((img) =>
+      img.src === src && img.complete && img.naturalWidth > 0), targetSource)
+    await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}-opening-${width}.png`), animations: 'disabled' })
   } catch (error) {
     console.error('Browser errors:', errors)
     await mkdir(OUTPUT, { recursive: true })
