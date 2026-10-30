@@ -6865,6 +6865,14 @@ select.admin-input.admin-input-compact {
 }
 
 /* TipTap editor surface + empty-state placeholder */
+.kb-editor > .kb-editor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+  background: var(--main);
+}
+
 .kb-editor .ProseMirror {
   min-height: 24rem;
 }
