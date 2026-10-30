@@ -1027,9 +1027,11 @@ unaffected and no backfill is needed.
 - A first send behaves exactly as before: **201** with
   `{ message, pendingAgentInvites }`.
 - A retry carrying a key the thread already holds returns **200** with that
-  same message and an empty `pendingAgentInvites`. The first attempt's
-  attachment linking, mention alerts, push dispatch and agent orchestration are
-  **not** replayed.
+  same message. It re-derives `pendingAgentInvites` from the committed message's
+  original mention metadata and current channel eligibility, so a lost first
+  response does not hide the explicit invitation action. It never binds or
+  wakes an agent; attachment linking, mention alerts and push dispatch from the
+  first attempt are **not** replayed.
 - Two attempts racing past the pre-check are resolved by the unique index; the
   loser replays the winner rather than surfacing a conflict.
 - The admin composers mint one key per unsent draft, hold it while the attempt

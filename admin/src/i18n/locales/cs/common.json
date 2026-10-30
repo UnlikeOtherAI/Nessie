@@ -5,6 +5,11 @@
     "actionFailed": "Něco se nepovedlo. Zkuste to znovu.",
     "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
     "forbidden": "K této akci nemáte oprávnění.",
+    "agentMentionUnavailable": "Zpráva nebyla odeslána. Tento agent není v tomto kanálu dostupný. Odeberte zmínku nebo vyberte jiného agenta.",
+    "agentBindingPrivate": "Tento agent je soukromý a nelze ho přidat do kanálu.",
+    "agentBindingDifferentTeam": "Tohoto agenta lze přidat pouze do kanálů jeho vlastního týmu.",
+    "agentBindingReadOnlyChannel": "Tento kanál přijímá pouze zprávy správců a nelze do něj přidat agenty.",
+    "channelReadOnly": "V tomto kanálu mohou přispívat pouze správci.",
     "accessUnavailable": "Váš přístup nyní nelze ověřit. Zkuste to za chvíli znovu.",
     "serviceUnavailable": "Služba je dočasně nedostupná. Zkuste to za chvíli znovu."
   },

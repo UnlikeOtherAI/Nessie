@@ -5,6 +5,11 @@
     "actionFailed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
     "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
+    "agentMentionUnavailable": "Nachricht nicht gesendet. Dieser Agent ist in diesem Kanal nicht verfügbar. Entfernen Sie die Erwähnung oder wählen Sie einen anderen Agenten.",
+    "agentBindingPrivate": "Dieser Agent ist privat und kann keinem Kanal hinzugefügt werden.",
+    "agentBindingDifferentTeam": "Dieser Agent kann nur Kanälen seines eigenen Teams hinzugefügt werden.",
+    "agentBindingReadOnlyChannel": "Dieser Kanal nimmt nur Nachrichten von Administratoren an und kann keine Agenten enthalten.",
+    "channelReadOnly": "In diesem Kanal können nur Administratoren posten.",
     "accessUnavailable": "Dein Zugriff konnte gerade nicht geprüft werden. Versuche es in einem Moment erneut.",
     "serviceUnavailable": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es in einem Moment erneut."
   },

@@ -17,6 +17,14 @@ export interface PendingAgentInvite {
   name: string
 }
 
+/** Local composer context added after the API response identifies the invite. */
+export interface ChannelPendingAgentInvite extends PendingAgentInvite {
+  /** The exact channel whose binding requires the person's confirmation. */
+  channelLabel: string
+  /** Binding is an organisation-admin action; false shows the required next step. */
+  canBind: boolean
+}
+
 /** Response of POST /api/threads/:threadId/messages. */
 export interface SendMessageResponse {
   message: ThreadMessageRecord
