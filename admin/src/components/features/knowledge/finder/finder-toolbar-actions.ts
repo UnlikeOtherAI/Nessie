@@ -71,7 +71,6 @@ export type FinderToolbarInput = {
   onCreateFolder?: () => void
   /** Absent where the spreadsheet dialogs are not mounted; the rows are then absent. */
   onCreateSpreadsheet?: () => void
-  onImportSpreadsheet?: () => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
   onSelectView: (view: FinderView) => void
@@ -169,9 +168,6 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
                   openCreate: () => input.onCreateDocument(),
                   openSpreadsheetCreate: input.onCreateSpreadsheet
                     ? () => input.onCreateSpreadsheet?.()
-                    : undefined,
-                  openSpreadsheetImport: input.onImportSpreadsheet
-                    ? () => input.onImportSpreadsheet?.()
                     : undefined,
                   openUploadPicker: () => input.onUploadFile(),
                   // The active folder is already bound into each callback by

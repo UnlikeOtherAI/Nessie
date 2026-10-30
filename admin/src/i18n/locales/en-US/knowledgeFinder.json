@@ -368,5 +368,13 @@
   "transferProgress": "{{done}} of {{total}}",
   "unarchive": "Unarchive",
   "unarchiveDone": "Unarchived to “{{title}}”",
-  "unarchiveFailed": "Could not unarchive this file."
+  "unarchiveFailed": "Could not unarchive this file.",
+  "folderWelcomeDescription": "Add files to this folder, or open a saved file from the document list.",
+  "folderWelcomeReadOnly": "You can view this folder but cannot add files. Choose a file from the document list to read it here.",
+  "folderWelcomeDrop": "Drop your files here",
+  "folderWelcomeFormats": "PDFs, documents, images and spreadsheets. XLSX, CSV and TSV files become editable spreadsheets in Nessie.",
+  "folderWelcomeUpload": "Choose files",
+  "folderWelcomeEmpty": "This folder is empty. Add your first files here.",
+  "folderWelcomeAdd": "Add files",
+  "folderWelcomeEmptyReadOnly": "This folder is empty. You can view it, but cannot add files."
 }

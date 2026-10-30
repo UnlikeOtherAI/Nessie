@@ -5,6 +5,7 @@ import { EmptyState } from '../../../shared/EmptyState'
 type FinderTreeDetailProps = {
   documentPane?: ReactNode
   virtualContent?: ReactNode
+  folderContent?: ReactNode
   empty?: boolean
 }
 
@@ -12,11 +13,13 @@ type FinderTreeDetailProps = {
 export const FinderTreeDetail = ({
   documentPane,
   virtualContent,
+  folderContent,
   empty = false,
 }: FinderTreeDetailProps) => {
   const { t } = useTranslation('knowledgeFinder')
   if (documentPane) return documentPane
   if (virtualContent) return virtualContent
+  if (folderContent) return folderContent
   return (
     <div className="flex h-full items-start justify-center p-6">
       <EmptyState className="max-w-lg">
