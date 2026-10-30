@@ -3,38 +3,38 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { teamAvatarRead } from '../src/lib/team-avatar.js'
+import { teamAvatarRead, teamDirectoryImageUrl } from '../src/lib/team-avatar.js'
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
-test('the public UOA directory URL is never given a cache-buster', () => {
-  // UOA parses this route's query with `.strict()` (UnlikeOtherAuthenticator
-  // API/src/routes/avatar/public-team.ts), so a parameter it does not define
-  // makes the request throw and IdentityTile's onError drops the tile to
-  // initials. A per-tab revision would mean nothing to another browser anyway:
-  // a version belongs in the URL UOA's own directory hands out, which is
-  // passed through as it is, and the active team reads the relay first.
-  const source = readSource('../src/hooks/useTeamAvatarUrl.ts')
-  assert.ok(
-    source.includes('? imageUrl ?? relayed : relayed ?? imageUrl ?? null'),
-    'the public directory URL must be passed through unchanged',
-  )
-  assert.ok(
-    !/v=\$\{revision\}`\s*$/m.test(source.split('const path =')[0] ?? ''),
-    'no cache-buster helper may be applied to the public directory URL',
-  )
+test('the public image version is shared across renders and changes with provider updates', () => {
+  const original = 'https://uoa.test/teams/hugo/avatar?size=128&v=provider-old'
+  const first = teamDirectoryImageUrl(original)!
+  assert.equal(teamDirectoryImageUrl(original), first)
+  const url = new URL(first)
+  assert.equal(url.origin + url.pathname, 'https://uoa.test/teams/hugo/avatar')
+  assert.equal(url.searchParams.get('size'), '128')
+  assert.deepEqual([...url.searchParams.keys()].sort(), ['size', 'v'])
+  assert.notEqual(url.searchParams.get('v'), 'provider-old')
+  assert.ok(url.searchParams.get('v')!.length <= 64)
+  assert.notEqual(teamDirectoryImageUrl(original.replace('provider-old', 'provider-new')), first)
+  assert.notEqual(teamDirectoryImageUrl(original, 1), first)
+})
+
+test('other image routes retain their own query contract', () => {
+  const custom = 'https://images.test/logo.png?signature=original'
+  assert.equal(teamDirectoryImageUrl(custom), custom)
+  assert.equal(teamDirectoryImageUrl(undefined), null)
 })
 
 const DIRECTORY_IMAGE = 'https://uoa.test/teams/uoa-team/avatar?size=128'
 
-test('the active team asks the relay for an upload before drawing the directory image', () => {
-  // UOA's public URL serves a generated picture with a day-long cache, so a
-  // browser that drew it once keeps it after an upload. Only an uploaded or
-  // provider answer may replace it; a generated one keeps the picker's style.
+test('the active team uses the same fresh public image as inactive rows', () => {
   assert.deepEqual(
     teamAvatarRead({ directoryImageFirst: true, imageUrl: DIRECTORY_IMAGE }),
-    { path: '/api/team/avatar', overrideOnly: true, useDirectoryImage: false },
+    { path: null, overrideOnly: true, useDirectoryImage: true },
   )
 })
 
@@ -97,4 +97,16 @@ test('the team menu reserves the current-team relay for active upload refreshes'
     menu.includes('{...(isActive ? {} : { teamId:'),
     'TeamMenu must omit teamId for the active row and keep it for the rest',
   )
+})
+
+test('team switches retain the provider-versioned image address', () => {
+  const url = 'https://authentication.unlikeotherai.com/teams/hugo/avatar?size=128&v=old'
+  const before = teamDirectoryImageUrl(url)
+  const legacy = url.replace('&v=old', '')
+  const legacyBefore = teamDirectoryImageUrl(legacy)
+  activateTeamContent({ apiOrigin: 'https://nessie.test', userId: 'person', organizationId: 'org', teamId: 'other' })
+  try {
+    assert.equal(teamDirectoryImageUrl(url), before)
+    assert.equal(teamDirectoryImageUrl(legacy), legacyBefore)
+  } finally { retireTeamContent() }
 })
