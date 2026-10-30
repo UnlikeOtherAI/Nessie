@@ -114,8 +114,14 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     return () => { content.signal.removeEventListener('abort', dispose); dispose() }
   }, [admitted, config?.apiOrigin, config?.installationPublicId, content, currentRail, mount, show])
   useLayoutEffect(() => { handle.current?.notifyRoute() }, [pageAddress])
+  const suspend = () => {
+    // Dismissal belongs to the host even when admission has not created an SDK handle.
+    setChatOpen(false)
+    setActionHidden(false)
+    handle.current?.close()
+  }
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
-    registerRail, mount, suspend: () => handle.current?.close(), chatOpen, actionHidden, globalRail: true,
+    registerRail, mount, suspend, chatOpen, actionHidden, globalRail: true,
     railStore: store,
     connection: admitted ? undefined : { loading: pilot.isFetching, retry: () => { void pilot.refetch() } } }
   return <SiteAgentDrawerContext.Provider value={value}>
