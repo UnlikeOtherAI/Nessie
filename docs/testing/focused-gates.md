@@ -852,3 +852,15 @@ test:agent-document-home --filter=@nessie/knowledge --filter=@nessie/api
 encryption ring. Run the corresponding local headless
 `test:e2e:agent-document-names` for directory, Tree and instruction recovery
 evidence; see [browser suites](browser-suites.md).
+
+## Sign-in action hierarchy
+
+Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless
+with this worktree's free `NESSIE_ADMIN_PORT`. The isolated Vite fixture renders
+`SignInSurface`, `AppDownloads` and the showcase directly, without an API or
+production bundle. It captures English and Czech at 1280 and 390 pixels and
+checks Mac architecture choices, More, runtime errors and horizontal overflow.
+`LOGIN_HIERARCHY_SCREENSHOTS` selects the output directory; `CHROMIUM_PATH`
+selects an installed browser. This browser suite never runs in CI.
+For shared source changes also run Turbo lint/typecheck for
+`@nessie/sign-in-surface`, changed admin source ESLint and `pnpm lint:translations`.
