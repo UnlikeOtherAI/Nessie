@@ -366,8 +366,9 @@
     "conflict": "Aggiornato da qualcun altro proprio ora"
   },
   "siteAgent": {
-    "tabs": "Guida e chat",
-    "chat": "Chat",
+    "tabs": "Guida e assistente",
+    "chat": "Assistente",
+    "pageAssistant": "Assistente della pagina",
     "intro": "Cosa vuoi fare?",
     "teaching": "La modalità apprendimento è attiva. Prima di salvare le procedure, viene verificato che non contengano informazioni private.",
     "you": "Tu",
@@ -395,7 +396,7 @@
     "signInExplanation": "Accedi per usare la chat.",
     "signingIn": "Accesso in corso…",
     "signIn": "Accedi",
-    "connectionRefused": "La chat non è riuscita a collegarsi a questa pagina. Riprova.",
+    "connectionRefused": "L’assistente non è riuscito a connettersi a questa pagina.",
     "connecting": "Connessione a questa pagina…",
     "procedurePublished": "Procedura dell’agente web pubblicata",
     "retry": "Riprova",

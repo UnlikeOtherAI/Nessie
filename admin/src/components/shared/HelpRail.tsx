@@ -81,7 +81,7 @@ export const HelpRail = ({ children, id, onClose, global = false, hasHelp = true
     <aside aria-labelledby={id} ref={aside} className="flex h-full min-h-0 flex-col gap-5" data-testid="help-rail"
       data-nessie-assistant-panel>
       <div className="flex items-center justify-between gap-2">
-        <SectionLabel as="h2" id={id} size="sm">{t(hasHelp ? 'helpRail.title' : 'siteAgent.chat')}</SectionLabel>
+        <SectionLabel as="h2" id={id} size="sm">{t(hasHelp && !chat ? 'helpRail.title' : 'siteAgent.pageAssistant')}</SectionLabel>
         <button aria-label={t(hasHelp ? 'helpRail.hide' : 'close')} className="admin-button admin-button-secondary !px-2 !py-1"
           onClick={onClose} type="button">
           <Icon name="x" size="sm" />

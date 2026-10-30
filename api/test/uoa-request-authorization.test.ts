@@ -4,7 +4,9 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
-import type { PinnedFetch } from '@nessie/runtime'
+import { createUoaHumanAdmission, UoaOrgRequestRejectedError, type PinnedFetch } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { loadSiteAgentAuthority } from '../src/services/site-agent-authority.js'
 import { issueSessionToken } from '../src/auth/session.js'
 import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
@@ -29,6 +31,58 @@ const json = (payload: unknown, status = 200) => new Response(JSON.stringify(pay
 })
 const requestDeps = (fetchImpl: PinnedFetch) => ({
   fetchImpl, resolveHost: async () => ['93.184.216.34'],
+})
+
+test('page assistant admission resolves current session assurance through its app-owned custody', async () => {
+  const currentIdentity = { ...identity, assuranceCredentialId: 'assistant-assurance' }
+  const actor: AuthorizedActionContext = {
+    actor: { actorType: 'user', actorId: 'user-one', roles: ['member'] },
+    tenant: { organizationId: 'local-org', teamId: 'local-team' },
+    actionContext: { requestId: 'assistant-request', sessionId: '78000000-0000-4000-8000-000000000010',
+      uoaIdentity: currentIdentity },
+  }
+  const prisma = {
+    refreshToken: { findFirst: async () => ({ id: 'active-refresh' }) },
+    authSession: { findUnique: async () => ({ revokedAt: null }) },
+    siteAgentInstallation: { findFirst: async () => ({ id: 'installation', publicId: 'public-installation',
+      organizationId: 'local-org', teamId: 'local-team', agentId: 'helper' }) },
+    team: { findFirst: async () => ({ externalOrgId: identity.organizationId, externalTeamId: identity.teamId,
+      project: { organization: { externalOrgId: identity.organizationId } } }) },
+  } as unknown as PrismaClient
+  let reads = 0
+  let signed = 0
+  let revoked = false
+  const transport = requestDeps((async (_url, init) => {
+    reads += 1
+    const assertion = new Headers(init?.headers).get('x-uoa-subject-assertion')!
+    const payload = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
+    assert.equal(payload.assurance_ref, 'synthetic-assurance-proof')
+    return json({ org: { org_id: identity.organizationId, org_role: 'member', teams: [identity.teamId] } })
+  }) as PinnedFetch)
+  const authorize: typeof authorizeUoaRequest = (org, who, options) =>
+    authorizeUoaRequest(org, who, { ...transport, ...options })
+  const deps = { prisma, pilot: { installationId: 'installation', origin: 'https://nessie.test' },
+    ledgerRouted: true, ledgerIdentity: { requestHeaders: async () => { signed += 1; return {} } },
+    authorize,
+  }
+  await assert.rejects(loadSiteAgentAuthority({ ...deps, actor }), { code: 'SITE_AGENT_UNAVAILABLE' })
+  assert.equal(reads, 0, 'Missing custody must fail before any upstream read or billing delegation')
+  assert.equal(signed, 0)
+  const humanAuthority = createUoaHumanAdmission(prisma, { assuranceResolver: async (scope) => {
+    assert.equal(scope.assuranceCredentialId, currentIdentity.assuranceCredentialId)
+    assert.equal(scope.subject, identity.subject)
+    assert.equal(scope.organizationId, identity.organizationId)
+    assert.equal(scope.teamId, identity.teamId)
+    if (revoked) throw new UoaOrgRequestRejectedError('UOA_ASSURANCE_REQUIRED', 403, 'SSO_TEAM_REAUTH_REQUIRED')
+    return 'synthetic-assurance-proof'
+  } })
+  assert.equal((await loadSiteAgentAuthority({ ...deps, actor, humanAuthority })).canTeach, false)
+  assert.equal(reads, 1)
+  assert.equal(signed, 1)
+  revoked = true
+  await assert.rejects(loadSiteAgentAuthority({ ...deps, actor, humanAuthority }), { code: 'SITE_AGENT_SCOPE_REQUIRED' })
+  assert.equal(reads, 1, 'Revoked custody must not reach UOA or reuse the previous admission')
+  assert.equal(signed, 1)
 })
 
 test('org demotion uses a new signed UOA read on the very next request', async () => {

@@ -366,8 +366,9 @@
     "conflict": "Mis à jour par quelqu’un d’autre à l’instant"
   },
   "siteAgent": {
-    "tabs": "Aide et chat",
-    "chat": "Chat",
+    "tabs": "Aide et assistant",
+    "chat": "Assistant",
+    "pageAssistant": "Assistant de la page",
     "intro": "Que souhaitez-vous faire ?",
     "teaching": "Le mode apprentissage est actif. Les procédures sont vérifiées avant leur enregistrement pour exclure les informations privées.",
     "you": "Vous",
@@ -395,7 +396,7 @@
     "signInExplanation": "Connectez-vous pour utiliser le chat.",
     "signingIn": "Connexion en cours…",
     "signIn": "Se connecter",
-    "connectionRefused": "Le chat n’a pas pu se connecter à cette page. Réessayez.",
+    "connectionRefused": "L’assistant n’a pas pu se connecter à cette page.",
     "connecting": "Connexion à cette page…",
     "procedurePublished": "Procédure de l’agent web publiée",
     "retry": "Réessayer",

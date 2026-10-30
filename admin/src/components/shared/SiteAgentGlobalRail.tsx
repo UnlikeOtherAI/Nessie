@@ -38,7 +38,7 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
       const buttons = [...document.querySelectorAll<HTMLButtonElement>('button')]
         .filter((button) => button.getClientRects().length > 0)
       const doorway = buttons.find((button) => button.getAttribute('aria-label') ===
-        t(help ? 'siteAgent.tabs' : 'siteAgent.chat'))
+        t('siteAgent.chat'))
         ?? buttons.find((button) => button.getAttribute('aria-label') === t('header.moreActions'))
       doorway?.focus({ preventScroll: true })
     })
@@ -73,7 +73,7 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
           display: visible ? 'block' : 'none', pointerEvents: wide || !open ? 'none' : 'auto',
           background: wide ? 'transparent' : 'var(--scrim)' }}>
         <div aria-modal={!wide && open ? true : undefined} ref={overlay.panelRef}
-          role={!wide ? 'dialog' : undefined} aria-label={t(help ? 'siteAgent.tabs' : 'siteAgent.chat')} tabIndex={-1}
+          role={!wide ? 'dialog' : undefined} aria-label={t(help ? 'siteAgent.tabs' : 'siteAgent.pageAssistant')} tabIndex={-1}
           className="flex min-h-0 flex-col overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-5"
           style={{ position: 'fixed', pointerEvents: open ? 'auto' : 'none',
             ...(wide ? { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }
