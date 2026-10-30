@@ -28,7 +28,12 @@ import {
   prepareAnnouncementAudience,
   persistAnnouncementAudience,
 } from './announcement-audience.js'
-import { findPendingAgentInvites, resolveAgentMentionsForSend } from './message-agent-mentions.js'
+import {
+  findPendingAgentInvites,
+  replayMessageWithoutPendingAgentInvitesIfUnaddressed,
+  replayMessageWithPendingAgentInvites,
+  resolveAgentMentionsForSend,
+} from './message-agent-mentions.js'
 import { answerWaitingCardInChat, type ChatAnsweredCard } from './agent-card-chat-answer.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
 import type { CreateThreadMessageInput, CreateThreadMessageResult } from './message-create-contract.js'
@@ -76,11 +81,12 @@ export const createThreadMessage = async (
   // pre-check answers the common retry without a write; the unique index
   // `(thread_id, client_message_id)` is what makes two simultaneous attempts
   // resolve to one row, and the catch below turns that race into a replay.
-  if (input.clientMessageId) {
-    const existing = await replayMessageByClientKey(prisma, input)
-    if (existing) {
-      return { kind: 'replayed', message: existing }
-    }
+  const existingMessage = input.clientMessageId
+    ? await replayMessageByClientKey(prisma, input)
+    : null
+  if (existingMessage) {
+    const replay = replayMessageWithoutPendingAgentInvitesIfUnaddressed(existingMessage)
+    if (replay) return replay
   }
 
   const thread = await prisma.thread.findUnique({
@@ -128,9 +134,13 @@ export const createThreadMessage = async (
     },
   })
 
-  if (!thread) {
-    return { kind: 'thread_not_found' }
+  if (existingMessage) {
+    return replayMessageWithPendingAgentInvites(prisma, {
+      channel: thread?.channel, message: existingMessage,
+      teamId: selectedTeamIdOf(input.actorContext?.tenant), userId: input.userId,
+    })
   }
+  if (!thread) return { kind: 'thread_not_found' }
   await assertCommsActivityPost(prisma, thread.channel, input.userId, input.actorContext)
   const isVerifiedAdmin = await canAdminPostInChannel(
     prisma, thread.channel, input.userId, input.actorContext,
@@ -340,7 +350,9 @@ export const createThreadMessage = async (
       return { kind: 'invalid_root' }
     }
     if (txResult.kind === 'raced') {
-      return { kind: 'replayed', message: txResult.message }
+      return replayMessageWithPendingAgentInvites(prisma, {
+        channel: thread.channel, message: txResult.message, teamId: mentionTeamId, userId: input.userId,
+      })
     }
     message = txResult.message
     linkedAttachmentCount = txResult.linkedAttachmentCount
@@ -453,7 +465,9 @@ export const createThreadMessage = async (
       throw error
     })
     if (txResult.raced) {
-      return { kind: 'replayed', message: txResult.raced }
+      return replayMessageWithPendingAgentInvites(prisma, {
+        channel: thread.channel, message: txResult.raced, teamId: mentionTeamId, userId: input.userId,
+      })
     }
     message = txResult.message
     linkedAttachmentCount = txResult.linkedAttachmentCount

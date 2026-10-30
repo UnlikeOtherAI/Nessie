@@ -227,6 +227,11 @@
     "test:agent-email-identity": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
+    "test:agent-mentions": {
+      "dependsOn": ["^build"], "cache": false,
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:agent-email-processing": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build"],
       "cache": false,
