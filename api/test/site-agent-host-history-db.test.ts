@@ -249,3 +249,27 @@ dbTest('stop waits for an accepted round transaction before reporting completion
     assert.equal(returnedBeforeRoundCommitted, false, 'Stop returned while an accepted answer/action transaction still held its fence.')
   } finally { release(); await holding; await f.close() }
 })
+
+
+dbTest('a first-submission retry that reaches creation after the winner returns its accepted conversation', async () => {
+  const f = await hostFixture()
+  let release = () => {}
+  let retry: Promise<unknown> | undefined
+  try {
+    const actor = await actorFor(f)
+    const request = {clientTurnId:randomUUID(),instanceId:randomUUID(),text:'One accepted conversation.'}
+    let entered = () => {}
+    const waiting = new Promise<void>((resolve) => { entered=resolve })
+    const continuation = new Promise<void>((resolve) => { release=resolve })
+    const delayed=f.prisma.$extends({query:{siteAgentHostConversation:{
+      create:async ({args,query}) => {entered();await continuation;return query(args)},
+    }}})
+    retry=startHostTurn({...f.deps,prisma:delayed as unknown as typeof f.prisma},actor,request)
+    await waiting
+    const accepted=await startHostTurn(f.deps,actor,request)
+    release()
+    assert.deepEqual(await retry,accepted)
+    assert.equal(await f.prisma.siteAgentHostConversation.count({where:{installationId:f.installation.id}}),1)
+    assert.equal(await f.prisma.siteAgentHostTurn.count({where:{clientTurnId:request.clientTurnId}}),1)
+  } finally {release();await retry?.catch(()=>undefined);await f.close()}
+})
