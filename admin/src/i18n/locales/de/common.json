@@ -404,6 +404,10 @@
       "service": "Der Assistent ist vorübergehend nicht verfügbar. Sende deine Nachricht erneut.",
       "connection": "Die Verbindung wurde unterbrochen. Sende deine Nachricht erneut.",
       "billing": "Die Abrechnung ist vorübergehend nicht verfügbar. Versuche es gleich noch einmal."
-    }
+    },
+    "earlierMessages": "Ältere Nachrichten",
+    "runningElsewhere": "Dieser Chat läuft in einem anderen Fenster.",
+    "cardLoading": "Karte wird geladen…",
+    "cardUnavailable": "Dieser Eintrag ist nicht verfügbar."
   }
 }

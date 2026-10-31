@@ -1,9 +1,10 @@
+import type { SiteAgentHostResourceReference } from '@nessie/site-agent-browser'
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { SiteAgentFailure } from '../lib/site-agent-failure'
 import type { SiteAgentRailStore } from './site-agent-rail-store'
 
 export type SiteAgentMode = 'help' | 'chat'
-export type SiteAgentChatMessage = { role: 'user' | 'assistant'; content: string }
+export type SiteAgentChatMessage = { role: 'user' | 'assistant'; content: string; cards?: SiteAgentHostResourceReference[] }
 export type SiteAgentScreenshotPreview = { dataUrl: string; width: number; height: number }
 export type SiteAgentRail = { path: string; show: () => void; close: () => void; wide: boolean; open?: boolean }
 export type SiteAgentContextValue = {
@@ -16,6 +17,9 @@ export type SiteAgentContextValue = {
   fallbackOpen: boolean
   closeFallback: () => void
   registerRail: (id: string, rail: SiteAgentRail) => () => void
+  canSend?: boolean
+  prependMessages?: (messages: SiteAgentChatMessage[]) => void
+  replaceMessages?: (messages: SiteAgentChatMessage[]) => void
   messages: SiteAgentChatMessage[]
   screenshot: SiteAgentScreenshotPreview | null
   busy: boolean

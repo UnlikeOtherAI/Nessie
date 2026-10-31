@@ -145,10 +145,12 @@ const settledValueText = (
  * the text/fields/chips/link renderers, which is precisely the per-arrangement
  * duplication the one-renderer rule exists to prevent.
  */
-const CardStaticBlock = ({ block }: {
+export const CardStaticBlock = ({ block, plain = false }: {
+  plain?: boolean
   block: Extract<PresentedAgentCardBlock, { type: 'text' | 'fields' | 'chips' | 'details' | 'image' | 'link' }>
 }) => {
   if (block.type === 'text') {
+    if (plain) return <p className="agent-card-text whitespace-pre-wrap">{block.markdown}</p>
     return <AgentCardProse className="agent-card-text" markdown={block.markdown} />
   }
   if (block.type === 'fields') {
@@ -183,7 +185,7 @@ const CardStaticBlock = ({ block }: {
         <summary onClick={(event) => event.stopPropagation()}>{block.summary}</summary>
         <div className="agent-card-details-body">
           {block.blocks.map((nested, nestedIndex) => (
-            <CardStaticBlock block={nested} key={`${nested.type}-${nestedIndex}`} />
+            <CardStaticBlock block={nested} plain={plain} key={`${nested.type}-${nestedIndex}`} />
           ))}
         </div>
       </details>

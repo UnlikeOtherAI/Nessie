@@ -20,7 +20,11 @@ if (script instanceof HTMLScriptElement && script.isConnected && !window.NessieS
     const mount = mountId ? document.getElementById(mountId) : undefined
     if (mountId && !mount) return
     const handle = loadSiteAgentHost({ installationId, apiOrigin,
-      ...(mount ? { mount } : {}),
+      ...(mount ? { mount, open: script.dataset.open !== 'false' } : {}),
+      ...(script.dataset.presentation === 'product' ? { presentation: 'product' as const } : {}),
+      onOpen: () => script.dispatchEvent(new Event('site-agent-open')),
+      onDismiss: () => script.dispatchEvent(new Event('site-agent-dismiss')),
+      onResourceOpened: () => script.dispatchEvent(new Event('site-agent-resource-opened')),
       onSessionChanged: () => {
         handle.dispose(); script.dispatchEvent(new Event('site-agent-session-changed'))
       },

@@ -4,11 +4,12 @@ import { z } from 'zod'
 import { SiteAgentChatInputSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { issueSiteAgentHostHandoff, redeemSiteAgentHostHandoff } from '../services/site-agent-host-handoff.js'
-import { answerSiteAgent } from '../services/site-agent-chat.js'
+import { answerSiteAgent, type SiteAgentModelRefusal } from '../services/site-agent-chat.js'
 import { loadSiteAgentAuthority } from '../services/site-agent-authority.js'
 import { recordSiteAgentPage } from '../services/site-agent-observations.js'
 import { findSiteAgentInstallation, siteAgentSurface } from '../services/site-agent-surface.js'
 import { sendSiteAgentFailure, siteAgentServiceFor, type SiteAgentRouteDeps } from './site-agent-conversation.js'
+import { registerSiteAgentHostHistoryRoutes } from './site-agent-host-history.js'
 import type { RouteDeps } from './types.js'
 
 const PUBLIC = { config: { public: true }, bodyLimit: 192 * 1024 } as const
@@ -53,8 +54,13 @@ export const registerSiteAgentHostRoutes = (app: FastifyInstance, deps: Deps): v
     }
     const actor = await redeemSiteAgentHostHandoff(deps.prisma, params.publicId, surface.config.hostOrigin,
       token, request.id)
-    return { actor, service: siteAgentServiceFor(deps, surface.pilot), surface }
+    return { actor, service: { ...siteAgentServiceFor(deps, surface.pilot),
+      onModelRefusal: (reason: SiteAgentModelRefusal) => request.log.info({
+        siteAgentModelRefusal: reason, installationPublicId: params.publicId,
+      }, 'site_agent.model_refused'),
+    }, surface }
   }
+  registerSiteAgentHostHistoryRoutes(app, context)
   const base = '/api/site-agent/host/:publicId'
   app.post(`${base}/config`, PUBLIC, async (request, reply) => {
     try {

@@ -1,12 +1,14 @@
+import { ApiClientError } from '@nessie/client-core'
 import { createPageTools, registerPageWebMcp, type PageTools } from '@nessie/site-agent-browser'
 import { captureSiteAgentPublicationContext, SiteAgentPageSchema, type SiteAgentChatInput,
   type SiteAgentPage, type SiteAgentPublicationContext } from '@nessie/schemas'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSiteAgentChatApi, useSiteAgentPilot, type SiteAgentChatApi } from '../facades/site-agents/chat'
 import { siteAgentPageEvidence, siteAgentPageRoots, siteAgentRoundObservation } from '../lib/site-agent-page'
 import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation,
   splitSiteAgentScreenshotResult } from '../lib/site-agent-turn'
+import { siteAgentHostCards } from '../lib/site-agent-host-cards'
 import { siteAgentFailure, type SiteAgentFailure } from '../lib/site-agent-failure'
 import { useViewport } from '../hooks/useViewport'
 import { siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
@@ -19,6 +21,8 @@ import { prepareSiteAgentPageAction } from './site-agent-presentation'
 
 const MODES = ['help', 'chat'] as const
 const MAX_ROUNDS = 24
+const subscribeNever = () => () => undefined
+const alwaysReady = () => true
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 350))
 
 /** Remounted by TeamQueryProvider: no conversation, observation or command can survive team admission. */
@@ -31,7 +35,9 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   chatApi?: SiteAgentChatApi
 }) => {
   const defaultApi = useSiteAgentChatApi(endpoint, siteOrigin)
-  const api = chatApi ?? defaultApi
+  const api: SiteAgentChatApi = chatApi ?? defaultApi
+  const sessionCanSend = useSyncExternalStore(api.session?.subscribe ?? subscribeNever,
+    api.session?.canSend ?? alwaysReady, alwaysReady)
   const pilot = useSiteAgentPilot(!admission)
   const enabled = (admission ?? pilot.data)?.enabled === true
   const navigation = usePhoneNavigation()
@@ -55,6 +61,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const rails = useRef(new Map<string, SiteAgentRail>())
   const tools = useRef<PageTools | SiteAgentPageTransport | null>(null)
   const active = useRef<AbortController | null>(null)
+  const activeTurn = useRef<{ id: string; finish: NonNullable<SiteAgentChatApi['session']>['finish'] } | null>(null)
   const pageSync = useRef<Promise<unknown>>(Promise.resolve())
   const inference = useRef<SiteAgentChatMessage[]>([])
   const awaitingInput = useRef(false)
@@ -82,10 +89,25 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const stop = useCallback(() => {
     active.current?.abort()
     active.current = null
+    const turn = activeTurn.current
+    activeTurn.current = null
+    if (turn) void turn.finish(turn.id, 'stopped').catch(() => undefined)
     inference.current = []
     awaitingInput.current = false
     setBusy(false)
     setScreenshot(null)
+  }, [])
+  const replaceMessages = useCallback((next: SiteAgentChatMessage[]) => {
+    stop()
+    inference.current = []
+    awaitingInput.current = false
+    setMessages(latest.current.api.session ? next : next.slice(-20))
+    setError(null)
+    setObservation(null)
+    setProcedureCandidate(null)
+  }, [stop])
+  const prependMessages = useCallback((previous: SiteAgentChatMessage[]) => {
+    if (!active.current) setMessages((current) => [...previous, ...current])
   }, [])
   const retire = useCallback(() => {
     const remote = latest.current.transport?.getPage()
@@ -128,7 +150,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
       retire()
     })
     const visibility = transport.subscribeVisibility((visible) => { if (!visible) stop() })
-    return () => { dispose(); visibility(); if (tools.current === transport) tools.current = null }
+    const revoked = transport.chat?.subscribeRevocation(() => { stop(); setError('connection') })
+    return () => { dispose(); visibility(); revoked?.(); if (tools.current === transport) tools.current = null }
   }, [enabled, retire, stop, transport])
   useEffect(() => {
     if (!enabled || !supported || transport) return
@@ -162,7 +185,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   }, [currentRail, enabled, retire, show, supported, transport])
 
   const send = useCallback(async (message: string) => {
-    if (!enabled || active.current || latest.current.transport?.isVisible() === false || !message.trim()) return
+    if (!enabled || active.current || latest.current.api.session?.canSend() === false
+      || latest.current.transport?.isVisible() === false || !message.trim()) return
     const controller = new AbortController()
     active.current = controller
     setBusy(true)
@@ -179,11 +203,21 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     const conversation = [...(awaitingInput.current ? inference.current : []), goal].slice(-20)
     awaitingInput.current = false
     let conversationEpoch = epoch.current
-    setMessages((current) => [...current, goal].slice(-20))
+    setMessages((current) => latest.current.api.session ? [...current, goal] : [...current, goal].slice(-20))
     let result: SiteAgentChatInput['result']
     let progress: NonNullable<SiteAgentChatInput['progress']> = []
     let pageActionRan = false
+    let releasePage: (() => void) | undefined
+    let durableTurn: { id: string; finish: NonNullable<SiteAgentChatApi['session']>['finish'] } | undefined
     try {
+      const session = latest.current.api.session
+      if (session) {
+        durableTurn = { id: await session.begin(goal.content, instance.current), finish: session.finish }
+        if (controller.signal.aborted) { await durableTurn.finish(durableTurn.id, 'stopped'); return }
+        activeTurn.current = durableTurn
+      }
+      releasePage = await latest.current.transport?.chat?.acquirePage(controller.signal)
+      if (controller.signal.aborted) return
       for (let round = 0; round < MAX_ROUNDS && !controller.signal.aborted; round += 1) {
         if (conversationEpoch !== epoch.current) {
           retireSiteAgentConversation(conversation, goal)
@@ -221,7 +255,10 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
             controller.signal,
           )
         } catch (cause) {
-          if (pageEpoch !== epoch.current) { result = undefined; continue }
+          if (cause instanceof ApiClientError && cause.code === 'SITE_AGENT_ROUND_ABANDONED') {
+            result = undefined; continue
+          }
+          if (!durableTurn && pageEpoch !== epoch.current) { result = undefined; continue }
           throw cause
         }
         if (controller.signal.aborted || !mounted.current) return
@@ -233,7 +270,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         if (answer.reply) {
           const reply = { role: 'assistant' as const, content: answer.reply.slice(0, 4000) }
           appendSiteAgentReply(conversation, reply)
-          setMessages((current) => [...current, reply].slice(-20))
+          setMessages((current) => latest.current.api.session ? [...current, reply] : [...current, reply].slice(-20))
         }
         inference.current = [...conversation]
         if (!answer.action) {
@@ -242,8 +279,25 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
           return
         }
         if (!['page_inspect', 'page_screenshot', 'help_show'].includes(answer.action.name)) pageActionRan = true
+        if (durableTurn) await latest.current.api.session?.claim(durableTurn.id, controller.signal)
+        if (controller.signal.aborted) return
         const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
         if (controller.signal.aborted || active.current !== controller || !mounted.current) return
+        const resources=latest.current.transport?.resources
+        const session=latest.current.api.session
+        if(durableTurn && resources && session && answer.action.name==='page_tool_execute' && outcome.status==='dispatched') {
+          const candidates=siteAgentHostCards(outcome.value)
+          const checked=await Promise.all(candidates.map(async (reference)=>({
+            reference,result:await resources.resolve(reference,controller.signal),
+          })))
+          const allowed=checked.filter((item)=>item.result.status==='available').map((item)=>item.reference)
+          if(allowed.length && !controller.signal.aborted) {
+            const cards=await session.recordCards(durableTurn.id,allowed,controller.signal)
+            if(!controller.signal.aborted && mounted.current) setMessages((current)=>[
+              ...current,{role:'assistant',content:'',cards},
+            ])
+          }
+        }
         await pause()
         if (controller.signal.aborted || active.current !== controller || !mounted.current) return
         const nextTemplate = latest.current.transport?.getPage().routeTemplate
@@ -266,6 +320,11 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
       if (pageActionRan && latest.current.transport?.isVisible()) {
         await latest.current.transport.execute('help_show', { mode: 'chat' }).catch(() => undefined)
       }
+      releasePage?.()
+      if (durableTurn) {
+        if (activeTurn.current === durableTurn) activeTurn.current = null
+        await durableTurn.finish(durableTurn.id, 'interrupted').catch(() => undefined)
+      }
       if (active.current === controller) { active.current = null; if (mounted.current) setBusy(false) }
     }
   }, [enabled])
@@ -283,7 +342,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   }, [api, observation, saving])
   const value = { enabled, canTeach: (admission ?? pilot.data)?.canTeach === true,
     procedureCandidate, mode, setMode, show,
-    fallbackOpen, closeFallback, registerRail, messages, busy, error, send, stop,
+    fallbackOpen, closeFallback, registerRail, messages, busy, error, send, stop, replaceMessages, prependMessages,
+    canSend: enabled && !busy && sessionCanSend,
     screenshot, saveProcedure, saving, saved }
   return <SiteAgentContext.Provider value={value}>
     <SiteAgentDrawerContext.Provider value={transport ? null : drawer}>{children}</SiteAgentDrawerContext.Provider>
