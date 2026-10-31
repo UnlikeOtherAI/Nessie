@@ -2,7 +2,6 @@ import type { SiteAgentFrameTransport } from '@nessie/site-agent-browser'
 import { SiteAgentHostResourceCard } from './SiteAgentHostResourceCard'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import './site-agent-product.css'
 import { useSiteAgentHostHistory } from '../../providers/SiteAgentHostChatController'
 import { useSiteAgent } from '../../providers/site-agent-context'
 
