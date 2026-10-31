@@ -409,6 +409,10 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 
 ## Documents and knowledge
 
+- Spreadsheet live publication and legacy draft repair use
+  `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:spreadsheet-publication --filter=@nessie/knowledge --concurrency=2`.
+  Use an isolated migrated test database; see [spreadsheets](../standards/spreadsheets.md#publication-is-the-live-workbook).
+
 - Floating spreadsheet controls use local headless `@nessie/admin test:e2e:spreadsheet-shell`
   and local UI `node scripts/run-tests.mjs ui test/spreadsheet-pane.test.tsx` from `admin/`.
   `SPREADSHEET_EVIDENCE_DIR` keeps screenshots outside the checkout. The folder welcome
