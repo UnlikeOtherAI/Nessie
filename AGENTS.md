@@ -605,6 +605,7 @@ when one changes, the same turn updates it, not this section.
   make imports and large exports worker work. Agent resize sizes are pixels.
   Explicit number-format mutation and export delivery use the same shared
   spreadsheet boundaries; their focused proof is in the spreadsheet standard.
+  Live workbook publication, legacy draft repair and the `test:spreadsheet-publication` gate follow that same standard.
   Read [`docs/standards/spreadsheets.md`](docs/standards/spreadsheets.md)
   before writing code here.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a

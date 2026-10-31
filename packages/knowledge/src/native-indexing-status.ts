@@ -220,9 +220,8 @@ const stateFromChunks = (
  *   every spreadsheet in the building as "Not indexed — unsupported" — and the
  *   text it would have been judging is not in the attachment anyway.
  * - `documentState` gates on `status === 'published'`, because a document is
- *   chunked on publish. Nothing publishes a spreadsheet: it stays `draft` and
- *   is searchable regardless, so that arm would report "Not indexed — draft"
- *   about a page whose chunks are embedded.
+ *   chunked on publish. A spreadsheet is always published and its latest
+ *   snapshot is indexed directly, so it does not wait for a publication act.
  *
  * What is left is the part both share: the chunks of the newest saved version.
  * Search is honestly stale between versions (docs/standards/spreadsheets.md →
@@ -334,12 +333,10 @@ export const indexingStatesFor = async (
           publishedVersionIds.push(page.publishedVersionId)
         }
         continue
-      // Both are judged on their newest version rather than a published one: a
-      // file has no draft state, and nothing publishes a spreadsheet. They part
-      // company at the state function — see `spreadsheetState`.
+      // Files and live spreadsheets index their newest saved version without
+      // a separate publication step. Their indexing pipelines differ; see
+      // `spreadsheetState` for the workbook projection path.
       case 'file':
-      // A spreadsheet is judged on its latest saved version, like a file node
-      // — there is no `publishedVersionId` on this kind at all.
       case 'spreadsheet':
         considered.push(page)
         latestForPageIds.push(page.id)

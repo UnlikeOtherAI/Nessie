@@ -57,6 +57,26 @@ snapshots use the same scope check and still reject another team's attribution.
 Each uploaded CSV creates its own spreadsheet in the selected folder and keeps
 its original file attachment.
 
+## Publication is the live workbook
+
+Spreadsheets, including CSV/TSV/XLSX imports, are published from creation. They
+have no separate draft or Publish action: human and agent edits already change
+the same live workbook. Import progress still reports parsing separately; a
+published state does not mean parsing has finished. Every durable workbook
+snapshot atomically updates the published-version pointer through the existing
+version writer. Metadata edits keep the page published. Save version records a
+recovery point, not a publication request.
+
+The migration repairs existing non-deleted draft spreadsheets with a workbook
+head, using that head's saved version when present. It leaves archived pages,
+ordinary documents, access grants and version disclosure unchanged. An empty
+workbook can be published without a saved snapshot and still reports unsaved
+indexing state. Existing version-created/indexed events remain the notification
+path; this does not manufacture human publication approvals.
+
+Verify through `test:spreadsheet-publication` on `@nessie/knowledge` with
+`DATABASE_URL` exported, including import, snapshots, metadata and migration.
+
 ## One write door, one lock, one order
 
 `sheet_export` stores its generated attachment for the run's effective requester,
