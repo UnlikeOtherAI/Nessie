@@ -598,16 +598,10 @@ when one changes, the same turn updates it, not this section.
   rather than a rewrite.
   Read [`docs/standards/live-document-streaming.md`](docs/standards/live-document-streaming.md)
   before writing code here.
-- **Spreadsheets.** One write door under a per-page lock assigns the `seq` that
-  is the only order; evaluation is paused around every apply; `toBytes()` is
-  not byte-stable, so identity is the canonical projection and never the bytes;
-  and an engine bump is a data migration, because two uncatchable Rust aborts
-  make imports and large exports worker work. Agent resize sizes are pixels.
-  Explicit number-format mutation and export delivery use the same shared
-  spreadsheet boundaries; their focused proof is in the spreadsheet standard.
-  Live workbook publication, legacy draft repair and the `test:spreadsheet-publication` gate follow that same standard.
-  Read [`docs/standards/spreadsheets.md`](docs/standards/spreadsheets.md)
-  before writing code here.
+- **Spreadsheets.** Per-page locking, canonical identity, engine migrations,
+  worker import/export, agent resize/format/export, live publication and the
+  `test:spreadsheet-publication` gate follow [the spreadsheet standard](docs/standards/spreadsheets.md).
+  Read it before writing code here.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
   transport onto servers the reviewed policy names, never a capability of their
   own; only a server's name travels, so its launch spec stays on the host and
