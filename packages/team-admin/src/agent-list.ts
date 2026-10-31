@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 
@@ -111,7 +111,7 @@ export const buildAgentEntitlementWhere = (
     AND: [buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) })],
     deletedAt: null,
     organizationId,
-    siteAgentInstallation: { is: null },
+    siteAgentInstallation: conversableSiteAgentFilter(),
     OR: visibilityFilters,
   }
 }

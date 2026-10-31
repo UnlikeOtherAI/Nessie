@@ -5,6 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { updateAgentAvatar, updateAgentRecord } from '@nessie/team-admin'
+import { agentHoldsExplicitBuiltin, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
 
 import {
   createSiteAgentInstallation,
@@ -69,6 +70,25 @@ dbTest('draft installations own distinct team agents through retry, edits and de
     assert.equal(edited.instructions, 'Confirm the saved draft receipt.')
     assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: first.agentId } })).systemPrompt,
       edited.instructions)
+
+    const enabled = await updateSiteAgentInstallation(prisma, firstActor, first.id, {
+      name: 'Your Guy', conversationEnabled: true,
+    })
+    assert.equal(enabled.agentId, first.agentId, 'ordinary chat uses the existing website agent')
+    assert.equal(enabled.conversationEnabled, true)
+    const namedAgent = await prisma.agent.findUniqueOrThrow({ where: { id: first.agentId } })
+    assert.equal(namedAgent.name, 'Your Guy')
+    assert.equal(agentHoldsExplicitBuiltin(namedAgent, BROWSER_OPEN_TOOL_ID), false,
+      'normal conversations and direct MCP tools do not implicitly grant a browser')
+    const renamed = await updateAgentRecord(prisma, first.agentId, {
+      organizationId, teamId: firstTeam.id, userId,
+    }, { organizationId, name: 'Your Guy renamed' })
+    assert.equal(renamed?.id, first.agentId, 'explicit opt-in admits ordinary agent settings')
+    await updateSiteAgentInstallation(prisma, firstActor, first.id, { instructions: 'Public setup notes only.' })
+    const afterSetupEdit = await prisma.agent.findUniqueOrThrow({ where: { id: first.agentId } })
+    assert.equal(afterSetupEdit.name, 'Your Guy renamed', 'unchanged setup fields cannot undo a normal agent rename')
+    assert.equal(afterSetupEdit.systemPrompt, edited.instructions,
+      'setup edits never overwrite an opted-in agent’s private instructions')
 
     await deleteSiteAgentInstallation(prisma, firstActor, first.id)
     assert.equal(await findSiteAgentInstallation(prisma, firstActor, first.id), null)

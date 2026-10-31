@@ -5,10 +5,14 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./page-tools": {
+      "types": "./src/page-tool-descriptors.ts",
+      "default": "./dist/page-tool-descriptors.js"
+    }
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.contract.json",
     "lint": "eslint src test --max-warnings 0",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",

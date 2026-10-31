@@ -74,6 +74,37 @@ connects each client is in [connecting MCP clients](../connecting-mcp-clients.md
   revoke any of them. The personal list stays self-only: a credential list is a
   list of live footholds, not general reading.
 
+## Website tools while the person is offline
+
+The separately approved `website_tools` scope exposes the registered Site Agent's
+nine native WebMCP page tools as `nessie_site_<page-tool-name>`. `nessie_site_tools_describe`
+returns their shared argument schemas; `nessie_site_session_list` lists active hosted
+browsers the approving person may control in the selected team. The scope starts
+unticked in Settings → Security → Paired agents. It can read and operate a signed-in
+website, including destructive page actions, but grants neither a browser nor a login.
+
+Open the hosted browser through the existing Browser surface or an agent's
+`browser_open` tool and its explicit browser grant. An agent can do this in a
+scheduled run without the person's local browser. The MCP adapter drives only a
+session the approving person could control in that same team; observable team
+sessions do not become controllable. A human control lease pauses MCP input.
+Expired sessions must be opened again through the existing browser lifecycle.
+The adapter does not provision a second browser or copy cookies.
+
+Each call names the installation's public id and browser session id. It rechecks
+registration, opt-in, agent access and browser authority under the existing control
+lock, attaches only the owner's selected tab, and invokes a fixed SDK entry point
+on the installation's exact origin. No caller-provided JavaScript, selector, CDP
+method, provider URL or browser credential is accepted. Disconnected or ambiguous
+writes return an unknown outcome without automatic replay. `page_inspect` discovers
+custom page capabilities; `page_tool_execute` runs their observed ref and fingerprint
+through the same SDK authorization and validation used by WebMCP. Screenshot bytes
+remain a chat-only preview and are absent from both WebMCP and these MCP tools.
+
+The business MCP endpoints supplied by a host remain independently scoped server
+APIs, suitable for scheduled reads without any browser. Hosted page tools complement
+them when the operation is an actual page control rather than a server capability.
+
 ## Two ways in, one decision
 
 A program reaches the same decision by one of two standard grants, and both

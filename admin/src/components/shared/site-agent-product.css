@@ -23,12 +23,12 @@ main[data-presentation="product"] {
   font-weight: 600;
   color: var(--tx);
 }
-[data-presentation="product"] [data-site-agent-message] > p {
+[data-presentation="product"] [data-site-agent-message] > [data-site-agent-message-body] {
   border-radius: .75rem;
   background: var(--panel-soft);
   color: var(--tx);
 }
-[data-presentation="product"] [data-site-agent-message="user"] > p {
+[data-presentation="product"] [data-site-agent-message="user"] > [data-site-agent-message-body] {
   background: color-mix(in srgb, var(--tx) 6%, var(--panel));
 }
 [data-presentation="product"] form {
@@ -66,4 +66,12 @@ main[data-presentation="product"] {
   border-radius: 50%;
   background: var(--tx);
   color: var(--panel);
+}
+
+[data-site-agent-message-body] > .admin-message-markdown {
+  color: inherit;
+}
+
+[data-site-agent-message="user"] .admin-message-markdown :is(h1, h2, h3, h4, h5, h6, a, blockquote) {
+  color: inherit;
 }

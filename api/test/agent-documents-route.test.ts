@@ -32,7 +32,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
   // A soft-deleted agent is invisible to everybody, including its owner: the
   // row survives for audit history and nothing else.
   deletedAt: null,
-  siteAgentInstallation: { is: null },
+  siteAgentInstallation: { isNot: { conversationEnabled: false } },
   AND: [
     { teamId },
     {
@@ -60,7 +60,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
       ],
     },
     {
-      siteAgentInstallation: { is: null },
+      siteAgentInstallation: { isNot: { conversationEnabled: false } },
       OR: [
         { visibility: 'team' },
         {
@@ -189,7 +189,8 @@ const makeApp = (input: {
   }
   const audienceRow = {
     id: agentId, organizationId, teamId, systemManaged: input.systemManaged ?? false,
-    deletedAt: null, siteAgentInstallation: input.installationOwned ? { id: 'installation-1' } : null,
+    deletedAt: null, siteAgentInstallation: input.installationOwned
+      ? { id: 'installation-1', conversationEnabled: false } : null,
     visibility: 'team', ownerUserId: userId, ownerMembership: { deactivatedAt: null }, parentAgentId: null,
     bindings: [{ channel: { organizationId, projectId, teamId, visibility: 'public', systemChannelType: null,
       project: { id: projectId, teamId, organizationId, teams: [] }, members: [] } }],

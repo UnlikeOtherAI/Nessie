@@ -47,5 +47,8 @@
   "hostAuthorize": "Autorizar visitantes del producto",
   "hostDisable": "Desactivar visitantes del producto",
   "hostReauthorize": "Es necesario renovar la autorización. Accede como administrador y vuelve a autorizar a los visitantes.",
-  "hostUnavailable": "No se pudo comprobar la autorización. Inténtalo de nuevo en breve."
+  "hostUnavailable": "No se pudo comprobar la autorización. Inténtalo de nuevo en breve.",
+  "conversationEnabled": "Disponible en Nessie",
+  "conversationHelp": "Los miembros del equipo pueden hablar con este agente en Nessie y asignarle herramientas o tareas programadas. Los visitantes del sitio solo reciben ayuda con la página.",
+  "openAgent": "Abrir agente"
 }

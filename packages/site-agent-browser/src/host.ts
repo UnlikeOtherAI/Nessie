@@ -1,3 +1,4 @@
+import { createSitePageMcp, type SitePageMcp } from './page-mcp.js'
 import { createHostResources, type SiteAgentHostResourceAdapter } from './resource-host.js'
 import { createHostChat, type SiteAgentPagePresentation } from './chat-host.js'
 import type { SiteAgentChatCommand, SiteAgentChatResult, SiteAgentChatState } from './chat-contract.js'
@@ -32,6 +33,8 @@ export type SiteAgentHostOptions = {
   onState?: (state: 'loading' | 'waiting' | 'ready' | 'closed' | 'refused' | 'disposed') => void
 }
 export type SiteAgentHostHandle = {
+  /** Browser-local tools; server transports must prove their own caller and browser ownership. */
+  mcp: SitePageMcp
   open: () => void; close: () => void; dispose: () => void; notifyRoute: () => void
   setResourcePresenter: (adapter: SiteAgentHostResourceAdapter | undefined) => void
   chat: (command: SiteAgentChatCommand) => Promise<SiteAgentChatResult>
@@ -330,7 +333,9 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     capabilityRegistrations.add(unregister)
     return () => { if (capabilityRegistrations.delete(unregister)) unregister() }
   }
-  return { open, close, dispose, notifyRoute: retire, get frame() { return frame }, ready, registerCapabilities,
+  return { mcp: createSitePageMcp({ installationId: options.installationId, origin: document.location.origin,
+      tools, lifetime: lifetime.signal, available: () => Boolean(configuration) && !disposed }),
+    open, close, dispose, notifyRoute: retire, get frame() { return frame }, ready, registerCapabilities,
     setResourcePresenter: (adapter) => { if (!disposed) resources.setAdapter(adapter) },
     chat: chat.command, subscribe: chat.subscribe, setPagePresentation: chat.setPagePresentation }
 }

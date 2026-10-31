@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, conversableSiteAgentFilter } from '@nessie/db'
 
 import type { AgentRecord } from '@nessie/schemas'
 import {
@@ -40,7 +40,7 @@ export const bindAgentToChannel = async (
         organizationId: input.organizationId,
         // Installation agents are reached only through their scoped site surface.
         // A guessed ID must not bind one into an ordinary team channel.
-        siteAgentInstallation: { is: null },
+        siteAgentInstallation: conversableSiteAgentFilter(),
       },
       select: {
         agentKind: true,

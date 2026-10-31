@@ -2,19 +2,21 @@ import React, { createContext, useContext, useMemo, type ComponentProps, type Re
 import { useTranslation } from 'react-i18next'
 import Markdown, { type Components, type ExtraProps } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { normalizeMessageMarkdown } from '../../../lib/message-markdown'
-import { AuthedAttachmentImage, isInlineAttachmentSrc } from '../../shared/AuthedAttachmentImage'
-import { ExpandableTable } from '../../shared/ExpandableTable'
-import { ProposedTeamDiagram } from '../../shared/TeamDiagram'
+import { normalizeMessageMarkdown } from '../../lib/message-markdown'
+import { AuthedAttachmentImage, isInlineAttachmentSrc } from './AuthedAttachmentImage'
+import { ExpandableTable } from './ExpandableTable'
+import { ProposedTeamDiagram } from './TeamDiagram'
 
 const MarkdownStreamingContext = createContext(false)
+const MarkdownDiagramsContext = createContext(true)
 
 // Stable component identity keeps the last complete diagram while streaming
 // changes the code text or switches the message's pending state.
 const MessageCodeBlock = ({ children, node, ...props }: ComponentProps<'pre'> & ExtraProps) => {
   const streaming = useContext(MarkdownStreamingContext)
+  const diagrams = useContext(MarkdownDiagramsContext)
   const code = node?.children[0]
-  if (code?.type === 'element' && code.tagName === 'code'
+  if (diagrams && code?.type === 'element' && code.tagName === 'code'
     && Array.isArray(code.properties.className) && code.properties.className.includes('language-mermaid')) {
     const source = code.children.filter((child) => child.type === 'text').map((child) => child.value).join('')
     return <ProposedTeamDiagram pending={streaming} source={source} />
@@ -43,6 +45,8 @@ interface MessageMarkdownProps {
    * images remain usable even when external image requests are refused.
    */
   resolveAttachmentImages?: boolean
+  /** A site chat has no authority to create diagrams in a Nessie team. */
+  renderDiagrams?: boolean
   renderInlineText: (text: string) => ReactNode
 }
 
@@ -79,6 +83,7 @@ export const MessageMarkdown = ({
   allowRemoteImages = false,
   children,
   resolveAttachmentImages = true,
+  renderDiagrams = true,
   renderImage,
   renderLink,
   renderInlineText,
@@ -175,11 +180,13 @@ export const MessageMarkdown = ({
 
   return (
     <div className="admin-message-markdown">
+      <MarkdownDiagramsContext.Provider value={renderDiagrams}>
       <MarkdownStreamingContext.Provider value={streaming}>
         <Markdown components={components} remarkPlugins={[remarkGfm]}>
           {normalizeMessageMarkdown(children)}
         </Markdown>
       </MarkdownStreamingContext.Provider>
+      </MarkdownDiagramsContext.Provider>
     </div>
   )
 }
