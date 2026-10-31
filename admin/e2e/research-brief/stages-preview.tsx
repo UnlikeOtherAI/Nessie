@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChatCardShell } from '../../src/components/features/channels/ChatCardShell'
+import { ChatCardShell } from '../../src/components/shared/ChatCardShell'
 import { StreamingMarkdown } from '../../src/components/features/channels/StreamingMarkdown'
 import { ResearchStages, type ResearchStage } from '../../src/components/features/deep-water/ResearchStages'
 import { Pill } from '../../src/components/primitives/Pill'
