@@ -1,4 +1,5 @@
 import type { PresentedAgentCardBlock } from '@nessie/schemas'
+import { AgentCardSummaryBlock } from '../../shared/AgentCardSummaryBlock'
 import { useId } from 'react'
 import { fieldErrorAria, renderFieldError } from '../../shared/FormFieldError'
 import { useTranslation } from 'react-i18next'
@@ -145,35 +146,12 @@ const settledValueText = (
  * the text/fields/chips/link renderers, which is precisely the per-arrangement
  * duplication the one-renderer rule exists to prevent.
  */
-export const CardStaticBlock = ({ block, plain = false }: {
-  plain?: boolean
+const CardStaticBlock = ({ block }: {
   block: Extract<PresentedAgentCardBlock, { type: 'text' | 'fields' | 'chips' | 'details' | 'image' | 'link' }>
 }) => {
-  if (block.type === 'text') {
-    if (plain) return <p className="agent-card-text whitespace-pre-wrap">{block.markdown}</p>
-    return <AgentCardProse className="agent-card-text" markdown={block.markdown} />
-  }
-  if (block.type === 'fields') {
-    return (
-      <dl className="agent-card-fields">
-        {block.items.map((item) => (
-          <div className="contents" key={item.label}>
-            <dt>{item.label}</dt>
-            <dd>{item.value}</dd>
-          </div>
-        ))}
-      </dl>
-    )
-  }
-  if (block.type === 'chips') {
-    return (
-      <div className="agent-card-chips">
-        {block.label ? <span className="agent-card-chips-label">{block.label}</span> : null}
-        <ul>
-          {block.items.map((item) => <li key={item}>{item}</li>)}
-        </ul>
-      </div>
-    )
+  if (block.type === 'text' || block.type === 'fields' || block.type === 'chips') {
+    return <AgentCardSummaryBlock block={block} renderText={(markdown) =>
+      <AgentCardProse className="agent-card-text" markdown={markdown} />} />
   }
   if (block.type === 'details') {
     // Native <details>, closed on load: it is keyboard- and screen-reader-
@@ -185,7 +163,7 @@ export const CardStaticBlock = ({ block, plain = false }: {
         <summary onClick={(event) => event.stopPropagation()}>{block.summary}</summary>
         <div className="agent-card-details-body">
           {block.blocks.map((nested, nestedIndex) => (
-            <CardStaticBlock block={nested} plain={plain} key={`${nested.type}-${nestedIndex}`} />
+            <CardStaticBlock block={nested} key={`${nested.type}-${nestedIndex}`} />
           ))}
         </div>
       </details>

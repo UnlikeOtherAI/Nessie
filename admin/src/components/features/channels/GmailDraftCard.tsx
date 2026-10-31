@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useState, type ReactNode } from 'react'
 import { Pill } from '../../primitives/Pill'
 import { useGmailDraft, type GmailDraftView } from '../../../facades/gmail/hooks'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 
 /**
  * The email draft card.
