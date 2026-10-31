@@ -96,7 +96,7 @@ export const toPublishedBar = (
 export const pageHeaderPresentation = (actions: PageHeaderAction[] = []) => ({
   customActions: actions.filter((action): action is Extract<PageHeaderAction, { kind: 'custom' }> => action.kind === 'custom'),
   presentation: Object.fromEntries(actions.map((action, order) => [action.id, {
-    compact: action.compact, trailing: action.trailing, fixedWidth: action.fixedWidth,
+    buttonRef: action.buttonRef, compact: action.compact, trailing: action.trailing, fixedWidth: action.fixedWidth,
     menuStyle: action.kind === 'menu' ? action.menuStyle : undefined, order,
   }])),
 })

@@ -371,6 +371,14 @@ Bumping the pin, in order:
 
 ## The UI: wrap, do not fork
 
+CSV imports and workbooks use the documents' shared floating bottom action bar,
+including its responsive More menu. Sort, filter, find, history, export and the
+phone formatting toggle use labelled icons; fullscreen and Save version retain
+visible text. Find and filter keep live button anchors for their popovers.
+The grid reserves bottom space so the bar does not cover sheet tabs. Find steps
+by matched cell coordinates, so presence updates cannot reselect the same match
+in a render loop.
+
 - **Nothing in the repo modifies the library.** All three IronCalc packages are
   plain version references (`@ironcalc/workbook` 0.8.3, `@ironcalc/wasm` 0.8.4,
   `@ironcalc/nodejs` 0.8.3), there is no `patches/` directory and no
