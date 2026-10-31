@@ -2,6 +2,7 @@ import type { SiteAgentFrameTransport } from '@nessie/site-agent-browser'
 import { SiteAgentHostResourceCard } from './SiteAgentHostResourceCard'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../primitives/icons'
 import { useSiteAgentHostHistory } from '../../providers/SiteAgentHostChatController'
 import { useSiteAgent } from '../../providers/site-agent-context'
 
@@ -158,7 +159,7 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName, pres
           {t('siteAgent.stop')}
         </button> : <button className="admin-button admin-button-primary min-h-11 min-w-20" disabled={!draft.trim() || agent.canSend === false} type="submit">
           {presentation === 'product' ? <><span className="sr-only">{t('siteAgent.send')}</span>
-            <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m5 12 7-7 7 7M12 5v14" /></svg></> : t('siteAgent.send')}
+            <Icon name="arrowUp" size="lg" /></> : t('siteAgent.send')}
         </button>}
       </div>
     </form>
