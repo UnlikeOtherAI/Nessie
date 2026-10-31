@@ -34,6 +34,7 @@ export const executeSiteCommand = async (
   signal?: AbortSignal,
   current: () => boolean = () => true,
   allowNavigation?: (destination: URL) => boolean,
+  allowActivation?: (element: Element) => boolean,
 ): Promise<SiteAgentResult> => {
   if (command.kind === 'inspect') {
     return { status: 'observed', value: await observer.inspect(command.limit, signal) }
@@ -43,6 +44,7 @@ export const executeSiteCommand = async (
   if (command.kind === 'click') {
     const element = observer.resolve(command.ref)
     if (!element || !(element instanceof HTMLElement)) return { status: 'failed', error: 'stale_target' }
+    if (allowActivation && !allowActivation(element)) return { status: 'failed', error: 'activation_forbidden' }
     if (element instanceof HTMLInputElement && element.type === 'file') {
       return { status: 'unsupported', error: 'file_input' }
     }
@@ -78,6 +80,7 @@ export const executeSiteCommand = async (
       if (link && allowNavigation && !allowNavigation(new URL(link.getAttribute('href')!, document.baseURI))) {
         return { status: 'unsupported', error: 'navigation_forbidden' }
       }
+      if (allowActivation && !allowActivation(element)) return { status: 'failed', error: 'activation_forbidden' }
       if (gesture === 'context') dispatch('contextmenu', 0)
       else {
         // A primary command is semantic activation, like HTMLElement.click().
