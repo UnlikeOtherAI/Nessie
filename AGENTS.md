@@ -442,11 +442,9 @@ when one changes, the same turn updates it, not this section.
   a scope; and pairing itself is governed by the settings cascade and visible to
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
-  both reach one consent decision. Registered website WebMCP tools also run through
-  hosted browsers under the separately granted `website_tools` scope; local browser
-  presence is not authority. Every tool declares its `effect` and a
-  `title`; `https://nessie.works/mcp` is a proxied alias the API names back as
-  the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
+  both reach one consent decision. Tools declare `effect`, `title` and external reach;
+  `website_tools` separately gates hosted page tools. `https://nessie.works/mcp` is a
+  proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is
   [connecting MCP clients](docs/connecting-mcp-clients.md), and the directory

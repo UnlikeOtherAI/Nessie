@@ -260,3 +260,10 @@ and wrong-team refusal against PostgreSQL. The admin Markdown render tests cover
 GFM plus inert HTML, images and diagram fences. Run these through the repository's
 Turbo dependency/test gate with a dedicated migrated database; hosted-provider and
 signed-in website journeys remain separate evidence.
+
+The focused chat gate is `test:ui:your-guy` on `@nessie/admin` through Turbo.
+For matching desktop/phone before-and-after render evidence, set
+`YOUR_GUY_EVIDENCE_DIR` outside the worktree and run the admin's
+`test:e2e:your-guy` command (`--before` on the actual base with the identical
+fixture). It covers Markdown, inert images and HTML, wide output, expanded
+tables, setup opt-in and its agent doorway, plus the optional website MCP scope.
