@@ -246,9 +246,15 @@ export const stopHostTurn = async (deps: Deps, actor: AuthorizedActionContext, i
   turnId: string; instanceId: string; status: 'stopped' | 'interrupted'
 }) => {
   const scope = await scopeFor(deps, actor)
-  await deps.prisma.siteAgentHostTurn.updateMany({ where: { id: input.turnId, conversation: scope,
-    instanceId: input.instanceId, sessionRef: actor.actionContext.sessionId, status: 'running' },
-  data: { status: input.status } })
+  // Serialize cancellation with answer publication and action claims.
+  await deps.prisma.$transaction(async (tx) => {
+    const where = { id: input.turnId, conversation: scope, instanceId: input.instanceId,
+      sessionRef: actor.actionContext.sessionId, status: 'running' }
+    const turn = await tx.siteAgentHostTurn.findFirst({ where })
+    if (!turn) return
+    await ownedConversation(tx, scope, turn.conversationId)
+    await tx.siteAgentHostTurn.updateMany({ where, data: { status: input.status } })
+  })
   return { stopped: true }
 }
 
