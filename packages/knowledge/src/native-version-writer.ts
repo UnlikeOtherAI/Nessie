@@ -221,7 +221,12 @@ export const addFileVersion = async (
       })
       await tx.knowledgePage.update({
         where: { id: input.pageId },
-        data: { openVersionId: intent === 'autosave' ? version.id : null },
+        data: {
+          openVersionId: intent === 'autosave' ? version.id : null,
+          // A workbook snapshot seals the already-live content; it is not
+          // a human publication approval or a change to disclosure grants.
+          ...(page.kind === 'spreadsheet' ? { status: 'published', publishedVersionId: version.id } : {}),
+        },
       })
       await indexVersionChunks(tx, options, page, version, input.inferenceOrigin)
       await announceVersionCreated(tx, options, page, version)
@@ -357,7 +362,8 @@ export const updatePage = async (
         ...(written || publishes ? {
           // An owner's autosave keeps a published page published; its newer
           // head waits for the sealing save to publish it.
-          status: publishes || (publishOnSave && intent === 'autosave') ? 'published' as const : 'draft' as const,
+          status: existing.kind === 'spreadsheet' || publishes || (publishOnSave && intent === 'autosave')
+            ? 'published' as const : 'draft' as const,
           ...(publishes ? { publishedVersionId: settledVersionId } : {}),
         } : {}),
         ...(intent === 'autosave' && written ? { openVersionId: written.id } : {}),

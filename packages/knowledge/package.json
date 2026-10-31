@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:spreadsheet-publication": "node --test --test-concurrency=1 --import tsx test/spreadsheet-publication.test.ts test/spreadsheet-documents.test.ts test/spreadsheet-versions.test.ts test/provider-version-writer.test.ts",
     "test:agent-document-home": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/agent-core-source-recovery.test.ts test/provisioning.test.ts",
     "test:document-workflow": "node --test --test-concurrency=1 --import tsx test/indexing-status.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx test/spreadsheet-person-displays.test.ts test/spreadsheet-versions.test.ts test/spreadsheet-inference-origin.test.ts",
