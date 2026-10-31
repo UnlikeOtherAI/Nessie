@@ -28,8 +28,10 @@ The Site Agent route catalog and chat contract in
 `packages/schemas/src/site-agent-{routes,chat}.ts` belong to the API and admin;
 `packages/schemas/src/landing-teams.ts` belongs to the API and public website.
 These browser-only contracts skip native packaging and edge publication. The native-input
-regression gate checks that no desktop or executor source consumes these
-contracts; adding such a consumer requires removing its exclusion.
+regression gate checks their actual exported identifiers and import paths in
+native sources and runtime dependencies. A consumer of those contracts requires
+removing its exclusion. Backend helper names alone do not imply a dependency on
+the browser contracts.
 
 Native CI and automatic Windows releases share `scripts/native-build-inputs.mjs`.
 The Turbo comparison accepts its commented JSON syntax and compares only build
