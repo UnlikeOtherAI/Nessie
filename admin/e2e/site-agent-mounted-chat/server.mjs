@@ -74,6 +74,7 @@ export const startMountedChatFixture=async()=>{
         if(method==='turns/round'){
           if(scenario==='inference-error'){reply(response,null,503);return}
           const {page}=body.input
+          if(running.mode==='card' && body.roundIndex>0) assert.ok(JSON.stringify(body.input.result).includes('host_resource'),JSON.stringify(body.input.result))
           let answer={reply:'The synthetic task is complete.',turnState:'complete'}
           if(running.mode==='dialog'){
             if(body.roundIndex===0)answer={reply:'Reading the page.',action:{name:'page_inspect',arguments:{}}}

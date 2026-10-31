@@ -2,8 +2,8 @@ import type { SiteAgentFrameTransport, SiteAgentHostResourceReference,
   SiteAgentHostResourcePresenter } from '@nessie/site-agent-browser'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CardStaticBlock } from '../features/channels/AgentCardBlocks'
-import { ChatCardShell } from '../features/channels/ChatCardShell'
+import { AgentCardSummaryBlock } from './AgentCardSummaryBlock'
+import { ChatCardShell } from './ChatCardShell'
 
 /** No ordinary Nessie card, attachment or human-account API is reachable from a product visitor's card. */
 export const SiteAgentHostResourceCard = ({ reference, transport }: {
@@ -43,7 +43,7 @@ export const SiteAgentHostResourceCard = ({ reference, transport }: {
   return <ChatCardShell testId="site-agent-host-resource-card">
     {presenter ? <>
       <div className="agent-card-blocks">{presenter.blocks.map((block,index)=>
-        <CardStaticBlock block={block} plain key={index} />)}</div>
+        <AgentCardSummaryBlock block={block} key={index} />)}</div>
       {presenter.action ? <button type="button" className="admin-button admin-button-secondary mt-3 min-h-11"
         disabled={opening} onClick={()=> {
           if(!transport?.resources) return
