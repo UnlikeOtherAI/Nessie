@@ -54,7 +54,8 @@ test('search pages a stable compact index without leaking other scopes or refere
   assert.equal(remaining.matchCount, 79)
   assert.ok(remaining.operations.every((entry: { id: string }) => entry.id !== 'tab_000'))
   const unavailable = catalog.execute({ action: 'search', capabilityId: 'unavailable', query: 'tab' })
-  assert.deepEqual(JSON.parse(unavailable.output).operations, [])
+  assert.equal(unavailable.success, false)
+  assert.equal(unavailable.selectionError?.reason, 'unknown_id')
   assert.equal(catalog.execute({ action: 'load', operationIds: ['tab_000'] }).success, false)
 })
 

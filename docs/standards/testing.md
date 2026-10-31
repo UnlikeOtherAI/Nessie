@@ -67,6 +67,11 @@ automated policies do not expand an agent's local task scope.
 
 ## How tests are invoked
 
+Campaign suites, provider argument capture, structural scoring, skill behavior,
+dispatch scope and bounded-worker acceptance use the
+[agent reliability focused gates](../testing/agent-reliability-focused-gates.md).
+They remain deterministic checks; paid readiness and live acceptance are separate.
+
 Server-Codex retirement uses `test:server-codex-retirement` through Turbo with
 filters for API, runtime and model-subscriptions. Export a dedicated migrated
 `DATABASE_URL` whose database name includes `chatgpt_retirement`, `TZ=UTC` and

@@ -116,7 +116,7 @@ export const clientsReplyRunRefusal = (
  */
 export const agentHoldsClientsChannel = (
   prisma: PrismaClient,
-  input: { organizationId: string; agentId: string },
+  input: { organizationId: string; teamId: string; agentId: string },
 ): Promise<boolean> => agentHasClientChannel(prisma, input)
 
 /**

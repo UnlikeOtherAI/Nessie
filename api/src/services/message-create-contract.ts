@@ -14,6 +14,9 @@ export type CreateThreadMessageResult =
       // second copy; the route replays the original response shape.
       kind: 'replayed'
       message: MessageWithReactions
+      // Re-derived from the committed message's own mention metadata so a lost
+      // first response can still offer its unbound-agent consent action.
+      pendingAgentInvites: { id: string; name: string }[]
     }
   | {
       kind: 'created'

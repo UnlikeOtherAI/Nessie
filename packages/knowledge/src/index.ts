@@ -21,7 +21,15 @@ export {
 } from './agent-skill-portable.js'
 export {
   PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill, authorizePublishedPlatformSkillVersion,
+  authorizePublishedPlatformSkillMetadata,
 } from './platform-skill-read.js'
+export {
+  formatPlatformSkillCatalogue, platformSkillCatalogueEntry, platformSkillCatalogueMetadataHash,
+} from './platform-skill-catalogue.js'
+export type {
+  PlatformSkillCatalogueEntry, PlatformSkillCatalogueDiscovery, PlatformSkillCatalogueMeta,
+  PlatformSkillCataloguePage, FormattedPlatformSkillCatalogue,
+} from './platform-skill-catalogue.js'
 export {
   getPlatformSkill, getPlatformSkillPage, listPlatformSkillCategories,
   listPlatformSkillPages, listPlatformSkillVersions,

@@ -368,5 +368,14 @@
   "transferProgress": "{{done}} sur {{total}}",
   "unarchive": "Extraire",
   "unarchiveDone": "Extrait dans « {{title}} »",
-  "unarchiveFailed": "Impossible d’extraire ce fichier."
+  "unarchiveFailed": "Impossible d’extraire ce fichier.",
+  "folderWelcomeDescription": "Ouvrez un fichier depuis la barre latérale ou ajoutez-en ici.",
+  "folderWelcomeReadOnly": "Vous pouvez consulter ce dossier, mais pas y ajouter de fichiers. Ouvrez un fichier depuis la barre latérale pour le lire.",
+  "folderWelcomeFormats": "Importez des fichiers de tout type. Les fichiers XLSX, CSV et TSV deviennent des feuilles de calcul modifiables.",
+  "folderWelcomeUpload": "Choisir des fichiers",
+  "folderWelcomeEmpty": "Déposez des fichiers ici ou sélectionnez-les sur votre appareil.",
+  "folderWelcomeEmptyReadOnly": "Vous pouvez consulter ce dossier, mais pas y ajouter de fichiers.",
+  "folderWelcomeTitle": "Aucun fichier pour le moment",
+  "folderWelcomeEmptyTouch": "Sélectionnez des fichiers sur votre appareil pour les ajouter à ce dossier.",
+  "folderWelcomeRelease": "Relâchez les fichiers pour les importer dans ce dossier."
 }

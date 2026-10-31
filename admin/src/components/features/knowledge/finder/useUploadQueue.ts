@@ -349,6 +349,7 @@ export const useUploadQueue = ({ driver, onNotice }: UseUploadQueueInput): Uploa
       } else {
         patch(entry.id, { kind: 'done', pageId: page.id })
         driverRef.current.invalidateSpace(entry.targetSpaceId)
+        request.onComplete?.()
       }
     } catch (error) {
       if (isUploadAborted(error)) {

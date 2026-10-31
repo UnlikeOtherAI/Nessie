@@ -3,6 +3,7 @@ import test from 'node:test'
 import { createHash, randomUUID } from 'node:crypto'
 import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
+import { platformSkillCatalogueMetadataHash } from '@nessie/knowledge'
 import { dispatchPlatformSkillTool } from './platform-skill-tools.js'
 import { resolveAgentTools } from './tool-policy.js'
 import { createRunToolCatalog } from './tool-catalog-adapter.js'
@@ -70,6 +71,7 @@ test('skill dispatch paginates summaries and stamps immutable public sources wit
   const context = { prisma, agentId: randomUUID(), consumedSources: sources,
     admittedSkillIds: [skillId] }
   const catalogue = await dispatchPlatformSkillTool('skills_list', {}, context, 'catalogue')!
+  const metadata = JSON.parse(catalogue.output).data[0]
   assert.equal(catalogueLimit, 11)
   assert.doesNotMatch(catalogue.output, /# Guide|references\/detail/)
   assert.doesNotMatch(catalogue.output, /repository|authors|notices/)
@@ -81,7 +83,9 @@ test('skill dispatch paginates summaries and stamps immutable public sources wit
   assert.deepEqual(result.references, ['references/detail.md'])
   assert.equal('source' in result, false)
   assert.deepEqual(sources.list(), [])
-  assert.deepEqual(sources.admittedVersions!(), [{ kind: 'platform_skill_version', id: versionId,
+  assert.deepEqual(sources.admittedVersions!(), [{ kind: 'platform_skill_release', id: skillId,
+    version: releaseId, hash: platformSkillCatalogueMetadataHash(metadata) },
+  { kind: 'platform_skill_version', id: versionId,
     version: releaseId, hash: createHash('sha256').update(body).digest('hex') }])
   const fullWindow = await dispatchPlatformSkillTool('skill_read', { skillId, limit: 20_000 }, context, 'read')!
   assert.equal(fullWindow.success, true); assert.ok(fullWindow.output.length < 32_000)

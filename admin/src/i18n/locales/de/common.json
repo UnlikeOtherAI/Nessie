@@ -5,6 +5,11 @@
     "actionFailed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
     "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
+    "agentMentionUnavailable": "Nachricht nicht gesendet. Dieser Agent ist in diesem Kanal nicht verfügbar. Entfernen Sie die Erwähnung oder wählen Sie einen anderen Agenten.",
+    "agentBindingPrivate": "Dieser Agent ist privat und kann keinem Kanal hinzugefügt werden.",
+    "agentBindingDifferentTeam": "Dieser Agent kann nur Kanälen seines eigenen Teams hinzugefügt werden.",
+    "agentBindingReadOnlyChannel": "Dieser Kanal nimmt nur Nachrichten von Administratoren an und kann keine Agenten enthalten.",
+    "channelReadOnly": "In diesem Kanal können nur Administratoren posten.",
     "accessUnavailable": "Dein Zugriff konnte gerade nicht geprüft werden. Versuche es in einem Moment erneut.",
     "serviceUnavailable": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es in einem Moment erneut."
   },
@@ -366,8 +371,9 @@
     "conflict": "Gerade von jemand anderem geändert"
   },
   "siteAgent": {
-    "tabs": "Hilfe und Chat",
-    "chat": "Chat",
+    "tabs": "Hilfe und Assistent",
+    "chat": "Assistent",
+    "pageAssistant": "Seitenassistent",
     "intro": "Was möchtest du tun?",
     "teaching": "Der Lernmodus ist aktiv. Anleitungen werden vor dem Speichern auf private Informationen geprüft.",
     "you": "Du",
@@ -395,7 +401,7 @@
     "signInExplanation": "Melde dich an, um den Chat zu nutzen.",
     "signingIn": "Anmeldung läuft…",
     "signIn": "Anmelden",
-    "connectionRefused": "Der Chat konnte keine Verbindung zu dieser Seite herstellen. Versuche es erneut.",
+    "connectionRefused": "Der Assistent konnte keine Verbindung zu dieser Seite herstellen.",
     "connecting": "Verbindung mit dieser Seite wird hergestellt…",
     "procedurePublished": "Anleitung des Website-Agenten veröffentlicht",
     "retry": "Erneut versuchen",

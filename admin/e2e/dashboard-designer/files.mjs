@@ -22,7 +22,7 @@ try {
   for (const width of [1280, 390]) {
     for (const personalAssistant of [false, true]) {
       const fixture = createDashboardFixture({ workspaceChannel: true, personalAssistant })
-      const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+      const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390, locale: 'en-GB' })
       await context.addInitScript(() => {
         localStorage.setItem('nessie.admin.token', 'dashboard-eval')
         localStorage.setItem('nessie.theme.choice', 'nebula')
@@ -35,20 +35,28 @@ try {
       const errors = []
       page.on('pageerror', (error) => errors.push(String(error)))
       await page.goto(`${ADMIN_URL}/channels/${ids.channel}?tab=files`, { waitUntil: 'domcontentloaded' })
-      const scope = page.locator('aside').filter({ hasText: 'Scope' }).last()
-      await scope.waitFor()
+      const before = process.env.NESSIE_FILES_MODE === 'before'
+      const panel = before
+        ? page.locator('aside').filter({ hasText: 'Scope' }).last()
+        : page.getByRole('heading', { name: 'File browsing isn’t available yet' })
+      await panel.waitFor()
       await waitForStackSettled(page)
-        await page.evaluate(() => document.fonts.ready)
-      assert.ok(await scope.innerText())
-      if (process.env.NESSIE_FILES_MODE !== 'before') {
-        assert.equal(await scope.locator('dl dt').count(), 2)
-        assert.equal(await scope.locator('.record-list-frame').count(), 0)
-      }
-      await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${width}-${personalAssistant ? 'private-assistant' : 'channel'}-files.png`) })
-      if (width === 390) {
-        await scope.evaluate((element) => element.scrollIntoView({ block: 'center' }))
-        await page.screenshot({ animations: 'disabled', caret: 'hide',
-          path: resolve(output, `${width}-${personalAssistant ? 'private-assistant' : 'channel'}-files-scope.png`) })
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ animations: 'disabled', caret: 'hide',
+        path: resolve(output, `${width}-${personalAssistant ? 'private-assistant' : 'channel'}-files.png`) })
+      if (!before) {
+        assert.equal(await page.getByText('Upload backend next', { exact: true }).count(), 0)
+        assert.equal(await page.getByText('Scope', { exact: true }).count(), 0)
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+        const action = page.getByRole('button', { name: 'View messages', exact: true })
+        if (width === 390) {
+          const bounds = await action.boundingBox()
+          assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44)
+        }
+        await action.focus()
+        await action.press('Enter')
+        await page.waitForURL((url) => url.searchParams.get('tab') !== 'files')
+        assert.equal(await page.getByRole('heading', { name: 'File browsing isn’t available yet' }).count(), 0)
       }
       assert.deepEqual(errors, [])
       await context.close()

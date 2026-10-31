@@ -149,15 +149,15 @@ try {
       return file
     }
     if (!before) {
-      const doorway = page.getByRole('button', { name: screen.help ? 'Help and chat' : 'Chat', exact: true })
+      const doorway = page.getByRole('button', { name: 'Assistant', exact: true })
       await doorway.or(page.getByRole('button', { name: 'More page actions', exact: true })).first().waitFor()
     }
     await shot('closed')
     if (before) {
-      let oldAction = page.getByRole('button', { name: 'Help and chat', exact: true }).first()
+      let oldAction = page.getByRole('button', { name: 'Assistant', exact: true }).first()
       if (!await oldAction.count() && await page.getByRole('button', { name: 'More page actions', exact: true }).count()) {
         await page.getByRole('button', { name: 'More page actions', exact: true }).first().click()
-        const menuAction = page.getByRole('menuitem', { name: 'Help and chat', exact: true })
+        const menuAction = page.getByRole('menuitem', { name: 'Assistant', exact: true })
         if (await menuAction.count()) { await shot('overflow'); oldAction = menuAction }
         else await page.keyboard.press('Escape')
       }
@@ -167,14 +167,14 @@ try {
         const rail = page.getByTestId('help-rail').filter({ visible: true })
         await rail.waitFor()
         await shot('open')
-        await rail.getByRole('tab', { name: 'Chat', exact: true }).click()
-        await rail.getByRole('tab', { name: 'Chat', exact: true, selected: true }).waitFor()
+        await rail.getByRole('tab', { name: 'Assistant', exact: true }).click()
+        await rail.getByRole('tab', { name: 'Assistant', exact: true, selected: true }).waitFor()
         await chatReady()
         await shot('chat')
       }
     } else {
       assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1, 'One owning screen title')
-      const label = screen.help ? 'Help and chat' : 'Chat'
+      const label = 'Assistant'
       let action = page.getByRole('button', { name: label, exact: true })
       if (!await action.count()) {
         await page.getByRole('button', { name: 'More page actions', exact: true }).first().click()
@@ -201,8 +201,8 @@ try {
       if (!screen.help) await chatReady()
       await shot('open')
       if (screen.help) {
-        await rail.getByRole('tab', { name: 'Chat', exact: true }).click()
-        await rail.getByRole('tab', { name: 'Chat', exact: true, selected: true }).waitFor()
+        await rail.getByRole('tab', { name: 'Assistant', exact: true }).click()
+        await rail.getByRole('tab', { name: 'Assistant', exact: true, selected: true }).waitFor()
         await chatReady()
         await shot('chat')
         await rail.getByRole('tab', { name: 'Help', exact: true }).click()

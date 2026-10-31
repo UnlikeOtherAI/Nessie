@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:agent-mentions": "node scripts/run-tests.mjs unit test/form-errors.test.ts test/channel-composer-invite-buttons.test.ts",
     "test:e2e:agent-memories": "node e2e/agent-setup/memories.mjs",
     "test:document-workflow": "node scripts/run-tests.mjs unit test/indexing-copy.test.ts test/query-key-invariants.test.ts",
     "test:product-usage": "node scripts/run-tests.mjs unit test/product-usage.test.ts test/product-usage-browser.test.ts test/entry-document-csp.test.ts",
@@ -265,6 +266,7 @@
     "test:e2e:billing-region": "node e2e/billing-region/run.mjs",
     "test:e2e:billing-region-creation": "node e2e/billing-region/create-organisation.mjs",
     "test:e2e:billing-region-credits": "node e2e/billing-region/credits.mjs",
+    "test:e2e:agent-mentions": "node e2e/agent-mentions/run.mjs",
     "test:e2e:composer-send-recovery": "node e2e/composer-send-recovery/run.mjs",
     "test:e2e:billing-recovery": "node e2e/billing-recovery/run.mjs",
     "test:e2e:sms-credit-recovery": "node e2e/billing-recovery/sms.mjs",
@@ -277,6 +279,7 @@
     "test:e2e:goals": "node e2e/goals/run.mjs",
     "test:document-recovery": "node --test --test-concurrency=1 --import tsx test/document-stream-restricted.test.ts test/knowledge-page-deep-link.test.ts test/navigation-redirect-route.test.ts test/navigation-surfaces-total.test.ts test/knowledge-root-directory.test.ts",
     "test:e2e:document-recovery": "node e2e/document-recovery/run.mjs",
+    "test:e2e:docs-folder-welcome": "node e2e/docs-folder-welcome/run.mjs",
     "test:e2e:document-reader": "node e2e/document-reader/run.mjs",
     "test:e2e:agent-core-restore": "node --import tsx e2e/agent-core-restore/run.mjs",
     "test:e2e:agent-document-names": "node --import tsx e2e/agent-document-names/run.mjs",
@@ -324,7 +327,8 @@
     "test:live-directory": "node scripts/run-tests.mjs unit test/live-directory.test.ts test/person-directory.test.ts test/knowledge-directory.test.ts test/clients-directory.test.ts test/task-identity-directory.test.ts test/spreadsheet-directory.test.ts test/spreadsheet-live.test.ts",
     "test:e2e:clients-directory": "node e2e/clients-directory/run.mjs",
     "test:e2e:helper-availability": "node e2e/help-header/availability.mjs",
-    "test:tool-groups": "node scripts/run-tests.mjs unit test/tool-group-evaluation-webmcp.test.ts"
+    "test:tool-groups": "node scripts/run-tests.mjs unit test/tool-group-evaluation-webmcp.test.ts",
+    "test:e2e:login-hierarchy": "node e2e/login-hierarchy/verify.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

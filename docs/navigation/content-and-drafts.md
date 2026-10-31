@@ -371,8 +371,10 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   (`messages_thread_id_client_message_id_key`; NULLs are distinct in
   PostgreSQL, so every message posted without one is unaffected). A retry
   carrying a key the thread already holds returns **200** with that message and
-  no `pendingAgentInvites`, rather than the **201** of a fresh post — the
-  attachments, alerts, push and orchestration of the first attempt are not
+  re-derives any pending agent invitations from the committed message's stored
+  mention metadata and current channel eligibility. A lost first response can
+  therefore still show the explicit invitation action; retry never binds or
+  wakes the agent. Attachments, alerts and push from the first attempt are not
   replayed. Two attempts racing past the pre-check are resolved by the unique
   index and the loser replays the winner. The admin composers mint one key per
   unsent draft, keep it while the attempt is unresolved, and mint a fresh one

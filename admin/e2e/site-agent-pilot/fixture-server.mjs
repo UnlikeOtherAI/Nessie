@@ -39,7 +39,7 @@ export const startSiteAgentFixture = async ({ entries = FIXTURE_ENTRIES } = {}) 
     const entry = entries.includes('frame') ? 'frame' : entries[0] === 'pilot' ? 'index' : entries[0]
     const health = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/${entry}.html`)
     const html = await health.text()
-    if (health.status !== 200 || !html.includes('/assets/') || html.includes('/@vite/client')) {
+    if (health.status !== 200 || !html.includes('/admin-assets/') || html.includes('/@vite/client')) {
       throw new Error('The source fixture preview did not return its expected compiled HTML')
     }
     return { output: () => log.join('\n'), close: () => vite.close() }

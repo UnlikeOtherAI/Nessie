@@ -17,6 +17,7 @@ import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { websiteChatAnswerSpaceIds } from './knowledge-website-chat-scope.js'
 import { encodeClientsReplyToken } from '@nessie/team-admin'
+import { resolveRunTeamId } from './access.js'
 
 /*
  * Reading Clients conversations for an agent
@@ -63,6 +64,7 @@ const customerName = (
 export const agentClientChannels = async (context: BuiltinToolRuntimeContext): Promise<AgentClientChannel[]> => {
   const candidates = await listAgentClientChannels(context.prisma, {
     organizationId: context.channel.organizationId,
+    teamId: resolveRunTeamId(context),
     agentId: context.agentId,
   })
   const binding = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE

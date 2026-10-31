@@ -79,7 +79,8 @@ export const loadSiteAgentAuthority = async (input: {
     || team.project.organization.externalOrgId !== identity.organizationId) {
     throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'The selected team is no longer available.')
   }
-  const live = await (input.authorize ?? authorizeUoaRequest)(identity.organizationId, identity)
+  const live = await (input.authorize ?? authorizeUoaRequest)(identity.organizationId, identity,
+    { assuranceResolver: input.humanAuthority?.assuranceResolver })
   if (live.status === 'unavailable') {
     throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Team access could not be verified. Please retry.')
   }

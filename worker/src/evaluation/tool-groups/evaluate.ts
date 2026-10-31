@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 import type { InvocationRecord } from '@nessie/runtime'
-import { CASES } from './cases.js'
+import { CASES, type GroupCase } from './cases.js'
 import { probeGroup, type ProbeInference } from './probe.js'
-import { TOOL_GROUP_EVALUATION_SETTINGS, validateToolGroupTrialSelector,
-  type ToolGroupTrialSelector } from './manifest.js'
+import { getToolGroupEvaluationManifest, validateToolGroupTrialSelectorForBank,
+  type ToolGroupEvaluationManifest, type ToolGroupEvaluationSettings, type ToolGroupTrialSelector } from './manifest.js'
 
 export type ToolGroupInvocationReceipt = Omit<InvocationRecord, 'metadata'>
 export type ToolGroupProviderFailure = { name: string; statusCode?: number; providerCode?: string }
@@ -20,7 +20,7 @@ export type ToolGroupTrialResult = Omit<Awaited<ReturnType<typeof probeGroup>>, 
   configuredModel: string
   caseBankHash: string
   catalogueHash: string
-  requestedSettings: typeof TOOL_GROUP_EVALUATION_SETTINGS
+  requestedSettings: ToolGroupEvaluationSettings
   invocations: ToolGroupInvocationReceipt[]
   fullWorkerLoop: 'NOT_RUN'
   realHandlerExecution: 'NOT_RUN'
@@ -51,21 +51,25 @@ const failedReceipt = (error: unknown): ToolGroupInvocationReceipt[] => {
  * recordEvent must persist before resolving; any journal failure fences further inference.
  * The injected inference function supplies fresh authority, billing, usage and no-retry transport.
  */
-export const evaluateToolGroupTrial = async (input: {
+export type ToolGroupTrialEvaluationInput = {
   selector: ToolGroupTrialSelector
   executionId: string
   infer: ProbeInference
   recordEvent: (event: ToolGroupInferenceEvent) => Promise<void>
-}): Promise<ToolGroupTrialResult> => {
-  const trial = validateToolGroupTrialSelector(input.selector)
+}
+export const createToolGroupTrialEvaluator = (definition: {
+  bank: ToolGroupEvaluationManifest; cases: readonly GroupCase[]
+}) => async (input: ToolGroupTrialEvaluationInput): Promise<ToolGroupTrialResult> => {
+  const trial = validateToolGroupTrialSelectorForBank(definition.bank, input.selector)
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.executionId)) {
     throw new Error('A server-owned persisted execution UUID is required.')
   }
   if (typeof input.infer !== 'function' || typeof input.recordEvent !== 'function') {
     throw new Error('An authorized inference adapter and durable event journal are required.')
   }
-  const scenario = CASES.find(row => row.id === trial.caseId)!
+  const scenario = definition.cases.find(row => row.id === trial.caseId)!
   const variant = scenario.variants.find(row => row.id === trial.variantId)!
+  const settings = definition.bank.settings
   let turn = 0
   let journalFailed = false
   let journalFailure: unknown
@@ -78,7 +82,7 @@ export const evaluateToolGroupTrial = async (input: {
     }
   }
   const result = await probeGroup({ scenario, variant, expectedModel: trial.profile.modelName,
-    maxTurns: TOOL_GROUP_EVALUATION_SETTINGS.maxTurns, infer: async request => {
+    fixtureSetup: trial.fixtureSetup, settings, infer: async request => {
       turn += 1
       const namespace = `${input.executionId}:${trial.trialId}:${turn}`
       const requestId = `tool-group-${createHash('sha256').update(namespace).digest('hex')}`
@@ -98,7 +102,10 @@ export const evaluateToolGroupTrial = async (input: {
   return { ...result, selector: { ...input.selector }, executionId: input.executionId,
     configuredService: trial.profile.serviceId,
     configuredModel: trial.profile.modelName, caseBankHash: trial.caseBankHash, catalogueHash: trial.catalogueHash,
-    requestedSettings: TOOL_GROUP_EVALUATION_SETTINGS,
+    requestedSettings: structuredClone(settings),
     invocations: [...result.invocations.map(receipt), ...failedInvocations],
     fullWorkerLoop: 'NOT_RUN', realHandlerExecution: 'NOT_RUN', providerWireExposure: 'NOT_CAPTURED' }
 }
+export const evaluateToolGroupTrial = createToolGroupTrialEvaluator({
+  bank: getToolGroupEvaluationManifest(), cases: CASES,
+})

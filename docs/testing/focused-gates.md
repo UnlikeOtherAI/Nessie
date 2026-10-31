@@ -334,7 +334,7 @@ UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
-The team switcher's avatar sources — the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL — use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
+The team switcher's shared public image version, selected/inactive/loading-card consistency and explicit upload relay use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
 
 Session renewal refusal classification is covered by the `@nessie/client-core` Turbo `test` gate, with `DATABASE_URL` exported; the local tenant-handoff journey covers the renewal cases in headless Chromium.
 
@@ -408,6 +408,8 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 `DATABASE_URL` exported; the shared signup machinery stays under `test:newsletter`.
 
 ## Documents and knowledge
+
+- Selected-folder guidance, illustrated empty states and uploads use the local headless `@nessie/admin test:e2e:docs-folder-welcome` journey. Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout; see [folder welcome](../plans/2026-09-16-documents-finder-ui/uploads-and-indexing.md#selected-folder-welcome). Shared `EmptyState` composition also uses local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts` from `admin/`.
 
 - Agent memory placement uses local headless `@nessie/admin test:e2e:agent-memories`
   with external `AGENT_MEMORY_EVIDENCE`; `AGENT_MEMORY_PHASE=before` captures
@@ -512,6 +514,8 @@ the journey starts the source-based API and Vite server from its own checkout.
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](../standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](../standards/localization.md) and [conversation verification](conversation-actions.md).
+
+- Structured global-agent mentions and channel invitations use `test:agent-mentions` through Turbo on API and Admin with an exclusive migrated `DATABASE_URL`; the local headless `@nessie/admin test:e2e:agent-mentions` journey checks consent, exact binding destination and trigger, typed refusal handling, draft preservation and the non-admin next step at desktop and phone widths. See [agent-channel binding](../standards/agent-channel-binding.md#mentions-and-consent).
 
 - Instance announcement dismissal and desktop title-bar hit targets follow [announcements](../announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
 - The News editor's blank-title rejection uses the local headless `node admin/e2e/news-validation/run.mjs` fixture; it checks field ARIA and blocks writes without requiring a database.
@@ -642,7 +646,8 @@ Rebuild the worker after this gate; see [file storage](../standards/file-storage
 
 Received chat, mail and Clients file pills share the local headless
 `@nessie/admin test:e2e:attachment-viewer` journey for touch activation, inert
-text/code, PDF zoom/pages and header downloads; see [received file viewers](attachment-viewer.md).
+text/code, PDF zoom, stable long-document scrolling in Docs and attachments,
+and header downloads; see [received file viewers](attachment-viewer.md).
 Admin preview units use `test:chat-attachments`; existing transfer controls and
 preview lifetimes use local-only `test:ui:chat-attachments` through Turbo.
 
@@ -804,10 +809,12 @@ revision and final product revision. Existing default record rendering is
 covered by local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts`.
 Neither command runs in CI.
 
-Channel Files scope facts use `node e2e/dashboard-designer/files.mjs` from
+Channel Files availability and the View messages action use `node e2e/dashboard-designer/files.mjs` from
 `admin/`: shared channel and private-assistant routes at both widths. Set
 `NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
-records base markup without expecting the final semantic definition list.
+records the previous placeholder. The final journey checks the honest unavailable
+state, absence of the Scope card, keyboard message-tab navigation, phone overflow
+and a minimum 44px action target with touch emulation at 390px.
 
 ## Reply broadcast control
 
@@ -850,3 +857,28 @@ test:agent-document-home --filter=@nessie/knowledge --filter=@nessie/api
 encryption ring. Run the corresponding local headless
 `test:e2e:agent-document-names` for directory, Tree and instruction recovery
 evidence; see [browser suites](browser-suites.md).
+
+## Sign-in action hierarchy
+
+Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless
+with this worktree's free `NESSIE_ADMIN_PORT`. The isolated Vite fixture renders
+`SignInSurface`, `AppDownloads` and the showcase directly, without an API or
+production bundle. It captures English and Czech at 1280 and 390 pixels and
+checks Mac architecture choices, More, runtime errors and horizontal overflow.
+`LOGIN_HIERARCHY_SCREENSHOTS` selects the output directory; `CHROMIUM_PATH`
+selects an installed browser. This browser suite never runs in CI.
+For shared source changes also run Turbo lint/typecheck for
+`@nessie/sign-in-surface`, changed admin source ESLint and `pnpm lint:translations`.
+
+### Team rename from General settings
+
+Run `pnpm exec turbo run test:team-rename --filter=@nessie/api --concurrency=2`
+with `DATABASE_URL` exported. The two route suites cover the team profile and
+legacy project settings doorway, the signed upstream PUT and normalized name,
+provider refusals and outages, missing identity, selected-team isolation,
+organisation administration, unchanged names and ordinary local project edits.
+No admin rendering or native inputs change in this backend gate.
+
+The knowledge `test:live-directory` gate also covers spreadsheet inference
+provenance: separate CSV imports into project folders with nullable visibility
+team fields, worker completion, edits and snapshots, and foreign-team refusal.

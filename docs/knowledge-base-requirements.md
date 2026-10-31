@@ -546,7 +546,10 @@ example page (`example-page.ts`) is authored as HTML and demonstrates the editor
 
 Page bodies are stored as HTML. Editing uses a **TipTap** (ProseMirror) WYSIWYG —
 `RichTextEditor` (StarterKit + Placeholder; toolbar for bold/italic/headings/
-lists/quote/code/link). Rendering uses `RichTextContent`, a **read-only** TipTap
+lists/quote/code/link). The document toolbar stays at the top of the editor's
+scrolling viewport while the body scrolls, with an opaque themed background;
+its controls wrap on narrow screens. This applies to the shared document editor
+opened from Documents or a project's Docs tab. Rendering uses `RichTextContent`, a **read-only** TipTap
 instance: parsing through the ProseMirror schema drops scripts, event handlers and
 unknown tags, so stored HTML cannot execute as markup — the content never reaches
 the DOM as a raw HTML string, so no separate sanitizer is needed. Editor and

@@ -88,7 +88,7 @@ const PdfPage = ({ document, onError, pageNumber, scroller, title, width, zoom }
 
   return (
     <div
-      className="mx-auto bg-white shadow-[0_1px_3px_var(--scrim)]"
+      className="mx-auto shrink-0 bg-white shadow-[0_1px_3px_var(--scrim)]"
       data-pdf-page={pageNumber}
       ref={frameRef}
       style={size ? { height: `${size.height}px`, width: `${size.width}px` } : { height: '60vh', width: '100%' }}

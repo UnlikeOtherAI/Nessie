@@ -69,7 +69,7 @@ runDatabaseTest('a visitor\'s message wakes the agent, told only the folders tha
     assert.equal(context?.commsConversationId, visit.conversationId)
     // The agent's only channel is the website chat, and it still holds the Clients tools the six are drawn from.
     assert.equal(await agentHoldsClientsChannel(prisma, {
-      organizationId: fixture.organizationId, agentId: fixture.agentId,
+      organizationId: fixture.organizationId, agentId: fixture.agentId, teamId: fixture.teamId,
     }), true)
   })
 })
