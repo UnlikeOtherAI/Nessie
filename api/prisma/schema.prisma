@@ -4259,6 +4259,7 @@ model SiteAgentInstallation {
   name            String
   frontendOrigin  String   @map("frontend_origin")
   instructions    String   @default("") @db.Text
+  conversationEnabled Boolean @default(false) @map("conversation_enabled")
   state           String   @default("draft")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
@@ -12472,6 +12473,8 @@ enum AgentAccessScope {
   /// Messages a customer: replies and new email or SMS conversations. Never
   /// granted unless the person ticks it (docs/standards/paired-agents.md).
   clients_send
+  /// Drives registered site tools in an already-authorized hosted browser.
+  website_tools
 }
 
 enum AgentAuthorizationStatus {

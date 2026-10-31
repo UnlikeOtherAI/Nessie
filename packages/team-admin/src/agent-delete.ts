@@ -36,12 +36,12 @@ export const deleteAgent = async (
     select: {
       deletedAt: true, id: true, organizationId: true, ownerUserId: true,
       systemManaged: true, visibility: true,
-      siteAgentInstallation: { select: { id: true } },
+      siteAgentInstallation: { select: { id: true, conversationEnabled: true } },
     },
   })
   if (!agent || agent.deletedAt) return { kind: 'not_found' }
   if (agent.siteAgentInstallation?.id !== siteAgentInstallationId
-    && (agent.siteAgentInstallation || siteAgentInstallationId)) return { kind: 'not_found' }
+    && ((agent.siteAgentInstallation && !agent.siteAgentInstallation.conversationEnabled) || siteAgentInstallationId)) return { kind: 'not_found' }
   const authority = await resolveAgentEditAuthority(prisma, {
     organizationId: actorContext.tenant.organizationId,
     teamId: actorContext.tenant.teamId ?? null,

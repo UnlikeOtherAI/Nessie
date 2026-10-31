@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { knowledgePageSourcePolicyAgentIdsInTransaction,
+import { conversableSiteAgentFilter, knowledgePageSourcePolicyAgentIdsInTransaction,
   lockKnowledgeSourcePolicyAgentIdsInTransaction } from '@nessie/db'
 import { assertAgentFieldAuthority, AgentEditAuthorityError, type AgentEditActor } from '@nessie/runtime'
 import { CoreDocumentArchivedError, readActiveAgentCoreSources, type CoreDocumentRole } from './agent-core-documents.js'
@@ -15,7 +15,7 @@ export const restoreArchivedAgentCoreDocument = async (
     throw new AgentEditAuthorityError('AGENT_EDIT_NOT_ENTITLED', 'A person must explicitly restore this required file.')
   }
   const agentWhere = { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
-    siteAgentInstallation: { is: null } }
+    siteAgentInstallation: conversableSiteAgentFilter() }
   const initial = await prisma.agent.findFirst({ where: agentWhere })
   if (!initial) throw new KnowledgeConflictError('The agent is unavailable.')
   await assertAgentFieldAuthority(prisma, input.actor, initial, {})

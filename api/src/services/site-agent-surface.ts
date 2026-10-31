@@ -3,6 +3,7 @@ import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import type { SiteAgentPilotConfig } from './site-agent-pilot-config.js'
 
 type Installation = { id: string; publicId: string; frontendOrigin: string; name?: string
+  conversationEnabled?: boolean; agent?: { name: string }
   hostAuthorization?: { enabled: boolean } | null }
 export type SiteAgentSurfacePolicy = {
   config: { mode: 'local' | 'hosted' | 'selfHosted' }
@@ -15,7 +16,8 @@ export type SiteAgentSurfacePolicy = {
 export const findSiteAgentInstallation = (prisma: PrismaClient, selector: { id: string } | { publicId: string }) =>
   prisma.siteAgentInstallation.findFirst({ where: {
     ...selector, deletedAt: null, state: 'draft', agent: { deletedAt: null },
-  }, select: { id: true, publicId: true, frontendOrigin: true, name: true,
+  }, select: { id: true, publicId: true, frontendOrigin: true, name: true, conversationEnabled: true,
+    agent: { select: { name: true } },
     hostAuthorization: { select: { enabled: true } } } })
 
 /** Only the deployment-selected helper follows Nessie's own configured browser origins. */
@@ -40,7 +42,8 @@ export const siteAgentSurface = (policy: SiteAgentSurfacePolicy, installation: I
   if (!hostOrigin || !policy.siteAgentFrameOrigin) return null
   return { installation, config: { installationPublicId: installation.publicId, hostOrigin,
     frameOrigin: policy.siteAgentFrameOrigin, framePath: `/site-agent/embed/${installation.publicId}`,
-    ...(installation.hostAuthorization ? { hostIdentity: true, assistantName: installation.name } : {}) },
+    ...(installation.hostAuthorization ? { hostIdentity: true,
+      assistantName: installation.conversationEnabled ? installation.agent?.name : installation.name } : {}) },
   // The persisted registration still fences authority and observations. The
   // deployment's browser address is presentation, never a replacement owner.
   pilot: { installationId: installation.id, origin: installation.frontendOrigin },

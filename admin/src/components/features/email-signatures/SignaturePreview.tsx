@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { MessageMarkdown } from '../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { substituteSignature, type SignatureIdentity } from './signature-preview'
 
 /**
