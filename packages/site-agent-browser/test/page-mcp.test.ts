@@ -34,3 +34,22 @@ test('hosted MCP exposes every native page tool through the original executor', 
   assert.equal((await bridge.call('page_click', { ref: 'observed' })).status, 'failed')
   assert.equal(calls.length, 9, 'disposed or unavailable hosts cannot dispatch')
 })
+
+test('caller cancellation reaches an in-flight MCP executor and refuses later calls', async () => {
+  const caller = new AbortController()
+  let received: AbortSignal | undefined
+  let calls = 0
+  const bridge = createSitePageMcp({ installationId: 'site', origin: 'https://site.example',
+    lifetime: new AbortController().signal, available: () => true,
+    tools: { execute: async (_name, _args, signal) => {
+      calls++; received = signal
+      caller.abort()
+      return { status: signal?.aborted ? 'failed' : 'dispatched' }
+    } },
+  })
+  assert.equal((await bridge.call('page_click', { ref: 'one' }, caller.signal)).status, 'failed')
+  assert.equal(received?.aborted, true)
+  assert.deepEqual(await bridge.call('page_click', { ref: 'two' }, caller.signal),
+    { status: 'failed', error: 'cancelled' })
+  assert.equal(calls, 1)
+})

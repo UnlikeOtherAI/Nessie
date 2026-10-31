@@ -9,6 +9,7 @@ const tools = (): PageTools => ({
   inspect: async () => ({ status: 'observed' }),
   execute: async (name, input) => ({ status: 'observed', value: { name, input } }),
   invalidate: () => undefined,
+  resolveControl: () => null,
   dispose: () => undefined,
 })
 

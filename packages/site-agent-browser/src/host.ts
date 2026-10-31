@@ -1,4 +1,5 @@
 import { createSitePageMcp, type SitePageMcp } from './page-mcp.js'
+import { createLearningPage, type SiteLearningPage, type SiteLearningPolicy } from './learning-page.js'
 import { createHostResources, type SiteAgentHostResourceAdapter } from './resource-host.js'
 import { createHostChat, type SiteAgentPagePresentation } from './chat-host.js'
 import type { SiteAgentChatCommand, SiteAgentChatResult, SiteAgentChatState } from './chat-contract.js'
@@ -35,6 +36,7 @@ export type SiteAgentHostOptions = {
 export type SiteAgentHostHandle = {
   /** Browser-local tools; server transports must prove their own caller and browser ownership. */
   mcp: SitePageMcp
+  learning: (policy: SiteLearningPolicy) => SiteLearningPage
   open: () => void; close: () => void; dispose: () => void; notifyRoute: () => void
   setResourcePresenter: (adapter: SiteAgentHostResourceAdapter | undefined) => void
   chat: (command: SiteAgentChatCommand) => Promise<SiteAgentChatResult>
@@ -335,6 +337,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   }
   return { mcp: createSitePageMcp({ installationId: options.installationId, origin: document.location.origin,
       tools, lifetime: lifetime.signal, available: () => Boolean(configuration) && !disposed }),
+    learning: (policy) => createLearningPage(tools, policy, lifetime.signal),
     open, close, dispose, notifyRoute: retire, get frame() { return frame }, ready, registerCapabilities,
     setResourcePresenter: (adapter) => { if (!disposed) resources.setAdapter(adapter) },
     chat: chat.command, subscribe: chat.subscribe, setPagePresentation: chat.setPagePresentation }
