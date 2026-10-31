@@ -34,7 +34,7 @@ const requested: AgentAccessScope[] = ['boards_read', 'website_tools']
 const Permissions = () => {
   const [granted, setGranted] = useGrantedScopes(requested)
   return <main className="mx-auto max-w-xl p-5"><h1 className="mb-4 text-xl font-semibold">Connect a program</h1>
-    <PairingDecision clientName="Your Guy" credentialExpiresAt="2027-01-15T12:00:00Z"
+    <PairingDecision clientName="Website tools client" credentialExpiresAt="2027-01-15T12:00:00Z"
       requested={requested} granted={granted} onGrantedChange={setGranted}
       note="Review what this program may do before allowing access." />
   </main>
