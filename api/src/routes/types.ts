@@ -17,6 +17,7 @@ import type { DeepCrmAnnounceDeps, SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
+import type { SiteAgentDecisionClient } from '../services/site-agent-decision-client.js'
 import type { SiteAgentPilotConfig } from '../services/site-agent-pilot-config.js'
 
 export type RealtimeHub = Awaited<ReturnType<typeof createRealtimeHub>>
@@ -45,6 +46,7 @@ export type RouteDeps = ServerContext & {
   lifecycle: LifecycleState
   realtimeHub: RealtimeHub
   sharedModelClient: ModelClient | null
+  siteAgentDecisionClient?: SiteAgentDecisionClient | null
   messageMemoryCaptureConfig: CaptureConfig | null
   thoughtService: ThoughtService | null
   ledgerIdentity: LedgerIdentityService | null

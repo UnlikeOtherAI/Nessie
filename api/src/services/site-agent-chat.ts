@@ -9,6 +9,8 @@ import { checkBudget, isCreditsExhaustedError, isRequesterIdentityRefusal, Ledge
 import { loadSiteAgentAuthority, SiteAgentError } from './site-agent-authority.js'
 import { buildSiteAgentModelMessages } from './site-agent-model-contract.js'
 import { recordSiteAgentPage, requireSiteAgentObservation, requireSiteAgentRoute } from './site-agent-observations.js'
+import { buildSiteAgentModelTools } from './site-agent-model-tools.js'
+import type { SiteAgentDecisionClient } from './site-agent-decision-client.js'
 import type { SiteAgentPilotConfig } from './site-agent-pilot-config.js'
 import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
@@ -16,7 +18,8 @@ export type SiteAgentModelRefusal = 'provider' | 'schema' | 'action_shape' | 'ca
 export type SiteAgentChatDeps = {
   historyWarning?: 'uncertain_action'
   onModelRefusal?: (reason: SiteAgentModelRefusal) => void
-  prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatJson' | 'chatResult'> | null
+  prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatResult'> | null
+  siteAgentDecisionClient: SiteAgentDecisionClient | null
   ledgerIdentity: LedgerIdentityService | null
   pilot: SiteAgentPilotConfig | null; ledgerRouted: boolean
   humanAuthority?: HumanAuthorityAdmission
@@ -35,7 +38,7 @@ export const answerSiteAgent = async (
     requireSiteAgentRoute(step.fromRouteTemplate)
     requireSiteAgentRoute(step.toRouteTemplate)
   }
-  if (!deps.modelClient) throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Site assistance is unavailable.')
+  if (!deps.siteAgentDecisionClient) throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Site assistance is unavailable.')
   const authority = await loadSiteAgentAuthority({ ...deps, actor })
   const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: actor.actor.actorType === 'user' })
   if (budget.action === 'block') throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', budget.reason)
@@ -51,8 +54,11 @@ export const answerSiteAgent = async (
     }, orderBy: { createdAt: 'desc' }, take: 10, select: { text: true } }) : []
   let raw: unknown
   try {
-    raw = await deps.modelClient.chatJson(buildSiteAgentModelMessages(input,
-      procedures.map((procedure) => procedure.text), authority.canTeach, deps.historyWarning === 'uncertain_action'), { usage: authority.usage, maxTokens: 2_000 })
+    const decision = buildSiteAgentModelTools(input, authority.canTeach)
+    const result = await deps.siteAgentDecisionClient.decide(buildSiteAgentModelMessages(input,
+      procedures.map((procedure) => procedure.text), authority.canTeach, deps.historyWarning === 'uncertain_action'),
+    decision.tools, authority.usage)
+    raw = decision.answer(result.toolCalls, result.outputText, result.finishReason)
   } catch (error) {
     if (isCreditsExhaustedError(error) || isRequesterIdentityRefusal(error)
       || error instanceof LedgerIdentityError) throw error
