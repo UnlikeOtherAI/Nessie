@@ -35,6 +35,7 @@ import { createCommsContactAgentOperation } from './services/comms/contacts/agen
 import { createThoughtService } from './services/thoughts.js'
 import { createLocalInferenceRelayHub } from './services/local-inference-wake.js'
 import { runKnowledgeInferenceRequestContext } from './services/knowledge-inference-origin.js'
+import { createSiteAgentDecisionClient, type SiteAgentDecisionClient } from './services/site-agent-decision-client.js'
 import { recordModelUsage } from './services/model-usage-recorder.js'
 import {
   createApiCorsOptions,
@@ -89,6 +90,7 @@ export const buildApp = async (
     disconnectPrismaClient,
   } = serverContext
 
+  let siteAgentDecisionClient: SiteAgentDecisionClient | null = null
   let sharedModelClient: import('@nessie/runtime').ModelClient | null = null
   // Jev on the same Ledger route, for memory capture's extraction gate.
   let decisionClient: import('@nessie/runtime').DecisionModelClient | undefined
@@ -143,10 +145,6 @@ export const buildApp = async (
       },
       {
         embedding: config.embedding,
-        // No `tracker`: the API constructed a process-wide usage accumulator
-        // here and never read a byte of it (audit 1.12). `recordUsage` writes
-        // the durable ledger, which is the authority; the model client still
-        // keeps its own counters for the callers that read `client.usage`.
         recordUsage: (invocations, attribution) =>
           recordModelUsage(prisma, app.log, invocations, attribution),
         requestHeaders:
@@ -159,6 +157,12 @@ export const buildApp = async (
         systemComponent: 'api-model-service',
       },
     )
+    siteAgentDecisionClient = createSiteAgentDecisionClient({ ...config.model, apiKey: modelApiKey }, {
+      recordUsage: (invocations, attribution) => recordModelUsage(prisma, app.log, invocations, attribution),
+      requestHeaders: isLedgerEndpoint(config.model.baseUrl) && configuredLedgerIdentity
+        ? (attribution) => configuredLedgerIdentity.requestHeaders(attribution, { requireUoaIdentity: true })
+        : undefined,
+    })
     if (config.model.baseUrl && isLedgerEndpoint(config.model.baseUrl)) {
       decisionClient = createLedgerDecisionClient({
         baseUrl: config.model.baseUrl,
@@ -258,7 +262,6 @@ export const buildApp = async (
   // all used to run here, on every replica, before `listen()`; they now run once
   // per deploy from `pnpm --filter @nessie/api reconcile`
   // (docs/standards/horizontal-scaling/overview.md §5).
-
   app.decorateRequest('actorContext', null)
 
   // Root every Fastify request in its own async context before authentication.
@@ -267,21 +270,19 @@ export const buildApp = async (
   app.addHook('onRequest', (_request, _reply, done) => {
     runKnowledgeInferenceRequestContext(done)
   })
-
   // Ordering matters and is unchanged: the hub goes first (it stops the LISTEN
   // client before ending the pool it owns — the same pool `memoryPool` aliases,
   // so there is no second `end()` here), then Prisma disconnects.
   app.addHook('onClose', async () => {
+    siteAgentDecisionClient?.close()
     await localInferenceRelay.close()
     await realtimeHub.close()
     await disconnectPrismaClient()
   })
-
   registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter,
     authorizeUoaRequest: (organizationId, identity, deps) => authorizeUoaRequest(organizationId, identity,
       { ...deps, assuranceResolver: uoaAssuranceResolver }) })
   registerAccountSlotGuard(app)
-
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
   // over the shared `RouteDeps` (server context + buildApp-local resources),
   // replacing the implicit closures these handlers used while inlined here.
@@ -320,7 +321,7 @@ export const buildApp = async (
     uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: { assuranceResolver: uoaAssuranceResolver } }),
     lifecycle,
     realtimeHub,
-    sharedModelClient,
+    sharedModelClient, siteAgentDecisionClient,
     decisionClient,
     siteAgentPilot: resolveSiteAgentPilotConfig({
       installationId: config.integrations.siteAgentPilotInstallationId, mode: config.mode,

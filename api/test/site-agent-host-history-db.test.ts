@@ -103,8 +103,8 @@ dbTest('stopping a turn fences an in-flight answer before any action can be clai
     let entered!: () => void, finish!: () => void
     const started = new Promise<void>((resolve) => { entered=resolve })
     const waiting = new Promise<void>((resolve) => { finish=resolve })
-    const deps = { ...f.deps, modelClient:{ ...f.deps.modelClient!,
-      chatJson:async <T>() => { entered(); await waiting; return {reply:'Do not dispatch.',action:{name:'page_click',arguments:{ref:'r1'}}} as T },
+    const deps = { ...f.deps, siteAgentDecisionClient:{ ...f.deps.siteAgentDecisionClient!,
+      decide:async () => { entered(); await waiting; return {outputText:'',toolCalls:[{toolCallId:randomUUID(),toolName:'page_click',arguments:{ref:'r1'}}]} },
     } }
     const answering = answerHostTurnRound(deps,actor,{turnId:accepted.turnId,roundIndex:0,input:inputFor(f,instanceId)})
     await started
@@ -124,10 +124,10 @@ dbTest('a changed page abandons only that inference round and continues with a f
     const accepted = await startHostTurn(f.deps,actor,{clientTurnId:randomUUID(),instanceId,text:'Continue after navigation.'})
     const input = inputFor(f,instanceId), nextEpoch = randomUUID()
     const authority = await loadSiteAgentAuthority({...f.deps,actor})
-    const deps = {...f.deps,modelClient:{...f.deps.modelClient!,chatJson:async <T>() => {
+    const deps = {...f.deps,siteAgentDecisionClient:{...f.deps.siteAgentDecisionClient!,decide:async () => {
       await recordSiteAgentPage(f.prisma,{installationId:f.installation.id,scope:authority.scope,
         page:{epoch:nextEpoch,instanceId,routeTemplate:'/'}})
-      return {reply:'',action:{name:'page_click',arguments:{ref:'r1'}}} as T
+      return {outputText:'',toolCalls:[{toolCallId:randomUUID(),toolName:'page_click',arguments:{ref:'r1'}}]}
     }}}
     await assert.rejects(answerHostTurnRound(deps,actor,{turnId:accepted.turnId,roundIndex:0,input}),{code:'SITE_AGENT_ROUND_ABANDONED'})
     assert.equal((await f.prisma.siteAgentHostTurn.findUniqueOrThrow({where:{id:accepted.turnId}})).status,'running')

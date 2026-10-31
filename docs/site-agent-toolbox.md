@@ -32,7 +32,7 @@ current-page inference; a separate team specialist remains future scope.
 | Human identity and team | UOA SSO and live entitlements | Keep the stable subject and selected team; no parallel user table or role source |
 | Agent record and removal | `@nessie/team-admin` `createAgentRecord` / `deleteAgent` | Draft creation and removal use these shared paths |
 | Ordinary agent reach | `@nessie/db` visibility and `@nessie/runtime` access | Exclude installation-owned rows from generic reads and writes |
-| Current-page inference | Signed `ModelClient`, UOA admission and Ledger | One shared interactive service; no worker knowledge or general tool context |
+| Current-page inference | Signed `InferenceService`, UOA admission and Ledger | One shared interactive service; no worker knowledge or general tool context |
 | Browser execution | `@nessie/site-agent-browser` WebMCP and restricted DOM driver | One SDK for the standalone script and Nessie; document and page fences |
 | Inference billing | UOA credits and Ledger | Exact consumer-team provenance; UOA selects the responsible billing account |
 | Future subscription | UOA recurring add-ons | UOA must own per-resource subscription, trial, invoice and proration authority |
@@ -180,6 +180,16 @@ or worker tool catalogue. Sixty turns/reviews per session and installation share
 a ten-minute server quota. Successful dispatch is never reported as proof that
 a business change committed.
 
+The model selects exactly one native function: a listed page gesture, an invocation-local
+`native_N` capability selector, or `finish_turn`. Capability input schemas are sent once
+as function parameters. The server binds native selectors to the submitted current
+capability reference and fingerprint; the model never supplies that metadata. Unknown,
+multiple, truncated, mixed-text or malformed decisions fail before a browser claim.
+`finish_turn` accepts only a reply, completion/input state and an optional teacher
+procedure. It cannot smuggle an action. The normal inference transport, fresh UOA
+signing and durable usage sink apply; the output limit stays 2,000 tokens. There is
+no JSON repair or second inference retry after an invalid decision.
+
 The model receives conversation messages with their actual human/assistant roles,
 plus an explicit latest human goal and the current page/tool outcome. Earlier
 human messages from a task awaiting input can resolve a follow-up or supply a
@@ -199,9 +209,9 @@ field or registered editor advertises that operation. Blur never moves focus to
 another control. A fill-only request can finish after a dispatched fill without
 another action. Neither fill nor blur proves persistence, and failed or unknown
 outcomes do not prove completion.
-When an entitled teacher requests reusable current-page guidance, the JSON answer
+When an entitled teacher requests reusable current-page guidance, `finish_turn`
 places generic steps in `procedureCandidate` and conversational explanation in
-`reply`. An optional `action` is a separate closed tool call. Proposals do not
+`reply`. Browser actions are separate function decisions. Proposals do not
 publish themselves; **Save procedure** remains the explicit reviewed write.
 
 Each session may hold sixteen active document instances; expired own-session

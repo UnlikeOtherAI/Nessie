@@ -28,6 +28,7 @@ dbTest('a helper registered before the address move admits canonical and tenant 
     const deps: Parameters<typeof registerSiteAgentEmbedRoutes>[1] = {
       prisma: f.prisma, siteAgentPilot: { installationId: f.installation.id, origin: canonical },
       siteAgentFrameOrigin: canonical, teamHostBaseDomain: 'example.test',
+      siteAgentDecisionClient: f.deps.siteAgentDecisionClient,
       sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentEmbedRoutes>[1]['sharedModelClient'],
       ledgerIdentity: f.deps.ledgerIdentity, decisionClient: f.decisionClient,
       config: { mode: 'hosted', api: {}, model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' } } as
@@ -275,7 +276,8 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
   let requestActor = f.actors[0]!
   try {
     const routeDeps: Parameters<typeof registerSiteAgentPilotRoutes>[1] = {
-      prisma: f.prisma, sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentPilotRoutes>[1]['sharedModelClient'],
+      prisma: f.prisma, siteAgentDecisionClient: f.deps.siteAgentDecisionClient,
+      sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentPilotRoutes>[1]['sharedModelClient'],
       ledgerIdentity: f.deps.ledgerIdentity, decisionClient: f.decisionClient, siteAgentPilot: f.deps.pilot,
       config: { mode: 'local', api: {},
         model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' },
@@ -306,7 +308,7 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     assert.equal(teacher.canTeach, true)
     assert.equal(teacher.procedureCandidate, 'Use the New agent control.')
     assert.equal(teacher.reply, 'Open the visible control.')
-    assert.deepEqual(teacher.action, { name: 'page_click', arguments: { ref: 'r1' } })
+    assert.equal(teacher.action, undefined)
     const modelMessages = f.modelCalls.at(-1)!.messages
     assert.deepEqual(modelMessages.slice(1, -1), turn.messages)
     const context = JSON.parse(modelMessages.at(-1)!.content)
@@ -383,6 +385,7 @@ dbTest('drop-in bootstrap admits one registered origin and frame calls reuse con
     await app.register(cors, createApiCorsOptions({ allowedOrigins: new Set([ORIGIN]), mode: 'hosted' }))
     const deps: Parameters<typeof registerSiteAgentEmbedRoutes>[1] = {
       prisma: f.prisma,
+      siteAgentDecisionClient: f.deps.siteAgentDecisionClient,
       sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentEmbedRoutes>[1]['sharedModelClient'],
       ledgerIdentity: f.deps.ledgerIdentity, decisionClient: f.decisionClient, siteAgentFrameOrigin: ORIGIN,
       config: { mode: 'hosted', api: {},
