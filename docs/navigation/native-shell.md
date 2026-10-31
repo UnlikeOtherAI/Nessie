@@ -654,3 +654,7 @@ The existing full-refresh path preserves the acknowledged destination and
 notification queue. Recovery is a transport state of that frame, not a route
 or navigation stack of its own. See [mobile connection recovery](../running-the-apps/mobile.md#connection-recovery)
 for the lifecycle and local headless verification.
+
+Web action presentation may carry a button ref for an anchored popover. This stays
+in the web renderer and never enters the published screen-bar descriptor; floating
+spreadsheet controls use it for Find and Filter.

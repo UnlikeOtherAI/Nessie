@@ -415,6 +415,9 @@ export const DocumentsFinder = ({
           <FinderFolderHost
             emptyContent={single && selectedSpaceId ? (drop) => <FinderFolderWelcome empty folderName={level.title}
               dropActive={drop.active} dropCount={drop.count}
+              onCreateFolder={spaceCanWrite ? () => openNewFolderIn(level.key) : undefined}
+              onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(level.parentPageId) : undefined}
+              onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(level.parentPageId) : undefined}
               onUpload={spaceCanWrite ? () => uploads.openPicker({
                 parentPageId: level.parentPageId, spaceId: selectedSpaceId,
               }) : undefined} /> : undefined}
@@ -501,6 +504,9 @@ export const DocumentsFinder = ({
             folderContent={selectedSpaceId && activeLevel ? <FinderFolderLanding canWrite={spaceCanWrite}
               empty={(activeParentPageId ? knowledge.childrenOf(activeParentPageId) : knowledge.rootPages).length === 0}
               folderName={activeLevel.title} target={{ parentPageId: activeParentPageId, spaceId: selectedSpaceId }}
+              onCreateFolder={spaceCanWrite ? () => openNewFolderIn(activeLevel.key) : undefined}
+              onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(activeParentPageId) : undefined}
+              onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(activeParentPageId) : undefined}
               uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
             virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,

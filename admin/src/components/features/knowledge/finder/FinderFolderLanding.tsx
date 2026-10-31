@@ -1,15 +1,17 @@
-import { FinderFolderWelcome } from './FinderFolderWelcome'
+import { FinderFolderWelcome, type FinderFolderWelcomeProps } from './FinderFolderWelcome'
 import { useColumnFileDrop } from './useColumnFileDrop'
 import type { FinderUploads } from './UploadQueue'
 import type { UploadTarget } from './useUploadQueue'
 
-export const FinderFolderLanding = ({ canWrite, empty, folderName, target, uploads }: {
+export const FinderFolderLanding = ({
+  canWrite, empty, folderName, target, uploads, onCreateFolder, onCreateDocument, onCreateSpreadsheet,
+}: {
   canWrite: boolean
   empty: boolean
   folderName: string
   target: UploadTarget
   uploads: FinderUploads
-}) => {
+} & Pick<FinderFolderWelcomeProps, 'onCreateFolder' | 'onCreateDocument' | 'onCreateSpreadsheet'>) => {
   const { columnProps } = useColumnFileDrop({
     canWrite, columnTitle: folderName, enqueue: uploads.queue.enqueue,
     onRefused: uploads.notice, target, titleOf: () => undefined,
@@ -19,6 +21,7 @@ export const FinderFolderLanding = ({ canWrite, empty, folderName, target, uploa
       data-testid="finder-folder-landing">
       <FinderFolderWelcome dropActive={columnProps.fileDropActive} dropCount={columnProps.fileDropCount}
         empty={empty} folderName={folderName}
+        onCreateFolder={onCreateFolder} onCreateDocument={onCreateDocument} onCreateSpreadsheet={onCreateSpreadsheet}
         onUpload={canWrite ? () => uploads.openPicker(target) : undefined} />
     </div>
   )

@@ -314,3 +314,8 @@ access, the New menu, ordinary PDF/XLS uploads, drop destination,
 spreadsheet-import destination and the project Docs doorway. It uses synthetic
 HTTP responses; it does not retest server storage or spreadsheet conversion.
 Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout for screenshots.
+
+The selected-folder welcome also offers New folder, New document and New
+spreadsheet below Upload. They reuse the Finder creation flows with the displayed
+folder as parent, on desktop and in empty phone folders. Read-only folders show
+none of these write actions.
