@@ -1,19 +1,25 @@
-import { useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import type { SiteAgentFrameTransport } from '@nessie/site-agent-browser'
+import { SiteAgentHostResourceCard } from './SiteAgentHostResourceCard'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import './site-agent-product.css'
+import { useSiteAgentHostHistory } from '../../providers/SiteAgentHostChatController'
 import { useSiteAgent } from '../../providers/site-agent-context'
 
 /** One transcript and composer for the protected embed and Nessie's own drawer. */
-export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName }: {
-  assistantName?: string; creditRecovery?: ReactNode; onReconnect?: () => void
+export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName, presentation, hostTransport }: {
+  hostTransport?: SiteAgentFrameTransport; presentation?: 'product'; assistantName?: string; creditRecovery?: ReactNode; onReconnect?: () => void
 }) => {
   const { t } = useTranslation('common')
   const agent = useSiteAgent()
+  const history = useSiteAgentHostHistory()
   const messageId = useId()
   const transcript = useRef<HTMLDivElement>(null)
   const composer = useRef<HTMLTextAreaElement>(null)
   const following = useRef(true)
   const [draft, setDraft] = useState('')
   const [hasNewMessages, setHasNewMessages] = useState(false)
+  useLayoutEffect(() => { setDraft('') }, [history?.conversationId])
   const messages = agent?.messages
   const busy = agent?.busy
   const candidate = agent?.procedureCandidate
@@ -27,16 +33,26 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName }: {
     if (message) setDraft(message.content)
   }, [failure, messages])
 
-  const latest = () => {
+  const readLatest=history?.readLatest
+  const latest = useCallback(() => {
     const node = transcript.current
     if (node) node.scrollTop = node.scrollHeight
     following.current = true
     setHasNewMessages(false)
-  }
+    readLatest?.()
+  },[readLatest])
+  useEffect(()=>{
+    const visible=()=>{
+      if(following.current && document.visibilityState==='visible') requestAnimationFrame(latest)
+    }
+    const unsubscribe=hostTransport?.subscribeVisibility(visible)
+    document.addEventListener('visibilitychange',visible)
+    return()=>{unsubscribe?.();document.removeEventListener('visibilitychange',visible)}
+  },[hostTransport,latest])
   useLayoutEffect(() => {
     if (following.current) latest()
     else setHasNewMessages(true)
-  }, [messages, busy, candidate, saving, saved, screenshot])
+  }, [messages, busy, candidate, saving, saved, screenshot, latest])
   useLayoutEffect(() => {
     const field = composer.current
     if (!field) return
@@ -46,7 +62,7 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName }: {
 
   if (!agent?.enabled) return null
   const send = () => {
-    if (!draft.trim() || agent.busy) return
+    if (!draft.trim() || agent.busy || agent.canSend === false) return
     following.current = true
     setDraft('')
     composer.current?.focus()
@@ -59,10 +75,10 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName }: {
     send()
   }
 
-  return <div className="flex min-h-0 flex-1 flex-col gap-3" data-nessie-site-agent-ignore>
+  return <div className="flex min-h-0 flex-1 flex-col gap-3" data-nessie-site-agent-chat data-presentation={presentation} data-nessie-site-agent-ignore>
     {agent.canTeach ? <p className="shrink-0 text-xs leading-relaxed text-[color:var(--tx2)]"
       data-testid="site-agent-teaching">{t('siteAgent.teaching')}</p> : null}
-    {agent.messages.length === 0 ? <p className="text-sm leading-relaxed text-[color:var(--tx2)]">
+    {agent.messages.length === 0 && presentation !== 'product' ? <p className="text-sm leading-relaxed text-[color:var(--tx2)]">
       {t('siteAgent.intro')}
     </p> : null}
     <div aria-live="polite" aria-relevant="additions text"
@@ -71,17 +87,29 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName }: {
         const node = transcript.current
         if (!node) return
         following.current = node.scrollHeight - node.scrollTop - node.clientHeight <= 48
-        if (following.current) setHasNewMessages(false)
+        if (following.current) { setHasNewMessages(false); history?.readLatest() }
       }} ref={transcript} role="log" tabIndex={-1}>
+      {presentation === 'product' && agent.messages.length === 0 ? <div data-site-agent-hero><p>{t('siteAgent.intro')}</p></div> : null}
+      {history?.hasEarlier ? <button className="admin-button admin-button-secondary min-h-11 shrink-0 self-center"
+        disabled={history.loading || agent.busy} type="button" onClick={() => {
+          following.current = false
+          const previous = transcript.current?.scrollHeight ?? 0
+          const top = transcript.current?.scrollTop ?? 0
+          void history.loadEarlier().then(() => requestAnimationFrame(() => {
+            if (transcript.current) transcript.current.scrollTop = top + transcript.current.scrollHeight - previous
+          }))
+        }}>{t('siteAgent.earlierMessages')}</button> : null}
       {agent.messages.map((message, index) => <article aria-label={message.role === 'user' ? t('siteAgent.you') : assistantName ?? t('siteAgent.agent')}
         className={`flex max-w-[92%] shrink-0 flex-col gap-1 ${message.role === 'user' ? 'self-end items-end' : 'self-start items-start'}`}
         data-site-agent-message={message.role} key={index}>
         <span className="px-1 text-[11px] font-medium text-[color:var(--tx2)]">
           {message.role === 'user' ? t('siteAgent.you') : assistantName ?? t('siteAgent.agent')}
         </span>
-        <p className={`min-w-0 whitespace-pre-wrap break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] ${message.role === 'user'
+        {message.content ? <p className={`min-w-0 whitespace-pre-wrap break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] ${message.role === 'user'
           ? 'rounded-br-sm bg-[var(--accent)] text-[color:var(--on-accent)]'
-          : 'rounded-bl-sm bg-[var(--panel-soft)] text-[color:var(--tx)]'}`}>{message.content}</p>
+          : 'rounded-bl-sm bg-[var(--panel-soft)] text-[color:var(--tx)]'}`}>{message.content}</p> : null}
+        {message.cards?.map((reference)=> <SiteAgentHostResourceCard reference={reference} transport={hostTransport}
+          key={reference.resource.type+':'+reference.resource.id} />)}
       </article>)}
       {screenshot ? <figure className="w-full max-w-[92%] shrink-0 self-start" data-testid="site-agent-screenshot">
         <img alt={t('siteAgent.screenshot')} className="max-h-56 w-full rounded-lg border border-[var(--sep)] object-contain"
@@ -119,6 +147,8 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName }: {
     </p> : null}
     {agent.error === 'access' && onReconnect ? <button className="admin-button admin-button-secondary min-h-11"
       onClick={onReconnect} type="button">{t('siteAgent.retry')}</button> : null}
+    {history?.runningElsewhere ? <p role="status" className="text-sm text-[color:var(--tx2)]">
+      {t('siteAgent.runningElsewhere')}</p> : null}
     <form className="grid shrink-0 gap-2 border-t border-[var(--sep)] pt-3" onSubmit={submit}>
       <label className="sr-only" htmlFor={messageId}>{t('siteAgent.message')}</label>
       <textarea className="admin-input min-h-11 max-h-36 w-full resize-none text-sm leading-relaxed" id={messageId}
@@ -127,8 +157,9 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName }: {
       <div className="flex justify-end">
         {agent.busy ? <button className="admin-button admin-button-secondary min-h-11 min-w-20" onClick={agent.stop} type="button">
           {t('siteAgent.stop')}
-        </button> : <button className="admin-button admin-button-primary min-h-11 min-w-20" disabled={!draft.trim()} type="submit">
-          {t('siteAgent.send')}
+        </button> : <button className="admin-button admin-button-primary min-h-11 min-w-20" disabled={!draft.trim() || agent.canSend === false} type="submit">
+          {presentation === 'product' ? <><span className="sr-only">{t('siteAgent.send')}</span>
+            <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m5 12 7-7 7 7M12 5v14" /></svg></> : t('siteAgent.send')}
         </button>}
       </div>
     </form>

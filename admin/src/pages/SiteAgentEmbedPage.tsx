@@ -29,7 +29,9 @@ export const SiteAgentEmbedPage = () => {
       onClick={session.retry} type="button">{t('siteAgent.retry')}</button> : null}
   </main>
   if (session.hostIdentity) return <SiteAgentHostEmbedPage publicId={publicId}
-    hostOrigin={params.get('hostOrigin') ?? ''} assistantName={session.hostIdentity.assistantName} />
+    hostOrigin={params.get('hostOrigin') ?? ''} assistantName={session.hostIdentity.assistantName}
+    presentation={params.get('presentation') === 'product' ? 'product' : undefined}
+    controls={params.get('sdk') === 'chat-v1'} language={params.get('lang') ?? undefined} />
   return <TeamQueryProvider key={content.generation}>
     <SiteAgentEmbedContent reconnect={session.retry} />
   </TeamQueryProvider>

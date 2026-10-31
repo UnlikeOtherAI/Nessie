@@ -1,0 +1,69 @@
+/* Product preset: Richard's plain paper chat and composer, inside the host's own dock. */
+main[data-presentation="product"] {
+  padding: 0;
+  background: var(--panel);
+}
+[data-nessie-site-agent-chat][data-presentation="product"] {
+  width: 100%;
+  max-width: 46.5rem;
+  margin-inline: auto;
+  gap: .625rem;
+  font-size: .875rem;
+}
+[data-presentation="product"] [data-site-agent-hero] {
+  display: flex;
+  flex: 1;
+  min-height: 8rem;
+  align-items: center;
+  justify-content: flex-end;
+  flex-direction: column;
+  padding: 1.25rem 0 3.75rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--tx);
+}
+[data-presentation="product"] [data-site-agent-message] > p {
+  border-radius: .75rem;
+  background: var(--panel-soft);
+  color: var(--tx);
+}
+[data-presentation="product"] [data-site-agent-message="user"] > p {
+  background: color-mix(in srgb, var(--tx) 6%, var(--panel));
+}
+[data-presentation="product"] form {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 7.5625rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--sep);
+  border-radius: .875rem;
+  background: var(--panel);
+}
+[data-presentation="product"] form textarea {
+  min-height: 1lh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: none;
+}
+[data-presentation="product"] form textarea:focus-visible {
+  outline: 2px solid var(--sep);
+  outline-offset: 4px;
+}
+[data-presentation="product"] button[type="submit"] {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: .625rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tx);
+  color: var(--panel);
+}

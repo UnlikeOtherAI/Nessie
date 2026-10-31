@@ -12,7 +12,10 @@ import { recordSiteAgentPage, requireSiteAgentObservation, requireSiteAgentRoute
 import type { SiteAgentPilotConfig } from './site-agent-pilot-config.js'
 import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
+export type SiteAgentModelRefusal = 'provider' | 'schema' | 'action_shape' | 'capability' | 'empty'
 export type SiteAgentChatDeps = {
+  historyWarning?: 'uncertain_action'
+  onModelRefusal?: (reason: SiteAgentModelRefusal) => void
   prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatJson' | 'chatResult'> | null
   ledgerIdentity: LedgerIdentityService | null
   pilot: SiteAgentPilotConfig | null; ledgerRouted: boolean
@@ -49,24 +52,31 @@ export const answerSiteAgent = async (
   let raw: unknown
   try {
     raw = await deps.modelClient.chatJson(buildSiteAgentModelMessages(input,
-      procedures.map((procedure) => procedure.text), authority.canTeach), { usage: authority.usage, maxTokens: 2_000 })
+      procedures.map((procedure) => procedure.text), authority.canTeach, deps.historyWarning === 'uncertain_action'), { usage: authority.usage, maxTokens: 2_000 })
   } catch (error) {
     if (isCreditsExhaustedError(error) || isRequesterIdentityRefusal(error)
       || error instanceof LedgerIdentityError) throw error
+    deps.onModelRefusal?.('provider')
     // Provider/JSON errors can quote the ephemeral page. Never send them to the global logger.
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const parsed = SiteAgentModelAnswerSchema.safeParse(raw)
-  if (!parsed.success || (!parsed.data.reply.trim() && !parsed.data.action
+  if (!parsed.success) {
+    deps.onModelRefusal?.('schema')
+    throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
+  }
+  if ((!parsed.data.reply.trim() && !parsed.data.action
     && !(authority.canTeach && parsed.data.procedureCandidate)) || (parsed.data.action
     && !input.page.tools.some((tool) => tool.name === parsed.data.action?.name))
     || (parsed.data.action ? parsed.data.turnState !== undefined : parsed.data.turnState === undefined)) {
+    deps.onModelRefusal?.('action_shape')
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const action = parsed.data.action
   if (action?.name === 'page_tool_execute' && (input.page.capabilityStatus !== 'ready'
     || action.arguments.capabilityFingerprint !== input.page.capabilityFingerprint
     || !input.page.capabilities.some((capability) => capability.ref === action.arguments.ref))) {
+    deps.onModelRefusal?.('capability')
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const current = await loadSiteAgentAuthority({ ...deps, actor })
@@ -75,6 +85,7 @@ export const answerSiteAgent = async (
     instanceId: input.page.instanceId })
   const { procedureCandidate, ...answer } = parsed.data
   if (!answer.reply.trim() && !answer.action && !(current.canTeach && procedureCandidate)) {
+    deps.onModelRefusal?.('empty')
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   return { ...answer, ...(current.canTeach && procedureCandidate ? { procedureCandidate } : {}),

@@ -23,3 +23,11 @@ export { validateSiteAgentCapabilityInput } from './capability-input.js'
 export type { SiteAgentClick, SiteAgentGesture, SiteAgentModifier } from './control-gestures.js'
 
 export { requestSiteAgentSession } from './session-handoff.js'
+
+export type { SiteAgentChatCommand, SiteAgentChatResult, SiteAgentChatState, SiteAgentConversationSummary } from './chat-contract.js'
+export type { SiteAgentPagePresentation } from './chat-host.js'
+
+export type { SiteAgentHostResourceReference, SiteAgentHostResourcePresenter, SiteAgentHostResourceBlock } from './resource-contract.js'
+export { readHostResourceReference } from './resource-contract.js'
+export type { SiteAgentHostResourceAdapter } from './resource-host.js'
+export type { SiteAgentHostResourceResult } from './resource-contract.js'

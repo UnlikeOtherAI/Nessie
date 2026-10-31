@@ -1,3 +1,6 @@
+import { createHostResources, type SiteAgentHostResourceAdapter } from './resource-host.js'
+import { createHostChat, type SiteAgentPagePresentation } from './chat-host.js'
+import type { SiteAgentChatCommand, SiteAgentChatResult, SiteAgentChatState } from './chat-contract.js'
 import { siteAgentPresentation } from './presentation.js'
 import { readSiteAgentSessionRequest } from './session-handoff.js'
 import { registerSiteAgentCapabilities, type SiteAgentCapabilityDefinition } from './capability-registry.js'
@@ -14,6 +17,7 @@ import { registerPageWebMcp } from './webmcp.js'
 export type SiteAgentHostOptions = {
   installationId: string; apiOrigin: string; document?: Document
   mount?: HTMLElement; launcher?: boolean; open?: boolean; assistantName?: string
+  presentation?: 'product'; onOpen?: () => void; onDismiss?: () => void; onResourceOpened?: () => void
   routeTemplate?: () => string | null; roots?: () => readonly Element[]
   /** Local observation identity. Default: the complete URL. Never sent over the bridge. */
   pageAddress?: () => string
@@ -29,6 +33,10 @@ export type SiteAgentHostOptions = {
 }
 export type SiteAgentHostHandle = {
   open: () => void; close: () => void; dispose: () => void; notifyRoute: () => void
+  setResourcePresenter: (adapter: SiteAgentHostResourceAdapter | undefined) => void
+  chat: (command: SiteAgentChatCommand) => Promise<SiteAgentChatResult>
+  subscribe: (listener: (state: SiteAgentChatState) => void) => () => void
+  setPagePresentation: (adapter: SiteAgentPagePresentation | undefined) => void
   readonly frame: HTMLIFrameElement | null; ready: Promise<boolean>
   /**
    * Offer the host's own functions as page capabilities under `rootElement`, for hosts that load the drop-in
@@ -122,6 +130,9 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     else if (payload.type === 'result') port.postMessage({ ...message,
       result: { status: 'outcome_unknown', error: 'result_too_large' } })
   }
+  const chat = createHostChat(send, () => Boolean(port) && !disposed, {
+    required: Boolean(options.mount) && options.presentation === 'product', onRelease: () => retire(),
+  })
   const retire = () => {
     for (const controller of active.values()) controller.abort()
     active.clear()
@@ -137,10 +148,11 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     send({ type: 'closed' })
     port?.close(); port = null; channelId = ''; received = 0; sequence = 0
     invalidated = true
+    chat.suspend(); resources.suspend()
   }
   const open = () => {
     if (disposed) return
-    opened = true; shell.open()
+    opened = true; shell.open(); options.onOpen?.()
     if (frame && configuration && (frame.getAttribute('src') === 'about:blank' || invalidated)) {
       invalidated = false; frame.src = frameUrl(configuration)
     } else send({ type: 'resumed' })
@@ -148,6 +160,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   const close = () => {
     if (disposed) return
     opened = false
+    chat.suspend(); resources.suspend()
     for (const controller of active.values()) controller.abort()
     active.clear(); tools.invalidate(); send({ type: 'suspended' }); shell.close()
     options.onState?.('closed')
@@ -172,6 +185,8 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     try { await hostSession(); return !disposed }
     catch { if (!disposed) retire(); return false }
   }
+  const resources = createHostResources(send, authorizePage, () => opened && Boolean(port) && !disposed,
+    options.onResourceOpened)
   const shell = createSiteAgentShell(document, { ...options, onOpen: open, onClose: close })
   const tools = createPageTools({ document, epoch: () => epoch, roots, authorize: authorizePage,
     beforeInspect: options.beforeInspect,
@@ -184,7 +199,10 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   })
   const stopWatching = watchSiteAgentPage(document, roots, retire, options.pageAddress)
   const frameUrl = (config: Bootstrap) => `${config.frameOrigin}${config.framePath}`
-    + `?hostOrigin=${encodeURIComponent(config.hostOrigin)}`
+    + '?'+new URLSearchParams({hostOrigin:config.hostOrigin,sdk:'chat-v1',
+      lang:document.documentElement.lang.slice(0,35),
+      ...(options.presentation==='product'?{presentation:'product'}:{}),
+    }).toString()
   const result = (request: Extract<EmbedMessage, { type: 'inspect' | 'execute' }>, value: SiteAgentResult) => {
     if (request.channelId === channelId && request.epoch === epoch) {
       send({ type: 'result', requestId: request.requestId, result: value })
@@ -195,16 +213,24 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     if (!message || message.channelId !== channelId || message.instanceId !== instanceId
       || message.sequence <= received) { disconnect(); return }
     received = message.sequence
+    if ((message.type === 'resource-request' || message.type === 'resource-cancel') && resources.receive(message)) return
+    if (message.type === 'chat-state' || message.type === 'chat-result'
+      || message.type === 'present-page' || message.type === 'release-page') {
+      if (message.type === 'present-page' && !opened) {
+        send({ type: 'page-presented', requestId: message.requestId, ok: false }); return
+      }
+      if (chat.receive(message)) return
+    }
     if (message.type === 'accepted' && message.epoch === epoch) {
       resolveReady(true); options.onState?.(opened ? 'ready' : 'closed'); return
     }
     if (message.type === 'dismiss') {
-      if (message.epoch === epoch && opened) close()
+      if (message.epoch === epoch && opened) { close(); options.onDismiss?.() }
       return
     }
     if (message.type === 'cancel') { active.get(message.requestId)?.abort(); return }
     if (message.type !== 'inspect' && message.type !== 'execute') { disconnect(); return }
-    if (message.epoch !== epoch || !opened || !route()) {
+    if (message.epoch !== epoch || !opened || !route() || !chat.canExecute()) {
       send({ type: 'result', requestId: message.requestId,
         result: { status: 'failed', error: opened ? 'stale_page' : 'frame_hidden' } }); return
     }
@@ -214,7 +240,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     const controller = new AbortController()
     active.set(message.requestId, controller)
     work = work.then(async () => {
-      if (controller.signal.aborted || message.epoch !== epoch || !port) return
+      if (controller.signal.aborted || message.epoch !== epoch || !port || !chat.canExecute()) return
       const value = await shell.uncover(async () => {
         if (message.type === 'inspect') {
           if (controller.signal.aborted || message.epoch !== epoch) return { status: 'failed', error: 'stale_page' } as const
@@ -276,7 +302,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     for (const unregister of capabilityRegistrations) unregister()
     capabilityRegistrations.clear()
     window.removeEventListener('message', connect)
-    frame?.remove(); frame = null; shell.remove(); resolveReady(false); options.onState?.('disposed')
+    chat.dispose(); resources.setAdapter(undefined); frame?.remove(); frame = null; shell.remove(); resolveReady(false); options.onState?.('disposed')
   }
   options.onState?.('loading')
   void bootstrap(options, document, lifetime.signal).then(async (config) => {
@@ -286,7 +312,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     frame.title = siteAgentPresentation(options.assistantName, document.documentElement.lang).title
     frame.referrerPolicy = 'no-referrer'
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox')
-    frame.src = opened ? frameUrl(config) : 'about:blank'
+    frame.src = opened || options.mount ? frameUrl(config) : 'about:blank'
     shell.mountFrame(frame)
     if (opened) shell.open()
     options.onState?.('waiting')
@@ -304,5 +330,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     capabilityRegistrations.add(unregister)
     return () => { if (capabilityRegistrations.delete(unregister)) unregister() }
   }
-  return { open, close, dispose, notifyRoute: retire, get frame() { return frame }, ready, registerCapabilities }
+  return { open, close, dispose, notifyRoute: retire, get frame() { return frame }, ready, registerCapabilities,
+    setResourcePresenter: (adapter) => { if (!disposed) resources.setAdapter(adapter) },
+    chat: chat.command, subscribe: chat.subscribe, setPagePresentation: chat.setPagePresentation }
 }

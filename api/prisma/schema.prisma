@@ -4246,6 +4246,7 @@ model AgentTelephoneVoice {
 /// separate from ordinary Agent lists and tools; activation requires an
 /// installation-bound UOA entitlement and authenticated browser grant.
 model SiteAgentInstallation {
+  hostConversations SiteAgentHostConversation[]
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   teamId          String   @map("team_id") @db.Uuid
@@ -15579,4 +15580,56 @@ model SiteAgentHostHandoff {
   authorization SiteAgentHostAuthorization @relation(fields: [authorizationId], references: [id], onDelete: Cascade)
   @@index([expiresAt])
   @@map("site_agent_host_handoffs")
+}
+
+/// Visitor conversations belong to an installation and opaque product subject, never a Nessie human.
+model SiteAgentHostConversation {
+  id String @id @default(uuid()) @db.Uuid
+  installationId String @map("installation_id") @db.Uuid
+  externalSubjectRef String @map("external_subject_ref")
+  title String
+  activityVersion Int @default(0) @map("activity_version")
+  readVersion Int @default(0) @map("read_version")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  turns SiteAgentHostTurn[]
+  @@index([installationId, externalSubjectRef, updatedAt])
+  @@map("site_agent_host_conversations")
+}
+
+/// Accepted user text and execution ownership. Reopening history never resumes a turn.
+model SiteAgentHostTurn {
+  id String @id @default(uuid()) @db.Uuid
+  conversationId String @map("conversation_id") @db.Uuid
+  clientTurnId String @unique @map("client_turn_id") @db.Uuid
+  inputDigest String @map("input_digest")
+  userText String @map("user_text") @db.Text
+  status String @default("running")
+  instanceId String @map("instance_id") @db.Uuid
+  sessionRef String @map("session_ref")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  conversation SiteAgentHostConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  rounds SiteAgentHostRound[]
+  @@index([conversationId, createdAt])
+  @@map("site_agent_host_turns")
+}
+
+/// Only generated text and action digests persist. DOM snapshots, screenshots and executable refs do not.
+model SiteAgentHostRound {
+  id String @id @default(uuid()) @db.Uuid
+  turnId String @map("turn_id") @db.Uuid
+  roundIndex Int @map("round_index")
+  inputDigest String @map("input_digest")
+  status String @default("processing")
+  reply String @default("") @db.Text
+  actionDigest String? @map("action_digest")
+  actionName String? @map("action_name")
+  cards Json @default("[]")
+  actionClaimedAt DateTime? @map("action_claimed_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  turn SiteAgentHostTurn @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  @@unique([turnId, roundIndex])
+  @@map("site_agent_host_rounds")
 }

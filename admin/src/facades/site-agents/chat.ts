@@ -1,3 +1,4 @@
+import type { SiteAgentHostResourceReference } from '@nessie/site-agent-browser'
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -7,7 +8,17 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { siteAgentKeys } from './keys'
 
-export type SiteAgentChatApi = ReturnType<typeof useSiteAgentChatApi>
+export type SiteAgentChatApi = ReturnType<typeof useSiteAgentChatApi> & {
+  session?: {
+    canSend: () => boolean
+    subscribe: (listener: () => void) => () => void
+    begin: (text: string, instanceId: string) => Promise<string>
+    finish: (turnId: string, status: 'stopped' | 'interrupted') => Promise<void>
+    recordCards: (turnId: string, cards: SiteAgentHostResourceReference[], signal: AbortSignal) =>
+      Promise<SiteAgentHostResourceReference[]>
+    claim: (turnId: string, signal: AbortSignal) => Promise<void>
+  }
+}
 
 export const useSiteAgentPilot = (enabled = true) => {
   const api = useApiClient()

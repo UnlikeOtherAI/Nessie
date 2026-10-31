@@ -404,6 +404,10 @@
       "service": "L’assistente è temporaneamente non disponibile. Prova a inviare di nuovo il messaggio.",
       "connection": "La connessione è stata interrotta. Prova a inviare di nuovo il messaggio.",
       "billing": "La fatturazione è temporaneamente non disponibile. Riprova tra poco."
-    }
+    },
+    "earlierMessages": "Messaggi precedenti",
+    "runningElsewhere": "Questa chat è in esecuzione in un’altra finestra.",
+    "cardLoading": "Caricamento della scheda…",
+    "cardUnavailable": "Questo elemento non è disponibile."
   }
 }
