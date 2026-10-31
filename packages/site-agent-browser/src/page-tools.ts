@@ -232,7 +232,8 @@ export const createPageTools = (options: PageToolOptions) => {
     }
   }
 
-  const execute = async (name: string, args: unknown, signal?: AbortSignal): Promise<SiteAgentResult> => {
+  const execute = async (name: string, args: unknown, signal?: AbortSignal,
+    allowActivation?: (element: Element) => boolean): Promise<SiteAgentResult> => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
     if (name !== 'page_inspect' && options.authorize && !await options.authorize()) return failed('host_session_required')
     if (!isRecord(args) || !PAGE_TOOL_NAMES.some((item) => item === name)) return failed('invalid_tool')
@@ -409,10 +410,12 @@ export const createPageTools = (options: PageToolOptions) => {
     // The low-level driver accepts only this just-inspected reference. It checks visibility and occlusion again.
     if (!validRef(args.ref)) return failed('invalid_arguments')
     return executeSiteCommand(observer, options.document, { kind: 'click', ...readSiteAgentClick(args)! },
-      signal, isCurrent, options.allowNavigation)
+      signal, isCurrent, options.allowNavigation, allowActivation)
   }
 
   return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute,
+    /** Browser-local binding only: element references never cross a model or server policy boundary. */
+    resolveControl: (ref: string) => observer.resolve(ref),
     invalidate: () => { observer.invalidate(); index.invalidate() },
     dispose: () => {
       mutations.disconnect(); options.document.removeEventListener('scroll', scrolled, true)

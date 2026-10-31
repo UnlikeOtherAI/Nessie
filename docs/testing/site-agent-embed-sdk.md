@@ -267,3 +267,10 @@ For matching desktop/phone before-and-after render evidence, set
 `test:e2e:your-guy` command (`--before` on the actual base with the identical
 fixture). It covers Markdown, inert images and HTML, wide output, expanded
 tables, setup opt-in and its agent doorway, plus the optional website MCP scope.
+
+## Attended website learning
+
+Hosts can use the local `learning({ classify, signal })` facade for guarded
+inspection and primary navigation, and pass cancellation to `mcp.call`. The
+[learning contract](site-agent-learning.md) defines target ownership, dispatch
+fences and coverage limits. This grants no remote browser permission.
