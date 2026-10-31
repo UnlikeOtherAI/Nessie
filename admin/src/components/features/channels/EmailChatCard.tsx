@@ -10,7 +10,7 @@ import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { Dialog } from '../../shared/Dialog'
 import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailConversation'
 import { EmailMessageBody } from '../mailbox/EmailMessageBody'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 
 type Props = { doorway: MailSurfaceDoorwayMetadata }
 

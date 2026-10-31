@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './components/shared/site-agent-product.css';
 
 /* The diagram shares the work surface palette, including organization themes.
    Generated Mermaid styles never choose product colors or download resources. */
