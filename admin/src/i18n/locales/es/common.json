@@ -410,6 +410,10 @@
       "service": "El asistente no está disponible temporalmente. Intenta enviar el mensaje de nuevo.",
       "connection": "Se interrumpió la conexión. Intenta enviar el mensaje de nuevo.",
       "billing": "La facturación no está disponible temporalmente. Inténtalo de nuevo en unos momentos."
-    }
+    },
+    "earlierMessages": "Mensajes anteriores",
+    "runningElsewhere": "Este chat está en curso en otra ventana.",
+    "cardLoading": "Cargando tarjeta…",
+    "cardUnavailable": "Este elemento no está disponible."
   }
 }

@@ -7,7 +7,7 @@ import { type TaskRecord, useListedTasks } from '../../../facades/tasks/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { TaskLineButton } from '../projects/kanban/KanbanCard'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 import { TicketDialogOverChat } from './TicketDialogOverChat'
 
 const EMPTY_IDS: readonly string[] = []

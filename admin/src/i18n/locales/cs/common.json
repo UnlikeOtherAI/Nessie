@@ -411,6 +411,10 @@
       "service": "Asistent je dočasně nedostupný. Zkuste zprávu odeslat znovu.",
       "connection": "Připojení bylo přerušeno. Zkuste zprávu odeslat znovu.",
       "billing": "Účtování je dočasně nedostupné. Zkuste to za chvíli znovu."
-    }
+    },
+    "earlierMessages": "Starší zprávy",
+    "runningElsewhere": "Tento chat běží v jiném okně.",
+    "cardLoading": "Načítání karty…",
+    "cardUnavailable": "Tato položka není dostupná."
   }
 }

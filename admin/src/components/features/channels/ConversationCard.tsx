@@ -18,7 +18,7 @@ import {
   conversationBodyLine,
   conversationStatus,
 } from '../agents/conversations/conversation-status'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 
 /**
  * A live doorway into another conversation, in this one.

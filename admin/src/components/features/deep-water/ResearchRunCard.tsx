@@ -7,7 +7,7 @@ import { isResearchNotFound, useResearchRun } from '../../../facades/deep-water/
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Pill } from '../../primitives/Pill'
 import { SkeletonBlock } from '../../primitives/Skeleton'
-import { ChatCardShell } from '../channels/ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 import { researchStatusLabel, STATUS_TONE, researchName } from './research-presentation'
 import { useResearchBriefDoorway } from './ResearchBriefHost'
 import { ResearchRunBody } from './ResearchRunBody'

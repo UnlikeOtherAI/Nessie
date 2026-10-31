@@ -410,6 +410,10 @@
       "service": "The assistant is temporarily unavailable. Try sending your message again.",
       "connection": "The connection was interrupted. Try sending your message again.",
       "billing": "Billing is temporarily unavailable. Try again shortly."
-    }
+    },
+    "earlierMessages": "Earlier messages",
+    "runningElsewhere": "This chat is running in another window.",
+    "cardLoading": "Loading card…",
+    "cardUnavailable": "This item is unavailable."
   }
 }

@@ -28,3 +28,66 @@ The installation’s agent is the acting identity, with no effective human. Bill
 ## Verification
 
 Run the browser SDK tests, sponsored handoff database tests, existing site-agent admission/publication tests and admin typecheck. Exercise the deployed authenticated product without relying on a Nessie login: page inspection, navigation, a permitted action, denied roles, two-person isolation, logout, expired/replayed handoff and sponsor revocation. Preserve screenshots of the actual product and the exact deployed revisions.
+
+
+## Product-owned dock and durable chat
+
+The official script accepts `data-mount="<element-id>"`, `data-launcher="false"`,
+`data-open="false"` and `data-presentation="product"`. The product owns its sidebar,
+dock, fullscreen layout and business activity. One mounted iframe owns the shared
+Nessie composer, transcript and page-action loop. Keep its mount in the same DOM
+position across layout and history changes.
+
+The returned handle exposes `chat`, `subscribe`, `setPagePresentation` and
+`setResourcePresenter`. Chat commands are bounded list/open/new/read/stop operations.
+A product presentation adapter reveals its current business page, commits layout
+and returns a restore callback. A mounted product turn cannot inspect or act
+without that presentation. Keep one presentation across the entire turn;
+replacement, suspension or disposal revokes it and aborts outstanding page work.
+
+Frames using `sdk=chat-v1` opt into protected host history. Earlier frame clients
+retain their existing stateless protocol. Host conversations are scoped to
+installation and the stable opaque product person reference. Every operation
+redeems a fresh product admission and rechecks the sponsor. No product person,
+profile or membership is copied into Nessie's human identity tables. Keep product
+person/tenant references independent of signing-key rotation.
+
+History retains accepted user text, bounded generated replies, opaque resource
+references and round/action digests. DOM snapshots, executable action arguments,
+credentials and screenshots are not retained. An accepted submission ID reconciles
+a lost response; it never replays an issued action. A second tab can read a running
+conversation but cannot take over a live execution owner. Expired owners become
+interrupted, preserving their history. A subsequent request must inspect the
+product before repeating an uncertain write. History pages and model-context
+limits are independent. A read receipt acknowledges the version actually displayed
+at the visible transcript's end; hover and hidden views remain observational.
+
+## Host-resource cards
+
+A successful product tool can return `hostResourceCards`, containing at most four
+`{type:"host_resource",schemaVersion:1,resource:{type,id}}` references. Only explicit
+tool metadata becomes a card; model prose is not interpreted as card authority.
+Nessie stores references and renders its shared read-only blocks. The host resolves
+current facts and permission through `setResourcePresenter`; no business state is
+copied into Nessie. Supported blocks are text, fields and chips, with one optional
+`open_resource` action. Product text renders literally, without Nessie attachment
+or ordinary account APIs.
+
+Resolving and opening each card checks current host admission. Open resolves the
+presenter again and navigates only through the host callback. This protocol has no
+URL, arbitrary method, approval or mutation command. Resource cancellation reaches
+the host, including conversation changes and frame disposal. Read-only resolutions
+queue behind four active requests; an explicit open takes the next free slot.
+The product continues owning proposals, approval decisions, permissions and their
+notification/read state.
+
+## Mounted integration verification
+
+`admin/e2e/site-agent-mounted-chat/server.mjs` supplies the real protected frame,
+shared chat controller and built official SDK with synthetic admission/inference.
+KiloMayo's `organization/web/team/e2e/your-guy/mounted/run.mjs` exercises that frame
+inside the actual product shell. Set `YOUR_GUY_NESSIE_WORKTREE`,
+`YOUR_GUY_MOUNTED_EVIDENCE_DIR` outside either worktree, and `CHROMIUM_PATH`.
+Run the SDK build first. This fixture complements real database isolation and
+action-claim tests; it does not establish production inference or SSO availability.
+The final product acceptance must still run against the deployed authenticated site.

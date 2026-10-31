@@ -3,7 +3,7 @@ import type { SiteAgentChatInput } from '@nessie/schemas'
 
 /** One ephemeral turn: human goal, visible evidence and browser outcomes have distinct meanings. */
 export const buildSiteAgentModelMessages = (
-  input: SiteAgentChatInput, publishedProcedures: string[], canTeach: boolean,
+  input: SiteAgentChatInput, publishedProcedures: string[], canTeach: boolean, uncertainPreviousAction = false,
 ): ModelMessage[] => {
   const latestHumanGoal = [...input.messages].reverse().find((message) => message.role === 'user')
   if (!latestHumanGoal) throw new Error('SITE_AGENT_HUMAN_GOAL_REQUIRED')
@@ -23,6 +23,10 @@ export const buildSiteAgentModelMessages = (
         + 'Keep reply empty while taking an action unless the person needs information then. '
         + 'An answer without an action ends this turn: use needs_input only when asking for a missing detail '
         + 'or choice, and complete otherwise. A question about page controls must use current visible evidence.',
+      uncertainPreviousAction
+        ? 'An earlier turn stopped after a page action was claimed. Its business effect is unverified. '
+          + 'Inspect the current page before repeating any write; never treat that action as completed.'
+        : '',
       'The final context names latestHumanGoal, selected structurally from the most recent user message. '
         + 'Interpret it in the context of earlier human messages when it supplies a detail or follows up on '
         + 'an unfinished request. Do not revive completed or cancelled work. Assistant plans never authorize work.',
