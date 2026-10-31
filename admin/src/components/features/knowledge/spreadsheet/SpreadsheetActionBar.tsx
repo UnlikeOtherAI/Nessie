@@ -1,20 +1,9 @@
-import type { LucideIcon } from 'lucide-react'
-import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import type { ScreenBarIcon } from '@nessie/screen-bar'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { ResponsivePageHeader, type PageHeaderAction } from '../../../shared/ResponsivePageHeader'
+import { pageHeaderRenderProps } from '../../../shared/screen-bar-actions'
 import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-
-/**
- * The controls IronCalc does not have.
- *
- * The pane never re-implements something the widget already draws: formatting,
- * the formula bar, the sheet tabs and the name box all stay IronCalc's. What
- * sits here is what the library lacks — sort, filter, find & replace, history,
- * save version, export, fullscreen — plus the phone's "Format" toggle, which
- * hides *its* toolbar so the grid keeps the height below 480px.
- *
- * Under the `single` breakpoint the bar collapses to icons. The labels stay in
- * `aria-label` and in the tooltip, so nothing is lost to a screen reader.
- */
 
 export type SpreadsheetActionId =
   | 'export'
@@ -27,7 +16,7 @@ export type SpreadsheetActionId =
   | 'sort'
 
 type Action = {
-  icon: LucideIcon
+  icon: ScreenBarIcon
   id: SpreadsheetActionId
   label: string
   /** Anchors the popover this action opens. */
@@ -41,49 +30,34 @@ type Action = {
 
 type SpreadsheetActionBarProps = {
   canWrite: boolean
-  /** Icon-only, for the phone layout. */
-  compact?: boolean
   filterButtonRef?: RefObject<HTMLButtonElement | null>
   filterOpen?: boolean
   findButtonRef?: RefObject<HTMLButtonElement | null>
   findOpen?: boolean
   formatBarVisible?: boolean
-  /**
-   * Draw the bar's own surface and bottom border. False in the pane, where it
-   * sits inside the header block and takes that block's background; true in
-   * fullscreen, where there is no header block to sit in.
-   */
-  framed?: boolean
   fullscreen?: boolean
   onSelect: (id: SpreadsheetActionId) => void
   /** Only drawn on the phone layout, where IronCalc's toolbar costs grid height. */
   showFormatToggle?: boolean
 }
 
-const buttonClass = (pressed: boolean): string =>
-  [
-    'admin-button admin-button-compact gap-1.5',
-    pressed ? 'admin-button-primary' : 'admin-button-secondary',
-  ].join(' ')
-
 export const SpreadsheetActionBar = ({
   canWrite,
-  compact = false,
   filterButtonRef,
   filterOpen = false,
   findButtonRef,
   findOpen = false,
   formatBarVisible = true,
-  framed = false,
   fullscreen = false,
   onSelect,
   showFormatToggle = false,
 }: SpreadsheetActionBarProps) => {
   const { t } = useTranslation('spreadsheet')
+  const navigate = useOpenRoute()
   const actions: Action[] = [
-    { icon: KNOWLEDGE_ICONS.arrowDownAZ, id: 'sort', label: t('sort'), title: t('sortRange'), writeOnly: true },
+    { icon: 'arrowDownAZ', id: 'sort', label: t('sort'), title: t('sortRange'), writeOnly: true },
     {
-      icon: KNOWLEDGE_ICONS.filter,
+      icon: 'filter',
       id: 'filter',
       label: t('filter'),
       pressed: filterOpen,
@@ -91,7 +65,7 @@ export const SpreadsheetActionBar = ({
       title: t('filterRowsByColumn'),
     },
     {
-      icon: KNOWLEDGE_ICONS.search,
+      icon: 'search',
       id: 'find',
       label: t('findReplace'),
       pressed: findOpen,
@@ -99,22 +73,22 @@ export const SpreadsheetActionBar = ({
       title: t('findReplaceShortcut'),
     },
     {
-      icon: KNOWLEDGE_ICONS.code,
+      icon: 'bookmark',
       id: 'save-version',
       label: t('saveVersion'),
       title: t('saveNamedVersion'),
       writeOnly: true,
     },
     {
-      icon: KNOWLEDGE_ICONS.history,
+      icon: 'history',
       id: 'history',
       label: t('history'),
       title: t('versionsAndRestore'),
     },
-    { icon: KNOWLEDGE_ICONS.download, id: 'export', label: t('export'), title: t('downloadAsXlsxOrCsv') },
+    { icon: 'download', id: 'export', label: t('export'), title: t('downloadAsXlsxOrCsv') },
     ...(showFormatToggle
       ? [{
-          icon: KNOWLEDGE_ICONS.sliders,
+          icon: 'sliders' as const,
           id: 'format-bar' as const,
           label: formatBarVisible ? t('hideFormat') : t('format'),
           pressed: formatBarVisible,
@@ -122,7 +96,7 @@ export const SpreadsheetActionBar = ({
         }]
       : []),
     {
-      icon: KNOWLEDGE_ICONS.expand,
+      icon: 'expand',
       id: 'fullscreen',
       label: fullscreen ? t('exitFullscreen') : t('fullscreen'),
       pressed: fullscreen,
@@ -130,36 +104,21 @@ export const SpreadsheetActionBar = ({
     },
   ]
 
-  return (
-    <div
-      className={[
-        'flex flex-wrap items-center gap-1.5',
-        framed
-          ? 'border-b border-[color:var(--sep)] bg-[color:var(--panel)] px-3 py-2'
-          : '',
-      ].filter(Boolean).join(' ')}
-      data-testid="spreadsheet-action-bar"
-      role="toolbar"
-      aria-label={t('spreadsheetActions')}
-    >
-      {actions
-        .filter((action) => canWrite || !action.writeOnly)
-        .map((action) => (
-          <button
-            aria-label={action.label}
-            aria-pressed={action.pressed ?? undefined}
-            className={buttonClass(action.pressed ?? false)}
-            data-testid={`spreadsheet-action-${action.id}`}
-            key={action.id}
-            onClick={() => onSelect(action.id)}
-            ref={action.ref}
-            title={action.title}
-            type="button"
-          >
-            <KnowledgeGlyph icon={action.icon} />
-            {compact ? null : action.label}
-          </button>
-        ))}
-    </div>
-  )
+  const controls: PageHeaderAction[] = actions
+    .filter((action) => canWrite || !action.writeOnly)
+    .map((action) => ({
+      id: action.id,
+      icon: action.icon,
+      label: action.label,
+      title: action.title,
+      buttonRef: action.ref,
+      compact: action.id !== 'fullscreen' && action.id !== 'save-version',
+      collapse: action.ref ? 'never' : 'auto',
+      priority: action.id === 'fullscreen' || action.id === 'save-version' ? 10 : 1,
+      pressed: action.pressed,
+      onSelect: () => onSelect(action.id),
+    }))
+
+  return <ResponsivePageHeader actionBar actionBarLabel={t('spreadsheetActions')}
+    {...pageHeaderRenderProps(controls, navigate)} title="" />
 }

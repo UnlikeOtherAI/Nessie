@@ -8,13 +8,17 @@ export type FinderFolderWelcomeProps = {
   folderName: string
   empty?: boolean
   onUpload?: () => void
+  onCreateFolder?: () => void
+  onCreateDocument?: () => void
+  onCreateSpreadsheet?: () => void
   dropActive?: boolean
   dropCount?: number | null
 }
 
 /** The selected folder's next steps, shared by the reading pane and empty phone folders. */
 export const FinderFolderWelcome = ({
-  folderName, empty = false, onUpload, dropActive = false, dropCount,
+  folderName, empty = false, onUpload, onCreateFolder, onCreateDocument, onCreateSpreadsheet,
+  dropActive = false, dropCount,
 }: FinderFolderWelcomeProps) => {
   const { t } = useTranslation('knowledgeFinder')
   const single = useNavigationLayout() === 'single'
@@ -29,10 +33,23 @@ export const FinderFolderWelcome = ({
             : (empty ? t('folderWelcomeTitle') : folderName)}
         </h2>}
         hint={onUpload ? t('folderWelcomeFormats') : undefined}
-        action={onUpload ? <button className="admin-button admin-button-primary min-h-11"
+        action={onUpload ? <div className="flex flex-col items-center gap-3"><button className="admin-button admin-button-primary min-h-11"
           disabled={dropActive} onClick={onUpload} type="button">
             <KnowledgeGlyph icon={KNOWLEDGE_ICONS.cloudUpload} />{t('folderWelcomeUpload')}
-          </button> : undefined}>
+          </button>
+          <div className="flex flex-wrap justify-center gap-2">
+            {([
+              { label: 'newFolder', icon: KNOWLEDGE_ICONS.folderPlus, onClick: onCreateFolder },
+              { label: 'newDocument', icon: KNOWLEDGE_ICONS.fileText, onClick: onCreateDocument },
+              { label: 'newSpreadsheet', icon: KNOWLEDGE_ICONS.spreadsheet, onClick: onCreateSpreadsheet },
+            ] as const).filter((action) => action.onClick).map((action) => (
+              <button className="admin-button admin-button-secondary min-h-11 min-w-40 sm:min-w-0" disabled={dropActive}
+                key={action.label} onClick={action.onClick} type="button">
+                <KnowledgeGlyph icon={action.icon} />{t(action.label)}
+              </button>
+            ))}
+          </div>
+        </div> : undefined}>
         <p className="text-balance text-[color:var(--tx2)]">
           {dropActive ? t('folderWelcomeRelease')
             : t(onUpload ? (empty ? (single ? 'folderWelcomeEmptyTouch' : 'folderWelcomeEmpty') : 'folderWelcomeDescription')

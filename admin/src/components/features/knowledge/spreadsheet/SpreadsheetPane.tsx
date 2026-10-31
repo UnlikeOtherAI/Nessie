@@ -312,22 +312,15 @@ export const SpreadsheetPane = ({
   const overlayOpen = open !== null || filterColumn !== null
   openRef.current = overlayOpen
 
-  /**
-   * Rendered in the header block rather than as a row of its own: a grid
-   * already stacks IronCalc's toolbar and formula bar above it, and a
-   * separately bordered bar of ours made a fourth band of chrome. In
-   * fullscreen there is no header block, so it leads the body instead.
-   */
+  // The same floating controls as documents, in both inline and fullscreen views.
   const actionBar = (
     <SpreadsheetActionBar
       canWrite={canWrite && !engineMigrating}
-      compact={phone}
       filterButtonRef={filterAnchor}
       filterOpen={filterColumn !== null}
       findButtonRef={findAnchor}
       findOpen={open === 'find'}
       formatBarVisible={formatBarVisible}
-      framed={fullscreen}
       fullscreen={fullscreen}
       onSelect={onAction}
       showFormatToggle={phone}
@@ -335,8 +328,8 @@ export const SpreadsheetPane = ({
   )
 
   const body = (
-    <div className="spreadsheet-pane relative flex h-full min-h-0 flex-col" data-testid="spreadsheet-pane">
-      {fullscreen ? actionBar : null}
+    <div className="spreadsheet-pane relative flex h-full min-h-0 flex-col pb-20" data-testid="spreadsheet-pane">
+      {actionBar}
 
       {filterModel ? (
         <FilterChipsBar
@@ -622,7 +615,7 @@ export const SpreadsheetPane = ({
   }
 
   return (
-    <KnowledgePane actions={headerActions} below={actionBar} hideNavigation={hideNavigation} onBack={onBack}
+    <KnowledgePane actions={headerActions} hideNavigation={hideNavigation} onBack={onBack}
       screen={screen} title={page.title}>
       {body}
     </KnowledgePane>

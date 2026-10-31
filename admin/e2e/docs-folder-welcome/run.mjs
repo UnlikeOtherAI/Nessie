@@ -112,7 +112,20 @@ try {
           assert.deepEqual(await menu.getByRole('menuitem').allInnerTexts(), ['Folder', 'Document', 'Spreadsheet', 'Upload…'])
           await page.keyboard.press('Escape')
         }
-        assert.equal(await welcome.getByRole('button').count(), 1, 'one upload action for every file type')
+        assert.equal(await welcome.getByRole('button').count(), 4, 'upload and three creation doorways')
+        for (const name of ['New folder', 'New document', 'New spreadsheet']) {
+          assert.equal(await welcome.getByRole('button', { name, exact: true }).count(), 1)
+        }
+        await welcome.getByRole('button', { name: 'New folder', exact: true }).click()
+        await page.getByRole('textbox', { name: 'Folder name', exact: true }).fill('New folder preview')
+        await page.keyboard.press('Escape')
+        await welcome.getByRole('button', { name: 'New spreadsheet', exact: true }).click()
+        await page.getByTestId('spreadsheet-create-dialog').waitFor()
+        await page.keyboard.press('Escape')
+        await welcome.getByRole('button', { name: 'New document', exact: true }).click()
+        await page.getByPlaceholder('Give this document a title…').filter({ visible: true }).waitFor()
+        await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
+        await welcome.waitFor()
         if (width < 1024) {
           const transfer = await page.evaluateHandle(() => {
             const data = new DataTransfer()
