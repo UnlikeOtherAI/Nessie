@@ -137,7 +137,8 @@ export const startHostTurn = async (deps: Deps, actor: AuthorizedActionContext, 
       ? await ownedConversation(tx, scope, input.conversationId)
       : await tx.siteAgentHostConversation.create({ data: { ...scope, title: input.text.slice(0,120) } })
     // An identical submission may have committed while this request waited for the conversation lock.
-    const raced=await tx.siteAgentHostTurn.findUnique({where:{clientTurnId:input.clientTurnId}})
+    const raced=input.conversationId
+      ? await tx.siteAgentHostTurn.findUnique({where:{clientTurnId:input.clientTurnId}}) : null
     if(raced) {
       if(raced.conversationId!==conversation.id || raced.inputDigest!==inputDigest
         || raced.instanceId!==input.instanceId || raced.sessionRef!==sessionRef) return conflict()

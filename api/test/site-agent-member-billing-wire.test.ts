@@ -7,6 +7,7 @@ import {
 } from '@nessie/runtime'
 import { captureSiteAgentPublicationContext, type AuthorizedActionContext } from '@nessie/schemas'
 
+import { createSiteAgentDecisionClient } from '../src/services/site-agent-decision-client.js'
 import { answerSiteAgent } from '../src/services/site-agent-chat.js'
 import { publishSiteAgentProcedure } from '../src/services/site-agent-procedures.js'
 import { fixture } from './site-agent-pilot-fixture.js'
@@ -122,8 +123,18 @@ dbTest('member chat and authorised privacy calls carry real signed selected-team
       chatCalls++
       const content = chatCalls <= 2 ? { reply: 'The generic procedure is prepared.', turnState: 'complete',
         procedureCandidate: 'Use the New agent control.' } : { text: 'Use the New agent control.' }
+      const request = JSON.parse(String(init.body)) as { tools?: Array<{ function: { name: string;
+        parameters: { properties: Record<string, unknown> } } }> }
+      const native = request.tools?.find((tool) => tool.function.name === 'finish_turn')
+      const { procedureCandidate: candidate, ...answer } = content as { reply?: string; turnState?: string;
+        procedureCandidate?: string; text?: string }
+      const message = native ? { role: 'assistant', content: null, tool_calls: [{ id: randomUUID(),
+        type: 'function', function: { name: 'finish_turn', arguments: JSON.stringify({ ...answer,
+          ...(native.function.parameters.properties.procedureCandidate ? { procedureCandidate: candidate } : {}),
+        }) } }] }
+        : { role: 'assistant', content: JSON.stringify(content) }
       return Response.json({ id: randomUUID(), model: 'deepseek-flash',
-        choices: [{ message: { role: 'assistant', content: JSON.stringify(content) }, finish_reason: 'stop' }],
+        choices: [{ message, finish_reason: native ? 'tool_calls' : 'stop' }],
         usage: { prompt_tokens: 23, completion_tokens: 11, total_tokens: 34 } })
     })
     const modelClient = createModelClient({ provider: 'deepseek', modelName: 'deepseek-flash',
@@ -141,7 +152,9 @@ dbTest('member chat and authorised privacy calls carry real signed selected-team
           probabilities: { safe: 0, private: 0, unsafe: 0, uncertain: 0, [choice]: 1 } } },
         usage: { inputTokens: 31, outputTokens: 7 } })
       } } })
-    const deps = { ...f.deps, modelClient, ledgerIdentity, decisionClient }
+    const siteAgentDecisionClient = createSiteAgentDecisionClient({ provider: 'deepseek', modelName: 'deepseek-flash',
+      baseUrl: `${AUDIENCE}/v1/deepseek`, apiKey: 'synthetic-ledger-key' }, { requestHeaders, recordUsage })
+    const deps = { ...f.deps, modelClient, siteAgentDecisionClient, ledgerIdentity, decisionClient }
     f.setRole('member')
     const memberInput = f.input()
     const memberAnswer = await answerSiteAgent(deps, member, memberInput)

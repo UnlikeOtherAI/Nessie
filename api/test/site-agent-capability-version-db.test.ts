@@ -101,21 +101,20 @@ dbTest('definition changes retire publication during review while retaining its 
   } finally { await f.close() }
 })
 
-dbTest('inference rejects invented native refs, obsolete versions and unavailable functions', async () => {
+dbTest('native selections bind current refs and versions; invented and unavailable functions are rejected', async () => {
   const f = await fixture()
   try {
     const input = nativePage(f.input())
     const action = { name: 'page_tool_execute', arguments: {
       ref: 'capability-current', capabilityFingerprint: fingerprint, arguments: {},
     } }
-    f.answer({ reply: '', action })
+    f.toolCalls([{ toolCallId: randomUUID(), toolName: 'native_0', arguments: {} }])
     assert.deepEqual((await answerSiteAgent(f.deps, f.actors[0]!, input)).action, action)
-    for (const arguments_ of [{ ...action.arguments, ref: 'invented-ref' },
-      { ...action.arguments, capabilityFingerprint: nextFingerprint }]) {
-      f.answer({ reply: '', action: { ...action, arguments: arguments_ } })
+    for (const toolName of ['native_1', 'invented-ref', 'page_tool_execute']) {
+      f.toolCalls([{ toolCallId: randomUUID(), toolName, arguments: action.arguments }])
       await assert.rejects(answerSiteAgent(f.deps, f.actors[0]!, input), { code: 'SITE_AGENT_MODEL_INVALID' })
     }
-    f.answer({ reply: '', action })
+    f.toolCalls([{ toolCallId: randomUUID(), toolName: 'native_0', arguments: {} }])
     input.page.capabilityStatus = 'unavailable'
     await assert.rejects(answerSiteAgent(f.deps, f.actors[0]!, input), { code: 'SITE_AGENT_MODEL_INVALID' })
     input.page.capabilityStatus = 'ready'

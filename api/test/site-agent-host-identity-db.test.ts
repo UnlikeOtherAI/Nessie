@@ -100,6 +100,7 @@ dbTest('host HTTP routes use only one-use product admission and never fall back 
     type Deps = Parameters<typeof registerSiteAgentEmbedRoutes>[1]
     registerSiteAgentEmbedRoutes(app, { prisma: f.prisma, humanAuthority: f.admission,
       siteAgentFrameOrigin: frameOrigin, siteAgentPilot: null,
+      siteAgentDecisionClient: f.deps.siteAgentDecisionClient,
       sharedModelClient: f.deps.modelClient as Deps['sharedModelClient'], ledgerIdentity: f.deps.ledgerIdentity,
       config: { mode: 'hosted', model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' } } as Deps['config'],
       requireActorContext: () => { throw new Error('A product visitor must not use ordinary Nessie authentication') },

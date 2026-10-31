@@ -8,6 +8,7 @@ import { fixture, ORIGIN } from './site-agent-pilot-fixture.js'
 
 export const hostFixture = async () => {
   const f = await fixture()
+  f.answer({ reply: '', action: { name: 'page_click', arguments: { ref: 'r1' } } })
   const sponsor = structuredClone(f.actors[0]!)
   sponsor.actionContext.uoaIdentity!.assuranceCredentialId = randomUUID()
   let admitted = true

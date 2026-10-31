@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { captureSiteAgentPublicationContext } from '@nessie/schemas'
+import { captureSiteAgentPublicationContext, SiteAgentChatInputSchema } from '@nessie/schemas'
 import { answerSiteAgent } from '../src/services/site-agent-chat.js'
 import { siteAgentSnapshotHash } from '../src/services/site-agent-observations.js'
 import { publishSiteAgentProcedure } from '../src/services/site-agent-procedures.js'
@@ -20,7 +20,9 @@ dbTest('Jev and anonymization receive exact private context while only its diges
     const context = captureSiteAgentPublicationContext(input)
     const observed = await answerSiteAgent(f.deps, actor, input)
     const model = JSON.parse(f.modelCalls.at(-1)!.messages.at(-1)!.content)
-    assert.deepEqual(model.currentPage, input.page)
+    assert.equal(model.currentPage.text, input.page.text)
+    assert.equal(model.currentPage.tools, undefined)
+    assert.equal(model.currentPage.capabilities, undefined)
     assert.deepEqual(model.lastToolResult, context.result)
     assert.deepEqual(f.modelCalls.at(-1)!.messages.slice(1, -1), context.messages)
     f.privacy(['private', 'safe'])
@@ -39,7 +41,8 @@ dbTest('Jev and anonymization receive exact private context while only its diges
     })
     // Admission hashes the schema-validated page sent to inference. Zod normalizes
     // its key order; the fixture's pre-parse object has a different insertion order.
-    assert.equal(observations[0]!.snapshotHash, siteAgentSnapshotHash(model.currentPage, context))
+    assert.equal(observations[0]!.snapshotHash,
+      siteAgentSnapshotHash(SiteAgentChatInputSchema.parse(input).page, context))
     const procedures = await f.prisma.siteAgentProcedure.findMany({ where: { installationId: f.installation.id } })
     const audit = await f.prisma.auditLog.findMany({ where: { organizationId: actor.tenant.organizationId } })
     const durable = JSON.stringify({ observations, procedures, audit })
