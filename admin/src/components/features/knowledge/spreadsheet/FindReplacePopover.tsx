@@ -99,10 +99,11 @@ export const FindReplacePopover = ({
   const current = list[cursor]
   useEffect(() => {
     if (current) onStep(current)
-    // Stepping is a side effect of the cursor moving, not of the callback's
-    // identity; including `onStep` would re-select on every parent render.
+    // Selecting a match emits presence and recomputes matches. Compare its cell,
+    // not the new match object's identity, or selection and redraw feed each
+    // other forever. Callback identity must not re-select the same cell either.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current])
+  }, [current?.sheet, current?.row, current?.column])
 
   const step = (delta: number): void => {
     if (list.length === 0) return
@@ -122,7 +123,7 @@ export const FindReplacePopover = ({
         }
       }}
       open={open}
-      placement="bottom-start"
+      placement="top-start"
     >
       {/* `min-w-0` on the grid container, not only on the input inside it:
           a grid whose `min-width` is `auto` sizes to its own items' min-content
