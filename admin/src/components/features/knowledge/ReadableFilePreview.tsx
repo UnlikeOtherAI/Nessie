@@ -6,7 +6,7 @@ import { Input } from '../../shared/FormControls'
 import { QueryState } from '../../shared/QueryState'
 import { EmptyState } from '../../shared/EmptyState'
 import { PaginationFooter } from '../../shared/PaginationFooter'
-import { MessageMarkdown } from '../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 
 const excerpt = (text: string, query: string): string => {
   const at = Math.max(0, text.toLowerCase().indexOf(query.toLowerCase()) - 100)

@@ -5,7 +5,7 @@ import type { DeepWaterBriefMessageView, DeepWaterBriefView } from '@nessie/sche
 import { DeepWaterBriefMessageSchema } from '@nessie/schemas'
 import { useActorNames } from '../../shared/ActorName'
 import { Textarea } from '../../shared/FormControls'
-import { MessageMarkdown } from '../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { BriefOpenQuestions } from './BriefOpenQuestions'
 import { pendingActionCopy } from './deep-water-text'
 import { useElapsed } from './useElapsed'

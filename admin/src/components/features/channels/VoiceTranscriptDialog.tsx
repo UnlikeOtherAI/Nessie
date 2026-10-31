@@ -3,7 +3,7 @@ import { attachmentPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Dialog } from '../../shared/Dialog'
 import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
-import { MessageMarkdown } from './MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 
 /**
  * The verbatim call transcript, read in place.

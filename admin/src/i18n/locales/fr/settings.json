@@ -687,7 +687,8 @@
       "clientsRead": "Lire Clients",
       "clientsWrite": "Travailler dans Clients",
       "clientsSend": "Écrire aux clients",
-      "separator": ", "
+      "separator": ", ",
+      "websiteTools": "outils des sites web"
     },
     "pair": "Associer un agent",
     "title": "Agents associés",
@@ -766,6 +767,10 @@
       "clients_send": {
         "label": "Écrire aux clients",
         "detail": "Répondre aux clients et commencer des conversations par e-mail ou SMS en votre nom. Les clients les reçoivent. Désactivé tant que vous ne l’activez pas."
+      },
+      "website_tools": {
+        "label": "Utiliser les outils des sites web",
+        "detail": "Lire et utiliser les sites enregistrés via les navigateurs hébergés que vous pouvez contrôler. Les actions peuvent modifier ou supprimer les données du site. Cela ne donne accès ni à un navigateur ni à une connexion."
       }
     },
     "revokedAt": "révoqué le {{date}}",

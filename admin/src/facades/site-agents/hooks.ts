@@ -12,12 +12,13 @@ export type SiteAgentInstallation = {
   name: string
   frontendOrigin: string
   instructions: string
+  conversationEnabled: boolean
   state: 'draft' | 'deleting' | 'deleted'
   createdAt: string
   scriptUrl?: string
 }
 
-export type SiteAgentInput = Pick<SiteAgentInstallation, 'name' | 'frontendOrigin' | 'instructions'>
+export type SiteAgentInput = Pick<SiteAgentInstallation, 'name' | 'frontendOrigin' | 'instructions'> & { conversationEnabled?: boolean }
 
 const path = (id: string) => `/api/site-agents/${encodeURIComponent(id)}`
 const quiet = () => undefined

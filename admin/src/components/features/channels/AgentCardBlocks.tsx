@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom'
 import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
-import { MessageMarkdown } from './MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import {
   AgentCardChoice,
   choiceAnswerText,

@@ -228,3 +228,42 @@ Normal renewal retains the same admitted content and conversation. Only a real
 page or entitlement change retires model history; retrying a failed page sync
 preserves follow-up context. Relative link checks resolve against `document.baseURI`
 and are repeated after focus handlers, immediately before dispatch.
+
+## Named agents and formatted chat
+
+Site Agents → Edit → **Available in Nessie** opts the installation's existing
+agent into normal team agent access, conversations, tools and schedules. **Open
+agent** links to that agent's ordinary settings. Disabling the option restores
+website-only visibility. Existing installations default to disabled. There is
+one agent id for both surfaces; normal binding, ownership and selected-team rules
+still apply. The website receives only its configured name, never its private
+Nessie instructions, conversations, documents or memories. Editing public setup
+notes after opt-in cannot overwrite private agent instructions.
+
+An offline agent can instead use the host's direct business MCP endpoint with
+its browser permission disabled. KiloMayo's `/v1/agents/mcp` and the WebMCP
+business catalog use the same backend tool server, so inventory reads,
+statistics and the proposal workflow require no local or hosted browser. Keep
+that connection separate from the optional hosted page-control adapter in
+Nessie's inbound MCP server: it is not a prerequisite for direct business tools.
+
+Website chat uses the shared Markdown renderer for headings, emphasis, lists,
+tables, links and fenced code. Embedded chat does not load remote or private
+attachment images and renders diagram fences as code rather than interactive
+team-editing controls. Rich resource cards remain separate from Markdown.
+
+`page-mcp.test.ts` and `mcp-site-pages.test.ts` cover catalog parity, scope refusal,
+fixed origin-bound dispatch and browser-authority changes while waiting for the
+control lock. `site-agent-installations-db.test.ts` and the runtime's
+`site-agent-visibility-db.test.ts` prove opt-in, unchanged agent id, ordinary access,
+and wrong-team refusal against PostgreSQL. The admin Markdown render tests cover
+GFM plus inert HTML, images and diagram fences. Run these through the repository's
+Turbo dependency/test gate with a dedicated migrated database; hosted-provider and
+signed-in website journeys remain separate evidence.
+
+The focused chat gate is `test:ui:your-guy` on `@nessie/admin` through Turbo.
+For matching desktop/phone before-and-after render evidence, set
+`YOUR_GUY_EVIDENCE_DIR` outside the worktree and run the admin's
+`test:e2e:your-guy` command (`--before` on the actual base with the identical
+fixture). It covers Markdown, inert images and HTML, wide output, expanded
+tables, setup opt-in and its agent doorway, plus the optional website MCP scope.

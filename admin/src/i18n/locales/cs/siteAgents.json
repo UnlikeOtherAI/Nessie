@@ -47,5 +47,8 @@
   "hostAuthorize": "Povolit návštěvníky produktu",
   "hostDisable": "Zakázat návštěvníky produktu",
   "hostReauthorize": "Oprávnění je nutné obnovit. Přihlaste se jako správce a znovu povolte návštěvníky produktu.",
-  "hostUnavailable": "Oprávnění se nepodařilo ověřit. Zkuste to za chvíli."
+  "hostUnavailable": "Oprávnění se nepodařilo ověřit. Zkuste to za chvíli.",
+  "conversationEnabled": "Dostupný v Nessie",
+  "conversationHelp": "Členové týmu mohou s tímto agentem mluvit v Nessie a nastavit mu nástroje nebo plánované úkoly. Návštěvníci webu dostávají pouze pomoc se stránkou.",
+  "openAgent": "Otevřít agenta"
 }

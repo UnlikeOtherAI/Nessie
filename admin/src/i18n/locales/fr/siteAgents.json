@@ -47,5 +47,8 @@
   "hostAuthorize": "Autoriser les visiteurs du produit",
   "hostDisable": "Désactiver les visiteurs du produit",
   "hostReauthorize": "L’autorisation doit être renouvelée. Connectez-vous en tant qu’administrateur et autorisez à nouveau les visiteurs.",
-  "hostUnavailable": "L’autorisation n’a pas pu être vérifiée. Réessayez dans un instant."
+  "hostUnavailable": "L’autorisation n’a pas pu être vérifiée. Réessayez dans un instant.",
+  "conversationEnabled": "Disponible dans Nessie",
+  "conversationHelp": "Les membres de l’équipe peuvent discuter avec cet agent dans Nessie et lui attribuer des outils ou des tâches planifiées. Les visiteurs du site reçoivent uniquement de l’aide sur la page.",
+  "openAgent": "Ouvrir l’agent"
 }

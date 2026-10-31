@@ -687,7 +687,8 @@
       "clientsRead": "Klienten lesen",
       "clientsWrite": "In Klienten arbeiten",
       "clientsSend": "Kunden schreiben",
-      "separator": ", "
+      "separator": ", ",
+      "websiteTools": "Website-Werkzeuge"
     },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
@@ -766,6 +767,10 @@
       "clients_send": {
         "label": "Kunden schreiben",
         "detail": "Kunden in Ihrem Namen antworten und Gespräche per E-Mail oder SMS beginnen. Kunden erhalten diese Nachrichten. Aus, bis Sie es einschalten."
+      },
+      "website_tools": {
+        "label": "Website-Werkzeuge verwenden",
+        "detail": "Registrierte Websites über gehostete Browser lesen und bedienen, die Sie steuern dürfen. Seitenaktionen können Website-Daten ändern oder löschen. Dies gewährt weder einen Browser noch eine Anmeldung."
       }
     },
     "revokedAt": "widerrufen {{date}}",
