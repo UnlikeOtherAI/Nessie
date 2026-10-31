@@ -5,6 +5,11 @@
     "actionFailed": "Une erreur s’est produite. Réessayez.",
     "signInAgain": "Votre session a expiré. Reconnectez-vous.",
     "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action.",
+    "agentMentionUnavailable": "Message non envoyé. Cet agent n’est pas disponible dans ce canal. Supprimez la mention ou choisissez un autre agent.",
+    "agentBindingPrivate": "Cet agent est privé et ne peut pas être ajouté à un canal.",
+    "agentBindingDifferentTeam": "Cet agent ne peut être ajouté qu’aux canaux de sa propre équipe.",
+    "agentBindingReadOnlyChannel": "Ce canal accepte uniquement les messages des administrateurs et ne peut pas inclure d’agents.",
+    "channelReadOnly": "Seuls les administrateurs peuvent publier dans ce canal.",
     "accessUnavailable": "Votre accès n’a pas pu être vérifié pour le moment. Réessayez dans un instant.",
     "serviceUnavailable": "Le service est temporairement indisponible. Réessayez dans un instant."
   },
@@ -366,8 +371,9 @@
     "conflict": "Mis à jour par quelqu’un d’autre à l’instant"
   },
   "siteAgent": {
-    "tabs": "Aide et chat",
-    "chat": "Chat",
+    "tabs": "Aide et assistant",
+    "chat": "Assistant",
+    "pageAssistant": "Assistant de la page",
     "intro": "Que souhaitez-vous faire ?",
     "teaching": "Le mode apprentissage est actif. Les procédures sont vérifiées avant leur enregistrement pour exclure les informations privées.",
     "you": "Vous",
@@ -395,7 +401,7 @@
     "signInExplanation": "Connectez-vous pour utiliser le chat.",
     "signingIn": "Connexion en cours…",
     "signIn": "Se connecter",
-    "connectionRefused": "Le chat n’a pas pu se connecter à cette page. Réessayez.",
+    "connectionRefused": "L’assistant n’a pas pu se connecter à cette page.",
     "connecting": "Connexion à cette page…",
     "procedurePublished": "Procédure de l’agent web publiée",
     "retry": "Réessayer",

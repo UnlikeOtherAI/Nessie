@@ -368,5 +368,14 @@
   "transferProgress": "{{done}} von {{total}}",
   "unarchive": "Entpacken",
   "unarchiveDone": "Nach „{{title}}“ entpackt",
-  "unarchiveFailed": "Die Datei konnte nicht entpackt werden."
+  "unarchiveFailed": "Die Datei konnte nicht entpackt werden.",
+  "folderWelcomeDescription": "Öffnen Sie eine Datei aus der Seitenleiste oder fügen Sie hier weitere Dateien hinzu.",
+  "folderWelcomeReadOnly": "Sie können diesen Ordner ansehen, aber keine Dateien hinzufügen. Öffnen Sie eine Datei aus der Seitenleiste, um sie zu lesen.",
+  "folderWelcomeFormats": "Laden Sie Dateien beliebigen Typs hoch. XLSX-, CSV- und TSV-Dateien werden zu bearbeitbaren Tabellen.",
+  "folderWelcomeUpload": "Dateien auswählen",
+  "folderWelcomeEmpty": "Ziehen Sie Dateien hierher oder wählen Sie sie auf Ihrem Gerät aus.",
+  "folderWelcomeEmptyReadOnly": "Sie können diesen Ordner ansehen, aber keine Dateien hinzufügen.",
+  "folderWelcomeTitle": "Noch keine Dateien",
+  "folderWelcomeEmptyTouch": "Wählen Sie Dateien auf Ihrem Gerät aus, um sie diesem Ordner hinzuzufügen.",
+  "folderWelcomeRelease": "Lassen Sie los, um die Dateien in diesen Ordner hochzuladen."
 }

@@ -1,5 +1,5 @@
 import { registerTeamDirectoryRoutes } from './team-directory.js'
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolvePageLimit } from '@nessie/schemas'
 import {
@@ -18,16 +18,8 @@ import {
   SetDeploymentModelsEnabledBodySchema,
   SetDeploymentModelsEnabledResultSchema,
 } from '../contracts/inference-model-catalog.js'
-import {
-  updateUoaTeamIdentity,
-  resolveUoaRosterTeam,
-  UoaRosterIdentityError,
-  UoaRosterRejectedError,
-  UoaRosterUnavailableError,
-  withUoaRosterSubjectAssertion,
-  type UoaRosterDeps,
-} from '../services/uoa-org-roster.js'
-import { invalidateUoaLiveCaches } from '@nessie/runtime'
+import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
+import { createTeamIdentityRelay } from './team-identity-relay.js'
 import {
   TeamModelCatalogError,
   listTeamModelCatalog,
@@ -38,22 +30,7 @@ import type { PrismaClient as WidenedPrismaClient } from '../services/inference-
 import { requireUnboundMembershipManagement } from './membership-mode-gate.js'
 import type { RouteDeps } from './types.js'
 
-/**
- * Renaming a team whose name UOA owns is a write to UOA, not to the local
- * mirror.
- *
- * A UOA team maps 1:1 onto a Team and UOA is the authority for its name;
- * `Team.name` (and the fabricated Project beside it) is a non-authoritative
- * mirror that `syncExternalTeamNames` heals from UOA's verified directory.
- * A local-only write would be the second copy of the org structure the SSO
- * invariant forbids, and the next roster read would revert it — which is why
- * this route used to answer `409 TEAM_NAME_OWNED_BY_IDP` and send people to
- * UOA's own admin to rename their team. It now relays instead: UOA stays
- * the authority, and the local mirror is written from the record UOA echoes,
- * so the two agree by construction. A refusal or an outage upstream changes
- * nothing locally. A local install with no IdP (`externalTeamId` null)
- * owns its own names and still writes directly.
- */
+/** UOA owns bound team identity; local installs own their names. */
 const RenameTeamBodySchema = z.object({
   name: z.string().trim().min(1).max(200),
   // The team's address label, the left-most part of
@@ -104,81 +81,7 @@ export const registerTeamRoutes = (
     MEMBERSHIP_ROLES,
   } = deps
 
-  const UOA_SESSION_MESSAGE =
-    'This team is managed by UnlikeOtherAI. Sign in with UnlikeOtherAI and select this '
-    + 'team to rename it.'
-
-  /**
-   * Relay a team rename to UnlikeOtherAI and answer with the name UOA
-   * stored, or `null` once a refusal has been written to `reply`.
-   *
-   * The assertion UOA verifies names the caller's active org AND team, and UOA
-   * additionally requires the asserted team to equal the one in the route,
-   * so this can only ever rename the team the caller is standing in. That
-   * is also the local entitlement rule: the owner/admin gate above was resolved
-   * against the session's organisation.
-   */
-  const renameOnUnlikeOtherAI = async (
-    request: FastifyRequest,
-    reply: FastifyReply,
-    input: {
-      actorContext: AuthorizedActionContext
-      name: string
-      slug?: string | undefined
-      teamId: string
-    },
-  ): Promise<{ name: string; slug: string | null } | null> => {
-    const team = await resolveUoaRosterTeam(prisma, {
-      organizationId: input.actorContext.tenant.organizationId,
-      teamId: input.teamId,
-    })
-    if (!team) {
-      sendApiError(reply, 403, 'UOA_SESSION_REQUIRED', UOA_SESSION_MESSAGE)
-      return null
-    }
-
-    try {
-      const stored = await updateUoaTeamIdentity(
-        team,
-        { name: input.name, ...(input.slug === undefined ? {} : { slug: input.slug }) },
-        await withUoaRosterSubjectAssertion(
-          team,
-          input.actorContext.actionContext.uoaIdentity,
-          rosterDeps,
-        ),
-      )
-      return { name: stored.name ?? input.name, slug: stored.slug }
-    } catch (error) {
-      if (error instanceof UoaRosterIdentityError) {
-        sendApiError(reply, 403, 'UOA_SESSION_REQUIRED', UOA_SESSION_MESSAGE)
-        return null
-      }
-      if (error instanceof UoaRosterRejectedError) {
-        // UOA re-resolves the caller's live `teams.manage` capability and its
-        // own name rules, so its refusal is the answer — never a reason to
-        // write locally.
-        sendApiError(
-          reply,
-          error.statusCode === 403 || error.statusCode === 404 ? error.statusCode : 400,
-          'TEAM_RENAME_REJECTED',
-          'UnlikeOtherAI refused the change. The address may already be taken or not '
-            + 'allowed, or you may not have permission to change this team there.',
-        )
-        return null
-      }
-      if (error instanceof UoaRosterUnavailableError) {
-        request.log.warn({ err: error }, 'uoa team rename relay failed')
-        sendApiError(
-          reply,
-          502,
-          'UOA_DIRECTORY_UNAVAILABLE',
-          'The UnlikeOtherAI directory is temporarily unavailable',
-        )
-        return null
-      }
-      throw error
-    }
-  }
+  const renameOnUnlikeOtherAI = createTeamIdentityRelay(prisma, rosterDeps)
 
   registerTeamDirectoryRoutes(app, deps)
 
@@ -273,8 +176,7 @@ export const registerTeamRoutes = (
       return reply
     }
 
-    // UOA first, then the mirror: see the note on RenameTeamBodySchema. A
-    // local-mode team resolves to the requested name with no upstream call.
+    // Bound names are written only to UOA. Local-mode teams write here.
     const stored = team.externalTeamId
       ? await renameOnUnlikeOtherAI(request, reply, {
         actorContext,
@@ -288,9 +190,6 @@ export const registerTeamRoutes = (
     if (stored === null) return reply
 
     if (team.externalTeamId) {
-      // Both rows carry the team label, so heal them exactly as the
-      // directory sync would rather than leaving the Project on the old name.
-      invalidateUoaLiveCaches()
       // `slug` only when UOA actually echoed one. Every existing caller of this
       // route asked to rename a team and nothing else; returning a field that
       // is null for all of them would change the answer's shape for everybody

@@ -117,20 +117,22 @@ export type AgentClientChannel = {
   monitorUserId: string | null
 }
 
-const connectedChannel = (organizationId: string) => ({
+const connectedChannel = (organizationId: string, teamId: string) => ({
   organizationId,
+  teamId,
   provider: { in: ['facebook' as const, 'instagram' as const, 'sms' as const, 'email' as const, 'web' as const] },
   status: { not: 'disconnected' as const },
 })
 
-/** The agent's connected Clients channels: every endpoint it was added to that is not disconnected. */
+/** The agent's connected Clients channels inside the selected team. */
 export const listAgentClientChannels = async (
   client: Reader,
-  input: { organizationId: string; agentId: string },
+  input: { organizationId: string; teamId: string; agentId: string },
 ): Promise<AgentClientChannel[]> => {
   const rows = await client.commsEndpointAgentAccess.findMany({
     where: {
-      organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId),
+      organizationId: input.organizationId, agentId: input.agentId,
+      endpoint: connectedChannel(input.organizationId, input.teamId),
     },
     orderBy: [{ createdAt: 'asc' }, { endpointId: 'asc' }],
     select: {
@@ -161,12 +163,13 @@ export const listAgentClientChannels = async (
   })
 }
 
-/** Whether the agent was added to any connected Clients channel. One count. */
+/** Whether the agent was added to a connected Clients channel in the selected team. One count. */
 export const agentHasClientChannel = async (
   client: Reader,
-  input: { organizationId: string; agentId: string },
+  input: { organizationId: string; teamId: string; agentId: string },
 ): Promise<boolean> => (await client.commsEndpointAgentAccess.count({
   where: {
-    organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId),
+    organizationId: input.organizationId, agentId: input.agentId,
+    endpoint: connectedChannel(input.organizationId, input.teamId),
   },
 })) > 0

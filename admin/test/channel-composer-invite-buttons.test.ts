@@ -10,14 +10,14 @@ const readSource = (relativePath: string): string =>
 test('pending agent invite actions use the shared button shape', () => {
   const composer = readSource('../src/components/features/channels/ChannelComposer.tsx')
 
-  assert.match(
-    composer,
-    /className="admin-button admin-button-primary"[\s\S]*?t\('composer\.inviteAndReply'\)/,
-  )
+  assert.match(composer, /agent\.canBind &&/)
+  assert.match(composer, /askAdminToAddAgent/)
+  assert.match(composer, /t\('composer\.inviteAndReply'/)
+  assert.match(composer, /channel: agent\.channelLabel/)
   assert.match(
     composer,
     /className="admin-button admin-button-secondary"[\s\S]*?t\('composer\.dismiss'\)/,
   )
-  assert.equal(catalogText('channels', 'composer.inviteAndReply'), 'Invite & reply')
+  assert.equal(catalogText('channels', 'composer.inviteAndReply'), 'Add to #{{channel}} & reply')
   assert.equal(catalogText('channels', 'composer.dismiss'), 'Dismiss')
 })

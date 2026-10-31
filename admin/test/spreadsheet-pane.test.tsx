@@ -429,7 +429,6 @@ const toolbar = (canWrite: boolean, mounted = true) => buildFinderToolbarActions
   onCreateDocument: () => undefined,
   onCreateFolder: () => undefined,
   onCreateSpreadsheet: mounted ? () => undefined : undefined,
-  onImportSpreadsheet: mounted ? () => undefined : undefined,
   onOpenAgent: () => undefined,
   onOpenSettings: () => undefined,
   onSelectSort: () => undefined,
@@ -456,7 +455,7 @@ test('the Finder’s New menu offers a spreadsheet beside a document', () => {
   )
   assert.deepEqual(
     ids,
-    ['new-folder', 'new-document', 'new-spreadsheet', 'new-spreadsheet-import', 'new-upload'],
+    ['new-folder', 'new-document', 'new-spreadsheet', 'new-upload'],
   )
 })
 

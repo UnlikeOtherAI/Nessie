@@ -5,6 +5,11 @@
     "actionFailed": "Something went wrong. Try again.",
     "signInAgain": "Your session has expired. Sign in again.",
     "forbidden": "You do not have permission to do that.",
+    "agentMentionUnavailable": "Message not sent. This agent isn’t available in this channel. Remove the mention or choose another agent.",
+    "agentBindingPrivate": "This agent is private and can’t be added to a channel.",
+    "agentBindingDifferentTeam": "This agent can only be added to channels in its own team.",
+    "agentBindingReadOnlyChannel": "This channel only accepts admin messages and can’t include agents.",
+    "channelReadOnly": "Only administrators can post in this channel.",
     "accessUnavailable": "Your access could not be checked right now. Try again in a moment.",
     "serviceUnavailable": "The service is temporarily unavailable. Try again in a moment."
   },
@@ -366,8 +371,9 @@
     "conflict": "Updated by someone else just now"
   },
   "siteAgent": {
-    "tabs": "Help and chat",
-    "chat": "Chat",
+    "tabs": "Help and assistant",
+    "chat": "Assistant",
+    "pageAssistant": "Page assistant",
     "intro": "What would you like to do?",
     "teaching": "Teaching is on. Procedures are checked for private information before they are saved.",
     "you": "You",
@@ -395,7 +401,7 @@
     "signInExplanation": "Sign in to use chat.",
     "signingIn": "Signing in…",
     "signIn": "Sign in",
-    "connectionRefused": "Chat could not connect to this page. Try again.",
+    "connectionRefused": "The assistant could not connect to this page.",
     "connecting": "Connecting to this page…",
     "procedurePublished": "Site agent procedure published",
     "retry": "Try again",

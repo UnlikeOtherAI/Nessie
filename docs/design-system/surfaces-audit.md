@@ -95,7 +95,7 @@ these are not isolated primitive demonstrations.
 | Group | Actual hosts and states | Matching evidence |
 | --- | --- | --- |
 | Embedded tables | Project dashboard, channel workspace, message embed and Documents reader; populated/empty, inline/expanded, populated scrolled | 40 images per revision; 80 total |
-| Channel Files | Shared channel and private assistant; desktop/phone overview plus complete phone Scope after scrolling | 6 images per revision; 12 total |
+| Channel Files | `ChannelFilesPanel.tsx` | One shared `EmptyState` explains that file browsing is unavailable and opens Messages, where attachments remain accessible. No nested frame, Scope card, fake empty inventory or development-status badge. |
 
 All 40 table pairs have matching dimensions. 23 pairs are pixel-identical;
 the remaining 17 pairs differ by 1–81 pixels. All 17 nonzero pairs were

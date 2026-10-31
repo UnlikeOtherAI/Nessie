@@ -300,6 +300,9 @@ spending the session.
 
 ## Agents
 
+List tools preserve explicit channel, post and state filters and stop after a
+list-only request; see [communication list scope](agent-communication-scope.md).
+
 - **Tools.** `clients_list`, `clients_read`, `clients_reply` and
   `clients_handover` (category `clients`, `sharedAgentOnly`). A reply an agent
   drafts outside a customer's own wake waits for a person's approval.

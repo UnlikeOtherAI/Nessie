@@ -138,10 +138,9 @@ export const TeamMenu = ({
               label={team.label}
               revision={isActive ? avatarRevision : 0}
               size={32}
-              // The active row's uploaded avatar takes the current-team relay
-              // (no teamId), as the trigger's does; ordinary rows keep the one
-              // directory source native chrome uses. Another account's team has
-              // no relay this session may read, so it keeps the directory image.
+              // All rows share the versioned public picture. An explicit upload
+              // revision uses the current-team relay (no teamId). Another
+              // account's team has no relay this session may read.
               {...(isActive ? {} : { teamId: rowRelayTeamId(team) })}
               token={token}
             />

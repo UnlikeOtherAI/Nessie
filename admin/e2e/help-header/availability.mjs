@@ -113,7 +113,7 @@ try {
         if (screen.help) {
           await page.getByRole('tab', { name: 'Help', exact: true }).click()
           await shot('help')
-          await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+          await page.getByRole('tab', { name: 'Assistant', exact: true }).click()
         }
         const reads = pilotReads
         ready = true
@@ -124,7 +124,7 @@ try {
         assert.ok(pilotReads > reads, 'Retry repeats admission without reloading the page')
       }
       if (before) {
-        await page.getByRole('button', { name: screen.help ? 'Help and chat' : 'Chat', exact: true })
+        await page.getByRole('button', { name: 'Assistant', exact: true })
           .or(page.getByRole('button', { name: 'More page actions', exact: true })).filter({ visible: true }).first().waitFor()
         await openChatDoorway(page, { hasHelp: screen.help })
       }

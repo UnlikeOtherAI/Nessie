@@ -20,6 +20,7 @@
     "test:sso-mcp-authority": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:sso-action-unit": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:sso-action-postgres": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
+    "test:team-rename": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:identity-contracts": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:sso-consumer-fixtures": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/api#test:sso-admission-fixtures": {
@@ -225,6 +226,11 @@
     },
     "test:agent-email-identity": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:agent-mentions": {
+      "dependsOn": ["^build"], "cache": false,
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
+      "env": ["DATABASE_URL", "TZ"]
     },
     "test:agent-email-processing": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build"],
@@ -617,7 +623,19 @@
     },
     "test:tool-groups": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
-      "env": ["DATABASE_URL", "TZ"]
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:provider-arguments": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:tool-group-recovery": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:tool-argument-contract": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "eval:tool-groups": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
@@ -630,7 +648,7 @@
       "dependsOn": ["^build", "^test:generic-workers"],
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL", "TZ"]
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:finance-core": {
       "dependsOn": ["^build"],

@@ -144,7 +144,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   placement inside the WebView. The team item carries its anchor through the
   keyed action dispatcher.
   A selected custom theme may supply a bounded canonical PNG data URI for the
-  team avatar. UOA uploaded/provider overrides retain their public URL and
+  team avatar. UOA uploaded/provider overrides use the same provider-versioned public URL as the picker (the supported `v` parameter) and
   revision-driven revalidation. The web Teams menu shares the theme's fixed
   organisation wordmark; neither image creates a second identity store.
 

@@ -158,5 +158,6 @@
   "filterValuesSummary": "{{column}}: {{values}}{{rest}}{{blanks}}",
   "columnNamed": "Columna {{column}}",
   "liveStructuralConflictUnparseable": "La hoja de cálculo cambió de una forma que esta página no puede seguir.",
-  "liveBatchRefused": "No se pudo aplicar este cambio a la hoja de cálculo."
+  "liveBatchRefused": "No se pudo aplicar este cambio a la hoja de cálculo.",
+  "importedSpreadsheet": "Hoja importada"
 }
