@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
 import { loadSiteAgentAuthority } from '../src/services/site-agent-authority.js'
 import { recordSiteAgentPage } from '../src/services/site-agent-observations.js'
 import { answerHostTurnRound, claimHostTurnAction, listHostConversations,
@@ -220,4 +221,31 @@ dbTest('concurrent identical submissions in an existing conversation return the 
     assert.equal(new Set(accepted.map(turn=>turn.turnId)).size,1)
     assert.equal(await f.prisma.siteAgentHostTurn.count({where:{conversationId:first.conversationId}}),2)
   } finally {await f.close()}
+})
+
+dbTest('stop waits for an accepted round transaction before reporting completion', async () => {
+  const f = await hostFixture()
+  let release = () => {}
+  let holding: Promise<unknown> | undefined
+  try {
+    const actor = await f.redeem((await f.issue()).token)
+    const instanceId = randomUUID()
+    const turn = await startHostTurn(f.deps, actor, { clientTurnId: randomUUID(), instanceId, text: 'Stop serialization test.' })
+    let locked = () => {}
+    const acquired = new Promise<void>((resolve) => { locked = resolve })
+    const finish = new Promise<void>((resolve) => { release = resolve })
+    holding = f.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM site_agent_host_conversations WHERE id = ${turn.conversationId}::uuid FOR UPDATE`
+      locked()
+      await finish
+    }, { timeout: 5000 })
+    await acquired
+    const stopping = stopHostTurn(f.deps, actor, { turnId: turn.turnId, instanceId, status: 'stopped' })
+    const returnedBeforeRoundCommitted = await Promise.race([stopping.then(() => true), delay(500).then(() => false)])
+    release()
+    await Promise.all([holding, stopping])
+    assert.equal((await f.prisma.siteAgentHostTurn.findUniqueOrThrow({ where: { id: turn.turnId } })).status, 'stopped')
+    await stopHostTurn(f.deps, actor, { turnId: turn.turnId, instanceId, status: 'stopped' })
+    assert.equal(returnedBeforeRoundCommitted, false, 'Stop returned while an accepted answer/action transaction still held its fence.')
+  } finally { release(); await holding; await f.close() }
 })
