@@ -47,5 +47,8 @@
   "hostAuthorize": "Authorize product visitors",
   "hostDisable": "Disable product visitors",
   "hostReauthorize": "Authorization needs renewal. Sign in as an administrator and authorize product visitors again.",
-  "hostUnavailable": "Authorization could not be checked. Retry shortly."
+  "hostUnavailable": "Authorization could not be checked. Retry shortly.",
+  "conversationEnabled": "Available in Nessie",
+  "conversationHelp": "Let team members chat with this agent in Nessie and give it tools or schedules. Website visitors only receive page assistance.",
+  "openAgent": "Open agent"
 }

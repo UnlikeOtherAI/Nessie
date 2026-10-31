@@ -47,5 +47,8 @@
   "hostAuthorize": "Produktbesucher autorisieren",
   "hostDisable": "Produktbesucher deaktivieren",
   "hostReauthorize": "Die Genehmigung muss erneuert werden. Melden Sie sich als Administrator an und autorisieren Sie die Produktbesucher erneut.",
-  "hostUnavailable": "Die Genehmigung konnte nicht geprüft werden. Versuchen Sie es gleich erneut."
+  "hostUnavailable": "Die Genehmigung konnte nicht geprüft werden. Versuchen Sie es gleich erneut.",
+  "conversationEnabled": "In Nessie verfügbar",
+  "conversationHelp": "Teammitglieder können mit diesem Agenten in Nessie chatten und ihm Werkzeuge oder geplante Aufgaben zuweisen. Websitebesucher erhalten nur Hilfe zur Seite.",
+  "openAgent": "Agent öffnen"
 }

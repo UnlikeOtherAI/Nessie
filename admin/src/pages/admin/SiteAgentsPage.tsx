@@ -12,6 +12,7 @@ import { Input, Textarea } from '../../components/shared/FormControls'
 import { FormField } from '../../components/shared/FormField'
 import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
+import { SwitchRow } from '../../components/shared/SwitchRow'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import {
@@ -104,6 +105,9 @@ const Fields = ({ errors, input, setInput }: {
         value={input.frontendOrigin}
         onChange={(event) => setInput({ ...input, frontendOrigin: event.target.value })} />
     </FormField>
+    <SwitchRow checked={input.conversationEnabled ?? false} label={t('conversationEnabled')}
+      description={t('conversationHelp')}
+      onChange={(conversationEnabled) => setInput({ ...input, conversationEnabled })} />
     <FormField label={t('instructions')} help={t('instructionsHelp')}>
       <Textarea maxLength={20_000} rows={8} value={input.instructions}
         onChange={(event) => setInput({ ...input, instructions: event.target.value })} />
@@ -152,6 +156,7 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
   const navigate = useOpenRoute()
   const [input, setInput] = useState<SiteAgentInput>({
     name: row.name, frontendOrigin: row.frontendOrigin, instructions: row.instructions,
+    conversationEnabled: row.conversationEnabled,
   })
   const [fieldErrors, setFieldErrors] = useState<SiteAgentFieldErrors>({})
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -173,6 +178,8 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
   }
   return <>
     <p className="text-sm text-[color:var(--tx2)]">{t('draftExplanation')}</p>
+    {row.conversationEnabled ? <button className="admin-button admin-button-secondary w-fit" type="button"
+      onClick={() => void navigate(`/admin/agents/${row.agentId}`)}>{t('openAgent')}</button> : null}
     {row.scriptUrl ? <Section title={t('installTitle')}>
       <CopyField label={t('installCode')} value={siteAgentSnippet(row.scriptUrl, row.publicId)} />
       <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('installHelp', { origin: row.frontendOrigin })}</p>

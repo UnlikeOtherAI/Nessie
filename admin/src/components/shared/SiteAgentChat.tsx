@@ -1,10 +1,13 @@
 import type { SiteAgentFrameTransport } from '@nessie/site-agent-browser'
+import { MessageMarkdown } from './MessageMarkdown'
 import { SiteAgentHostResourceCard } from './SiteAgentHostResourceCard'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../primitives/icons'
 import { useSiteAgentHostHistory } from '../../providers/SiteAgentHostChatController'
 import { useSiteAgent } from '../../providers/site-agent-context'
+
+const renderMessageText = (text: string) => text
 
 /** One transcript and composer for the protected embed and Nessie's own drawer. */
 export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName, presentation, hostTransport }: {
@@ -105,9 +108,10 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName, pres
         <span className="px-1 text-[11px] font-medium text-[color:var(--tx2)]">
           {message.role === 'user' ? t('siteAgent.you') : assistantName ?? t('siteAgent.agent')}
         </span>
-        {message.content ? <p className={`min-w-0 whitespace-pre-wrap break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] ${message.role === 'user'
+        {message.content ? <div data-site-agent-message-body className={`min-w-0 max-w-full break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] ${message.role === 'user'
           ? 'rounded-br-sm bg-[var(--accent)] text-[color:var(--on-accent)]'
-          : 'rounded-bl-sm bg-[var(--panel-soft)] text-[color:var(--tx)]'}`}>{message.content}</p> : null}
+          : 'rounded-bl-sm bg-[var(--panel-soft)] text-[color:var(--tx)]'}`}><MessageMarkdown renderInlineText={renderMessageText}
+            renderDiagrams={false} resolveAttachmentImages={false}>{message.content}</MessageMarkdown></div> : null}
         {message.cards?.map((reference)=> <SiteAgentHostResourceCard reference={reference} transport={hostTransport}
           key={reference.resource.type+':'+reference.resource.id} />)}
       </article>)}

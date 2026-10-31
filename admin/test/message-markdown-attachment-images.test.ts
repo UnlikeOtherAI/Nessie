@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { MessageMarkdown } from '../src/components/features/channels/MessageMarkdown.js'
+import { MessageMarkdown } from '../src/components/shared/MessageMarkdown.js'
 
 /**
  * `resolveAttachmentImages` swaps exactly one image form — the inline

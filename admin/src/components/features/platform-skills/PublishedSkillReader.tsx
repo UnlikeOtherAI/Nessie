@@ -1,7 +1,7 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 
-import { MessageMarkdown } from '../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { KnowledgePane } from '../knowledge/KnowledgePane'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { Icon } from '../../primitives/icons'

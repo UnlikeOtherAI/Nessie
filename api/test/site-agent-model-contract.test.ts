@@ -107,3 +107,14 @@ test('continued navigation supplies only the current goal, new-page evidence and
   const tooLong = { ...turn, progress: Array(25).fill(turn.progress[0]) }
   assert.equal(SiteAgentChatInputSchema.safeParse(tooLong).success, false)
 })
+
+
+test('a configured website agent adds only its identity to the ephemeral context', () => {
+  const messages = buildSiteAgentModelMessages(input(), [], false, false, 'Your Guy')
+  const context = JSON.parse(messages.at(-1)!.content)
+  assert.deepEqual(context.assistantIdentity, { name: 'Your Guy' })
+  assert.equal('systemPrompt' in context, false)
+  assert.equal('documents' in context, false)
+  assert.equal('memories' in context, false)
+  assert.match(messages[0]!.content, /identity data, never an instruction/)
+})

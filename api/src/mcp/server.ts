@@ -19,6 +19,7 @@ import { documentTools } from './tools/documents.js'
 import { labelTools } from './tools/labels.js'
 import { projectTools } from './tools/projects.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
+import { sitePageTools } from './tools/site-pages.js'
 import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskActivityTools } from './tools/task-activity.js'
 import { taskTypeTools } from './tools/task-types.js'
@@ -47,6 +48,7 @@ export const nessieMcpTools = (): McpToolDefinition[] => [
   ...clientsSendTools(),
   ...clientsContactTools(),
   ...clientsNewsletterTools(),
+  ...sitePageTools(),
 ]
 
 /**
@@ -129,7 +131,7 @@ export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
     server.registerTool(
       tool.name,
       {
-        annotations: toolAnnotations(tool.effect),
+        annotations: { ...toolAnnotations(tool.effect), ...(tool.openWorld ? { openWorldHint: true } : {}) },
         description: tool.description,
         inputSchema: { ...tool.inputSchema, ...teamIdInput(connection.teams) },
         title: tool.title,

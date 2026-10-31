@@ -18,10 +18,11 @@ const Origin = z.string().max(255)
 const Instructions = z.string().max(20_000)
 const Create = z.object({
   id: z.string().uuid(), name: Name, frontendOrigin: Origin,
-  instructions: Instructions.optional(),
+  instructions: Instructions.optional(), conversationEnabled: z.boolean().optional(),
 }).strict()
 const Update = z.object({
   name: Name.optional(), frontendOrigin: Origin.optional(), instructions: Instructions.optional(),
+  conversationEnabled: z.boolean().optional(),
 }).strict().refine((value) => Object.keys(value).length > 0)
 
 /** Registration is admin-only. Consumer access still needs its own exact UOA authority. */

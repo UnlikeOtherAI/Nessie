@@ -21,6 +21,7 @@ export type AgentAccessScope =
   | 'clients_read'
   | 'clients_write'
   | 'clients_send'
+  | 'website_tools'
 
 export type PendingAgentAuthorization = {
   clientName: string

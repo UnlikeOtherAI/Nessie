@@ -65,7 +65,8 @@ export const loadSiteAgentAuthority = async (input: {
     prisma.siteAgentInstallation.findFirst({ where: {
       id: pilot.installationId, frontendOrigin: pilot.origin, deletedAt: null,
       state: 'draft', agent: { deletedAt: null },
-    }, select: { id: true, publicId: true, organizationId: true, teamId: true, agentId: true } }),
+    }, select: { id: true, publicId: true, organizationId: true, teamId: true, agentId: true,
+      conversationEnabled: true } }),
     prisma.team.findFirst({ where: { id: scope.teamId, systemManaged: false,
       project: { organizationId: scope.organizationId } },
     select: { externalTeamId: true, externalOrgId: true, project: { select: { organization: {

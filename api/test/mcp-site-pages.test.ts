@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { runInNewContext } from 'node:vm'
+
+import { sitePageTools } from '../src/mcp/tools/site-pages.js'
+import { createSitePagesRuntime, sitePageExpression } from '../src/mcp/site-pages-runtime.js'
+import { SITE_PAGE_MCP_PROTOCOL, WEB_PAGE_TOOL_DESCRIPTORS } from '@nessie/site-agent-browser/page-tools'
+
+const target = { origin: 'https://site.example', installationId: 'site', tool: 'page_fill' as const,
+  arguments: { fields: [{ ref: 'field', value: '` ${process.env.SECRET} </script>' }] } }
+
+test('fixed page dispatch preserves arguments as data and refuses foreign origins or installations', async () => {
+  const calls: unknown[] = []
+  const environment = { location: { origin: target.origin }, window: { NessieSiteAgent: { mcp: {
+    describe: () => ({ protocol: SITE_PAGE_MCP_PROTOCOL, installationId: target.installationId,
+      origin: target.origin, tools: WEB_PAGE_TOOL_DESCRIPTORS }),
+    call: async (name: string, args: unknown) => { calls.push({ name, args }); return { status: 'completed' } },
+  } } } }
+  const execute = async () => JSON.parse(JSON.stringify(await runInNewContext(sitePageExpression(target), environment)))
+  assert.deepEqual(await execute(), { status: 'completed' })
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [{ name: target.tool, args: target.arguments }])
+  environment.location.origin = 'https://foreign.example'
+  assert.deepEqual(await execute(), { error: 'SITE_ORIGIN_MISMATCH' })
+  environment.location.origin = target.origin
+  environment.window.NessieSiteAgent.mcp.describe = () => ({ protocol: SITE_PAGE_MCP_PROTOCOL,
+    installationId: 'different', origin: target.origin, tools: WEB_PAGE_TOOL_DESCRIPTORS })
+  assert.deepEqual(await execute(), { error: 'SITE_TOOLS_UNAVAILABLE' })
+  assert.equal(calls.length, 1)
+})
+
+test('MCP mirrors all native page tools, declares external effects, and requires its own scope', async () => {
+  const tools = sitePageTools()
+  for (const descriptor of WEB_PAGE_TOOL_DESCRIPTORS) {
+    const tool = tools.find((entry) => entry.name === `nessie_site_${descriptor.name}`)
+    assert.ok(tool)
+    assert.equal(tool.openWorld, true)
+    assert.equal(tool.effect === 'read', descriptor.name === 'page_inspect')
+    await assert.rejects(() => tool.run({ scopes: ['boards_write', 'clients_send'] } as never, {}),
+      /website_tools/)
+  }
+  assert.ok(!tools.some((tool) => tool.name.includes('screenshot')))
+})
+
+test('revocation or human control while waiting for the browser lock prevents dispatch', async () => {
+  for (const reason of ['grant', 'control', 'installation'] as const) {
+    let locked = false
+    let dispatches = 0
+    const database = { siteAgentInstallation: { findFirst: async () => locked && reason === 'installation'
+      ? null : { publicId: 'site', frontendOrigin: target.origin, agentId: 'agent' } } }
+    const deps = { prisma: database, encryptionKeyRing: 'test', isAgentAccessibleToActor: async () => true }
+    const cdp = { closed: new Promise<void>(() => {}), call: async () => { dispatches++; return {} } }
+    const runtime = createSitePagesRuntime(deps as never, {
+      session: async () => ({ id: 'browser', canControl: true, status: 'active',
+        expiresAt: new Date(Date.now() + 60_000), agentId: 'agent',
+        controlLeaseActive: locked && reason === 'control' }) as never,
+      grant: async () => !(locked && reason === 'grant'),
+      live: (async (_database: unknown, _input: unknown,
+        drive: (client: typeof cdp) => Promise<unknown>) => drive(cdp)) as never,
+      lock: (async (_database: unknown, _input: unknown, drive: (tx: typeof database) => Promise<unknown>) => {
+        locked = true; return drive(database)
+      }) as never,
+      attach: async () => 'owned-tab',
+    })
+    const result = await runtime.call({ actorContext: { tenant: { organizationId: 'org', teamId: 'team' } } } as never,
+      { installationId: 'site', browserSessionId: 'browser' }, 'page_click', { ref: 'observed' })
+    assert.ok(result && typeof result === 'object' && 'error' in result)
+    assert.equal(result.error, 'SITE_BROWSER_UNAVAILABLE', reason)
+    assert.equal(dispatches, 0, reason)
+  }
+})

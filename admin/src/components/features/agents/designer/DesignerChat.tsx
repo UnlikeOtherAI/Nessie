@@ -13,7 +13,7 @@ import { type VoiceDictationState, voiceDictationBlocksSubmit } from '../../chan
 import { formatDictationInsertion } from '../../../../lib/dictation-text'
 import { agentDisplayName } from '../agent-display-name'
 import type { AgentIdentity } from '../../../shared/agent-identity'
-import { MessageMarkdown } from '../../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../../shared/MessageMarkdown'
 import { BillingRecoveryNotice } from '../../billing/BillingRecoveryNotice'
 
 type DesignerChatProps = {

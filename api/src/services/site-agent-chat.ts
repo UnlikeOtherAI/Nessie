@@ -40,6 +40,10 @@ export const answerSiteAgent = async (
   }
   if (!deps.siteAgentDecisionClient) throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Site assistance is unavailable.')
   const authority = await loadSiteAgentAuthority({ ...deps, actor })
+  const agentName = authority.installation.conversationEnabled ? await deps.prisma.agent.findFirst({
+    where: { id: authority.installation.agentId, organizationId: authority.installation.organizationId,
+      teamId: authority.installation.teamId, deletedAt: null }, select: { name: true },
+  }) : null
   const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: actor.actor.actorType === 'user' })
   if (budget.action === 'block') throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', budget.reason)
   const observation = await recordSiteAgentPage(deps.prisma, {
@@ -56,7 +60,7 @@ export const answerSiteAgent = async (
   try {
     const decision = buildSiteAgentModelTools(input, authority.canTeach)
     const result = await deps.siteAgentDecisionClient.decide(buildSiteAgentModelMessages(input,
-      procedures.map((procedure) => procedure.text), authority.canTeach, deps.historyWarning === 'uncertain_action'),
+      procedures.map((procedure) => procedure.text), authority.canTeach, deps.historyWarning === 'uncertain_action', agentName?.name),
     decision.tools, authority.usage)
     raw = decision.answer(result.toolCalls, result.outputText, result.finishReason)
   } catch (error) {

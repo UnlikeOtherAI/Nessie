@@ -7,6 +7,7 @@ import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
+import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
 import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
@@ -78,6 +79,7 @@ export const registerMcpEndpointRoutes = (
   clients: McpClientsRuntime | null = null,
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
+  const sitePages = createSitePagesRuntime(deps)
 
   // Built once: it constructs the knowledge provider, which registers the
   // indexing and publication hooks. One per request would rebuild those.
@@ -140,6 +142,7 @@ export const registerMcpEndpointRoutes = (
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
         clients,
+        sitePages,
         checkPolicy: (client, actor, resourceType, action) =>
           checkPolicy(client, actor, resourceType, action),
         // The same narrowing the task routes apply. Owners see the whole
