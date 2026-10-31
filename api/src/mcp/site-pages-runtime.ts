@@ -19,12 +19,13 @@ type Target = { installationId: string; browserSessionId: string }
 const unavailable = () => ({ error: 'SITE_BROWSER_UNAVAILABLE',
   message: 'Use an active hosted browser you may control, in this team, on the registered site. '
     + 'Open it through the existing Browser surface or browser_open; a local browser is not required.' })
+const teamRequired = () => ({ error: 'TEAM_REQUIRED', message: 'Select a team for website tools.' })
 
 /** Fixed SDK dispatch, never a model-provided script, selector, URL or CDP method. */
 export const sitePageExpression = (input: {
   origin: string; installationId: string; tool: WebPageToolName; arguments: Record<string, unknown>
 }): string => `(async () => {
-  const input = ${JSON.stringify(input)};
+  const input = JSON.parse(${JSON.stringify(JSON.stringify(input))});
   if (location.origin !== input.origin) return {error:'SITE_ORIGIN_MISMATCH'};
   const bridge = window.NessieSiteAgent?.mcp;
   const description = bridge?.describe();
@@ -60,6 +61,7 @@ export const createSitePagesRuntime = (
   }
   return {
     sessions: async (context: McpToolContext) => {
+      if (!context.actorContext.tenant.teamId) return teamRequired()
       const rows = await prisma.cloudBrowserSession.findMany({
         where: { organizationId: context.actorContext.tenant.organizationId,
           status: 'active', expiresAt: { gt: new Date() } },
@@ -75,6 +77,7 @@ export const createSitePagesRuntime = (
     },
     call: async (context: McpToolContext, target: Target, tool: WebPageToolName,
       args: Record<string, unknown>) => {
+      if (!context.actorContext.tenant.teamId) return teamRequired()
       const site = await installation(context, target.installationId)
       const current = await session(prisma, context, target.browserSessionId)
       if (!site || !current || !(await deps.isAgentAccessibleToActor(context.actorContext, site.agentId))) {

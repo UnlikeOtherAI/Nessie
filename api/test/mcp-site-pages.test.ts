@@ -19,13 +19,17 @@ test('fixed page dispatch preserves arguments as data and refuses foreign origin
   const execute = async () => JSON.parse(JSON.stringify(await runInNewContext(sitePageExpression(target), environment)))
   assert.deepEqual(await execute(), { status: 'completed' })
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [{ name: target.tool, args: target.arguments }])
+  const specialArguments = JSON.parse('{"__proto__":{"ref":"inherited"}}') as Record<string, unknown>
+  await runInNewContext(sitePageExpression({ ...target, arguments: specialArguments }), environment)
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[1])), { name: target.tool, args: specialArguments },
+    'prototype-named JSON properties stay ordinary data at the browser boundary')
   environment.location.origin = 'https://foreign.example'
   assert.deepEqual(await execute(), { error: 'SITE_ORIGIN_MISMATCH' })
   environment.location.origin = target.origin
   environment.window.NessieSiteAgent.mcp.describe = () => ({ protocol: SITE_PAGE_MCP_PROTOCOL,
     installationId: 'different', origin: target.origin, tools: WEB_PAGE_TOOL_DESCRIPTORS })
   assert.deepEqual(await execute(), { error: 'SITE_TOOLS_UNAVAILABLE' })
-  assert.equal(calls.length, 1)
+  assert.equal(calls.length, 2)
 })
 
 test('MCP mirrors all native page tools, declares external effects, and requires its own scope', async () => {
@@ -42,6 +46,14 @@ test('MCP mirrors all native page tools, declares external effects, and requires
 })
 
 test('revocation or human control while waiting for the browser lock prevents dispatch', async () => {
+  const unselected = createSitePagesRuntime({ prisma: {} } as never)
+  const noTeam = { actorContext: { tenant: { organizationId: 'org' } } } as never
+  assert.deepEqual(await unselected.sessions(noTeam), {
+    error: 'TEAM_REQUIRED', message: 'Select a team for website tools.',
+  })
+  assert.deepEqual(await unselected.call(noTeam, {
+    installationId: 'site', browserSessionId: 'browser',
+  }, 'page_inspect', {}), { error: 'TEAM_REQUIRED', message: 'Select a team for website tools.' })
   for (const reason of ['grant', 'control', 'installation'] as const) {
     let locked = false
     let dispatches = 0
