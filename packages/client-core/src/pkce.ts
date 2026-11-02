@@ -81,6 +81,13 @@ export type PendingExternalAuth = {
   // App route to land on after the exchange completes (defaults to /channels).
   returnPath?: string
   state: string
+  /**
+   * Where a *completed* flow lands, overriding the default arrival. Held to
+   * the same in-app-path rules as `returnPath`, and carried for the one caller
+   * that needs it: founding an organisation sends the person to the
+   * billing-region prompt rather than to the home every team has.
+   */
+  successPath?: string
   targetTeam?: PendingExternalAuthTarget
   teamHint?: string
   theme?: string
@@ -120,6 +127,8 @@ export type BeginExternalAuthInput = {
    */
   replacePendingState?: string
   storage: PkceStorage
+  // Where a completed flow lands, when the default arrival is not the right one.
+  successPath?: string
   targetTeam?: PendingExternalAuthTarget
   teamHint?: string
   theme?: string
@@ -154,6 +163,7 @@ export const beginExternalAuth = async ({
   returnPath,
   replacePendingState,
   storage,
+  successPath,
   targetTeam,
   teamHint,
   theme,
@@ -165,6 +175,7 @@ export const beginExternalAuth = async ({
   }
   const sanitizedTheme = theme !== undefined && isBoundedId(theme) ? theme : undefined
   const sanitizedReturnPath = sanitizeReturnPath(returnPath)
+  const sanitizedSuccessPath = sanitizeReturnPath(successPath)
   const sanitizedTeamHint = isBoundedId(teamHint) ? teamHint : undefined
   if (
     targetTeam
@@ -201,6 +212,7 @@ export const beginExternalAuth = async ({
       providerId,
       ...(sanitizedReturnPath ? { returnPath: sanitizedReturnPath } : {}),
       state,
+      ...(sanitizedSuccessPath ? { successPath: sanitizedSuccessPath } : {}),
       ...(targetTeam ? { targetTeam } : {}),
       ...(sanitizedTeamHint ? { teamHint: sanitizedTeamHint } : {}),
       ...(sanitizedTheme ? { theme } : {}),
