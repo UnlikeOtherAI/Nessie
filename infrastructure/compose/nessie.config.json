@@ -5,7 +5,7 @@
       {
         "providerId": "uoa",
         "type": "uoa",
-        "label": "Sign in with SSO",
+        "label": "Login / Register",
         "enabled": true,
         "autoRedirect": false
       }

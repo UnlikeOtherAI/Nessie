@@ -95,7 +95,7 @@ export const assertProjectOperatorCall = async (
   if (refusal === 'not_a_live_turn' || refusal === 'not_the_persons_own_turn') {
     throw new Error(PROJECT_OPERATOR_LIVE_TURN_REFUSAL)
   }
-  if (refusal !== null || !facts.channel) throw new Error(creatorArm ? CREATOR_REFUSAL : REFUSAL)
+  if (refusal !== null || !facts.channel?.projectId) throw new Error(creatorArm ? CREATOR_REFUSAL : REFUSAL)
   return { projectId: facts.channel.projectId }
 }
 

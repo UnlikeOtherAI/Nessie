@@ -1,7 +1,10 @@
+import { resolveUoaAssuranceReference, UoaAssuranceUnavailableError, type UoaAssuranceResolver } from '@nessie/runtime'
 import { sign as signBytes, type KeyObject } from 'node:crypto'
 import type { UoaBillingSubject } from './uoa-billing-client.js'
 
 export type BillingActorSettings = {
+  assuranceResolver?: UoaAssuranceResolver
+  clientDomain?: string
   actorIssuer: string
   actorKey: KeyObject
   actorKeyId: string
@@ -12,14 +15,19 @@ const BILLING_ACTOR_TTL_SECONDS = 45
 const encodeJson = (value: unknown): string =>
   Buffer.from(JSON.stringify(value)).toString('base64url')
 
-export const signBillingActor = (
+export const signBillingActor = async (
   settings: BillingActorSettings,
   subject: UoaBillingSubject,
   audience: string,
   nowSeconds: number,
   jti: string,
   nativeScope?: Readonly<Record<string, unknown>>,
-): string => {
+): Promise<string> => {
+  if (subject.assuranceCredentialId && !settings.clientDomain) {
+    throw new UoaAssuranceUnavailableError('UOA_BILLING_CLIENT_SCOPE_UNAVAILABLE')
+  }
+  const assuranceRef = await resolveUoaAssuranceReference({ ...subject, subject: subject.userId,
+    clientDomain: settings.clientDomain }, settings.assuranceResolver)
   const header = encodeJson({
     alg: 'RS256',
     kid: settings.actorKeyId,
@@ -33,6 +41,7 @@ export const signBillingActor = (
     organisation_id: subject.organizationId,
     team_id: subject.teamId,
     tv: subject.tokenVersion,
+    ...(assuranceRef ? { assurance_ref: assuranceRef } : {}),
     iat: nowSeconds,
     exp: nowSeconds + BILLING_ACTOR_TTL_SECONDS,
     jti,
@@ -46,3 +55,7 @@ export const signBillingActor = (
   ).toString('base64url')
   return `${signingInput}.${signature}`
 }
+
+export { signTelephoneServiceAssertion } from '@nessie/team-admin/telephone-call-admission'
+
+export { signTelephoneSmsServiceAssertion } from '@nessie/team-admin'

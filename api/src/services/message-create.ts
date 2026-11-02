@@ -1,13 +1,11 @@
+import { resolveHumanMessageMentions } from './message-human-mentions.js'
 import type { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
   createMentionUserAlerts,
   followReplyThread,
-  listOpenChannelMentionCandidates,
-  mergeMentionCandidates,
   notificationPreview,
-  resolveMessageMentions,
 } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -22,13 +20,20 @@ import {
 } from '@nessie/team-admin'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
-import { canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert } from './channel-posting-policy.js'
+import {
+  assertCommsActivityPost, canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert,
+} from './channel-posting-policy.js'
 import {
   announcementAudienceProjectSelect,
-  listAnnouncementRecipients,
+  prepareAnnouncementAudience,
   persistAnnouncementAudience,
 } from './announcement-audience.js'
-import { findPendingAgentInvites, resolveAgentMentionsForSend } from './message-agent-mentions.js'
+import {
+  findPendingAgentInvites,
+  replayMessageWithoutPendingAgentInvitesIfUnaddressed,
+  replayMessageWithPendingAgentInvites,
+  resolveAgentMentionsForSend,
+} from './message-agent-mentions.js'
 import { answerWaitingCardInChat, type ChatAnsweredCard } from './agent-card-chat-answer.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
 import type { CreateThreadMessageInput, CreateThreadMessageResult } from './message-create-contract.js'
@@ -76,11 +81,12 @@ export const createThreadMessage = async (
   // pre-check answers the common retry without a write; the unique index
   // `(thread_id, client_message_id)` is what makes two simultaneous attempts
   // resolve to one row, and the catch below turns that race into a replay.
-  if (input.clientMessageId) {
-    const existing = await replayMessageByClientKey(prisma, input)
-    if (existing) {
-      return { kind: 'replayed', message: existing }
-    }
+  const existingMessage = input.clientMessageId
+    ? await replayMessageByClientKey(prisma, input)
+    : null
+  if (existingMessage) {
+    const replay = replayMessageWithoutPendingAgentInvitesIfUnaddressed(existingMessage)
+    if (replay) return replay
   }
 
   const thread = await prisma.thread.findUnique({
@@ -128,9 +134,14 @@ export const createThreadMessage = async (
     },
   })
 
-  if (!thread) {
-    return { kind: 'thread_not_found' }
+  if (existingMessage) {
+    return replayMessageWithPendingAgentInvites(prisma, {
+      channel: thread?.channel, message: existingMessage,
+      teamId: selectedTeamIdOf(input.actorContext?.tenant), userId: input.userId,
+    })
   }
+  if (!thread) return { kind: 'thread_not_found' }
+  await assertCommsActivityPost(prisma, thread.channel, input.userId, input.actorContext)
   const isVerifiedAdmin = await canAdminPostInChannel(
     prisma, thread.channel, input.userId, input.actorContext,
   )
@@ -144,9 +155,10 @@ export const createThreadMessage = async (
     (thread.channel.mandatoryAnnouncements && isVerifiedAdmin && input.authorship === PERSON_MESSAGE_AUTHORSHIP)
     || input.requiresConfirmation,
   )
-  const announcementRecipients = isAnnouncement && input.actorContext
-    ? await listAnnouncementRecipients(prisma, thread.channel, input.actorContext, input.userId)
-    : []
+  const announcementAudience = isAnnouncement && input.actorContext
+    ? await prepareAnnouncementAudience(prisma, thread.channel, input.actorContext, input.userId)
+    : { recipients: [] }
+  const announcementRecipients = announcementAudience.recipients
 
   // An agent summoned by name comes from the team the sender stands in, whose
   // rooms are the only ones they reach (docs/standards/team-model.md).
@@ -162,24 +174,9 @@ export const createThreadMessage = async (
   const { agentMentions, channelAgents: resolvedChannelAgents,
     mentionedAgentIds } = resolvedAgentMentions
 
-  // Resolve human + broadcast mentions on the inbound content. Agent mentions
-  // are resolved below for engagement; here we record every mention class on
-  // message.metadata.mentions so clients can highlight/notify deterministically.
-  // Candidates are the channel's members, plus every active organisation member
-  // when the channel is open. A non-member of a private or protected channel is
-  // never a candidate, so a send that did not invite them writes no alert, no
-  // follow and no mention push for them.
-  const openMentionCandidates = input.content.includes('@')
-    ? await listOpenChannelMentionCandidates(prisma, thread.channel)
-    : []
-  const mentions = resolveMessageMentions(input.content, {
-    members: mergeMentionCandidates(
-      thread.channel.members.map((m) => ({
-        userId: m.user.id,
-        displayName: m.user.displayName,
-      })),
-      openMentionCandidates,
-    ),
+  const mentions = await resolveHumanMessageMentions(prisma, {
+    channel:thread.channel,content:input.content,teamId:mentionTeamId,
+    identity:input.actorContext?.actionContext.uoaIdentity,directory:input.identityDirectory,
   })
 
   const mergedMentions = {
@@ -193,6 +190,7 @@ export const createThreadMessage = async (
   const messageMetadata = {
     mentions: mergedMentions,
     ...authorship,
+    ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.explicitGoalIntent
       ? { explicitGoalIntent: true } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.kelpieDeviceId
@@ -279,6 +277,7 @@ export const createThreadMessage = async (
               mentions: mergedMentions,
               replyBroadcast: { rootMessageId },
               ...authorship,
+    ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
             } as Prisma.InputJsonValue,
           },
           include: messageInclude,
@@ -310,7 +309,7 @@ export const createThreadMessage = async (
         rootMessageId,
         channelId: thread.channel.id,
         authorUserId: input.userId,
-        recipients: announcementRecipients,
+        recipients: announcementRecipients, preparedAudience: announcementAudience,
         mentionedUserIds: mentions.userIds,
       }) : await createMentionUserAlerts(tx, {
         organizationId: thread.channel.organizationId,
@@ -351,7 +350,9 @@ export const createThreadMessage = async (
       return { kind: 'invalid_root' }
     }
     if (txResult.kind === 'raced') {
-      return { kind: 'replayed', message: txResult.message }
+      return replayMessageWithPendingAgentInvites(prisma, {
+        channel: thread.channel, message: txResult.message, teamId: mentionTeamId, userId: input.userId,
+      })
     }
     message = txResult.message
     linkedAttachmentCount = txResult.linkedAttachmentCount
@@ -402,7 +403,7 @@ export const createThreadMessage = async (
         threadId: input.threadId,
         channelId: thread.channel.id,
         authorUserId: input.userId,
-        recipients: announcementRecipients,
+        recipients: announcementRecipients, preparedAudience: announcementAudience,
         mentionedUserIds: mentions.userIds,
       }) : await createMentionUserAlerts(tx, {
         organizationId: thread.channel.organizationId,
@@ -429,6 +430,7 @@ export const createThreadMessage = async (
         messageId: created.id,
         organizationId: thread.channel.organizationId,
         origin: conversationTitleOrigin(input.actorContext),
+        requestingUserId: input.userId,
         thread: { agentId: thread.agentId, title: thread.title },
         threadId: input.threadId,
       })
@@ -463,7 +465,9 @@ export const createThreadMessage = async (
       throw error
     })
     if (txResult.raced) {
-      return { kind: 'replayed', message: txResult.raced }
+      return replayMessageWithPendingAgentInvites(prisma, {
+        channel: thread.channel, message: txResult.raced, teamId: mentionTeamId, userId: input.userId,
+      })
     }
     message = txResult.message
     linkedAttachmentCount = txResult.linkedAttachmentCount

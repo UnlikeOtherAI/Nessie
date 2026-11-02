@@ -50,5 +50,11 @@
     "skip": "Skip this version",
     "remindTomorrow": "Remind me tomorrow",
     "update": "Update"
+  },
+  "connection": {
+    "title": "Can’t reach Nessie",
+    "description": "Check your connection, or try again in a minute.",
+    "retry": "Retry",
+    "retrying": "Connecting…"
   }
 }

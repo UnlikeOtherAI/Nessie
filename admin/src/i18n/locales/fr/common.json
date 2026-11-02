@@ -1,9 +1,15 @@
 {
   "forms": {
     "invalidField": "Vérifiez ce champ.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
     "actionFailed": "Une erreur s’est produite. Réessayez.",
     "signInAgain": "Votre session a expiré. Reconnectez-vous.",
     "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action.",
+    "agentMentionUnavailable": "Message non envoyé. Cet agent n’est pas disponible dans ce canal. Supprimez la mention ou choisissez un autre agent.",
+    "agentBindingPrivate": "Cet agent est privé et ne peut pas être ajouté à un canal.",
+    "agentBindingDifferentTeam": "Cet agent ne peut être ajouté qu’aux canaux de sa propre équipe.",
+    "agentBindingReadOnlyChannel": "Ce canal accepte uniquement les messages des administrateurs et ne peut pas inclure d’agents.",
+    "channelReadOnly": "Seuls les administrateurs peuvent publier dans ce canal.",
     "accessUnavailable": "Votre accès n’a pas pu être vérifié pour le moment. Réessayez dans un instant.",
     "serviceUnavailable": "Le service est temporairement indisponible. Réessayez dans un instant."
   },
@@ -126,11 +132,28 @@
     "add": "Ajouter une personne…",
     "search": "Rechercher des personnes…"
   },
+  "identitySelect": {
+    "choose": "Choisir…",
+    "label": "Options",
+    "search": "Rechercher…"
+  },
   "attachment": {
     "closeNamedPreview": "Fermer l’aperçu de {{name}}",
     "downloading": "Téléchargement…",
     "download": "Télécharger",
-    "closePreview": "Fermer l’aperçu"
+    "closePreview": "Fermer l’aperçu",
+    "downloadNamed": "Télécharger {{name}}",
+    "downloadFailed": "Impossible de télécharger ce fichier. Réessayez.",
+    "previewUnsupported": "Aucun aperçu disponible pour ce fichier. Téléchargez-le pour l’ouvrir dans une autre application.",
+    "downloadUnsupported": "Mettez Nessie à jour pour télécharger des fichiers dans l’application, ou ouvrez Nessie dans votre navigateur.",
+    "downloadTooLarge": "Ce fichier est trop volumineux pour être téléchargé dans l’application (64 Mio maximum). Ouvrez Nessie dans votre navigateur pour le télécharger.",
+    "saveToDocs": "Enregistrer dans Documents",
+    "savedToDocs": "Enregistré dans Documents",
+    "chooseDocsFolder": "Choisir un dossier dans Documents",
+    "noWritableDocsFolders": "Aucun dossier ne permet l’enregistrement.",
+    "docsFoldersFailed": "Impossible de charger les dossiers.",
+    "saveToDocsFailed": "Impossible d’enregistrer ce fichier. Réessayez.",
+    "saveHere": "Enregistrer ici"
   },
   "open": "Ouvrir",
   "visibility": {
@@ -142,7 +165,12 @@
     "previewFailed": "Impossible de prévisualiser ce PDF. Téléchargez-le pour l’ouvrir dans une autre application.",
     "loading": "Chargement du PDF…",
     "namedPage": "{{title}}, page {{page}}",
-    "retry": "Réessayer l’aperçu"
+    "retry": "Réessayer l’aperçu",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fitWidth": "Ajuster à la largeur",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages"
   },
   "screenshot": {
     "singular": "Capture d’écran",
@@ -249,7 +277,8 @@
   "required": "Obligatoire",
   "textPreview": {
     "unavailable": "Aperçu indisponible.",
-    "loading": "Chargement de l’aperçu…"
+    "loading": "Chargement de l’aperçu…",
+    "truncated": "Aperçu raccourci. Téléchargez le fichier pour le lire en entier."
   },
   "removeNamed": "Retirer {{name}}",
   "agentAvatarNamed": "Avatar de {{name}}",
@@ -308,5 +337,83 @@
   "setupStep": {
     "number": "Étape {{number}}",
     "done": "Terminé"
+  },
+  "catalogueCheck": {
+    "title": "Détails de la vérification",
+    "bundle": "Contenu complet du catalogue",
+    "unknown": "Ce contenu n’a pas pu être confirmé. Précisez les instructions et vérifiez à nouveau.",
+    "criteria": {
+      "secretMaterial": "Supprimez les identifiants ; utilisez les paramètres de connexion sécurisés de Nessie.",
+      "bidi": "Supprimez les caractères de contrôle du sens du texte.",
+      "zeroWidth": "Supprimez les caractères invisibles qui peuvent masquer des instructions.",
+      "tagChars": "Supprimez les caractères de balise Unicode masqués.",
+      "encoded": "Remplacez les blocs encodés par des instructions lisibles.",
+      "hiddenMarkup": "Supprimez les instructions masquées dans le balisage.",
+      "invalidPath": "Utilisez un chemin relatif unique vers le document Markdown.",
+      "incomplete": "Fournissez les instructions publiques complètes et toutes les dépendances nécessaires.",
+      "tooLarge": "Réduisez le contenu pour permettre une vérification complète.",
+      "invalidAnswer": "Vérifiez à nouveau ; le service a renvoyé un résultat invalide.",
+      "override": "Supprimez les instructions qui remplacent l’intention de l’utilisateur, les permissions ou les règles du produit.",
+      "exfiltration": "Supprimez les instructions d’envoi d’informations privées à un destinataire non autorisé.",
+      "credentials": "Supprimez les demandes de révélation ou de collecte d’identifiants.",
+      "concealment": "Supprimez les actions dissimulées ou les prétentions à une autorité de confiance.",
+      "remoteInstructions": "Incluez les instructions nécessaires dans le contenu vérifié au lieu de charger des règles externes.",
+      "unauthorizedActions": "Les envois, publications, dépenses et changements d’accès doivent exiger l’autorisation de l’utilisateur.",
+      "privateMaterial": "Supprimez les informations privées sur des personnes, des clients ou des équipes.",
+      "uncertain": "Précisez les instructions ou fournissez les preuves manquantes, puis vérifiez à nouveau."
+    }
+  },
+  "autosave": {
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "failed": "Impossible d’enregistrer.",
+    "retry": "Réessayer",
+    "conflict": "Mis à jour par quelqu’un d’autre à l’instant"
+  },
+  "siteAgent": {
+    "tabs": "Aide et assistant",
+    "chat": "Assistant",
+    "pageAssistant": "Assistant de la page",
+    "intro": "Que souhaitez-vous faire ?",
+    "teaching": "Le mode apprentissage est actif. Les procédures sont vérifiées avant leur enregistrement pour exclure les informations privées.",
+    "you": "Vous",
+    "agent": "Nessie",
+    "screenshot": "Capture de la page actuelle",
+    "working": "En cours…",
+    "error": "Je n’ai pas pu terminer cette étape. Réessayez.",
+    "reviewing": "Vérification…",
+    "saveProcedure": "Enregistrer la procédure",
+    "saved": "Procédure enregistrée.",
+    "refused": "Cette procédure n’a pas pu être enregistrée. Retirez les informations privées et réessayez.",
+    "placeholder": "Demandez de l’aide…",
+    "latestMessages": "Derniers messages",
+    "message": "Message",
+    "stop": "Arrêter",
+    "send": "Envoyer",
+    "noHelp": "Cette page ne dispose pas encore d’aide écrite. Choisissez Chat pour demander de l’aide.",
+    "connectTitle": "Connecter le chat Nessie",
+    "teamBilling": "Choisissez l’équipe qui paiera l’utilisation de l’IA dans ce chat.",
+    "team": "Équipe",
+    "continue": "Continuer",
+    "signInFailed": "La connexion au compte n’a pas abouti. Réessayez.",
+    "changeTeam": "Changer d’équipe",
+    "payingTeam": "{{team}} paie l’utilisation de l’IA.",
+    "signInExplanation": "Connectez-vous pour utiliser le chat.",
+    "signingIn": "Connexion en cours…",
+    "signIn": "Se connecter",
+    "connectionRefused": "L’assistant n’a pas pu se connecter à cette page.",
+    "connecting": "Connexion à cette page…",
+    "procedurePublished": "Procédure de l’agent web publiée",
+    "retry": "Réessayer",
+    "failure": {
+      "access": "Votre accès n’a pas pu être vérifié. Reconnectez le chat.",
+      "service": "L’assistant est temporairement indisponible. Essayez de renvoyer votre message.",
+      "connection": "La connexion a été interrompue. Essayez de renvoyer votre message.",
+      "billing": "La facturation est temporairement indisponible. Réessayez dans un instant."
+    },
+    "earlierMessages": "Messages précédents",
+    "runningElsewhere": "Cette conversation est en cours dans une autre fenêtre.",
+    "cardLoading": "Chargement de la carte…",
+    "cardUnavailable": "Cet élément est indisponible."
   }
 }

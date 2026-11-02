@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
 
-import { CustomerProviderError } from './customer-provider.js'
-import { requestHubSpot } from './hubspot-request.js'
+import { CustomerProviderError } from '@nessie/team-admin'
+import { requestHubSpot } from '@nessie/team-admin'
 
 const Exchange = z.object({
   hubId: z.number().int().positive().safe(),

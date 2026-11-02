@@ -1,8 +1,13 @@
+import { consumeLocalInferenceSelectionAuthority, lockLocalInferenceSelectionAuthority, type PreparedLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
+import { personalInferenceCloudPolicyAllows } from './personal-inference-cloud-policy.js'
 import type { Prisma } from '@prisma/client'
-import { localInferenceOwnerUserId, ObservedLocalModelSchema } from '@nessie/schemas'
+import type { NessieConfig } from '@nessie/config'
+import { personalInferenceHostSourceIsCurrent } from './personal-inference-host-authority.js'
+import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema,
+  ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, sameExecutorInferenceSource,
+  UoaSessionIdentitySchema, isPersonalInferenceBuiltin } from '@nessie/schemas'
 import {
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
-  resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
 
@@ -16,10 +21,15 @@ const localModelIsStillEligible = (
   inventory: unknown,
   modelName: string,
   manifestDigest: string,
+  inferenceSource: unknown,
 ): boolean => {
   const models = ObservedLocalModelSchema.array().safeParse(inventory)
   return models.success && models.data.some((model) =>
     model.name === modelName
+    && (inferenceSource ? (() => {
+      const source = ExecutorInferenceSourceSchema.safeParse(inferenceSource)
+      return source.success && sameExecutorInferenceSource(source.data, model.inferenceSource)
+    })() : isExecutorLocalWeightsSource(model))
     && model.manifestDigest === manifestDigest
     && model.remoteHost === null
     && model.remoteModel === null
@@ -42,20 +52,27 @@ export const activateLocalInferenceBinding = async (
   tx: Prisma.TransactionClient,
   input: {
     actor: AgentEditActor
+    config?: NessieConfig
     agent: {
       id: string
       ownerUserId: string | null
       systemManaged: boolean
       updatedAt: Date
+      visibility?: 'private' | 'team'
+      teamId?: string | null
+      agentKind?: string
+      systemSlug?: string | null
     }
     bindingId: string
+    authority?: PreparedLocalInferenceSelectionAuthority
     organizationId: string
     /** Empty for a person-owned agent; the person whose private choice this is on a built-in. */
     scopeUserId: string
     /** The team the local-model setting is read for when the agent has none of its own. */
     teamId?: string | null
   },
-): Promise<{ id: string; modelName: string }> => {
+): Promise<{ id: string; modelName: string; provider: 'local/ollama' | 'executor/chatgpt' }> => {
+  if (input.authority) await lockLocalInferenceSelectionAuthority(tx, input.authority)
   const ownerUserId = localInferenceOwnerUserId(input.agent, input.scopeUserId)
   await tx.$executeRaw`
     SELECT pg_advisory_xact_lock(
@@ -71,7 +88,7 @@ export const activateLocalInferenceBinding = async (
       status: 'pending',
     },
     select: {
-      agentEditRevision: true,
+      agentEditRevision: true, inferenceSource: true, personalPrincipal: true, capabilitySnapshot: true,
       hostAuthorizationRevision: true,
       hostConnectionEpoch: true,
       hostId: true,
@@ -80,6 +97,7 @@ export const activateLocalInferenceBinding = async (
       modelName: true,
       policyVersion: true,
       preparedEditorTokenVersion: true,
+      preparedEditorUoaIdentity: true,
       preparedEditorUoaSubject: true,
       preparedEditorUoaTokenVersion: true,
       preparedEditorUserId: true,
@@ -98,6 +116,20 @@ export const activateLocalInferenceBinding = async (
     )
   }
 
+  const originalEditor = UoaSessionIdentitySchema.safeParse(binding.preparedEditorUoaIdentity)
+  let originalAuthority: Awaited<ReturnType<typeof consumeLocalInferenceSelectionAuthority>>
+  try {
+    if (!input.authority) throw new Error('CHATGPT_AUTHORITY_PREPARATION_REQUIRED')
+    originalAuthority = await consumeLocalInferenceSelectionAuthority(tx, { bindingId: binding.id,
+      organizationId: input.organizationId, teamId: input.teamId ?? input.agent.teamId,
+        editorUserId: input.actor.userId,
+      hostId: binding.hostId, modelName: binding.modelName, manifestDigest: binding.manifestDigest,
+        config: input.config,
+      ...(originalEditor.success ? { editorUoaIdentity: originalEditor.data } : {}) }, input.authority)
+  } catch {
+    throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'The original editor or computer authority changed; select the model again.')
+  }
   const [host, policy, editor] = await Promise.all([
     tx.localInferenceHost.findFirst({
       where: {
@@ -110,7 +142,7 @@ export const activateLocalInferenceBinding = async (
         authorizationRevision: true,
         connectionEpoch: true,
         custodianUserId: true,
-        inventory: true,
+        inventory: true, inventoryObservedAt: true, lastSeenAt: true, role: true, personalProfileId: true,
       },
     }),
     tx.localInferencePolicyVersion.upsert({
@@ -124,24 +156,47 @@ export const activateLocalInferenceBinding = async (
       select: { tokenVersion: true },
     }),
   ])
+  const source = binding.inferenceSource ? ExecutorInferenceSourceSchema.safeParse(binding.inferenceSource) : null
+  if (source && !source.success) throw new AgentManagementError(
+    AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT, 'The inference source needs to be selected again.')
+  const personal = source?.success && source.data.kind === 'chatgpt' ? source.data : null
+  if (personal) {
+    const prepared = PersonalInferencePrincipalSchema.safeParse(binding.personalPrincipal)
+    if (input.agent.systemManaged && !isPersonalInferenceBuiltin(input.agent)
+      || !input.config || !input.teamId || !prepared.success || !host || host.role !== 'chatgpt'
+      || host.personalProfileId !== personal.profileId || !host.lastSeenAt || !host.inventoryObservedAt
+      || host.lastSeenAt.getTime() + 60_000 <= Date.now() || host.inventoryObservedAt.getTime() + 60_000 <= Date.now()
+      || (!input.agent.systemManaged
+        && (input.agent.visibility !== 'private' || input.agent.teamId !== input.teamId))) {
+      throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+        'ChatGPT requires your private agent and a live connection in this team.')
+    }
+    if (!await personalInferenceHostSourceIsCurrent(tx, { hostId: binding.hostId,
+      organizationId: input.organizationId, ownerUserId: input.actor.userId, source: personal,
+    })) throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'The ChatGPT account changed before Save; select it again.')
+    const providerModelId = (binding.capabilitySnapshot as { providerModelId?: unknown } | null)?.providerModelId
+    if (typeof providerModelId !== 'string' || !await personalInferenceCloudPolicyAllows(tx, {
+      organizationId: input.organizationId, teamId: input.teamId,
+      modelName: binding.modelName, providerModelId,
+    })) throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'OpenAI cloud processing is not allowed for this team.')
+    const live = originalAuthority.principal
+    if (!live) throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'The original computer authority is unavailable.')
+    for (const key of Object.keys(live) as Array<keyof typeof live>) {
+      if (live[key] !== prepared.data[key]) throw new AgentManagementError(
+        AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT, 'The personal account authority changed before Save.')
+    }
+  } else if (host?.role === 'chatgpt') {
+    throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'A cloud connection cannot activate a physical local model binding.')
+  }
   const uoaIdentityMatches = binding.preparedEditorUoaSubject === null
     && binding.preparedEditorUoaTokenVersion === null
     ? input.actor.uoaIdentity === undefined
     : input.actor.uoaIdentity?.subject === binding.preparedEditorUoaSubject
       && input.actor.uoaIdentity.tokenVersion === binding.preparedEditorUoaTokenVersion
-  const uoaLink = binding.preparedEditorUoaSubject !== null
-    && binding.preparedEditorUoaTokenVersion !== null
-    ? await tx.productAccountLink.findUnique({
-      where: {
-        organizationId_userId_productSlug: {
-          organizationId: input.organizationId,
-          productSlug: 'nessie',
-          userId: input.actor.userId,
-        },
-      },
-      select: { status: true, uoaSub: true, uoaTokenVersion: true },
-    })
-    : null
   const setting = ownerUserId
     ? await resolveScopedSetting<boolean>(tx, {
       organizationId: input.organizationId,
@@ -149,21 +204,9 @@ export const activateLocalInferenceBinding = async (
       userId: ownerUserId,
     }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
     : null
-  const entitlement = ownerUserId
-    ? await resolveLiveEntitlementDecision(tx, {
-      allowStoredIdentity: true,
-      organizationId: input.organizationId,
-      userId: ownerUserId,
-    })
-    : { status: 'denied' as const }
   if (
     !host || !editor || editor.tokenVersion !== binding.preparedEditorTokenVersion
     || !uoaIdentityMatches
-    || (binding.preparedEditorUoaSubject !== null && (
-      uoaLink?.status !== 'linked'
-      || uoaLink.uoaSub !== binding.preparedEditorUoaSubject
-      || uoaLink.uoaTokenVersion !== binding.preparedEditorUoaTokenVersion
-    ))
     || !ownerUserId || ownerUserId !== host.custodianUserId
     || input.actor.userId !== host.custodianUserId
     || input.agent.updatedAt.getTime() !== binding.agentEditRevision.getTime()
@@ -171,8 +214,7 @@ export const activateLocalInferenceBinding = async (
     || host.connectionEpoch !== binding.hostConnectionEpoch
     || policy.version !== binding.policyVersion
     || setting?.value !== true
-    || entitlement.status !== 'allowed'
-    || !localModelIsStillEligible(host.inventory, binding.modelName, binding.manifestDigest)
+    || !localModelIsStillEligible(host.inventory, binding.modelName, binding.manifestDigest, binding.inferenceSource)
   ) {
     throw new AgentManagementError(
       AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
@@ -188,5 +230,5 @@ export const activateLocalInferenceBinding = async (
     where: { id: binding.id },
     data: { reason: null, status: 'active' },
   })
-  return { id: binding.id, modelName: binding.modelName }
+  return { id: binding.id, modelName: binding.modelName, provider: personal ? 'executor/chatgpt' : 'local/ollama' }
 }

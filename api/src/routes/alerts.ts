@@ -9,16 +9,21 @@ import {
   MarkAlertsReadResponseSchema,
 } from '../contracts/alerts.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { projectDeepCrmAlertDisplay } from '../services/deepcrm-alert-display.js'
 import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../services/alerts.js'
 import { AnnouncementMembershipUnavailableError,
   currentAnnouncementTeamIds, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
+import { projectInvitationAlertDisplay, type InvitationAlertDisplayDeps } from '../services/invitation-alert-display.js'
 import type { RouteDeps } from './types.js'
 
 // User alerts (#246): the durable alerts surface. Every read is pinned to the
 // caller's organization AND user id; `alert.read` realtime events fan out per
 // channel so the recipient's other devices sync read state.
-export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerAlertRoutes = (
+  app: FastifyInstance, deps: RouteDeps, invitationDisplay: InvitationAlertDisplayDeps = {},
+): void => {
+  invitationDisplay = { assuranceResolver: deps.uoaAssuranceResolver, ...invitationDisplay }
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
 
   app.get('/api/alerts', async (request, reply) => {
@@ -26,6 +31,8 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
     if (!actorContext) {
       return reply
     }
+
+    reply.header('Cache-Control', 'private, no-store')
 
     const query = request.query as Record<string, string | undefined>
     let limit: number | undefined
@@ -49,10 +56,11 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
       throw error
     }
     const result = await listUserAlerts(prisma, {
+      sourceActor: actorContext,
       personNames: organizationPersonNames(prisma, {
-        organizationId: actorContext.tenant.organizationId,
+        organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
-      }),
+      }, deps.personDisplays),
       currentTeamIds,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -63,7 +71,9 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
       unreadOnly: query.unread === 'true' || query.unread === '1',
     })
 
-    return createApiResponse(ListAlertsResponseSchema.parse(result.data), result.meta)
+    const alerts = await projectInvitationAlertDisplay(prisma, actorContext, result.data, invitationDisplay)
+    const displayed = await projectDeepCrmAlertDisplay(prisma, actorContext, alerts, invitationDisplay)
+    return createApiResponse(ListAlertsResponseSchema.parse(displayed), result.meta)
   })
 
   app.get('/api/alerts/summary', async (request, reply) => {
@@ -80,6 +90,7 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
       throw error
     }
     const summary = await getAttentionSummary(prisma, {
+      sourceActor: actorContext,
       currentTeamIds,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -111,6 +122,7 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
       throw error
     }
     const result = await markUserAlertsRead(prisma, {
+      sourceActor: actorContext,
       currentTeamIds,
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

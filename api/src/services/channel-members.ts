@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel, isGroupDm, loadTeamProjectScope } from '@nessie/team-admin'
 
@@ -44,7 +44,11 @@ const loadChannelForMemberChange = async (
   channelId: string,
 ): Promise<MemberChangeChannel | null> => {
   const channel = await prisma.channel.findFirst({
-    where: { id: channelId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
+    where: { id: channelId, organizationId: actorContext.tenant.organizationId, deletedAt: null,
+      AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)), {
+        OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }],
+      }],
+    },
     select: {
       systemChannelType: true,
       dashboardId: true,

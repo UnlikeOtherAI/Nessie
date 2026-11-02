@@ -6,6 +6,7 @@ import {
   claimCommsEndpointHealth,
   importCommsMetaEvents,
   openCommsMetaPageToken,
+  teamScope,
 } from '@nessie/team-admin'
 
 import type { CommsMetaJobDeps } from './comms-meta-webhook.js'
@@ -69,7 +70,7 @@ export const importCommsMetaHistoryJob = async (
     })
     for (const conversation of conversations) {
       if (!await holdsLease()) return
-      await importCommsMetaEvents(prisma, {
+      const imported = await importCommsMetaEvents(prisma, {
         endpointId: endpoint.id,
         events: conversation.messages.filter((event) =>
           Date.parse(event.occurredAt) < endpoint.createdAt.getTime()),
@@ -78,6 +79,11 @@ export const importCommsMetaHistoryJob = async (
         lookupCustomer: async (customerId) =>
           customerId === conversation.customerId ? { name: conversation.customerName } : null,
       })
+      if (conversation.messages.length > 0 || imported.stored > 0 || imported.reconciled > 0) {
+        await deps.realtimeTransport.publishWs([teamScope(endpoint.organizationId, endpoint.teamId)], {
+          event: 'comms.contacts.updated', data: {},
+        })
+      }
     }
     const now = new Date()
     const finished = await prisma.commsEndpoint.updateMany({

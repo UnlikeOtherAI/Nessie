@@ -1,4 +1,7 @@
+import { registerMessageDeliverySubscriptions } from './worker-subscriptions-message-delivery.js'
 import { registerContentIndexingSubscriptions } from './worker-subscriptions-content-indexing.js'
+import { deliverClientTaskReminder } from '@nessie/team-admin'
+import { CLIENT_TASK_REMINDER_TOPIC, ClientTaskReminderJobSchema } from '@nessie/schemas'
 import { GOAL_DISPATCH_TOPIC } from '@nessie/team-admin'
 import { dispatchGoalContinuation } from './run/outcome-jobs/goal-dispatch.js'
 import {
@@ -18,8 +21,6 @@ import {
   ExecutionEnvironmentAllocateJobPayloadSchema,
   ExecutionEnvironmentTerminateJobPayloadSchema,
   OrchestrateDecideJobPayloadSchema,
-  PushDispatchJobPayloadSchema,
-  AnnouncementReminderJobPayloadSchema,
   RUN_AUTO_CONTINUATION_TOPIC,
   RUN_CREDIT_BUDGET_PREPARE_TOPIC,
   RUN_COMPLETION_FOLLOWUP_TOPIC,
@@ -44,8 +45,6 @@ import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInst
 import { executeAutomaticMembershipProvisionJob } from './control/automatic-membership/provision.js'
 import { executeAutomaticMembershipReconcileJob } from './control/automatic-membership/reconcile.js'
 import { executeAutomaticMembershipRevalidateJob } from './control/automatic-membership/revalidate.js'
-import { handlePushDispatch } from './control/push-dispatch.js'
-import { handleAnnouncementReminders } from './control/announcement-reminders.js'
 import { handleBudgetAlertDispatch } from './control/budget-alert-dispatch.js'
 import { handleTriggerHealthAlert } from './control/trigger-health-dispatch.js'
 import { handleWorkflowRunFailureDispatch } from './control/workflow-failure-dispatch.js'
@@ -70,6 +69,7 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
   const {
     abortSignal,
     cloudBrowser,
+    clientsIdentityOperation,
     config,
     deepCrm,
     deepSignalMcpIdentity,
@@ -105,7 +105,7 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
       })
     : undefined
   // The memory service for learned recall and admission; null without NESSIE_REMEMBER_URL.
-  const learnedMemory = loadLearnedMemoryService(prisma)
+  const learnedMemory = loadLearnedMemoryService(prisma, { assuranceResolver: deps.uoaAssuranceResolver })
 subscribe(
   'call.ring-timeout',
   async (job) => {
@@ -134,11 +134,16 @@ subscribe(
     await executeRunJob(
       {
         cloudBrowser,
+        clientsIdentityOperation,
         decisionClient,
         deepCrm,
         deepSignalMcpIdentity,
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,
+        personalInferenceConfig: config,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
+        uoaAssuranceResolver: deps.uoaAssuranceResolver,
         learnedMemory,
         ledgerIdentity,
         localInferenceFrames,
@@ -168,11 +173,16 @@ subscribe(
     await executeRunCompletionFollowup(
       {
         cloudBrowser,
+        clientsIdentityOperation,
         decisionClient,
         deepCrm,
         deepSignalMcpIdentity,
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,
+        personalInferenceConfig: config,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
+        uoaAssuranceResolver: deps.uoaAssuranceResolver,
         ledgerIdentity,
         localInferenceFrames,
         mcpSecrets,
@@ -193,7 +203,8 @@ subscribe(
 subscribe(
   RUN_AUTO_CONTINUATION_TOPIC,
   async (job) => {
-    await startAutoContinuation(prisma, RunAutoContinuationJobPayloadSchema.parse(job.payload))
+    await startAutoContinuation(prisma, RunAutoContinuationJobPayloadSchema.parse(job.payload),
+      deps.humanAuthorityAdmission)
   },
   { signal: abortSignal },
 )
@@ -227,6 +238,8 @@ subscribe(
       authSecret: config.auth.secret ?? '',
       encryptionKeyRing,
       prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
       ...(webPushCreds ? { webPush: webPushCreds } : {}),
     }, payload)
   },
@@ -240,11 +253,16 @@ subscribe(
       authSecret: config.auth.secret ?? '',
       encryptionKeyRing,
       prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
       ...(webPushCreds ? { webPush: webPushCreds } : {}),
     }, payload)
   },
   { signal: abortSignal },
 )
+subscribe(CLIENT_TASK_REMINDER_TOPIC, async job => {
+  await deliverClientTaskReminder(prisma, ClientTaskReminderJobSchema.parse(job.payload))
+}, { signal: abortSignal })
 subscribe(
   'attention.dispatch',
   async (job) => {
@@ -252,6 +270,8 @@ subscribe(
     await handleAttentionDispatch(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -260,40 +280,7 @@ subscribe(
   },
   { signal: abortSignal },
 )
-// Every `push.dispatch` enqueue carries a deterministic idempotency key
-// (`push:<messageId>` from the API, `push:reply:<runId>` from a run's
-// interactive reply), so two enqueues collapse to one job; the handler then
-// claims a `push_send_claims` row per endpoint before it calls a provider, so
-// a job redelivered by a drain, a lock expiry or a nack skips every endpoint
-// whose claim already reads `sent`, and genuinely retries the ones whose
-// earlier attempt never reached the provider, because those claims were
-// released. The guarantee that gives, and the cases it does not cover, are
-// stated once in `control/push-send-claim.ts`; nothing here strengthens it.
-// `push_deliveries` stays what it was — the post-send outcome log, not the
-// guard.
-subscribe(
-  'push.dispatch',
-  async (job) => {
-    const payload = PushDispatchJobPayloadSchema.parse(job.payload)
-    await handlePushDispatch(
-      {
-        prisma,
-        encryptionKeyRing,
-        ...(webPushCreds ? { webPush: webPushCreds } : {}),
-      },
-      payload,
-    )
-  },
-  { signal: abortSignal },
-)
-subscribe(
-  'announcement.remind',
-  async (job) => {
-    const payload = AnnouncementReminderJobPayloadSchema.parse(job.payload)
-    await handleAnnouncementReminders({ prisma, realtimeTransport }, payload)
-  },
-  { signal: abortSignal },
-)
+registerMessageDeliverySubscriptions(deps, webPushCreds)
 subscribe(
   BUDGET_ALERT_DISPATCH_TOPIC,
   async (job) => {
@@ -301,6 +288,8 @@ subscribe(
     await handleBudgetAlertDispatch(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -316,6 +305,8 @@ subscribe(
     await handleTriggerHealthAlert(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -331,6 +322,8 @@ subscribe(
     await handleWorkflowRunFailureDispatch(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -359,7 +352,7 @@ subscribe(
   { signal: abortSignal },
 )
 
-registerContentIndexingSubscriptions(deps, ledgerSigningConfigured)
+registerContentIndexingSubscriptions(deps, ledgerSigningConfigured, decisionClient)
 // Automatic team access: the same enablement flag reaches handlers and sweeps.
 // docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md
 const automaticMembershipEnabled = config.automaticMembership.enabled
@@ -368,7 +361,7 @@ subscribe(
   async (job) => {
     const payload = AutomaticMembershipProvisionJobPayloadSchema.parse(job.payload)
     await executeAutomaticMembershipProvisionJob(
-      { enabled: automaticMembershipEnabled, prisma },
+      { enabled: automaticMembershipEnabled, prisma, rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       payload,
     )
   },
@@ -379,7 +372,7 @@ subscribe(
   async (job) => {
     const payload = AutomaticMembershipReconcileJobPayloadSchema.parse(job.payload)
     await executeAutomaticMembershipReconcileJob(
-      { enabled: automaticMembershipEnabled, prisma },
+      { enabled: automaticMembershipEnabled, prisma, rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       payload,
     )
   },
@@ -404,6 +397,7 @@ const dashboardEgressPolicy = {
 const dashboardSecretResolver = createMcpSecretResolver(prisma, encryptionKeyRing)
 const dashboardRefreshDeps = {
   prisma,
+  humanAuthorityAdmission: deps.humanAuthorityAdmission,
   fileService,
   egressPolicy: dashboardEgressPolicy,
   resolveCredential: async (ref: string) =>
@@ -413,9 +407,11 @@ const dashboardRefreshDeps = {
 subscribe(
   DASHBOARD_REFRESH_TOPIC,
   async (job) => {
-    const payload = job.payload as { sourceId?: unknown }
+    const payload = job.payload as { sourceId?: unknown; authorityEpochId?: unknown; attemptId?: unknown }
     if (typeof payload?.sourceId !== 'string') return
-    await refreshDashboardDataSource(dashboardRefreshDeps, { sourceId: payload.sourceId })
+    await refreshDashboardDataSource(dashboardRefreshDeps, { sourceId: payload.sourceId,
+      ...(typeof payload.authorityEpochId === 'string' ? { authorityEpochId: payload.authorityEpochId } : {}),
+      ...(typeof payload.attemptId === 'string' ? { attemptId: payload.attemptId } : {}) })
   },
   { signal: abortSignal },
 )
@@ -423,7 +419,7 @@ subscribe(
   'trigger.event.dispatch',
   async (job) => {
     const payload = TriggerEventDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchEventTriggers(prisma, payload)
+    await dispatchEventTriggers(prisma, payload, {}, deps.humanAuthorityAdmission)
   },
   {
     signal: abortSignal,
@@ -436,7 +432,7 @@ subscribe(
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
   async (job) => {
     const payload = TriggerWebhookDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchWebhookTrigger(prisma, payload)
+    await dispatchWebhookTrigger(prisma, payload, deps.humanAuthorityAdmission)
   },
   {
     signal: abortSignal,
@@ -459,6 +455,8 @@ subscribe(
   async (job) => {
     const payload = WorkflowRunExecuteJobPayloadSchema.parse(job.payload)
     await executeWorkflowRun({
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      uoaAssuranceResolver: deps.uoaAssuranceResolver,
       actorContext: payload.actorContext,
       classifier: decisionClient,
       ledgerIdentity,

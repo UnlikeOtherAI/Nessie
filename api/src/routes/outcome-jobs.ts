@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { AgentSpecialistGraphSchema, customerOutcomeJobRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import {
-  AgentManagementError, AgentSpecialistError, OutcomeJobError, finishOutcomeJob,
+  AgentManagementError, AgentSpecialistError, SpecialistAuthorityUnavailableError, OutcomeJobError, finishOutcomeJob,
   getOutcomeJobRecord, listOutcomeJobs, loadOutcomeJobGraph, saveOutcomeJobTeam, stopOutcomeJob,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -18,7 +18,8 @@ const ListQuery = z.object({
 const EmptyBody = z.object({}).strict()
 
 const sendOutcomeError = (reply: FastifyReply, error: unknown) => {
-  if (error instanceof OutcomeJobError || error instanceof AgentSpecialistError) {
+  if (error instanceof OutcomeJobError || error instanceof AgentSpecialistError
+    || error instanceof SpecialistAuthorityUnavailableError) {
     return sendApiError(reply, error.statusCode, error.code, error.message)
   }
   if (error instanceof AgentManagementError) return sendApiError(reply, 400, error.code, error.message)

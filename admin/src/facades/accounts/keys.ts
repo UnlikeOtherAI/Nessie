@@ -9,6 +9,7 @@ export const accountKeys = {
   /** `me`, `organisation` or `team:<id>` — the address's own scope, never the session's. */
   list: (scope: string) => ['accounts', 'list', scope] as const,
   detail: (accountId: string) => ['accounts', 'detail', accountId] as const,
+  mailAutomation: (accountId: string, teamId: string | null) => ['accounts', 'mail-automation', teamId, accountId] as const,
   mailSync: (accountId: string) => ['accounts', 'mail-sync', accountId] as const,
   grants: (accountId: string) => ['accounts', 'grants', accountId] as const,
   forAgent: (agentId: string) => ['accounts', 'for-agent', agentId] as const,

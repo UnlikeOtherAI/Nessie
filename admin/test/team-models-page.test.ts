@@ -8,7 +8,7 @@ const read = (...path: string[]) => readFileSync(join(process.cwd(), 'src', ...p
 const navSource = read('layouts', 'admin-shell', 'admin-nav-items.tsx')
 const teamPageSource = read('pages', 'admin', 'TeamPage.tsx')
 const overridesSource = read('pages', 'settings', 'team', 'TeamOverridesPage.tsx')
-const entitlementsSource = read('pages', 'admin', 'scope-entitlements.ts')
+const entitlementsSource = read('facades', 'admin-scope', 'entitlements.ts')
 const modelsPageSource = read('pages', 'admin', 'ModelsPage.tsx')
 const scopeHookSource = read('pages', 'admin', 'useModelsScope.ts')
 const choicesPageSource = read('pages', 'admin', 'ModelChoicesPage.tsx')

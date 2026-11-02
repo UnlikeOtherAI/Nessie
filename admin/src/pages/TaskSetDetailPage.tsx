@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { TaskSetAction, TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/schemas'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { localInferenceKeys } from '../facades/local-inference/keys'
@@ -28,7 +29,7 @@ import {
 export const TaskSetDetailPage = () => {
   const { t } = useTranslation('taskSets')
   const { taskSetId = '' } = useParams<{ taskSetId: string }>()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const cache = useQueryClient()
   const query = useTaskSet(taskSetId)
   const processors = useTaskSetProcessors()
@@ -37,7 +38,7 @@ export const TaskSetDetailPage = () => {
   const [params, setParams] = useSearchParams()
   const [adding, setAdding] = useState(false)
   const itemId = params.get('item') ?? undefined
-  const rows = usePagedList<TaskSetItemRecord>({
+  const rows = usePagedList<TaskSetItemRecord>({ preferenceKey: 'task-set-items',
     enabled: Boolean(query.data), path: `/api/task-sets/${taskSetId}/items`,
     queryKey: taskSetKeys.items(taskSetId), scope: taskSetId,
   })
@@ -135,11 +136,12 @@ export const TaskSetDetailPage = () => {
                   processor: set.processor, source: set.source, output: set.output, receiver: set.receiver,
                   search: set.search, maxAttempts: set.maxAttempts, maxParallelRequests: set.maxParallelRequests,
                 } satisfies TaskSetCreate} onSave={(input) => {
+                  // Only what differs from the job as stored is sent; nothing that differs, nothing is sent.
                   const changed = Object.fromEntries(Object.entries(input).filter(([key, value]) =>
                     JSON.stringify(value) !== JSON.stringify(set[key as keyof typeof set]),
                   )) as TaskSetUpdate
-                  return update.mutateAsync(changed)
-                }} onSaved={() => void query.refetch()} submitLabel={t('detail.saveConfiguration')} />
+                  return Object.keys(changed).length > 0 ? update.mutateAsync(changed) : Promise.resolve(set)
+                }} saveAsItChanges />
                   : <p className="whitespace-pre-wrap text-sm">{set.instructions || t('detail.noInstructions')}</p>}
               </div>
             </details>

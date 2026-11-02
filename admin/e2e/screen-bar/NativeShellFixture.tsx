@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { SHELL_LAYER_KEY } from '@nessie/screen-bar'
 import { buildShellBar } from '../../src/layouts/admin-shell/shell-bar'
-import { usePhoneNavigation } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../src/navigation/PhoneNavigationContext'
 import { useNativeShellInfo, usePhoneLayout } from '../../src/navigation/mobile-shell'
 import type { PublishedShellItems } from '../../src/navigation/screen-bar'
 import { useScreenBar } from '../../src/navigation/useScreenBar'

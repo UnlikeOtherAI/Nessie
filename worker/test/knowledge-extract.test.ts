@@ -379,3 +379,19 @@ test('executeKnowledgeExtractJob wires the injected docx extractor', async () =>
   assert.equal(executeRawCalls.length, 2)
   assert.ok(executeRawCalls[0]!.sql.includes('INSERT INTO knowledge_page_chunks'))
 })
+
+test('executeKnowledgeExtractJob indexes a real RTF through the shared document reader', async () => {
+  const executeRawCalls: CapturedCall[] = []
+  const attachment = baseAttachment({ mime: 'text/rtf', filename: 'report.rtf' })
+  const prisma = buildPrismaStub({
+    page: PAGE, version: { attachmentId: ATTACHMENT_ID }, attachment, existingChunks: false,
+    executeRawCalls, queryRawCalls: [], attachmentLookups: [],
+  })
+  const { fileService } = buildFileService({
+    stream: Readable.from([Buffer.from(`{\\rtf1\\ansi ${LONG_TEXT}}`)]), attachment,
+  })
+  await executeKnowledgeExtractJob({ fileService, prisma }, PAYLOAD)
+  assert.equal(executeRawCalls.length, 2)
+  assert.match(executeRawCalls[0]!.sql, /INSERT INTO knowledge_page_chunks/)
+  assert.ok(JSON.stringify(executeRawCalls[0]!.values).includes('Storage quota'))
+})

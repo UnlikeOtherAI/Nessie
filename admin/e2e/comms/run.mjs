@@ -5,21 +5,24 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
-
 import { assertCustomerPictures, createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
+import { walkMailboxSettingsDoorway } from './mailbox-settings-doorway.mjs'
 import { walkPresence } from './presence.mjs'
 import { walkClientCreation } from './client-creation.mjs'
 import { walkClientImport } from './client-import.mjs'
+import { walkPeopleList } from './people-list.mjs'
 import { createCommsPage as createPage } from './page.mjs'
+import { assertSiteAgentCoverage, installSiteAgentFixture } from '../site-agent-clients/browser.mjs'
+import { walkSavedReplyWebmcp, walkSavedRepliesPhone } from './saved-replies.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 const assert = (value, message) => { if (!value) throw new Error(message) }
 
 const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
-
 /** Nothing may scroll the page itself: the conversation header stays above the timeline. */
 const assertHeaderOnScreen = async (page, step) => {
   const scrolled = await page.evaluate(() => {
@@ -56,6 +59,7 @@ const run = async () => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
     })
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+    await installSiteAgentFixture(page)
     // A wide layout pins the Clients menu, so its root forwards to the Dashboard.
     await page.waitForURL((url) => url.pathname === '/comms/dashboard')
     try {
@@ -66,6 +70,7 @@ const run = async () => {
       await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/inbox?view=all"]').click()
       await page.waitForURL((url) => url.pathname === '/comms/inbox')
       await page.getByText('Casey Morgan').first().waitFor()
+    await assertSiteAgentCoverage(page, 'clients-inbox-list')
     } catch (error) {
       process.stderr.write(`Initial Clients page: ${(await page.locator('body').innerText()).slice(0, 2_000)}\n`)
       process.stderr.write(`Page errors: ${errors.join('\n')}\n${consoleErrors.join('\n')}\n`)
@@ -82,6 +87,7 @@ const run = async () => {
     assert(await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/mail"]').count() > 0,
       'Mailboxes doorway is missing')
     await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().click()
+    await assertSiteAgentCoverage(page, 'clients-conversation-detail')
     await page.getByRole('button', { name: 'Assignee: Unassigned' }).click()
     await page.getByRole('menuitem', { name: 'Assign to me' }).click()
     await page.getByRole('button', { name: 'Assignee: Alex Example' }).waitFor()
@@ -99,8 +105,8 @@ const run = async () => {
     await page.getByRole('menuitem', { name: 'Needs a reply' }).click()
     await page.getByRole('button', { name: 'Resolve', exact: true }).waitFor()
     await assertHeaderOnScreen(page, 'after the disposition round trip')
-    await page.getByRole('tab', { name: 'Internal note' }).click()
-    await page.getByRole('textbox', { name: 'Internal note' }).fill('Ask Maya for the launch date.')
+    await page.getByRole('tab', { name: 'Note', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Note', exact: true }).fill('Ask Maya for the launch date.')
     await page.getByRole('button', { name: 'Add note' }).click()
     await page.getByText('Ask Maya for the launch date.').waitFor()
     await assertHeaderOnScreen(page, 'after the note')
@@ -111,15 +117,19 @@ const run = async () => {
     await assertHeaderOnScreen(page, 'after the reply')
     await shot(page, 'conversation-desktop')
     await page.getByRole('button', { name: 'Customer details' }).click()
-    await page.getByText('Not linked to a CRM record').first().waitFor()
+    await page.getByText('Not linked').first().waitFor()
     assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
     await assertCustomerPictures(page, fixture, shot)
-    await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/customers?view=all"]').click()
-    await page.waitForURL('**/comms/customers?view=all')
-    await page.getByRole('heading', { name: 'Contacts' }).waitFor()
-    await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
+    await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/customers?view=people"]').click()
+    await page.waitForURL('**/comms/customers?view=people')
+    await page.getByRole('heading', { name: 'People' }).waitFor()
+    // People is the CRM's people: HubSpot's Casey, whom nobody has written as yet.
+    const people = page.getByRole('main').getByRole('table', { name: 'People', exact: true })
+    await people.getByRole('link', { name: 'Casey Morgan' }).waitFor()
+    assert(await people.getByRole('columnheader', { name: 'CRM', exact: true }).count() === 0,
+      'People still has a CRM column')
     await shot(page, 'customers-desktop')
     const desktopMenu = page.getByRole('navigation', { name: 'Clients' })
     await desktopMenu.locator('a[href="/comms/inbox?view=all"]').click()
@@ -153,6 +163,18 @@ const run = async () => {
     await page.getByRole('button', { name: 'Sync now' }).click()
     await page.getByRole('region', { name: 'Incoming mail' }).getByText('Up to date').waitFor()
     await page.getByLabel('Reads incoming mail as').selectOption(fixture.ids.user)
+    await page.getByRole('button', { name: 'Activate sending' }).click()
+    if (expectInlineValidation) {
+      assert(await page.getByLabel('Previous sender stopped at').getAttribute('aria-invalid') === 'true',
+        'empty previous sender date did not show an inline error')
+      assert(await page.getByLabel('Handover reference').getAttribute('aria-invalid') === 'true',
+        'empty handover reference did not show an inline error')
+      await page.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
+    }
+    await shot(page, 'account-activation-empty-validation-desktop')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await shot(page, 'account-activation-empty-validation-mobile')
+    await page.setViewportSize({ width: 1440, height: 900 })
     await page.getByLabel('Previous sender stopped at').fill('2026-09-28T09:00')
     await page.getByLabel('Handover reference').fill('handover-test-001')
     await shot(page, 'account-activation-evidence')
@@ -178,57 +200,68 @@ const run = async () => {
     await page.reload()
     await page.getByRole('region', { name: 'Incoming mail' }).getByText('Mailbox needs reconnecting').waitFor()
     await shot(page, 'account-reconnect-remedy')
-    await page.getByRole('button', { name: 'Open mailbox settings' }).click()
-    await page.waitForURL(`**/admin/connections*#*${fixture.ids.mailbox}`)
+    await walkMailboxSettingsDoorway({ fixture, page, shot })
     assert(fixture.calls.some((call) => call.pathname.endsWith('/sync')),
       'The manual refresh doorway was not sent')
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
+    // The page saves as it changes: the one button left submits a HubSpot token whole.
+    await page.getByRole('button', { name: 'Connect HubSpot', exact: true }).waitFor()
+    assert(await page.getByRole('button', { name: 'Save', exact: true }).count() === 0,
+      'Customer records still asks for Save')
     await shot(page, 'crm-settings-desktop')
-    // Choosing DeepCRM used to post empty mapping keys, and every refusal
-    // surfaced only as the generic "Something went wrong" toast.
-    await page.getByRole('radio', { name: 'Nessie records' }).check()
-    // The field names wait under a fold nobody on the standard template opens.
-    await page.getByText('Record field names', { exact: true }).click()
-    const objectType = page.getByRole('textbox', { name: 'Customer object type' })
-    const displayName = page.getByRole('textbox', { name: 'Display name attribute' })
-    assert(await objectType.inputValue() === 'person', 'DeepCRM object type is not prefilled from the standard template')
-    assert(await displayName.inputValue() === 'name', 'DeepCRM display name attribute is not prefilled')
     const crmSaves = () => fixture.calls.filter((call) => call.method === 'PUT'
       && call.pathname === `/api/comms/crm-authorities/${fixture.ids.team}`)
+    const nessieRecords = page.getByRole('radio', { name: 'Nessie records' })
+    // Choosing Nessie records saves at once. Every refusal used to surface only
+    // as the generic "Something went wrong" toast; now the status line names it
+    // and the choice draws back to what the team has.
     fixture.setCrmSaveRefusal({ status: 503, code: 'CRM_CONNECTOR_UNAVAILABLE', message: 'DeepCRM connector is not installed.' })
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await nessieRecords.click()
     await page.getByRole('alert').filter({ hasText: 'DeepCRM isn\'t set up on this Nessie instance yet' }).waitFor()
     assert(await page.getByText('Something went wrong').count() === 0,
       'A named CRM refusal was covered by the generic toast')
+    await page.waitForFunction(() => document.querySelector('input[type="radio"][value="hubspot"]')?.checked === true)
     await shot(page, 'crm-settings-deepcrm-not-installed')
     // The refusal was deliberate; it is not a browser error.
     errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
-    await objectType.fill('')
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await page.getByText('Use the DeepCRM key').waitFor()
-    assert(await objectType.getAttribute('aria-invalid') === 'true', 'The empty object type is not marked invalid')
-    assert(crmSaves().length === 1, 'An empty DeepCRM mapping was posted instead of being caught on the page')
-    await shot(page, 'crm-settings-deepcrm-empty-field')
-    // A key the team's DeepCRM does not hold lands on its own field, in words.
-    fixture.setCrmSaveRefusal({ status: 409, code: 'CRM_MAPPING_NOT_FOUND', message: 'DeepCRM has no "lead" object type.',
-      details: { fields: ['objectType'] } })
-    await objectType.fill('lead')
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await page.getByText('This team\'s DeepCRM has no such object or attribute').waitFor()
-    assert(await objectType.getAttribute('aria-invalid') === 'true', 'The unknown object type is not marked invalid')
-    await shot(page, 'crm-settings-deepcrm-unknown-object')
-    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
     fixture.setCrmSaveRefusal(null)
-    await objectType.fill('person')
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await page.getByRole('status').filter({ hasText: 'Nessie records are ready for this team.' }).waitFor()
+    await nessieRecords.click()
+    await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
     assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
       'DeepCRM still asks each person to connect an account')
     const saved = JSON.parse(crmSaves().at(-1).body)
     assert(saved.provider === 'deepcrm' && saved.objectType === 'person' && saved.displayNameAttribute === 'name'
       && !('emailAttribute' in saved), `DeepCRM save posted ${JSON.stringify(saved)}`)
     await shot(page, 'crm-settings-deepcrm-saved')
+    // The field names wait under a fold nobody on the standard template opens,
+    // and each saves when the person leaves it.
+    await page.getByText('Record field names', { exact: true }).click()
+    const objectType = page.getByRole('textbox', { name: 'Customer object type' })
+    const displayName = page.getByRole('textbox', { name: 'Display name attribute' })
+    assert(await objectType.inputValue() === 'person', 'DeepCRM object type is not prefilled from the standard template')
+    assert(await displayName.inputValue() === 'name', 'DeepCRM display name attribute is not prefilled')
+    const sent = crmSaves().length
+    await objectType.fill('')
+    await objectType.press('Tab')
+    await page.getByText('Use the DeepCRM key').waitFor()
+    assert(await objectType.getAttribute('aria-invalid') === 'true', 'The empty object type is not marked invalid')
+    assert(crmSaves().length === sent, 'An empty DeepCRM mapping was posted instead of being caught on the page')
+    await shot(page, 'crm-settings-deepcrm-empty-field')
+    // A key the team's DeepCRM does not hold lands on its own field, in words.
+    fixture.setCrmSaveRefusal({ status: 409, code: 'CRM_MAPPING_NOT_FOUND', message: 'DeepCRM has no "lead" object type.',
+      details: { fields: ['objectType'] } })
+    await objectType.fill('lead')
+    await objectType.press('Enter')
+    await page.getByText('This team\'s DeepCRM has no such object or attribute').waitFor()
+    assert(await objectType.getAttribute('aria-invalid') === 'true', 'The unknown object type is not marked invalid')
+    await shot(page, 'crm-settings-deepcrm-unknown-object')
+    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
+    fixture.setCrmSaveRefusal(null)
+    await objectType.fill('person')
+    await objectType.press('Tab')
+    await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
+    assert(JSON.parse(crmSaves().at(-1).body).objectType === 'person', 'The corrected object type was not saved')
     // The wide layout's Back follows the navigation registry: on a cold link
     // the page's declared parent, Admin.
     await page.getByRole('button', { name: 'Back to Admin' }).click()
@@ -236,61 +269,15 @@ const run = async () => {
     await shot(page, 'crm-settings-back-desktop')
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
-    await page.getByRole('radio', { name: 'Nessie records' }).check()
+    await nessieRecords.click()
     // Nessie records ride each person's UnlikeOtherAI sign-in: nothing to connect.
     await page.getByText(/there is nothing to connect/).first().waitFor()
-    assert(await page.getByRole('button', { name: 'Save', exact: true }).isVisible(),
-      'Records team setup action is missing')
     assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
       'DeepCRM still offers a per-person account connection')
     await shot(page, 'crm-settings-deepcrm-desktop')
     await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
-    await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
-    await shot(page, 'saved-replies-desktop')
-    await page.getByRole('button', { name: 'New reply', exact: true }).click()
-    await page.getByRole('dialog', { name: 'Save reply' }).waitFor()
-    await shot(page, 'saved-reply-new-dialog-desktop')
-    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
-    await page.getByRole('button', { name: 'Import', exact: true }).click()
-    await page.getByRole('dialog', { name: 'Import source export' }).waitFor()
-    await shot(page, 'saved-reply-import-dialog-desktop')
-    await page.keyboard.press('Escape')
-    // The page follows the shell's active team and offers no team select of
-    // its own, so another team's replies are never on it.
-    assert(await page.getByRole('combobox', { name: 'Team' }).count() === 0,
-      'Saved replies grew a team select beside the shell\'s own')
-    await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
-    // At rest the composer is one line; its toolbar unfolds once it has focus.
-    await page.getByRole('textbox', { name: 'Reply' }).click()
-    await page.getByRole('button', { name: 'Saved replies' }).click()
-    await page.getByRole('button', { name: /Launch update/ }).click()
-    await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value
-      .includes('We will share the launch date when it is confirmed.'))
-    assert((await page.getByRole('textbox', { name: 'Reply' }).inputValue())
-      .includes('We will share the launch date when it is confirmed.'),
-    'The selected published Knowledge reply did not enter the composer')
-    await shot(page, 'saved-reply-in-composer-desktop')
-    assert(await page.getByRole('button', { name: 'Save as reply' }).isEnabled(),
-      'Save as reply is unavailable for an editable reply draft')
-    await page.getByRole('button', { name: 'Save as reply' }).click()
-    await page.getByText('Review and edit the reply for this team').waitFor()
-    assert((await page.locator('#saved-reply-body').inputValue())
-      .includes('We will share the launch date when it is confirmed.'),
-    'The staff response was not offered for review')
-    await page.getByRole('textbox', { name: 'Reply title' }).fill('Approved launch guidance')
-    await page.locator('#saved-reply-body')
-      .fill('Share the launch date after confirmation.')
-    await shot(page, 'save-as-reply-draft-desktop')
-    assert(errors.length === 0, `Desktop browser errors: ${errors.join('\n')}`)
-    assert(fixture.shell.unhandled.length === 0, `Unexpected shell requests: ${JSON.stringify(fixture.shell.unhandled)}`)
-    await page.getByRole('button', { name: 'Save draft' }).click()
-    await page.waitForFunction(() => window.location.pathname.startsWith('/knowledge-base/spaces/'))
-    assert(fixture.savedDrafts.length === 1, 'Reviewed reply did not create a Knowledge draft')
-    assert(fixture.savedDrafts[0].body === 'Share the launch date after confirmation.',
-      `Saved reply body differs from the reviewed text: ${JSON.stringify(fixture.savedDrafts[0])}`)
-    assert(fixture.savedDrafts[0].labels.includes('comms-saved-reply'),
-      'Saved reply draft is missing the canonical Knowledge label')
+    await walkSavedReplyWebmcp({ adminUrl, errors, fixture, page, shot, consoleErrors })
     await context.close()
 
     const phoneFixture = createCommsFixtures()
@@ -298,17 +285,16 @@ const run = async () => {
     // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.locator('a[href="/comms/customers?view=all"]').waitFor()
+    await clientsMenu.locator('a[href="/comms/customers?view=people"]').waitFor()
     await clientsMenu.getByRole('link', { name: 'Dashboard' }).waitFor()
     assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
       'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
-    await clientsMenu.locator('a[href="/comms/customers?view=all"]').click()
-    await phone.page.waitForURL('**/comms/customers?view=all')
-    await phone.page.getByRole('heading', { name: 'Contacts' }).waitFor()
+    await clientsMenu.locator('a[href="/comms/customers?view=people"]').click()
+    await phone.page.waitForURL('**/comms/customers?view=people')
+    await phone.page.getByRole('heading', { name: 'People' }).waitFor()
     await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms')
-    // Inbox and Contacts each have an All row; this is the Inbox's.
     await clientsMenu.locator('a[href="/comms/inbox?view=all"]', { hasText: /^All/ }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
@@ -330,11 +316,7 @@ const run = async () => {
     await phone.page.getByRole('textbox', { name: 'Reply' }).waitFor()
     assert(await phone.page.getByRole('textbox', { name: 'Reply' }).inputValue() ===
       'Phone draft stays with this conversation.', 'Reply draft was lost after Back')
-    await phone.page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
-    await phone.page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
-    await shot(phone.page, 'saved-replies-phone-320')
-    assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
-      '320px Saved replies directory overflows horizontally')
+    await walkSavedRepliesPhone({ adminUrl, errors, page: phone.page, shot, consoleErrors })
     phoneFixture.setEndpointHealth('catching_up')
     await phone.page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
     await phone.page.locator(`a[href="/comms/accounts/${phoneFixture.ids.endpoint}"]`).click()
@@ -387,7 +369,7 @@ const run = async () => {
         `${width}px tablet draft overlaps Send: ${JSON.stringify(composerBounds)}`)
       await shot(tablet.page, `conversation-android-tablet-${width}`)
       await tablet.page.getByRole('button', { name: 'Customer details' }).click()
-      await tablet.page.getByText('Not linked to a CRM record').first().waitFor()
+      await tablet.page.getByText('Not linked').first().waitFor()
       await shot(tablet.page, `customer-context-android-tablet-${width}`)
       if (width === 686) {
         // A direct nested route starts with no prior measurement. Widening while
@@ -490,6 +472,7 @@ const run = async () => {
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkPresence({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkPeopleList({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientCreation({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientImport({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)

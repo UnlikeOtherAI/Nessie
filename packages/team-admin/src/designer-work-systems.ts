@@ -46,8 +46,10 @@ export const inspectBoardSourceProviderCapabilities = () => {
 }
 
 const inspectConnections = async (prisma: PrismaClient, viewer: ProjectViewer) => {
+  if (!viewer.teamId) return { ownConnections: [], connectionsTruncated: false }
   const connections = await prisma.boardSourceConnection.findMany({
-    where: { organizationId: viewer.organizationId, ownerUserId: viewer.userId },
+    where: { organizationId: viewer.organizationId, ownerUserId: viewer.userId,
+      selectedTeamId: viewer.teamId ?? null },
     select: { id: true, provider: true, status: true, authMethod: true, lastVerifiedAt: true },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     take: CONNECTION_LIMIT + 1,

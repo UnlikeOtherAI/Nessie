@@ -46,6 +46,7 @@ export type GmailMailConversation = {
     from: string | null
     to: string[]
     cc: string[]
+    replyTo?: string | null
     subject: string
     receivedAt: string | null
     body: string
@@ -145,6 +146,7 @@ const toMessage = (
   const safeHtml = sanitizeEmailHtml(collected.html)
   const bodyFormat = safeHtml.html ? 'html' : 'text'
   const body = (bodyFormat === 'html' ? safeHtml.html : collected.text).slice(0, MAX_BODY_CHARS)
+  const replyTo = optionalHeader(header(message.payload?.headers, 'Reply-To'))
   return {
     attachments: collected.attachments,
     blockedRemoteContent: safeHtml.blockedRemoteContent,
@@ -152,6 +154,7 @@ const toMessage = (
     bodyFormat,
     cc: recipients(header(message.payload?.headers, 'Cc')),
     from: optionalHeader(header(message.payload?.headers, 'From')),
+    ...(replyTo ? { replyTo } : {}),
     id: message.id,
     inReplyTo: optionalHeader(normalizeMessageId(header(message.payload?.headers, 'In-Reply-To')) ?? ''),
     messageId: optionalHeader(normalizeMessageId(header(message.payload?.headers, 'Message-ID')) ?? ''),

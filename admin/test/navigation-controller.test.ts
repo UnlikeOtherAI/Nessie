@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { hasBackAction, resolveBack } from '../src/navigation/back'
+import {
+  menuReturnState,
+  menuRootState,
+  menuSelectionHistory,
+  readMenuRootHold,
+} from '../src/navigation/menu-return'
 import { canGoBack, canGoForward, lastPathInSection, resolveSectionTarget } from '../src/navigation/history'
 import {
   __resetStackTransitionState,
@@ -57,6 +63,33 @@ test('route Back pops when the previous entry is the parent, else replaces', () 
   assert.equal(replaced?.kind, 'route')
   assert.equal(replaced?.mode, 'replace')
   assert.equal(replaced?.to, '/channels')
+})
+
+test('a conversation selected from the tree returns straight to its menu', () => {
+  const pathname = '/channels/c1/threads/t1'
+  const state = menuReturnState()
+  for (const prior of ['/admin/agents/a1', '/channels/c1', '/channels/c2/threads/t2']) {
+    assert.deepEqual(resolveBack({
+      pathname, state, owners: null, ledger: ledgerOf([prior, pathname]),
+    }), {
+      kind: 'route', label: 'Back to Channels', mode: 'replace', to: '/channels', swipeable: true,
+    })
+  }
+  assert.deepEqual(resolveBack({
+    pathname, state, owners: null, ledger: ledgerOf(['/channels', pathname]),
+  }), {
+    kind: 'route', label: 'Back to Channels', mode: 'pop', to: '/channels', swipeable: true,
+  })
+  assert.equal(resolveBack({ pathname, state: null, owners: null, ledger: null })?.to, '/channels/c1')
+})
+
+test('menu selections put the menu immediately behind the destination in browser history', () => {
+  assert.equal(menuSelectionHistory('/channels', '/admin', '/channels'), 'push')
+  assert.equal(menuSelectionHistory('/channels/c1', '/channels', '/channels'), 'replace')
+  assert.equal(menuSelectionHistory('/channels/c1', '/channels/c2', '/channels'), 'replace-root-then-push')
+  assert.equal(menuSelectionHistory('/admin/agents', null, '/channels'), 'replace-root-then-push')
+  assert.equal(readMenuRootHold(menuRootState()), true)
+  assert.equal(readMenuRootHold(null), false)
 })
 
 test('cold Clients detail Back retains only linkable Inbox filters', () => {

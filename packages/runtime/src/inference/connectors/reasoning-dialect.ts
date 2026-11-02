@@ -116,7 +116,11 @@ export const applyReasoningDialect = (
     return { ...rest, thinking: { type: visible ? 'enabled' : 'disabled' } }
   }
   if (dialect === 'dashscope') {
-    return { ...base, enable_thinking: visible }
+    const rest = { ...base }
+    // DashScope rejects an effort together with enable_thinking=false. Silent
+    // utilities and JSON reviews use the same off switch as effort=none.
+    if (!visible) Reflect.deleteProperty(rest, 'reasoning_effort')
+    return { ...rest, enable_thinking: visible }
   }
   return base.messages === undefined
     ? base

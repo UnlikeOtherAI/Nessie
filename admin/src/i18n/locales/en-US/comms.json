@@ -3,6 +3,9 @@
     "businesses": "Businesses",
     "locations": "Locations",
     "section": "Clients",
+    "campaigns": "Campaigns",
+    "performance": "Performance",
+    "newsletter": "Newsletter",
     "inbox": "Inbox",
     "mailboxes": "Mailboxes",
     "connectMailbox": "Connect a mailbox",
@@ -11,13 +14,17 @@
     "crmSettings": "Customer records",
     "dashboard": "Dashboard",
     "contacts": "Contacts",
+    "people": "People",
+    "unlinked": "Not in your CRM yet",
     "teams": "Teams",
     "accounts": "Accounts",
-    "contactsAll": "All",
     "mergeSuggestions": "Merge suggestions",
     "lifecycle": "Lifecycle",
-    "crmRecords": "Records",
-    "businessesAll": "All"
+    "businessesAll": "All",
+    "lists": "Lists",
+    "signupForms": "Signup forms",
+    "contactForms": "Contact forms",
+    "tasks": "Tasks"
   },
   "accounts": {
     "title": "Channels",
@@ -48,6 +55,7 @@
     "activateHelp": "Confirm when the previous sender stopped and record the handover. Nessie checks account readiness before activation.",
     "priorSenderStopped": "Previous sender stopped at",
     "handoverReference": "Handover reference",
+    "handoverReferenceTooShort": "At least 8 characters.",
     "activate": "Activate sending",
     "activateError": "Sending could not be activated. Check the account, monitor and handover details.",
     "historyIncomplete": "History sync is still in progress.",
@@ -100,7 +108,11 @@
       "mailboxConnect": "Add email address",
       "sms": "SMS",
       "smsDescription": "Texts to a mobile number your team sends from.",
-      "smsAction": "Phone numbers"
+      "smsAction": "Phone numbers",
+      "web": "Website chat",
+      "webDescription": "A chat bubble on your own website. Visitors write to you here; you answer from the Inbox or let an agent.",
+      "webAction": "Add website chat",
+      "webAdminOnly": "An administrator adds channels."
     },
     "channelState": {
       "connected": "Connected",
@@ -159,7 +171,15 @@
     "handoverReferenceHelp": "A note for the record: who agreed the switch, or a ticket number. At least 8 characters.",
     "monitorHelp": "Nessie reads the shared mailbox with this person's access. Choose someone who stays on the team.",
     "accessHelp": "Responders read and answer. Managers also change who has access and how the channel is set up.",
-    "choosePerson": "Choose a person"
+    "choosePerson": "Choose a person",
+    "webNoSite": "No website yet",
+    "webWaiting": "Waiting for the code on your website",
+    "webLive": "Live",
+    "websites": {
+      "title": "Websites",
+      "seen": "Signup form · seen {{when}}",
+      "seenContact": "Contact form · seen {{when}}"
+    }
   },
   "sync": {
     "action": "Sync",
@@ -215,7 +235,74 @@
     "unread": "{{count}} unread messages",
     "stageTitle": "Lifecycle stage: {{stage}}",
     "stageError": "The stage could not be read from your customer records. Remove the stage filter or try again in a minute.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Couldn’t refresh conversations. Showing the last loaded list."
+  },
+  "crmSuggestions": {
+    "found": "Found in this message",
+    "folded": {
+      "details": "{{count}} details added",
+      "details_one": "{{count}} detail added",
+      "details_other": "{{count}} details added",
+      "added": "{{count}} added",
+      "added_one": "{{count}} added",
+      "added_other": "{{count}} added",
+      "notAdded": "{{count}} not added",
+      "notAdded_one": "{{count}} not added",
+      "notAdded_other": "{{count}} not added"
+    },
+    "show": "Show",
+    "hide": "Hide",
+    "describe": {
+      "person": "new person",
+      "personAt": "new person at {{company}}",
+      "possiblePerson": "possible new person",
+      "cc": "CC",
+      "business": "new business",
+      "location": "new address",
+      "locationFor": "new address for {{company}}",
+      "ownerPhone": "{{name}}'s number",
+      "ownerEmail": "{{name}}'s email",
+      "ownerOther": "{{name}}'s contact detail",
+      "whosePhone": "whose number?",
+      "whoseEmail": "whose email?",
+      "whoseOther": "whose detail?",
+      "newPhone": "new number",
+      "newEmail": "new email",
+      "newOther": "new contact detail"
+    },
+    "whose": {
+      "phone": "Whose number is {{value}}?",
+      "email": "Whose email is {{value}}?",
+      "other": "Who does {{value}} belong to?"
+    },
+    "add": "Add",
+    "addTo": "Add to {{name}}",
+    "someoneElse": "Someone else…",
+    "dismiss": "Dismiss {{name}}",
+    "confirm": "Confirm",
+    "added": "{{name}} · added",
+    "notConfirmed": "{{name}} · couldn't confirm it was added",
+    "openRecords": "Open records",
+    "findPerson": "Find in People",
+    "nameLabel": "Name",
+    "targetLoading": "Loading records…",
+    "targetFailed": "Records couldn't be loaded.",
+    "targetUnavailable": "No people or businesses to add this to",
+    "reason": {
+      "crmNotConfigured": "Connect a CRM to add this",
+      "noAccess": "You don't have access to add this",
+      "unsupported": "Can't be added here",
+      "confirmationPending": "Being confirmed by someone else",
+      "crmChanged": "The CRM changed",
+      "lookupUnavailable": "Couldn't check if this email is new",
+      "inProgress": "Being added from another message"
+    },
+    "saveFailed": "Couldn't save this. Try again.",
+    "checkDeferred": "New customer details could not be checked yet",
+    "retry": "Retry",
+    "recheck": "Recheck",
+    "retryFailed": "Retry failed. Try again."
   },
   "reader": {
     "title": "Conversation",
@@ -231,13 +318,13 @@
     "earlierMessages": "Earlier messages",
     "historyLoading": "Loading earlier messages…",
     "historyError": "Earlier messages could not be loaded. Try again.",
-    "internalNote": "Internal note",
+    "internalNote": "Note",
     "notePlaceholder": "Write a note for your team",
     "addNote": "Add note",
     "composerMode": "Message type",
     "reply": "Reply",
     "replyAccount": "Reply account",
-    "replyPlaceholder": "Write a reply to the customer",
+    "replyPlaceholder": "Write a reply…",
     "noReplyTarget": "No customer message to reply to",
     "replySent": "Reply sent.",
     "replyChanged": "The conversation changed. Review the latest message before sending again.",
@@ -284,7 +371,7 @@
   "messages": {
     "inbound": "Customer",
     "outbound": "Reply",
-    "note": "Internal note",
+    "note": "Note",
     "unknownAuthor": "Unknown sender",
     "unsent": "This message was unsent.",
     "sentFrom": "Sent from {{provider}}",
@@ -302,17 +389,32 @@
     "openCount_one": "{{count}} open conversation",
     "openCount_other": "{{count}} open conversations",
     "openCount": "{{count}} open conversations",
-    "contactCount_one": "{{count}} contact",
-    "contactCount_other": "{{count}} contacts",
-    "contactCount": "{{count}} contacts",
     "suggestionCount_one": "{{count}} open merge suggestion",
     "suggestionCount_other": "{{count}} open merge suggestions",
     "suggestionCount": "{{count}} open merge suggestions",
+    "unlinkedCount_one": "{{count}} contact not in your CRM yet",
+    "unlinkedCount_other": "{{count}} contacts not in your CRM yet",
+    "unlinkedCount": "{{count}} contacts not in your CRM yet",
     "stageCount_one": "{{count}} customer in this stage",
     "stageCount_other": "{{count}} customers in this stage",
     "stageCount": "{{count}} customers in this stage",
     "expand": "Expand {{name}}",
-    "collapse": "Collapse {{name}}"
+    "collapse": "Collapse {{name}}",
+    "attentionCount": "New conversations needing attention: {{count}}",
+    "reorderMailbox": "Move {{label}}",
+    "reorderInstructions": "Press Space to pick up a mailbox, use the arrow keys to move it, then press Space to drop it. Press Escape to cancel.",
+    "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
+    "reorderCancelled": "Moving {{label}} canceled.",
+    "expandPeople": "Show lifecycle stages",
+    "collapsePeople": "Hide lifecycle stages",
+    "addContacts": "Add contacts",
+    "newList": "New list",
+    "contactsMenu": "Add to Contacts",
+    "deleteList": "Delete list",
+    "listMenu": "More for {{name}}",
+    "listCount_one": "{{count}} contact in this list",
+    "listCount_other": "{{count}} contacts in this list",
+    "listCount": "{{count}} contacts in this list"
   },
   "chips": {
     "label": "Active filters",
@@ -348,7 +450,9 @@
       "unavailable": "Lifecycle stages are unavailable from {{provider}} right now",
       "retry": "Retry",
       "loading": "Loading lifecycle stages…",
-      "error": "Lifecycle stages could not be loaded."
+      "error": "Lifecycle stages could not be loaded.",
+      "refreshFailed": "Couldn’t refresh stages.",
+      "denied": "You don’t have access to these stages."
     },
     "inbox": {
       "title": "Inbox",
@@ -410,9 +514,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Facebook customer",
-      "instagram": "Instagram customer"
+      "instagram": "Instagram customer",
+      "web": "Website visitor"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Website chat"
   },
   "sort": {
     "label": "Sort conversations",
@@ -431,19 +537,23 @@
     "needsReply": "Needs a reply",
     "copyText": "Copy text",
     "messageActions": "Message actions",
-    "noteLabel": "Internal note · {{author}} · {{time}}"
+    "noteLabel": "Note · {{author}} · {{time}}"
   },
   "composer": {
     "fromTo": "From {{from}} → {{to}}",
     "chooseStream": "Reply from: {{current}}",
-    "replyPlaceholderSlash": "Write a reply… Type / for saved replies",
     "savedReplies": "Saved replies",
     "noteHint": "Only your team sees this",
     "send": "Send",
     "windowClosed": "Meta only allows a reply within 24 hours of the customer's last message. You can answer when {{customer}} writes again.",
     "windowClosedExtended": "Meta only allows a reply within 7 days of the customer's last message. You can answer when {{customer}} writes again.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Attach files"
+    "attachFiles": "Attach files",
+    "draftWithAi": "Draft with AI",
+    "drafting": "Drafting…",
+    "emailDraft": "Email draft",
+    "aiEmailError": "Could not draft an email. Try again.",
+    "sentIn": "Replies are sent in {{language}}"
   },
   "connect": {
     "title": "Connect Facebook & Instagram",
@@ -504,7 +614,7 @@
     "modeHelp": {
       "on_request": "Reads and drafts when somebody asks it. A person approves anything it sends.",
       "draft": "Drafts a reply to every new message. A person approves each one.",
-      "auto": "Answers new messages on its own. It hands over when it can't help."
+      "auto": "Answers new messages on its own."
     },
     "roleFor": "Role for {{agent}}",
     "unauthorized": "Paused: the person who set this role no longer manages this channel.",
@@ -521,7 +631,23 @@
     "accessUnavailable": "Agents can't be added to this channel.",
     "changeError": "That change couldn't be saved. Try again.",
     "openActivity": "Open agent activity",
-    "anAgent": "The agent"
+    "anAgent": "The agent",
+    "questionChannelFor": "Ask colleagues in · {{agent}}",
+    "questionOff": "Do not ask a project channel",
+    "questionHelp": "Colleagues can share an answer for the named customer. Sharing authorizes the agent to reply using that answer without another Send.",
+    "questionOpen": "Open question channel",
+    "questionUnavailable": "The saved question channel is no longer available.",
+    "questionToolDisabled": "Asking colleagues is disabled for this agent. Enable its question tool in",
+    "questionTools": "Agent tools",
+    "emailIntro": "Agents prepare replies for {{label}}. Review proposed emails and send them yourself.",
+    "emailModes": {
+      "on_request": "On request",
+      "draft": "Draft"
+    },
+    "emailModeHelp": {
+      "on_request": "Reads and drafts when asked. Review the email and press Send yourself.",
+      "draft": "Prepares replies to new messages. Review each email and press Send yourself."
+    }
   },
   "agentLine": {
     "on": "Auto replies on · {{agent}}",
@@ -540,7 +666,18 @@
     "openChannel": "Open channel",
     "activity": "Agent activity",
     "noResponder": "No agent answers this channel any more, so auto replies can't resume.",
-    "changed": "The conversation changed. Check the latest message and try again."
+    "changed": "The conversation changed. Check the latest message and try again.",
+    "languageRequired": "This client requires an operator who speaks one of their languages.",
+    "emailOnRequest": "{{agent}} drafts when asked · a person presses Send",
+    "emailOnDraft": "{{agent}} prepares drafts · a person presses Send",
+    "emailWorking": "{{agent}} is preparing an email draft…",
+    "emailAwaitingApproval": "{{agent}} prepared an email for you to review and send",
+    "emailPausedByPerson": "Drafting paused",
+    "emailPausedLimit": "Drafting paused",
+    "emailLimitDetail": "Resuming prepares new drafts. A person still presses Send for every email.",
+    "emailPausedAuthority": "Drafting paused: nobody who manages this account has authorized the agent",
+    "emailResume": "Resume drafting",
+    "emailNoResponder": "No agent drafts for this account any more, so drafting cannot resume."
   },
   "attachments": {
     "image": "Photo",
@@ -582,7 +719,7 @@
       },
       "agents": {
         "title": "Agents that answer",
-        "body": "An agent reads your team's documents and saved replies, then helps when asked, drafts for approval or replies on its own. You decide per channel."
+        "body": "Agents use your team’s documents and saved replies to help when asked or prepare replies. Email always waits for a person to press Send; other channels can reply automatically when you allow it."
       },
       "records": {
         "title": "Who you are talking to",
@@ -600,11 +737,13 @@
         "add": "Add channel",
         "askAdmin": "An administrator adds channels. Ask yours to connect one.",
         "mailboxFirst": "To use email, connect a shared mailbox first in",
-        "companyConnections": "Company connections"
+        "companyConnections": "Company connections",
+        "webWaiting": "{{label}} is waiting for its code on your website.",
+        "webFinish": "Finish setting up"
       },
       "answer": {
         "title": "Decide who answers",
-        "body": "People on the team answer from the Inbox. An agent can help too: it reads your documents and saved replies, then helps when asked, drafts for approval or replies on its own.",
+        "body": "People answer from the Inbox. Agents can prepare email replies for a person to review and send; on other channels, you can also allow automatic replies.",
         "open": "Choose who answers {{channel}}",
         "docs": "Write what agents should know",
         "replies": "Saved replies",
@@ -654,12 +793,12 @@
           "meaning": "conversations nobody has taken yet."
         },
         "contact": {
-          "term": "Contact",
-          "meaning": "a person who wrote to a channel, or someone you added."
+          "term": "People",
+          "meaning": "everyone in your CRM, with the emails and numbers they write from."
         },
         "records": {
-          "term": "Records",
-          "meaning": "contacts kept in your CRM, whether or not they have written in."
+          "term": "Not in your CRM yet",
+          "meaning": "someone who wrote to a channel but has no person in your CRM yet."
         },
         "business": {
           "term": "Business",
@@ -671,7 +810,7 @@
         },
         "lifecycle": {
           "term": "Lifecycle",
-          "meaning": "the stage a contact is at, from prospect to client, as your CRM names it."
+          "meaning": "the stage a person is at, from prospect to client, as your CRM names it."
         },
         "mergeSuggestions": {
           "term": "Merge suggestions",
@@ -702,6 +841,88 @@
     "noCredit": "The team doesn’t have enough prepaid credit for this text. Add credit, then try again.",
     "billingUnavailable": "Prepaid texts aren’t set up on this Nessie server, so nothing was sent.",
     "unavailable": "This number can’t send to that destination right now, so nothing was sent.",
-    "failed": "The text couldn’t be sent. Try again."
+    "failed": "The text couldn’t be sent. Try again.",
+    "existingSaved": "This customer already has a conversation. Nothing was sent; your message is saved here.",
+    "openExisting": "Open conversation"
+  },
+  "sender": {
+    "conversations": "{{count}} conversations",
+    "askAgent": "Ask {{agent}}",
+    "selected": "{{count}} selected emails",
+    "all": "All {{count}} emails",
+    "clear": "Clear selection",
+    "instructions": "Instructions for the agent",
+    "placeholder": "What should {{agent}} say?",
+    "placeholderNoAgent": "What should the agent say?",
+    "prepare": "Draft replies",
+    "noAgent": "Add a replying agent in this email channel’s settings to prepare replies here.",
+    "select": "Select email: {{subject}}",
+    "openConversation": "Open conversation",
+    "retry": "Retry instruction",
+    "retryHelp": "Retry to recover this instruction before editing it.",
+    "replyTarget": "Replying to this email"
+  },
+  "activityHistory": {
+    "work": "Work",
+    "started": "Started",
+    "updated": "Last update {{date}}",
+    "noUpdates": "No agent updates yet.",
+    "open": "Open {{title}}"
+  },
+  "newMessage": "New message",
+  "newEmail": {
+    "open": "New email",
+    "title": "Email a customer",
+    "from": "From",
+    "to": "Email address",
+    "subject": "Subject",
+    "message": "Message",
+    "messageHelp": "Sent from this team’s email account. The conversation is yours.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "unavailable": "This account cannot send right now.",
+    "failed": "We couldn’t confirm delivery. Retry to check the same message.",
+    "changed": "The previous send used different details. Restore those details before retrying."
+  },
+  "translation": {
+    "settingsTitle": "Languages & translation",
+    "yourLanguages": "Your languages",
+    "spokenLanguages": "Languages you speak",
+    "readMessagesIn": "Translate customer messages into",
+    "defaultMode": "Default for new conversations",
+    "thisTeam": "This team",
+    "modeOff": "Keep original messages",
+    "modeOnRequest": "Translate when I ask",
+    "modeAutomatic": "Translate automatically",
+    "teamTranslation": "AI translation for this team",
+    "aiTranslation": "AI translation",
+    "model": "Translation model",
+    "chooseModel": "Choose a model",
+    "chooseModelFirst": "Choose a model to turn this on.",
+    "loading": "Loading translation settings…",
+    "loadFailed": "Translation settings could not be loaded.",
+    "noLanguages": "No languages selected",
+    "addLanguage": "Add a language",
+    "removeLanguage": "Remove {{language}}",
+    "clientCommunication": "Languages",
+    "clientLanguages": "Languages this client speaks",
+    "speaks": "Speaks",
+    "replyIn": "Reply in",
+    "sharedLanguageOnly": "Only people who speak one of these languages may handle this client",
+    "changedElsewhere": "Updated by someone else just now",
+    "clientPolicyPermissionChanged": "You no longer have permission to change this client’s language settings.",
+    "translateConversation": "Translate this conversation",
+    "showOriginalConversation": "Show this conversation in its original languages",
+    "changeFailed": "The conversation translation setting could not be changed.",
+    "translateMessage": "Translate message",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation",
+    "translating": "Translating…",
+    "translatedFrom": "Translated from {{language}}",
+    "customerWroteIn": "Customer wrote in {{language}}",
+    "sentToClientIn": "Sent to customer in {{language}}",
+    "unknownLanguage": "Unknown language",
+    "translateFailed": "This message could not be translated. Try again.",
+    "sendFailed": "Could not translate the reply. It was not sent."
   }
 }

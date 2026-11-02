@@ -121,11 +121,16 @@ runDatabaseTest('a call the person stopped or paused closes its time, so the Con
       const interruption = new RunInterruption(kind)
       control.abort(interruption)
       await assert.rejects(hung, error => error === interruption)
+      const pendingWatch = new AbortController()
+      await assert.rejects(runRootBudgetedTool(prisma, {
+        rootRunId: root.id, runId: root.id, toolCallId: `receipt-${kind}`, signal: pendingWatch.signal,
+      }, async () => { throw new RunInterruption(kind) }), error => error instanceof RunInterruption)
+      assert.equal(pendingWatch.signal.aborted, false, 'the receipt can beat the watch tick')
     }
     const state = (await prisma.run.findUniqueOrThrow({ where: { id: root.id } })).goalBudgetState as unknown as {
       reservations: Array<{ state: string }>
     }
-    assert.deepEqual(state.reservations.map(row => row.state), ['confirmed', 'confirmed'],
+    assert.deepEqual(state.reservations.map(row => row.state), ['confirmed', 'confirmed', 'confirmed', 'confirmed'],
       'an interruption is a known end, not an unknown outcome that refuses all later spending')
     assert.equal(await runRootBudgetedTool(prisma, { rootRunId: root.id, runId: root.id, toolCallId: 'continued' },
       async () => 'continued'), 'continued')

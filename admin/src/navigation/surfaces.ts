@@ -274,7 +274,8 @@ export const SURFACES: Surface[] = [
     // step in from the root — not tab roots of their own. The inbox shows a
     // research brief over itself (its cards and composers open one there).
     depth: 1,
-    intent: { state: ['research'] },
+    fillsViewport: true,
+    intent: { state: ['research', 'cursor', 'page', 'scope', 'trail', 'limit'] },
     parentOf: toChannels,
     pattern: /^\/threads$/,
     root: CHANNELS_ROOT,
@@ -448,10 +449,22 @@ export const SURFACES: Surface[] = [
 export const OUTSIDE_STACK_PATHS = [
   '/bootstrap',
   '/documents/:spaceId/:pageId',
+  '/newsletter/unsubscribe/:token',
+  '/newsletter/subscribe/:formId',
+  '/newsletter/subscribe/:formId/:outcome',
+  '/contact/:formId',
+  '/contact/:formId/:outcome',
   '/login',
   '/login/completing',
+  '/site-agent/embed/:publicId',
+  '/site-agent/sign-in/:publicId',
   '*',
 ]
+
+/** Entry screens have no stack but use the same declared one-shot intent owner. */
+export const OUTSIDE_STACK_INTENTS: Readonly<Record<string, SurfaceIntent>> = {
+  '/login': { consume: ['launch', 'sso_intent'] },
+}
 
 export type SurfaceMatch = {
   match: RegExpMatchArray

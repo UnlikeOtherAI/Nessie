@@ -24,6 +24,8 @@ type PagePreviewProps = {
   breadcrumbPages: KnowledgePageRecord[]
   archivePending?: boolean
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   // On a phone the team owns the doorway through the local-back
   // registry and passes no onBack; wider layouts keep the pane's own Back.
   onBack?: () => void
@@ -34,6 +36,7 @@ type PagePreviewProps = {
   onOpenBreadcrumb: (pageId: string) => void
   onPublish: () => void
   page: KnowledgePageRecord
+  projectBodySharingAvailable?: boolean
   publishPending?: boolean
   spaceName: string
 }
@@ -42,7 +45,8 @@ export const PagePreview = ({
   bodyQuery,
   breadcrumbPages,
   archivePending,
-  canWrite,
+  canWrite: writeAllowed,
+  hideNavigation = false,
   onBack,
   onArchive,
   onBrowseRoot,
@@ -51,10 +55,13 @@ export const PagePreview = ({
   onOpenBreadcrumb,
   onPublish,
   page,
+  screen = false,
+  projectBodySharingAvailable,
   publishPending,
   spaceName,
 }: PagePreviewProps) => {
   const { t } = useTranslation('knowledgeContent')
+  const canWrite = writeAllowed && !page.publishedReadOnly
   const commentsComposerRef = useRef<HTMLTextAreaElement>(null)
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false)
@@ -84,7 +91,7 @@ export const PagePreview = ({
           priority: 110,
         } satisfies PageHeaderAction]
       : []),
-    {
+    ...(!page.publishedReadOnly ? [{
       compact: true,
       icon: 'history',
       id: 'history',
@@ -92,7 +99,7 @@ export const PagePreview = ({
       onSelect: onOpenHistory,
       priority: 40,
       title: t('versionHistory'),
-    },
+    } satisfies PageHeaderAction] : []),
     ...(canWrite
       ? [{
           compact: true,
@@ -129,7 +136,9 @@ export const PagePreview = ({
     <KnowledgePane
       bottomActionLabel={t('moreDocumentActions')}
       bottomActions={detailActions}
+      hideNavigation={hideNavigation}
       onBack={onBack}
+      screen={screen}
       title={page.title}
     >
       <>
@@ -167,6 +176,7 @@ export const PagePreview = ({
           onPublish={onPublish}
           onRequestChanges={focusComments}
           page={page}
+          projectBodySharingAvailable={projectBodySharingAvailable}
           publishPending={publishPending}
         />
         {page.labels.length ? (
@@ -197,6 +207,7 @@ export const PagePreview = ({
           </QueryState>
         </div>
 
+        {!page.publishedReadOnly ? <>
         <BacklinksPanel pageId={page.id} />
         <AttachmentsDrawer
           canWrite={canWrite}
@@ -209,6 +220,7 @@ export const PagePreview = ({
         <div className="mt-8 border-t border-[color:var(--sep)] pt-6" id="knowledge-page-comments">
         <CommentsSection canResolve={canWrite} composerRef={commentsComposerRef} pageId={page.id} />
         </div>
+        </> : null}
         </div>
       </>
       <ConfirmDialog

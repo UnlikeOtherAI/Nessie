@@ -1,3 +1,5 @@
+import type { UoaRefreshRequest } from './uoa-refresh-original.js'
+import type { UoaAssuranceInput } from './uoa-assurance.js'
 import { randomUUID } from 'node:crypto'
 
 import { type Prisma, type PrismaClient } from '@prisma/client'
@@ -17,11 +19,11 @@ import {
 import {
   identityFromCredential,
   loadBoundUoaCredential,
+  lockUoaRotationOriginal,
   prepareUoaRefresh,
   UoaRefreshBindingError,
   validateUoaRefresh,
   type RotatedUoaCredential,
-  type UoaCredentialRecord,
 } from './refresh-token-uoa.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 import {
@@ -62,15 +64,9 @@ type ConsumeInput = UoaRotationCallbacks & {
   ttlSeconds: number
   localeToWrite?: string
   syncUoaLocale?: (input: { accessToken: string; localeToWrite?: string }) => Promise<{ locale?: string }>
-  refreshUoaSession?: (input: {
-    configUrl: string
-    expectedIdentity: UoaSessionIdentity
-    refreshToken: string
-    userId: string
-    localeToWrite?: string
-    teamSwitch?: UoaTeamSwitchTarget
-  }) => Promise<{
+  refreshUoaSession?: (input: UoaRefreshRequest) => Promise<{
     accessToken: string
+    assurance?: UoaAssuranceInput
     identity: UoaSessionIdentity
     refreshToken: string
     refreshTokenExpiresAt: Date
@@ -100,13 +96,10 @@ type RefreshPreflight =
   | {
       kind: 'rotate'
       presented: RefreshTokenRecord
-      uoa: {
-        credential: UoaCredentialRecord
-        expectedIdentity: UoaSessionIdentity
+      uoa: (Awaited<ReturnType<typeof prepareUoaRefresh>> & {
         intent: UoaTeamSwitchIntentRecord | null
         intentWasPending: boolean
-        refreshToken: string
-      } | null
+      }) | null
     }
 
 type RefreshCredentialStore = Pick<
@@ -313,10 +306,6 @@ export const consumeRefreshToken = async (
           target: teamSwitch,
           userId: preflight.presented.userId,
         })
-        // Direct access confirmation intentionally happens outside the family
-        // transaction. Recheck the exact intent and source credential
-        // immediately before presenting that credential to UOA, closing the
-        // intervening race without holding a DB lock over network I/O.
         await revalidateTeamSwitchIntent(prisma, {
           intent: rotatedUoaIntent,
           presented: preflight.presented,
@@ -325,6 +314,7 @@ export const consumeRefreshToken = async (
       const refreshed = await input.refreshUoaSession!({
         configUrl: preflight.uoa.credential.configUrl,
         expectedIdentity: preflight.uoa.expectedIdentity,
+        expectedAssurance: preflight.uoa.expectedAssurance,
         refreshToken: preflight.uoa.refreshToken,
         userId: preflight.presented.userId,
         localeToWrite: input.localeToWrite,
@@ -333,8 +323,10 @@ export const consumeRefreshToken = async (
       rotatedUoa = validateUoaRefresh({
         encryption: input.encryption ?? input.authSecret,
         accessToken: refreshed.accessToken,
+        assurance: refreshed.assurance,
         credential: preflight.uoa.credential,
         expectedIdentity: preflight.uoa.expectedIdentity,
+        expectedAssurance: preflight.uoa.expectedAssurance,
         identity: refreshed.identity,
         now: readClock(),
         refreshToken: refreshed.refreshToken,
@@ -349,10 +341,7 @@ export const consumeRefreshToken = async (
         && error instanceof UoaTeamSwitchError
         && error.clearIntent
       ) {
-        if (preflight.uoa.intentWasPending) {
-          // A previous attempt may already have committed UOA's deterministic
-          // target edge. Preserving the old local credential after a resumed
-          // refusal would strand the family on a consumed predecessor.
+        if (preflight.uoa.intentWasPending && error.code !== 'INTERACTION_REQUIRED') {
           throw new UoaRefreshBindingError(
             'The pending UnlikeOtherAI team switch can no longer be resumed.',
           )
@@ -376,7 +365,6 @@ export const consumeRefreshToken = async (
       return { ok: false, reason: 'invalid' }
     }
 
-    // The decision clock is intentionally read after the upstream round trip.
     // A slow successful UOA refresh must not consume the local response-loss
     // grace period before its deterministic successor is committed.
     const commitTime = readClock()
@@ -413,6 +401,7 @@ export const consumeRefreshToken = async (
       await revokeRefreshFamilyRows(tx, presented.familyId, commitTime)
       return { ok: false, reason: 'expired' }
     }
+    await lockUoaRotationOriginal(tx, rotatedUoa)
     if (
       presented.replayProtectedUntil
       && presented.replayProtectedUntil.getTime() > commitTime.getTime()
@@ -439,7 +428,9 @@ export const consumeRefreshToken = async (
       input.authSecret,
     )
     const successorExpiresAt = new Date(
-      commitTime.getTime() + input.ttlSeconds * 1000,
+      Math.min(commitTime.getTime() + input.ttlSeconds * 1000,
+        rotatedUoa?.refreshTokenExpiresAt.getTime() ?? Infinity,
+        rotatedUoa?.assurance?.expiresAt.getTime() ?? Infinity),
     )
     const claimed = await tx.refreshToken.updateMany({
       where: { id: presented.id, revokedAt: null, replacedById: null },

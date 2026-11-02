@@ -1,9 +1,35 @@
 export {
   ensureInitialPlatformSkills, type InitialPlatformSkill,
 } from './platform-skill-seed.js'
+export { documentSourceKey, documentTextSections, prepareDocumentSections, readDocumentSections } from './document-sections.js'
+export { validatePlatformSkillReferences } from './platform-skill-references.js'
+export {
+  createPlatformSkillCategory, updatePlatformSkillCategory, resolvePlatformSkillCategory,
+} from './platform-skill-categories.js'
+export {
+  platformSkillSnapshot, draftPlatformSkillSnapshot, publishedPlatformSkillSnapshot,
+  assertPlatformSkillReleaseReview, getPlatformSkillReview, checkPlatformSkill,
+} from './platform-skill-review.js'
+export {
+  composeAgentSkillPolicy, resolveAgentSkillPolicy, authorizeAgentSkillPolicy, getAgentSkillPolicy,
+  saveAgentSkillPolicy, assertAgentSkillAllowed, listAgentPublishedSkills, readAgentPublishedSkill,
+  loadAgentAlwaysSkills,
+} from './agent-skill-policy.js'
+export {
+  readPortableAgentSkillPolicy, importPortableAgentSkillPolicy, copyAgentSkillPolicy,
+  type PortableAgentSkillPolicy,
+} from './agent-skill-portable.js'
 export {
   PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill, authorizePublishedPlatformSkillVersion,
+  authorizePublishedPlatformSkillMetadata,
 } from './platform-skill-read.js'
+export {
+  formatPlatformSkillCatalogue, platformSkillCatalogueEntry, platformSkillCatalogueMetadataHash,
+} from './platform-skill-catalogue.js'
+export type {
+  PlatformSkillCatalogueEntry, PlatformSkillCatalogueDiscovery, PlatformSkillCatalogueMeta,
+  PlatformSkillCataloguePage, FormattedPlatformSkillCatalogue,
+} from './platform-skill-catalogue.js'
 export {
   getPlatformSkill, getPlatformSkillPage, listPlatformSkillCategories,
   listPlatformSkillPages, listPlatformSkillVersions,
@@ -18,10 +44,12 @@ export {
 export {
   CORE_DOCUMENT_ROLES,
   CoreDocumentIntegrityError,
+  CoreDocumentArchivedError,
   coreDocumentFilename,
   isAgentCoreDocumentPage,
   loadActiveAgentCoreDocuments,
 } from './agent-core-documents.js'
+export { restoreArchivedAgentCoreDocument } from './agent-core-restore.js'
 export { CORE_DOCUMENT_FILENAMES } from './agent-core-contract.js'
 export { migrateAgentCoreDocuments, updateAgentCoreDocuments } from './agent-core-migration.js'
 export {
@@ -37,15 +65,18 @@ export type {
   CoreDocumentRole,
 } from './agent-core-documents.js'
 export {
+  archivablePageIds,
   buildNativeSourceRef,
   buildSpaceSourceRef,
   createNativeKnowledgeProvider,
+  supportsKnowledgeCreationReceipts,
 } from './native-provider.js'
 export type {
   KnowledgePagePublishedEvent,
   KnowledgeVersionCreatedEvent,
   KnowledgeVersionIndexedEvent,
   NativeKnowledgeProviderOptions,
+  NativeKnowledgeProvider,
 } from './native-provider.js'
 export type {
   AgentCoreMigrationDraft,
@@ -149,7 +180,7 @@ export type { AnnotationService } from './annotations/service.js'
 export {
   DEFAULT_KNOWLEDGE_CHUNK_SIZE,
   DEFAULT_MIN_CHUNK_CHARACTERS,
-  chunkKnowledgePageBody,
+  chunkKnowledgePageBody, chunkPlainText,
 } from './chunking.js'
 export type { ChunkKnowledgePageBodyOptions, KnowledgePageChunkDraft } from './chunking.js'
 export { replaceKnowledgePageVersionChunks } from './native-chunks.js'
@@ -198,6 +229,7 @@ export type {
   TextQuoteAnchor,
 } from './annotations/types.js'
 export type {
+  AddedFileVersion,
   CreatePageInput,
   CreateSpaceInput,
   KnowledgeAuthorType,
@@ -234,8 +266,11 @@ export type {
   UpdateSpaceInput,
 } from './types.js'
 export { KnowledgePageRevisionConflictError } from './types.js'
+export type { VersionIntent } from './version-collapse.js'
 export {
   classifyUpload,
+  documentMime,
+  DOCUMENT_MIME_BY_EXTENSION,
   DOCX_MIME,
   EXTRACTABLE_TEXT_EXTENSIONS,
   isExtractableUpload,
@@ -285,6 +320,11 @@ export type {
 } from './transfer/copy.js'
 export { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 export { canReadKnowledgePageVersion } from './version-disclosure-access.js'
+export { publishedPageProjection, knowledgeVersionCaption } from './published-page-projection.js'
+export { readableKnowledgePage, allKnowledgePageVersionsReadable } from './readable-page.js'
+export { readablePageTree } from './readable-page-tree.js'
+export { listNativePageSummaries } from './native-page-summaries.js'
+export type { ListPageSummariesInput } from './native-page-summaries.js'
 export { readableKnowledgePageVersionsWhere } from './version-disclosure-where.js'
 // Spreadsheets: the write door, the reads, versions and the live-lane payload
 // builders. A separate namespace rather than a flat re-export — the surface is
@@ -303,3 +343,8 @@ export type { TaskSetArtifactRow, TaskSetArtifactFormat } from './task-set-outpu
 export { validateTaskSetArtifactRow } from './task-set-output-render.js'
 
 export { resolveKnowledgeFileVersionSource } from './document-version-source.js'
+
+export { lockNativePage } from './native-page-lock.js'
+
+export * from './project-body-disclosure.js'
+export { releasedPublishedPage, releasedProjectBodyProjection } from './project-body-projection.js'

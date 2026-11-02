@@ -7,6 +7,11 @@ type SwitchRowProps = {
   disabled?: boolean
   label: string
   onChange: (checked: boolean) => void
+  /**
+   * The switch's own name, when the row's label leans on what is around it —
+   * "Fin can use this" in a list of skills names the skill here.
+   */
+  switchLabel?: string
 }
 
 /**
@@ -21,6 +26,7 @@ export const SwitchRow = ({
   disabled = false,
   label,
   onChange,
+  switchLabel,
 }: SwitchRowProps) => (
   <div className="flex items-start justify-between gap-3">
     <span className="min-w-0 flex-1">
@@ -32,7 +38,7 @@ export const SwitchRow = ({
     {/* The switch keeps its own width: a long description must wrap, never
         squeeze the track until its knob sits outside it. */}
     <span className="flex shrink-0">
-      <Switch checked={checked} disabled={disabled} label={label} onChange={onChange} />
+      <Switch checked={checked} disabled={disabled} label={switchLabel ?? label} onChange={onChange} />
     </span>
   </div>
 )

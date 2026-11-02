@@ -1,4 +1,8 @@
 import { lazy } from 'react'
+export const SiteAgentEmbedPage = lazy(() =>
+  import('./pages/SiteAgentEmbedPage').then((m) => ({ default: m.SiteAgentEmbedPage })))
+export const SiteAgentSignInPage = lazy(() =>
+  import('./pages/SiteAgentSignInPage').then((m) => ({ default: m.SiteAgentSignInPage })))
 
 export const SmsNumbersPage = lazy(() => import('./pages/admin/SmsNumbersPage').then((m) => ({ default: m.SmsNumbersPage })))
 export const SmsNumberPage = lazy(() => import('./pages/admin/SmsNumberPage').then((m) => ({ default: m.SmsNumberPage })))
@@ -67,6 +71,36 @@ export const CommsCrmSettingsPage = lazy(() =>
 export const CommsSavedRepliesPage = lazy(() =>
   import('./pages/comms/CommsSavedRepliesPage').then((m) => ({ default: m.CommsSavedRepliesPage })),
 )
+export const CommsTranslationSettingsPage = lazy(() =>
+  import('./pages/comms/CommsTranslationSettingsPage').then((m) => ({ default: m.CommsTranslationSettingsPage })),
+)
+export const CommsNewsletterPage = lazy(() =>
+  import('./pages/comms/CommsNewsletterPage').then((m) => ({ default: m.CommsNewsletterPage })),
+)
+export const CommsNewsletterCampaignPage = lazy(() =>
+  import('./pages/comms/CommsNewsletterCampaignPage').then((m) => ({ default: m.CommsNewsletterCampaignPage })),
+)
+export const CommsNewsletterContentPage = lazy(() =>
+  import('./pages/comms/CommsNewsletterContentPage').then((m) => ({ default: m.CommsNewsletterContentPage })),
+)
+export const NewsletterUnsubscribePage = lazy(() =>
+  import('./pages/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })),
+)
+export const CommsNewsletterFormPage = lazy(() =>
+  import('./pages/comms/CommsNewsletterFormPage').then((m) => ({ default: m.CommsNewsletterFormPage })),
+)
+export const CommsContactFormsPage = lazy(() =>
+  import('./pages/comms/CommsContactFormsPage').then((m) => ({ default: m.CommsContactFormsPage })),
+)
+export const CommsContactFormPage = lazy(() =>
+  import('./pages/comms/CommsContactFormsPage').then((m) => ({ default: m.CommsContactFormPage })),
+)
+export const ContactFormPublicPage = lazy(() =>
+  import('./pages/ContactFormPublicPage').then((m) => ({ default: m.ContactFormPublicPage })),
+)
+export const NewsletterSubscribePage = lazy(() =>
+  import('./pages/NewsletterSubscribePage').then((m) => ({ default: m.NewsletterSubscribePage })),
+)
 export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
 )
@@ -74,6 +108,12 @@ export const AgentTodoDetailPage = lazy(() =>
   import('./pages/AgentTodoDetailPage').then((m) => ({ default: m.AgentTodoDetailPage })),
 )
 export const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
+export const SiteAgentsPage = lazy(() =>
+  import('./pages/admin/SiteAgentsPage').then((m) => ({ default: m.SiteAgentsPage })))
+export const NewSiteAgentPage = lazy(() =>
+  import('./pages/admin/SiteAgentsPage').then((m) => ({ default: m.NewSiteAgentPage })))
+export const SiteAgentDetailPage = lazy(() =>
+  import('./pages/admin/SiteAgentsPage').then((m) => ({ default: m.SiteAgentDetailPage })))
 export const AgentStorePage = lazy(() =>
   import('./pages/AgentStorePage').then((m) => ({ default: m.AgentStorePage })),
 )
@@ -298,3 +338,10 @@ export const ToolFeedbackPage = lazy(() => import('./pages/admin/ToolFeedbackPag
 export const PlatformSkillsPage = lazy(() =>
   import('./pages/admin/PlatformSkillsPage').then((m) => ({ default: m.PlatformSkillsPage })),
 )
+
+export const CommsActivityPage = lazy(() =>
+  import('./pages/comms/CommsActivityPage').then((m) => ({ default: m.CommsActivityPage })),
+)
+
+export const CommsTasksPage = lazy(() => import('./pages/comms/CommsTasksPage').then(m => ({ default: m.CommsTasksPage })))
+export const CommsTaskDetailPage = lazy(() => import('./pages/comms/CommsTaskDetailPage').then(m => ({ default: m.CommsTaskDetailPage })))

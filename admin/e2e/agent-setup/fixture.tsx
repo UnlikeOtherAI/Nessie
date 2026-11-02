@@ -1,11 +1,14 @@
 import { ApiClientProvider } from '@nessie/client-core'
+import { createPageTools, siteAgentHostRoots } from '@nessie/site-agent-browser'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
-import { AgentSaveBar } from '../../src/components/features/agents/page/AgentSaveBar'
+import { AgentsList } from '../../src/components/features/agents/AgentsList'
+
 import { AgentSettingsTab } from '../../src/components/features/agents/page/AgentSettingsTab'
+import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
 import { agentKeys } from '../../src/facades/agents/keys'
@@ -18,9 +21,20 @@ import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ModelChoicesEditor } from '../../src/pages/admin/ModelChoicesPage'
+import { SiteAgentsPage } from '../../src/pages/admin/SiteAgentsPage'
 import { AGENT_ID } from './fixture-data'
 import { client, installSession } from './fixture-server'
+import { NewAgentPage } from '../../src/pages/AgentDetailPage'
+import { ChannelsPage } from '../../src/pages/ChannelsPage'
+import { NavigationAgentDestination } from '../support/NavigationAgentDestination'
+import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
+import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
+import { withModelAccountAnswers } from '../support/model-account-client'
+import { withMemoryAnswers } from './memory-client'
+import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
+import { KnowledgeBasePage } from '../../src/pages/KnowledgeBasePage'
 import '../../src/styles.css'
+import '../../src/providers/notifications.css'
 
 /**
  * Simple and Advanced agent setup in the real components over a stubbed API
@@ -44,7 +58,9 @@ import '../../src/styles.css'
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'new'
 
-installSession()
+const navigationJourney = params.get('navigation') === '1'
+const basename = params.get('basename') ?? '/'
+installSession({ preserveStorage: navigationJourney })
 
 const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   funding?: ReturnType<typeof useAgentModelFunding>['data'] }) => {
@@ -55,9 +71,12 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   const form = useAgentConfigForm({ agent, coreDocuments: [], modelOnly, funding })
   return (
     <div className="flex h-screen min-h-0 flex-col">
-      <AgentSaveBar form={form} onSave={() => void form.save()} />
+
       <div className="flex min-h-0 flex-1 flex-col" data-testid="agent-tab-settings">
-        <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form} />
+        {params.get('tab') === 'about'
+          ? <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form}
+            onSelectTab={() => undefined} />
+          : <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form} />}
       </div>
     </div>
   )
@@ -76,16 +95,16 @@ const SettingsScenario = () => {
     ? <SettingsForm agent={agent.data} funding={funding.data} /> : null
 }
 
-const framed = (body: ReactNode) => (
-  <LocalBackProvider>
-    <ToastProvider>
-      <div data-ready="true" style={{ background: 'var(--main)', color: 'var(--tx)', minHeight: '100vh' }}>{body}</div>
-    </ToastProvider>
-  </LocalBackProvider>
-)
+const framed = (body: ReactNode) => {
+  const content = <ToastProvider>
+    <div data-ready="true" style={{ background: 'var(--main)', color: 'var(--tx)', minHeight: '100vh' }}>{body}</div>
+  </ToastProvider>
+  return navigationJourney ? content : <LocalBackProvider>{content}</LocalBackProvider>
+}
 
 const entry = (() => {
   switch (scenario) {
+    case 'list': return `/admin/agents?scope=${params.get('scope') ?? 'shared'}`
     case 'settings': return `/admin/agents/${AGENT_ID}?tab=settings`
     case 'installation': return '/admin/advanced/model-levels'
     case 'organisation': return '/admin/models'
@@ -93,16 +112,24 @@ const entry = (() => {
   }
 })()
 
-const router = createMemoryRouter([
+const routeDefinitions = [
+  { element: framed(<div className="h-screen"><KnowledgeProvider><KnowledgeBasePage /></KnowledgeProvider></div>),
+    path: '/knowledge-base/agents/:agentId' },
+  { element: framed(<div className="h-screen"><ChannelsPage /></div>), path: '/channels/:channelId' },
+  { element: framed(<ConnectionsPage />), path: '/settings/accounts' },
+  { element: framed(<div className="h-screen"><AgentsList /></div>), path: '/admin/agents' },
+  { element: framed(<div className="h-screen"><SiteAgentsPage /></div>), path: '/admin/site-agents' },
   {
     element: framed(
       <div className="h-screen">
-        <NewAgentFlow onBack={() => undefined} onCreated={() => undefined} />
+        {navigationJourney ? <NewAgentPage />
+          : <NewAgentFlow onBack={() => undefined} onCreated={() => undefined} />}
       </div>,
     ),
     path: '/admin/agents/new',
   },
-  { element: framed(<SettingsScenario />), path: '/admin/agents/:agentId' },
+  { element: framed(navigationJourney ? <NavigationAgentDestination /> : <SettingsScenario />),
+    path: '/admin/agents/:agentId' },
   { element: framed(<div className="h-screen"><ModelLevelsPage /></div>), path: '/admin/advanced/model-levels' },
   // The organisation's Simple choices, as the AI models page mounts them, over the fixture's stubbed settings.
   {
@@ -115,8 +142,88 @@ const router = createMemoryRouter([
   },
   // A doorway followed out of the screen under test lands here, and says where it went.
   { element: framed(<p data-testid="left-to">left</p>), path: '*' },
-], { initialEntries: [entry] })
+]
+const router = createMemoryRouter(navigationJourney
+  ? [{ element: <NavigationFixtureFrame />, children: routeDefinitions }] : routeDefinitions,
+{ basename, initialEntries: [`${basename === '/' ? '' : basename}${params.get('at') ?? entry}`] })
 Object.assign(window, { __agentSetupRouter: router })
+
+// The fixture exposes the real page tools to its runner without registering a
+// native WebMCP provider or exposing application APIs. Every action still uses
+// a ref returned by the immediately preceding page_inspect call.
+let pageEpoch = 0
+const pageTools = createPageTools({
+  document,
+  epoch: () => String(pageEpoch),
+  roots: () => siteAgentHostRoots(document),
+  showHelp: () => false,
+  back: () => router.navigate(-1),
+})
+const coverageInventory = () => {
+  const supported: { role: string; name: string; operations: string[] }[] = []
+  const excluded = { covered: 0, disabled: 0, fileInputs: 0, hidden: 0, private: 0,
+    unsupportedEditable: 0, unnamed: 0 }
+  const observedRoles = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio',
+    'checkbox', 'radio', 'option', 'combobox', 'textbox', 'searchbox', 'slider', 'spinbutton', 'switch', 'treeitem'])
+  const candidates = siteAgentHostRoots(document).flatMap((root) =>
+    [...root.querySelectorAll<HTMLElement>('button, a[href], input, textarea, select, summary, [role], [tabindex], [contenteditable]')])
+  const seen = new Set<Element>()
+  const visibleText = (element: Element) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    const parts: string[] = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement
+      if (!parent || parent.closest('script, style, template, input, textarea, select, option, [hidden], [aria-hidden="true"]')) continue
+      const style = getComputedStyle(parent)
+      if (parent.getClientRects().length && style.visibility !== 'hidden' && style.display !== 'none'
+        && style.opacity !== '0') parts.push(node.textContent ?? '')
+    }
+    return parts.join(' ')
+  }
+  for (const element of candidates) {
+    if (seen.has(element)) continue
+    seen.add(element)
+    const inputRole: Record<string, string> = { checkbox: 'checkbox', radio: 'radio', range: 'slider', number: 'spinbutton',
+      button: 'button', submit: 'button', reset: 'button', image: 'button' }
+    const role = element.getAttribute('role') ?? (element instanceof HTMLAnchorElement ? 'link'
+      : element instanceof HTMLButtonElement || element.tagName === 'SUMMARY' ? 'button'
+        : element instanceof HTMLSelectElement ? 'combobox' : element instanceof HTMLTextAreaElement ? 'textbox'
+          : element instanceof HTMLInputElement ? (inputRole[element.type] ?? 'textbox')
+            : element.hasAttribute('tabindex') && element.tabIndex >= 0 ? 'control' : '')
+    if (!role || (element.hasAttribute('role') && !observedRoles.has(role))) continue
+    if (element instanceof HTMLInputElement && element.type === 'file') { excluded.fileInputs += 1; continue }
+    if (element instanceof HTMLInputElement && element.type === 'password') { excluded.private += 1; continue }
+    if (element.hasAttribute('contenteditable')) { excluded.unsupportedEditable += 1; continue }
+    if (element.closest('[data-nessie-private], [data-nessie-site-agent-ignore]')) {
+      excluded.private += 1; continue
+    }
+    const style = getComputedStyle(element)
+    if (element.getClientRects().length === 0 || style.display === 'none' || style.visibility === 'hidden'
+      || style.visibility === 'collapse' || style.opacity === '0'
+      || element.closest('[hidden], [inert], [aria-hidden="true"]')) { excluded.hidden += 1; continue }
+    if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true') {
+      excluded.disabled += 1; continue
+    }
+    const labelledBy = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
+      .map((id) => { const label = document.getElementById(id); return label ? visibleText(label) : '' }).filter(Boolean).join(' ')
+    const associatedLabel = element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+      || element instanceof HTMLSelectElement ? [...(element.labels ?? [])].map(visibleText).join(' ') : ''
+    const name = (element.getAttribute('aria-label') ?? (labelledBy || associatedLabel || visibleText(element)))
+      .trim().replace(/\s+/g, ' ').slice(0, 160)
+    if (!name) { excluded.unnamed += 1; continue }
+    const operations = element instanceof HTMLSelectElement ? ['click', 'select']
+      : element instanceof HTMLInputElement ? (['file', 'hidden', 'password'].includes(element.type) ? []
+        : ['checkbox', 'radio'].includes(element.type) ? ['click'] : ['click', 'fill'])
+        : element instanceof HTMLTextAreaElement ? ['click', 'fill'] : ['click']
+    supported.push({ role, name, operations })
+  }
+  return { supported, excluded }
+}
+Object.assign(window, { __agentSetupWebMcp: {
+  coverageInventory,
+  execute: (name: string, args: unknown) => pageTools.execute(name, args),
+  inspect: () => pageTools.execute('page_inspect', {}),
+} })
 
 /**
  * The screens mount once the session is in, as they do in the app. The Design
@@ -132,7 +239,8 @@ await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
-      <ApiClientProvider client={client}>
+      <ApiClientProvider client={params.get('memories') === '1' ? withMemoryAnswers(withModelAccountAnswers(client))
+        : navigationJourney ? withModelAccountAnswers(client) : client}>
         <SignedIn>
           <AgentIdentityProvider>
             <RouterProvider router={router} />

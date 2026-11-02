@@ -7,11 +7,12 @@
 // itself: a self-attesting hash is not a trust root.
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { chmod, copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, copyFile, lstat, mkdir, readdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
+import { PERSONAL_INFERENCE_GUARD_VERSION } from '@nessie/schemas'
 import { prepareExecutorRuntime } from '../../scripts/prepare-runtime.mjs'
 
 const run = promisify(execFile)
@@ -61,20 +62,34 @@ const GUEST_KERNEL_SHA256 = 'e20e46d0c36c55c0d1014eb20576171b3f3d922260d9f792017
 const GUEST_KERNEL_URL = 'https://s3.amazonaws.com/spec.ccfc.min/firecracker-ci/'
   + `${GUEST_KERNEL_CI_VERSION}/${FIRECRACKER_MACHINE}/vmlinux-${GUEST_KERNEL_RELEASE}`
 
-const LAUNCHER = [
-  '#!/bin/sh',
-  '# Runs the packaged executor bundle on the packaged Node. Both live beside',
-  '# each other under /usr/lib/nessie-executor and the CLI verifies that layout',
-  '# before it serves.',
-  'set -eu',
-  'unset NODE_OPTIONS NODE_PATH',
-  '# The bundle runs its CLI only when it knows it is the packaged one, and the',
-  '# same flag arms the packaged-runtime verification.',
-  'NESSIE_EXECUTOR_PACKAGED_CLI=1',
-  'export NESSIE_EXECUTOR_PACKAGED_CLI',
-  `exec /${INSTALL_PREFIX}/nessie-executor-runtime /${INSTALL_PREFIX}/nessie-executor.cjs "$@"`,
-  '',
-].join('\n')
+/** The package publisher fixes the release path; user environment never selects executable code. */
+export const linuxManagedLauncher = (releaseDigest) => {
+  if (!/^[a-f0-9]{64}$/.test(releaseDigest)) throw new Error('Invalid immutable executor release digest.')
+  const release = `/${INSTALL_PREFIX}/releases/${releaseDigest}`
+  return [
+    '#!/bin/sh',
+    '# Runs one root-owned immutable release. Upgrade selects a new directory;',
+    '# an existing process and its children keep their original release.',
+    'set -eu',
+    'unset NODE_OPTIONS NODE_PATH LD_PRELOAD LD_LIBRARY_PATH',
+    'NESSIE_EXECUTOR_PACKAGED_CLI=1',
+    'export NESSIE_EXECUTOR_PACKAGED_CLI',
+    `exec ${release}/nessie-executor-native managed-runtime -- "$@"`,
+    '',
+  ].join('\n')
+}
+
+const makeReleaseReadonly = async (directory) => {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name)
+    if (entry.isDirectory()) await makeReleaseReadonly(path)
+    else if (entry.isFile()) {
+      const { mode } = await stat(path)
+      await chmod(path, mode & 0o111 ? 0o555 : 0o444)
+    } else throw new Error('An immutable executor release contains an unsupported file kind.')
+  }
+  await chmod(directory, 0o555)
+}
 
 const sha256File = async (path) => createHash('sha256').update(await readFile(path)).digest('hex')
 
@@ -168,18 +183,41 @@ const resourceManifest = async (directory) => {
   }
 }
 
-export const stageLinuxPayload = async (stagingDirectory, version) => {
+// Entry selection is a build-time dependency. The production builders always
+// use the ordinary CLI; an installed-test candidate binds its separate entry
+// into its own immutable release rather than adding a runtime auth override.
+export const stageLinuxPayload = async (stagingDirectory, version, {
+  entryPoint = join(executorDirectory, 'src/index.ts'),
+} = {}) => {
   if (process.platform !== 'linux' || process.arch !== 'x64') throw new Error('Build Linux packages on a Linux x86_64 host.')
-  await rm(stagingDirectory, { force: true, recursive: true })
+  const expectedStaging = resolve(executorDirectory, '../dist/executor-cli/linux-payload')
+  if (resolve(stagingDirectory) !== expectedStaging) throw new Error('The Linux payload uses its dedicated build directory.')
+  // Prior generated payloads have readonly release directories. Restore only
+  // this exact disposable staging tree's directory permissions for replacement.
+  const unstage = async (directory) => {
+    const entry = await lstat(directory).catch((error) => {
+      if (error.code !== 'ENOENT') throw error
+      return null
+    })
+    if (!entry) return
+    if (!entry.isDirectory() || entry.isSymbolicLink()) throw new Error('Unsafe Linux payload staging directory.')
+    await chmod(directory, 0o755)
+    for (const child of await readdir(directory, { withFileTypes: true })) {
+      if (child.isDirectory()) await unstage(join(directory, child.name))
+    }
+  }
+  await unstage(expectedStaging)
+  await rm(expectedStaging, { force: true, recursive: true })
   await mkdir(join(stagingDirectory, 'usr/bin'), { mode: 0o755, recursive: true })
   await mkdir(join(stagingDirectory, 'usr/lib/systemd/user'), { mode: 0o755, recursive: true })
 
-  await prepareExecutorRuntime({
-    entryPoint: join(executorDirectory, 'src/index.ts'),
+  const releaseStaging = join(stagingDirectory, INSTALL_PREFIX, '.release-staging')
+  const prepared = await prepareExecutorRuntime({
+    entryPoint,
     executorVersion: version,
     nativeHelperPath: process.env.NESSIE_EXECUTOR_NATIVE_HELPER_PATH
       ?? join(executorDirectory, 'native/target/release/nessie-executor-native'),
-    outputDirectory: join(stagingDirectory, INSTALL_PREFIX),
+    outputDirectory: releaseStaging,
   })
   await chmod(join(stagingDirectory, INSTALL_PREFIX), 0o755)
 
@@ -189,7 +227,7 @@ export const stageLinuxPayload = async (stagingDirectory, version) => {
   // `resources/guest/build-initrd`, which finds `resources/guest/init` beside
   // itself. All are root-owned under /usr/lib, which is exactly the provenance
   // `verifyPrivateGuestVmFile` admits as a packaged artifact.
-  const resourcesDirectory = join(stagingDirectory, INSTALL_PREFIX, RESOURCES)
+  const resourcesDirectory = join(releaseStaging, RESOURCES)
   await mkdir(resourcesDirectory, { mode: 0o755, recursive: true })
   await stageFirecracker(join(resourcesDirectory, 'firecracker'))
   await stageGuest(join(resourcesDirectory, 'guest'))
@@ -199,8 +237,27 @@ export const stageLinuxPayload = async (stagingDirectory, version) => {
     { mode: 0o644 },
   )
 
-  await writeFile(join(stagingDirectory, 'usr/bin/nessie-executor'), LAUNCHER, { mode: 0o755 })
+  // The release name binds the manifest bytes, which bind every executable and
+  // the resource manifest. No package upgrade rewrites a published release.
+  const manifest = { ...prepared.manifest, managedLaunchProtocol: 1,
+    personalInferenceGuardVersion: PERSONAL_INFERENCE_GUARD_VERSION,
+    resourcesManifestSha256: await sha256File(join(resourcesDirectory, 'manifest.json')) }
+  await writeFile(prepared.manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o444 })
+  const releaseDigest = await sha256File(prepared.manifestPath)
+  const releases = join(stagingDirectory, INSTALL_PREFIX, 'releases')
+  await mkdir(releases, { mode: 0o755 })
+  const released = join(releases, releaseDigest)
+  await rename(releaseStaging, released)
+  await makeReleaseReadonly(released)
+  await symlink(`releases/${releaseDigest}`, join(stagingDirectory, INSTALL_PREFIX, 'current'))
+  await writeFile(join(stagingDirectory, 'usr/bin/nessie-executor'), linuxManagedLauncher(releaseDigest), { mode: 0o755 })
   await chmod(join(stagingDirectory, 'usr/bin/nessie-executor'), 0o755)
+  // Root-owned durable custody lock is not package content: postinstall creates
+  // it once, verifies it on upgrade, and package removal never deletes it.
+  await writeFile(join(stagingDirectory, 'install-custody-barrier.sh'), [
+    '#!/bin/sh', 'set -eu', 'unset NODE_OPTIONS NODE_PATH LD_PRELOAD LD_LIBRARY_PATH',
+    `exec /${INSTALL_PREFIX}/releases/${releaseDigest}/nessie-executor-native managed-custody-install`, '',
+  ].join('\n'), { mode: 0o755 })
   await mkdir(join(stagingDirectory, 'usr/share/licenses/nessie-executor'), { recursive: true })
   await copyFile(join(executorDirectory, '../LICENSE'), join(stagingDirectory, 'usr/share/licenses/nessie-executor/LICENSE'))
   await copyFile(

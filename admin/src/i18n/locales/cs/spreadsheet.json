@@ -73,9 +73,6 @@
   "csvOption": "CSV (.csv) — jeden list, zobrazené hodnoty",
   "filteredExportWarning": "Řádky skryté filtrem zůstanou v souboru skryté, filtr se ale neuloží. Příjemci nepoznají proč.",
   "download": "Stáhnout",
-  "versionCommentHelp": "Co tato verze obsahuje, aby byl seznam srozumitelný i za měsíc.",
-  "comment": "Komentář",
-  "versionNameExample": "Před přepracováním prognózy Q4",
   "versionName": "Název",
   "importSpreadsheet": "Importovat tabulku",
   "importDescription": "Soubor .xlsx, .csv nebo .tsv se zde převede na dokument tabulky.",
@@ -161,5 +158,6 @@
   "filterValuesSummary": "{{column}}: {{values}}{{rest}}{{blanks}}",
   "columnNamed": "Sloupec {{column}}",
   "liveStructuralConflictUnparseable": "Tabulka se změnila způsobem, který tato stránka nedokáže zpracovat.",
-  "liveBatchRefused": "Změnu v tabulce se nepodařilo použít."
+  "liveBatchRefused": "Změnu v tabulce se nepodařilo použít.",
+  "importedSpreadsheet": "Tabulka importována"
 }

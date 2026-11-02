@@ -1,3 +1,4 @@
+import { toolPersonReader } from '../person-displays.js'
 import {
   canReadSpace,
   canWriteSpace,
@@ -58,6 +59,7 @@ export const spreadsheetServiceFor = (
   const provider = createWorkerKnowledgeProvider(context)
   return createSpreadsheetService({
     prisma: context.prisma,
+    personNames: toolPersonReader(context),
     fileService: fileServiceFor(context.prisma),
     // The run's own provider, so a version an agent's edit produces carries the
     // run's disclosure basis and is indexed exactly as any other page's is.
@@ -159,7 +161,7 @@ export const openSpreadsheetPage = async (
   // from and by every retained version's own basis, so anything the run says
   // afterwards inherits that boundary.
   recordKnowledgeSpaceRead(context, [space])
-  recordPageVersionRead(context, page)
+  await recordPageVersionRead(context, page)
 
   return { page, space, canWrite: mode === 'write' || canWriteSpace(space, viewer) }
 }
@@ -193,7 +195,7 @@ export const defaultSpreadsheetSpaceId = async (context: BuiltinToolRuntimeConte
   const userId = resolveEffectiveUserId(context)
   const home = parseSystemHomeKey(runContext?.channel.dmKey)
   const teamId = resolveRunTeamId(context)
-  if (!runContext || !userId || home?.userId !== userId || home.teamId !== teamId
+  if (!runContext || !context.channel.projectId || !userId || home?.userId !== userId || home.teamId !== teamId
     || !runDelegatesToRequestingPerson({
       agentKind: runContext.agent.agentKind,
       systemSlug: runContext.agent.systemSlug,
@@ -209,7 +211,7 @@ export const defaultSpreadsheetSpaceId = async (context: BuiltinToolRuntimeConte
   }
   const { spaceId } = await ensureMyDocsSpace(context.prisma, {
     organizationId: String(context.channel.organizationId),
-    projectId: context.channel.projectId ?? '',
+    projectId: context.channel.projectId,
     teamId,
     userId,
   })

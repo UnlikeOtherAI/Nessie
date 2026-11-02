@@ -1,8 +1,10 @@
+import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
+import { consumeActorHumanAuthority, resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
-  fingerprintMcpToolDescriptor,
+  mcpRegistryDescriptorName,
+  mcpRegistryDescriptorFingerprint,
   isMcpOperationAllowed,
-  mcpToolDescriptorAnnotationsFromMetadata,
   storeCatalogWhere,
 } from '@nessie/mcp-manage'
 import {
@@ -19,6 +21,46 @@ const record = (value: unknown): Record<string, unknown> =>
     ? value as Record<string, unknown>
     : {}
 
+const currentAppConnectionActor = async (prisma: PrismaClient, actor: AuthorizedActionContext):
+Promise<AuthorizedActionContext | null> => {
+  const organizationId = actor.tenant.organizationId
+  const userId = actor.actor.actorId
+  const teamId = selectedTeamIdOf(actor.tenant)
+  if (actor.actor.actorType !== 'user' || !isSelectedTeam(teamId)) return null
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  const current = organization?.externalOrgId ? await consumeActorHumanAuthority(prisma, actor)
+    : await resolveLiveEntitlementDecision(prisma, { organizationId, userId,
+      uoaIdentity: actor.actionContext.uoaIdentity })
+  if (current.status === 'unavailable' || current.status === 'expired') throw Object.assign(
+    new Error('Your team access is temporarily unavailable.'), { statusCode: 503, authorityStatus: 'unavailable' })
+  if (current.status !== 'allowed') return null
+  let role: string
+  if (current.entitlements.kind === 'uoa') {
+    if (!current.entitlements.teamIds.includes(teamId)) return null
+    role = current.entitlements.organizationRole
+  } else {
+    const [member, teamMember] = await Promise.all([
+      prisma.organizationMember.findFirst({ where: { organizationId, userId, deactivatedAt: null },
+        select: { role: true } }),
+      prisma.teamMember.findFirst({ where: { userId, teamId,
+        team: { project: { organizationId } } }, select: { id: true } }),
+    ])
+    if (!member || !teamMember || !member.role) return null
+    role = member.role
+  }
+  return { ...actor, actor: { ...actor.actor, roles: [role] } }
+}
+
+/** Fail before claim locks; the returned read options carry no authority. Locked reads consume again. */
+export const prepareAppConnectionPresenterRead = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, _requestId: string,
+): Promise<ResolveLiveEntitlementsDeps> => {
+  if (!await currentAppConnectionActor(prisma, actor)) throw Object.assign(new Error('Your team access has changed.'),
+    { statusCode: 403, authorityStatus: 'denied' })
+  return {}
+}
+
 type ProjectedTool = {
   description: string
   id: string
@@ -29,15 +71,6 @@ type ProjectedTool = {
   transportConfig: unknown
 }
 
-const descriptorName = (entry: Pick<ProjectedTool, 'toolId' | 'transportConfig'>): string | null => {
-  const configured = record(entry.transportConfig).toolName
-  if (typeof configured === 'string' && configured.length > 0) return configured
-  const separator = entry.toolId.lastIndexOf(':')
-  return separator >= 0 && separator < entry.toolId.length - 1
-    ? entry.toolId.slice(separator + 1)
-    : null
-}
-
 const toolIsAvailableToAgent = (
   entry: ProjectedTool,
   toolPolicy: unknown,
@@ -45,15 +78,9 @@ const toolIsAvailableToAgent = (
   agentId: string,
   scopeType: string,
 ): boolean => {
-  const name = descriptorName(entry)
+  const name = mcpRegistryDescriptorName(entry)
   if (!name) return false
-  const fingerprint = fingerprintMcpToolDescriptor({
-    annotations: mcpToolDescriptorAnnotationsFromMetadata(entry.metadata),
-    description: entry.description,
-    inputSchema: entry.inputSchema,
-    name,
-    outputSchema: entry.outputSchema,
-  })
+  const fingerprint = mcpRegistryDescriptorFingerprint(entry, name)
   return isMcpOperationAllowed(record(toolPolicy) as Record<string, boolean>, entry.id, scopeType,
     entry.metadata, grants.filter((grant) => grant.toolId === entry.id).map((grant) => ({ ...grant, agentId })),
     agentId, fingerprint)
@@ -71,8 +98,11 @@ export const getAppConnectionRequestPresenter = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   requestId: string,
+  entitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<AppSetupCardPresenter | null> => {
-  if (actorContext.actor.actorType !== 'user') return null
+  const currentActor = await currentAppConnectionActor(prisma, actorContext)
+  if (!currentActor) return null
+  actorContext = currentActor
 
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
@@ -81,6 +111,7 @@ export const getAppConnectionRequestPresenter = async (
       id: requestId,
       organizationId,
       requestedByUserId: userId,
+      thread: { channel: { ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)) } },
     },
     select: {
       agent: {
@@ -187,7 +218,7 @@ export const getAppConnectionRequestPresenter = async (
   }))
 
   const recoveryState = request.recoveryCredentialRef
-    ? await getAppConnectionRecoveryState(prisma, actorContext, request) : null
+    ? await getAppConnectionRecoveryState(prisma, actorContext, request, entitlementDeps) : null
   if (request.recoveryCredentialRef && !recoveryState) return null
 
   const projectedTools = request.mcpInstance?.toolRegistryEntries ?? []

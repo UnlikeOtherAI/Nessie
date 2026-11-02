@@ -195,7 +195,17 @@ export const ChannelMessageRow = ({
     if (personalAssistantPresence) onSelectAgent?.(personalAssistantPresence)
   }
   const openThreadOnKey = (event: KeyboardEvent<HTMLElement>) => {
-    if ((event.key !== 't' && event.key !== 'T') || !onOpenThread || message.requiresConfirmation) return
+    if (event.target === event.currentTarget) {
+      const context = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+      if (context || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        setActionsFading(false)
+        setActionInteraction((current) => current + 1)
+        setActiveActionMessageId((current) => context || current !== message.id ? message.id : null)
+        return
+      }
+    }
+    if ((event.key !== 't' && event.key !== 'T') || readOnly || !onOpenThread || message.requiresConfirmation) return
     if ((event.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')) return
     event.preventDefault()
     onOpenThread(threadRootMessageId)
@@ -210,10 +220,26 @@ export const ChannelMessageRow = ({
       data-actions-fading={touchActionsOpen && actionsFading}
       data-actions-open={touchActionsOpen}
       data-message-id={message.id}
+      data-nessie-site-agent-context-only=""
+      data-nessie-site-agent-gestures="context"
       onClickCapture={recordActionInteraction}
+      onContextMenu={(event) => {
+        if ((event.target as Element).closest(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )) return
+        event.preventDefault()
+        event.stopPropagation()
+        setActionsFading(false)
+        setActionInteraction((current) => current + 1)
+        setActiveActionMessageId(message.id)
+      }}
       onKeyDown={openThreadOnKey}
       onPointerDownCapture={recordActionInteraction}
       onPointerDown={(event) => {
+        // A file, link or control owns its tap. Opening the row toolbar here
+        // can move that control before pointerup and swallow the intended click.
+        const target = event.target as Element
+        if (target.closest('button, a, input, textarea, select, [role="button"], [contenteditable="true"]')) return
         if (event.pointerType !== 'mouse') {
           setActionsFading(false)
           setActiveActionMessageId((current) => (current === message.id ? null : message.id))
@@ -290,7 +316,10 @@ export const ChannelMessageRow = ({
           onCancelEdit={onCancelEdit}
           onChangeEditingContent={onChangeEditingContent}
           onConfirmDelete={onConfirmDelete}
-          onOpenAttachment={onOpenAttachment}
+          onOpenAttachment={onOpenAttachment ? (attachment) => {
+            setActiveActionMessageId(null)
+            onOpenAttachment(attachment)
+          } : undefined}
           onOpenThread={onOpenThread}
           onStartEdit={onStartEdit}
           onSubmitEdit={onSubmitEdit}

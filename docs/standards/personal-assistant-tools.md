@@ -40,6 +40,24 @@ file is the rule**.
   scoping) is what makes `agent_bind_channel` / `agent_trigger_create` usable on
   an agent the user merely named. Details: `AGENTS.md` → "Personal assistant —
   team provisioning".
+- **New acting-member mutations use current identity authority.**
+  `resolveLiveActingMember` in `pa-tools/access.ts` reuses the worker's
+  `resolveRunLiveEntitlements` boundary. Bound roles and active selected teams
+  come from fresh UOA authority; denied or unavailable decisions never fall
+  back to local membership mirrors. Only genuine unbound local mode uses the
+  existing local member resolver. The returned `ActingMember` keeps canonical
+  requester attribution and run-team scope for shared route predicates. Caller
+  admission still decides whether the operation requires a live private turn.
+- **Project cleanup mirrors the ordinary project delete.** `project_delete`
+  is callable on the requester's live private PA or Designer turn, resolved
+  with `project_list`; ordinary grants, schedules and shared-room presences
+  cannot invoke it. It uses `resolveLiveActingMember`, `canModifyProject` and
+  the same `deleteProject` transaction as the UI. Soft deletion, selected-team
+  boundaries, project-member/admin parity and every knowledge/executor/UOA-team
+  block remain canonical. The tool reports the full typed result and records
+  `project.deleted` on success; it never erases blockers to hide a failed run.
+  The worker's focused `test:agent-email-identity` gate includes live authority,
+  tool admission and real-database dispatch coverage with `DATABASE_URL` set.
 - **The Personal Assistant holds every builtin, whatever its policy says.**
   It is its person's own delegate, so its policy neither removes a builtin
   (a stored `false` is ignored) nor has to add one (`requiresExplicitGrant`
@@ -481,6 +499,9 @@ them from there:
   not a live turn: `requiresLiveRequester` tools stay closed to it, as they
   do on a `schedule_task` fire. `POST /api/triggers/:id/reauthorize` repairs
   a PA trigger of any type, since each carries the identity it re-stamps.
+  On a local install, the fire checks its saved organisation, team and project
+  membership before identity admission. Lost local access is a restore-access
+  failure; reauthorization is offered only when the saved identity proof needs it.
 - **Only its author sees or changes it.** `resolveAgentTriggerHolder` answers
   the PA with the caller's own triggers on it (`config.createdByUserId`), and
   `isAgentTriggerAccessibleToActor` gives every by-id route the same answer,
@@ -628,6 +649,15 @@ delivery expiry, completion review, and the existing selected-team
 
 ### Discover operations
 
+Clients, social and newsletter lists preserve explicit filters and read-only intent;
+their selected-team and prerequisite rules follow [communication list scope](agent-communication-scope.md).
+
+Builtin and executor dispatch reject malformed whole-call arguments before
+handlers or command queues run; invalid input never becomes an empty object.
+Domain schemas retain their own strict or permissive unknown-key contracts,
+and optional filters stay optional. Explicit filters must survive dispatch.
+See [argument and scope verification](../testing/tool-argument-contract.md).
+
 Every inference boundary carries the same execution-scoped `tool_catalog`
 snapshot: bounded capability briefs, paginated guides, and only the exact
 operations the model selected. Builtins, connected apps and local computers
@@ -679,11 +709,31 @@ call names one, provided the group fits the schema budget; a group that does
 not fit is refused exactly like an over-budget selection (`reason:
 'schema_budget'`, the group's operation ids as `choices`), so the model picks
 from them. Named `operationIds` win over a `groupId`. A `load` with neither
-fails with a sentence saying to name `operationIds` or a `groupId`, and an
-unknown group with the same sentence `open` gives. A successful load returns
+fails with a sentence saying to name `operationIds` or a `groupId`. A successful load returns
 the ids it made active (`ToolCatalogResult.loaded`), and that list — not the
 model's arguments — is what records a connected app's source scope for
 disclosure.
+
+Wrong-namespace and unknown-ID refusals return a typed `selectionError` and
+the same JSON in `output`: `reason` (`wrong_namespace`, `unknown_id`, or
+`reference_only`), the supplied field, its expected kind, exact authorized
+`matches`, and explicit supported `recovery` calls. An operation supplied as a
+`groupId` points to `load` with that exact operation ID; a reference points to
+`open` with its capability and group. Recovery never activates or executes a
+tool. An unknown search filter is a correctable refusal, distinct from a valid
+search with no matches. Exact `operationIds` retain precedence over capability
+and group fields; there is no spelling repair or semantic selection.
+
+Refusals also page `availableChildren` from the current authorized projection,
+with `availableCount` and `nextCursor`; repeat the same request with that cursor
+to continue. Results stay within 8,000 serialized bytes. Oversized individual
+metadata entries are counted in `oversizedChildCount` and advance the cursor;
+exact IDs in recovery calls are never truncated. The result remains
+`success: false`, `correctable: true`, with no `loaded` receipt. Connector and
+Designer metadata actually exposed by a refusal feeds the existing disclosure
+sink independently of success. Withdrawn and policy-excluded members provide
+no matches or child metadata, and a dynamic refresh changes diagnostics with
+the catalogue rather than retaining a separate index.
 
 A main agent's catalogue also holds `capability_use`, always active beside
 `tool_catalog` and never releasable. The gateway text, each group doorway in an
@@ -716,3 +766,71 @@ the catalogue; the pointer adds no tool authority or task-management operations.
 The FullSend opening-dependencies evaluation checks this with an unchanged
 ordinary employee request. A prose plan or a promise to create tracking later
 does not prove a saved checklist; a prompt-string assertion cannot prove model behavior.
+
+The loaded To-do schemas distinguish saving current pending work from reusable
+instructions. A fresh checklist needs `title` and ordered `{ title, instructions }`
+steps, with no existing id. Preserve an exact requested title and stated order;
+use only a selected existing checklist or template when resuming or copying it.
+Saving pending work does not authorize executing steps, reading prerequisites,
+or adding file/workbook associations. Template proposals remain available for
+repeatable work and do not start an instance. These are model-facing instructions,
+not content classifiers. The handler validates structure and the existing scope,
+source and run-ownership boundaries independently; see
+[To-do lifecycle verification](../testing/agent-todo-lifecycle.md).
+
+## Exact scheduled messages for every agent
+
+`schedule_message` saves the exact agent-authored content for later delivery. Its
+home is the existing scheduled tasks/Triggers surface; the in-context doorway
+is asking the agent in its conversation. `list_scheduled_tasks` includes the
+saved text and next delivery, and `cancel_scheduled_task` stops it. Replace a
+saved message by cancelling and saving a new one; `schedule_task` amendments
+cannot silently change the exact delivery into an instruction prompt.
+
+The four scheduling tools (`schedule_message`, `schedule_task`,
+`list_scheduled_tasks`, `cancel_scheduled_task`) are intrinsic to every agent,
+including delegated workers. Saving a message requires a trusted human
+authorizer carried by the run. Customer/website and ticket-work confinement
+remain structural boundaries. Ordinary per-agent denies, registry switches and
+temporary catalog selections cannot remove them. Their schemas remain active
+in the tool catalog at startup, resume and release. Run-specific structural
+withholding and destination/owner/team checks still apply.
+
+Message text preserves whitespace and Unicode; detected credentials are redacted
+before saving, and the tool result explicitly reports that change.
+
+A recurring message requires the recipient's explicit IANA timezone. For
+07:00 local time use `cron: "0 7 * * *"` with that timezone; DST follows the
+recipient zone. Ask when that zone is unknown. A one-off requires an absolute
+ISO timestamp with an offset. Different recipient timezones require separate
+recipient conversations and schedules: one shared channel message appears once
+for everyone. Neither operation infers local time from the server clock.
+
+The existing leased AgentTrigger scheduler and fire-time admission dispatch
+messages without inference. No visible message exists before its occurrence
+is due. The occurrence receipt, message, disclosure basis/private conversation
+lineage and publishing outbox commit together. Delivery retries reuse the
+occurrence receipt, and realtime replay uses a deterministic publishing key.
+Push notifications use the existing live membership, disclosure and preference
+checks. Stopped workers recover overdue occurrences through the same scheduler
+and retry paths. A cancelled schedule produces no future occurrence.
+
+Focused verification: export an exclusive migrated `DATABASE_URL` and run
+`pnpm exec turbo run test:scheduled-messages --filter=@nessie/worker --concurrency=2`.
+
+
+Authorized system updates reuse `persistScheduledAgentMessage` in the worker.
+The caller resolves and rechecks the human recipient, selected team, agent and
+private destination first, then passes a stable receipt UUID as `messageId` and
+commits its receipt in the same transaction. The helper persists the assistant
+message, disclosure lineage and realtime publishing outbox; `push: 'none'`
+provides quiet in-app delivery, while the default `normal` uses the existing
+push entitlement/preference checks. It grants no authority by itself and
+never interprets or composes content. Producer-specific batching, presence and
+quiet-hour policies remain with their producer. Personal Assistant messages
+use the existing team-scoped PA home; another selected agent uses its own DM.
+
+Runtime cron calculation requires `cron-parser >=5.10.2`. The earlier 5.5.0
+version skipped a valid 07:00 occurrence on the spring DST transition when
+computed before the clock change. The focused gate pins both spring and autumn
+07:00 recipient-local results and weekday scheduling.

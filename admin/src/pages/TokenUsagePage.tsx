@@ -12,7 +12,7 @@ import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { PageBody } from '../components/shared/PageBody'
 import { BillingRegionChoice } from '../components/features/billing/BillingRegionChoice'
-import { BILLING_REGION_INTENT } from '../facades/billing/region'
+import { BILLING_REGION_INTENT, useBillingRegion } from '../facades/billing/region'
 import { SettingsGroup, SettingsLinkRow } from '../components/shared/SettingsRows'
 import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
 import { useBillingReturnRefresh } from '../facades/billing/useBillingReturnRefresh'
@@ -25,6 +25,7 @@ import {
 } from '../facades/billing/hooks'
 import { useConsumedIntent } from '../navigation/intent'
 import { useAuthSession } from '../providers/AuthSessionProvider'
+import { isAppStoreApp } from '../lib/app-store-app'
 
 /**
  * The billing service's own page for this organisation, at two addresses: Admin ›
@@ -65,6 +66,9 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
   // region comes first, under an alert saying why until it is chosen.
   const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: region })
   const regionFirst = region && regionIntent.value === 'unset'
+  // Once chosen, the region is no longer a section: its currency sits beside the balance.
+  const regionView = useBillingRegion({ enabled: region }).data
+  const billedIn = region && regionView?.region ? regionView.currency : null
   const regionSection = region && <BillingRegionChoice title={t('region.title')} unsetNotice={regionFirst
     ? <Notice padding="lg" role="alert" tone="warning">
       <div className="font-semibold text-[color:var(--tx)]">{t('region.unsetTitle')}</div>
@@ -105,7 +109,8 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
                     ? 'checkout.detailsRefreshFailed' : 'checkout.refreshFailed')}</p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {paymentRefresh.canContinuePayment && (
+                  {/* An App Store app sells nothing, so it never resumes a payment either. */}
+                  {paymentRefresh.canContinuePayment && !isAppStoreApp() && (
                     <button className="admin-button admin-button-primary" type="button"
                       disabled={paymentRefresh.continuePaymentPending}
                       onClick={() => { void paymentRefresh.continuePayment() }}>
@@ -141,6 +146,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
                     <UoaBillingRecurringAddonsPanel />
                   </>
                 )}
+                billedIn={billedIn}
                 onViewStatement={canReadStatement ? () => setView('statement') : undefined}
               />
               {!regionFirst && regionSection}

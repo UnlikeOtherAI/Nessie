@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { RunStatus } from '@nessie/schemas'
+import type { RunStatus, PersonalInferenceRunSnapshot } from '@nessie/schemas'
 
 import { runCancelRequestedSql, runClaimableSql } from './run-recovery.js'
 
@@ -8,6 +8,8 @@ import { runCancelRequestedSql, runClaimableSql } from './run-recovery.js'
 // the fence; this is the statement.
 
 export type RunExecutionClaimOptions = {
+  /** Every route proves the funding source under the same locked-row claim. Absence admits no personal pin. */
+  personalInferenceSnapshot?: PersonalInferenceRunSnapshot | null
   /**
    * What the claim does with a run whose Stop was requested:
    *
@@ -44,6 +46,7 @@ type ClaimRow = {
   claimable: boolean
   claimed: boolean
   prior_status: RunStatus
+  source_matches: boolean
 }
 
 /**
@@ -64,11 +67,15 @@ export const claimRunExecution = async (
   options: RunExecutionClaimOptions = {},
 ): Promise<RunExecutionClaim> => {
   const admitCancelRequested = options.cancelRequested === 'admit'
+  const sourceMatches = options.personalInferenceSnapshot
+    ? Prisma.sql`runs.personal_inference_snapshot = ${JSON.stringify(options.personalInferenceSnapshot)}::jsonb`
+    : Prisma.sql`runs.personal_inference_snapshot IS NULL`
   const rows = await prisma.$queryRaw<ClaimRow[]>(Prisma.sql`
     WITH prior AS (
       SELECT runs.id, runs.status,
         ${runClaimableSql('runs')} AS claimable,
-        ${runCancelRequestedSql('runs')} AS cancel_requested
+        ${runCancelRequestedSql('runs')} AS cancel_requested,
+        ${sourceMatches} AS source_matches
       FROM runs
       WHERE runs.id = ${runId}::uuid
       FOR UPDATE
@@ -82,17 +89,18 @@ export const claimRunExecution = async (
       FROM prior
       WHERE runs.id = prior.id
         AND ${runClaimableSql('runs')}
+        AND ${sourceMatches}
         AND (${admitCancelRequested} OR NOT ${runCancelRequestedSql('runs')})
       RETURNING runs.id
     )
-    SELECT prior.status AS prior_status, prior.claimable, prior.cancel_requested,
+    SELECT prior.status AS prior_status, prior.claimable, prior.cancel_requested, prior.source_matches,
       EXISTS (SELECT 1 FROM claimed) AS claimed
     FROM prior
   `)
   const row = rows[0]
   if (!row) return { claimed: false, priorStatus: null, reason: 'not_claimable' }
   if (row.claimed) return { cancelRequested: row.cancel_requested, claimed: true, priorStatus: row.prior_status }
-  if (row.claimable && row.cancel_requested) {
+  if (row.source_matches && row.claimable && row.cancel_requested) {
     return { claimed: false, priorStatus: row.prior_status, reason: 'cancel_requested' }
   }
   return { claimed: false, priorStatus: row.prior_status, reason: 'not_claimable' }

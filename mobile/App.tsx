@@ -23,6 +23,7 @@ import {
   startNativeVoiceCall,
 } from './modules/nessie-voice-call'
 import { MobileAdminWebView } from './src/components/MobileAdminWebView'
+import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
   DEFAULT_NATIVE_SHELL_PRESENTATION,
   reduceNativeShellPresentation,
@@ -43,6 +44,10 @@ import {
 import { completeExternalAuth } from './src/lib/external-auth-session'
 import { triggerHaptic } from './src/lib/haptics'
 import { nativeAppIconScript } from './src/lib/native-app-icon'
+import {
+  createNativeFileExporter, fileExportResultScript, isFileExportMessage, isNativeFileExportSource,
+} from './src/lib/native-file-export'
+import { createNativeExportFile, isNativeFileExportAvailable } from './src/lib/native-file-storage'
 import { requestNativeAvatarRefresh } from './src/lib/native-avatar-source'
 import { shouldInstallNativeBackHandler } from './src/lib/native-phone-navigation'
 import { useNativePushNavigation } from './src/lib/native-push-navigation'
@@ -78,6 +83,7 @@ import {
 import { tabIndexForSection } from './src/lib/tabs'
 import { useDirectAndroidUpdate } from './src/lib/use-direct-android-update'
 import { useNativeBootRecovery } from './src/lib/use-native-boot-recovery'
+import { isCancelledNativeLoad, isMainDocumentHttpError } from './src/lib/native-load-recovery'
 import { useNativePhoneBack } from './src/lib/use-native-phone-back'
 import { useNativeShellDisplay } from './src/lib/use-native-shell-display'
 
@@ -121,6 +127,7 @@ const Shell = (): React.JSX.Element => {
     0,
   )
   const currentPathRef = useRef<string | null>(null)
+  const loadingUrl = useRef<string | null>(null)
   const pushSurfaceClientId = useRef(createNativePushSurfaceClientId())
   const nativeAppForeground = useRef(AppState.currentState === 'active')
   const nativePushRegistration = useRef<NativePushRegistration | null>(null)
@@ -130,6 +137,11 @@ const Shell = (): React.JSX.Element => {
   const runScript = useCallback((script: string): void => {
     webRef.current?.injectJavaScript(wrapNativeWebViewScript(script))
   }, [])
+  const fileExporter = useMemo(() => createNativeFileExporter(
+    createNativeExportFile,
+    (result) => runScript(fileExportResultScript(result)),
+  ), [runScript])
+  useEffect(() => () => fileExporter.retire(), [fileExporter])
 
   // The call is native and survives a JS reload; the event stream does not.
   // Republishing the live state on every load is what stops a reload leaving
@@ -160,6 +172,7 @@ const Shell = (): React.JSX.Element => {
   }, [runScript])
 
   const bootRecovery = useNativeBootRecovery(currentPathRef)
+  const connectionRecoveryVisible = bootRecovery.loadState === 'unavailable' || bootRecovery.loadState === 'retrying'
   const phoneBack = useNativePhoneBack(
     shouldInstallNativeBackHandler(IS_ANDROID),
     runScript,
@@ -190,6 +203,7 @@ const Shell = (): React.JSX.Element => {
       platform: Platform.OS,
       voiceCall: isNativeVoiceCallAvailable(),
       connectorAuthorizationAcknowledgement: true,
+      fileExport: isNativeFileExportAvailable(),
     }))
   }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript])
   const sourceUri = bootRecovery.reloadNonce === 0
@@ -299,6 +313,10 @@ const Shell = (): React.JSX.Element => {
       return
     }
     receiveNativeLocale(msg)
+    if (isFileExportMessage(msg)) {
+      if (isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) void fileExporter.receive(msg)
+      return
+    }
     if (msg.type === 'nessie:full-refresh') {
       bootRecovery.fullRefreshWebView()
       return
@@ -375,6 +393,7 @@ const Shell = (): React.JSX.Element => {
 
   return (
     <NativeShellFrame blurTargetRef={blurTargetRef} currentPath={currentPath}
+      connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
@@ -386,10 +405,16 @@ const Shell = (): React.JSX.Element => {
           formFactor={nativeFormFactor}
           initialPushPathResolved={initialPushPathResolved}
           nativeAppForeground={nativeAppForeground}
-          onError={bootRecovery.recoverBlankWebView}
-          onHttpError={bootRecovery.recoverBlankWebView}
+          onError={(event) => {
+            if (!isCancelledNativeLoad(event.nativeEvent.code)) bootRecovery.noteLoadFailure()
+          }}
+          onHttpError={(event) => {
+            if (isMainDocumentHttpError(event.nativeEvent.url, loadingUrl.current)) bootRecovery.noteLoadFailure()
+          }}
           onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
-          onLoadStart={() => {
+          onLoadStart={(url) => {
+            fileExporter.retire()
+            loadingUrl.current = url
             phoneBack.noteTransientMenu(false)
             dispatchScreenBar({ kind: 'document-start' })
             bootRecovery.noteLoadStart()
@@ -405,6 +430,10 @@ const Shell = (): React.JSX.Element => {
           webRef={webRef}
           webviewKey={bootRecovery.webviewKey}
         />
+        {connectionRecoveryVisible ? (
+          <NativeConnectionRecovery copy={nativeCopy.connection} onRetry={bootRecovery.fullRefreshWebView}
+            presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
+        ) : null}
     </NativeShellFrame>
   )
 }

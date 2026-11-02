@@ -4,15 +4,18 @@ Authoritative standard, routed from [`AGENTS.md`](../../AGENTS.md). Read this
 before changing agent creation, cloning, run admission, knowledge access, the
 Documents Finder, or any editor/tool that can mutate an agent-owned space.
 
-An agent's Documents share their place with its Memories (Documents |
-Memories, at the agent page and its Knowledge doorway): what it learned is
-kept by the memory service, not in this home, and follows
-[agent memories](agent-memories.md).
+An agent's documents live in its Instructions tab and the Knowledge Finder.
+What it learned has its own Memories tab on the agent profile in Admin →
+Agents, backed by the memory service; see [agent memories](agent-memories.md).
 
 ## The durable shape
 
 Every ordinary root agent owns one private `<Agent> — Documents` Knowledge
 space. `packages/knowledge/src/provisioning.ts` is the only home provisioner.
+Its displayed name always comes from the current owning agent, including in
+the Finder directory, breadcrumbs, document information and recent documents.
+The stored creation-time caption is not a second naming authority: renaming an
+agent preserves its home, document IDs, version history and access rules.
 Knowledge rows require a project-shaped storage envelope, but that envelope is
 not the home's audience: the resolver keeps an existing home's project, then
 prefers the agent's creation project, then an invisible channel root. The
@@ -40,7 +43,17 @@ invariant so the files are legible to people and tools. Core files inherit the
 home's project, visibility and sensitivity, remain at its top level, and cannot
 be archived, moved, renamed, rescoped, or replaced with a non-Markdown file.
 Content edits append an immutable file version through `FileService`; broad
-notebook write access is never enough to edit core instructions. The same
+notebook write access is never enough to edit core instructions. The agent
+page saves each field as it is committed, so `PUT /api/agents/:id` treats an
+instruction edit as an autosave: inside ten quiet minutes it replaces the
+published version the same person wrote last, under a new id and the same
+version number, rather than adding one per blur, and the replaced bytes are
+deleted through `FileService` after the commit. A version a run has pinned in
+`RunCoreDocumentSnapshot` (or that anything else names by id) is never
+replaced, and a field resent unchanged writes nothing.
+`instructionsVersion: true` — what leaving the Instructions tab sends — seals
+the open version, so the next edit starts another. Learning after a run and
+every other writer still append (`packages/knowledge/src/version-collapse.ts`). The same
 `assertAgentFieldAuthority` decision behind the agent page's Save governs every
 core writer.
 
@@ -53,8 +66,53 @@ Authorship is truthful: human creation/editing records `user`; run-time repair
 records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
 
+A complete migration marker does not prove that its attachment still exists.
+When a mapped published source is missing and its immutable SHA-256 proves it
+contained zero bytes, the same provisioner publishes those exact empty bytes as
+a new version through the canonical compare-and-swap writer. It retains the
+page, broken historical version, disclosure lineage and pinned run snapshots.
+Missing nonempty text is never reconstructed from rendered HTML. Referenced
+version sources are excluded from attachment drawers and their download/delete
+routes; human attachment deletion and staged-core cleanup use the shared
+attachment ownership lock and refuse sources still named by a version.
+Upload, ticket-file and spreadsheet snapshot rollback use that same guard:
+a lost publication acknowledgement must not free a committed source. Explicit
+whole-page purge and compensating transfer/archive removal retain their owned
+page/version cleanup semantics.
+An instruction-read failure fences only the Instructions editor, with an
+explicit Retry. Navigation, Activity and other tabs remain reachable, and
+settings saves cannot send instruction fields until the canonical pair is read.
+A retained historical archive is a distinct `restore_required` state. The
+Instructions tab offers **Restore required file** only after the ordinary home
+and exact published-version read checks and canonical human field authority.
+`POST /api/agents/:id/core-documents/restore` accepts the role, page ID and
+expected published version. It rechecks the original human authority under
+canonical source-policy/page locks, restores only that archived mapped page,
+and retains its IDs, versions, disclosure lineage and snapshots. Same-version
+repeats are idempotent; stale references conflict. Reads never unarchive a page,
+and soft-deleted pages are not restorable through this action. A subsequent
+normal read can repair a provably empty missing source as described above.
+
+Worker instruction admission runs inside the execution failure boundary, before
+dispatch, and preserves the run's existing source provenance. An unrecoverable
+nonempty source fails the run and task visibly without calling a model. Older
+releases could instead leave a never-started pending run beside a dead execution
+job. The existing worker progress sweep admits one normal execution job for
+that exact missing-Markdown error, only when the run has no start, executor,
+admitted core, Stop request or live starter. It locks and rechecks the run,
+preserves the original dead job and typed request, and uses a deterministic
+recovery key. Archived/deleted mapped pages and deleted homes, including a
+child’s parent source, leave the recovery key unused until human repair. Normal admission revalidates the original author's current
+authority; the sweep grants none. It does not retry work with possible effects.
+
 An authorized person may edit and publish a core Markdown revision through the
-shared Knowledge surface or the agent page's Instructions tab. An agent tool may read those
+shared Knowledge surface or the agent page's Instructions tab. On that tab the
+instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —
+when typing rests or the field is left — through the agent's existing PUT.
+The quiet-session collapse, pinned-version protection and explicit sealing
+rules above apply to both fields.
+What the Design Assistant writes into them is a proposal on the fields until
+the person applies it. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home. The
 one other writer is post-run learning: a private agent's owner's stated working
 preference is merged under `## Learned preferences` as a new version through
@@ -111,12 +169,60 @@ of an unrelated write tool. When a task needs tracking across runs, the prompt
 points to a small document or spreadsheet record and requires recording only
 successful actions. It does not create a log or widen the saved tool policy.
 
+An existing rich-text page has `kind=document`; `kb_draft_write` appends to its
+same `pageId`. `kb_document_compose` creates a new Markdown file and is never a
+substitute for that amendment. List, search and read results expose kind, status
+and `publishedVersionId`; only assembled writers appear in the prompt.
+The existing list/search/read/publication-request tools accept `publishedOnly`.
+It selects the published text/caption and its exact source, excluding unpublished
+duplicates and unrelated pending metadata. Trusted unattended public email review
+runs and confined private automatic replies enforce that selection even for an
+owner who could read the older private draft. Ordinary full-metadata reads record
+every retained version's basis, including historical private metadata sources.
+Published text-readable files retain their `kind=file` and exact published version.
+A published attachment with no extracted text cannot be captioned or discovered in
+this projection; the agent must use an entitled file-specific reader instead.
+The projection never substitutes a private filename or invents extracted content.
+For a project amendment, the agent reads the published version and explicitly
+passes that `publishedVersionId` as `baseVersionId`. The canonical writer checks
+the still-current published pointer under its page lock and accepts a body-only
+draft. A published-only email run must supply that explicit base when amending an
+existing page; captured ownership cannot implicitly adopt a private latest draft.
+It inherits that selected version and the current run's consumed sources,
+preserving other private pending versions and their lineage without reading or
+silently adopting them. Omitted base retains the ordinary latest-version union.
+No amendment publishes automatically. A private-derived request returns a named
+doorway to the existing document Review panel, keeping private metadata out of
+broader approval records; a source-entitled human reviews the current draft.
+The existing Review surface passes its displayed draft versionId when publishing;
+the canonical writer compares it with latest under the page lock and refuses a
+superseded draft without advancing the published pointer. Publication approval
+effects likewise pass their captured versionId. Non-review internal callers keep
+their existing optional current-version publication contract. Human HTTP publication
+always requires `expectedVersionId`; Finder publication pins the selected row's
+version, and create-and-publish pins the version created from the submitted body.
+An old browser omitting it is refused rather than publishing an unseen successor.
+
 Every read—eager core, Designer `agent_read`, search, list or page read—applies
 the intersection of live home entitlement and the exact version's retained
 source basis. Authorization and provenance stamping happen before bytes are
-opened. Empty basis means no additional restriction; missing/unknown private
-lineage fails closed. Seeing an agent is not permission to edit it, and a
+opened. Empty basis means no additional restriction. Current source-room access
+permits reading even when its original author is unknown; missing or revoked
+source access fails closed, and unknown original authors still prohibit release.
+When a newer draft is unreadable, the shared reader exposes only an authorized
+published rich-text version. Its caption comes from that version's text; newer
+metadata, labels, counts, history, annotations and mutation controls remain
+withheld. Publishing retains source restrictions and never grants export.
+An explicit human [published-body share](document-body-sharing.md) releases only
+the reviewed derived text to its named project, retaining raw lineage/history.
+Seeing an agent is not permission to edit it, and a
 session's ambient project is never an entitlement filter.
+
+The existing channel Agent card reads the same authorized published identity
+file through `useAgentDocuments`; ordinary agents never use the retired inline
+prompt column for this summary. Loading, failed reads, cross-agent placeholder
+data and denied sources cannot masquerade as empty instructions or disclose an
+older agent's text. Built-in cards retain their code-owned record projection.
 
 ## Human surfaces and navigation
 
@@ -163,3 +269,13 @@ Compose and edit receipts return the canonical named-document destination from
 `buildNessieResourcePath`. After a fenced save, the document recorder announces
 completion without document content; the live dialog hydrates the final saved
 target and status through the authorized document-session detail endpoint.
+
+
+Search snippets and passages are bound to the exact immutable version selected
+by retrieval; a changed publication is discarded before any bytes or receipt
+reach an agent. Published-base edits and Review publication acquire the shared
+canonical page lock before reading their current base/latest draft. Both race
+directions retain newer drafts and history and refuse stale displayed/base
+versions. Verify this source contract through `test:source-provenance` with an
+exclusive migrated database; existing native Review browser evidence remains
+applicable when its UI inputs are unchanged.

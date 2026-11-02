@@ -16,7 +16,7 @@ import { useAccounts } from '../../facades/accounts/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { connectionScopeOptions } from './scope-entitlements'
+import { connectionScopeOptions } from '../../facades/admin-scope/entitlements'
 
 type Listed = { accounts: AccountRecord[]; query: ReturnType<typeof useAccounts> }
 

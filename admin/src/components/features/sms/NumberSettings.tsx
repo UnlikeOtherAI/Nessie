@@ -1,66 +1,77 @@
-import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
+import { Trans, useTranslation } from 'react-i18next'
+import { useAutosave } from '../../../hooks/useAutosave'
+import { smsKeys } from '../../../facades/sms/keys'
 import { smsCountryName } from '../../../facades/sms/display'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
-import { useId, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { FormField } from '../../shared/FormField'
-import { Input, Select, Textarea } from '../../shared/FormControls'
-import { Section } from '../../shared/PageBody'
-import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import type { SmsNumber } from '../../../facades/sms/contracts'
+import { FormField } from '../../shared/FormField'
+import { Input, Textarea } from '../../shared/FormControls'
+import { Section } from '../../shared/PageBody'
+import { Dialog } from '../../shared/Dialog'
+import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { SaveStatus } from '../../shared/SaveStatus'
 import { SmsError } from './SmsPage'
-import { SmsOperation } from './SmsOperation'
 import { smsReviewEnabled } from '../../../lib/sms-review'
-import { NumberReadiness, NumberTeamQuestion, smsNumberIsNew, useNumberSetup } from './NumberReadiness'
 
-export const NumberSettings = ({ number, teams }: {
-  number: SmsNumber; teams: { id: string; name: string }[]
-}) => {
+type Details = { name?: string; description?: string }
+
+/**
+ * A number's human details and lifecycle. Provider configuration belongs to automatic setup. Its name and
+ * description save as they change (docs/standards/design-system.md → "Settings save as they change"): each is sent
+ * when the person stops typing or leaves the field, over the number as the server last read it, with that read's
+ * revision; another person's newer save is reloaded and said so.
+ */
+export const NumberSettings = ({ number }: { number: SmsNumber }) => {
   const { t, i18n } = useTranslation('sms')
-  const [name, setName] = useState(number.name)
+  const shown = (row: Pick<SmsNumber, 'name' | 'number'>) => row.name === row.number ? '' : row.name
+  const [name, setName] = useState(shown(number))
   const [description, setDescription] = useState(number.description)
-  const [teamId, setTeamId] = useState(number.teamId ?? '')
-  const [confirm, setConfirm] = useState<'assign' | 'release' | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [release, setRelease] = useState(false)
+  const [conflict, setConflict] = useState(false)
   const action = useSmsAction()
+  const settings = useSmsAction()
+  const cache = useQueryClient()
+  // The number as the server last answered: a save waits for the read its own save prompted, so the next one
+  // carries the revision that save made.
+  const live = () => cache.getQueryData<{ numbers: SmsNumber[] }>(smsKeys.directory())?.numbers
+    .find((row) => row.id === number.id) ?? number
+  const autosave = useAutosave<Details>(async (patch) => {
+    const current = live()
+    await settings.mutateAsync({ path: 'numbers/' + number.id + '/settings', body: {
+      name: (patch.name ?? shown(current)).trim() || current.number,
+      description: patch.description ?? current.description, teamId: current.teamId, revision: current.revision } })
+  }, (_patch, error) => {
+    if (!(error instanceof ApiClientError && error.code === 'REVISION_CHANGED')) return
+    // Somebody else saved first: show what they saved, and say so.
+    void cache.invalidateQueries({ queryKey: smsKeys.directory() }).then(() => {
+      const current = live()
+      setName(shown(current)); setDescription(current.description); setConflict(true)
+    })
+  })
+  const change = (patch: Details) => { setConflict(false); autosave.saveAfterRest(patch) }
   const [releaseKey] = useState(() => crypto.randomUUID())
-  const teamFieldId = useId()
-  const setup = useNumberSetup(number, teams)
-  // A new number in an organisation with several teams asks which team first, in place of the form's field.
-  const askTeam = smsNumberIsNew(number) && teams.length > 1 && number.canManage
   const busy = action.isPending || Boolean(number.operation
     && ['pending', 'dispatching', 'uncertain', 'reserved', 'awaiting_payment',
       'acquisition_billing_pending', 'released_billing_pending', 'payment_cancellation_pending'].includes(number.operation.state))
-  const save = () => action.mutate({ path: 'numbers/' + number.id + '/settings', body: {
-    name, description, teamId: teamId || null, revision: number.revision,
-  } }, { onSuccess: () => setConfirm(null) })
   return <>
-    {number.operation && <SmsOperation operation={number.operation} />}
-    {askTeam && <NumberTeamQuestion teams={teams} setup={setup} />}
-    <Section title={t('numberDetails')} description={t('orgAssignmentExplanation')}>
-      <p>{number.number} · {smsCountryName(number.country, i18n.resolvedLanguage)} · {t('mobileSms')}</p>
+    <Section title={t('numberDetails')}>
+      {number.name !== number.number && <p>{number.number}</p>}
+      <p>{smsCountryName(number.country, i18n.resolvedLanguage)}</p>
       <p>{t('legalBusiness')}: {number.businessName}</p>
-      <form className="grid gap-5" onSubmit={(event) => {
-        event.preventDefault()
-        if (number.teamId && number.teamId !== teamId) setConfirm('assign')
-        else save()
-      }}>
-        <FormField label={t('numberName')} required><Input value={name} required disabled={!number.canManage}
-          onChange={(event) => setName(event.target.value)} /></FormField>
-        <FormField label={t('description')}><Textarea value={description} disabled={!number.canManage}
-          onChange={(event) => setDescription(event.target.value)} /></FormField>
-        {!askTeam && <FormField id={teamFieldId} label={t('assignedTeam')}><Select value={teamId}
-          disabled={!number.canManage} onChange={(event) => setTeamId(event.target.value)}>
-          <option value="">{t('unassigned')}</option>
-          {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-        </Select></FormField>}
-        <SmsError error={smsErrorMessage(action.error)} />
-        <div><button className="admin-button admin-button-primary" disabled={!number.canManage || busy || number.status === 'unacquired'}
-          type="submit">{t('saveChanges')}</button></div>
-      </form>
+      {number.description && <p>{number.description}</p>}
+      <div><button type="button" className="admin-button admin-button-secondary" disabled={!number.canManage || busy}
+        onClick={() => {
+          setName(shown(number)); setDescription(number.description); setConflict(false); setEditing(true)
+        }}>{t('editNumber')}</button></div>
     </Section>
-    <NumberReadiness number={number} setup={setup}
-      onChooseTeam={askTeam ? undefined : () => document.getElementById(teamFieldId)?.focus()} />
+    <Section title={t('internationalSms')}><p><Trans ns="sms" i18nKey="internationalSupport"
+      components={{ support: <a href="mailto:support@nessie.works" className="text-[color:var(--lnk)] hover:underline" /> }} />
+    </p></Section>
     <Section title={t('numberLifecycle')} description={t('releaseExplanation')}>
       <div className="flex flex-wrap gap-3">
         <button className="admin-button admin-button-secondary" disabled={!number.canManage || busy || number.status === 'unacquired'}
@@ -69,65 +80,26 @@ export const NumberSettings = ({ number, teams }: {
           {t(number.status === 'paused' ? 'resumeSending' : 'pauseSending')}
         </button>
         <button className="admin-button admin-button-secondary" disabled={!number.canManage || busy || number.status === 'unacquired'}
-          onClick={() => setConfirm('release')} type="button">{t('releaseNumber')}</button>
+          onClick={() => setRelease(true)} type="button">{t('releaseNumber')}</button>
       </div>
+      {!editing && <SmsError error={smsErrorMessage(action.error)} />}
     </Section>
-    <ConfirmDialog open={confirm !== null}
-      title={t(confirm === 'release' ? 'releaseNumber' : 'changeTeam') + ' · ' + number.number}
-      body={t(confirm === 'release' ? smsReviewEnabled ? 'releaseConfirm' : 'liveReleaseConfirm' : 'changeTeamConfirm')}
-      destructive={confirm === 'release'}
-      confirmLabel={t(confirm === 'release' ? 'releaseNumber' : 'confirm')} cancelLabel={t('cancel')} pending={action.isPending}
-      onCancel={() => setConfirm(null)} onConfirm={() => {
-        if (confirm === 'assign') save()
-        else action.mutate({ path: 'numbers/' + number.id + '/release',
-          body: { revision: number.revision, idempotencyKey: releaseKey } },
-          { onSuccess: () => setConfirm(null) })
-      }} />
-  </>
-}
-
-export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
-  const isOperator = useIsSuperAdmin()
-  const { t } = useTranslation('sms')
-  const [smartEncoding, setSmartEncoding] = useState(number.smartEncoding)
-  const [validityPeriod, setValidityPeriod] = useState(number.validityPeriod)
-  const action = useSmsAction()
-  const [attempt, setAttempt] = useState<{ signature: string; key: string }>()
-  const busy = action.isPending || Boolean(number.operation
-    && ['pending', 'dispatching', 'uncertain', 'reserved'].includes(number.operation.state))
-  if (!number.serviceName) return <Section title={t('setUpMessaging')}><p>{t('messagingNotReady')}</p></Section>
-  return <>
-    {number.operation && <SmsOperation operation={number.operation} />}
-    <Section title={number.serviceName} description={t('serviceScope', { numbers: number.serviceNumbers.join(', ') })}>
-      <form className="grid gap-5" onSubmit={(event) => {
-        event.preventDefault()
-        const signature = JSON.stringify([number.revision, smartEncoding, validityPeriod])
-        const idempotencyKey = attempt?.signature === signature ? attempt.key : crypto.randomUUID()
-        setAttempt({ signature, key: idempotencyKey })
-        action.mutate({ path: 'numbers/' + number.id + '/messaging', body: {
-          smartEncoding, validityPeriod, revision: number.revision, idempotencyKey,
-        } })
-      }}>
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={smartEncoding} disabled={!number.canManage}
-          onChange={(event) => setSmartEncoding(event.target.checked)} />{t('smartEncoding')}</label>
-        <p className="text-sm text-[color:var(--tx2)]">{t('smartEncodingExplanation')}</p>
-        <FormField label={t('validityPeriod')} help={t('validityExplanation')}><Input type="number" min={1} max={36000}
-          value={validityPeriod} disabled={!number.canManage}
-          onChange={(event) => setValidityPeriod(Number(event.target.value))} /></FormField>
-        <SmsError error={smsErrorMessage(action.error)} />
-        <div><button type="submit" className="admin-button admin-button-primary"
-          disabled={busy || !number.canManage}>{t('saveService')}</button></div>
-      </form>
-    </Section>
-    {isOperator && <Section title={t('managedSettings')} description={t('managedExplanation')}>
-      <dl className="grid gap-4">
-        {['webhooks', 'senderSelection', 'optOut', 'voice'].map((key) => <div key={key}>
-          <dt className="font-medium">{t(`settings.${key}`)}</dt>
-          <dd className="mt-1 text-sm text-[color:var(--tx2)]">{t(`settings.${key}Detail`)}</dd>
-        </div>)}
-      </dl>
-      <a className="text-sm text-[color:var(--lnk)]" href="https://www.twilio.com/docs/messaging/services"
-        target="_blank" rel="noreferrer">{t('providerSettingsGuide')}</a>
-    </Section>}
+    <Dialog open={editing} title={t('editNumber')} onClose={() => { autosave.flush(); setEditing(false) }}>
+      <div className="grid gap-5">
+        <FormField label={t('numberName')}><Input value={name} placeholder={number.number}
+          onChange={(event) => { setName(event.target.value); change({ name: event.target.value }) }}
+          onBlur={autosave.flush} onKeyDown={(event) => { if (event.key === 'Enter') autosave.flush() }} /></FormField>
+        <FormField label={t('description')}><Textarea value={description}
+          onChange={(event) => { setDescription(event.target.value); change({ description: event.target.value }) }}
+          onBlur={autosave.flush} /></FormField>
+        <SaveStatus state={conflict ? 'failed' : autosave.state} onRetry={conflict ? undefined : autosave.retry}
+          error={conflict ? t('updatedElsewhere') : smsErrorMessage(autosave.error)?.message} />
+      </div>
+    </Dialog>
+    <ConfirmDialog open={release} title={t('releaseNumber') + ' · ' + number.number}
+      body={t(smsReviewEnabled ? 'releaseConfirm' : 'liveReleaseConfirm')} destructive
+      confirmLabel={t('releaseNumber')} cancelLabel={t('cancel')} pending={action.isPending}
+      onCancel={() => setRelease(false)} onConfirm={() => action.mutate({ path: 'numbers/' + number.id + '/release',
+        body: { revision: number.revision, idempotencyKey: releaseKey } }, { onSuccess: () => setRelease(false) })} />
   </>
 }

@@ -3,14 +3,25 @@ import type { useCrmAction } from '../../../../facades/comms-crm/records'
 import { Notice } from '../../../primitives/Notice'
 import { Link } from 'react-router-dom'
 
+/**
+ * What became of a CRM write: its refusal, a policy approval it needs, a
+ * replacement left half done, or a confirmation the CRM asks for. A surface
+ * that waits on the answer itself (a form saving as it changes) takes Confirm
+ * and Cancel through `onConfirm` and `onDismiss`.
+ */
 export const CrmMutationFeedback = ({
   action,
+  onConfirm,
+  onDismiss,
   showSaved = true,
 }: {
   action: ReturnType<typeof useCrmAction>
+  onConfirm?: () => void
+  onDismiss?: () => void
   showSaved?: boolean
 }) => {
   const { t } = useTranslation('commsCrm')
+  const confirm = onConfirm ?? (() => void action.confirm())
   return (
     <>
       {action.error ? (
@@ -39,7 +50,7 @@ export const CrmMutationFeedback = ({
           <button
             className="admin-button admin-button-primary mt-3"
             disabled={action.pending}
-            onClick={() => void action.confirm()}
+            onClick={confirm}
             type="button"
           >
             {t('profiles.resumeReplacement')}
@@ -52,7 +63,7 @@ export const CrmMutationFeedback = ({
           <div className="flex justify-end gap-2">
             <button
               className="admin-button admin-button-secondary"
-              onClick={action.dismiss}
+              onClick={onDismiss ?? action.dismiss}
               type="button"
             >
               {t('fields.cancel')}
@@ -60,7 +71,7 @@ export const CrmMutationFeedback = ({
             <button
               className="admin-button admin-button-primary"
               disabled={action.pending}
-              onClick={() => void action.confirm()}
+              onClick={confirm}
               type="button"
             >
               {t('fields.confirm')}

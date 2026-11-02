@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { useCloneAgent } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { AgentRecord } from '../../../../lib/api-client'
@@ -9,7 +10,7 @@ import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { useAgentStorePublication } from '../../../../facades/agent-store/publish-hooks'
 import { agentPublishHref } from '../../agent-store/agent-store-view'
-import { useAgentDmDoorway } from '../../../../facades/channels/dm-navigation'
+import { useAgentDmDoorway } from '../../../../providers/useDirectConversationNavigation'
 import { AgentAvatarQuickEdit, type AgentAvatarContext } from '../AgentAvatarQuickEdit'
 import { AgentIdentityBlock } from '../AgentIdentityBlock'
 import { agentOwnershipLabel } from '../AgentOwnershipState'
@@ -24,6 +25,8 @@ type AgentPageHeaderProps = {
   canEdit: boolean
   onBack: () => void
   tabs?: ReactNode
+  /** Configuration that does not use activity, ownership or conversation actions. */
+  focused?: boolean
 }
 
 /**
@@ -39,9 +42,10 @@ export const AgentPageHeader = ({
   canEdit,
   onBack,
   tabs,
+  focused = false,
 }: AgentPageHeaderProps) => {
   const { t } = useTranslation('agentPage')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const viewer = useAgentEditViewer()
   const { pushToast } = useToasts()
   const conversationDoorway = useAgentDmDoorway()
@@ -113,11 +117,11 @@ export const AgentPageHeader = ({
 
   return (
     <ScreenHeader
-      actions={actions}
+      actions={focused ? [] : actions}
       backLabel={t('header.backToAgents')}
       leading={<AgentAvatarQuickEdit agent={agent} avatarContext={avatarContext} canEdit={canEdit} />}
       onBack={onBack}
-      subtitleContent={
+      subtitleContent={focused ? undefined :
         // The identity block the drawer renders too, with its heading withheld
         // because this header owns the screen's single `h1`.
         <AgentIdentityBlock agent={agent} avatar={false} canEditAvatar={canEdit} headingLevel="none">

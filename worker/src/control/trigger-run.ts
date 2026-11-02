@@ -1,13 +1,15 @@
+import { deliverScheduledMessage, readScheduledMessage } from './scheduled-message.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   prepareScheduledAgentTodoTrigger,
 } from '@nessie/team-admin'
 import {
-  buildTriggerPrompt,
+  buildTriggerPrompt, QueueRetryAfterError, type HumanAuthorityAdmission,
   insertMessageBasis,
   isJsonRecord,
 } from '@nessie/runtime'
 import {
+  EMAIL_TRIGGER_REPLY_PURPOSE, HumanAuthorizationOriginSchema,
   type AgentTriggerType,
   type TriggerFireSkipReason,
 } from '@nessie/schemas'
@@ -26,6 +28,7 @@ import {
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 import { resolveEmailArrivalRunOwner } from './comms-arrival-access.js'
 import { appendEmailArrivalReceipt } from './comms-arrival-prompt.js'
+import type { EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 
 // Shared "fire a run from a trigger" primitives used by both the scheduler sweep
 // and event dispatch. Kept separate from the scheduling/claim logic so the two
@@ -165,6 +168,7 @@ export const recordTriggerRunFailure = async (
   },
 ): Promise<void> => {
   const classified = input.error instanceof TriggerLaunchOriginError
+  const deferred = input.error instanceof QueueRetryAfterError ? input.error : null
   await recordDeliveryFailure(prisma, {
     dedupeKey: input.dedupeKey,
     error: input.error,
@@ -172,6 +176,8 @@ export const recordTriggerRunFailure = async (
     payload: input.payload,
     retryCount: input.retry?.retryCount ?? 0,
     retryable: !classified,
+    preserveRetryBudget: classified || deferred !== null,
+    ...(deferred ? { deferralMs: deferred.delayMs } : {}),
     source: input.source,
     triggerId: input.triggerId,
   })
@@ -194,6 +200,7 @@ export const recordTriggerRunFailure = async (
 export const preflightScheduledTriggerRun = async (
   prisma: PrismaClient,
   input: {
+    humanAuthorityAdmission?: HumanAuthorityAdmission
     dedupeKey: string
     payload: unknown
     source: string
@@ -211,7 +218,7 @@ export const preflightScheduledTriggerRun = async (
     await assertTriggerRunAdmission(prisma, {
       ...input.trigger,
       triggerType: input.trigger.type,
-    })
+    }, input.humanAuthorityAdmission)
     return 'ready'
   } catch (error) {
     await recordTriggerRunFailure(prisma, {
@@ -253,6 +260,8 @@ export const recordScheduledTriggerAdmissionFailure = async (
 export const queueTriggerRun = async (
   prisma: PrismaClient,
   input: {
+    humanAuthorityAdmission?: HumanAuthorityAdmission
+    emailArrivalReadDeps?: EmailArrivalReadDeps
     admissionPolicy?: TriggerRunAdmissionPolicy
     dedupeKey?: string
     /** See `TriggerFireSkipRecorder`: only the webhook dispatcher passes one. */
@@ -271,7 +280,8 @@ export const queueTriggerRun = async (
     try {
       mailOwner = await resolveEmailArrivalRunOwner(prisma, {
         payload: input.payload, config: input.trigger.config, targetChannelId: input.trigger.targetChannelId,
-      })
+        triggerId: input.trigger.id, agentId: input.trigger.agentId,
+      }, { ...input.emailArrivalReadDeps, humanAuthorityAdmission: input.humanAuthorityAdmission })
     } catch (error) {
       if (!input.retry?.reuseDeliveryId) throw error
       authorityError = error
@@ -316,7 +326,7 @@ export const queueTriggerRun = async (
       admission = await assertTriggerRunAdmission(prisma, {
         ...input.trigger,
         triggerType: input.trigger.type,
-      })
+      }, input.humanAuthorityAdmission)
     } catch (error) {
       if (
         input.admissionPolicy !== 'scheduled_fail_closed'
@@ -350,6 +360,12 @@ export const queueTriggerRun = async (
         triggerId: input.trigger.id,
       })
 
+      const savedMessage = readScheduledMessage(input.trigger.config)
+      if (savedMessage) {
+        await deliverScheduledMessage(tx, { trigger: input.trigger, deliveryId: delivery.id,
+          message: savedMessage, organizationId: executionOrigin.organizationId })
+        return
+      }
       const message = await tx.message.create({
         data: {
           // A trigger kickoff is an internal directive that drives the run, not
@@ -392,13 +408,18 @@ export const queueTriggerRun = async (
           basis: [{ scopeType: 'user', scopeId: mailOwner }],
         })
       }
+      const authorizer = HumanAuthorizationOriginSchema.safeParse(
+        isJsonRecord(input.trigger.config) ? input.trigger.config['authorizerOrigin'] : undefined)
       const actorContext = buildActorContext({
+        ...(authorizer.success ? { authorizerOrigin: authorizer.data } : {}),
         agentId: input.trigger.agentId,
         channelId: input.trigger.targetChannelId,
         effectiveUserId: executionOrigin.userId,
         organizationId: executionOrigin.organizationId,
         projectId: executionOrigin.projectId,
-        source: input.source,
+        source: mailOwner && ['mailbox.events', 'comms.sync'].includes(input.source)
+          && isJsonRecord(input.payload) && typeof input.payload['emailReplyScopeHash'] === 'string'
+          ? EMAIL_TRIGGER_REPLY_PURPOSE : input.source,
         teamId: executionOrigin.teamId,
         threadId: input.trigger.targetThreadId,
         ...(executionOrigin.uoaIdentity

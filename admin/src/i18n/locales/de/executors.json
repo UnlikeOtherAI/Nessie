@@ -148,7 +148,8 @@
     "viewers": "Sitzungszuschauer",
     "remove": "Entfernen",
     "private": "Nur Sie können diese Sitzung ansehen.",
-    "doorway": "Zuschauer finden sie unter Computer → Sitzungen oder öffnen den Link dieser Seite."
+    "doorway": "Zuschauer finden sie unter Computer → Sitzungen oder öffnen den Link dieser Seite.",
+    "emailInvalid": "Gib eine gültige E-Mail-Adresse ein."
   },
   "review": {
     "missingAccess": "Das Bestätigungstoken fehlt. Erstellen Sie die Änderung auf dieser Seite erneut oder bitten Sie den Assistenten darum.",

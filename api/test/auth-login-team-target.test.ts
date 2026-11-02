@@ -54,7 +54,7 @@ test('a team recovery cannot change the account language', async () => {
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer(),
+    bearer: (await aliceBearer()),
     expectedTeam: EXPECTED,
     locale: 'cs',
   })
@@ -69,7 +69,7 @@ test('expectedTeam with a required code tuple field omitted is refused', async (
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer(),
+    bearer: (await aliceBearer()),
     expectedTeam: EXPECTED,
     omitCodeVerifier: true,
   })
@@ -84,7 +84,7 @@ test('expectedTeam with a non-uoa provider is refused before any exchange', asyn
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer(),
+    bearer: (await aliceBearer()),
     expectedTeam: EXPECTED,
     providerId: 'oidc-okta',
   })
@@ -129,7 +129,7 @@ test('a revoked bearer (stale tokenVersion) is refused before the upstream excha
   })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer(),
+    bearer: (await aliceBearer()),
     expectedTeam: EXPECTED,
   })
 
@@ -143,7 +143,7 @@ test('a bearer whose exact session was revoked is refused before the upstream ex
   const app = await buildApp(spy, { activeSession: false })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer(),
+    bearer: (await aliceBearer()),
     expectedTeam: EXPECTED,
   })
 
@@ -157,7 +157,7 @@ test('a local (non-UOA) bearer is refused before the upstream exchange', async (
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ providerType: 'local', uoaIdentity: false }),
+    bearer: (await aliceBearer({ providerType: 'local', uoaIdentity: false })),
     expectedTeam: EXPECTED,
   })
 
@@ -171,7 +171,7 @@ test('a bearer with a different providerId is refused before the upstream exchan
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ providerId: 'oidc-okta' }),
+    bearer: (await aliceBearer({ providerId: 'oidc-okta' })),
     expectedTeam: EXPECTED,
   })
 

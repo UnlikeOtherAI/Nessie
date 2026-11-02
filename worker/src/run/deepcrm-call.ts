@@ -57,6 +57,7 @@ export type DeepCrmRunFacts = {
 export type DeepCrmRealtime = Pick<PgRealtimeTransport, 'publishWs'>
 
 export type DeepCrmCallContext = {
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   prisma: PrismaClient
   organizationId: string
   agentId: string

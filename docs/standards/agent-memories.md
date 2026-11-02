@@ -17,11 +17,12 @@ described below.
 
 ## Home and doorways
 
-- **The Memories view** lives beside an agent's documents: Documents |
-  Memories (`AgentKnowledgeTabs`, `?agentView=memories`) in the Documents
-  section of the agent page's Instructions tab, and the same view at the
-  agent's Knowledge doorway (`/knowledge-base/agents/:agentId`). One component
-  (`AgentLearningPane`) serves both.
+- **The Memories view** lives on the agent profile in Admin → Agents →
+  the agent → Memories (`/admin/agents/:agentId?tab=memories`). The profile's
+  existing URL-backed tab strip opens `AgentLearningPane` without the
+  configuration Designer; its controls and rows keep their natural height. Built-in agents
+  keep only their supported tabs. Documents in the Instructions tab and the
+  Knowledge Finder remain document views, with no Documents/Memories switch.
 - **The connection** lives on Memory's page in Apps › Integrations
   (`/admin/apps/integrations/memory`, slug `memory`, the AI group): whether
   this Nessie is connected, and **Check connection**. The Memories view links
@@ -105,7 +106,12 @@ Removing a person from a source removes its memories from their view.
   the agent learned with them; the shared scope lists what the agent keeps for
   the team, including another agent's shareable lesson (marked, changed
   through that agent). Search uses the same request with `query`; pages
-  continue by `offset`.
+  continue by the shared opaque `cursor`, bounded `limit` (at most 100) and
+  pagination metadata. Saved preferences and learned memories have independent
+  URL cursors, visited-page trails and remembered page sizes, with the shared
+  footer below the scrolling pane. Totals are omitted because source checks
+  can remove candidates; the footer reports visible rows on the current page.
+  Remember offsets are adapted only on the server. See [history verification](../testing/log-history-pagination.md).
 - **Inspect** (`GET …/memories/:revisionId`): the whole text, its kind and
   state (a draft is `candidate`), and every place it was learned, named and
   linked where the place has a page (`describeMemorySources`).
@@ -166,10 +172,17 @@ to the session middleware only and carries its own proof:
   (fetched from the configured origin only, cached five minutes), issued by
   Remember for this Nessie, for the exact request hash and binding subject, at
   most 30 seconds old.
-- **The person** is the Nessie account whose linked `nessie` UOA sign-in is
-  the binding's subject at its credential epoch; **their team** is the local
-  team that is exactly the binding's UOA organisation and team; their live
-  entitlements must still hold it.
+- **The original authority.** The signed opaque `grantId` ends with
+  `.uoa.<assuranceCredentialId>`. Remember echoes this existing opaque field;
+  the reference contains no credential contents. Nessie resolves the subject
+  through its stable `User.uoaSub` reference and prepares and consumes that
+  exact encrypted original with the application's human-authority factory.
+  Missing, revoked, expired or unavailable original custody refuses the callback;
+  an account link, local role mirror or a later login cannot replace it.
+  The local organisation and team must match the external references exactly.
+  Reads in the Memories view consume the admitted request actor too.
+  A learning write additionally matches its run's immutable original capture;
+  the final receipt check fences withdrawal during source reads.
 - **The answer** (`decideMemorySources`): the sources and revisions whose
   every source lies in the person's readable places and whose cohort is this
   organisation's and team's (a personal one theirs); `mayForget` and the
@@ -387,3 +400,10 @@ The personal-home recall exception requires an explicit selected tenant team
 that agrees with the admitted run's physical room team and organization. Membership in both teams
 or a missing selection cannot substitute for this agreement. The general durable
 run-team resolver and ordinary shared-room recall remain unchanged.
+
+The local headless `@nessie/admin test:e2e:agent-memories` journey checks the
+profile doorway, URL restoration, Back, built-in and reader boundaries, and
+document chrome without memory reads. It captures desktop and phone documents,
+instructions, and loaded, detail, shared, empty, disconnected, loading and error
+memory states. Set `AGENT_MEMORY_EVIDENCE` to an external directory;
+`AGENT_MEMORY_PHASE=before` captures those states on the base revision.

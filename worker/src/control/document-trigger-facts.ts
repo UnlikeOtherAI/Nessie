@@ -10,7 +10,8 @@ import {
   type DocumentTriggerKind,
   type DocumentTriggerScopeFacts,
 } from '@nessie/schemas'
-import { canMemberEditProjectBoards } from '@nessie/team-admin'
+import { resolveTicketAuthorizerPerson, type TicketAuthorizerPeople } from './ticket-authorizer-people.js'
+import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 
 import type { DocumentChangeFacts } from './document-trigger-kickoff.js'
 import { wakingVersions } from './document-trigger-loop-guard.js'
@@ -51,12 +52,22 @@ export const loadWatchedPage = (prisma: PrismaClient, organizationId: string, pa
 
 type VersionRow = { id: string; versionNumber: number; authorType: string; authorId: string; createdAt: Date }
 
-/** The version a window brings the agent up to: the newest saved one, or the page's published one. */
+/**
+ * The version a window brings the agent up to: the newest saved one, or the
+ * page's published one. A person's autosaves replace their open version while
+ * they type (knowledge `version-collapse.ts`); the window closing seals it
+ * first, under the same page row lock those saves take, so the version the
+ * agent reads — and the marker its next wake starts from — is never replaced.
+ */
 export const loadTargetVersion = async (
   prisma: PrismaClient,
   page: Pick<WatchedPage, 'id' | 'publishedVersionId'>,
   fireOn: DocumentTriggerFireOn,
 ) => {
+  await prisma.knowledgePage.updateMany({
+    where: { id: page.id, openVersionId: { not: null } },
+    data: { openVersionId: null },
+  })
   const select = {
     id: true,
     versionNumber: true,
@@ -65,8 +76,13 @@ export const loadTargetVersion = async (
     _count: { select: { basisScopes: true, disclosureSources: true } },
   } as const
   if (fireOn === 'publish') {
-    return page.publishedVersionId
-      ? prisma.knowledgePageVersion.findFirst({ where: { id: page.publishedVersionId, pageId: page.id }, select })
+    // Read after the seal: an instruction file republishes as its owner types.
+    const sealed = await prisma.knowledgePage.findUnique({
+      where: { id: page.id }, select: { publishedVersionId: true },
+    })
+    const publishedVersionId = sealed?.publishedVersionId ?? null
+    return publishedVersionId
+      ? prisma.knowledgePageVersion.findFirst({ where: { id: publishedVersionId, pageId: page.id }, select })
       : null
   }
   return prisma.knowledgePageVersion.findFirst({ where: { pageId: page.id }, orderBy: { versionNumber: 'desc' }, select })
@@ -206,6 +222,8 @@ export const countVersions = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    ownerOrigin?: ScheduledTriggerLaunchOrigin
+    ownerPeople?: TicketAuthorizerPeople
     projectId: string
     agentId: string
     config: Pick<DocumentChangedStoredConfig, 'includeAgentEdits'>
@@ -226,11 +244,11 @@ export const countVersions = async (
     versions,
   })
   const people = [...new Set(counted.filter((version) => version.authorType !== 'agent').map((version) => version.authorId))]
-  const editors = await Promise.all(people.map((userId) => canMemberEditProjectBoards(prisma, {
+  const editors = await Promise.all(people.map(async (userId) => (await resolveTicketAuthorizerPerson(prisma, {
     organizationId: input.organizationId,
     userId,
-    projectId: input.projectId,
-  })))
+    projectId: input.projectId, ownerOrigin: input.ownerOrigin, ownerPeople: input.ownerPeople,
+  })).editor))
   return { versions, counted, editorCount: editors.filter(Boolean).length }
 }
 

@@ -7,12 +7,9 @@
   "linkOptional": "Link (optional)",
   "linkHelp": "Use a Nessie path such as /projects, or an external URL. The entire strip opens it.",
   "showEveryone": "Show this strip to everyone",
-  "saving": "Saving…",
-  "saveStrip": "Save strip",
-  "stripSaved": "The strip is saved for this installation.",
   "stripSaveFailed": "Could not save the strip.",
   "imageTooLarge": "Choose an image smaller than 5 MB.",
-  "imageHelp": "Or upload a PNG, JPEG, WebP or GIF up to 5 MB. The file replaces the image URL when saved.",
+  "imageHelp": "Or upload a PNG, JPEG, WebP or GIF up to 5 MB. It replaces the image URL.",
   "editArticle": "Edit article",
   "newArticle": "New article",
   "header": "Header",
@@ -26,7 +23,6 @@
   "published": "Published for everyone",
   "draft": "Draft",
   "delete": "Delete",
-  "saveArticle": "Save article",
   "articleSaved": "Article published.",
   "draftSaved": "Draft saved.",
   "articleSaveFailed": "Could not save the article.",
@@ -56,5 +52,9 @@
   "newsTitle": "News",
   "notificationFallback": "Open News from your account menu.",
   "advanced": "Advanced",
-  "pageRange": "{{start}}–{{end}} of {{count}}"
+  "pageRange": "{{start}}–{{end}} of {{count}}",
+  "createArticle": "Create article",
+  "creating": "Creating…",
+  "close": "Close",
+  "stripTextRequired": "The strip needs text."
 }

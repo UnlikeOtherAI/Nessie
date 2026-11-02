@@ -7,7 +7,9 @@
     "build": "vite build",
     "dev": "vite",
     "lint": "eslint src --max-warnings 0",
-    "test": "node --test --import tsx \"test/**/*.test.tsx\"",
+    "test": "node --test --import tsx \"test/**/*.test.ts\"",
+    "test:ui": "node --test --import tsx \"test/**/*.test.tsx\"",
+    "test:e2e:team-links": "node e2e/team-links.mjs",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
@@ -19,6 +21,7 @@
     "@nessie/config": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@nessie/sign-in-surface": "workspace:*",
+    "@nessie/website-chat": "workspace:*",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.14.0"

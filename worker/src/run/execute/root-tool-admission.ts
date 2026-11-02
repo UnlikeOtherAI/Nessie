@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { reserveRootToolCall, settleRootToolCall } from '@nessie/team-admin'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { runInterruptionOf } from './run-control.js'
+import { invocationExecutionOf, startRootInvocationLease } from './root-invocation-lease.js'
 
 /** One pre-effect allowance/deadline/settlement path shared by main and inline tools. */
 export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
@@ -9,7 +10,9 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
   activeMs?: number; orchestration?: boolean; signal?: AbortSignal
 }, work: (signal: AbortSignal, expiresBy?: Date) => Promise<T>): Promise<T> => {
   input.signal?.throwIfAborted()
-  const reservation = await reserveRootToolCall(prisma, input).catch(rethrowRootBudgetAdmission)
+  const execution = invocationExecutionOf(input.runId)
+  const owned = { ...input, execution }
+  const reservation = await reserveRootToolCall(prisma, owned).catch(rethrowRootBudgetAdmission)
   // Cached effect-ledger outcomes return before this boundary. A duplicate reservation
   // alone never proves that repeating the operation is free or safe after a crash.
   if (reservation.replay) throw new Error('Root tool reservation replay requires its durable cached outcome')
@@ -27,12 +30,17 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
     rejectAbort = () => reject(controller.signal.reason ?? new Error('Tool execution aborted'))
     controller.signal.addEventListener('abort', rejectAbort, { once: true })
   })
+  const stopLease = startRootInvocationLease(prisma, reservation.reservationId, execution)
+  let pendingStarted = false
   const startedAt = Date.now()
   try {
     controller.signal.throwIfAborted()
-    const result = await Promise.race([work(controller.signal, expiresBy), abort])
+    const pending = work(controller.signal, expiresBy)
+    pendingStarted = true
+    void pending.finally(stopLease).catch(() => undefined)
+    const result = await Promise.race([pending, abort])
     controller.signal.throwIfAborted()
-    await settleRootToolCall(prisma, { ...input, status: 'confirmed',
+    await settleRootToolCall(prisma, { ...owned, status: 'confirmed',
       activeMs: reservation.orchestration ? 0 : Date.now() - startedAt })
     return result
   } catch (error) {
@@ -43,12 +51,13 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
     // ended the call on purpose: its time is known to here, and an unknown
     // state would refuse the Continue that follows a Pause. Whether its effect
     // happened stays the effect ledger's question (`tool-effect-ledger.ts`).
-    const interrupted = runInterruptionOf(controller.signal) !== null
-    await settleRootToolCall(prisma, { ...input,
+    const interrupted = runInterruptionOf(controller.signal, error) !== null
+    await settleRootToolCall(prisma, { ...owned,
       status: reservation.orchestration || interrupted ? 'confirmed' : 'unknown',
       activeMs: reservation.orchestration ? 0 : Date.now() - startedAt })
     throw error
   } finally {
+    if (!pendingStarted) stopLease()
     if (timer) clearTimeout(timer)
     input.signal?.removeEventListener('abort', forwardAbort)
     controller.signal.removeEventListener('abort', rejectAbort)

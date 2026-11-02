@@ -3,6 +3,7 @@ import type { Model } from '@ironcalc/wasm'
 import { columnIndexToLabel, type SpreadsheetPresenceEvent } from '@nessie/schemas'
 import { cellRect, HEADER_COLUMN_WIDTH, HEADER_ROW_HEIGHT } from '../spreadsheet-geometry'
 import type { TouchSelectionHandle } from './useTouchSelection'
+import { userDisplayLabel } from '../../../../../lib/user-display-label'
 
 /**
  * Everybody else, drawn on the grid: their range as a translucent fill in
@@ -78,7 +79,7 @@ export const PresenceOverlay = ({
   const key = onSheet
     .map((peer) =>
       [
-        peer.clientId,
+        peer.clientId, peer.actor.type, peer.actor.displayName, peer.actor.color,
         peer.selection.r0, peer.selection.c0, peer.selection.r1, peer.selection.c1,
         peer.cursor?.r, peer.cursor?.c,
         peer.draft?.r, peer.draft?.c, peer.draft?.text,
@@ -143,7 +144,7 @@ export const PresenceOverlay = ({
               }
             : null,
           isAgent: peer.actor.type === 'agent',
-          name: peer.actor.displayName,
+          name: userDisplayLabel(peer.actor.displayName),
           rect,
           tag,
         })
@@ -159,7 +160,7 @@ export const PresenceOverlay = ({
       observer.disconnect()
     }
     // `onSheet` is rebuilt every render; `key` is its content, which is what
-    // actually decides whether anything moved.
+    // decides whether geometry or its current identity presentation changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bounds, container, key, model, revision, sheet])
 

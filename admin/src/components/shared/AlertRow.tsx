@@ -56,6 +56,7 @@ const describeAlert = (
   }
   if (alert.kind === 'team_invitation') {
     if (!alert.metadata) return translate('alertRow.teamInvitation')
+    if (alert.metadata.teamName === null && !alert.metadata.orgName) return translate('alertRow.teamInvitation')
     // The organisation is part of the name, not decoration: this row is often
     // the only place a cross-organisation invitation is offered, and "General"
     // on its own does not say which organisation invited you.
@@ -149,6 +150,7 @@ const describeAlert = (
       ? translate('alertRow.approvalBy', { actor: alert.actorDisplayName })
       : translate('alertRow.agentApproval')
   }
+  if (alert.kind === 'task_due') return translate('alertRow.taskDue')
   if (alert.kind === 'task_assigned') return translate('alertRow.taskAssigned', { actor })
   if (alert.kind === 'knowledge_published') return translate('alertRow.knowledgePublished', { actor })
   // Deliberately without the document's title: this row reaches a bell a

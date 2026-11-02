@@ -240,8 +240,12 @@ export const buildCheckpointInjection = (checkpoint: LoadedRunCheckpoint): strin
  * Persist the run's checkpoint and its `run.checkpointed` TaskEvent. Keyed on
  * `runId` (unique), so a re-driven job updates rather than duplicates.
  */
+const checkpointTransaction = <T>(prisma: PrismaClient | Prisma.TransactionClient,
+  work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+  '$transaction' in prisma ? prisma.$transaction(work) : work(prisma)
+
 export const persistRunCheckpoint = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     agentId: string
     generation: number
@@ -263,7 +267,7 @@ export const persistRunCheckpoint = async (
     /** The sink's structurally admitted private original authors. */
     disclosureSources: readonly PrivateConversationSource[]
   },
-): Promise<string> => prisma.$transaction(async (tx) => {
+): Promise<string> => checkpointTransaction(prisma, async (tx) => {
   const sources = input.sources as unknown as Prisma.InputJsonValue
   await persistRunBasis(tx, {
     basis: input.basis,

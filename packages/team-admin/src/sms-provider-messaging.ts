@@ -1,15 +1,15 @@
 import { z } from 'zod'
-import { SmsE164, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
+import { SmsE164, SmsInboundSender, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import { assertSmsRegionNumber } from './sms-provider-region.js'
 import { smsMessageSid } from './sms-provider-media.js'
 
 const Message = z.object({
-  sid: smsSid('SM'), account_sid: smsSid('AC'), from: SmsE164, to: SmsE164,
+  sid: smsSid('SM'), account_sid: smsSid('AC'), from: SmsInboundSender, to: SmsE164,
   status: z.string(), error_code: z.number().int().nullable(),
 })
 export const smsSendText = async (context: SmsProviderContext, input: {
-  from: string; to: string; text: string; statusCallback: string; serviceSid: string
+  from: string; to: string; text: string; statusCallback?: string; serviceSid: string
 }) => {
   assertSmsRegionNumber(context, input.from)
   assertSmsRegionNumber(context, input.to)
@@ -18,7 +18,7 @@ export const smsSendText = async (context: SmsProviderContext, input: {
     method: 'POST', fields: {
       From: SmsE164.parse(input.from), To: SmsE164.parse(input.to), Body: input.text,
       MessagingServiceSid: smsSid('MG').parse(input.serviceSid),
-      StatusCallback: z.string().url().parse(input.statusCallback),
+      ...(input.statusCallback ? { StatusCallback: z.string().url().parse(input.statusCallback) } : {}),
     },
   }))
   if (result.account_sid !== context.config.accountSid || result.from !== input.from || result.to !== input.to) {

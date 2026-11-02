@@ -290,7 +290,10 @@ export const useChannelComposer = ({
         if (result && result.pendingAgentInvites.length > 0) {
           setPendingAgentInvites((current) => {
             const seen = new Set(current.map((a) => a.id))
-            return [...current, ...result.pendingAgentInvites.filter((a) => !seen.has(a.id))]
+            return [...current, ...result.pendingAgentInvites
+              .filter((a) => !seen.has(a.id))
+              .map((agent) => ({ ...agent, channelLabel: activeChannel.label,
+                canBind: activeChannel.viewerCanManageAgents }))]
           })
           setPendingInviteMessageIds((current) => {
             const next = { ...current }

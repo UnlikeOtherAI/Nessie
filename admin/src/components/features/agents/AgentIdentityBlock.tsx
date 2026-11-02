@@ -97,6 +97,7 @@ export const AgentIdentityBlock = ({
             canRepair={canEditAvatar}
             localBindingId={agent.localInferenceBindingId}
             provider={agent.provider}
+            systemManaged={agent.systemManaged}
           />
         </div>
         {children}

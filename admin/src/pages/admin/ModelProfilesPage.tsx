@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 
 import {
   ModelProfilesScreen,
@@ -8,11 +8,9 @@ import {
   type ProfileModelOption,
   type ProfileRow,
 } from '../../components/features/inference-models/home/ModelProfilesScreen'
-import { Notice } from '../../components/primitives/Notice'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { formErrorMessage } from '../../facades/forms/form-errors'
 import {
   useCuratedProfiles,
   useEnabledModelOptions,
@@ -68,12 +66,11 @@ const toDraft = (edit: ProfileEdit): ProfileDraft => ({
  */
 export const ModelProfilesPage = () => {
   const { t } = useTranslation('aiModels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const profiles = useCuratedProfiles(isOrganizationAdmin)
   const models = useEnabledModelOptions(isOrganizationAdmin)
   const save = useSaveCuratedProfile()
-  const [message, setMessage] = useState<{ text: string; tone: 'danger' | 'success' } | null>(null)
   const onBack = () => navigate(modelsHomePath('organisation'))
 
   if (!isOrganizationAdmin) {
@@ -102,31 +99,18 @@ export const ModelProfilesPage = () => {
   }))
   const rows = profiles.data.map((profile) => toProfileRow(profile, options))
 
-  const onSave = (edit: ProfileEdit, id?: string): Promise<boolean> => new Promise((resolve) => {
-    setMessage(null)
+  // The profile as the server holds it now, so an edit is written over the latest version.
+  const onSave = (edit: ProfileEdit, id?: string) => {
     const profile = id ? profiles.data?.find((candidate) => candidate.id === id) : undefined
-    save.mutate({ ...(profile ? { profile } : {}), draft: toDraft(edit) }, {
-      onError: (cause) => {
-        setMessage({ text: formErrorMessage(cause, t('profiles.saveFailed')), tone: 'danger' })
-        resolve(false)
-      },
-      onSuccess: () => {
-        setMessage({ text: t('profiles.saved'), tone: 'success' })
-        resolve(true)
-      },
-    })
-  })
+    return save.mutateAsync({ ...(profile ? { profile } : {}), draft: toDraft(edit) })
+  }
 
   return (
     <ModelProfilesScreen
       models={options}
-      notice={message ? (
-        <Notice role={message.tone === 'danger' ? 'alert' : 'status'} size="sm" tone={message.tone}>{message.text}</Notice>
-      ) : null}
       onBack={onBack}
       onSave={onSave}
       profiles={rows}
-      saving={save.isPending}
     />
   )
 }

@@ -6,6 +6,8 @@ import type { PinnedFetch } from '@nessie/runtime'
 import {
   createUoaOrganisation,
   createUoaTeamTeam,
+  resolveUoaOrgAddress,
+  resolveUoaTeamAddress,
 } from '../src/uoa-org-provisioning.js'
 import { UoaRosterUnavailableError } from '../src/uoa-org-request.js'
 
@@ -213,5 +215,70 @@ test('creating a team uses user mode and keeps the caller organisation', async (
     assert.deepEqual(calls[0]?.body, { name: 'Design', join_creator: true })
     // User mode, so UOA applies its own owner/admin gate and per-user limits.
     assert.equal(calls[0]?.hasSubjectAssertion, true)
+  })
+})
+
+test('address reads exhaust persistent outages and read the same stable id afresh after recovery', async () => {
+  await withUoaEnv(async () => {
+    for (const resolve of [
+      (transport: ReturnType<typeof deps>) => resolveUoaTeamAddress({ teamId: 'team_design' }, transport),
+      (transport: ReturnType<typeof deps>) => resolveUoaOrgAddress({ orgId: 'org_acme' }, transport),
+    ]) {
+      for (const [status, payload] of [
+        [408, { error: 'timeout' }], [429, { error: 'limited' }],
+        [400, { code: 'CONFIG_FETCH_FAILED' }], [400, { error: 'An error occurred' }],
+        [503, { error: 'unavailable' }],
+      ] as const) {
+        const calls: StubCall[] = []
+        const attempts = [408, 429, 503].includes(status) ? 3 : 1
+        const transport = deps(calls, [...Array.from({ length: attempts }, () => () => json(payload, status)),
+          () => json({ team_slug: 'design', org_slug: 'acme' })])
+        await assert.rejects(resolve(transport), UoaRosterUnavailableError)
+        assert.equal(calls.length, attempts, 'the outage persists through every allowed GET attempt')
+        assert.ok(await resolve(transport))
+        assert.equal(calls.length, attempts + 1)
+        assert.ok(calls.every(call => call.method === 'GET' && call.url === calls[0]?.url),
+          'recovery checks the original id afresh through reads only')
+      }
+      for (const [status, payload] of [
+        [401, { code: 'INVALID_TOKEN' }], [403, { code: 'ACCESS_DENIED' }],
+        [404, { code: 'NOT_FOUND' }], [400, { code: 'SUBJECT_REVOKED' }],
+      ] as const) {
+        const calls: StubCall[] = []
+        assert.equal(await resolve(deps(calls, [() => json(payload, status)])), null)
+        assert.equal(calls.length, 1, 'definitive address refusals never retry')
+      }
+    }
+  })
+})
+
+test('one transient address failure recovers within the same bounded read', async () => {
+  await withUoaEnv(async () => {
+    for (const resolve of [
+      (transport: ReturnType<typeof deps>) => resolveUoaTeamAddress({ teamId: 'team_design' }, transport),
+      (transport: ReturnType<typeof deps>) => resolveUoaOrgAddress({ orgId: 'org_acme' }, transport),
+    ]) {
+      const calls: StubCall[] = []
+      assert.ok(await resolve(deps(calls, [() => json({ error: 'unavailable' }, 503),
+        () => json({ team_slug: 'design', org_slug: 'acme' })])))
+      assert.equal(calls.length, 2)
+      assert.ok(calls.every(call => call.method === 'GET' && call.url === calls[0]?.url))
+    }
+  })
+})
+
+test('a transient create failure never retries the organisation or team mutation', async () => {
+  await withUoaEnv(async () => {
+    for (const create of [
+      (transport: ReturnType<typeof deps>) => createUoaOrganisation({ name: 'Acme', ownerUoaSub: 'owner' }, transport),
+      (transport: ReturnType<typeof deps>) => createUoaTeamTeam(
+        { externalOrgId: 'org_acme', externalTeamId: 'team_current' }, { name: 'Design' }, transport),
+    ]) {
+      const calls: StubCall[] = []
+      await assert.rejects(create(deps(calls, [() => json({ error: 'unavailable' }, 503),
+        () => json(createdOrg({ id: 'team_general', isDefault: true }))])), UoaRosterUnavailableError)
+      assert.equal(calls.length, 1)
+      assert.equal(calls[0]?.method, 'POST')
+    }
   })
 })

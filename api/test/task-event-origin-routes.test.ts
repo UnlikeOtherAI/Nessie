@@ -10,7 +10,7 @@ import {
   CreatedTaskEventPayloadSchema,
   PriorityChangedTaskEventPayloadSchema,
 } from '@nessie/schemas'
-import { listAccessibleProjectIds, projectTaskVisibilityFor } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, listAccessibleProjectIds, projectTaskVisibilityFor } from '@nessie/team-admin'
 
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { taskEventOriginFor } from '../src/lib/task-event-origin.js'
@@ -208,7 +208,8 @@ runDatabaseTest('the MCP surface stamps its credential as a token on create, mov
     actorContext: s.actorContext,
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-origin-encryption-root' } },
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-    getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never,
+    getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+      createLivePersonDisplayResolver()) as never,
     isProjectAccessibleToActor: async () => true,
     knowledge: null,
     prisma,

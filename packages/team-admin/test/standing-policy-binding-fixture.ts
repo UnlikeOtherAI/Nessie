@@ -28,7 +28,8 @@ export const confirmPolicy = async (world: StandingPolicyWorld, executorIds: str
 
 /** The author stands in a team of the project, as a signed-in session does. */
 export const seatAuthor = (prisma: PrismaClient, world: StandingPolicyWorld) =>
-  prisma.teamMember.create({ data: { role: 'member', teamId: world.teamId, userId: world.authorId } })
+  prisma.teamMember.upsert({ where: { teamId_userId: { teamId: world.teamId, userId: world.authorId } },
+    create: { role: 'member', teamId: world.teamId, userId: world.authorId }, update: {} })
 
 export type Wake = { job: RunExecuteJobPayload; kickoffId: string; runId: string }
 

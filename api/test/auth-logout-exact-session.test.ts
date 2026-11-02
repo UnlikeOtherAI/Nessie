@@ -18,7 +18,7 @@ const USER_ID = randomUUID()
 const SESSION_A = randomUUID()
 const SESSION_B = randomUUID()
 
-const bearerFor = (sessionId: string, ttlSeconds = 3600): string => issueSessionToken({
+const bearerFor = async (sessionId: string, ttlSeconds = 3600): Promise<string> => (await issueSessionToken({
   org: randomUUID(),
   proj: randomUUID(),
   providerId: 'uoa',
@@ -27,7 +27,7 @@ const bearerFor = (sessionId: string, ttlSeconds = 3600): string => issueSession
   sub: USER_ID,
   team: randomUUID(),
   tv: 1,
-}, AUTH_SECRET, ttlSeconds, sessionId).token
+}, AUTH_SECRET, ttlSeconds, sessionId)).token
 
 const buildLogoutApp = async (operations: {
   clearPresence: (prisma: unknown, userId: string) => Promise<void>
@@ -70,7 +70,7 @@ test('logout accepts expired signed A and revokes only A', async () => {
     method: 'DELETE',
     url: '/api/auth/session',
     headers: {
-      authorization: `Bearer ${bearerFor(SESSION_A, -1)}`,
+      authorization: `Bearer ${(await bearerFor(SESSION_A, -1))}`,
       cookie: `nessie_refresh=${SESSION_B}`,
     },
   })

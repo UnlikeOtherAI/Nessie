@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Cambiar el ancho de la lista de correos",
     "back": "Volver a Buzones",
     "compose": "Redactar correo",
     "draftUnavailable": "No se puede redactar correo con esta cuenta.",
@@ -151,6 +152,7 @@
     "conversations": "Conversaciones de correo",
     "selectConversation": "Selecciona un correo para leerlo.",
     "loadConversationError": "No se pudo cargar esta conversación.",
+    "markReadError": "No se pudo marcar este correo como leído.",
     "loadingConversation": "Cargando conversación…",
     "loadingAccounts": "Cargando cuentas conectadas…",
     "accountsError": "No se pudieron cargar tus cuentas conectadas.",
@@ -219,6 +221,7 @@
     "you": "ti",
     "cc": "cc",
     "reply": "Responder",
+    "replyAll": "Responder a todos",
     "restore": "Restaurar",
     "maximize": "Ampliar",
     "restoreComposer": "Restaurar el editor de correo",

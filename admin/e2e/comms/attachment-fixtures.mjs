@@ -95,7 +95,7 @@ export const respondFiles = ({ method, pathname, request, route, state, meta }) 
     return route.fulfill({
       body: JSON.stringify({ data: {
         id: fileIds.upload, organizationId: '11111111-1111-4111-8111-111111111111', kind: 'file',
-        mime: 'application/pdf', filename: 'opening-hours.pdf', sizeBytes: '20480',
+        mime: 'application/pdf', filename: 'opening-hours.pdf', sizeBytes: '20480', hasThumbnail: false,
         createdAt: '2026-09-28T10:30:00.000Z',
       } }),
       contentType: 'application/json',

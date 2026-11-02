@@ -33,6 +33,7 @@ export type CommsConversationScope = {
 export type CommsConversationCriteria = {
   view?: CommsConversationView | undefined
   state?: CommsConversationStateFilter | undefined
+  onlyUnreplied?: 'true' | 'false' | undefined
   endpointId?: string | undefined
   teamId?: string | undefined
   assignee?: string | undefined
@@ -121,6 +122,7 @@ export const commsConversationWhere = (
   if (criteria.assignee) and.push({ assignedUserId: criteria.assignee })
   if (criteria.state === 'open') and.push({ state: { in: [...COMMS_OPEN_STATES] } })
   else if (criteria.state) and.push({ state: criteria.state })
+  if (criteria.onlyUnreplied === 'true') and.push({ oldestNeedsReplyAt: { not: null } })
   return { organizationId: scope.organizationId, AND: and }
 }
 

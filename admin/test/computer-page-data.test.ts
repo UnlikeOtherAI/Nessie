@@ -193,6 +193,14 @@ test('a saved native conversation is listed but never counted as running', () =>
   assert.equal(computer.running, 2)
 })
 
+test('ticket work preserves an unavailable canonical author without inventing a name', () => {
+  const active = coding.sessions[0]!
+  const computer = toComputerDetail(sources({ codingSessions: { ...coding,
+    sessions: [{ ...active, ticketWork: { authorName: null, ticket: null } }] } }))
+  assert.deepEqual(computer.sessions.find(row => row.id === active.sessionId)?.ticket,
+    { author: null, href: null, title: null })
+})
+
 test('a payload this build cannot read asks for an update, not a retry', () => {
   assert.equal(accessErrorKey(new ApiClientError('bad', 'INVALID_RESPONSE', 200)), 'staleBuild')
   assert.equal(accessErrorKey(new ApiClientError('nope', 'FORBIDDEN', 403)), 'loadFailed')

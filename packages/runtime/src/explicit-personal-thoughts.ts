@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { z } from 'zod'
+import { resolvePageLimit } from '@nessie/schemas'
 import { originalHumanAuthorId } from './private-conversation-lineage.js'
 
 /** Current source authority for explicitly saved personal preferences, shared by review and recall. */
@@ -34,7 +35,7 @@ export type ExplicitPersonalThought = Prisma.ThoughtGetPayload<{ include: { disc
 
 /** Saving-agent lineage is checked before pagination, then current source authority is rechecked on loaded rows. */
 export const findExplicitPersonalThoughtCandidates = async (db: PersonalThoughtReader, scope: PersonalThoughtScope,
-  input: { offset?: number; query?: string } = {}): Promise<ExplicitPersonalThought[]> => {
+  input: { offset?: number; query?: string; limit?: number } = {}): Promise<ExplicitPersonalThought[]> => {
   const rows = await db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT t.id FROM thoughts t
     WHERE t.organization_id = ${scope.organizationId}::uuid AND t.team_id = ${scope.teamId}::uuid
@@ -46,7 +47,7 @@ export const findExplicitPersonalThoughtCandidates = async (db: PersonalThoughtR
       AND EXISTS (SELECT 1 FROM runs r WHERE r.id::text = t.metadata->>'source_run_id'
         AND r.agent_id = ${scope.agentId}::uuid)
       ${input.query ? Prisma.sql`AND position(lower(${input.query}) in lower(t.content)) > 0` : Prisma.empty}
-    ORDER BY t.created_at DESC, t.id ASC LIMIT 25 OFFSET ${input.offset ?? 0}
+    ORDER BY t.created_at DESC, t.id ASC LIMIT ${resolvePageLimit(input.limit)} OFFSET ${input.offset ?? 0}
   `)
   return db.thought.findMany({ where: { ...personalThoughtWhere(scope), id: { in: rows.map(row => row.id) } },
     include: { disclosureSources: true }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }] })

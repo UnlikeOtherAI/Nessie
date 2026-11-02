@@ -1,12 +1,15 @@
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { pinnedRunCloudModelFields } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { resolveSoleReaderScopes, soleReaderCandidateOf, soleReaderOfChannel } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { selectedTeamIdOf } from '@nessie/db'
+import { type RunExecuteJobPayload } from '@nessie/schemas'
+import { readRunAuthorityOrigin, selectedTeamIdOf } from '@nessie/db'
 import { parseAgentRunLimits } from '../run-budget.js'
 import type { RunContext } from './types.js'
-import { admitRunAgentCore } from './agent-core-admission.js'
+import { createConsumedSourceSink } from './disclosure-basis.js'
 import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
+import { isClientsReplyRun } from './clients-reply-setup.js'
+import { loadWebsiteChatRunAnswerSpaceIds } from './website-chat-answer-spaces.js'
 import { admitGenericWorkerContext } from '../generic-worker-assignment.js'
 
 export const loadRunContext = async (
@@ -92,14 +95,13 @@ export const loadRunContext = async (
   // The team the run acts in (`resolveRunTeamId`): its room's project's team —
   // a home or direct message is in its team's channel root.
   const channelProject = run.thread.channel.project
-  const owningTeamId = channelProject.teamId ?? channelProject.teams[0]?.id ?? null
+  const owningTeamId = run.thread.channel.systemChannelType === 'client_channel'
+    ? run.thread.channel.teamId : channelProject?.teamId ?? channelProject?.teams[0]?.id ?? null
   const runTeamId = owningTeamId ?? selectedTeamIdOf(payload.actorContext?.tenant)
-  const { consumedSources, coreDocuments } = await admitRunAgentCore({
-    organizationId,
-    payload,
-    prisma,
-    run,
-  })
+  // Structural loading must succeed independently of instruction bytes, so
+  // instruction admission failures reach the job's ordinary terminal path.
+  const consumedSources = createConsumedSourceSink()
+  const coreDocuments: RunContext['coreDocuments'] = []
 
   // One indexed lookup, cached on the context. The live stream gate calls the
   // disclosure predicate for every delta and must never perform IO itself.
@@ -127,13 +129,24 @@ export const loadRunContext = async (
       : Promise.resolve([]),
     loadCommsConversationIdForThread(prisma, run.thread.id),
   ])
+  // A website visitor's wake is fenced to its channel's folders before any tool resolves.
+  const websiteChatAnswerSpaceIds = await loadWebsiteChatRunAnswerSpaceIds(prisma, {
+    conversationId: commsConversationId,
+    clientsReply: payload.actorContext ? isClientsReplyRun(payload.actorContext) : false,
+  })
   const agent = run.agent
   const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
   // Resolved once, before anything streams: the gate is monotone only while
   // what the destination implies stays fixed for the whole run.
-  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId, runTeamId)
+  const effectiveUserId = payload.actorContext.actionContext.effectiveUserId
+    ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : undefined)
+  const authority = soleReaderUserId === effectiveUserId
+    ? await consumeActorHumanAuthority(prisma, payload.actorContext) : null
+  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId, runTeamId,
+    authority?.status === 'allowed' ? authority.entitlements : undefined)
 
   const context: RunContext = {
+    originalHumanActor: await readRunAuthorityOrigin(prisma, { runId: run.id, organizationId }) ?? undefined,
     agent: {
       ...agent,
       ...pinnedRunCloudModelFields(run),
@@ -144,6 +157,7 @@ export const loadRunContext = async (
     emailConversationId: emailConversation?.id ?? null,
     emailMailboxId: emailConversation?.mailboxId ?? null,
     commsConversationId,
+    websiteChatAnswerSpaceIds,
     soleReaderScopes,
     soleReaderUserId,
     channel: {
@@ -154,6 +168,7 @@ export const loadRunContext = async (
     },
     consumedSources,
     run: {
+      personalInferenceSnapshot: run.personalInferenceSnapshot, triggerMessageId: run.triggerMessageId,
       id: run.id,
       goalBudgetRootRunId: run.goalBudgetRootRunId,
       goalOwnerKind: run.goalOwnerKind,

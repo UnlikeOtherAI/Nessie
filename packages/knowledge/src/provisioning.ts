@@ -85,7 +85,8 @@ export const resolveAgentDocumentProjectId = async (
 // session project — must be a project of that team.
 export const ensureMyDocsSpace = async (
   prisma: PrismaClient,
-  input: { organizationId: string; projectId: string; teamId: string; userId: string },
+  input: { organizationId: string; projectId: string; teamId: string; userId: string;
+    consumeAuthority?: (tx: Prisma.TransactionClient) => Promise<void> },
 ): Promise<EnsureSpaceResult> =>
   prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
@@ -123,6 +124,7 @@ export const ensureMyDocsSpace = async (
       ?? teamProjects[0]?.id
     if (!projectId) throw new Error('My Documents require a project in the selected team')
 
+    await input.consumeAuthority?.(tx)
     const space = await tx.knowledgeSpace.create({
       data: {
         name: MY_DOCS_SPACE_NAME,
@@ -145,7 +147,8 @@ export const ensureMyDocsSpace = async (
 // same project never create two "Project Documents" spaces.
 export const ensureProjectDocumentsSpace = async (
   prisma: PrismaClient,
-  input: { organizationId: string; projectId: string; actorId: string },
+  input: { organizationId: string; projectId: string; actorId: string;
+    consumeAuthority?: (tx: Prisma.TransactionClient) => Promise<void> },
 ): Promise<EnsureSpaceResult> =>
   prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
@@ -167,6 +170,7 @@ export const ensureProjectDocumentsSpace = async (
     })
     if (existing) return { spaceId: existing.id, created: false }
 
+    await input.consumeAuthority?.(tx)
     const space = await tx.knowledgeSpace.create({
       data: {
         name: PROJECT_DOCS_SPACE_NAME,

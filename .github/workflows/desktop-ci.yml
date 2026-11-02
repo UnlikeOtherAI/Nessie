@@ -37,7 +37,7 @@ jobs:
       # The bundle takes its frontend from https://app.nessie.works, not from a
       # local admin build, so admin/api/worker changes cannot affect it. Its
       # real inputs are desktop/, the executor/windows-provenance crate it
-      # depends on by path, and assets/. A change to none of them skips the
+      # depends on by path, and the desktop's resolved dependencies. Unchanged inputs skip the
       # 6-minute Rust build; the job still reports success, which is what a
       # required check needs.
       #
@@ -100,7 +100,7 @@ jobs:
 
       - name: Report skip
         if: steps.scope.outputs.desktop != '1'
-        run: echo "No desktop/, executor/windows-provenance/ or assets/ change — desktop bundle not rebuilt."
+        run: echo "Linux desktop build inputs unchanged — desktop bundle not rebuilt."
 
   windows-native:
     name: Windows Native
@@ -346,4 +346,4 @@ jobs:
 
       - name: Report skip
         if: steps.scope.outputs.windows_native != '1'
-        run: echo "No desktop/, executor/ or assets/ change — Windows-native checks not required."
+        run: echo "Windows build inputs unchanged — native compilation and installers skipped."

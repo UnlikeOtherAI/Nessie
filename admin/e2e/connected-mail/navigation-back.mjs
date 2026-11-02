@@ -41,6 +41,12 @@ export const mailBackJourneys = async ({ adminUrl, assert, browser, expectNoErro
       await page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
       const card = page.getByTestId('email-chat-card')
       await card.getByRole('button', { name: /Casey.*Launch checklist/ }).click()
+      const readBeforeOpen = fixture.calls.filter((call) => call.method === 'POST'
+        && call.pathname.endsWith('/threads/thread-1/read')).length
+      const humanRead = viewport.name === 'phone'
+        ? page.waitForResponse((response) => response.request().method() === 'POST'
+          && new URL(response.url()).pathname.endsWith('/threads/thread-1/read'))
+        : null
       await card.getByRole('button', { name: 'Show whole email' }).click()
       await page.getByRole('button', { name: 'Reply', exact: true }).click()
       await page.getByRole('heading', { name: 'Compose email' }).waitFor()
@@ -49,6 +55,12 @@ export const mailBackJourneys = async ({ adminUrl, assert, browser, expectNoErro
       // email in the chat dialog, so compose Back returns straight to chat.
       if (viewport.name === 'phone') {
         await page.waitForURL(/\/threads\/thread-1$/)
+        await humanRead
+        const reads = fixture.calls.filter((call) => call.method === 'POST'
+          && call.pathname.endsWith('/threads/thread-1/read'))
+        assert(reads.length === readBeforeOpen + 1, 'the first phone open must mark unread mail read exactly once')
+        assert(JSON.parse(reads.at(-1).postData).messageIds.join(',') === 'message-1',
+          'the first phone open marked messages it did not display')
         await page.locator('#admin-shell-main').getByRole('button', { name: 'Back', exact: true }).click()
       }
       await page.waitForURL(`${adminUrl}/channels/${fixture.ids.channel}`)

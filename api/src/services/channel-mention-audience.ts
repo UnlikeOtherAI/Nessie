@@ -1,8 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
-import { isOpenMentionChannel } from '@nessie/runtime'
+import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
+import { actorHumanAssuranceResolver, isOpenMentionChannel } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { canModifyChannel } from '@nessie/team-admin'
+import { canModifyChannel, listLiveTeamPeople } from '@nessie/team-admin'
 
 /**
  * Before a draft that @mentions people is sent, the composer asks which of
@@ -16,7 +16,7 @@ import { canModifyChannel } from '@nessie/team-admin'
  * - A **DM** or **system** conversation has none either: its membership is
  *   fixed, so there is nobody to invite and today's behaviour stands.
  * - A **private or protected** channel's outsiders are the named people who
- *   are active members of the organisation and hold no `ChannelMember` row.
+ *   are current people in the selected team and hold no `ChannelMember` row.
  *   An id that is not an active member is dropped silently — it is not
  *   addressable, and the answer must not confirm who exists.
  *
@@ -39,11 +39,16 @@ export const resolveChannelMentionAudience = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: { channelId: string; userIds: string[] },
+  readPeople = listLiveTeamPeople,
 ): Promise<ChannelMentionAudienceResult> => {
   const organizationId = actorContext.tenant.organizationId
   const actorId = actorContext.actor.actorId
   const channel = await prisma.channel.findFirst({
-    where: { id: input.channelId, organizationId, deletedAt: null },
+    where: { id: input.channelId, organizationId, deletedAt: null,
+      AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)), { OR: [
+        { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+      ] }],
+    },
     select: {
       systemChannelType: true,
       type: true,
@@ -72,10 +77,11 @@ export const resolveChannelMentionAudience = async (
 
   const candidateIds = input.userIds.filter((userId) => userId !== actorId && !memberIds.has(userId))
   if (candidateIds.length === 0) return none
-  const active = await prisma.organizationMember.findMany({
-    where: { organizationId, deactivatedAt: null, userId: { in: candidateIds } },
-    select: { userId: true },
-  })
+  const teamId = selectedTeamIdOf(actorContext.tenant)
+  if (!isSelectedTeam(teamId)) return none
+  const active = await readPeople(prisma, { organizationId, teamId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+  }, { assuranceResolver: actorHumanAssuranceResolver(actorContext) })
   const activeIds = new Set(active.map((row) => row.userId))
   const outsiderUserIds = candidateIds.filter((userId) => activeIds.has(userId))
   if (outsiderUserIds.length === 0) return none

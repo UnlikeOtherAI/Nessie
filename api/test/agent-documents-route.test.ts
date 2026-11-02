@@ -6,10 +6,12 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
+import { isAgentAccessibleToActor } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerAgentDocumentRoutes } from '../src/routes/agent-documents.js'
+import { matchesVisibilityWhere } from './visibility-scope.fixture.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -30,6 +32,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
   // A soft-deleted agent is invisible to everybody, including its owner: the
   // row survives for audit history and nothing else.
   deletedAt: null,
+  siteAgentInstallation: { isNot: { conversationEnabled: false } },
   AND: [
     { teamId },
     {
@@ -49,18 +52,21 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
           },
         },
         {
-          ownerMembership: { deactivatedAt: null },
+          ownerPrincipal: { uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null,
+            role: { not: null } } } },
           ownerUserId: viewerId,
           parentAgentId: null,
         },
       ],
     },
     {
+      siteAgentInstallation: { isNot: { conversationEnabled: false } },
       OR: [
         { visibility: 'team' },
         {
           visibility: 'private',
-          ownerMembership: { deactivatedAt: null },
+          ownerPrincipal: { uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null,
+            role: { not: null } } } },
           ownerUserId: viewerId,
           parentAgentId: null,
         },
@@ -132,6 +138,7 @@ const coreRow = (
 ) => ({
   page: {
     deletedAt: null,
+    status: 'published',
     documentRole: role,
     id: pageId,
     kind: 'file',
@@ -162,11 +169,13 @@ const coreRow = (
 })
 
 const makeApp = (input: {
-  accessible: boolean
+  accessible: boolean | 'runtime'
   actorId?: string
+  actorRole?: 'owner' | 'admin' | 'member'
   agentProjectId?: string | null
   expectedVisibleAgentWhere?: unknown
   hasSpace: boolean
+  installationOwned?: boolean
   readable?: boolean
   systemManaged?: boolean
   visibleAgent?: boolean
@@ -174,10 +183,23 @@ const makeApp = (input: {
   let lookupCount = 0
   let createCount = 0
   let homeExists = input.hasSpace
+  const requestActor = {
+    ...actorContext,
+    actor: { ...actorContext.actor, actorId: input.actorId ?? userId, roles: [input.actorRole ?? 'member'] },
+  }
+  const audienceRow = {
+    id: agentId, organizationId, teamId, systemManaged: input.systemManaged ?? false,
+    deletedAt: null, siteAgentInstallation: input.installationOwned
+      ? { id: 'installation-1', conversationEnabled: false } : null,
+    visibility: 'team', ownerUserId: userId, ownerMembership: { deactivatedAt: null }, parentAgentId: null,
+    bindings: [{ channel: { organizationId, projectId, teamId, visibility: 'public', systemChannelType: null,
+      project: { id: projectId, teamId, organizationId, teams: [] }, members: [] } }],
+  }
   const prisma = {
     $executeRaw: async () => 0,
     $transaction: async <T>(action: (tx: unknown) => Promise<T>) => action(prisma),
     agent: {
+      count: async ({ where }: { where: unknown }) => matchesVisibilityWhere(audienceRow, where) ? 1 : 0,
       findFirst: async () => ({
         id: agentId,
         name: 'Researcher',
@@ -208,6 +230,10 @@ const makeApp = (input: {
     agentCoreDocumentMigration: {
       findUnique: async () => ({ documentCount: 2, id: 'migration-1' }),
     },
+    // Both published empty sources exist. Recovery must not restage them.
+    attachment: { findMany: async () => [
+      { id: 'attachment-identity' }, { id: 'attachment-working_rules' },
+    ] },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
       create: async () => {
@@ -229,7 +255,8 @@ const makeApp = (input: {
     knowledgeSpaceMember: { findMany: async () => [] },
     // The viewer resolves the person's live local membership first.
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
+    user: { findUnique: async () => ({ id: input.actorId ?? userId, uoaSub: null }) },
+    organizationMember: { findFirst: async () => ({ id: 'member-1', role: input.actorRole ?? 'member' }) },
     project: {
       findFirst: async () => ({ id: projectId }),
       findMany: async () => [{ id: projectId }],
@@ -256,13 +283,13 @@ const makeApp = (input: {
     fileService: {
       openStream: async () => ({ stream: Readable.from(['']) }),
     },
-    isAgentAccessibleToActor: async () => input.accessible,
+    isAgentAccessibleToActor: async (actor: AuthorizedActionContext, requestedId: string) => input.accessible === 'runtime'
+      ? isAgentAccessibleToActor(prisma, actor, requestedId, {
+        kind: 'local', organizationId, userId: actor.actor.actorId,
+      }) : input.accessible,
     knowledgeProvider,
     prisma,
-    requireActorContext: () => ({
-      ...actorContext,
-      actor: { ...actorContext.actor, actorId: input.actorId ?? userId },
-    }),
+    requireActorContext: () => requestActor,
   } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1])
   return { app, createCount: () => createCount, lookupCount: () => lookupCount }
 }
@@ -373,6 +400,26 @@ test('GET agent docs hides an inaccessible agent as not found', async () => {
     assert.equal(lookupCount(), 0)
   } finally {
     await app.close()
+  }
+})
+
+test('GET agent docs admits ordinary agents but refuses guessed installation agent IDs for every role', async () => {
+  for (const role of ['owner', 'admin', 'member'] as const) {
+    const ordinary = makeApp({ accessible: 'runtime', actorRole: role, hasSpace: true })
+    const installed = makeApp({ accessible: 'runtime', actorRole: role, hasSpace: true, installationOwned: true })
+    try {
+      const ordinaryResponse = await ordinary.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+      assert.equal(ordinaryResponse.statusCode, 200, `${role} keeps ordinary document access`)
+      assert.deepEqual(ordinaryResponse.json().data, readableHome)
+      const installedResponse = await installed.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+      assert.equal(installedResponse.statusCode, 404, `${role} cannot read an installation agent by guessing its id`)
+      assert.equal(installedResponse.json().error.code, 'AGENT_NOT_FOUND')
+      assert.equal(installed.lookupCount(), 0)
+      assert.equal(installed.createCount(), 0)
+    } finally {
+      await ordinary.app.close()
+      await installed.app.close()
+    }
   }
 })
 

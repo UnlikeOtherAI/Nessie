@@ -14,7 +14,17 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'boards_write',
   'documents_read',
   'documents_write',
+  'clients_read',
+  'clients_write',
+  'clients_send',
+  'website_tools',
 ]
+
+/**
+ * External actions start unticked: messaging customers and operating websites
+ * require the person to choose their scope.
+ */
+export const UNTICKED_SCOPES: readonly AgentAccessScope[] = ['clients_send', 'website_tools']
 
 export type CredentialLifecycle = 'active' | 'expired' | 'revoked'
 
@@ -76,7 +86,14 @@ export const describeScopes = (
     : scopes.includes('documents_read')
       ? t('pairedAgents.scopeSummary.documentsRead')
       : null
-  const labels = [boards, documents].filter((part): part is string => part !== null)
+  const clients = scopes.includes('clients_write')
+    ? t('pairedAgents.scopeSummary.clientsWrite')
+    : scopes.includes('clients_read')
+      ? t('pairedAgents.scopeSummary.clientsRead')
+      : null
+  const send = scopes.includes('clients_send') ? t('pairedAgents.scopeSummary.clientsSend') : null
+  const website = scopes.includes('website_tools') ? t('pairedAgents.scopeSummary.websiteTools') : null
+  const labels = [boards, documents, clients, send, website].filter((part): part is string => part !== null)
   return labels.length === 0
     ? t('pairedAgents.scopeSummary.none')
     : labels.join(t('pairedAgents.scopeSummary.separator'))

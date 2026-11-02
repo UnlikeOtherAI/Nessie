@@ -237,6 +237,7 @@ export const runWorkflowTriggerCreateTool = async (
   if (!installation) throw new Error('Workflow installation not found.')
 
   const trigger = await createWorkflowTrigger(context.prisma, installation.id, args, {
+    actorContext: member.actorContext,
     authorUserId: member.userId,
   })
   if (!trigger) {

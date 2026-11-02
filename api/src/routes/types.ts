@@ -5,6 +5,7 @@ import type {
   DeepSignalMcpIdentityService,
   FileService,
   LedgerIdentityService,
+  DecisionModelClient,
   ModelClient,
 } from '@nessie/runtime'
 import type { CaptureConfig } from '@nessie/memory'
@@ -12,8 +13,12 @@ import type { LifecycleState } from '../lifecycle.js'
 import type { createRealtimeHub } from '../realtime/hub.js'
 import type { createThoughtService } from '../services/thoughts.js'
 import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js'
-import type { SecretStore } from '@nessie/mcp-manage'
+import type { DeepCrmAnnounceDeps, SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
+import type { UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
+import type { SiteAgentDecisionClient } from '../services/site-agent-decision-client.js'
+import type { SiteAgentPilotConfig } from '../services/site-agent-pilot-config.js'
 
 export type RealtimeHub = Awaited<ReturnType<typeof createRealtimeHub>>
 
@@ -29,6 +34,9 @@ export type ThoughtService = ReturnType<typeof createThoughtService>
  */
 export type RouteDeps = ServerContext & {
   prisma: PrismaClient
+  deepCrmRosterTransport?: DeepCrmAnnounceDeps['rosterTransport']
+  personDisplays: LivePersonDisplayResolver
+  uoaIdentityDirectory: UoaIdentityDirectory
   /**
    * This server's own shutdown state, read by the health routes: once a drain
    * starts, `/api/health/ready` answers 503 and the load balancer stops sending
@@ -38,9 +46,13 @@ export type RouteDeps = ServerContext & {
   lifecycle: LifecycleState
   realtimeHub: RealtimeHub
   sharedModelClient: ModelClient | null
+  siteAgentDecisionClient?: SiteAgentDecisionClient | null
   messageMemoryCaptureConfig: CaptureConfig | null
   thoughtService: ThoughtService | null
   ledgerIdentity: LedgerIdentityService | null
+  decisionClient?: DecisionModelClient
+  siteAgentPilot?: SiteAgentPilotConfig | null
+  siteAgentFrameOrigin?: string | null
   deepSignalMcpIdentity: DeepSignalMcpIdentityService | null
   /**
    * Nessie's DeepCRM caller (app key + UOA delegation + signed context), null

@@ -9,7 +9,8 @@ const ORG = '22222222-2222-4222-8222-222222222222'
 const CHANNEL = '33333333-3333-4333-8333-333333333333'
 const TEAM = '44444444-4444-4444-8444-444444444444'
 const OTHER = '55555555-5555-4555-8555-555555555555'
-const identity = { organizationId: 'external-org', subject: 'authorizer', teamId: 'external-team', tokenVersion: 3 }
+const identity = { organizationId: 'external-org', subject: 'authorizer', teamId: 'external-team', tokenVersion: 3,
+  assuranceCredentialId: '66666666-6666-4666-8666-666666666666' }
 const source = AuthorizedActionContextSchema.parse({
   actor: { actorType: 'user', actorId: USER, roles: ['owner'] }, tenant: { organizationId: ORG, teamId: TEAM },
   actionContext: { requestId: 'capture', uoaIdentity: identity, sessionId: 'transient' },
@@ -31,9 +32,8 @@ const makePrisma = (input: {
     findFirst: async () => input.active === false ? null : { id: 'member' },
     findUnique: async () => ({ role: 'member', deactivatedAt: input.active === false ? new Date() : null }),
   },
-  productAccountLink: { findUnique: async () => ({
-    status: 'linked', uoaSub: 'authorizer', uoaTokenVersion: input.tokenVersion ?? 3,
-  }) },
+  user: { findUnique: async () => ({ uoaSub: input.local ? null : 'authorizer' }) },
+  productAccountLink: { findUnique: async () => { throw new Error('No latest-login identity adoption') } },
   team: {
     findMany: async () => [{ id: TEAM }],
     findFirst: async () => ({ externalOrgId: 'external-org', externalTeamId: 'external-team' }),
@@ -47,6 +47,9 @@ const makePrisma = (input: {
 }) as unknown as Parameters<typeof resolveChannelPolicyAuthorizer>[0]
 const deps = (role = 'member', status = 200) => ({
   settings, uoaConfigured: true,
+  assuranceResolver: async (scope: { assuranceCredentialId?: string }) => {
+    assert.equal(scope.assuranceCredentialId, identity.assuranceCredentialId); return 'original-scoped-proof'
+  },
   resolveHost: async () => ['8.8.8.8'] as never,
   fetchImpl: (async () => new Response(JSON.stringify({
     org: { org_id: 'external-org', org_role: role, teams: ['external-team'] },
@@ -78,9 +81,9 @@ test('a fresh UOA role replaces captured admin roles and preserves per-run field
 })
 
 test('credential epoch changes, missing capture and UOA unavailability all refuse work', async () => {
-  await assert.rejects(resolveChannelPolicyAuthorizer(makePrisma({ tokenVersion: 4 }), {
+  await assert.rejects(resolveChannelPolicyAuthorizer(makePrisma(), {
     ...scope, authorizer: captured(),
-  }, deps()), /lost access/)
+  }, deps('member', 401)), /lost access/)
   await assert.rejects(resolveChannelPolicyAuthorizer(makePrisma(), {
     ...scope, authorizer: null,
   }, deps()), /saved again/)

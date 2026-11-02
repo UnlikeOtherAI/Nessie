@@ -99,8 +99,6 @@
     "restrictDetail": "Ein: Die vollständige Modellauswahl listet statt aller Modelle die Stufen auf. Aus: Sie listet alle Modelle auf, und die einfache Einrichtung bietet weiterhin die Stufen an.",
     "lock": "Organisationen können keine eigenen Stufen festlegen",
     "lockDetail": "Alle Organisationen und Teams verwenden diese. Andernfalls kann ein Inhaber oder Administrator eigene festlegen.",
-    "save": "Stufen speichern",
-    "saved": "Standard-Modellstufen gespeichert.",
     "saveFailed": "Die Stufen konnten nicht gespeichert werden. Es wurde nichts geändert.",
     "loading": "Standard-Modellstufen werden geladen…",
     "loadFailed": "Die Standard-Modellstufen konnten nicht geladen werden.",

@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Flusso di lavoro {{id}}",
-    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "agente {{id}}",
     "workflowLower": "flusso di lavoro {{id}}",
     "unassigned": "non assegnato"
@@ -213,7 +213,9 @@
     "pended": "Ha risvegliato l’agente nel suo thread; partirà dopo l’esecuzione che vi sta già lavorando.",
     "folded": "Aggiunto a un risveglio già in attesa.",
     "wakeLimit": "Risvegliato troppo spesso per questo argomento ({{subject}}); il prossimo risveglio dopo il limite copre ciò che è arrivato nel frattempo.",
-    "subject": "argomento"
+    "subject": "argomento",
+    "result": "Risultato",
+    "when": "Data"
   },
   "fields": {
     "scheduleMode": "Modalità di pianificazione",
@@ -320,9 +322,7 @@
     "enableTrigger": "Attiva trigger",
     "enabled": "Attivo",
     "cancel": "Annulla",
-    "saving": "Salvataggio…",
     "creating": "Creazione…",
-    "saveChanges": "Salva modifiche",
     "createTrigger": "Crea trigger"
   },
   "machineAccess": {
@@ -938,6 +938,70 @@
           "limit_reached": "L’agente ha già risposto tante volte quante un post consente in questo periodo, quindi non è stato svegliato."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "I destinatari aprono una newsletter, fanno clic o si disiscrivono",
+        "description": "Sveglia l’agente con ciò che i destinatari di una newsletter che segue hanno fatto dall’ultima volta: chi ha fatto clic su quale link, chi l’ha aperta, chi si è disiscritto e perché. Ogni campagna ha il proprio thread.",
+        "subject": "campagna",
+        "listensTo": "Le newsletter che questo agente segue, scelte in Clienti › Newsletter"
+      }
     }
+  },
+  "emailReceived": {
+    "readAccessRequired": "Questo agente necessita dell’accesso in lettura alla casella e degli strumenti email attivi per esaminare i nuovi messaggi.",
+    "openAccountAccess": "Apri accesso all’account",
+    "label": "E-mail ricevuta",
+    "intro": "Scegli una casella e cosa fa {{name}} quando arriva un’e-mail.",
+    "mailbox": "Casella e-mail",
+    "chooseMailbox": "Scegli una casella",
+    "action": "Cosa succede dopo",
+    "review": "Esaminare l’e-mail",
+    "draft": "Preparare una risposta",
+    "automatic": "Rispondere automaticamente",
+    "correspondent": "Rispondi solo alle e-mail di",
+    "chooseCorrespondent": "Scegli l’indirizzo che riceve le risposte.",
+    "correspondentHelp": "Le risposte vengono inviate da {{address}}.",
+    "sourceUnavailable": "Casella non più disponibile",
+    "sourceError": "Non è stato possibile verificare la fonte e-mail attuale.",
+    "retry": "Riprova",
+    "routingConflict": "Le nuove e-mail nella posta in arrivo di questa casella vanno già altrove.",
+    "clientsRoles": "Ruoli in Clienti",
+    "clientsInstructions": "Le risposte di Clienti usano le istruzioni salvate dell’agente.",
+    "instructionsLink": "Apri Istruzioni",
+    "legacy": "Notifica esistente. Il filtro della casella e le istruzioni vengono conservati; non si aggiunge alcuna approvazione per risposte automatiche.",
+    "sourceLocked": "Questo trigger mantiene la casella e l’indirizzo salvati.",
+    "sourceActive": "Riceve e-mail nella posta in arrivo",
+    "sourceInactive": "Non riceve e-mail nella posta in arrivo",
+    "sourceDraft": "Clienti prepara le risposte ai clienti per la revisione.",
+    "sourceAutomatic": "Clienti risponde automaticamente alle e-mail dei clienti.",
+    "readOnly": "Questo account Clienti è di sola lettura. Non può inviare risposte.",
+    "sourceBlocked": "Un lettore generico gestisce gli arrivi nella posta in arrivo. Controlla le azioni della posta in arrivo di questo account.",
+    "managedInClients": "Gestisci questa fonte in Clienti",
+    "anotherAgent": "Un altro agente",
+    "destinationConflict": "Questo monitoraggio pubblica già in un’altra conversazione privata. Apri il suo trigger per modificarlo.",
+    "automaticUnavailable": "Le risposte automatiche non sono disponibili per questo provider.",
+    "loading": "Caricamento dei trigger…",
+    "loadError": "Non è stato possibile caricare i trigger.",
+    "destinationUnavailable": "Scegli un canale accessibile di questo team in cui l’agente sia già presente.",
+    "destinationJoinRequired": "La persona che ha configurato questo trigger e-mail deve unirsi a questo canale. Apri il canale e riprova.",
+    "openChannelToJoin": "Apri il canale per unirti",
+    "chooseAddress": "Scegli un indirizzo",
+    "answeredBy": "{{name}} risponde già alle nuove e-mail nella posta in arrivo.",
+    "inboxOff": "Per le nuove e-mail nella posta in arrivo è impostato Nessuna azione.",
+    "answerInstead": "Lascia rispondere {{name}}"
+  },
+  "personal": {
+    "description": "Il tuo computer invia le richieste IA di questa attività a OpenAI con il tuo piano ChatGPT. Nessie non addebita costi di inferenza.",
+    "error": "Impossibile modificare questa autorizzazione. Controlla l’account attuale e riprova.",
+    "status": {
+      "source_unavailable": "Il computer ChatGPT, l’account o le autorizzazioni richiedono attenzione.",
+      "not_connected": "Questo agente non ha più selezionata la tua connessione ChatGPT."
+    },
+    "label": "Consenti a {{name}} di usare il tuo piano ChatGPT per questa attività pianificata quando il computer è acceso",
+    "labelNoName": "Usa il tuo piano ChatGPT per questa attività pianificata quando il computer è acceso",
+    "waiting": "In attesa che tu lo consenta su {{computer}}",
+    "waitingNoName": "In attesa che tu lo consenta sul tuo computer",
+    "openComputer": "Apri computer"
   }
 }

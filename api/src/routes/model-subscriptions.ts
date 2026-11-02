@@ -1,6 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
+  subscriptionProviderDisplayName,
+  SERVER_CODEX_RETIRED_REASON,
   disconnectSubscription,
   readSubscriptionModels,
   resolveSubscriptionModels,
@@ -58,6 +60,7 @@ const HTTP_STATUS_BY_CODE: Record<string, number> = {
   [SUBSCRIPTION_ERROR_CODES.ADAPTER_UNKNOWN]: 400,
   [SUBSCRIPTION_ERROR_CODES.CREDENTIAL_MISSING]: 409,
   [SUBSCRIPTION_ERROR_CODES.NOT_ACTIVE]: 409,
+  [SUBSCRIPTION_ERROR_CODES.PROVIDER_RETIRED]: 409,
   [SUBSCRIPTION_ERROR_CODES.NOT_FOUND]: 404,
   [SUBSCRIPTION_ERROR_CODES.OWNER_INACTIVE]: 403,
   [SUBSCRIPTION_ERROR_CODES.VAULT_UNAVAILABLE]: 503,
@@ -93,11 +96,12 @@ const serializeSubscription = (row: {
   provider: string
   status: string
 }) => {
-  const adapter = requireSubscriptionAdapter(row.provider)
+  const retiredDisplayName = subscriptionProviderDisplayName(row.provider)
+  const displayName = retiredDisplayName ?? requireSubscriptionAdapter(row.provider).displayName
   return {
     accountLabel: row.accountLabel,
     createdAt: row.createdAt.toISOString(),
-    displayName: adapter.displayName,
+    displayName,
     healthDetail: row.healthDetail,
     healthReason: row.healthReason,
     id: row.id,
@@ -148,11 +152,11 @@ export const registerModelSubscriptionRoutes = (
     })
     return createApiResponse(await Promise.all(rows.map(async (row) => ({
       ...serializeSubscription(row),
-      ...(row.status === 'active' ? await readSubscriptionModels(coordinator(), {
+      ...(row.status === 'active' && !subscriptionProviderDisplayName(row.provider) ? await readSubscriptionModels(coordinator(), {
         organizationId: actorContext.tenant.organizationId, subscriptionId: row.id,
         expectedOwnerUserId: actorContext.actor.actorId,
       }) : { models: [], source: 'unavailable', checkedAt: null,
-        error: 'Reconnect this account to check its models.' }),
+        error: subscriptionProviderDisplayName(row.provider) ? SERVER_CODEX_RETIRED_REASON : 'Reconnect this account to check its models.' }),
     }))))
   })
 

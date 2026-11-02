@@ -1,9 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { recordAgentBrowserLogin } from './agent-browser-access.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
 import { isPrivateBrowserHome, type PrivateBrowserHomeDatabase } from './private-browser-home.js'
 import { selfConversationTeam } from './self-conversation.js'
+import { hasBrowserTeamMembership, type BrowserTeamMembershipDatabase } from './team-membership.js'
 
 /** The viewer heartbeat window. */
 export const CONTROL_CLAIM_TTL_MS = 90_000
@@ -18,7 +20,7 @@ export const hasActiveSessionControlClaim = (
   && input.controlClaimedAt.getTime() > now.getTime() - CONTROL_CLAIM_TTL_MS
 
 type ControlAuthorityDatabase = Pick<PrismaClient, 'channel' | 'cloudBrowserSession'>
-  & PrivateBrowserHomeDatabase
+  & PrivateBrowserHomeDatabase & BrowserTeamMembershipDatabase
 
 /**
  * Human control is a sign-in boundary. An agent's browser takes keyboard or
@@ -35,6 +37,7 @@ export const userMayClaimCloudBrowserSessionControl = async (
   input: {
     sessionId: string
     userId: string
+    sourceActor?: AuthorizedActionContext
     /** The request's selected team; a direct session of another team is nobody's to drive. */
     teamId?: string | null
   },
@@ -62,6 +65,8 @@ export const userMayClaimCloudBrowserSessionControl = async (
     return team !== null
       && (input.teamId == null || input.teamId === team)
       && (store === null || store.teamId === team)
+      && await hasBrowserTeamMembership(prisma, { organizationId: session.organizationId,
+        teamId: team, userId: input.userId, sourceActor: input.sourceActor })
   }
   return isPrivateBrowserHome(prisma, {
     agentId: session.agentId,
@@ -103,6 +108,7 @@ export const claimSessionControl = async (
   input: {
     sessionId: string
     userId: string
+    sourceActor?: AuthorizedActionContext
     /** The request's selected team (`userMayClaimCloudBrowserSessionControl`). */
     teamId?: string | null
     /** The person confirmed a sign-in here is shared with the whole team. */
@@ -150,6 +156,7 @@ export const claimSessionControl = async (
           serviceHint: 'May contain sign-ins entered while at the controls',
           sharedWithTeamConfirmed: input.sharedWithTeamConfirmed,
           userId: input.userId,
+          sourceActor: input.sourceActor,
         })
       } else {
         // Taking the controls again is another chance to sign in: what a

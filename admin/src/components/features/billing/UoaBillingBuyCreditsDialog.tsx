@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
@@ -10,21 +10,24 @@ import { Dialog } from '../../shared/Dialog'
 
 /**
  * The prototype's "Buy credits" modal, mapped onto the real funding offers
- * and the real `useUoaBillingCreditTopUp()` redirect — moved out of
+ * and the real `useUoaBillingCreditTopUp(checkoutWindow)` redirect — moved out of
  * `UoaBillingCreditsPanel`'s always-open section into a modal the balance
  * row's "Buy credits" button opens, matching the prototype's interaction.
  */
 export const UoaBillingBuyCreditsDialog = ({
   credits,
+  checkoutWindow,
   onClose,
   open,
 }: {
+  checkoutWindow?: RefObject<Window | null>
   credits: BillingCreditsManagerV1
   onClose: () => void
   open: boolean
 }) => {
-  const { t } = useTranslation('billing')
-  const topUp = useUoaBillingCreditTopUp()
+  const { t, i18n } = useTranslation('billing')
+  const locale = i18n.resolvedLanguage
+  const topUp = useUoaBillingCreditTopUp(checkoutWindow)
   const offers = credits.funding_policy.offers
   const [selectedId, setSelectedId] = useState(
     offers.find((offer) => offer.available && offer.action.enabled)?.id
@@ -34,18 +37,13 @@ export const UoaBillingBuyCreditsDialog = ({
     (offer) => offer.id === selectedId && offer.available,
   ) ?? offers.find((offer) => offer.available && offer.action.enabled)
     ?? offers.find((offer) => offer.available)
-  // A UK or Europe organisation buys in its region's currency at today's rate, which UOA states once.
-  const rate = creditOfferRate(offers)
-  const termsOf = (offer: (typeof offers)[number]) => {
-    const terms = creditOfferTerms(offer)
-    return t(terms.key, terms.values)
-  }
+  // A UK or Europe organisation buys in its region's currency at today's rate, stated once, in credits.
+  const rate = creditOfferRate(offers, credits.conversion.credits_per_usd, (key, values) => t(key, values), locale)
   const choices = offers.map((offer) => ({
     value: offer.id,
-    label: offer.name,
+    label: creditOfferTerms(offer, (key, values) => t(key, values), locale),
     description: [
       offer.description,
-      termsOf(offer),
       !offer.available
         ? t('buy.unavailableReason', {
             reason: offer.unavailable_reason ?? t('buy.unavailable'),
@@ -72,7 +70,7 @@ export const UoaBillingBuyCreditsDialog = ({
         variant="card"
       />
 
-      {rate && <p className="mt-3 text-xs text-[color:var(--tx3)]">{rate}</p>}
+      {rate && <p className="mt-3 text-sm text-[color:var(--tx2)]" data-testid="billing-offer-rate">{rate}</p>}
 
       {selected && !selected.action.enabled && selected.action.disabled_reason && (
         <p className="mt-3 text-sm text-[color:var(--tx2)]">
@@ -86,7 +84,8 @@ export const UoaBillingBuyCreditsDialog = ({
           disabled={!selected || !selected.action.enabled || topUp.isPending}
           onClick={() => {
             if (!selected) return
-            topUp.mutate(selected.id, { onSuccess: onClose })
+            if (checkoutWindow) checkoutWindow.current = window.open('about:blank', '_blank')
+            topUp.mutate(selected.id, { onSuccess: onClose, onError: () => checkoutWindow?.current?.close() })
           }}
           type="button"
         >

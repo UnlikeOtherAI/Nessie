@@ -3,6 +3,9 @@
 When designing any page or building any UI in the admin or in Nessie, consult
 [the UI design skill](skills/ui-design/SKILL.md).
 
+Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
+for all copy and composition.
+
 ## Rule zero — a capability is not done until a person can reach it
 
 This is the standard every other one serves. Nessie's recurring failure is not
@@ -58,18 +61,27 @@ delivery.
 Anything that moves a person between screens, opens an overlay, or handles
 Back goes through the navigation framework — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
+Route composition/action and browser-prerequisite gates run with
+`pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
+redirects use `useRedirect`, as defined in the navigation guide.
 
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
 
+Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
+
 ## Workflow
 
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
 - **`main` is protected: every change lands through a pull request, and only a green one can merge.** Nothing pushes to `main` directly — the branch rejects it, for admins too. When a task is done, push the branch and open a PR (`gh pr create`). Twelve check names are required — Lint, Type Check, Build, Test, Upgrade Path, Mock-LLM Smoke, Multi-Instance Smoke and the three-leg `Production Image {app,admin,web}` matrix from the CI workflow, and Linux Desktop Bundle and Windows Native from the Desktop CI workflow (`desktop-ci.yml`, split out so a desktop build never holds a server deploy) — and both workflows run on the branch push, so the checks are already reporting by the time the PR exists. They run **in parallel** — the one `needs` is `Test`, the check that stands for its eight test legs (API in three shards, worker unit, worker database in two shards, the executor packages, every other package; `scripts/ci-tests.mjs`) — so a red Lint no longer hides whether the tests passed, and the merge gate is the required-check list rather than job ordering. **`Production Image` builds only changed image inputs on branches and `main`, without pushing them; main reuses verified unchanged images with updated revision metadata; every run that builds an image saves it (main for three days, a branch for one, and the hourly `Purge Artifacts` workflow deletes what Deploy can no longer use well before that), and Deploy publishes the exact images after the gate passes — an identical-tree branch run can promote immediately when it saved all three** (see [redeploying](docs/deployment/redeploying.md)), because every other check compiles the workspace on the runner with the whole repo on disk, while the images build from a partial context each Dockerfile assembles by hand — so anything a context omits used to surface only in Deploy, after merge. An import of `scripts/dev-ports.mjs` added to `admin/vite.config.ts` passed all nine checks, merged, and then broke production promotion. **Browser UI suites do not run in GitHub Actions.** Run relevant headless suites locally through the existing `@nessie/admin` `test:e2e:*` commands when UI verification is needed; see [the testing standard](docs/standards/testing.md). Each job resolves its own scope through `scripts/ci-scope.mjs`: on branches and main, Turbo tasks are narrowed with `--affected` (main compares against a successful ancestor run of the same workflow); test legs, smoke and upgrade suites, desktop bundles, and each production image build skip their expensive steps when their inputs did not change. Required check names still report. Shared workspace build inputs widen workspace checks only; unrelated root scripts and workflow files use their own checks. Native bundles and installers follow their own changed inputs, so a Turbo test configuration change never starts an MSI compiler. Automated nightly audits and an unavailable verified baseline retain the CI full-run policy; they do not require unrelated local builds by an agent. Main does not force a full run merely because it is main. Required checks still report explicit skips, and main saves all three built or reused image artifacts for Deploy; see [the testing standard](docs/standards/testing.md). Turbo's cache is shared per task across jobs and runs, and a test pass on unchanged inputs is replayed in CI only ([testing](docs/standards/testing.md#turbos-cache-in-ci)), which is what keeps the serial `^typecheck` chain cheap — do not remove that chain to parallelise it, as it is also what puts a package's dependencies into its typecheck cache hash. **No human approval is required: merge as soon as the checks are green** (`gh pr merge --merge`), in the same turn — do not leave finished work parked in a PR unless the user says otherwise or verification is blocked. Then in the main checkout run `git switch main && git pull --ff-only`, remove the worktree (`git worktree remove …`), and delete the merged branch. **Removing a worktree deletes everything inside it, so nothing durable may live there** — the local database once did, as a bind mount under `.nessie/docker/postgres`, and a routine removal destroyed the entire local install without one loud failure. The rule and the one-time migration are in [docs/standards/local-state.md](docs/standards/local-state.md); `pnpm lint` enforces it. Branches are not required to be up to date with `main` before merging: merge traffic is heavy and forcing a re-sync per merge would serialise everything. This gate exists because a stale test once kept `main`'s CI red for 25 consecutive merges while the separate Deploy workflow shipped every one of them.
-- **Verification follows the current task's changed components only.** Use the task/PR diff, including uncommitted edits, to select focused checks. Do not build, compile, install or visually test an unchanged component because it shares this monorepo or because another session changed it. Native bundles and MSI compilers require a change to that native component's own inputs; adding a Turbo test task does not qualify. Required CI check names still report successful explicit skips outside their scope. See [verification scope](docs/standards/testing.md#verification-scope).
+- **Verification follows the current task's changed components only.** Use the task/PR diff, including uncommitted edits, to select focused checks. Do not build, compile, install or visually test an unchanged component because it shares this monorepo or because another session changed it. Native bundles and MSI compilers require a change to that native component's own inputs; adding a Turbo test task or changing a browser-only shared schema does not qualify. Required CI check names still report successful explicit skips outside their scope. See [verification scope](docs/standards/testing.md#verification-scope).
+- Native CI and automatic releases share the resolved dependency and build-input filter; unrelated lockfile records, test commands, docs, artwork generators and other platforms' packaging do not rebuild native apps. See [verification scope](docs/standards/testing.md#verification-scope).
+- Linux CI dependency installation uses bounded retries; see [CI dependencies](docs/standards/testing.md#ci-with-isolated-databases).
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
+- Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations.
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
+  Server Codex retirement and UOA identity cutover require the protected external compatibility floor (UOA capability `2`) and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
   promotes the newest commit on `main` that CI has verified — by its own
   successful trusted main CI run, or by a successful branch run on its identical
   Git tree whose images were saved, when its first parent is verified too — the
@@ -79,47 +91,29 @@ before changing their data, publishers, actions or layout.
   gate; an automatic wake-up never re-ships or rolls back what is live, and a
   run that promotes nothing says so in its title and summary. Read
   [`docs/deployment/redeploying.md`](docs/deployment/redeploying.md) before
-  changing deployment automation.
+  changing deployment automation or runtime source-revision metadata.
+  Bounded GitHub metadata deadline recovery and its diagnostic limits follow
+  the same guide; a request timeout never grants promotion eligibility.
 - Local dev runs with hot reload via `pnpm dev` (root) — API (nodemon) + admin (Vite HMR) in parallel, on this worktree's ports (5454/5455 by default; see "Ports"). (Defaults moved from 5554/5555 to dodge an Android emulator squatting on those ports; production internal port stays 5554.) Admin and API source edits reload automatically; **do not hand-build the admin to see changes.** The repo sits on a macOS data-volume path where fsevents is dead, so watchers must poll: Vite `server.watch.usePolling` and `nodemon --legacy-watch`. Don't remove these.
 - **Build requests:** Install a release on the named device when the user requests that build. An unrelated server or agent change does not require building or installing an unchanged app.
-- **Android releases use local Gradle signing, including in GitHub Actions; never use Expo Cloud for Android builds.** Keep the app signing key outside Git and follow [mobile builds](docs/running-the-apps/mobile.md#android) and [release signing](docs/standards/build-and-release.md#android-signing). Tagged release preflight bounds Turbo typecheck concurrency on cold runners; see the same standard. iOS distribution awaits the approved Apple account.
+- **Android releases use local Gradle signing, including in GitHub Actions; never use Expo Cloud for Android builds.** Keep the app signing key outside Git and follow [mobile builds](docs/running-the-apps/mobile.md#android) and [release signing](docs/standards/build-and-release.md#android-signing). Tagged release preflight bounds Turbo typecheck concurrency on cold runners; see the same standard. iOS and Mac TestFlight releases use the UnlikeOtherAI Apple team and [the Apple publishing guide](docs/publishing-apple-testflight.md).
 - **Android is already installed on dictator.** SDK: `$HOME/Library/Android/sdk`; Java: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. Set `JAVA_HOME` before declaring Java missing; follow [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
 - Rebuild the worker (`pnpm --filter @nessie/worker build`) after every turn where worker code changed: in local mode the API runs the worker embedded from its built `dist`, so source edits don't take effect until rebuilt. The dev API watches `worker/dist`, so a rebuild auto-restarts the embedded worker.
 - `pnpm --filter @nessie/admin build` is for production/CI bundles only, not the dev loop.
-- Heavy Prisma compilers and admin bundling use package-specific bounded 5 GiB heaps; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
+- Heavy Prisma compilers and admin bundling use bounded 5 GiB heaps, and no package gets a larger one; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering). The API build reads every workspace dependency through its built declarations after Turbo’s normal `^build` prerequisite, and `getPrismaClient` constructs the client at its default type; the same guide explains both and what to do when a compiler nears its heap.
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
 - **Hosted admin error reporting:** the CI and Deploy admin images take the public `NESSIE_SENTRY_DSN` ingestion value from the repository Actions secret; a manual Compose build uses its host-only `.env`. See [build and release](docs/standards/build-and-release.md#hosted-admin-diagnostics) and [mobile crash reporting](docs/running-the-apps/mobile.md#native-crash-reporting-prerequisite).
+- Native mobile connection recovery and its local headless journey follow [mobile connection recovery](docs/running-the-apps/mobile.md#connection-recovery).
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
 - Package manager: **pnpm**.
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
 - **Private Deep.Agent package access.** CI and Docker use the externally
   managed `DEEP_AGENT_READ_TOKEN` (fine-grained `deep.agent` Contents:Read);
   never commit, log or persist it.
-- Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](docs/testing/agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
-- Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](docs/plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
-- Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](docs/testing/document-recovery.md).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
-
-Shared email Clients responder intake, SMTP admission and loop protection use
-`test:clients-email` through Turbo with `DATABASE_URL` exported; see
-[connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
-
-Durable composer sends, transactional agent wakes and same-key retry follow
-[message recovery](docs/testing/message-recovery.md); run `test:context-integration`
-through Turbo with `DATABASE_URL` exported.
-
-One-off UOA debug login, recipient session ownership, and family logout follow
-[debug login](docs/standards/debug-login.md). Run focused server checks through
-`DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
-
-DeepWater brief origins, actions, visibility and delivery use the focused
-`DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
-gate, with the hosted-mode test encryption ring exported as described in
-[testing](docs/standards/testing.md); see [DeepWater](docs/standards/deepwater.md).
-The same task on `@nessie/runtime` and `@nessie/worker` verifies independent stages and verified early-summary receipts.
 
 ## Ports
 
@@ -162,15 +156,20 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 ## Build (production / CI)
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
+- Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
+- macOS personal custody packages use the native helper, immutable release and separate signed Installer payload described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
+- The opt-in `dev:chatgpt-installed-fixture` companion runs the real API/worker and installed CLI through private pipes; its isolated database/account and public controls are in [the installed Linux journey](docs/testing/executor-chatgpt-installed-linux.md).
+- Managed native launch creation, immutable releases, persistent Linux/Windows machine custody barriers and final signed Windows launcher manifests follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
   (`dist/`); `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
   use `pnpm dev` for the local loop.
+- The backend image installs `libarchive-tools` for Documents archive browsing and extraction; see [knowledge-base requirements](docs/knowledge-base-requirements.md).
 - The Linux desktop workflow generates Prisma, builds `@nessie/executor` with
   its workspace dependencies, and prepares the packaged runtime before Tauri
   builds; keep that ordering aligned with the Windows desktop workflow.
-- Everything else — desktop and App Store bundles, signing, lint-gated root
+- Everything else — backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
   builds, Prisma generation ordering, migration immutability:
   [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
 
@@ -181,7 +180,8 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
   Cloud Run — the old GCP workflow/spec are retired
   ([docs/phase2-gcp-deployment-spec.md](docs/phase2-gcp-deployment-spec.md)
   is historical).
-- URLs: public web `https://nessie.works`, admin `https://app.nessie.works`,
+- URLs: public web `https://nessie.works`, browser sign-in `https://nessie.works/login`,
+  admin `https://<organisation>.nessie.works/<team>/…`,
   API `https://api.nessie.works`.
 - **Authoritative guide: [docs/deployment.md](docs/deployment.md)** — first
   deploy, redeploy, the container stack and compose files, proxy trust,
@@ -237,10 +237,18 @@ Every change must keep documentation and stated goals in sync with the code. Thi
   `docs/standards/` for standards, `docs/` for guides and specs — and appears
   here as a one-sentence signpost plus a link. Growing an inline section
   instead of routing it is the defect this structure exists to prevent.
+- `pnpm lint` caps this file at 950 lines on a branch and 1000 on `main`; the
+  gap absorbs concurrent merges. A branch over the cap routes a section out,
+  never raises the limit.
 
 Explicit goal ownership, root technical admission and criterion-linked completion follow [the goals standard](docs/standards/goals.md). Goal tools never grant authority or enable ordinary-chat continuation.
 
 ## Verification
+
+The per-feature focused Turbo gates and headless journeys are catalogued in
+[docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including the opt-in [UI catalog](docs/design-system/catalog.md)); find every
+component the diff touches there before verifying, and add a new gate there,
+never here. Team rename verification is listed there under General settings.
 
 - **UI tests must never run in CI.** This includes React component-rendering
   tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
@@ -249,29 +257,11 @@ Explicit goal ownership, root technical admission and criterion-linked completio
   run relevant UI suites locally and headless when verifying UI changes.
   See [the testing standard](docs/standards/testing.md).
 
-- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md) as functionality changes; execute selected sections or the whole guide only on request, never as a mandatory release checklist.
+- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers the opt-in probe; its machine-only Models-page WebMCP/API doorway uses finite campaign preparation, creator-owned reconciliation and immutable legacy readback under the [authenticated transport](docs/testing/tool-group-evaluation-transport.md), with the scoped Turbo checks in [reliability focused gates](docs/testing/agent-reliability-focused-gates.md).
 
-- SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](docs/testing/clients-sms-provider-contract.md) and [journey evaluation](docs/testing/clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
-- Production SMS credentials, shared API/worker runtime and unavailable UOA quotation/admission boundaries follow [deployment configuration](docs/deployment/configuration.md#clients-sms-runtime); provider recovery and source evidence follow [the production ledger](docs/testing/clients-sms-production-provider.md).
-
-- Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](docs/testing/agent-store-real.md) also describes its real-stack browser evaluation.
-- Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](docs/testing/mail-arrival-events.md).
-- Private ticket-worker attribution in REST/MCP follows [ticket-work](docs/standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
 - Every UI change must be visually verified using Playwright before considering the work complete.
-- Instance announcement dismissal and desktop title-bar hit targets follow [announcements](docs/announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
-- Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](docs/testing/platform-skills-ui.md).
-- Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](docs/standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
-- Clients creation and spreadsheet-import verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
-- Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
-  The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
-  Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
-  The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
-- Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
-- Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
-- Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](docs/standards/personal-assistant-tools.md#amend-recurring-conversation-work).
-- Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](docs/standards/localization.md) and [conversation verification](docs/testing/conversation-actions.md).
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
 
 ## Organisation administration
@@ -282,7 +272,20 @@ platform super-admin remain distinct. Read
 [organisation administration](docs/standards/organization-administration.md)
 before changing role gates or their UI and assistant mirrors.
 
+Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
+[connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
+
+Owner-scoped private PA automatic replies, their Email received permission review, project-only document
+lookup and locked current-source dispatch through `email_trigger_reply` follow [email trigger replies](docs/standards/email-trigger-replies.md).
+
+Mail reader formatting, received-file access and the headless `test:e2e:mail-reader`
+journey follow [connected mailboxes](docs/standards/connected-mailboxes.md#reading-formatting-and-received-files).
+Ordinary Reply all and MCP compose-card reply continuity use the same reader/composer;
+focused gates and restricted-reply boundaries follow [Reply all](docs/testing/mail-reply-all.md).
+
 ## Architecture
+
+The Site agent script and Help/Chat pilot, selected-team inference billing, current-page WebMCP index, single-event field fill and explicit focused-field blur, ephemeral page screenshots and versioned reviewed procedures follow [Site Agent Toolbox](docs/site-agent-toolbox.md); shared control adapters and local function checks follow [capability verification](docs/testing/site-agent-capabilities.md), and the manual-only [live driver](docs/testing/site-agent-live.md) proves real sign-in and teaching; commercial subscription activation remains separate. The reusable host-session handoff, frame-only session storage, cookie-free renewal/disposal and typed funding recovery follow [the embed SDK contract](docs/testing/site-agent-embed-sdk.md#inheriting-the-hosts-selected-team). The helper doorway remains available on every admitted screen; deployment-origin recovery and the desktop/phone retry journey follow [the helper pilot guide](docs/testing/site-agent-pilot.md).
 
 **The codebase.**
 
@@ -305,7 +308,8 @@ that make it followable. When your change touches a routed area, open the linked
 file first. Standards files live in `docs/standards/` and are authoritative;
 when one changes, the same turn updates it, not this section.
 
-- All standards, specs, and design decisions live in `docs/`.
+- All standards, specs, and design decisions live in `docs/`; bounded skill discovery, exact-release search and empty-page recovery follow [platform skills](docs/standards/platform-skills.md).
+- AI model customer prices are advisory UOA-rated credits; the backend-only Ledger card path and disclosure contract follow [model availability](docs/standards/inference-model-availability.md#customer-price-disclosure).
 - Designer tool-policy overrides and their catalogue defaults follow
   [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
 - Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
@@ -314,6 +318,8 @@ when one changes, the same turn updates it, not this section.
 - New code goes into `api/`, `admin/`, `web/`, `worker/`, `packages/`;
   reusable concepts are re-implemented in `packages/`.
 - Follow the architecture guardrails and anti-pattern list in `docs/architecture.md` before creating files, reorganizing code, or reusing logic.
+- For API work, follow [API architecture](docs/standards/api/architecture.md); the [architecture review](docs/reviews/2026-10-16-api-architecture-review.md) tracks deviations and refactoring acceptance criteria.
+- For admin UI work, follow [admin architecture](docs/standards/admin/architecture.md); the [admin review](docs/reviews/2026-10-16-admin-architecture-review.md) tracks verified gaps and refactoring acceptance criteria.
 - Follow the provider system and frontend architecture in `docs/provider-system-and-frontend-architecture.md`.
 - Follow the implementation phases in `docs/implementation-phases.md`.
 - **Agent voice, reactions and the working marker.** Agents answer at
@@ -348,9 +354,14 @@ when one changes, the same turn updates it, not this section.
   than the work surface's.
   Read [`docs/standards/design-system.md`](docs/standards/design-system.md)
   before writing code here.
-- **Calling the Personal Assistant (Gemini Live voice).** The API is a
-  credential broker, not a media path: the client opens the constrained
-  Gemini Live socket itself and audio flows device↔Google.
+- **Agent voice and telephone call foundations.** Browser voice uses the API
+  as a credential broker; telephone media needs a separately admitted server
+  bridge. The focused `test:product-awareness` gate covers Twilio wire and
+  call-status ordering alongside agent voice settings; `test:voice-provider`
+  covers regional Twilio Call operations and team-visible telephone data;
+  `test:telephone` covers signed webhooks and UOA service assertions; passive SMS delivery and automatic recovery follow [SMS inbox delivery](docs/testing/sms-inbox-delivery.md);
+  `test:voice-intent` covers the
+  prepaid outbound intent against an exclusive migrated database.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
   before writing code here.
 - Personal Kelpie account connectivity, outbound gateway authentication, canonical
@@ -364,6 +375,8 @@ when one changes, the same turn updates it, not this section.
   token ceiling; verified provider completion capacity is applied before root
   reservation and transport. The focused gate is `test:output-capacity`; provider
   protocol requirements and real budgets are documented there.
+- Enterprise SSO original-proof admission, revocation consumer readiness and its machine command follow
+  [UOA session assurance](docs/standards/uoa-session-assurance.md).
 - **UOA owns the org structure, not just the people in it.** Where UOA SSO is
   configured, its organisation and team hierarchy maps **1:1** into Nessie: one
   UOA organisation is one Nessie `Organization` (bound by the unique
@@ -427,9 +440,15 @@ when one changes, the same turn updates it, not this section.
 - **Paired agents (Nessie as an MCP server).** A paired credential names a
   human and can never reach more than they can; publishing is an approval, never
   a scope; and pairing itself is governed by the settings cascade and visible to
-  an owner.
+  an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
+  authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
+  both reach one consent decision. Tools declare `effect`, `title` and external reach;
+  `website_tools` separately gates hosted page tools. `https://nessie.works/mcp` is a
+  proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
-  before writing code here.
+  before writing code here; connecting a client is
+  [connecting MCP clients](docs/connecting-mcp-clients.md), and the directory
+  listings are [MCP directory submissions](docs/mcp-directory-submissions.md).
 - **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,
@@ -459,7 +478,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/global-agents.md`](docs/standards/global-agents.md)
   before writing code here.
 - **Dashboard Designer's shared workspaces, live deltas and schedules** follow
-  [dashboard authoring](docs/dashboard-designer.md) and its linked capability,
+  [dashboard authoring](docs/dashboard-designer.md), [source authority](docs/dashboard-source-authority.md), and linked capability,
   conversation-lifecycle and browser-evaluation contracts.
 - **Project peer collaboration and task-owned Checklist.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
@@ -579,15 +598,10 @@ when one changes, the same turn updates it, not this section.
   rather than a rewrite.
   Read [`docs/standards/live-document-streaming.md`](docs/standards/live-document-streaming.md)
   before writing code here.
-- **Spreadsheets.** One write door under a per-page lock assigns the `seq` that
-  is the only order; evaluation is paused around every apply; `toBytes()` is
-  not byte-stable, so identity is the canonical projection and never the bytes;
-  and an engine bump is a data migration, because two uncatchable Rust aborts
-  make imports and large exports worker work. Agent resize sizes are pixels.
-  Explicit number-format mutation and export delivery use the same shared
-  spreadsheet boundaries; their focused proof is in the spreadsheet standard.
-  Read [`docs/standards/spreadsheets.md`](docs/standards/spreadsheets.md)
-  before writing code here.
+- **Spreadsheets.** Per-page locking, canonical identity, engine migrations,
+  worker import/export, agent resize/format/export, live publication and the
+  `test:spreadsheet-publication` gate follow [the spreadsheet standard](docs/standards/spreadsheets.md).
+  Read it before writing code here.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
   transport onto servers the reviewed policy names, never a capability of their
   own; only a server's name travels, so its launch spec stays on the host and
@@ -624,19 +638,12 @@ when one changes, the same turn updates it, not this section.
   `TOOL_CATEGORIES`; no surface infers a category from an id prefix.
   Read [`docs/standards/tool-categories.md`](docs/standards/tool-categories.md)
   before writing code here.
-- **An agent's mailbox is its own store.** Hosted agent email keeps mail in its
-  own tables with one backing channel per mailbox; routing, claiming, waking
-  and the send gate are all structural.
-  Read [`docs/standards/agent-email.md`](docs/standards/agent-email.md)
-  before writing code here.
-- **A connected mailbox is somebody else's store.** An agent working in a
-  mailbox somebody connected over SMTP/IMAP reaches it only through two
-  separate decisions — a per-`(connection, agent)` access row and, for a
-  personal mailbox, the effective user — and every send is approved and pinned.
-  Chat review pointers and draft handoffs stay content-free until the same
-  viewer-scoped Mail surface authorizes their live read or edit.
-  Read [`docs/standards/connected-mailboxes.md`](docs/standards/connected-mailboxes.md)
-  before writing code here.
+- **An agent's mailbox is its own store.** Read [agent email](docs/standards/agent-email.md)
+  before writing code here; its scope and verification section links the product contract and inbox journey.
+- **A connected mailbox is somebody else's store.** Read [connected mailboxes](docs/standards/connected-mailboxes.md)
+  before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
+- **One company email signature, appended once where a send's body is fixed.** Read
+  [email signatures](docs/standards/email-signatures.md) before touching the template, merge fields, mailbox signature settings or any outbound send path.
 - **A Facebook Page or Instagram account is a Clients channel through Meta's
   official API only.** One sealed token per Page, one owning organisation per
   account (a database index), a webhook verified before it is queued, a send
@@ -644,6 +651,36 @@ when one changes, the same turn updates it, not this section.
   is uncertain, and an agent that answers only on a channel it was added to,
   with 24 hours and nothing else.
   Read [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md)
+  before writing code here.
+- **A website chat is a Clients channel, and the channel decides what a
+  public run may touch.** The bubble a team puts on its own site is one more
+  `web` endpoint designed on a page of its own; a visitor's wake holds only
+  the Clients reply tools and reads only the folders the page names, whatever
+  the agent's own access says; the key is public, Allowed websites locks
+  browsers only, and the limits bound every other caller. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
+  before writing code here.
+- **Clients sender identities use one typed assignment flow per address or number.**
+  Read [contact identities](docs/standards/comms-contacts.md),
+  [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md) and
+  [CRM records](docs/standards/clients-crm-records.md) and [client next steps](docs/standards/client-next-steps.md) before changing related routes or tools.
+- **A contact list is its team's, and a member is a CRM record by reference.**
+  Every source an import reads — a file, pasted text, Mailchimp, LinkedIn,
+  HubSpot — is staged as one table and takes the importer's one path; another
+  service is read a bounded page per request, and a Mailchimp or LinkedIn
+  sign-in lasts one import, its token erased when the read ends.
+  Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
+  before writing code here.
+- **A newsletter is one email sent once to one contact list, through the
+  team's own mailbox.** The people are read from the CRM as the person
+  sending, and a recipient row is the delivery record, never a contact; one
+  function renders the email the builder edits; a recipient is written to at
+  most once, and an unknown outcome is never sent again; the links a sent
+  email carries work without a session and do not expire; an agent prepares a
+  campaign and a person sends it.
+  Read [`docs/standards/newsletter.md`](docs/standards/newsletter.md)
+  before writing code here.
+- **A contact form is a signup form's machinery with its own submissions, and its list requires consent.**
+  Read [`docs/standards/contact-forms.md`](docs/standards/contact-forms.md)
   before writing code here.
 - **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
   projects the stores that hold logins into one row with one status mapper;
@@ -662,6 +699,7 @@ when one changes, the same turn updates it, not this section.
   surface says so.
   Read [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md)
   before writing code here.
+- Production chat defaults to DeepSeek's own inference (`deepseek/deepseek-flash`) through Ledger in both API and worker; route configuration follows [inference and embeddings](docs/deployment/inference-and-embeddings.md).
 - **Outbound egress is IP-pinned, not just validated.** Anything reaching a
   caller-, operator- or model-supplied address goes through `@nessie/runtime`
   `safeFetch`/`pinnedFetch` (raw sockets through `resolveVettedAddresses`);
@@ -745,19 +783,39 @@ when one changes, the same turn updates it, not this section.
   over provider content binds the content, not its handle.
   Read [`docs/standards/google-workspace.md`](docs/standards/google-workspace.md)
   before writing code here.
+- Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
+- Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
+- Existing Codex/Claude session discovery and experimental Queue/Push use the
+  existing executor authorization and one default-on local disable switch; see
+  [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
+- Built-in agents keep requester-private checklist inventories in their exact home
+  conversations; shared blueprints never own personal working state. Automatic
+  recall and private checklist writes share the intrinsic owner/home/agent source boundary.
+  Tool catalog operation/reference separation, dynamic discovery and authorized recovery follow [operation discovery](docs/standards/personal-assistant-tools.md#discover-operations).
+  See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+- Board column emoji is optional in the existing column create/update tools and
+  travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
+- The CFO and its selectable drafts or full bookkeeping workflow use the existing global-agent
+  homes, cards, browser grants and Xero connection. See
+  [the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
+  [global agents](docs/standards/global-agents.md#cfo).
+- Admitted working context, strategy settings, exact assignment protection and evidence follow [working context](docs/standards/working-context.md).
+- Incoming mailbox actions, cadence, named Clients roles and exact human-answer continuations
+  follow the [mail setup controls](docs/standards/connected-mailboxes/incoming-mail.md#setup-tools-and-verification)
+  contract, including live requester authority and focused verification.
+- Live private PA/Designer project cleanup uses `project_delete` and the canonical
+  project authority/deletion service; its focused worker identity gate and unchanged
+  resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
+- Common Email received setup, live private PA self discovery and explicit bound shared Review/Designer destinations with captured human membership and queued admission use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
 
 ## Personal model subscriptions (Your AI plans on Connected accounts)
 
-A person links a consumer AI plan they already pay for and the agents **they
-own** run on it instead of the organisation's Ledger credits. The lane is
-pinned at run admission and never falls back to Ledger, token values live in a
-dedicated vault project, and organisation budgets deliberately do not gate it.
-Codex and Grok link through Nessie's own server-side device-code sign-in —
-never an import of a vendor CLI's grant — and a first link is confirmed
-against the account that actually signed in. Account model discovery, refresh,
-model-specific access restrictions and run context pins share the contract below.
-Read [`docs/standards/personal-model-subscriptions.md`](docs/standards/personal-model-subscriptions.md)
-before writing code here.
+Personal provider connections stay pinned at admission and never fall back to
+organisation Ledger credits. Server-side Codex is retired; ChatGPT credentials
+and inference belong on the user's computer under the gated executor contract.
+The remaining provider grants, vault custody, discovery and accounting follow
+[personal model subscriptions](docs/standards/personal-model-subscriptions.md);
+read that standard before changing this area.
 
 ## Embeddings — routed separately, one pinned width
 
@@ -775,31 +833,28 @@ before writing code here.
 All blob file operations go through the one `@nessie/runtime` `FileService`,
 and storage accounting is part of the file op, never optional; uploads stream,
 previewable uploads own a thumbnail, and a run's context carries its messages'
-attachments through the same chokepoint.
-Read [`docs/standards/file-storage.md`](docs/standards/file-storage.md)
+attachments through the same chokepoint; non-image content is read on demand
+through bounded `attachment_read` text ranges or PDF extraction. A chat file's
+viewer saves an accounted copy to Docs without moving its message attachment.
+Read [file storage](docs/standards/file-storage.md) and [document extraction](docs/standards/document-extraction.md)
 before writing code here.
 
 ## DeepTest native adapters — local source and scoped execution
 
-DeepTest may read one locally approved workspace and, under a separate grant,
-validate in its disposable copy through packaged child-process adapters;
-source and results never use Nessie's hosted command path. DeepTest retains
-separate inference and per-run active-testing approvals.
-Read [`docs/standards/deeptest-native-adapter.md`](docs/standards/deeptest-native-adapter.md)
-before changing this boundary.
+Read [DeepTest native adapters](docs/standards/deeptest-native-adapter.md) before changing this boundary.
 
 ## Agent documents — required core, one shared home
 
 Every ordinary agent has canonical `AGENTS.md` and `personality.md` versions
 in its one `@nessie/knowledge` home; run admission pins and authorizes them,
 while the remaining files stay available through the ordinary read tools.
-Read [`docs/standards/agent-documents.md`](docs/standards/agent-documents.md)
-before writing code here.
+Read [agent documents](docs/standards/agent-documents.md) before changing this boundary;
+[repair verification](docs/testing/agent-core-restore.md) covers explicit restore and recovery.
 
 ## Agent memories — one view, read as the person looking
 
 What an agent learned lives in remember.ninja and is shown, corrected and
-forgotten beside its documents (Documents | Memories) as the person looking,
+forgotten in its profile’s Memories tab (Admin → Agents) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
 callback answers from the same gate, statelessly. Maintenance fences bind the
@@ -814,22 +869,7 @@ writing code here.
 
 ## Cloud browsers — a second transport, not a second browser surface
 
-Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase. Those invariants, their rationale and the as-built deltas (§5a) live in [docs/plans/2026-09-02-browserbase-cloud-browsers.md](docs/plans/2026-09-02-browserbase-cloud-browsers.md) — read it before touching this.
-
-Private browser access, human control, selected-site Chrome import, and their
-explicit grants are a separate contract: read
-[docs/plans/2026-09-07-private-browser-access-and-import.md](docs/plans/2026-09-07-private-browser-access-and-import.md)
-before touching those surfaces.
-
-Every login store belongs to one team; a team's agents share its one team
-session, a person's personal session opens only in their private
-conversation with their personal agents or the global agents, every agent
-and person keeps its own tabs, and a store of another team or person answers
-as a missing one. One grant covers every browser verb. A person drives the
-browser themselves only from their conversation with themselves, and a team
-sign-in needs their "shared with the whole team" confirmation. Read
-[docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md](docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
-before touching login stores, saved tabs or the Browser column's resting face.
+Read [shared browser control](docs/standards/browser-control.md#cloud-and-private-browser-transport-invariants) before changing cloud transport, private browser grants, login stores or saved tabs.
 
 ## Conversational Agent Designer access
 
@@ -873,7 +913,7 @@ crypto in-process (`packages/push`, RFC 8291/8292) — authoritative guide:
 [docs/web-push.md](docs/web-push.md). Direct @mentions write durable
 per-recipient `UserAlert` rows (mute suppresses push, never the row);
 read [`docs/standards/user-alerts.md`](docs/standards/user-alerts.md)
-before writing code here.
+before writing code here; nullable display contracts and the focused gate are in [identity readers](docs/testing/identity-readers-delivery.md). Invitation/announcement consumers use `test:identity-consumers`, local-only `test:ui:identity-consumers`, and headless `test:e2e:invitation-people`/`test:e2e:announcement-confirmation-people`; see [consumer verification](docs/testing/identity-consumers-delivery.md). Reader/Designer CI admission corrections use `test:identity-ci-correction`; see [focused verification](docs/testing/identity-ci-correction.md).
 
 ## Provider-linked calls + ringing
 
@@ -889,34 +929,17 @@ before writing code here.
 - [brief.md](docs/brief.md) — Historical architecture brief (see banner)
 - [build-ai-coworker.md](docs/done/build-ai-coworker.md) — Historical macOS app build plan (moved to done/)
 - [context-window-optimization-audit.md](docs/done/context-window-optimization-audit.md) — Historical audit of LLM context-window usage in the agentic run pipeline
-- [known-limitations.md](docs/known-limitations.md) — Code-verified register of current limitations (status taxonomy; two fixes in flight as of 2026-07-23)
+- [known-limitations.md](docs/known-limitations.md) — Code-verified register of current limitations (status taxonomy; re-verified 2026-10-15)
 - Finished documents belong in `docs/done/`.
 
-- Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 
-Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
 
-Existing Codex/Claude session discovery and experimental Queue/Push use the
-existing executor authorization and one default-on local disable switch; see
-[existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
-Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations.
+Exact agent-authored message scheduling and its always-available agent tools
+follow [personal-assistant tools](docs/standards/personal-assistant-tools.md#exact-scheduled-messages-for-every-agent);
+verify with the focused `test:scheduled-messages` Turbo gate.
 
-Built-in agents keep requester-private checklist inventories in their exact home
-conversations; shared blueprints never own personal working state. Automatic
-recall and private checklist writes share the intrinsic owner/home source boundary.
-Tool catalog entries distinguish callable operations from instructional references and refresh
-on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+Telephone protocol-2 media admission, prepaid grant references, signed stream
+recovery and current acceptance gaps follow
+[agent telephone voice](docs/plans/2026-10-20-agent-telephone-voice.md#protocol-2-telephone-runtime-implementation-not-live-acceptance).
 
-Board column emoji is optional in the existing column create/update tools and
-travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
-
-The CFO and its selectable drafts or full bookkeeping workflow use the existing global-agent
-homes, cards, browser grants and Xero connection. See
-[the finance plan](docs/plans/2026-10-05-finance-agent/overview.md) and
-[global agents](docs/standards/global-agents.md#cfo).
-
-Admitted working context, strategy settings, exact assignment protection and evidence follow [working context](docs/standards/working-context.md).
-
-Working-run steering records use the focused `test:thought-steering` Turbo gate
-with exported `DATABASE_URL` and the CI test encryption ring; see
-[working-run messages](docs/standards/working-run-messages.md).
+Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { smsCountryName, smsNumberListed, smsPriceAmount } from '../src/facades/sms/display.js'
+import { smsCountryName, smsMoney, smsNumberListed, smsPriceAmount } from '../src/facades/sms/display.js'
 
 test('SMS prices preserve tiny charges and exact integer precision', () => {
   assert.equal(smsPriceAmount('0.000000123456789', 'en-GB'), '0.000000123456789')
@@ -24,4 +24,12 @@ test('Phone numbers lists numbers that are or were ours, never a purchase that e
   assert.equal(smsNumberListed({ status: 'unacquired', operation: acquire('cancelled') }), false)
   assert.equal(smsNumberListed({ status: 'unacquired', operation: acquire('failed') }), false)
   assert.equal(smsNumberListed({ status: 'released', operation: null }), false)
+})
+
+test('money is written one way: the currency\'s symbol where the locale puts it, never its code', () => {
+  assert.equal(smsMoney('4', 'EUR', 'en-GB'), '€4.00')
+  assert.equal(smsMoney('5.5', 'GBP', 'en-GB'), '£5.50')
+  assert.equal(smsMoney('12.00', 'USD', 'en-US'), '$12.00')
+  assert.equal(smsMoney('0.000000123456789', 'EUR', 'en-GB'), '€0.000000123456789')
+  assert.match(smsMoney('5.5', 'EUR', 'de'), /^5,50\s€$/)
 })

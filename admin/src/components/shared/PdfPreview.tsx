@@ -1,20 +1,127 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
+import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 
 type PdfState = { document: PDFDocumentProxy | null; error: boolean; loading: boolean }
 
-/** Draws uploaded PDFs as pixels, without depending on the host WebView's PDF plugin. */
+/** Fit-to-width scale for a page's base viewport inside `width` px of room. */
+const fitScale = (baseWidth: number, width: number, zoom: number): number =>
+  Math.min(2, Math.max(1, width - 24) / baseWidth) * zoom
+
+/**
+ * One page of the document, drawn only while it is near the viewport. The
+ * wrapper takes the page's size as soon as its dimensions are known, so the
+ * scroll height is right before a single pixel is painted and a reader can
+ * drag the bar to page 40 of a long document without the pages above it
+ * shifting under them.
+ */
+const PdfPage = ({ document, onError, pageNumber, scroller, title, width, zoom }: {
+  document: PDFDocumentProxy
+  onError: () => void
+  pageNumber: number
+  scroller: HTMLDivElement | null
+  title: string
+  width: number
+  zoom: number
+}) => {
+  const { t } = useTranslation('common')
+  const frameRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [page, setPage] = useState<PDFPageProxy | null>(null)
+  const [near, setNear] = useState(pageNumber <= 2)
+
+  useEffect(() => {
+    let cancelled = false
+    void document.getPage(pageNumber)
+      .then((loaded) => { if (!cancelled) setPage(loaded) })
+      .catch(() => { if (!cancelled) onError() })
+    return () => { cancelled = true }
+  }, [document, onError, pageNumber])
+
+  useEffect(() => {
+    const frame = frameRef.current
+    if (!frame || !scroller) return
+    const observer = new IntersectionObserver(
+      (entries) => setNear(entries.some((entry) => entry.isIntersecting)),
+      { root: scroller, rootMargin: '150% 0px' },
+    )
+    observer.observe(frame)
+    return () => observer.disconnect()
+  }, [scroller])
+
+  const base = page?.getViewport({ scale: 1 })
+  const scale = base && width > 0 ? fitScale(base.width, width, zoom) : 1
+  const size = base ? { height: base.height * scale, width: base.width * scale } : null
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!page || !canvas || width <= 0 || !near) return
+    const content = readTeamContentContext()
+    let cancelled = false
+    let task: RenderTask | null = null
+    void (async () => {
+      try {
+        const viewport = page.getViewport({ scale })
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+        canvas.width = Math.ceil(viewport.width * pixelRatio)
+        canvas.height = Math.ceil(viewport.height * pixelRatio)
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('Canvas unavailable')
+        task = page.render({
+          canvas,
+          canvasContext: context,
+          transform: pixelRatio === 1 ? undefined : [pixelRatio, 0, 0, pixelRatio, 0, 0],
+          viewport,
+        })
+        await task.promise
+      } catch {
+        // A render cancelled by scrolling away is not a failure.
+        if (!cancelled && isCurrentTeamContent(content)) onError()
+      }
+    })()
+    return () => {
+      cancelled = true
+      task?.cancel()
+    }
+  }, [near, onError, page, scale, width])
+
+  return (
+    <div
+      className="mx-auto shrink-0 bg-white shadow-[0_1px_3px_var(--scrim)]"
+      data-pdf-page={pageNumber}
+      ref={frameRef}
+      style={size ? { height: `${size.height}px`, width: `${size.width}px` } : { height: '60vh', width: '100%' }}
+    >
+      {near && size ? (
+        <canvas
+          aria-label={t('pdf.namedPage', { title, page: pageNumber })}
+          className="block"
+          ref={canvasRef}
+          role="img"
+          style={{ height: `${size.height}px`, width: `${size.width}px` }}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * Draws uploaded PDFs as pixels, without depending on the host WebView's PDF
+ * plugin. Every page is in one scrolling column, the way a person reads a
+ * document: no Previous/Next, no page break to press through. Pages off
+ * screen are left unpainted until they come near, so a 300-page file costs
+ * what the pages being read cost.
+ */
 export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
   const { t } = useTranslation('common')
   const containerRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const [state, setState] = useState<PdfState>({ document: null, error: false, loading: true })
-  const [pageNumber, setPageNumber] = useState(1)
   const [width, setWidth] = useState(0)
   const [renderError, setRenderError] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [zoom, setZoom] = useState(1)
 
   useEffect(() => {
     const content = readTeamContentContext()
@@ -22,7 +129,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
     let document: PDFDocumentProxy | null = null
     let loadingTask: ReturnType<typeof import('pdfjs-dist').getDocument> | null = null
     setState({ document: null, error: false, loading: true })
-    setPageNumber(1)
+    setZoom(1)
     void (async () => {
       try {
         // The authenticated bytes already live at this object URL. Passing
@@ -72,47 +179,15 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
     return () => observer.disconnect()
   }, [])
 
-  useEffect(() => {
-    const pdf = state.document
-    const canvas = canvasRef.current
-    if (!pdf || !canvas || width <= 0) return
-    const content = readTeamContentContext()
-    let cancelled = false
-    let task: RenderTask | null = null
-    setRenderError(false)
-    void (async () => {
-      try {
-        const page = await pdf.getPage(pageNumber)
-        if (cancelled || !isCurrentTeamContent(content)) return
-        const base = page.getViewport({ scale: 1 })
-        const scale = Math.min(2, width / base.width)
-        const viewport = page.getViewport({ scale })
-        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-        canvas.width = Math.ceil(viewport.width * pixelRatio)
-        canvas.height = Math.ceil(viewport.height * pixelRatio)
-        canvas.style.width = `${viewport.width}px`
-        canvas.style.height = `${viewport.height}px`
-        const context = canvas.getContext('2d')
-        if (!context) throw new Error('Canvas unavailable')
-        task = page.render({
-          canvas,
-          canvasContext: context,
-          transform: pixelRatio === 1 ? undefined : [pixelRatio, 0, 0, pixelRatio, 0, 0],
-          viewport,
-        })
-        await task.promise
-      } catch {
-        if (!cancelled && isCurrentTeamContent(content)) setRenderError(true)
-      }
-    })()
-    return () => {
-      cancelled = true
-      task?.cancel()
-    }
-  }, [pageNumber, state.document, width])
+  const pageCount = state.document?.numPages ?? 0
+  const failPage = useCallback(() => setRenderError(true), [])
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col" ref={containerRef}>
+    <div
+      className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border border-[color:var(--sep)] bg-[var(--panel)]"
+      data-testid="pdf-preview"
+      ref={containerRef}
+    >
       {state.error || renderError ? (
         <div className="flex flex-col items-center gap-3 p-8 text-center text-sm text-[color:var(--tx3)]">
           <p>{t('pdf.previewFailed')}</p>
@@ -132,16 +207,35 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
       ) : null}
       {state.document && !renderError ? (
         <>
-          <div className="min-h-0 flex-1 overflow-auto p-3">
-            <canvas aria-label={t('pdf.namedPage', { title, page: pageNumber })} className="mx-auto" ref={canvasRef} role="img" />
+          <div className="pdf-preview-controls flex shrink-0 items-center justify-center gap-1 border-b border-[color:var(--sep)] p-2 text-sm">
+            <button aria-label={t('pdf.zoomOut')} className="admin-button admin-button-secondary min-h-11 min-w-11"
+              disabled={zoom <= 0.5} onClick={() => setZoom((value) => Math.max(0.5, value - 0.25))} type="button">−</button>
+            <button aria-label={t('pdf.fitWidth')} className="admin-button admin-button-secondary min-h-11 min-w-11"
+              onClick={() => setZoom(1)} type="button">{Math.round(zoom * 100)}%</button>
+            <button aria-label={t('pdf.zoomIn')} className="admin-button admin-button-secondary min-h-11 min-w-11"
+              disabled={zoom >= 3} onClick={() => setZoom((value) => Math.min(3, value + 0.25))} type="button">+</button>
+            {pageCount > 1 ? (
+              <span className="ml-2 text-xs text-[color:var(--tx3)]">{t('pdf.pageCount', { count: pageCount })}</span>
+            ) : null}
           </div>
-          {state.document.numPages > 1 ? (
-            <div className="flex items-center justify-center gap-3 border-t border-[color:var(--sep)] p-2 text-sm">
-              <button className="admin-button admin-button-secondary admin-button-compact" disabled={pageNumber === 1} onClick={() => setPageNumber((page) => page - 1)} type="button">{t('pagination.previous')}</button>
-              <span>{t('pagination.pageOf', { page: pageNumber, total: state.document.numPages })}</span>
-              <button className="admin-button admin-button-secondary admin-button-compact" disabled={pageNumber === state.document.numPages} onClick={() => setPageNumber((page) => page + 1)} type="button">{t('pagination.next')}</button>
-            </div>
-          ) : null}
+          <div
+            className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto overscroll-contain p-3"
+            data-testid="pdf-page-scroll"
+            ref={setScroller}
+          >
+            {Array.from({ length: pageCount }, (_, index) => (
+              <PdfPage
+                document={state.document as PDFDocumentProxy}
+                key={index + 1}
+                onError={failPage}
+                pageNumber={index + 1}
+                scroller={scroller}
+                title={title}
+                width={width}
+                zoom={zoom}
+              />
+            ))}
+          </div>
         </>
       ) : null}
     </div>

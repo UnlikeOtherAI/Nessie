@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, conversableSiteAgentFilter } from '@nessie/db'
 
 import type { AgentRecord } from '@nessie/schemas'
 import {
@@ -37,6 +38,9 @@ export const bindAgentToChannel = async (
       where: {
         id: input.agentId,
         organizationId: input.organizationId,
+        // Installation agents are reached only through their scoped site surface.
+        // A guessed ID must not bind one into an ordinary team channel.
+        siteAgentInstallation: conversableSiteAgentFilter(),
       },
       select: {
         agentKind: true,
@@ -60,7 +64,7 @@ export const bindAgentToChannel = async (
         id: input.channelId,
         organizationId: input.organizationId,
       },
-      select: { systemChannelType: true, teamId: true, adminOnlyPosting: true },
+      select: { systemChannelType: true, adminOnlyPosting: true },
     }),
   ])
 
@@ -93,7 +97,17 @@ export const bindAgentToChannel = async (
   // the boundary cannot come from the account — it has to come from here.
   // Checked before any login exists, because a binding made today is still
   // there when somebody signs the agent in tomorrow.
-  if (agent.teamId && channel.teamId && agent.teamId !== channel.teamId) {
+  // Channel.teamId can name a hidden structural container. The channel's
+  // owning team is its project's, resolved by the same predicate as reads.
+  const channelInAgentTeam = !agent.teamId || await prisma.channel.findFirst({
+    where: {
+      id: input.channelId,
+      organizationId: input.organizationId,
+      ...channelInTeamWhere(agent.teamId),
+    },
+    select: { id: true },
+  })
+  if (!channelInAgentTeam) {
     throw new AgentBindingError(
       AGENT_BINDING_ERROR_CODES.CROSS_TEAM,
       'An agent can only be added to channels in its own team. Its browser and '

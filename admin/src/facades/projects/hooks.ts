@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { ProjectDirectoryEntrySchema, ProjectRecordSchema, type ProjectDirectoryEntry } from '@nessie/schemas'
+import { ProjectDirectoryEntrySchema, ProjectRecordSchema, TeamDirectoryRecordSchema, type ProjectDirectoryDisplayEntry } from '@nessie/schemas'
 import type {
   ProjectMemberRecord,
   ProjectRecord,
@@ -9,6 +9,7 @@ import type {
 import { channelKeys } from '../channels/keys'
 import { teamKeys } from '../team/keys'
 import { projectKeys } from './keys'
+import { refreshDirectoryRecord } from '../navigation-directory/refresh'
 import { usePagedList } from '../pagination/usePagedList'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
@@ -38,7 +39,7 @@ export const useProjects = (enabled = true) => {
  * Every project in the organisation, shaped by role: a project the viewer is
  * not in carries only its name, description and members.
  */
-export const useProjectDirectory = () => usePagedList<ProjectDirectoryEntry>({
+export const useProjectDirectory = () => usePagedList<ProjectDirectoryDisplayEntry>({ preferenceKey: 'projects',
   queryKey: projectKeys.directory, path: '/api/projects/directory', schema: ProjectDirectoryEntrySchema.array(),
 })
 
@@ -62,7 +63,7 @@ export const useTeams = () => {
 
   return useQuery<TeamRecord[]>({
     queryKey: teamKeys.all,
-    queryFn: () => apiClient.get('/api/teams'),
+    queryFn: () => apiClient.get('/api/teams', TeamDirectoryRecordSchema.array()),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   })
@@ -94,15 +95,8 @@ export const useCreateProject = () => {
   return useMutation({
     mutationFn: (input: { name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
       apiClient.post<ProjectRecord>('/api/projects', input, undefined, ProjectRecordSchema),
-    onSuccess: async () => {
-      // The sidebar resolves a project's explicit channel target from the
-      // team's canonical `projectIds`. Refresh both directories together so a
-      // second project created under one team never posts a channel without
-      // the team id the route requires.
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: projectKeys.all }),
-        queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION),
-      ])
+    onSuccess: (project) => {
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'project', id: project.id }).catch(() => undefined)
     },
   })
 }
@@ -113,7 +107,7 @@ export const useCreateTeam = () => {
 
   return useMutation({
     mutationFn: (input: { name: string; projectId: string }) =>
-      apiClient.post<TeamRecord>('/api/teams', input),
+      apiClient.post('/api/teams', input, undefined, TeamDirectoryRecordSchema),
     onSuccess: () => {
       void queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION)
     },
@@ -164,9 +158,8 @@ export const useUpdateProject = () => {
         undefined,
         ProjectRecordSchema,
       ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: projectKeys.all })
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onSuccess: (updated) => {
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'project', id: updated.id }).catch(() => undefined)
     },
   })
 }

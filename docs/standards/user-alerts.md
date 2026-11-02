@@ -5,6 +5,43 @@ it is read when the work touches alerts rather than loaded into every session.
 `AGENTS.md` → "Web Push & user alerts" carries the one-line summary and points
 here; **this file is the rule.**
 
+## Current invitation display
+
+Bell list, attention counts and mark-read consume the request's existing
+application-owned human receipt for the exact recipient, organisation and
+selected team. UOA-bound predicates use only the resulting canonical role and
+team facts; stale local organisation/team memberships never authorize them.
+The default predicate is explicitly limited to unbound local organisations and
+unbound local users. Mark-read repeats consumption inside its effect transaction,
+without upstream HTTP. Every resource's existing product grant/lifecycle checks
+remain, with the selected team applied independently of organisation admin role.
+Personal/organisation-only notices retain their declared scope. Native global
+badge totals remain omitted for UOA endpoints; local badge calculation happens
+only after endpoint admission and its raw SQL excludes bound organisations.
+
+After recipient, organisation and selected-team admission, an invitation page
+projects its labels from one complete `/org/me` read using the original
+recipient's signed subject, original organisation/team and credential epoch.
+It does not switch to the inviting organisation, reconcile rows, write profiles
+or use cached invitation labels. It uses the shared `readUoaOrgMe`: concurrent
+reads of the same original subject/org/team/credential epoch share only the
+request in flight; settlement removes it and a later read asks again. The full
+raw pending-invitation list and existing refusal/outage classification survive
+this coalescing. Genuine unbound local mode keeps its local
+metadata. A bound recipient with missing/replaced proof fails closed (403);
+unavailable, malformed, incomplete, duplicate or conflicting target data fails
+the whole page (503). Both success and failure use `private, no-store`.
+
+`teamName`, `orgName` and `invitedBy` may be null. A complete valid response
+without an invitation retains the admitted row, stable invitation/org/team ids
+and expiry with null labels. Missing stored labels never erase valid action
+references. The bell is the owning surface and invitation row its doorway;
+consumers must render nullable labels without inventing a person or name.
+This read-only projection is separate from the existing invitation lifecycle
+reconciliation described below.
+
+## Durable alerts and lifecycle
+
 Direct @mentions write durable per-recipient `UserAlert` rows in the
 message-create transaction (self skipped, broadcast none, agent-authored
 identical; mute suppresses push, never the row) and surface via
@@ -46,18 +83,21 @@ text; the shared Usage and billing screen owns the remedy.
 
 ## Who a mention can address
 
-**Anyone active in the organisation can be @mentioned; only somebody who can
-read the room is ever notified.** Candidates are people with an active
-`OrganizationMember` row — they accepted their invitation and have a Nessie
-principal. A UOA roster entry with no local user, a pending invitation and a
-deactivated member are never candidates, in the composer or on the server.
+**Anyone active in the selected team can be @mentioned; only somebody who can
+read the room is ever notified.** UOA candidates come from the current team
+roster under the original human proof and resolve to stable Nessie principal
+references. An unbound local install reads active local team members. Pending
+invitations, removed people and entries without a product principal are never
+candidates. A context-free machine run does not acquire a human directory.
 
 - **The composer offers everyone.** `useChannelParticipants` hands
   `useChannelMentions` the whole active directory (`mentionableUsers`, from
-  `GET /api/users`), not the room's participants.
+  `GET /api/users`) inside the selected team, not just the room's participants.
 - **The server resolves against the room's audience.** `resolveMessageMentions`
   matches against the channel's members plus, for an **open** channel,
-  `listOpenChannelMentionCandidates` — every active organisation member.
+  the current selected-team directory. The local-install adapter is
+  `listOpenChannelMentionCandidates`; UOA-backed API and worker paths reuse
+  their owning application's live roster and profile readers.
   `isOpenMentionChannel` (`@nessie/runtime`) is the one definition: public, not
   a DM, not a system conversation. The API's message create and the worker's
   agent-authored `createMessageMentionAlerts` both use it, so a person and an
@@ -70,7 +110,7 @@ deactivated member are never candidates, in the composer or on the server.
   `mention` row surfaces only while its recipient is a member of the channel or
   the channel is open, so even a stray row stays hidden.
 - **An open channel rings a non-member.** `handlePushDispatch` adds the active
-  organisation members in `mentionUserIds` who never joined an open channel,
+  selected-team members in `mentionUserIds` who never joined an open channel,
   framed as a mention; a private channel never widens its recipients. A job
   with explicit `recipientUserIds` (a DeepWater result naming its requester)
   follows the same rule for the mentioned people it addresses, and never rings
@@ -84,7 +124,9 @@ deactivated member are never candidates, in the composer or on the server.
 - **Invite before sending.** Before a draft that @mentions people is posted in
   a standard channel, the composer (`useMentionInviteGate`) asks
   `GET /api/channels/:channelId/mention-audience?userIds=…` which of them cannot
-  read the room (`resolveChannelMentionAudience`). The server answers: an open
+  read the room (`resolveChannelMentionAudience`). The invite preview reads the
+  current selected-team roster under the original human proof, without consulting
+  historical UOA membership copies. The server answers: an open
   channel, a DM and a system conversation have no outsiders (no prompt — DM
   membership is fixed); a private or protected channel's outsiders are the
   named active members with no `ChannelMember` row; an unknown id is dropped,

@@ -1,0 +1,128 @@
+[
+  {
+    "count": 5,
+    "trial": 0,
+    "mode": "baseline",
+    "mountRenderMs": 6.4000000059604645,
+    "appendRenderMs": 4.199999988079071
+  },
+  {
+    "count": 5,
+    "trial": 0,
+    "mode": "virtual",
+    "mountRenderMs": 9.300000011920929,
+    "appendRenderMs": 2.9999999403953552
+  },
+  {
+    "count": 5,
+    "trial": 1,
+    "mode": "virtual",
+    "mountRenderMs": 9.400000005960464,
+    "appendRenderMs": 3
+  },
+  {
+    "count": 5,
+    "trial": 1,
+    "mode": "baseline",
+    "mountRenderMs": 7.100000023841858,
+    "appendRenderMs": 1.899999976158142
+  },
+  {
+    "count": 5,
+    "trial": 2,
+    "mode": "baseline",
+    "mountRenderMs": 6.000000029802322,
+    "appendRenderMs": 2.5000000298023224
+  },
+  {
+    "count": 5,
+    "trial": 2,
+    "mode": "virtual",
+    "mountRenderMs": 9.299999982118607,
+    "appendRenderMs": 3.699999988079071
+  },
+  {
+    "count": 20,
+    "trial": 0,
+    "mode": "baseline",
+    "mountRenderMs": 15.399999976158142,
+    "appendRenderMs": 5.300000011920929
+  },
+  {
+    "count": 20,
+    "trial": 0,
+    "mode": "virtual",
+    "mountRenderMs": 25.199999928474426,
+    "appendRenderMs": 6.900000035762787
+  },
+  {
+    "count": 20,
+    "trial": 1,
+    "mode": "virtual",
+    "mountRenderMs": 24.5,
+    "appendRenderMs": 6.500000029802322
+  },
+  {
+    "count": 20,
+    "trial": 1,
+    "mode": "baseline",
+    "mountRenderMs": 15.999999970197678,
+    "appendRenderMs": 5.600000023841858
+  },
+  {
+    "count": 20,
+    "trial": 2,
+    "mode": "baseline",
+    "mountRenderMs": 15.700000017881393,
+    "appendRenderMs": 4.5999999940395355
+  },
+  {
+    "count": 20,
+    "trial": 2,
+    "mode": "virtual",
+    "mountRenderMs": 25.69999995827675,
+    "appendRenderMs": 9.099999964237213
+  },
+  {
+    "count": 2000,
+    "trial": 0,
+    "mode": "baseline",
+    "mountRenderMs": 704.7999999523163,
+    "appendRenderMs": 103.2999999821186
+  },
+  {
+    "count": 2000,
+    "trial": 0,
+    "mode": "virtual",
+    "mountRenderMs": 41.20000001788139,
+    "appendRenderMs": 8.5
+  },
+  {
+    "count": 2000,
+    "trial": 1,
+    "mode": "virtual",
+    "mountRenderMs": 45.000000059604645,
+    "appendRenderMs": 8.600000023841858
+  },
+  {
+    "count": 2000,
+    "trial": 1,
+    "mode": "baseline",
+    "mountRenderMs": 650.0000000596046,
+    "appendRenderMs": 99.00000005960464
+  },
+  {
+    "count": 2000,
+    "trial": 2,
+    "mode": "baseline",
+    "mountRenderMs": 705.0000000596046,
+    "appendRenderMs": 89.30000007152557
+  },
+  {
+    "count": 2000,
+    "trial": 2,
+    "mode": "virtual",
+    "mountRenderMs": 43.70000001788139,
+    "appendRenderMs": 8.599999994039536
+  }
+]

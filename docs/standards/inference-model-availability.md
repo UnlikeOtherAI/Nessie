@@ -322,6 +322,10 @@ the generic route, which validates the list.
 
 ## The test button
 
+The machine-only [fixed-bank evaluation transport](../testing/tool-group-evaluation-transport.md)
+shares this page's authenticated context, with durable scoped claims and
+readback; it does not change the greeting test or expose arbitrary inference.
+
 `POST /api/inference/models/test` sends `Hi` as the only message to one exact
 pair and reports the reply verbatim, the latency, or a structured failure
 carrying the provider's own words.
@@ -359,7 +363,7 @@ carrying the provider's own words.
 | Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home: three settings rows (Simple choices, Model profiles, AI on people's own computers) over the catalogue, with a help rail |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-or-admin link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
-| AI models, either scope | the "Simple choices" row, stating the choices in force and whether people may still pick by name | `/admin/models/choices?scope=…` — home of the choices; a team uses its organisation's or sets its own, an organisation the installation's when it has levels; Save appears only when the scope has something of its own to save |
+| AI models, either scope | the "Simple choices" row, stating the choices in force and whether people may still pick by name | `/admin/models/choices?scope=…` — home of the choices; a team uses its organisation's or sets its own, an organisation the installation's when it has levels; it saves as it changes, the whole ladder each time, and holds a ladder that would offer nothing |
 | AI models, organisation | the "Model profiles" row, counting what is offered, waiting for approval and hidden | `/admin/models/profiles` — the organisation's named models for kinds of work, with approval |
 | AI models, either scope | the "AI on people's own computers" row: what it does, then Off / On for everyone / On for the team, with its switch and the organisation's lock for every team | the policy itself (`LocalInferenceEnablement` key), shown to the organisation-administration standing only |
 | Advanced sidebar, instance operator only | "Default model levels" | `/admin/advanced/model-levels` — home of the installation's levels, reference amount, credits per dollar and lock |
@@ -411,3 +415,32 @@ in [design-system.md](design-system.md) → "The help rail".
 Organization decisions continue to use `inference_providers` and
 `inference_models`. Team decisions are persisted by the immutable
 `20260920120000_team_inference_model_availability` migration.
+
+## Customer price disclosure
+
+Admin → AI models uses the Ledger model alias as the collapsed row label. Each
+row has a keyboard-accessible disclosure button; clicking the row also opens it.
+Test and availability controls remain independent. Details show the published
+model name, provider identity and UOA-rated credits per million input/output
+tokens, cached input when supplied, and labelled conditional price dimensions.
+
+`POST /api/inference/model-prices` accepts at most 100 provider/model pairs from
+the current org administrator. It loads fresh authenticated Ledger service cards
+for the allowed chat catalogue and sends those backend cards to UOA's
+`POST /billing/v1/model-prices` with the selected team's exact subject, the
+customer-lifecycle app key and an actor signed for exactly that endpoint. Nessie
+refuses a missing lifecycle key before sending the request. UOA alone
+selects current monthly contract/tariff terms and converts USD cost to credits.
+Nessie verifies product/org/team/user, ordered model pairs, credit units and the
+five-minute expiry. Raw costs and private terms never reach the browser.
+Organisation availability scope does not imply an organisation-wide price: the
+page explicitly says prices use the selected team's current terms.
+
+A missing side stays unknown. Non-token, unsupported currency, dynamic and
+invalid prices are unavailable, never zero. Structured peak/off-peak rates
+retain their provider conditions; no schedule is inferred from a label. Expired
+conditional evidence is withheld. Prices refresh each minute and on focus;
+expired UOA quotes are not displayed. These advisory rates do not reserve
+credits or freeze a future charge. Actual settlement remains UOA-owned and
+uses independent Ledger receipt evidence. When UOA disables payment collection,
+the page says usage is still tracked in credits and no payment is collected.

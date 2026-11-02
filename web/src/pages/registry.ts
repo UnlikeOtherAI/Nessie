@@ -10,12 +10,15 @@
 import type { ComponentType } from 'react'
 
 import { ApiPage } from './api'
+import { ConnectPage } from './connect'
+import { ContactPage } from './contact'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
 import { InstallationPage } from './installation'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
+import { SiteAgentsPage } from './site-agents'
 import { TermsPage } from './terms'
 
 /**
@@ -40,6 +43,14 @@ export type Page = {
 
 export const pages: Page[] = [
   {
+    Component: SiteAgentsPage,
+    group: 'why',
+    navLabel: 'Site agents',
+    path: '/site-agents',
+    summary: 'Connect a dedicated Nessie agent to each web product your team uses.',
+    title: 'Site Agent Toolbox',
+  },
+  {
     Component: InstallationPage,
     group: 'resources',
     navLabel: 'Installation',
@@ -54,6 +65,14 @@ export const pages: Page[] = [
     path: '/docs/api',
     summary: 'The HTTP API behind every Nessie client, and how to authenticate against it.',
     title: 'API',
+  },
+  {
+    Component: ConnectPage,
+    group: 'resources',
+    navLabel: 'Connect ChatGPT and Claude',
+    path: '/docs/connect',
+    summary: 'Add Nessie to ChatGPT, Claude, Claude Code or any MCP client, and choose what it may do as you.',
+    title: 'Connect ChatGPT, Claude and other AI apps',
   },
   {
     Component: McpPage,
@@ -86,6 +105,14 @@ export const pages: Page[] = [
     path: '/eu',
     summary: 'Where Nessie is built, where your data lives, and what you control when you host it yourself.',
     title: 'EU made, and where your data lives',
+  },
+  {
+    Component: ContactPage,
+    group: 'none',
+    navLabel: 'Contact',
+    path: '/contact',
+    summary: 'Ask us anything about Nessie, from a first look to running it for your whole company.',
+    title: 'Contact us',
   },
   {
     Component: TermsPage,

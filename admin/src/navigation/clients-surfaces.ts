@@ -3,6 +3,123 @@ import type { Surface } from './page-types'
 /** Clients shares one stack for contact identities, CRM records, fields and conversations. */
 export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Surface[] => [
   {
+    fillsViewport: true, depth: 2, pattern: /^\/comms\/tasks\/([^/]+)$/,
+    identityOf: match => `client-task:${match[1]}`, keyScope: () => 'client-task',
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Tasks', pathname: '/comms/tasks' }),
+    intent: { state: ['provider', 'teamId', 'objectId', 'recordId', 'action'] },
+  },
+  {
+    fillsViewport: true, depth: 1, pattern: /^\/comms\/tasks$/,
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    intent: { state: ['assignee', 'state', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
+  },
+  {
+    // The email builder: a flow over its campaign, whose Back is Done.
+    fillsViewport: true,
+    depth: 3,
+    identityOf: (match) => `newsletter-content:${match[1]}`,
+    keyScope: () => 'newsletter-content',
+    parentOf: (match) => ({ label: 'Back to campaign', pathname: `/comms/newsletter/campaigns/${match[1]}` }),
+    pattern: /^\/comms\/newsletter\/campaigns\/([^/]+)\/content$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'flow',
+  },
+  {
+    // One campaign: its setup while it is a draft, its report once sent. The
+    // report's tab and recipients filter live in the address.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `newsletter-campaign:${match[1]}`,
+    intent: { state: ['tab', 'show', 'q'] },
+    keyScope: () => 'newsletter-campaign',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Newsletter', pathname: '/comms/newsletter' }),
+    pattern: /^\/comms\/newsletter\/campaigns\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // One contact form: what it asks, how it goes on a site, the messages it
+    // brought. The tab and the messages' filter live in the address.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `contact-form:${match[1]}`,
+    intent: { state: ['tab', 'show', 'q'] },
+    keyScope: () => 'contact-form',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Contact forms', pathname: '/comms/contact-forms' }),
+    pattern: /^\/comms\/contact-forms\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // Contact forms: every form the team put on a site, under Contacts.
+    fillsViewport: true,
+    depth: 1,
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/contact-forms$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // One signup form: what it asks, how it goes on a site, who came in
+    // through it. The tab and the signups' filter live in the address.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `newsletter-form:${match[1]}`,
+    intent: { state: ['tab', 'show', 'q'] },
+    keyScope: () => 'newsletter-form',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Newsletter', pathname: '/comms/newsletter?tab=forms' }),
+    pattern: /^\/comms\/newsletter\/forms\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // Newsletter: campaigns, performance, signup forms and settings over one
+    // tab param; a list's "Send a newsletter" arrives with `new=1&list=<id>`
+    // and its "Signup form" with `newForm=1&list=<id>`, each consumed once.
+    fillsViewport: true,
+    depth: 1,
+    intent: { consume: ['new', 'newForm', 'list'], state: ['tab', 'status', 'q', 'range'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/newsletter$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    fillsViewport: true, depth: 4,
+    pattern: /^\/comms\/accounts\/([^/]+)\/activity\/threads\/([^/]+)\/replies\/([^/]+)$/,
+    identityOf: (match) => `comms-activity-thread:${match[1]}:${match[2]}`, keyScope: () => 'comms-activity',
+    root: commsRoot, section: 'comms', type: 'nested', splitInline: true,
+    parentOf: (match) => ({ label: 'Back to Agent Activity',
+      pathname: `/comms/accounts/${match[1]}/activity/threads/${match[2]}` }),
+  },
+  {
+    fillsViewport: true, depth: 3,
+    pattern: /^\/comms\/accounts\/([^/]+)\/activity\/threads\/([^/]+)$/,
+    identityOf: (match) => `comms-activity-thread:${match[1]}:${match[2]}`, keyScope: () => 'comms-activity',
+    root: commsRoot, section: 'comms', type: 'nested', splitInline: true, parent: 'origin',
+    parentOf: (match) => ({ label: 'Back to Agent Activity', pathname: `/comms/accounts/${match[1]}/activity` }),
+    intent: { state: ['cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
+  },
+  {
+    fillsViewport: true, depth: 2,
+    pattern: /^\/comms\/accounts\/([^/]+)\/activity$/,
+    identityOf: (match) => `comms-activity:${match[1]}`, keyScope: () => 'comms-activity',
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: (match) => ({ label: 'Back to Account', pathname: `/comms/accounts/${match[1]}` }),
+    intent: { state: ['thread', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
+  },
+  {
     fillsViewport: true,
     depth: 2, pattern: /^\/comms\/records\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/,
     identityOf: (match) => `crm-record:${match[1]}:${match[2]}:${match[3]}:${match[4]}`,
@@ -10,7 +127,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     parentOf: (match) => ({ label: 'Back to Records', pathname: `/comms/objects/${match[1]}/${match[2]}/${match[3]}` }),
     intent: { state: ['section', 'relationship', 'related_cursor', 'related_trail', 'related_page', 'related_direction',
       'related_limit', 'related_scope', 'reference_cursor', 'reference_trail', 'reference_page', 'reference_direction',
-      'reference_limit', 'reference_scope'] },
+      'reference_limit', 'reference_scope', 'assignee', 'state', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
   },
   {
     fillsViewport: true,
@@ -39,6 +156,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     keyScope: () => 'comms-business', parent: 'origin',
     parentOf: () => ({ label: 'Back to Businesses', pathname: '/comms/businesses' }),
     pattern: /^\/comms\/businesses\/([^/]+)\/([^/]+)\/([^/]+)$/,
+    intent: { state: ['section', 'assignee', 'state', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
     root: commsRoot, section: 'comms', type: 'detail',
   },
   {
@@ -58,42 +176,53 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     root: commsRoot, section: 'comms', type: 'detail',
   },
   {
-    // A CRM record no contact is linked to, opened from a lifecycle stage.
+    // A person: their CRM record and who they are in Clients — the one page
+    // about them (clients-people-list.md §2). Its tab, and the link and merge
+    // dialogs it opens over itself, live in the address.
     fillsViewport: true,
     depth: 2,
     identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
+    intent: { state: ['section', 'review', 'assign', 'link', 'assignee', 'state',
+      'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
     keyScope: () => 'comms-customer',
     parent: 'origin',
-    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+    parentOf: () => ({ label: 'Back to People', pathname: '/comms/customers' }),
     pattern: /^\/comms\/customers\/([^/]+)\/([^/]+)\/([^/]+)$/,
     root: commsRoot,
     section: 'comms',
     type: 'detail',
   },
   {
-    // One contact: its section tab, and the merge review, Merge into… picker
-    // and record link it opens over itself (contact-identities/surfaces.md §5).
+    // A contact not in the CRM yet: its section tab, and the merge review,
+    // Merge into… picker, address link and Create a person it opens over
+    // itself (contact-identities/surfaces.md §5). Once linked it forwards to
+    // the person.
     fillsViewport: true,
     depth: 2,
     identityOf: (match) => `comms-contact:${match[1]}`,
-    intent: { state: ['section', 'review', 'link'] },
+    intent: { state: ['section', 'review', 'assign', 'link', 'create'] },
     keyScope: () => 'comms-contact',
     parent: 'origin',
-    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+    parentOf: () => ({ label: 'Back to People', pathname: '/comms/customers' }),
     pattern: /^\/comms\/customers\/([^/]+)$/,
     root: commsRoot,
     section: 'comms',
     type: 'detail',
   },
   {
-    // Contacts: its view, the suggestions' status, a lifecycle stage and its
-    // team, an account, search, sort, the shared pager's cursor walk and page
-    // size, and a suggestion under review.
+    // Contacts: its view (People, Not in your CRM yet, Merge suggestions —
+    // `all` and `records` are People's older spellings, which saved links and
+    // Dashboard tiles still carry, and read as People: `commsContactsView`),
+    // one of the team's lists, the suggestions' status, a lifecycle stage and
+    // its team, an account, search, sort, the shared pager's cursor walk and
+    // page size, a suggestion under review, and the import Add contacts is
+    // holding. `add` opens Add contacts, once.
     fillsViewport: true,
     depth: 1,
     intent: {
+      consume: ['add'],
       state: [
-        'view', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
+        'view', 'list', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
         'cursor', 'direction', 'page', 'trail', 'limit', 'review', 'importId',
       ],
     },
@@ -130,9 +259,19 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    fillsViewport: true,
+    depth: 1,
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
+    pattern: /^\/comms\/translation-settings$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
     depth: 3,
     identityOf: (match) => `comms-client:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
+    intent: { state: ['view', 'state', 'unreplied', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link', 'sender'] },
     keyScope: () => 'comms-client',
     parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
     pattern: /^\/comms\/conversations\/([^/]+)\/client$/,
@@ -185,7 +324,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     // which live in its URL — and to the Inbox on a cold link.
     depth: 2,
     identityOf: (match) => `comms-conversation:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
+    intent: { state: ['view', 'state', 'unreplied', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link', 'sender'] },
     keyScope: () => 'comms-conversation',
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Inbox', pathname: '/comms/inbox' }),
@@ -211,7 +350,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
   },
   {
     depth: 1,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search'] },
+    intent: { state: ['view', 'state', 'unreplied', 'endpoint', 'team', 'assignee', 'contact', 'search'] },
     parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
     pattern: /^\/comms\/inbox$/,
     root: commsRoot,

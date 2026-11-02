@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createSessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
+
+import { createIncomingSessionRestoration } from '../src/providers/incoming-session-restoration'
+import { restorationRetryDelay } from '../src/providers/useSessionRestoration'
+import type { AmbientRefreshGateHost } from '../src/providers/ambient-refresh-gate-host'
+
+const target = 'https://acme.nessie.works/design/channels'
+const incoming = { kind: 'landing-entry' as const, selector: 'purpose-bound-selector', target,
+  cleanPath: `/login?return=${encodeURIComponent(target)}` }
+const payload: SessionPayload = { token: 'selected-account-token', accountSlot: '0123456789abcdef',
+  me: {} as SessionPayload['me'] }
+const response = (status = 200) => new Response(JSON.stringify(status === 200
+  ? { data: payload } : { error: { code: 'ENTRY_REFUSED', message: 'Entry refused' } }), {
+  status, headers: { 'content-type': 'application/json', 'retry-after': '137' },
+})
+
+const fixture = (consume: (path: string) => void | Promise<void> = () => undefined) => {
+  const ref = { current: false }
+  const applied: SessionPayload[] = []
+  let clears = 0
+  let ambientCalls = 0
+  const gate: AmbientRefreshGateHost = {
+    ref, isBlocked: () => ref.current,
+    onTerminalStart: () => { ref.current = true }, onTerminal: () => undefined,
+    reopen: () => { ref.current = false }, followPeerSignIn: () => undefined,
+  }
+  const clearSession = async () => { clears += 1 }
+  const coordinator = createSessionMutationCoordinator({
+    applySession: next => { applied.push(next) }, clearSession,
+    isAmbientRefreshBlocked: gate.isBlocked,
+    refresh: async () => { ambientCalls += 1; return null },
+  })
+  return {
+    host: { ambientRefreshGate: gate, clearSession, onConsumed: consume, sessionMutations: coordinator },
+    applied, get clears() { return clears }, get ambientCalls() { return ambientCalls },
+  }
+}
+
+test('entry strips the fragment before its cookie-only request and adopts the exact returned account once', async t => {
+  let release!: () => void
+  const removed = new Promise<void>(resolve => { release = resolve })
+  const state = fixture(async path => { assert.equal(path, incoming.cleanPath); await removed })
+  const restore = createIncomingSessionRestoration(incoming)
+  let requests = 0
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    requests += 1
+    assert.equal(String(url), '/api/auth/refresh')
+    assert.equal(init?.credentials, 'include')
+    assert.deepEqual(init?.headers, { 'content-type': 'application/json' })
+    assert.deepEqual(JSON.parse(String(init?.body)), { landingEntry: incoming.selector, landingTarget: target })
+    return response()
+  })
+  const first = restore.restore(state.host)
+  assert.equal(restore.restore(state.host), first, 'effect replay shares the same pending attempt')
+  assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
+  assert.equal(restore.isPending(), true)
+  assert.equal(requests, 0, 'cleanup has not committed yet')
+  release()
+  await first
+  await restore.restore(state.host)
+  assert.equal(requests, 1)
+  assert.deepEqual(state.applied, [payload])
+  assert.equal(state.host.ambientRefreshGate.isBlocked(), false)
+  assert.equal(restore.isPending(), false)
+  assert.equal(state.clears, 0)
+  assert.equal(state.ambientCalls, 0)
+})
+
+test('a throttled landing entry retries the same selector after Retry-After, without a tenant-handoff renewal', async t => {
+  const state = fixture()
+  const restore = createIncomingSessionRestoration(incoming)
+  const bodies: unknown[] = []
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(String(url), '/api/auth/refresh', 'a landing selector does not visit /hosts/resolve to renew')
+    bodies.push(JSON.parse(String(init?.body)))
+    return response(bodies.length === 1 ? 429 : 200)
+  })
+  let limited: unknown
+  try { await restore.restore(state.host) } catch (error) { limited = error }
+  assert.equal(restorationRetryDelay(0, limited), 137_000)
+  assert.equal(restore.isPending(), true)
+  assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
+  assert.equal(state.clears, 0)
+  await restore.restore(state.host)
+  assert.deepEqual(bodies, [
+    { landingEntry: incoming.selector, landingTarget: target },
+    { landingEntry: incoming.selector, landingTarget: target },
+  ])
+  assert.deepEqual(state.applied, [payload])
+  assert.equal(state.ambientCalls, 0)
+})
+
+test('terminal entry failures fence the saved account and never try an ambient cookie', async t => {
+  for (const status of [400, 401, 403]) {
+    const state = fixture()
+    const restore = createIncomingSessionRestoration(incoming)
+    const mock = t.mock.method(globalThis, 'fetch', async () => response(status))
+    await restore.restore(state.host)
+    await restore.restore(state.host)
+    assert.equal(mock.mock.callCount(), 1)
+    assert.equal(state.clears, 1)
+    assert.equal(state.applied.length, 0)
+    assert.equal(restore.isPending(), false)
+    assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
+    await assert.rejects(state.host.sessionMutations.refresh(), /ambient refresh is blocked/)
+    assert.equal(state.ambientCalls, 0)
+    mock.mock.restore()
+  }
+})
+
+test('a transport failure keeps entry pending and permits only another explicit attempt', async t => {
+  const state = fixture()
+  const restore = createIncomingSessionRestoration(incoming)
+  let requests = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++requests === 1) throw new TypeError('offline')
+    return response()
+  })
+  await assert.rejects(restore.restore(state.host), /offline/)
+  assert.equal(restore.isPending(), true)
+  assert.equal(state.clears, 0)
+  assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
+  await restore.restore(state.host)
+  assert.deepEqual(state.applied, [payload])
+  assert.equal(state.ambientCalls, 0)
+})
+
+test('a throttled short tenant handoff still returns to its source for a fresh proof', async t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  let assigned = ''
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {
+    location: { origin: 'https://acme.nessie.works', hostname: 'acme.nessie.works',
+      assign: (href: string) => { assigned = href } },
+  } })
+  try {
+    const state = fixture()
+    const restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath: '/design/channels' })
+    const urls: string[] = []
+    t.mock.method(globalThis, 'fetch', async url => {
+      urls.push(String(url))
+      return urls.length === 1 ? response(429)
+        : new Response(JSON.stringify({ data: { signInOrigin: 'https://nessie.works' } }))
+    })
+    await assert.rejects(restore.restore(state.host), { status: 429 })
+    await restore.restore(state.host)
+    assert.equal(urls.length, 2)
+    assert.match(urls[1], /\/api\/hosts\/resolve\?host=acme.nessie.works$/)
+    assert.equal(assigned, `https://nessie.works${incoming.cleanPath}`)
+    assert.equal(state.applied.length, 0)
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})

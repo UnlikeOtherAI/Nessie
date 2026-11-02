@@ -9,6 +9,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 // The page's strip: five tabs, which a phone gets as its dropdown.
 const SECTIONS = 'Computer sections'
+const generalWidths = process.argv.includes('--identity-only') ? [] : [1280, 390]
 
 const executorId = '33333333-3333-4333-8333-333333333333'
 const scoutId = '55555555-5555-4555-8555-555555555555'
@@ -157,6 +158,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED', message: path } } })
   })
   const page = await context.newPage()
+  page.setDefaultNavigationTimeout(120_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   return { context, errors, page, state }
@@ -171,7 +173,7 @@ try {
   const served = await fetch(ADMIN_URL).then((r) => r.text())
   if (process.env.NAV_E2E_ADMIN_MODE !== 'preview') assert.ok(served.includes('@vite/client'))
   await mkdir(output, { recursive: true })
-  for (const width of [1280, 390]) {
+  for (const width of generalWidths) {
     const { context, errors, page, state } = await openContext(browser, width)
     const { unexpected } = state
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
@@ -187,20 +189,27 @@ try {
     assert.match(body, /Local apps[\s\S]*Install Kelpie on this computer to use it\./i)
     await page.screenshot({ animations: 'disabled', path: resolve(output, `overview-${width}.png`) })
 
-    // Rename: the name everyone sees in Nessie, written by someone who manages it.
-    await page.getByRole('button', { name: 'Rename', exact: true }).click()
-    const rename = page.getByRole('dialog', { name: 'Rename computer' })
-    await rename.getByLabel('Name').fill('Studio Mac mini')
-    await rename.getByRole('button', { name: 'Save', exact: true }).click()
-    await rename.waitFor({ state: 'detached' })
-    await page.getByRole('heading', { name: 'Studio Mac mini', exact: true }).waitFor()
+    // Rename: the name everyone sees in Nessie, written by someone who manages it,
+    // where it stands — press the name, type, Enter. Escape puts it back unsent.
+    const title = (name) => page.getByRole('heading', { level: 1, name, exact: true })
+    const field = page.getByRole('textbox', { name: 'Rename computer', exact: true })
+    await title('Studio Mac').getByRole('button').click()
+    await field.fill('Not this')
+    await field.press('Escape')
+    await title('Studio Mac').waitFor()
+    assert.deepEqual(state.renamed, [], 'Escape sent a rename')
+    await title('Studio Mac').getByRole('button').click()
+    await field.fill('Studio Mac mini')
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `rename-${width}.png`) })
+    await field.press('Enter')
+    await title('Studio Mac mini').waitFor()
+    await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
     assert.deepEqual(state.renamed, ['Studio Mac mini'])
     state.label = 'Studio Mac'
-    await page.getByRole('button', { name: 'Rename', exact: true }).click()
-    await rename.getByLabel('Name').fill('Studio Mac')
-    await rename.getByRole('button', { name: 'Save', exact: true }).click()
-    await rename.waitFor({ state: 'detached' })
-    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
+    await title('Studio Mac mini').getByRole('button').click()
+    await field.fill('Studio Mac')
+    await field.blur()
+    await title('Studio Mac').waitFor()
 
     // Local AI models: the shared host controls, reached from Overview.
     await page.getByRole('button', { name: 'Turn them off or on' }).click()
@@ -326,7 +335,7 @@ try {
   }
 
   // A private machine no trigger's work runs on says so, in the same place.
-  for (const width of [1280, 390]) {
+  for (const width of generalWidths) {
     const { context, errors, page, state } = await openContext(browser, width, { policies: [] })
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
     await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
@@ -340,6 +349,23 @@ try {
     assert.deepEqual(errors, [])
     assert.deepEqual(state.unexpected, [])
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'No page overflow')
+    await context.close()
+  }
+  // A missing current UOA profile is explicit; no blank or stale author attribution.
+  for (const width of [1280, 390]) {
+    const { context, errors, page, state } = await openContext(browser, width, {
+      policies: standing.map(policy => ({ ...policy, authorName: null })),
+    })
+    await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
+    await clickTab(page, SECTIONS, 'Activity')
+    const section = page.getByRole('region', { name: 'Standing access' })
+    await section.getByText('set up by Unknown user', { exact: true }).first().waitFor()
+    assert.doesNotMatch(await section.innerText(), /set up by (?:Alex|Ondrej|null)/)
+    await section.scrollIntoViewIfNeeded()
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `standing-author-unavailable-${width}.png`) })
+    assert.deepEqual(errors, [])
+    assert.deepEqual(state.unexpected, [])
     await context.close()
   }
   console.log(`Executor detail flows passed; screenshots: ${output}`)

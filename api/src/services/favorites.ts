@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildAccessibleChannelWhere } from '@nessie/team-admin'
 
 import type { FavoriteRecord, FavoriteTargetType } from '../contracts/favorites.js'
@@ -129,18 +129,19 @@ export const listFavorites = async (
   prisma: PrismaClient,
   owner: FavoriteOwner,
 ): Promise<FavoriteRecord[]> => {
-  const favorites = await prisma.favorite.findMany({
-    where: {
-      organizationId: owner.organizationId,
-      userId: owner.userId,
-    },
-    orderBy: { createdAt: 'asc' },
-    select: {
-      createdAt: true,
-      targetId: true,
-      targetType: true,
-    },
-  })
+  // Retain stored preferences, but never return internal Clients rooms as
+  // normal favorites. The database performs the exclusion without loading a
+  // growing room-id list, including old favorites written before the split.
+  const favorites = await prisma.$queryRaw<FavoriteRow[]>(Prisma.sql`
+    SELECT favorite.created_at AS "createdAt", favorite.target_id::text AS "targetId",
+      favorite.target_type::text AS "targetType"
+    FROM favorites favorite
+    WHERE favorite.organization_id = ${owner.organizationId}::uuid
+      AND favorite.user_id = ${owner.userId}::uuid
+      AND NOT EXISTS (SELECT 1 FROM channels room WHERE favorite.target_type = 'channel'
+        AND room.id = favorite.target_id AND room.system_channel_type = 'client_channel')
+    ORDER BY favorite.created_at ASC
+  `)
 
   return favorites.map(mapFavoriteRecord)
 }

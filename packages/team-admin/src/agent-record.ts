@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import {
   buildAgentVisibilityWhere,
+  mailboxReadableWhere,
   channelInTeamWhere,
   type AgentVisibilityScope,
 } from '@nessie/db'
@@ -44,6 +45,8 @@ export { agentWorkingInTeamWhere, channelInTeamWhere, selectedTeamIdOf } from '@
  */
 export type ChannelReachScope = Pick<AgentVisibilityScope, 'includeAllOrgChannels' | 'organizationId' | 'userId'> & {
   teamId: string
+  isOrganizationAdmin?: boolean
+  uoaMembershipVerified?: boolean
 }
 
 export const buildAccessibleChannelWhere = (
@@ -56,7 +59,16 @@ export const buildAccessibleChannelWhere = (
   // Integrated chats are opened through their owning resource's live access
   // resolver; stale participation must never widen their audience.
   dashboardId: null,
-  ...channelInTeamWhere(visibility.teamId),
+  // A dedicated operations room is readable only with its mailbox, including
+  // for channel administrators. A reused personal home keeps its normal gate.
+  AND: [channelInTeamWhere(visibility.teamId), { OR: [
+    { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+  ] }, { OR: [
+    { systemChannelType: null },
+    { systemChannelType: { not: 'agent_email' } },
+    { agentMailbox: { is: mailboxReadableWhere({ ...visibility,
+      isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels }) } },
+  ] }],
   ...(visibility.includeAllOrgChannels
     ? {}
     : {
@@ -65,6 +77,8 @@ export const buildAccessibleChannelWhere = (
           // visibility is public. Only ordinary channels are browsable.
           { type: 'standard', systemChannelType: null, visibility: 'public' },
           { members: { some: { userId: visibility.userId } } },
+          { systemChannelType: 'agent_email', agentMailbox: { is: mailboxReadableWhere({ ...visibility,
+            isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels }) } },
         ],
       }),
 })
@@ -73,6 +87,11 @@ export const buildAccessibleThreadWhere = (
   visibility: ChannelReachScope,
 ): Prisma.ThreadWhereInput => ({
   channel: buildAccessibleChannelWhere(visibility),
+  AND: [{ OR: [
+    { emailConversation: { is: null } },
+    { emailConversation: { is: { mailbox: { is: mailboxReadableWhere({ ...visibility,
+      isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels }) } } } },
+  ] }],
 })
 
 /**
@@ -87,7 +106,8 @@ export const buildDisclosureReadableThreadWhere = (
   visibility?: AgentVisibilityScope & { teamId: string },
 ): Prisma.ThreadWhereInput =>
   visibility
-    ? buildAccessibleThreadWhere({ ...visibility, includeAllOrgChannels: false })
+    ? buildAccessibleThreadWhere({ ...visibility, includeAllOrgChannels: false,
+      isOrganizationAdmin: visibility.includeAllOrgChannels })
     : {}
 
 export { buildAgentVisibilityWhere }
@@ -175,46 +195,27 @@ export const isDmAddressableAgent = (agent: {
   isDmAddressableSystemAgent(agent)
   || (!agent.systemManaged && agent.visibility === 'private' && agent.parentAgentId === null)
 
-/**
- * A stored `ownerUserId` names a membership row that exists — the composite
- * foreign key guarantees that much — but not one that is still entitled:
- * deactivated memberships are retained deliberately for audit history. So the
- * steward is resolved from the live row on every read, the same way
- * `resolveDisclosureViewer` refuses to trust retained channel/team rows.
- */
-export const AGENT_OWNER_MEMBERSHIP_SELECT = {
-  select: {
-    deactivatedAt: true,
-    userId: true,
-    user: { select: { avatarAttachmentId: true, displayName: true } },
-  },
-} as const
+/** Local membership is local-mode display only; bound owners use canonical response readers. */
+export const agentOwnerPrincipalSelect = (organizationId: string) => ({
+  select: { id: true, uoaSub: true, avatarAttachmentId: true, displayName: true,
+    organizationMembers: { where: { organizationId, user: { uoaSub: null } },
+      select: { deactivatedAt: true } } },
+} as const)
 
-type AgentOwnerMembershipRow = {
-  deactivatedAt: Date | null
-  userId: string
-  user?: { avatarAttachmentId?: string | null; displayName?: string | null } | null
-} | null
+type AgentOwnerPrincipalRow = { id: string; uoaSub: string | null; avatarAttachmentId: string | null;
+  displayName: string | null; organizationMembers: Array<{ deactivatedAt: Date | null }> } | null
 
 export const resolveAgentOwner = (
-  ownerUserId: string | null | undefined,
-  membership: AgentOwnerMembershipRow | undefined,
+  ownerUserId: string | null | undefined, principal: AgentOwnerPrincipalRow | undefined,
 ): AgentOwner | null => {
   if (!ownerUserId) return null
-  // The pointer is set but no membership row came back — either the caller did
-  // not include it or the row is unreachable. Say `unknown` rather than
-  // inventing a lifecycle claim.
+  const local = principal?.id === ownerUserId && principal.uoaSub === null ? principal : null
+  const membership = local?.organizationMembers[0]
   const ownerState: AgentOwnerState = membership
-    ? (membership.deactivatedAt === null ? 'active' : 'deactivated')
-    : 'unknown'
-  return {
-    userId: ownerUserId,
-    ownerState,
-    ...(membership?.user?.displayName ? { displayName: membership.user.displayName } : {}),
-    ...(membership?.user?.avatarAttachmentId
-      ? { avatarAttachmentId: membership.user.avatarAttachmentId }
-      : {}),
-  }
+    ? (membership.deactivatedAt === null ? 'active' : 'deactivated') : 'unknown'
+  return { userId: ownerUserId, ownerState,
+    ...(local?.displayName ? { displayName: local.displayName } : {}),
+    ...(local?.avatarAttachmentId ? { avatarAttachmentId: local.avatarAttachmentId } : {}) }
 }
 
 const toTimestamp = (value: Date | null | undefined): string | undefined =>
@@ -268,7 +269,7 @@ export const mapAgentRecord = (agent: {
   messages?: Array<{ createdAt: Date }>
   name: string
   ownerUserId?: string | null
-  ownerMembership?: AgentOwnerMembershipRow
+  ownerPrincipal?: AgentOwnerPrincipalRow
   parentAgentId: string | null
   role: string
   runs?: Array<{
@@ -328,7 +329,7 @@ export const mapAgentRecord = (agent: {
     ?? latestRun?.createdAt
     ?? agent.updatedAt
 
-  const owner = resolveAgentOwner(agent.ownerUserId, agent.ownerMembership)
+  const owner = resolveAgentOwner(agent.ownerUserId, agent.ownerPrincipal)
 
   return {
     id: parseAgentId(agent.id),

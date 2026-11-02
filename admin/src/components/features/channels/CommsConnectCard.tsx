@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsProvider } from '../../../lib/api-client'
@@ -62,7 +63,7 @@ const CheckIcon = () => (
 
 const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
   const { t } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const meta = PROVIDER_META[provider]
   const { data } = useCommsConnections()
   const start = useStartCommsConnection()

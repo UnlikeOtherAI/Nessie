@@ -1,6 +1,13 @@
 import { canReadExecutorStatus } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
+import { isSelectedTeam } from '@nessie/db'
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { AuthorizedActionContextSchema, isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+
+export type DocumentDeliveryIdentity = {
+  organizationId: string; userId: string; teamId?: string; uoaIdentity?: UoaSessionIdentity
+}
 
 /**
  * The entitlement questions the realtime hub asks again at delivery time.
@@ -17,13 +24,15 @@ import { isAgentVisibleToUser } from '@nessie/team-admin'
  * stream, until they happened to disconnect.
  */
 export type RealtimeDeliveryEntitlements = {
-  canAccessExecutorEvent?: (input: {
-    executorId: string; organizationId: string; teamId?: string; userId: string
-  }) => Promise<boolean>
+  /** Document delivery retains its original session proof independently of other lanes. */
+  canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
+  canAccessExecutorEvent?: (input: DocumentDeliveryIdentity & { executorId: string }) => Promise<boolean>
   canAccessAgentEvent: (input: {
     agentId: string
     organizationId: string
     userId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   /**
    * May this person still read this knowledge page? The document lane's
@@ -40,10 +49,18 @@ export type RealtimeDeliveryEntitlements = {
     pageId: string
     organizationId: string
     userId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   canAccessOrganizationEvent: (input: {
     organizationId: string
     userId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
+  }) => Promise<boolean>
+  canAccessTeamEvent?: (input: {
+    organizationId: string; teamId: string; selectedTeamId?: string;
+    userId: string; uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   resolveThreadChannelId: (threadId: string) => Promise<string | null>
 }
@@ -80,6 +97,20 @@ export const createEntitlementGate = <TKey extends string>(
   }
 }
 
+const canAccessLocalTeam = async (prisma: PrismaClient, input: {
+  organizationId: string; teamId: string; userId: string
+}): Promise<boolean> => {
+  const team = await prisma.team.findFirst({ where: { id: input.teamId, systemManaged: false,
+    project: { organizationId: input.organizationId } }, select: { id: true } })
+  if (!team) return false
+  const member = await prisma.organizationMember.findUnique({ where: {
+    organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
+  }, select: { role: true } })
+  if (isAdminRole(member?.role)) return true
+  return await prisma.teamMember.count({ where: { teamId: input.teamId,
+    userId: input.userId } }) > 0
+}
+
 /**
  * The production predicates, read live from Postgres.
  *
@@ -90,25 +121,53 @@ export const createEntitlementGate = <TKey extends string>(
  */
 export const createRealtimeDeliveryEntitlements = (
   prisma: PrismaClient,
-): RealtimeDeliveryEntitlements => ({
-  canAccessExecutorEvent: (input) => canReadExecutorStatus(prisma, input),
-  // A connection does not carry its selected team yet, so an agent's events
-  // are judged in that agent's own team (docs/standards/team-model.md).
-  canAccessAgentEvent: async (input) => {
-    const agent = await prisma.agent.findFirst({
-      where: { id: input.agentId, organizationId: input.organizationId },
-      select: { teamId: true },
-    })
-    return isAgentVisibleToUser(prisma, { ...input, teamId: agent?.teamId ?? null })
+  humanAuthority?: HumanAuthorityAdmission,
+): RealtimeDeliveryEntitlements => {
+  const admitted = async (input: DocumentDeliveryIdentity): Promise<boolean> => {
+    const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+      select: { externalOrgId: true } })
+    if (!organization) return false
+    if (!organization.externalOrgId) return !input.uoaIdentity
+    if (!humanAuthority || !isSelectedTeam(input.teamId)) return false
+    return (await humanAuthority({ ...input, teamId: input.teamId })).status === 'allowed'
+  }
+  return {
+  canAccessDocumentOrganization: async (input) => {
+    if (!isSelectedTeam(input.teamId)) return false
+    return admitted(input)
   },
-  canAccessOrganizationEvent: async (input) =>
-    (await prisma.organizationMember.count({
+  canAccessExecutorEvent: async (input) => {
+    if (!await admitted(input)) return false
+    let actorContext
+    if (input.uoaIdentity) {
+      if (!humanAuthority) return false
+      const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: input.userId },
+        tenant: { organizationId: input.organizationId, teamId: input.teamId },
+        actionContext: { requestId: 'executor-realtime', uoaIdentity: input.uoaIdentity } })
+      actorContext = (await prepareActorHumanAuthority(humanAuthority, actor)).actorContext
+      if (!actorContext) return false
+    }
+    return canReadExecutorStatus(prisma, { ...input, actorContext })
+  },
+  canAccessAgentEvent: async (input) => {
+    if (!await admitted(input)) return false
+    return isAgentVisibleToUser(prisma, { ...input, teamId: input.teamId ?? null,
+      uoaMembershipVerified: Boolean(input.uoaIdentity) })
+  },
+  canAccessOrganizationEvent: async (input) => await admitted(input) &&
+    (Boolean(input.uoaIdentity) || (await prisma.organizationMember.count({
       where: {
         deactivatedAt: null,
         organizationId: input.organizationId,
         userId: input.userId,
       },
-    })) > 0,
+    })) > 0),
+  canAccessTeamEvent: async (input) => {
+    if (!input.selectedTeamId || input.teamId !== input.selectedTeamId) return false
+    if (!await admitted(input)) return false
+    if (input.uoaIdentity) return true
+    return canAccessLocalTeam(prisma, input)
+  },
   // A thread never moves between channels, so the owning channel is resolved
   // once per connection; it is the entitlement on that channel that is re-asked.
   resolveThreadChannelId: async (threadId) =>
@@ -118,4 +177,5 @@ export const createRealtimeDeliveryEntitlements = (
         where: { id: threadId },
       })
     )?.channelId ?? null,
-})
+  }
+}

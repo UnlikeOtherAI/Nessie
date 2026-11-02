@@ -12,11 +12,22 @@ COMPOSE="docker compose -f infrastructure/compose/docker-compose.prod.yml"
 # building while the other rolls containers) corrupts the deploy. The lock
 # lives OUTSIDE the synced tree: rsync --delete would replace the inode and
 # split the lock. Waits up to 30 min for the other run, then gives up loudly.
-exec 9>/var/lock/nessie-redeploy.lock
-if ! flock -w 1800 9; then
-  echo "Another redeploy holds /var/lock/nessie-redeploy.lock — aborting" >&2
-  exit 1
+if [ "${_NESSIE_DEPLOY_LOCK_INHERITED:-}" = 1 ]; then
+  # The protected launcher retains fd 9 until this script exits. Verify the
+  # actual descriptor and lock rather than trusting an environment flag alone.
+  [[ /proc/self/fd/9 -ef /var/lock/nessie-redeploy.lock ]] && flock -n 9 \
+    || { echo 'Invalid inherited deployment lock' >&2; exit 1; }
+else
+  exec 9>/var/lock/nessie-redeploy.lock
+  if ! flock -w 1800 9; then
+    echo "Another redeploy holds /var/lock/nessie-redeploy.lock — aborting" >&2
+    exit 1
+  fi
 fi
+
+# Protected host authority is prepared before configuration or image mutations.
+source infrastructure/compose/credential-authority-cutover.sh
+prepare_credential_authority_cutover
 
 # Existing hosts predate the dedicated at-rest ring. Stage a newly generated
 # root and retain the former signing root before Compose can start an image that
@@ -110,6 +121,14 @@ else
   $COMPOSE build nessie-web
 fi
 
+# Image verification applies to every deployment and rollback, including after
+# a failed cutover. An old image cannot pass by carrying newer source files.
+APP_IMAGE="${NESSIE_APP_IMAGE:-nessie-app:latest}"
+bash "$COMPATIBILITY_GUARD" check-image "$APP_IMAGE"
+source infrastructure/compose/runtime-source-revision.sh
+NESSIE_SOURCE_REVISION="$(resolve_runtime_source_revision "$APP_IMAGE")"
+export NESSIE_SOURCE_REVISION
+
 # The migrate step runs with --no-deps, which bypasses the nessie-postgres
 # `depends_on: service_healthy` gate. A freshly (re)started Postgres can still be
 # in WAL recovery ("the database system is not yet accepting connections") when
@@ -160,7 +179,11 @@ incompatible_migrations="$(
 )"
 
 incompatible_pending="f"
-if [ -n "$incompatible_migrations" ]; then
+migration_history_exists="$(
+  $COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
+    "SELECT to_regclass('_prisma_migrations') IS NOT NULL;" | tr -d '[:space:]'
+)"
+if [ -n "$incompatible_migrations" ] && [ "$migration_history_exists" = t ]; then
   # Same pending semantics as the original single-migration gate, widened to a
   # list: a migration is pending unless _prisma_migrations records it finished
   # and not rolled back, and a database too fresh to have the table at all has
@@ -173,6 +196,8 @@ if [ -n "$incompatible_migrations" ]; then
       2>/dev/null | tr -d '[:space:]'
   )"
 fi
+
+enforce_credential_authority_cutover
 
 if [ "$incompatible_pending" = "t" ]; then
   echo "==> Draining every API and worker replica before pending deploy-incompatible migration(s)"
@@ -354,6 +379,8 @@ rollout() {
   fi
 }
 
+bash "$COMPATIBILITY_GUARD" check-image "$APP_IMAGE"
+
 echo "==> Rolling out api (health-gated blue-green swap)"
 rollout nessie-api 240
 
@@ -433,7 +460,7 @@ verify_public_endpoint() {
 echo "==> Verifying public endpoints through the edge proxy"
 for url in \
   https://api.nessie.works/api/health \
-  https://app.nessie.works/ \
+  https://nessie.works/login \
   https://nessie.works/; do
   verify_public_endpoint "$url"
 done
@@ -465,5 +492,5 @@ cat <<'NOTE'
 
 If this is the first deploy (no users yet), grab the one-time owner bootstrap URL:
   docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api 2>&1 | grep bootstrap
-Then open https://app.nessie.works/bootstrap?token=<token>
+Then open https://nessie.works/bootstrap?token=<token>
 NOTE

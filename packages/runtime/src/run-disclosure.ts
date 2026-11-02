@@ -1,7 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { canReadAgentMailbox } from './agent-mailbox-access.js'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   canUserReadDisclosureBasis,
@@ -17,6 +19,7 @@ export const canUserReadRunBasis = async (
     organizationId: string
     runId: string
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
+    sourceActor?: AuthorizedActionContext
     liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -45,7 +48,7 @@ export const canUserReadRunBasis = async (
     channelId: run.thread.channelId,
     messageId: null,
     organizationId: input.organizationId,
-    liveEntitlements: input.liveEntitlements,
+    sourceActor: input.sourceActor, liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })
@@ -61,6 +64,7 @@ export const canUserReadRunDerivedRecord = async (
     organizationId: string
     runId: string | null
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
+    sourceActor?: AuthorizedActionContext
     liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -69,6 +73,12 @@ export const canUserReadRunDerivedRecord = async (
   if (input.liveEntitlements
     && !liveEntitlementsMatchReader(input.liveEntitlements, input.organizationId, input.userId)) return false
   if (!input.runId) return true
+  const source = input.sourceActor
+  const teamId = source?.tenant.teamId ?? source?.actionContext.teamId
+  if (source && (!teamId || source.tenant.organizationId !== input.organizationId
+    || (source.actor.actorType === 'user' ? source.actor.actorId : source.actionContext.effectiveUserId) !== input.userId
+    || source.tenant.teamId && source.actionContext.teamId
+      && source.tenant.teamId !== source.actionContext.teamId)) return false
 
   const run = await prisma.run.findFirst({
     where: {
@@ -76,9 +86,11 @@ export const canUserReadRunDerivedRecord = async (
       thread: {
         channel: {
           organizationId: input.organizationId,
+          ...(teamId ? channelInTeamWhere(teamId) : {}),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
+            { systemChannelType: 'agent_email', agentMailbox: { isNot: null } },
           ],
         },
       },
@@ -86,7 +98,9 @@ export const canUserReadRunDerivedRecord = async (
     select: {
       agentId: true,
       id: true,
-      thread: { select: { channelId: true } },
+      thread: { select: { channelId: true, channel: { select: {
+        systemChannelType: true, agentMailbox: { select: { id: true, teamId: true } },
+      } }, emailConversation: { select: { id: true } } } },
       triggerMessage: {
         select: {
           basisScopes: { select: { scopeId: true, scopeType: true } },
@@ -97,6 +111,12 @@ export const canUserReadRunDerivedRecord = async (
     },
   })
   if (!run) return false
+  const mailbox = run.thread.channel?.agentMailbox
+  const mailThread = run.thread.channel?.systemChannelType === 'agent_email' || run.thread.emailConversation
+  if (mailbox && mailThread && !await canReadAgentMailbox(prisma as PrismaClient, {
+    mailboxId: mailbox.id, teamId: mailbox.teamId, organizationId: input.organizationId,
+    userId: input.userId, uoaIdentity: input.uoaIdentity,
+  }, { liveEntitlements: input.liveEntitlements })) return false
 
   // A hidden trigger may already carry its private basis while the run is
   // planning and before the durable RunBasisScope is written.
@@ -108,7 +128,7 @@ export const canUserReadRunDerivedRecord = async (
     disclosureSources: trigger.disclosureSources,
     messageId: trigger.id,
     organizationId: input.organizationId,
-    liveEntitlements: input.liveEntitlements,
+    sourceActor: input.sourceActor, liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   }))) return false
@@ -116,7 +136,7 @@ export const canUserReadRunDerivedRecord = async (
   return canUserReadRunBasis(prisma, {
     organizationId: input.organizationId,
     runId: run.id,
-    liveEntitlements: input.liveEntitlements,
+    sourceActor: input.sourceActor, liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })

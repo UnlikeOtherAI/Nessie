@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom'
+import { userDisplayLabel } from '../../lib/user-display-label'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n/i18n'
 import { useAuthProviders } from '../../facades/auth/hooks'
@@ -9,13 +11,16 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AvatarPanel } from '../../components/features/settings/AvatarPanel'
 import { NotificationsSection } from './NotificationsPage'
 import { StatusesSection } from './StatusesPage'
+import { MySignatureDetails } from '../../components/features/email-signatures/MySignatureDetails'
 import { Notice } from '../../components/primitives/Notice'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
+import { TelephoneProfileSection } from './TelephoneProfileSection'
+import { ProductUsagePanel } from '../../components/features/settings/ProductUsagePanel'
 
 // Friendly names for the authenticator a user signed in through. Keyed by the
 // provider *type* so the brand shows even when the configured label is a login
-// call-to-action ("Sign in with SSO") rather than the product name.
+// call-to-action ("Login / Register") rather than the product name.
 const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
   uoa: 'profileProvider.unlikeOtherAuthenticator',
   oidc: 'profileProvider.openIdConnect',
@@ -28,7 +33,7 @@ const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
 // device), beside the other sessions and the programs signed in as you.
 export const SettingsProfilePage = () => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me, logout } = useAuthSession()
   const statusesQuery = useStatuses()
   const organizationQuery = useCurrentOrganization()
@@ -97,7 +102,7 @@ export const SettingsProfilePage = () => {
         {/* What people see beside the name comes straight after the picture. */}
         <StatusesSection />
         <SettingsGroup title={t('profile.detailsGroup')}>
-          <SettingsRow description={activeStatus?.label ?? me.user.email} title={me.user.displayName}>
+          <SettingsRow description={activeStatus?.label ?? me.user.email} title={userDisplayLabel(me.user.displayName)}>
             {activeStatus?.emoji ? <span aria-label={activeStatus.label}>{activeStatus.emoji}</span> : null}
           </SettingsRow>
           <SettingsRow layout="compact-action" title={t('profile.organisation')}>{organizationName}</SettingsRow>
@@ -114,9 +119,13 @@ export const SettingsProfilePage = () => {
             </button>
           </SettingsRow>
         </SettingsGroup>
+        <TelephoneProfileSection />
+        {/* The company signature's questions, only once admins defined some. */}
+        <MySignatureDetails />
         {/* Notifications are part of this page, each group under its own
             heading, rather than a page to open from here. */}
         <NotificationsSection />
+        <ProductUsagePanel />
       </div>
     </SettingsPanel>
   )

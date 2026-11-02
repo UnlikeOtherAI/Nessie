@@ -9,6 +9,7 @@ import { S3Storage } from './s3.js'
 export { fileContentDisposition } from './content-disposition.js'
 
 export {
+  type PutStreamOptions,
   type SignedDownloadRequest,
   type Storage,
   type StorageConfig,

@@ -1,6 +1,8 @@
 # Designed specialist teams and temporary workers
 
-The owning surface is **Agent → Sub-agents**. The Agent Designer's conversation
+The owning surface is **Agent → Sub-agents**. Adding a specialist there is a
+button; an existing relationship's purpose and delegation switch save as they
+change, as the whole relationship. The Agent Designer's conversation
 is the other editing doorway and can post the same saved team diagram. A node
 opens that ordinary agent; a selected job exposes its actual branches and Stop.
 Before setup, the Designer discovers the surrounding systems and presents an
@@ -195,3 +197,24 @@ that conversation to the sender's history; both agents must remain visible.
 Old private-agent home membership does not restore revoked ownership, and
 execution threads used exclusively by delegated invocations appear only as
 exchanges rather than duplicate General conversations.
+
+## Original human authority
+
+The existing agent Team surface and outcome-job record remain the homes for these controls.
+A live reader or editor carries the original request proof. Product checks consume that
+application's opaque receipt again; they do not resolve a later login or infer authority
+from a saved role or local membership copy.
+
+A saved specialist edge records its enlisting editor independently from the person
+requesting an invocation. Each original source is prepared before product locks and
+consumed again under those locks. The prepared source binds the exact relationship
+revision, selected team and original custody reference. Replacing a login does not
+renew revoked enlistment consent.
+
+Outcome setup revisions capture the stable approving actor, organisation, team and
+proof reference at the first explicit approval. That source is immutable after approval.
+A legacy bound approval with no captured source needs a new explicit setup revision and
+approval; the requester, run owner or a healthy replacement proof cannot backfill it.
+Temporary authority outages leave queued assignments available for retry.
+
+Erasing an approving person preserves the approval source and timestamp in history and clears its person reference. That historical approval cannot authorize another invocation or adopt a replacement approver. A new explicit revision and approval are required.

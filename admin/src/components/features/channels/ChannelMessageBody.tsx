@@ -24,7 +24,7 @@ import { GmailDraftCard } from './GmailDraftCard'
 import { GoogleScopeRequestCard } from './GoogleScopeRequestCard'
 import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
 import { MarkdownEditInput } from './MarkdownEditInput'
-import { MessageMarkdown } from './MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CollapsibleMessageText } from './CollapsibleMessageText'
 import { MessageRefChip } from './MessageRefChip'
 import { MessageUiCards } from './MessageUiCards'
@@ -189,14 +189,20 @@ export const ChannelMessageBody = ({
           {/* A card message's `content` is the same card rendered as plain text.
               Other clients and the model use it; the feed renders the card once. */}
           {creditRefusal ? <BillingRecoveryNotice /> : null}
-          {creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
-            || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
+          <ApprovalGate metadata={message.metadata}
+            messageContent={creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard
+            || carriesTaskList || specialistTeam || outcomeJobId || voiceCall
+            || readMailSurfaceDoorway(message.metadata) ? null : (
             <CollapsibleMessageText folded={folded}>
-              <MessageMarkdown renderInlineText={renderContent}>
+              <MessageMarkdown
+                allowRemoteImages={message.role === 'user' && Boolean(message.userId)
+                  && message.author?.id === message.userId && !message.agentId}
+                renderInlineText={renderContent}
+              >
                 {displayContent}
               </MessageMarkdown>
             </CollapsibleMessageText>
-          )}
+          )} />
           {voiceCall ? (
             <VoiceCallMessage
               compacted={voiceCall.compacted}
@@ -246,7 +252,6 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? <AppSetupCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <RunStopContinue metadata={message.metadata} /> : null}
       {!isEditingMessage ? <RunRestart metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <ApprovalGate metadata={message.metadata} /> : null}
       {!isEditingMessage ? <AgentCardMessage metadata={message.metadata} /> : null}
       {!isEditingMessage ? <OutcomeJobMessage metadata={message.metadata} /> : null}
       {!isEditingMessage ? <SpecialistTeamMessage metadata={message.metadata} /> : null}

@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveDisclosureViewer, resolveLiveEntitlementDecision, viewerSatisfiesBasis } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlementDecision, consumeActorHumanAuthority, viewerSatisfiesBasis } from '@nessie/runtime'
 import { TaskSetDisclosureSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 export class TaskSetError extends Error {
@@ -18,10 +18,12 @@ export const taskSetUserId = (actor: AuthorizedActionContext): string => {
 
 export const assertTaskSetActor = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
   const userId = taskSetUserId(actor)
-  const decision = await resolveLiveEntitlementDecision(prisma, {
-    organizationId: actor.tenant.organizationId, userId,
-    allowStoredIdentity: true, uoaIdentity: actor.actionContext.uoaIdentity,
-  })
+  const organization = await prisma.organization.findUnique({ where: { id: actor.tenant.organizationId },
+    select: { externalOrgId: true } })
+  const decision = organization?.externalOrgId
+    ? await consumeActorHumanAuthority(prisma, actor)
+    : await resolveLiveEntitlementDecision(prisma, { organizationId: actor.tenant.organizationId, userId,
+      uoaIdentity: actor.actionContext.uoaIdentity })
   if (decision.status !== 'allowed') {
     throw new TaskSetError('TASK_SET_AUTHORIZATION', 'Task-set access needs reauthorization.', 403)
   }
@@ -34,7 +36,7 @@ export const assertTaskSetDisclosure = async (
   const { userId, decision } = await assertTaskSetActor(prisma, actor)
   const disclosure = TaskSetDisclosureSchema.parse(value)
   const viewer = await resolveDisclosureViewer(prisma, actor.tenant.organizationId, userId, {
-    allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements, teamId: actor.tenant.teamId ?? null,
+    liveEntitlements: decision.entitlements, teamId: actor.tenant.teamId ?? null,
   })
   if (!viewerSatisfiesBasis(disclosure.basisScopes, viewer)
     || disclosure.disclosureSources.some((source) => source.sourceAuthorUserId === null)) {

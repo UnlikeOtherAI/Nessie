@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { AppsCatalogue } from '../components/features/apps/AppsCatalogue'
 import { CustomAppDialog } from '../components/features/apps/CustomAppDialog'
@@ -23,7 +24,7 @@ const APP_TIERS = ['integrations', 'all'] as const
  */
 export const AppsPage = () => {
   const { t } = useTranslation('apps')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const tierItems = [
     { label: t('page.integrations'), value: 'integrations' },
     { label: t('page.allApps'), value: 'all' },

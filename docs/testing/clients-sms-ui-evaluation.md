@@ -1,7 +1,26 @@
 # Clients SMS: UI journeys and evaluation
 
 Status: **country-first modal wizard and API wiring implemented; focused mock and actual-API browser journeys passed**.
+The [14 October number setup contract](sms-number-setup.md) supersedes the older
+team-selection, provider-settings and destination-control journeys below. The
+[telephone plan](../plans/2026-10-20-agent-telephone-voice.md) extends number
+setup with exclusive team or named personal ownership and separate text and
+call responders. A personal number can use its owner's PA or an eligible
+selected-team agent for texts; a team number can use Clients or an eligible
+selected-team agent. Only UOA-admitted senders can invoke an SMS agent or start
+an admitted call. Provider-authenticated passive texts remain visible to the
+allocated recipient through [SMS inbox delivery](sms-inbox-delivery.md),
+including branded senders and short codes. The `--voice-destination-only`
+browser journey covers destination controls against stateful mocks. Provider
+setup remains automatic.
+
 Product decisions and Twilio documentation checked on **8 October 2026**.
+The [number detail captures](../plans/2026-10-20-agent-telephone-voice/screenshots/)
+pair `number-before-team` with `number-after-team` at 390 px and 1280 px:
+the same sampled UK number, team ownership and viewport size. Separate
+`number-after-personal` captures show the named owner's state. The base
+fixture needed the current team-directory response fields to render; that
+fixture-only correction was not part of the photographed product revision.
 This is the review and test contract for building directly into Nessie's existing
 Admin, Teams and Clients screens. The mock preview and actual-API/provider-fixture
 results are separate; neither certifies live SMS. The [provider contract](clients-sms-provider-contract.md) records sources,
@@ -30,15 +49,17 @@ The owning surfaces and their entry points are:
 
 | Home | Entry and contents | Responsibility |
 | --- | --- | --- |
-| Organisation → Admin → Phone numbers | Numbers and Applications tabs → Add number → country first; inventory row → number detail; unfinished application → Resume | Acquisition, business details and documents inside applications, country approval and status, number name/description/settings, allocation to a team |
-| Team → Phone numbers | Assigned numbers list → number detail | Assign the responsible agent from this team; manage its SMS responsibility |
+| Organisation → Admin → Phone numbers | Numbers and Applications tabs → Add number → country first; inventory row → number detail; unfinished application → Resume | Acquisition, business details and documents inside applications, country approval and status, optional number name/description, automatic selected-team setup, incoming destination and international support |
+| Team → Phone numbers | Assigned numbers list → number detail | Show team or named personal ownership; set independent text and call responders and prepaid authority |
 | Clients → existing channels/inbox | Existing inbox-type selector → SMS; SMS conversation row → existing reader/composer | Customer messages, agent replies and human takeover within the selected team |
 
 SMS is the **third inbox type** in Clients. Reuse the existing channels/inbox
 surface and navigation. Do not create another SMS application, duplicate inbox,
 agent-profile settings editor, setup dashboard or cross-section shortcut system.
-Organisation number detail assigns the **team**; team number detail assigns the
-**agent**. An agent selector must not appear in organisation number allocation.
+The already selected team owns the new number. Number detail resolves incoming
+destination candidates and the chosen agent through the selected-team projection,
+never the organisation-wide inventory projection. Both owning views reuse the
+same destination control.
 
 Use the real navigation framework, screen bars, lists, forms and detail patterns.
 The table above establishes ownership, not new route spellings: implementation
@@ -339,7 +360,7 @@ remain mocked. Test number acquisition separately from messaging activation.
 | --- | --- | --- |
 | BUY-01 | Search/filter available numbers; select an SMS-capable mobile; vary required address between none/any/local/foreign | Country, actual type, capability and recurring cost are clear; required address is collected or a compatible saved address is used before purchase. Bundle approval alone cannot bypass AddressSid requirements; result is not described as reserved before it is |
 | BUY-02 | Select SMS-incapable result or exhaust inventory | Incapable number cannot satisfy this wizard; empty inventory offers retry without losing approval/draft |
-| BUY-03 | Review number, legal business, recurring charge, currency and any applicable fees; confirm purchase | One monthly final price and "SMS is charged per message"; only final customer prices appear, never provider cost or internal markup. The primary button carries the price ("Add number · EUR 5.50/month") and pressing it is the charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
+| BUY-03 | Review number, legal business, recurring charge, currency and any applicable fees; confirm purchase | One monthly final price and "SMS is charged per message"; only final customer prices appear, never provider cost or internal markup. The primary button carries the price ("Add 1 number · €5.50/month") and pressing it is the charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
 | BUY-04 | Change price or remove selected number before confirmation | Updated quote requires confirmation or new number choice; no silent replacement or extra charge |
 | BUY-05 | Double-click Buy; time out before/after provider acceptance; reload | One acquisition operation; uncertain state says Checking purchase; reconcile existing purchase before offering retry |
 | BUY-06 | Inject insufficient funds, provider suspension, permission denial or rejected regulatory assignment | Meaningful reason and next action; no false number ownership; application and selected evidence retained |
@@ -476,6 +497,7 @@ Start with an active number with conversation history, pending work and renewal.
 | LIFE-05 | Release times out or provider already released it | Reconcile before retry; no false Active state or second release operation |
 | LIFE-06 | Receive a previously seen callback and a delayed first callback after release/reallocation | Preserve historical team attribution using immutable provider routing/ownership evidence; resolving the current allocation when the callback arrives is insufficient. Do not expose past messages to a later team or newly acquired number owner |
 | LIFE-07 | Archive business after dependencies are cleared | Archive succeeds under retention policy; historical business attribution is retained without making its files globally available |
+| LIFE-08 | Edit number: change the name, leave the field; change the description; reopen after someone else saved | Each saves as the person leaves the field or stops typing, with the revision last read, and says so on the one status line (Saving…, Saved); the dialog has no Save or Cancel, only Close; a save someone else beat reloads their values and says "Updated by someone else just now" |
 
 ### J15 — Scope, permissions and failure recovery everywhere
 
@@ -752,7 +774,7 @@ settlement and final prices remain UOA-owned.
 | PAY-01 | Select a mobile number and accept the displayed monthly price | Save one exact number operation and show its payment step; no provider purchase before paid proof |
 | PAY-02 | Close checkout unpaid; reload the wizard | The same operation and reusable payment page remain available; no new subscription or number request |
 | PAY-03 | Return from checkout without a confirmed payment | Explain processing or unpaid status; never show success from the return URL alone |
-| PAY-04 | Receive delayed payment confirmation | While the payment screen is showing, its status is checked every four seconds (a hidden tab is not polled); once UOA confirms payment the number is added without another press, exactly once. A failed completion leaves Finish adding number as the retry; there is no "I've already paid" |
+| PAY-04 | Receive delayed payment confirmation | While the payment screen is showing, any payment that has not settled is checked every four seconds, and a cancellation being processed is asked again on the same interval (a hidden tab is not polled), so the row has no Check status; once UOA confirms payment the number is added without another press, exactly once, and its row reads "Added". A failed completion leaves Finish adding number as the retry; there is no "I've already paid" |
 | PAY-05 | Continue after payment; double-click or retry | Buy the exact accepted number at most once and attach its provider identity to that paid resource |
 | PAY-06 | Price display expires after payment | Honour the frozen accepted terms; do not request payment again or silently change the price |
 | PAY-07 | Number becomes unavailable after payment | Explain cancellation/refund recovery; never substitute another number without a new choice |
@@ -844,6 +866,13 @@ ordinary Vite Admin against the actual API fixture started with
 
 ### Application draft recovery regression
 
+`admin/e2e/clients-sms/evaluation-feedback.mjs` reopens a draft with saved representative names and feedback from a
+missing identity document at 390 and 1280 pixels. Opening reads the existing provider evaluation once: its document
+attributes stay on the document requirement, never on the same-named business inputs. The values and corrected
+feedback survive reload. Changing submitted fields or selected evidence retires the old evaluation's feedback;
+contact-only and no-op saves retain it. The authenticated API regression also verifies that recovery makes no
+provider mutation and cannot restore an old evaluation after the local evidence changes.
+
 `admin/e2e/clients-sms/draft-hardening.mjs` runs in the existing SMS journey
 (including `--recovery-only`) at 390 and 1280 pixels. It holds an accepted
 autosave response across closing/reopening the form, edits again, then reloads
@@ -863,7 +892,7 @@ an operation is claimed or the provider is called. Transport ambiguity never ret
 
 ## Add number, cancellation and Phase 5 journeys
 
-The seamless Add number journey (SEAM cases: tick boxes, Name your numbers,
+The seamless Add number journey (SEAM cases: tick boxes named in place,
 digit search, one payment row per number, the register check, refusals in
 place, one press moves on) and cancelling an application and starting again
 (CANCEL cases) are in

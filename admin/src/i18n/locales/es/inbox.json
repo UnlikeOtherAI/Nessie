@@ -108,6 +108,7 @@
       "auto_top_up_paused": "La recarga automática se ha detenido",
       "unknown": "La facturación del equipo requiere atención"
     },
-    "billingFundingRequest": "Un miembro del equipo pidió al responsable de facturación que revisara los pagos"
+    "billingFundingRequest": "Un miembro del equipo pidió al responsable de facturación que revisara los pagos",
+    "taskDue": "Ha llegado un recordatorio de tarea"
   }
 }

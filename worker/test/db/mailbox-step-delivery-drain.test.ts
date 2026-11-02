@@ -8,7 +8,7 @@ import { maybeContinueParentWorkflow } from '../../src/run/execute/parent-workfl
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
 import { markWorkflowStepRunQueued } from '../../src/run/workflows.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
-import { cleanup, dispatchSeededMail, seedTeam, type Seed } from './mailbox-serialization-fixture.js'
+import { cleanup, dispatchSeededMail, peerIdentity, seedTeam, type Seed } from './mailbox-serialization-fixture.js'
 
 // Mailbox deliveries sent for a plan step or a workflow step. When the target
 // agent is busy the delivery pends, and whichever path finally starts its run
@@ -56,6 +56,7 @@ const queueStepMail = (prisma: PrismaClient, seed: Seed, body: string, link: {
   planId?: string; planStepId?: string; workflowRunId?: string; workflowStepRunId?: string
 }) => prisma.agentMailboxMessage.create({ data: {
   actorId: seed.requesterId, actorType: 'user', body, channelId: seed.channelId, correlationId: randomUUID(),
+  uoaIdentity: peerIdentity(seed, 'requester-one'),
   organizationId: seed.organizationId, subject: body, threadId: seed.threadId, toAgentId: seed.toAgentId,
   visibleAt: new Date(Date.now() - 60_000), ...link,
 } })
@@ -95,7 +96,7 @@ runDatabaseTest('a lone pended workflow step delivery runs linked to its step, a
     input: {}, output: { mailboxMessageId: mail.id, targetAgentId: seed.toAgentId },
     workflowRunId: workflow.runId, workflowStepRunId: workflow.stepRunId,
   })
-  await dispatchSeededMail(prisma, mail)
+  await dispatchSeededMail(prisma, mail, seed)
 
   // Nothing else is pending, so there is no batch: only the step linkage is
   // under test here.
@@ -136,7 +137,7 @@ runDatabaseTest('pended workflow and plan step deliveries each run alone, linked
     input: {}, output: { mailboxMessageId: workflowMail.id, targetAgentId: seed.toAgentId },
     workflowRunId: workflow.runId, workflowStepRunId: workflow.stepRunId,
   })
-  await dispatchSeededMail(prisma, workflowMail)
+  await dispatchSeededMail(prisma, workflowMail, seed)
 
   const chat = await prisma.message.create({ data: {
     content: 'kannst du das kurz zusammenfassen?', role: 'user', threadId: seed.threadId, userId: seed.secondRequesterId,
@@ -154,7 +155,7 @@ runDatabaseTest('pended workflow and plan step deliveries each run alone, linked
   })), 'pended')
 
   const planMail = await queueStepMail(prisma, seed, 'Plan: draft the report', plan)
-  await dispatchSeededMail(prisma, planMail)
+  await dispatchSeededMail(prisma, planMail, seed)
   assert.equal(await prisma.run.count({ where: { agentId: seed.toAgentId, threadId: seed.threadId } }), 1)
 
   const pendings = await prisma.runThreadPendingMessage.findMany({
@@ -222,9 +223,9 @@ runDatabaseTest('a delivery drained after its workflow and plan were cancelled d
     input: {}, output: { mailboxMessageId: workflowMail.id, targetAgentId: seed.toAgentId },
     workflowRunId: workflow.runId, workflowStepRunId: workflow.stepRunId,
   })
-  await dispatchSeededMail(prisma, workflowMail)
+  await dispatchSeededMail(prisma, workflowMail, seed)
   const planMail = await queueStepMail(prisma, seed, 'Plan: draft the report', plan)
-  await dispatchSeededMail(prisma, planMail)
+  await dispatchSeededMail(prisma, planMail, seed)
 
   // Both are cancelled while the deliveries wait behind the busy run.
   await prisma.workflowRun.update({ where: { id: workflow.runId }, data: { finishedAt: new Date(), status: 'cancelled' } })
@@ -265,7 +266,7 @@ runDatabaseTest('a step delivery that claims a free thread links its run the sam
     workflowRunId: workflow.runId, workflowStepRunId: workflow.stepRunId,
   })
   const engineMarked = await prisma.workflowStepRun.findUniqueOrThrow({ where: { id: workflow.stepRunId } })
-  await dispatchSeededMail(prisma, workflowMail)
+  await dispatchSeededMail(prisma, workflowMail, seed)
 
   const workflowJob = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `mailbox:${workflowMail.id}` } })
   const workflowPayload = workflowJob.payload as QueuedRunPayload
@@ -283,7 +284,7 @@ runDatabaseTest('a step delivery that claims a free thread links its run the sam
   // The claimed run finishes; the plan step's mail then claims the free slot.
   await prisma.run.update({ where: { id: workflowPayload.runId }, data: { finishedAt: new Date(), status: 'completed' } })
   const planMail = await queueStepMail(prisma, seed, 'Plan: draft the report', plan)
-  await dispatchSeededMail(prisma, planMail)
+  await dispatchSeededMail(prisma, planMail, seed)
   const planJob = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `mailbox:${planMail.id}` } })
   const planPayload = planJob.payload as QueuedRunPayload
   assert.equal(planPayload.parentPlanId, plan.planId)

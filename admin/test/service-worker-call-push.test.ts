@@ -24,7 +24,7 @@ type NotificationClickResult = {
   completion: Promise<unknown>
 }
 
-const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promise<void>): {
+const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promise<void>, teamPath = ''): {
   activity: string[]
   clickNotification: (data: unknown, action: string) => NotificationClickResult
   dispatchPush: (payload: unknown) => Promise<void>
@@ -47,7 +47,8 @@ const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promis
         return {}
       },
     },
-    location: { href: 'https://app.nessie.example/sw.js', origin: 'https://app.nessie.example' },
+    location: { href: `https://app.nessie.example/sw.js?teamPath=${encodeURIComponent(teamPath)}`,
+      origin: 'https://app.nessie.example' },
     navigator: {},
     registration: {
       getNotifications: async () => notifications.map((notification) => ({
@@ -164,7 +165,16 @@ const callRingData = (recipientUserId: string) => ({
   version: '1',
 })
 
-test('a warm owner accept opens the meeting synchronously before posting the response token', async () => {
+test('team-scoped notifications retain their team path for messages and call acceptance', async () => {
+  const worker = loadWorker(new Map(), undefined, '/design')
+  await worker.setPushUser('user-a')
+  await worker.clickNotification({ recipientUserId: 'user-a', url: '/channels/thread-1?message=2' }, '').completion
+  await worker.clickNotification(callRingData('user-a'), 'accept').completion
+  assert.ok(worker.activity.includes('open:https://app.nessie.example/design/channels/thread-1?message=2'))
+  assert.ok(worker.activity.includes('open:https://app.nessie.example/design/channels/channel-1?acceptCall=call-1'))
+})
+
+test('a warm owner accept opens only the authenticated acceptance doorway before posting the bound response', async () => {
   const worker = loadWorker()
   await worker.setPushUser('user-a')
 
@@ -172,7 +182,7 @@ test('a warm owner accept opens the meeting synchronously before posting the res
 
   assert.equal(click.closed(), true)
   assert.deepEqual(worker.activity, [
-    'open:https://meet.example/call-1',
+    'open:https://app.nessie.example/channels/channel-1?acceptCall=call-1',
     'fetch:https://app.nessie.example/api/calls/call-1/respond',
   ])
   await click.completion

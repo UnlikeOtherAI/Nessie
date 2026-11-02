@@ -2,18 +2,21 @@ import type { FastifyInstance } from 'fastify'
 import {
   agentCoreTokenBudget,
   canReadSpace,
+  CoreDocumentArchivedError,
   ensureAgentDocsSpace,
   readCanonicalAgentCore,
   resolveAgentDocumentProjectId,
   type KnowledgeProvider,
 } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
+import { assertAgentFieldAuthority, AgentEditAuthorityError } from '@nessie/team-admin'
 import { AgentDocumentsResponseSchema } from '@nessie/schemas'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
+import { registerAgentCoreRestoreRoute } from './agent-core-restore.js'
 
 type AgentDocumentRouteDeps = RouteDeps & {
   knowledgeProvider?: KnowledgeProvider
@@ -28,6 +31,7 @@ export const registerAgentDocumentRoutes = (
   app: FastifyInstance,
   deps: AgentDocumentRouteDeps,
 ): void => {
+  registerAgentCoreRestoreRoute(app, deps)
   const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
   const { provider, buildViewer, canReadVersion } = createKnowledgeAccess(deps)
 
@@ -50,6 +54,7 @@ export const registerAgentDocumentRoutes = (
         speakingStyle: true,
         systemManaged: true,
         systemPrompt: true,
+        organizationId: true, ownerUserId: true, todosEnabled: true, visibility: true, teamId: true,
       },
     })
     if (!agent) {
@@ -81,11 +86,15 @@ export const registerAgentDocumentRoutes = (
     // Establish the request's durable inference origin before the provider
     // transaction queues its derived Markdown projection for indexing.
     const viewer = await buildViewer(actorContext)
+    let archived: CoreDocumentArchivedError | undefined
     await migrateLegacyAgentCoreDocuments(prisma, provider, deps.fileService, {
       agentId: agent.id,
       attribution: attributionFromActorContext(actorContext),
       organizationId: actorContext.tenant.organizationId,
       userId: actorContext.actor.actorId,
+    }).catch((error: unknown) => {
+      if (!(error instanceof CoreDocumentArchivedError)) throw error
+      archived = error
     })
     const reference = await prisma.knowledgeSpace.findUnique({
       where: { id: ensured.spaceId }, select: { id: true, name: true },
@@ -102,6 +111,28 @@ export const registerAgentDocumentRoutes = (
     if (!canReadSpace(space, viewer)) {
       return createApiResponse(AgentDocumentsResponseSchema.parse({
         space: { canRead: false },
+      }))
+    }
+
+    if (archived) {
+      if (!archived.sources.every(source => source.document.spaceId === space.id
+        && canReadVersion(viewer, source.document))) {
+        return createApiResponse(AgentDocumentsResponseSchema.parse({ space: { canRead: false } }))
+      }
+      let canRestore = actorContext.actor.actorType === 'user'
+      try {
+        await assertAgentFieldAuthority(prisma, { sourceActor: actorContext,
+          organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId,
+          userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity }, agent, {})
+      } catch (error) {
+        if (!(error instanceof AgentEditAuthorityError)) throw error
+        canRestore = false
+      }
+      return createApiResponse(AgentDocumentsResponseSchema.parse({
+        space: { id: space.id, name: space.name, canRead: true },
+        core: { state: 'restore_required', canRestore, files: archived.archived.map(({ document }) => ({
+          role: document.role, filename: document.title, pageId: document.pageId, versionId: document.versionId,
+        })) },
       }))
     }
 
@@ -139,7 +170,8 @@ export const registerAgentDocumentRoutes = (
           }
         : {}),
       space: {
-        ...reference,
+        id: space.id,
+        name: space.name,
         canRead: true,
       },
     }))

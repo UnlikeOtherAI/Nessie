@@ -31,6 +31,7 @@ type StoredUoaCredential = {
   organizationId: string
   teamId: string
   tokenVersion: number
+  assuranceCredentialId?: string | null
   configUrl: string
   refreshTokenHash: string
   refreshTokenCiphertext: string
@@ -98,7 +99,8 @@ type UoaUpdateManyInput = {
   where: Pick<
     StoredUoaCredential,
     'familyId' | 'generation' | 'lastLocalTokenId' | 'refreshTokenHash'
-  >
+  > & Partial<Pick<StoredUoaCredential, 'subject' | 'organizationId' | 'teamId' | 'tokenVersion'
+    | 'configUrl' | 'assuranceCredentialId' | 'refreshTokenExpiresAt'>>
   data: Partial<Omit<StoredUoaCredential, 'generation'>> & {
     generation?: { increment: number }
   }
@@ -113,6 +115,10 @@ const cloneIntent = (
 ): StoredUoaTeamSwitchIntent => ({ ...intent })
 
 export class FakeRefreshTokenPrisma {
+  readonly team = { findFirst: async ({ where }: { where: {
+    externalOrgId: string; externalTeamId: string; project: { organizationId: string }
+  } }) => where.externalOrgId === UOA_IDENTITY.organizationId && where.externalTeamId === UOA_IDENTITY.teamId
+    && where.project.organizationId === ORGANIZATION_ID ? { id: 'team-1' } : null }
   readonly records = new Map<string, StoredRefreshToken>()
   readonly uoaCredentials = new Map<string, StoredUoaCredential>()
   readonly uoaTeamSwitchIntents = new Map<
@@ -199,6 +205,13 @@ export class FakeRefreshTokenPrisma {
         || record.lastLocalTokenId !== input.where.lastLocalTokenId
         || record.refreshTokenHash !== input.where.refreshTokenHash
       ) return { count: 0 }
+      for (const [key, expected] of Object.entries(input.where)) {
+        if (expected === undefined) continue
+        const actual = record[key as keyof StoredUoaCredential]
+        if (expected instanceof Date) {
+          if (!(actual instanceof Date) || actual.getTime() !== expected.getTime()) return { count: 0 }
+        } else if ((actual ?? null) !== expected) return { count: 0 }
+      }
       Object.assign(record, input.data, {
         generation: record.generation + (input.data.generation?.increment ?? 0),
         updatedAt: new Date(),
@@ -255,7 +268,8 @@ export class FakeRefreshTokenPrisma {
     },
   }
 
-  readonly user = { findFirst: async () => ({ passwordHash: null }) }
+  readonly user = { findFirst: async ({ where }: { where: { id: string; uoaSub: string | null } }) =>
+    where.id === USER_ID && where.uoaSub === UOA_IDENTITY.subject ? { passwordHash: null } : null }
 
   async $transaction<T>(operation: (tx: PrismaClient) => Promise<T>): Promise<T> {
     let release!: () => void
@@ -320,6 +334,7 @@ export const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000010'
 export const SESSION_ID = '00000000-0000-4000-8000-000000000002'
 export const UOA_CONFIG_URL = 'https://api.example.com/api/auth/sso/config'
 export const UOA_IDENTITY = {
+  assuranceCredentialId: undefined,
   organizationId: 'uoa-org',
   subject: 'uoa-user',
   teamId: 'uoa-team',

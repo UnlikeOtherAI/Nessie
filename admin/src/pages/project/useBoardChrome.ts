@@ -1,11 +1,14 @@
 import { useCallback, useMemo } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { useBoardTasks, type BoardTaskRecord } from '../../facades/boards/hooks'
+import { useBoardTasks } from '../../facades/boards/hooks'
+import type { BoardCardDisplayRecord, BoardEpicDisplayRecord } from '@nessie/schemas'
+import { useSavedBoardCards } from '../../facades/boards/card-navigation'
 import { useTaskAssignees, type AssignableUser } from '../../facades/tasks/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   ALL_ASSIGNEES,
   assigneeFilterOptions,
+  boardCardReadState,
   matchesAssigneeFilter,
   parseAssigneeFilter,
   type AssigneeFilter,
@@ -58,14 +61,18 @@ export type BoardChrome = {
   setView: (next: BoardView) => void
   showArchived: boolean
   /** Every ticket on the board, before the assignee and type filters. */
-  tasks: BoardTaskRecord[]
+  tasks: BoardCardDisplayRecord[]
+  epics: BoardEpicDisplayRecord[]
+  isRestored: boolean
+  displayLoading: boolean
+  displayUnavailable: boolean
   tasksQuery: ReturnType<typeof useBoardTasks>
   /** Which kind of ticket is shown: `all`, `none` (untyped) or a type's id. */
   typeFilter: TypeFilter
   /** The board's own types, in its order: what the type filter offers. */
   types: TaskTypeRecord[]
   /** What the board draws: `tasks` narrowed to `assignee` and `typeFilter`. */
-  visibleTasks: BoardTaskRecord[]
+  visibleTasks: BoardCardDisplayRecord[]
   view: BoardView
 }
 
@@ -74,6 +81,8 @@ export const useBoardChrome = (
   boardId: string | undefined,
 ): BoardChrome => {
   const tasksQuery = useBoardTasks(projectId, boardId)
+  const savedCards = useSavedBoardCards(projectId, boardId)
+  const isRestored = tasksQuery.data === undefined && savedCards !== undefined
   const typesQuery = useBoardTaskTypes(projectId, boardId)
   const { data: assignableUsers = [] } = useTaskAssignees()
   const { me } = useAuthSession()
@@ -130,7 +139,8 @@ export const useBoardChrome = (
     [entryState, setSearchParams],
   )
 
-  const tasks = useMemo(() => tasksQuery.data?.tasks ?? [], [tasksQuery.data])
+  const displayed = tasksQuery.data ?? savedCards
+  const tasks = useMemo(() => displayed?.tasks ?? [], [displayed])
 
   const filterOptions = useMemo(
     () => assigneeFilterOptions(tasks, assignableUsers),
@@ -141,6 +151,8 @@ export const useBoardChrome = (
       matchesAssigneeFilter(task, assignee, currentUserId) && matchesTypeFilter(task, typeFilter)),
     [tasks, assignee, currentUserId, typeFilter],
   )
+  const cardReadState = boardCardReadState({ filter: assignee, hasLive: tasksQuery.data !== undefined,
+    hasSaved: savedCards !== undefined, isLoading: tasksQuery.isLoading, isError: tasksQuery.isError })
 
   return {
     assignee,
@@ -153,6 +165,10 @@ export const useBoardChrome = (
     setView,
     showArchived: archived === 'shown',
     tasks,
+    epics: displayed?.epics ?? [],
+    isRestored,
+    displayLoading: cardReadState === 'loading',
+    displayUnavailable: cardReadState === 'unavailable',
     tasksQuery,
     typeFilter,
     types,

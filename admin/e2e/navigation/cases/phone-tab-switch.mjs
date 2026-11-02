@@ -2,7 +2,7 @@
 // swaps its sections in place: it is never a push, never a history entry,
 // and the screen must not move at all (docs/navigation/overview.md §1).
 import { hasPhoneViewport, waitForStackSettled, watchForMotion } from '../lib/freeze.mjs'
-import { clickChannelTab, gotoChannel, selectedChannelTab, shot } from '../lib/page.mjs'
+import { clickChannelTab, gotoChannel, selectedChannelTab, shot, waitForSelectedTab } from '../lib/page.mjs'
 import { createChecks } from '../lib/expect.mjs'
 
 const REGIONS = ['[data-phone-navigation-viewport]', '[data-phone-navigation-layer="current"]']
@@ -30,20 +30,24 @@ export const phoneTabSwitch = {
     const switched = clickChannelTab(page, 'Files')
     const observed = await watchForMotion(page, { selectors: REGIONS, windowMs: WATCH_MS })
     await switched
+    // The menu closes before a cold lazy section finishes loading. Observe the
+    // actual selected tab, then include its committed paint in the motion check.
+    await waitForSelectedTab(page, 'Channel sections', 'Files')
+    const settled = await watchForMotion(page, { selectors: REGIONS, windowMs: WATCH_MS })
 
     checks.equal('ends on Files', await selectedChannelTab(page), 'Files')
     checks.ok(
       'no navigation layer animates on a tab switch',
-      observed.animated.length === 0,
-      observed.animated.join(', '),
+      observed.animated.length === 0 && settled.animated.length === 0,
+      [...observed.animated, ...settled.animated].join(', '),
     )
     for (const [index, selector] of REGIONS.entries()) {
       checks.ok(
         `${selector} does not move`,
-        sameRect(motion.before[index], observed.after[index]),
-        `${JSON.stringify(motion.before[index]?.rect)} → ${JSON.stringify(observed.after[index]?.rect)}`,
+        sameRect(motion.before[index], settled.after[index]),
+        `${JSON.stringify(motion.before[index]?.rect)} → ${JSON.stringify(settled.after[index]?.rect)}`,
       )
-      checks.equal(`${selector} scrollLeft`, observed.after[index]?.scrollLeft ?? null, 0)
+      checks.equal(`${selector} scrollLeft`, settled.after[index]?.scrollLeft ?? null, 0)
     }
 
     frames.push(await shot(page, 'phone-tab-switch', '01-files'))

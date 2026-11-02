@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { getStoredJson, setStoredJson } from '../../../../lib/storage'
 import { BrowserColumnResizeHandle } from '../../../shared/column-browser/ColumnBrowserColumn'
 import { FinderTreeDetail } from './FinderTreeDetail'
+import type { FinderMenus } from './finder-menu-types'
 import { FinderTreeSidebar } from './FinderTreeSidebar'
 import { FinderTreeVirtualDetail } from './FinderTreeVirtualDetail'
 import { ProjectDocumentsMenuPublisher } from './ProjectDocumentsMenuPublisher'
@@ -15,6 +16,8 @@ type FinderTreePaneProps = {
   browseTo: (path: string[]) => void
   createFolderColumnKey: string | null
   createFolderPending: boolean
+  /** The Finder's one menu, for the tree's document and folder rows. */
+  menus?: Pick<FinderMenus, 'rowMenuButton' | 'rowProps'>
   onCancelFolder: () => void
   onCreateSpace?: () => void
   onSubmitFolder: (name: string) => void
@@ -28,6 +31,7 @@ type FinderTreePaneProps = {
   selectedSpaceId?: string
   scopedSpaceId?: string
   documentPane?: ReactNode
+  folderContent?: ReactNode
   /** The Finder's screen header, over the reading pane rather than the tree. */
   header?: ReactNode
   /** The status strip, under the reading pane rather than the tree. */
@@ -68,6 +72,7 @@ export const FinderTreePane = ({
   browseTo,
   createFolderColumnKey,
   createFolderPending,
+  menus,
   onCancelFolder,
   onCreateSpace,
   onSubmitFolder,
@@ -81,6 +86,7 @@ export const FinderTreePane = ({
   selectedSpaceId,
   scopedSpaceId,
   documentPane,
+  folderContent,
   footer,
   header,
   onOpenAgent,
@@ -97,6 +103,7 @@ export const FinderTreePane = ({
           browseTo={browseTo}
           createFolderColumnKey={createFolderColumnKey}
           createFolderPending={createFolderPending}
+          menus={menus}
           onCancelFolder={onCancelFolder}
           onOpenDocument={onOpenDocument}
           onSubmitFolder={onSubmitFolder}
@@ -114,6 +121,7 @@ export const FinderTreePane = ({
             browseTo={browseTo}
             createFolderColumnKey={createFolderColumnKey}
             createFolderPending={createFolderPending}
+            menus={menus}
             onCancelFolder={onCancelFolder}
             onCreateSpace={onCreateSpace}
             onSubmitFolder={onSubmitFolder}
@@ -147,6 +155,9 @@ export const FinderTreePane = ({
         <div className="min-h-0 flex-1">
           <FinderTreeDetail
             documentPane={documentPane}
+            folderContent={!pagesQuery.isLoading && !pagesQuery.isError ? folderContent : undefined}
+            empty={Boolean(selectedSpaceId) && !pagesQuery.isLoading && !pagesQuery.isError
+              && rowsIn(null).length === 0}
             virtualContent={virtualListing ? <FinderTreeVirtualDetail {...virtualListing} /> : undefined}
           />
         </div>

@@ -9,6 +9,8 @@ import { recordAuthSession } from './auth-session-registry.js'
 import { LOCAL_AUTH_PROVIDER_ID } from './auth.js'
 import { loadLocalSessionScope } from './local-session-scope.js'
 import { nextPushRegistrationGeneration } from './push-registration-generation.js'
+import { assertUoaSessionAdmission, UoaSessionAdmissionError } from './uoa-session-admission.js'
+import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
 /** Build fresh or renewed access sessions from authoritative local context. */
 export const createSessionIssuers = (input: {
@@ -16,6 +18,7 @@ export const createSessionIssuers = (input: {
   defaultProviderType: SessionTokenClaims['providerType']
   prisma: PrismaClient
   tokenTtlSeconds: number
+  authorizeUoaRequest?: typeof authorizeUoaRequest
 }) => {
   const buildLocalSession = async (
     userId: string,
@@ -31,12 +34,15 @@ export const createSessionIssuers = (input: {
       userAgent?: string | null
     },
   ) => {
+    if ((provider?.providerType ?? input.defaultProviderType) === 'uoa') {
+      throw new UoaSessionAdmissionError('refused')
+    }
     const { sessionId, uoaIdentity, userAgent } = options ?? {}
     const scope = await loadLocalSessionScope(input.prisma, userId)
     const resolvedRoles = roles.length > 0 ? roles : [scope.role]
 
     const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
-    const issued = issueSessionToken(
+    const issued = (await issueSessionToken(
       {
         sub: userId,
         org: scope.organizationId,
@@ -52,7 +58,7 @@ export const createSessionIssuers = (input: {
       input.authSecret,
       input.tokenTtlSeconds,
       sessionId,
-    )
+    ))
     // The AuthSession row makes this sid revocable (workstream 1e): upsert,
     // since a refresh rotation reissues the same sid.
     await recordAuthSession(input.prisma, {
@@ -75,20 +81,39 @@ export const createSessionIssuers = (input: {
     userAgent?: string | null
     userId: string
   }) => {
+    const admittedRole = await assertUoaSessionAdmission(input.prisma, session, input.authorizeUoaRequest)
     // Stamp the current revocation generation so a logout that happened between
     // this issue and the next request invalidates the token immediately.
     const user = await input.prisma.user.findUnique({
       where: { id: session.userId },
-      select: { tokenVersion: true },
+      select: { tokenVersion: true, uoaSub: true },
     })
+    if (!user || (session.providerType === 'uoa' && (!user.uoaSub
+      || user.uoaSub !== session.uoaIdentity?.subject))
+      || session.providerType !== 'uoa' && (user.uoaSub || session.uoaIdentity)) throw new UoaSessionAdmissionError('refused')
     const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
-    const issued = issueSessionToken(
+    let ttlSeconds = input.tokenTtlSeconds
+    const custodyId = session.uoaIdentity?.assuranceCredentialId
+    if (custodyId) {
+      const custody = await input.prisma.uoaAssuranceCredential.findUnique({
+        where: { id: custodyId }, select: { expiresAt: true, revokedAt: true, subject: true,
+          organizationId: true, teamId: true, tokenVersion: true },
+      })
+      if (!session.uoaIdentity || !custody || custody.revokedAt
+        || custody.subject !== session.uoaIdentity.subject
+        || custody.organizationId !== session.uoaIdentity.organizationId
+        || custody.teamId !== session.uoaIdentity.teamId
+        || custody.tokenVersion !== session.uoaIdentity.tokenVersion) throw new UoaSessionAdmissionError('refused')
+      ttlSeconds = Math.min(ttlSeconds, Math.floor((custody.expiresAt.getTime() - Date.now()) / 1000))
+      if (ttlSeconds <= 0) throw new UoaSessionAdmissionError('refused')
+    }
+    const issued = (await issueSessionToken(
       {
         sub: session.userId,
         org: session.organizationId,
         proj: session.projectId,
         team: session.teamId,
-        roles: session.roles,
+        roles: admittedRole ? [admittedRole] : session.roles,
         providerId: session.providerId,
         providerType: session.providerType,
         tv: user?.tokenVersion ?? 0,
@@ -96,9 +121,9 @@ export const createSessionIssuers = (input: {
         ...(session.uoaIdentity ? { uoaIdentity: session.uoaIdentity } : {}),
       },
       input.authSecret,
-      input.tokenTtlSeconds,
+      ttlSeconds,
       session.sessionId,
-    )
+    ))
     // Same registry write as buildLocalSession — both issuance funnels record
     // the sid they mint so DELETE /sessions and password change can revoke it.
     await recordAuthSession(input.prisma, {

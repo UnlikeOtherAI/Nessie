@@ -5,6 +5,7 @@ import { UoaRefreshBindingError } from './refresh-token-uoa.js'
 import {
   confirmUoaDirectServiceAccess,
   UoaBillingError,
+  type UoaBillingClientDeps,
 } from './uoa-billing-client.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
 import { syncUoaProductAccountLinks } from './integrations.js'
@@ -30,7 +31,7 @@ const mapDirectAccessFailure = (error: UoaBillingError): never => {
     throw new UoaTeamSwitchError(
       'TEAM_NOT_AVAILABLE',
       'UnlikeOtherAI did not confirm Nessie access in the target team.',
-      true,
+      false,
     )
   }
   if (
@@ -40,7 +41,7 @@ const mapDirectAccessFailure = (error: UoaBillingError): never => {
     throw new UoaTeamSwitchError(
       'INTERACTION_REQUIRED',
       'UnlikeOtherAI requires an interactive sign-in for this team.',
-      true,
+      false,
     )
   }
   throw new UoaSessionRefreshError(
@@ -49,12 +50,13 @@ const mapDirectAccessFailure = (error: UoaBillingError): never => {
   )
 }
 
-/** Confirm exact target entitlement before presenting the source credential. */
+/** Confirm product service access only with the exact verified target proof. */
 export const confirmUoaTeamSwitchAccess = async (
   input: {
     sourceIdentity: UoaSessionIdentity
     target: UoaTeamSwitchTarget
   },
+  deps: UoaBillingClientDeps = {},
 ): Promise<void> => {
   if (input.sourceIdentity.tokenVersion === null) {
     throw new UoaRefreshBindingError(
@@ -66,8 +68,9 @@ export const confirmUoaTeamSwitchAccess = async (
       organizationId: input.target.organizationId,
       teamId: input.target.teamId,
       tokenVersion: input.sourceIdentity.tokenVersion,
+      assuranceCredentialId: input.sourceIdentity.assuranceCredentialId,
       userId: input.sourceIdentity.subject,
-    })
+    }, deps)
   } catch (error) {
     if (error instanceof UoaBillingError) return mapDirectAccessFailure(error)
     throw error
@@ -75,14 +78,9 @@ export const confirmUoaTeamSwitchAccess = async (
 }
 
 /**
- * Idempotently materialize the local org/project/team for the team UOA
- * itself proved in an authenticated response, so the session binding can then
- * resolve it. Two callers, one implementation: an explicit switch (through
- * `materializeUoaTeamSwitch`, which first pins the response to the
- * requested target) and an ordinary refresh whose successor carries a drifted
- * team — adopting that drift has to land somewhere real or fail closed,
- * exactly as a switch does. This deliberately runs after UOA returns so role
- * mapping uses the authoritative claims rather than fabricated source data.
+ * Materialize only the exact team UOA proved through an explicit supported
+ * switch or a new authorized team/invitation flow. Ordinary refresh cannot
+ * adopt scope drift; proof-bearing target changes require fresh authorization.
  */
 export type MaterializeUoaTeamInput = {
   identity: UoaSessionExchange['identity']
@@ -157,8 +155,8 @@ export const materializeUoaTeam = async (
       false,
     )
   }
-  // Organizations map 1:1 to UOA organisations, so a cross-org switch or an
-  // adopted drift can land in an Organization this user has never signed into
+  // Organizations map 1:1 to UOA organisations. An explicit legacy switch
+  // can enter an Organization this user has never signed into
   // interactively — its first-party account links (which the binding advance
   // requires) do not exist yet. Run the same link sync a login runs, scoped to
   // the resolved org. Retryable on failure: the rotation has not consumed
@@ -182,7 +180,7 @@ export const materializeUoaTeam = async (
   // Nessie's own agents — the Personal Assistant and the global tier — are
   // ensured per person at login, and this can be a person's first entry into
   // an organisation with no login coming: a switch into a team or
-  // organisation they just created, an accepted invitation, an adopted drift.
+  // organisation they just created, or an accepted invitation.
   // The organisation they land in must have its assistant and its Agent
   // Designer at once, not after their next sign-in. Best-effort, reported —
   // see `attemptSystemAgentsBootstrap`.

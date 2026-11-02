@@ -44,6 +44,7 @@ export const topUpComments = async (
   const newest = await http.json<{ comments?: JiraComment[] }>({
     url: `${apiBase(cloudId)}/issue/${issue.id}/comment?orderBy=-created&maxResults=100`,
     allowedHosts: JIRA_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: authHeaders(ctx),
   })
   const byId = new Map((embedded.comments ?? []).map((comment) => [comment.id, comment]))
@@ -66,6 +67,7 @@ export const createJiraComment = async (
     url: `${apiBase(cloudId)}/issue/${encodeURIComponent(item.externalKey)}/comment`,
     method: 'POST',
     allowedHosts: JIRA_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: authHeaders(ctx),
     body: JSON.stringify({ body: markdownToAdf(body) }),
   })
@@ -87,6 +89,7 @@ const issueIdOfComment = async (
     url: `${apiBase(cloudId)}/comment/list`,
     method: 'POST',
     allowedHosts: JIRA_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: authHeaders(ctx),
     body: JSON.stringify({ ids: [Number(commentId)] }),
   })
@@ -110,6 +113,7 @@ export const updateJiraComment = async (
     url: `${apiBase(cloudId)}/issue/${issueId}/comment/${encodeURIComponent(comment.externalId)}`,
     method: 'PUT',
     allowedHosts: JIRA_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: authHeaders(ctx),
     body: JSON.stringify({ body: markdownToAdf(body) }),
   })
@@ -128,6 +132,7 @@ export const deleteJiraComment = async (
     url: `${apiBase(cloudId)}/issue/${issueId}/comment/${encodeURIComponent(comment.externalId)}`,
     method: 'DELETE',
     allowedHosts: JIRA_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: authHeaders(ctx),
   })
 }
@@ -153,6 +158,7 @@ export const fetchJiraAsset = async (
   url.searchParams.set('redirect', 'false')
   try {
     const response = await http.stream({
+      assertCurrent: ctx.assertCurrent, signal: ctx.signal,
       url: url.toString(),
       allowedHosts: JIRA_ASSET_HOSTS,
       headers: { authorization: `Bearer ${ctx.credential.accessToken}` },

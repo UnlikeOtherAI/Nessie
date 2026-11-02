@@ -1,9 +1,10 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { readTeamContentContext } from '../../lib/team-content-context'
 import i18n from '../../i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import {
   useCreateWorkflowTemplate,
   useUpdateWorkflowTemplate,
@@ -12,7 +13,7 @@ import {
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import {
   CANVAS_NODE_INSERT_OFFSET,
   CANVAS_NODE_INSERT_STEPS,
@@ -60,7 +61,7 @@ export const useWorkflowGraphIo = ({
   setWorkflowName,
 }: UseWorkflowGraphIoInput) => {
   const contentContext = useRef(readTeamContentContext()).current
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const queryClient = useQueryClient()
   const location = useLocation()
@@ -95,7 +96,6 @@ export const useWorkflowGraphIo = ({
   // validation error doesn't turn into a request loop; manual save always retries.
   const lastFailedSignatureRef = useRef<string | null>(null)
 
-  const [autoSaveDraft, setAutoSaveDraft] = useState(true)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -356,7 +356,9 @@ export const useWorkflowGraphIo = ({
   }, [saveMessage])
 
   useEffect(() => {
-    if (!autoSaveDraft || isDraggingNode) {
+    // A workflow always saves as it changes (a new one into its local draft
+    // until Create); only a drag in progress waits for the drop.
+    if (isDraggingNode) {
       return
     }
 
@@ -410,7 +412,6 @@ export const useWorkflowGraphIo = ({
     }
   }, [
     contentContext,
-    autoSaveDraft,
     connections,
     hasUnsavedChanges,
     isDraggingNode,
@@ -441,8 +442,6 @@ export const useWorkflowGraphIo = ({
   )
 
   return {
-    autoSaveDraft,
-    setAutoSaveDraft,
     keepMyWorkflow,
     takeTheirWorkflow,
     versionConflict,

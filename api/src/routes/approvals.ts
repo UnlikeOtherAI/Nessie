@@ -11,6 +11,7 @@ import {
   resolveApprovalRequest,
 } from '../services/approvals.js'
 import type { RouteDeps } from './types.js'
+import { applyPreparedDeepCrmDisplay, projectDeepCrmApprovalDisplays } from '../services/deepcrm-approval-display.js'
 
 /**
  * Keyed by the service's own error union (`Extract<...>['error']`) rather
@@ -69,7 +70,8 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
       limit: query['limit'] ? parseInt(query['limit'], 10) : undefined,
     })
 
-    return { data: ApprovalRequestRecordSchema.array().parse(result.data), meta: result.meta }
+    return { data: await projectDeepCrmApprovalDisplays(prisma,
+      ApprovalRequestRecordSchema.array().parse(result.data), actorContext, deps), meta: result.meta }
   })
 
   app.get('/api/approvals/pending/count', async (request, reply) => {
@@ -93,7 +95,8 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
       return reply
     }
 
-    return createApiResponse(ApprovalRequestRecordSchema.parse(approval))
+    return createApiResponse((await projectDeepCrmApprovalDisplays(prisma,
+      [ApprovalRequestRecordSchema.parse(approval)], actorContext, deps))[0])
   })
 
   app.post('/api/approvals/:approvalId/resolve', async (request, reply) => {
@@ -105,12 +108,21 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const body = parseInput(ResolveApprovalBodySchema, request.body, reply)
     if (!body) return reply
 
+    const before = await getApprovalRequest(prisma, approvalId, actorContext)
+    if (!before) {
+      sendApiError(reply, 404, 'NOT_FOUND', 'Approval request not found')
+      return reply
+    }
+    const display = ApprovalRequestRecordSchema.parse((await projectDeepCrmApprovalDisplays(prisma,
+      [ApprovalRequestRecordSchema.parse(before)], actorContext, deps))[0])
+
     const result = await resolveApprovalRequest(
       prisma,
       approvalId,
       actorContext,
       body.resolution,
       body.note,
+      deps.humanAuthority,
     )
 
     if (!result) {
@@ -150,6 +162,7 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
       },
     )
 
-    return createApiResponse(ApprovalRequestRecordSchema.parse(result.approval))
+    const resolved = ApprovalRequestRecordSchema.parse(result.approval)
+    return createApiResponse(applyPreparedDeepCrmDisplay(resolved, display))
   })
 }

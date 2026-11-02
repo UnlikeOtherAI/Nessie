@@ -1,5 +1,6 @@
 import { AuthSessionApiError, type AuthSessionState, type SessionPayload } from '@nessie/client-core'
-import { claimPendingExternalAuth, clearPendingExternalAuthMatching } from './pkce'
+import { claimPendingExternalAuth, clearPendingExternalAuthMatching,
+  clearTeamAuthorizationRetry, readPendingExternalAuth, rememberTeamAuthorizationRetry } from './pkce'
 import type {
   ExternalAuthCallbackEnvelope,
 } from './external-auth-callback'
@@ -29,9 +30,11 @@ export type ExternalAuthRecoveryExchange = (
     codeVerifier: string
     providerId: string
     redirectUri: string
+    organizationId?: string
     theme?: string
   },
   expectedTeam: { organizationId: string; teamId: string },
+  sourceUserId: string,
 ) => Promise<SessionPayload>
 
 /**
@@ -44,6 +47,7 @@ type ExternalAuthExchange = (input: {
   codeVerifier: string
   providerId: string
   redirectUri: string
+  organizationId?: string
   theme?: string
 }) => Promise<void>
 
@@ -93,8 +97,16 @@ export const completeExternalAuthCallback = async (input: {
     }
   }
 
-  const finish = <T extends ExternalAuthCompletionResult>(result: T): T => {
-    clearPendingExternalAuthMatching(claim.pending.state)
+  const finish = (result: ExternalAuthCompletionResult): ExternalAuthCompletionResult => {
+    // The provider/restore await may outlive a deliberate replacement launch.
+    // Only the still-owned state may publish terminal cleanup or retry intent.
+    if (!clearPendingExternalAuthMatching(claim.pending.state)) {
+      return { claimed: false, messageKey: 'verificationFailed', outcome: 'state-mismatch', returnPath: failurePath }
+    }
+    if (claim.pending.targetTeam) {
+      if (result.outcome === 'completed') clearTeamAuthorizationRetry(claim.pending)
+      else rememberTeamAuthorizationRetry(claim.pending)
+    }
     return result
   }
 
@@ -118,7 +130,8 @@ export const completeExternalAuthCallback = async (input: {
     codeVerifier: pending.codeVerifier,
     providerId: pending.providerId,
     redirectUri,
-    ...(pending.theme ? { theme: pending.theme } : {}),
+    ...(pending.organizationId ? { organizationId: pending.organizationId } : {}),
+    ...(pending.theme && !pending.ssoIntent ? { theme: pending.theme } : {}),
   }
 
   try {
@@ -126,12 +139,15 @@ export const completeExternalAuthCallback = async (input: {
       // Restoration owns the source session proof. Never turn a targeted
       // callback into an ordinary login while that proof is still loading or
       // after it has resolved unauthenticated.
-      if (await input.waitForSessionReady() !== 'authenticated') {
+      if (!pending.sourceUserId || await input.waitForSessionReady() !== 'authenticated') {
         return finish({
           claimed: true, messageKey: 'failed', outcome: 'failed', returnPath: failurePath,
         })
       }
-      await input.recoveryExchange(exchangeInput, pending.targetTeam)
+      if (readPendingExternalAuth()?.state !== pending.state) {
+        return finish({ claimed: true, messageKey: 'failed', outcome: 'failed', returnPath: failurePath })
+      }
+      await input.recoveryExchange(exchangeInput, pending.targetTeam, pending.sourceUserId)
     } else if (pending.addAccount) {
       await input.addAccount(exchangeInput)
     } else {

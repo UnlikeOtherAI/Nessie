@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -114,7 +115,9 @@ const withApp = async (
   try {
     await cleanup(prisma)
     await seed(prisma)
-    registerAgentsPinnedRoutes(app, { prisma, requireActorContext: () => actor } as unknown as Parameters<
+    registerAgentsPinnedRoutes(app, {
+      prisma, personDisplays: createLivePersonDisplayResolver(), requireActorContext: () => actor,
+    } as unknown as Parameters<
       typeof registerAgentsPinnedRoutes
     >[1])
     await run(async (url) => {

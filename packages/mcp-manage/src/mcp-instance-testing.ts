@@ -1,3 +1,5 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { canAccessInstanceScope, canManageInstanceScope, resolveMcpUserAccess } from './mcp-user-access.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { preparePurposeCandidate, purposeCatalogueRevision } from '@nessie/runtime'
 
@@ -19,6 +21,7 @@ import {
 } from './mcp-instance-probe.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 import { projectMcpToolDescriptors } from './mcp-tool-registry-projection.js'
+import { invalidateChangedAppCapabilities } from './apps/app-curation-invalidation.js'
 import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import { assertCatalogLifecycleIsUserManaged } from './managed-products.js'
 import {
@@ -38,6 +41,7 @@ import {
  * secret.
  */
 export type ProbeOptions = {
+  sourceActor?: AuthorizedActionContext
   managerFactory?: ManagerFactory
   secretResolver?: SecretResolver
   /**
@@ -48,11 +52,32 @@ export type ProbeOptions = {
    * probe runs with their own token.
    */
   probeUserId: string
+  /** Admitted selected team; absence retains the existing credential chain. */
+  probeTeamId?: string
+  /** Callback-owned original authority, checked under the same lifecycle/registry write locks. */
+  authorizeWrite?: (tx: Prisma.TransactionClient) => Promise<void>
   /** OAuth callback preconditions; absent for ordinary manual probes. */
   expectedCredentialRef?: string
   expectedTransportUrl?: string
   /** Test seam beneath a first-party provider's one sender. */
   firstPartyHttp?: FirstPartyHttpOptions
+}
+
+const consumeProbeSource = async (db: PrismaClient | Prisma.TransactionClient,
+  organizationId: string, instanceId: string, options: ProbeOptions, write = false): Promise<void> => {
+  const source = options.sourceActor
+  if (!source) return
+  const userId = source.actor.actorType === 'user' ? source.actor.actorId : source.actionContext.effectiveUserId
+  const teamId = source.tenant.teamId ?? source.actionContext.teamId
+  const refuse = (): never => { throw Object.assign(new Error('Your team access has changed.'),
+    { statusCode: 403, authorityStatus: 'denied' }) }
+  if (source.tenant.organizationId !== organizationId || userId !== options.probeUserId
+    || !teamId || teamId !== options.probeTeamId) refuse()
+  const access = await resolveMcpUserAccess(db as PrismaClient, organizationId, options.probeUserId,
+    teamId, undefined, source)
+  const instance = await db.mcpServerInstance.findFirst({ where: { id: instanceId, organizationId } })
+  if (!instance || !(write ? canManageInstanceScope : canAccessInstanceScope)(access,
+    options.probeUserId, instance.scopeType, instance.scopeId)) refuse()
 }
 
 const defaultSecretResolver = new EnvSecretResolver()
@@ -100,10 +125,13 @@ const resolveProbeCredentialRef = async (
   organizationId: string,
   instance: McpInstanceRow,
   probeUserId: string,
+  probeTeamId?: string,
 ): Promise<string | null> =>
   resolveCredentialRef(prisma, instance.id, {
     userId: probeUserId,
+    teamId: probeTeamId,
     organizationId,
+    expectedInstanceScope: { scopeType: instance.scopeType, scopeId: instance.scopeId },
   })
 
 /**
@@ -124,6 +152,7 @@ export const healthcheckInstance = async (
     )
   }
   await assertCatalogLifecycleIsUserManaged(prisma, instance.catalogEntryId)
+  await consumeProbeSource(prisma, organizationId, id, options)
   const catalogEntry = await getCatalogEntry(prisma, organizationId, instance.catalogEntryId)
   if (!catalogEntry) {
     throw new McpInstanceError(
@@ -137,8 +166,10 @@ export const healthcheckInstance = async (
     organizationId,
     instance,
     options.probeUserId,
+    options.probeTeamId,
   )
   const probe = await probeBinding({ ...instance, credentialRef }, catalogEntry, options)
+  await consumeProbeSource(prisma, organizationId, id, options)
   return {
     healthy: probe.ok,
     latencyMs: probe.latencyMs,
@@ -212,7 +243,7 @@ export const testInstance = async (
     }
     ensureAuthConfigMatchesMethod(catalogEntry.authMethod, catalogEntry.authConfig)
     const credentialRef = await resolveProbeCredentialRef(
-      tx, organizationId, instance, options.probeUserId,
+      tx, organizationId, instance, options.probeUserId, options.probeTeamId,
     )
     const endpoint = resolveInstanceTransport(instance, catalogEntry)
     // Updated timestamps catch reseed and other connection/catalog mutations
@@ -236,7 +267,11 @@ export const testInstance = async (
 
   // Capture one coherent connection binding while reseed is excluded. Never
   // hold the database lock while resolving a secret or opening the network.
-  const binding = await prisma.$transaction(lockedBinding)
+  const binding = await prisma.$transaction(async tx => {
+    await options.authorizeWrite?.(tx)
+    await consumeProbeSource(tx, organizationId, id, options, true)
+    return lockedBinding(tx)
+  })
   if (binding.instance.catalogEntryId !== candidate.catalogEntryId) {
     await assertCatalogLifecycleIsUserManaged(prisma, binding.instance.catalogEntryId)
   }
@@ -253,6 +288,8 @@ export const testInstance = async (
   const now = new Date()
 
   const updated = await prisma.$transaction(async (tx) => {
+    await options.authorizeWrite?.(tx)
+    await consumeProbeSource(tx, organizationId, id, options, true)
     const live = await lockedBinding(tx)
     if (live.signature !== binding.signature) {
       throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
@@ -288,6 +325,9 @@ export const testInstance = async (
         organizationId, instance: live.instance, descriptors: probe.descriptors ?? [],
       })
     }
+    await invalidateChangedAppCapabilities(tx, live.instance.catalogEntryId, {
+      descriptors: probe.descriptors ?? [], resources: null, prompts: null,
+    })
     return result
   })
   if (!probe.ok) {

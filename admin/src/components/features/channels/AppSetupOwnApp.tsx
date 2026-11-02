@@ -1,8 +1,11 @@
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import type { AppConnectionFailureCode, AppSetupCardPresenter } from '@nessie/schemas'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../shared/CopyField'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 
 /**
  * The parts of an app connection card that an app with its own sign-in client
@@ -47,59 +50,68 @@ export const AppSetupOwnAppForm = ({
   pending: boolean
 }) => {
   const { t } = useTranslation('channels')
+  const { t: commonT } = useTranslation('common')
   const idField = useId()
   const secretField = useId()
-  const noteId = useId()
   const [clientId, setClientId] = useState('')
   const [clientSecret, setClientSecret] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<{ clientId?: string; clientSecret?: string }>({})
+
+  useTranscriptRowRetention(Boolean(clientId || clientSecret) || pending)
 
   return (
     <form
       className="mt-3 grid gap-2"
       data-testid="app-setup-own-app"
+      noValidate
       onClick={(event) => event.stopPropagation()}
       onSubmit={(event) => {
         event.preventDefault()
         event.stopPropagation()
+        const errors = {
+          ...(!clientId.trim() ? { clientId: commonT('required') } : {}),
+          ...(!clientSecret.trim() ? { clientSecret: commonT('required') } : {}),
+        }
+        setFieldErrors(errors)
+        if (Object.keys(errors).length) return
         const client = { clientId: clientId.trim(), clientSecret: clientSecret.trim() }
         // The secret leaves this component with the request and is not kept.
         setClientSecret('')
         onSubmit(client)
       }}
     >
-      <label className="grid gap-1 text-sm text-[color:var(--tx2)]" htmlFor={idField}>
-        {t('child.appSetup.ownApp.clientId')}
-        <input
+      <FormField error={fieldErrors.clientId} id={idField} label={t('child.appSetup.ownApp.clientId')} required>
+        <Input
           autoComplete="off"
-          className="admin-input"
           disabled={pending}
           id={idField}
-          onChange={(event) => setClientId(event.target.value)}
+          onChange={(event) => {
+            setFieldErrors((current) => ({ ...current, clientId: undefined }))
+            setClientId(event.target.value)
+          }}
           required
           value={clientId}
         />
-      </label>
-      <label className="grid gap-1 text-sm text-[color:var(--tx2)]" htmlFor={secretField}>
-        {t('child.appSetup.ownApp.clientSecret')}
-        <input
-          aria-describedby={noteId}
+      </FormField>
+      <FormField error={fieldErrors.clientSecret} help={t('child.appSetup.ownApp.secretNote', { name: agentName })}
+        id={secretField} label={t('child.appSetup.ownApp.clientSecret')} required>
+        <Input
           autoComplete="off"
-          className="admin-input"
           disabled={pending}
           id={secretField}
-          onChange={(event) => setClientSecret(event.target.value)}
+          onChange={(event) => {
+            setFieldErrors((current) => ({ ...current, clientSecret: undefined }))
+            setClientSecret(event.target.value)
+          }}
           required
           type="password"
           value={clientSecret}
         />
-      </label>
-      <p className="text-xs text-[color:var(--tx3)]" id={noteId}>
-        {t('child.appSetup.ownApp.secretNote', { name: agentName })}
-      </p>
+      </FormField>
       <div>
         <button
           className="admin-button admin-button-primary"
-          disabled={pending || !clientId.trim() || !clientSecret.trim()}
+          disabled={pending}
           type="submit"
         >
           {t(pending ? 'child.appSetup.ownApp.saving' : 'child.appSetup.ownApp.save')}

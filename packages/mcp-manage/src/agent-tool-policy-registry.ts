@@ -1,10 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { AGENT_TOOL_POLICY_BATCH_LIMIT, type AgentToolPolicyTarget } from '@nessie/schemas'
 import {
-  fingerprintMcpToolDescriptor,
   MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY,
-  mcpToolDescriptorAnnotationsFromMetadata,
 } from './index.js'
+import { mcpRegistryDescriptorName, mcpRegistryDescriptorFingerprint } from './mcp-registry-descriptor.js'
 
 import {
   AGENT_TOOL_POLICY_ERROR_CODES,
@@ -150,23 +149,6 @@ const sameManagedProductTeam = (
   b: ManagedProductTeam | null,
 ): boolean => a?.productSlug === b?.productSlug && a?.teamId === b?.teamId
 
-const stringRecord = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : {}
-
-/** Mirrors the worker's persisted-registry descriptor name resolution. */
-const mcpDescriptorName = (entry: McpAgentGrantDescriptor): string | null => {
-  const configuredName = stringRecord(entry.transportConfig).toolName
-  if (typeof configuredName === 'string' && configuredName.length > 0) {
-    return configuredName
-  }
-  const separator = entry.toolId.lastIndexOf(':')
-  return separator >= 0 && separator < entry.toolId.length - 1
-    ? entry.toolId.slice(separator + 1)
-    : null
-}
-
 /**
  * Keep protected MCP policy and its descriptor-bound agent grant in one
  * transaction. The caller already holds the per-agent policy advisory lock.
@@ -203,7 +185,7 @@ export const synchronizeMcpAgentGrant = async (
     return
   }
 
-  const name = mcpDescriptorName(entry)
+  const name = mcpRegistryDescriptorName(entry)
   if (!name) {
     throw new AgentToolPolicyError(
       AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND,
@@ -211,13 +193,7 @@ export const synchronizeMcpAgentGrant = async (
     )
   }
   const config = {
-    [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: fingerprintMcpToolDescriptor({
-      annotations: mcpToolDescriptorAnnotationsFromMetadata(entry.metadata),
-      description: entry.description,
-      inputSchema: entry.inputSchema,
-      name,
-      outputSchema: entry.outputSchema,
-    }),
+    [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: mcpRegistryDescriptorFingerprint(entry, name),
   }
   // ToolGrant has no natural Prisma compound key for an agent override. The
   // already-held per-agent advisory lock makes update-then-create an upsert for
@@ -439,7 +415,7 @@ export type AgentToolPolicyBatchInput = AgentToolPolicyActor & {
  * `details.toolRegistryEntryId` and nothing is written.
  */
 export const setAgentToolPoliciesForRegistryEntries = async (
-  prisma: PrismaClient,
+  prisma: RegistryDb,
   input: AgentToolPolicyBatchInput,
 ): Promise<AgentToolPolicyTarget> => {
   const ids = input.entries.map((entry) => entry.toolRegistryEntryId)
@@ -469,7 +445,7 @@ export const setAgentToolPoliciesForRegistryEntries = async (
   const lockOrder = [...locks.values()].sort((a, b) =>
     a.productSlug.localeCompare(b.productSlug) || a.teamId.localeCompare(b.teamId))
 
-  return prisma.$transaction(async (tx) => {
+  const apply = async (tx: Prisma.TransactionClient) => {
     for (const lock of lockOrder) {
       await acquireProductTransitionLock(tx, {
         organizationId: input.organizationId,
@@ -494,5 +470,6 @@ export const setAgentToolPoliciesForRegistryEntries = async (
         return next
       },
     })
-  })
+  }
+  return '$transaction' in prisma ? prisma.$transaction(apply) : apply(prisma)
 }

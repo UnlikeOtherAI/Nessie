@@ -30,6 +30,8 @@ import { runTypeProofs } from './types-run.mjs'
  */
 
 const SHOTS = process.env.NESSIE_TASK_DIALOG_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/task-dialog')
+const captureBaseline = process.argv.includes('--before')
+const validationOnly = process.argv.includes('--validation-only')
 const shot = (name) => resolve(SHOTS, name)
 
 // A 320×180 gradient PNG, so a resolved description image is visibly an image.
@@ -131,7 +133,7 @@ const routeBytes = async (context) => {
       await route.fulfill({
         body: JSON.stringify({ data: {
           createdAt: new Date().toISOString(), filename: 'notes.txt', id, kind: 'file', mime: 'text/plain',
-          organizationId: '10000000-0000-4000-8000-000000000001', sizeBytes: '12',
+          organizationId: '10000000-0000-4000-8000-000000000001', sizeBytes: '12', hasThumbnail: false,
         } }),
         contentType: 'application/json',
         status: 201,
@@ -276,14 +278,40 @@ const assertDetails = async (page) => {
   return dialog
 }
 
-const admin = await startAdmin()
+const admin = captureBaseline ? null : await startAdmin()
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
-  await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
+  if (!validationOnly) await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
     failNextDocument: () => { uploads.documentFail = true } })
   const desktop = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
   await routeBytes(desktop)
+
+  // Blank creation is a submit-time validation state. The same fixture runs
+  // against a base checkout with --before and writes a matched screenshot.
+  for (const width of [1280, 390]) {
+    const phoneWidth = width === 390
+    const context = phoneWidth
+      ? await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width } })
+      : desktop
+    if (phoneWidth) await routeBytes(context)
+    const page = await open(context, 'scenario=create')
+    await page.setViewportSize({ height: phoneWidth ? 844 : 900, width })
+    const dialog = page.getByRole('dialog', { name: 'New task' })
+    if (!captureBaseline) await dialog.getByRole('button', { name: 'Create task', exact: true }).click()
+    if (!captureBaseline) {
+      await dialog.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).waitFor()
+      assert.equal(await dialog.getByRole('textbox', { name: 'Title' }).getAttribute('aria-invalid'), 'true')
+      assert.equal((await calls(page)).some((call) => call.method === 'POST' && call.path === '/api/tasks'), false)
+    }
+    await page.screenshot({ animations: 'disabled', fullPage: true,
+      path: shot(`create-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
+    await page.close()
+    if (phoneWidth) await context.close()
+  }
+  if (validationOnly) {
+    await desktop.close()
+  } else {
 
   // 01 — the details layout, in the dark default and in daylight.
   for (const [theme, name] of [[null, '01-details-desktop.png'], ['daylight', '01-details-desktop-light.png']]) {
@@ -338,13 +366,18 @@ try {
     await settled(page)
     await page.screenshot({ path: shot('02-description-editing.png') })
     uploads.hold = false
-    // Done returns to the rendered draft; nothing is saved until Save changes.
+    // Done returns to the excerpt and saves what is still waiting: there is no Save button.
     await editor.click()
     await page.keyboard.press('End')
     await page.keyboard.type(' Draft line.')
     await dialog.getByRole('button', { name: 'Done' }).click()
     assert.match(await dialog.getByTestId('task-description-read').innerText(), /Draft line\./)
-    assert.equal((await calls(page)).filter((call) => call.method === 'PATCH').length, 0)
+    await page.waitForFunction(() => window.taskDialogCalls.some((call) => call.method === 'PATCH'))
+    const described = (await calls(page)).filter((call) => call.method === 'PATCH')
+    assert.equal(described.length, 1, 'one write for the description')
+    assert.match(String(described[0].body.detail), /Draft line\./)
+    assert.deepEqual(Object.keys(described[0].body), ['detail'], 'the description is written alone')
+    assert.equal(await dialog.getByRole('button', { name: /^Save/ }).count(), 0, 'an open ticket has no Save button')
     await page.close()
   }
 
@@ -407,13 +440,17 @@ try {
     await page.keyboard.press('Escape')
     await page.getByRole('listbox', { name: 'Labels' }).waitFor({ state: 'hidden' })
     await dialog.waitFor()
-    await dialog.getByRole('button', { name: 'Save changes' }).click()
-    await page.waitForFunction(() => window.taskDialogCalls.some((call) => call.method === 'PATCH'))
-    const saved = (await calls(page)).find((call) => call.method === 'PATCH')
+    // Each pick and each removal writes the set; the last write is the set shown.
+    await page.waitForFunction(() => {
+      const writes = window.taskDialogCalls.filter((call) => call.method === 'PATCH')
+      return writes.at(-1)?.body?.labelIds?.length === 2
+    })
+    const saved = (await calls(page)).filter((call) => call.method === 'PATCH').at(-1)
     assert.deepEqual(saved.body.labelIds, [
       '50000000-0000-4000-8000-000000000001',
       '50000000-0000-4000-8000-000000000003',
-    ], 'labelIds ride the save')
+    ], 'labelIds are written as they change')
+    assert.deepEqual(Object.keys(saved.body), ['labelIds'], 'a label change writes the labels alone')
     await page.close()
   }
 
@@ -1039,6 +1076,7 @@ try {
   const checklistPage = await checklistContext.newPage()
   await runChecklistProofs({ page: checklistPage, base: `${ADMIN_URL}/e2e/task-dialog/index.html`, shot })
   await checklistContext.close()
+  }
 
   console.log(`Task dialog proofs passed: ${SHOTS}`)
 } finally {

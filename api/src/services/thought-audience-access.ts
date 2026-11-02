@@ -53,7 +53,12 @@ export const checkThoughtAudienceAccess = async (
         where: {
           id: audience.audienceId,
           organizationId,
-          ...channelInTeamWhere(teamId),
+          AND: [
+            channelInTeamWhere(teamId),
+            // Clients owns these rooms; arbitrary channel-memory capture must
+            // not bypass its account-bound disclosure and write authority.
+            { OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] },
+          ],
           ...(isAdmin ? {} : { OR: [{ visibility: 'public' }, { members: { some: { userId } } }] }),
         },
       })

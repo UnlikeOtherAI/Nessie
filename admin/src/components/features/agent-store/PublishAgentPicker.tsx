@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import type { AgentStoreNotPublishableReason, AgentStorePublishableAgent } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { usePublishableAgents } from '../../../facades/agent-store/publish-hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Notice } from '../../primitives/Notice'
@@ -28,7 +29,7 @@ type PublishAgentPickerProps = {
 export const PublishAgentPicker = ({ onClose, open }: PublishAgentPickerProps) => {
   const { t } = useTranslation('agentStore')
   const { t: agentsT } = useTranslation('agents')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const [query, setQuery] = useState('')
   const { data, isError, isPending } = usePublishableAgents(open)

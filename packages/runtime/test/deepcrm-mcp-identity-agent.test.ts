@@ -26,7 +26,8 @@ const OTHER = '00000000-0000-4000-8000-00000000000a'
 const AGENT = '00000000-0000-4000-8000-000000000008'
 
 const identity = (overrides: Partial<NonNullable<AuthorizedActionContext['actionContext']['uoaIdentity']>> = {}) => ({
-  subject: 'uoa-user', organizationId: 'uoa-org', teamId: 'uoa-crm-team', tokenVersion: 7, ...overrides,
+  subject: 'uoa-user', organizationId: 'uoa-org', teamId: 'uoa-crm-team', tokenVersion: 7,
+  assuranceCredentialId: '00000000-0000-4000-8000-00000000000b', ...overrides,
 })
 
 const context = (input: {

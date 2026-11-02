@@ -77,6 +77,7 @@ export {
   type ResolveAccessibleScopesInput,
 } from './scopes.js'
 export {
+  isOwnedOrphanMemoryLineage,
   loadThoughtDisclosureLineage,
   type PrivateConversationSource,
   type ThoughtDisclosureLineage,

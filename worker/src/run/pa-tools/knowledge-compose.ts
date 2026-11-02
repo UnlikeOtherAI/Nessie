@@ -248,7 +248,7 @@ export const runKbDocumentComposeTool = async (
   } catch (error) {
     // Never leave bytes behind that no page points at.
     await fileService
-      .delete(attachment.id, organizationId, attribution)
+      .delete(attachment.id, organizationId, attribution, undefined, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw error
   }

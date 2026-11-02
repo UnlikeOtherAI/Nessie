@@ -1,0 +1,53 @@
+{
+  "selection": {
+    "family": "mail",
+    "scope": "shared"
+  },
+  "path": "/mail/mailbox/mailbox-1",
+  "setup": null,
+  "generation": 14,
+  "descriptor": {
+    "layer": "comms:2:comms:mail-account",
+    "bar": {
+      "title": "Operations inbox",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to Mailboxes"
+      },
+      "items": [
+        {
+          "id": "refresh-mail",
+          "label": "Refresh",
+          "accessibilityLabel": null,
+          "icon": "refresh",
+          "priority": 2,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "new-email",
+          "label": "New email",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 1,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "path": "/mail/mailbox/mailbox-1"
+  }
+}

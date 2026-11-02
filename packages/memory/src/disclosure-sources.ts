@@ -16,6 +16,21 @@ export type ThoughtDisclosureLineage = {
   thoughtId: string
 }
 
+// Process-local loader identity: serialization, replay and a caller-shaped DTO cannot mint this proof.
+const ownedOrphanLineages = new WeakMap<ThoughtDisclosureLineage, { userId: string; signature: string }>()
+const lineageSignature = (lineage: ThoughtDisclosureLineage): string => JSON.stringify([
+  lineage.thoughtId, lineage.audienceType, lineage.audienceId,
+  lineage.sources.map(source => [source.sourceChannelId, source.sourceAuthorUserId]).sort(),
+])
+
+export const isOwnedOrphanMemoryLineage = (
+  lineage: ThoughtDisclosureLineage,
+  requesterUserId: string,
+): boolean => {
+  const proof = ownedOrphanLineages.get(lineage)
+  return proof?.userId === requesterUserId && proof.signature === lineageSignature(lineage)
+}
+
 type Queryable = {
   query: (
     sql: string,
@@ -180,11 +195,17 @@ export const loadThoughtDisclosureLineage = async (
       }
     }
     const person = learnedWithUserId(row, thoughtSources)
-    return {
+    const lineage: ThoughtDisclosureLineage = {
       audienceId: person,
       audienceType: person ? 'user' : null,
       sources: thoughtSources,
       thoughtId: row.thoughtId,
     }
+    if (person && row.audienceType === 'channel' && row.audienceId && thoughtSources.length > 0
+      && thoughtSources.every(source => source.sourceAuthorUserId === person
+        && source.sourceChannelId === row.audienceId)) {
+      ownedOrphanLineages.set(lineage, { userId: person, signature: lineageSignature(lineage) })
+    }
+    return lineage
   })
 }

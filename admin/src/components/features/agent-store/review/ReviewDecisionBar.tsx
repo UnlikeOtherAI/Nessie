@@ -35,6 +35,7 @@ export const ReviewDecisionBar = ({
   const decide = useDecideAgentStoreSubmission(versionId)
   const [asking, setAsking] = useState<NoteDecision | null>(null)
   const [note, setNote] = useState('')
+  const [noteError, setNoteError] = useState<string | undefined>()
   const [error, setError] = useState<string | null>(null)
   const send = (decision: AgentStoreReviewDecision, words: string | null) => {
     setError(null)
@@ -105,17 +106,24 @@ export const ReviewDecisionBar = ({
           data-testid="review-note-form"
           onSubmit={(event) => {
             event.preventDefault()
-            if (asking && note.trim().length > 0) send(asking, note.trim())
+            if (!note.trim()) {
+              setNoteError(t('publish.required'))
+              return
+            }
+            setNoteError(undefined)
+            if (asking) send(asking, note.trim())
           }}
+          noValidate
         >
           <FormField
             help={t('review.noteHelp', { person: publisherName })}
+            error={noteError}
             label={asking === 'reject' ? t('review.reason') : t('review.note')}
             required
           >
             <Textarea
               maxLength={AGENT_STORE_LIMITS.noteChars}
-              onChange={(event) => setNote(event.target.value)}
+              onChange={(event) => { setNote(event.target.value); setNoteError(undefined) }}
               rows={5}
               value={note}
             />
@@ -133,7 +141,7 @@ export const ReviewDecisionBar = ({
             <button
               className={asking === 'reject' ? 'admin-button admin-button-danger' : 'admin-button admin-button-primary'}
               data-testid="review-note-send"
-              disabled={decide.isPending || note.trim().length === 0}
+              disabled={decide.isPending}
               type="submit"
             >
               {decide.isPending ? t('review.sending') : t('review.send')}

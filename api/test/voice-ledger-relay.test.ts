@@ -336,3 +336,29 @@ test('dictation supplies its 45-second Ledger deadline for a settled transcript'
   assert.ok(VOICE_DICTATION_LEDGER_TIMEOUT_MS > 15_000)
   assert.equal(transcript, 'Settled text')
 })
+
+test('invalid Ledger success JSON and acknowledgements never fabricate acceptance', async () => {
+  for (const payload of [null, [], {}, { acceptedSequence: 6, duplicate: false, complete: true },
+    { acceptedSequence: 7.5, duplicate: false, complete: true },
+    { acceptedSequence: 7, duplicate: false, complete: false },
+    { acceptedSequence: 7, duplicate: 'false', complete: true }]) {
+    await assert.rejects(relayVoiceUsage({ actorContext, env, ledgerIdentity: identity,
+      ledgerSessionId: 'ledger-session-1', sequence: 7, model: 'm', usage: null, complete: true,
+      fetchImpl: (async () => jsonResponse(payload)) as never,
+    }), (error: unknown) => error instanceof LedgerVoiceError && error.code === 'VOICE_LEDGER_RESPONSE_INVALID')
+  }
+  for (const body of ['not JSON', 'null', '[]']) {
+    await assert.rejects(transcribeVoiceDictation({ actorContext, env, ledgerIdentity: identity,
+      audioBase64: 'AAE=', idempotencyKey: 'synthetic-call',
+      fetchImpl: (async () => new Response(body, { status: 200 })) as never,
+    }), (error: unknown) => error instanceof LedgerVoiceError && error.code === 'VOICE_LEDGER_RESPONSE_INVALID')
+  }
+})
+
+test('an exact duplicate final usage acknowledgement preserves its completion receipt', async () => {
+  const result = await relayVoiceUsage({ actorContext, env, ledgerIdentity: identity,
+    ledgerSessionId: 'ledger-session-final', sequence: 8, model: 'voice', usage: null, complete: true,
+    fetchImpl: (async () => jsonResponse({ acceptedSequence: 8, duplicate: true, complete: true })) as never,
+  })
+  assert.deepEqual(result, { acceptedSequence: 8, duplicate: true, complete: true })
+})

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
+import { EMBEDDING_DIMENSIONS, type AuthorizedActionContext } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { Pool } from 'pg'
 
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -14,7 +15,7 @@ import { runTeamSearchTool } from '../../src/run/pa-tools/conversation-search.js
 import { runTicketCreateTool } from '../../src/run/pa-tools/tickets.js'
 import { runTodoStartTool, runTodoTemplateProposeTool } from '../../src/run/pa-tools/todos.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
-import { runDatabaseTest } from './support.js'
+import { admitLocalActor, runDatabaseTest } from './support.js'
 
 /**
  * F16: what a project-channel agent consumed before it acted must not shut its
@@ -34,6 +35,7 @@ const REFUSAL = 'I cannot copy restricted research into this shared project.'
 const vector = (): number[] => [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)]
 
 type Seed = {
+  actorContext: AuthorizedActionContext
   agentId: string
   dmId: string
   leadershipId: string
@@ -58,6 +60,7 @@ const seed = async (prisma: PrismaClient, pool: Pool, suffix: string): Promise<S
   })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: requester.id } })
   const team = await prisma.team.create({ data: { name: `recall-team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: requester.id } })
   const channel = (label: string, extra: Record<string, unknown>) => prisma.channel.create({
     data: {
       label,
@@ -130,6 +133,11 @@ const seed = async (prisma: PrismaClient, pool: Pool, suffix: string): Promise<S
   )
 
   return {
+    actorContext: await admitLocalActor(prisma, {
+      actionContext: { effectiveUserId: requester.id, requestId: randomUUID() },
+      actor: { actorId: requester.id, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId: organization.id, teamId: team.id },
+    }),
     agentId: agent.id,
     dmId: dm.id,
     leadershipId: leadership.id,
@@ -187,17 +195,14 @@ const toolContext = (
   s: Seed,
   sink: ConsumedSourceSink,
 ): BuiltinToolRuntimeContext => ({
-  actorContext: {
-    actionContext: { effectiveUserId: s.requesterId, requestId: randomUUID() },
-    actor: { actorId: s.requesterId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: s.organizationId, teamId: s.teamId },
-  },
+  actorContext: s.actorContext,
   agentId: s.agentId,
   agentKind: 'shared',
   channel: { id: s.projectChannelId, organizationId: s.organizationId, owningTeamId: s.teamId, projectId: s.projectId },
   consumedSources: sink,
   ledgerIdentity: null,
   memoryCaptureConfig: { pool },
+  personDisplays: createLivePersonDisplayResolver(),
   prisma,
   realtimeTransport: { publishWs: async () => undefined },
   run: { id: randomUUID(), interactive: true, messageId: randomUUID(), threadId: randomUUID() },
@@ -342,7 +347,7 @@ runDatabaseTest('a private Designer recalls only intrinsic material and can save
       channel: runChannel, run: { id: run.id, threadId: thread.id, messageId: randomUUID() },
       runContext: { agent, channel: runChannel } } as unknown as BuiltinToolRuntimeContext
     const privateTodoScope = privateTodoRecallScopeForTools(
-      resolveRunAgentTodoScope(context.runContext!, context.actorContext), channel.id, new Set(['todo_start']))
+      resolveRunAgentTodoScope(context.runContext!, context.actorContext), channel.id, new Set(['todo_start']), agent)
     assert.ok(privateTodoScope)
     const memories = await retrieveRelevantMemories({ prisma,
       searchConfig: { modelClient: { embed: async () => vector() }, pool } } as never,
@@ -350,7 +355,9 @@ runDatabaseTest('a private Designer recalls only intrinsic material and can save
     { actorContext: context.actorContext } as never, 'webhook',
     { kind: 'local', organizationId: s.organizationId, userId: s.requesterId }, { privateTodoScope })
     assert.deepEqual(memories.map(({ id }) => id), [ids.own])
-    assert.deepEqual(sink.privateConversationSources(), [{ sourceChannelId: channel.id, sourceAuthorUserId: s.requesterId }])
+    assert.deepEqual(sink.privateConversationSources(), [
+      { sourceChannelId: channel.id, sourceAuthorUserId: s.requesterId },
+    ])
     const thoughtIds = [...Object.values(ids), ...Object.values(s.thoughts)]
     const recalls = await pool.query<{ thought_id: string }>(
       'SELECT thought_id FROM thought_recalls WHERE thought_id=ANY($1::uuid[])', [thoughtIds])

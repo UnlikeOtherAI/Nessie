@@ -1,0 +1,257 @@
+{
+  "title": "Formulaires de contact",
+  "newForm": "Nouveau formulaire de contact",
+  "openPage": "Ouvrir le formulaire",
+  "loading": "Chargement des formulaires de contact…",
+  "loadFailed": "Les formulaires de contact n’ont pas pu être chargés.",
+  "loadingOne": "Chargement du formulaire…",
+  "loadFailedOne": "Le formulaire n’a pas pu être chargé.",
+  "notFound": "Ce formulaire de contact n’existe plus.",
+  "firstTime": {
+    "title": "Laissez les gens vous écrire depuis votre site web",
+    "body": "Un formulaire de contact s’ajoute à votre site web sous forme d’extrait de code, ou fonctionne comme un lien. Chaque message est conservé ici, la personne est ajoutée au CRM et à la liste propre au formulaire, et la boîte mail de votre équipe est prévenue. Une case à cocher peut demander le consentement marketing, que la personne confirme par e-mail."
+  },
+  "standing_one": "{{total, number}} message · non lus : {{unread, number}}",
+  "standing_other": "{{total, number}} messages · non lus : {{unread, number}}",
+  "status": {
+    "open": "Accepte les messages",
+    "blocked": "N’accepte pas de messages"
+  },
+  "blocked": {
+    "noList": "La liste du formulaire a été supprimée. Choisissez une autre liste dans l’onglet Formulaire."
+  },
+  "tabsLabel": "Formulaire de contact",
+  "tabs": {
+    "form": "Formulaire",
+    "embed": "Ajouter à votre site",
+    "messages": "Messages"
+  },
+  "rename": {
+    "label": "Nom du formulaire",
+    "failed": "Le nom n’a pas pu être enregistré."
+  },
+  "table": {
+    "label": "Formulaires de contact",
+    "form": "Formulaire",
+    "list": "Liste",
+    "messagesHeader": "Messages",
+    "messages_one": "{{count, number}} message",
+    "messages_other": "{{count, number}} messages",
+    "unread_one": "{{count, number}} non lu",
+    "unread_other": "{{count, number}} non lus",
+    "live": "En ligne sur",
+    "notLive": "Pas encore sur un site web",
+    "status": "Statut",
+    "noList": "Aucune liste",
+    "open": "Ouvrir {{name}}"
+  },
+  "new": {
+    "title": "Nouveau formulaire de contact",
+    "lead": "Qui écrit, et où ces personnes vont. Vous façonnez le formulaire lui-même à l’écran suivant, où vous pouvez le voir.",
+    "name": "Nom",
+    "nameHelp": "Pour votre équipe uniquement. Les visiteurs voient le titre, que vous rédigez ensuite.",
+    "list": "Les personnes rejoignent",
+    "listHelp": "Toute personne qui écrit est ajoutée à cette liste. Les campagnes envoyées à cette liste n’atteignent que les personnes ayant confirmé le marketing.",
+    "ownList": "Une nouvelle liste dédiée : {{name}}",
+    "ownListUnnamed": "Une nouvelle liste dédiée, nommée d’après le formulaire",
+    "language": "Langue",
+    "languageHelp": "La langue des textes fixes du formulaire, de ses e-mails et de ses pages.",
+    "create": "Créer le formulaire",
+    "failed": "Le formulaire n’a pas pu être créé. Réessayez."
+  },
+  "delete": {
+    "title": "Supprimer {{name}} ?",
+    "body": "Le formulaire cesse de fonctionner sur votre site web et son lien ne mène plus nulle part. Ses messages sont supprimés. Les personnes déjà dans sa liste y restent.",
+    "failed": "Le formulaire n’a pas pu être supprimé. Réessayez."
+  },
+  "setup": {
+    "loading": "Chargement des paramètres du formulaire…",
+    "loadFailed": "Les paramètres du formulaire n’ont pas pu être chargés.",
+    "where": {
+      "title": "Où vont les messages",
+      "help": "Chaque message est conservé ici, son expéditeur rejoint la liste, et la boîte mail ci-dessous est prévenue."
+    },
+    "list": {
+      "title": "Les personnes rejoignent",
+      "help": "Seules les listes propres à un formulaire de contact peuvent être choisies. Les campagnes qui leur sont envoyées n’atteignent que les personnes ayant confirmé le marketing.",
+      "none": "Choisir une liste",
+      "option_one": "{{name}} ({{count, number}} personne)",
+      "option_other": "{{name}} ({{count, number}} personnes)"
+    },
+    "notify": {
+      "title": "Prévenir cette boîte mail",
+      "help": "Chaque message est envoyé par e-mail à cette boîte mail d’équipe, et les réponses vont à la personne qui a écrit. C’est aussi elle qui envoie la confirmation marketing.",
+      "choose": "Personne n’est prévenu par e-mail",
+      "none": "Connectez une boîte mail d’équipe pour être prévenu de chaque message et envoyer la confirmation marketing."
+    },
+    "channel": {
+      "title": "Afficher dans Canaux",
+      "help": "Affiche le site web où le formulaire est en ligne dans Clients › Canaux. Activé par défaut, car les personnes qui écrivent attendent une réponse."
+    },
+    "language": {
+      "title": "Langue",
+      "help": "La langue des textes fixes du formulaire, de ses e-mails et de ses pages."
+    },
+    "words": {
+      "title": "Ce que dit le formulaire",
+      "help": "Les visiteurs lisent ces textes. Un réglage vide reprend le texte affiché en gris.",
+      "form": "Textes",
+      "heading": "Titre",
+      "description": "Une ligne sous le titre",
+      "descriptionHelp": "Ce qui se passe ensuite, par exemple quand vous répondez. Laissez vide pour ne rien afficher.",
+      "button": "Bouton",
+      "success": "Après l’envoi",
+      "successHelp": "Ce que le formulaire affiche à la place de ses champs une fois le message envoyé."
+    },
+    "fields": {
+      "title": "Champs",
+      "help": "Ce que demande le formulaire, dans l’ordre. Chaque réponse est conservée avec le message et peut aussi être enregistrée dans la fiche CRM de la personne.",
+      "row": "Champs"
+    },
+    "after": {
+      "title": "Après l’envoi",
+      "help": "Où arrive la personne après avoir envoyé un simple formulaire HTML. L’extrait de code, lui, affiche ses textes sur place.",
+      "where": "La personne arrive sur",
+      "page": "La page de remerciement de Nessie",
+      "redirect": "Une page de votre site"
+    }
+  },
+  "fields": {
+    "label": "Libellé",
+    "sentence": "Phrase à côté de la case",
+    "kind": "Type",
+    "savedTo": "Enregistré dans",
+    "keptOnly": "Conservé avec le message uniquement",
+    "emailFixed": "L’e-mail de la fiche",
+    "consentFixed": "Le consentement marketing, une fois confirmé",
+    "options": "Options",
+    "optionsHelp": "Une option par ligne, dans l’ordre d’affichage.",
+    "sampleOptions": "Première option\nDeuxième option",
+    "required": "Obligatoire",
+    "requiredFor": "{{label}} est obligatoire",
+    "consentNeverRequired": "Jamais obligatoire : cocher la case est le libre choix de la personne.",
+    "moveUp": "Monter {{label}}",
+    "moveDown": "Descendre {{label}}",
+    "remove": "Retirer {{label}}",
+    "add": "Ajouter un champ…",
+    "kinds": {
+      "email": "E-mail",
+      "text": "Texte",
+      "textarea": "Message",
+      "phone": "Téléphone",
+      "select": "Liste déroulante",
+      "radio": "Boutons radio",
+      "checkbox": "Case à cocher",
+      "checkboxes": "Plusieurs cases à cocher",
+      "consent": "Case marketing"
+    }
+  },
+  "preview": {
+    "title": "Aperçu",
+    "frame": "Aperçu du formulaire de contact",
+    "note": "C’est le formulaire lui-même, affiché comme le code d’intégration et la page hébergée l’affichent. Rien ne peut être envoyé d’ici."
+  },
+  "embed": {
+    "copied": "Copié",
+    "blockedLink": "Ouvrir l’onglet Formulaire",
+    "code": {
+      "title": "Code d’intégration",
+      "help": "Collez-le dans votre site web à l’endroit où le formulaire doit apparaître. Il apporte son propre script et ses propres vérifications.",
+      "copy": "Copier le code",
+      "styled": "Il apporte ses propres styles, limités au formulaire, pour que les styles de votre site restent les vôtres.",
+      "unstyled": "Il n’apporte aucun style : ce sont les styles de votre site qui l’habillent."
+    },
+    "link": {
+      "title": "Lien vers le formulaire",
+      "help": "Pour une application, un message ou un QR code : le même formulaire sur une page à part.",
+      "label": "Lien",
+      "open": "Ouvrir"
+    },
+    "assistant": {
+      "title": "Consignes pour un assistant de code",
+      "help": "Tout ce dont un assistant a besoin pour ajouter le formulaire à un site ou à une application, ou pour lui envoyer des données directement.",
+      "copy": "Copier les consignes",
+      "show": "Lire les consignes"
+    },
+    "flow": {
+      "title": "Ce qui se passe quand quelqu’un écrit",
+      "help": "Pareil pour l’extrait de code, le lien et un envoi direct.",
+      "step1": "Le message est conservé dans Messages, et la personne est ajoutée au CRM et à la liste du formulaire.",
+      "step2": "{{mailbox}} reçoit le message par e-mail, et une réponse va directement à la personne.",
+      "step2None": "Personne n’est prévenu par e-mail tant que vous n’avez pas choisi de boîte mail dans l’onglet Formulaire.",
+      "step3": "Si la personne a coché la case marketing, elle reçoit un e-mail de confirmation. Les campagnes ne lui parviennent qu’une fois qu’elle a cliqué sur son lien."
+    }
+  },
+  "submissions": {
+    "label": "Messages",
+    "search": "Rechercher des messages",
+    "filterLabel": "Afficher",
+    "filters": {
+      "all": "Tous",
+      "unread": "Non lus",
+      "marketing": "Marketing demandé"
+    },
+    "count_one": "{{count, number}} message",
+    "count_other": "{{count, number}} messages",
+    "showing": "{{shown, number}} sur {{total, number}} affichés",
+    "loading": "Chargement des messages…",
+    "loadFailed": "Les messages n’ont pas pu être chargés.",
+    "nobodyYet": "Personne n’a encore écrit. Les messages apparaissent ici dès qu’ils arrivent.",
+    "empty": "Aucun message ne correspond.",
+    "more": "Afficher plus",
+    "loadingMore": "Chargement de la suite…",
+    "person": "De",
+    "message": "Message",
+    "marketingHeader": "Marketing",
+    "received": "Reçu",
+    "openNamed": "Ouvrir le message de {{name}}",
+    "yes": "Oui",
+    "removeFailed": "Le message n’a pas pu être supprimé.",
+    "marketing": {
+      "none": "Non demandé",
+      "pending": "Confirmation envoyée",
+      "confirmed": "Marketing confirmé",
+      "lapsed": "Jamais confirmé"
+    },
+    "flags": {
+      "disposable": "Adresse jetable",
+      "fast": "Envoyé anormalement vite",
+      "repeated": "Envoyé de nombreuses fois"
+    },
+    "from": {
+      "site": "Envoyé depuis {{origin}}",
+      "embed": "Envoyé depuis l’extrait de code",
+      "page": "Envoyé depuis la page hébergée",
+      "api": "Envoyé directement par un site"
+    },
+    "dialog": {
+      "lead": "Reçu {{when}}",
+      "reply": "Répondre par e-mail",
+      "openRecord": "Ouvrir la fiche",
+      "remove": "Supprimer le message",
+      "removeAsk": "Supprimer ce message pour tout le monde ?"
+    }
+  },
+  "public": {
+    "loading": "Chargement du formulaire…",
+    "missingTitle": "Ce lien n’est pas valide",
+    "missing": "Le formulaire vers lequel il pointe n’existe plus.",
+    "unreachable": "Le formulaire n’a pas pu être chargé. Vérifiez votre connexion et réessayez."
+  },
+  "actions": {
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "more": "Plus",
+    "retry": "Réessayer"
+  },
+  "errors": {
+    "notSaved": "Impossible d’enregistrer. Réessayez.",
+    "CONTACT_FORM_FIELD_INVALID": "L’un des champs n’est pas valide. Vérifiez son libellé, son type et ses options.",
+    "CONTACT_FORM_LIMIT": "Une équipe peut avoir jusqu’à 50 formulaires de contact. Supprimez-en un pour en créer un autre.",
+    "CONTACT_FORM_LIST_NOT_CONSENTED": "Seules les listes propres à un formulaire de contact peuvent être choisies, car écrire n’est pas accepter le marketing.",
+    "CONTACT_FORM_NOT_ACCEPTING": "Ce formulaire n’accepte pas de messages pour le moment.",
+    "CONTACT_FORM_NOT_FOUND": "Ce formulaire de contact n’existe plus.",
+    "CONTACT_FORM_SUBMISSION_NOT_FOUND": "Ce message n’existe plus.",
+    "CONTACT_FORM_TOO_MANY": "Trop de messages depuis cette adresse pour le moment."
+  }
+}

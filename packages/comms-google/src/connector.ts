@@ -220,6 +220,8 @@ export const createGoogleConnector = (
     runInitialSync,
     runIncrementalSync,
     processWebhook,
+    readMailAutomationPlacement: (connection, messageId) =>
+      client.readMailAutomationPlacement(connection.credential.accessToken, messageId),
     renewSubscriptions,
     disconnect,
   }

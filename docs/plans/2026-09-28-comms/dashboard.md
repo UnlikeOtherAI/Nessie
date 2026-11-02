@@ -98,10 +98,11 @@ selection inside the popup.
     LIFECYCLE      (the selected team's CRM stages, with an account, while Inbox is open)
     [stage] Customer            9   /comms/inbox?view=all&stage=<key>
 ⌄ CONTACTS                       +
-    All                             /comms/customers?view=all
-    Records                         /comms/customers?view=records
-    ⌄ LIFECYCLE      (one team's configured CRM stages, when available)
-        [stage]                     /comms/customers?view=all&stage=<key>&team=<teamId>
+    People                          /comms/customers?view=people
+    ▸   [stage]      (one team's CRM stages, folded under People)
+                                    /comms/customers?view=people&stage=<key>&team=<teamId>
+    Not in your CRM yet         3   (only above zero, with a CRM) /comms/customers?view=unlinked
+    LISTS
     Merge suggestions           4   (only while there is one to answer)
                                     /comms/customers?view=suggestions
   Businesses                        /comms/businesses
@@ -225,8 +226,9 @@ content: the stage label (13px semibold), then the count (22px semibold) with
 its share of the listed total (12px, `--tx3`). Tiles appear in the CRM's own
 stage order, including stages with a zero count. Tiles are not links in this
 slice; the Contacts work adds lifecycle filters and then wires them.
-**As built (contact identities):** each tile opens its stage's records in
-Contacts, `/comms/customers?view=all&stage=<key>&team=<teamId>`. Other
+**As built (contact identities, People since 2026-10-16):** each tile opens its
+stage's people, `/comms/customers?view=people&stage=<key>&team=<teamId>`
+([one People list](../2026-10-16-clients-people-list.md)). Other
 states:
 
 - `not_configured`: one compact card, "Connect a CRM to see lifecycle
@@ -555,7 +557,11 @@ explains a mailbox read as yourself and offers Connect a mailbox; Admin ›
 Clients › Channels widens its list column into the explanation and Add
 channel. Customer records (`/comms/crm-settings`) asks one question in plain
 words — Nessie records or HubSpot — and keeps the DeepCRM field names under a
-fold that opens only for a custom mapping or a refused field. The set-up
+fold that opens only for a custom mapping or a refused field. It saves as it
+changes: choosing Nessie records saves at once, a field name when it is left,
+and HubSpot when its token is submitted with **Connect HubSpot**; a refusal is
+said under its field or on the page's one status line, and the choice draws
+back to what the team has. The set-up
 pages under Admin declare `parent: 'origin'`, so Back from one of them
 returns to the screen that opened it, Dashboard or Admin.
 

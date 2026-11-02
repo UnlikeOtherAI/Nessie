@@ -2,7 +2,12 @@
 
 A room's Details owns the policy, in its **How agents respond** section
 (`/channels/:channelId/info?section=responses`), which the channel header's
-gear opens; saving it sends the policy alone. The Personal Assistant reads it through `channel_list` with `channelId` and edits
+gear opens. It saves as it changes, always the whole policy and nothing of
+the room: the switch and an added or removed reaction or decision at once, the
+words and the confidence when typing rests or the person moves on. A policy
+that does not validate yet is held, its rule shown by the field, and sent once
+it holds. The update carries no revision, so the section notices a policy
+somebody else saved, takes it, and says so on its one save line. The Personal Assistant reads it through `channel_list` with `channelId` and edits
 the same policy through `channel_update`. Both writes call
 `@nessie/team-admin` `updateChannel`, as does `PATCH /api/channels/:channelId`.
 

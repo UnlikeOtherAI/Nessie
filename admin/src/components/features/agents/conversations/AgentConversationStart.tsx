@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { faPenToSquare } from '@fortawesome/free-regular-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
@@ -37,7 +38,7 @@ export const useAgentConversationStart = (input: {
   activeThreadId: string | null
 }) => {
   const { t } = useTranslation('agentConversations')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const startConversation = useStartAgentConversation()
   const [error, setError] = useState<string | null>(null)
   const [nudge, setNudge] = useState<ConversationNudge | null>(null)

@@ -4,6 +4,10 @@ Chapter of [Navigation — how it is done](overview.md). §4–§6: the surface
 registry and the one controller that pushes, the single Back resolver behind
 every doorway, the `single | split` layout decision, and nested stages.
 
+An automated page action can ask the same Back controller to omit its own
+assistant rail owner. Other active owners keep their precedence, so a page
+dialog closes before the route changes.
+
 Conversation Details retain the originating thread in their route when opened
 from a conversation: `/channels/:channelId/threads/:threadId/info`, with the
 same People and Add people suffixes. Their cold Back returns to that exact
@@ -146,7 +150,14 @@ authenticated shell; the name follows in a later rename). It owns:
   because asking the one resolver would answer with that surface itself.
 - **History controls are not Back.** The top bar and the iPad toolbar walk
   the ledger across sections, which Back never does; they consult the
-  registry first so they never pop a route under an open owner.
+  registry first so they never pop a route under an open owner. A contextual
+  menu selection uses `openFromMenu()` to put its menu root immediately behind
+  the destination in browser history and carries `returnToMenu` in router state.
+  The menu root carries `holdMenuRoot` when seeded under a selection so the
+  wide Channels default-room redirect does not replace it.
+  For that entry these controls and route Back use the menu root; the phone stack
+  seeds that root beneath the selection, so a swipe reveals the same destination. A route
+  opened from its room without this state retains the registry parent.
 - **`back({ returnTo, returnToState, fallback })`** is the shared smart Back:
   an explicit return address wins, else a real previous entry pops, else the
   fallback replaces. New agent and the workflow designer use it; nobody reads
@@ -157,7 +168,11 @@ authenticated shell; the name follows in a later rename). It owns:
   stack to settle (`transition-state.ts`), and is dropped if the location
   moved on. The first-channel and first-status auto-selects, the session
   redirects, the call, message-highlight and DeepWater intent consumers and
-  the landscape rotation redirect all use it.
+  the landscape rotation redirect all use it. Legacy trigger selection forwards
+  the incoming state through this path. Dashboard tile-animation cleanup replaces
+  the same pathname, query and fragment, removing only the spent `expandFrom`
+  rectangle so other route context survives. On phone the stack owns the motion;
+  the unused rectangle is consumed after settlement without a tile expansion.
 - **`useStackSettled()`** tells a screen when its slide has landed.
 
 - **`RedirectRoute`** (`navigation/RedirectRoute.tsx`) is the only

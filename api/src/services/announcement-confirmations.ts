@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { captureSavedActorAuthority, consumeActorHumanAuthority, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { enqueueQueueJob, selectedTeamIdOf, writeAuditEntryInTransaction } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
@@ -13,6 +13,17 @@ import { canAdminPostInChannel } from './channel-posting-policy.js'
 import { findThreadForUser } from './message-read-state.js'
 
 export class AnnouncementAccessUnavailableError extends Error {}
+
+/** View confirmations: presentation never replaces the stable receipt subject/user key. */
+export type AnnouncementConfirmationPerson = {
+  id: string
+  displayName: string | null
+  seenAt: string | null
+  acknowledgedAt: string | null
+  reminderSent: boolean
+  reminderPending: boolean
+  reminderError: string | null
+}
 
 const loadConfirmation = async (
   prisma: PrismaClient,
@@ -38,6 +49,8 @@ const loadConfirmation = async (
     prisma, message.threadId, actorContext.actor.actorId,
     actorContext.tenant.organizationId,
     selectedTeamIdOf(actorContext.tenant),
+    actorContext.actionContext.uoaIdentity,
+    undefined, actorContext,
   )
   return reader ? message : null
 }
@@ -48,7 +61,8 @@ const currentAudienceMember = async (
   channel: NonNullable<Awaited<ReturnType<typeof loadConfirmation>>>['thread']['channel'],
 ): Promise<boolean> => {
   const userId = actorContext.actor.actorId
-  const decision = await resolveLiveEntitlementDecision(prisma, {
+  const decision = actorContext.actionContext.uoaIdentity ? await consumeActorHumanAuthority(prisma, actorContext)
+    : await resolveLiveEntitlementDecision(prisma, {
     organizationId: channel.organizationId,
     userId,
     ...(actorContext.actionContext.uoaIdentity
@@ -118,6 +132,7 @@ export const getConfirmationStatus = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   messageId: string,
+  deps: { listRecipients?: typeof listAnnouncementRecipients } = {},
 ) => {
   const message = await loadConfirmation(prisma, actorContext, messageId)
   if (!message) return null
@@ -129,7 +144,7 @@ export const getConfirmationStatus = async (
     where: { channelId: message.thread.channel.id, userId: actorContext.actor.actorId },
   }))
   if (!isAuthor && !isAdmin) return { forbidden: true as const }
-  const recipients = await listAnnouncementRecipients(
+  const recipients = await (deps.listRecipients ?? listAnnouncementRecipients)(
     prisma, message.thread.channel, actorContext, message.userId ?? '',
   )
   const receiptRows = await prisma.announcementDelivery.findMany({
@@ -142,14 +157,14 @@ export const getConfirmationStatus = async (
   const receiptByKey = new Map(receiptRows.map((receipt) => [
     receipt.recipientUoaSub ?? receipt.recipientUserId, receipt,
   ]))
-  const people = recipients.flatMap((recipient) => {
+  const people: AnnouncementConfirmationPerson[] = recipients.flatMap((recipient) => {
     const key = 'recipientUoaSub' in recipient
       ? recipient.recipientUoaSub : recipient.recipientUserId
     const receipt = receiptByKey.get(key)
     if (!receipt) return []
     return [{
       id: key,
-      displayName: recipient.displayName ?? 'Member',
+      displayName: recipient.displayName ?? null,
       seenAt: receipt.seenAt?.toISOString() ?? null,
       acknowledgedAt: receipt.acknowledgedAt?.toISOString() ?? null,
       reminderSent: receipt.reminderMessageId !== null,
@@ -182,6 +197,10 @@ export const requestConfirmationReminders = async (
     channelId: message.thread.channel.id, userId: actorContext.actor.actorId,
   } }))) return 'forbidden'
   return prisma.$transaction(async (tx) => {
+    const source = await captureSavedActorAuthority(tx, { organizationId: actorContext.tenant.organizationId,
+      teamId: announcementAudienceTeam(message.thread.channel).id, userId: actorContext.actor.actorId }, actorContext)
+    if (source.decision.status === 'unavailable') throw new AnnouncementAccessUnavailableError()
+    if (source.decision.status !== 'allowed' || !source.origin) return 'forbidden'
     const claimed = await tx.announcementDelivery.updateMany({
       where: { messageId, acknowledgedAt: null, reminderClaimedAt: null },
       data: { reminderClaimedAt: new Date() },
@@ -195,7 +214,7 @@ export const requestConfirmationReminders = async (
       await enqueueQueueJob(tx, {
         topic: 'announcement.remind',
         payload: { messageId, senderUserId: actorContext.actor.actorId,
-          organizationId: actorContext.tenant.organizationId },
+          organizationId: actorContext.tenant.organizationId, sourceActorContext: source.origin },
         idempotencyKey: `announcement-remind:${messageId}:${randomUUID()}`,
         maxAttempts: 8,
       })

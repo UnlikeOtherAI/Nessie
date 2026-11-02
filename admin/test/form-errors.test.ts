@@ -31,6 +31,35 @@ test('a refusal with no field detail uses its stable status, not server prose', 
   })
 })
 
+test('an unavailable agent mention explains the channel refusal without exposing server prose', () => {
+  const error = new ApiClientError(
+    'That agent is not available in this channel', 'INVALID_AGENT_MENTION', 400,
+  )
+
+  const expected = 'Message not sent. This agent isn’t available in this channel. Remove the mention or choose another agent.'
+  assert.equal(formErrorMessage(error, 'Could not send this message.'), expected)
+  assert.equal(toFormErrors(error).formError, expected)
+})
+
+test('known agent invitation refusals explain their remedy without exposing server prose', () => {
+  const refusals = [
+    ['AGENT_VISIBILITY_PRIVATE', 'This agent is private and can’t be added to a channel.'],
+    ['AGENT_BINDING_CROSS_TEAM', 'This agent can only be added to channels in its own team.'],
+    ['AGENT_BINDING_READ_ONLY_CHANNEL', 'This channel only accepts admin messages and can’t include agents.'],
+  ] as const
+  for (const [code, expected] of refusals) {
+    const error = new ApiClientError('private server detail', code, 403)
+    assert.equal(formErrorMessage(error, 'Could not invite this agent.'), expected, code)
+    assert.equal(toFormErrors(error).formError, expected, code)
+  }
+})
+
+test('a read-only channel send refusal says who can post', () => {
+  const error = new ApiClientError('private server detail', 'CHANNEL_READ_ONLY', 403)
+  assert.equal(formErrorMessage(error, 'Could not send this message.'),
+    'Only administrators can post in this channel.')
+})
+
 test('multiple server messages on one field produce one localized field error', () => {
   const error = new ApiClientError('Invalid request payload', 'VALIDATION_ERROR', 400, {
     fieldErrors: { name: ['Too short', 'Must be lowercase'] },

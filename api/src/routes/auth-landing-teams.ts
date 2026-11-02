@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { LandingTeamsResponseSchema } from '@nessie/schemas'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -13,7 +14,9 @@ import {
 export const LANDING_TEAMS_PATH = '/api/auth/landing-teams'
 
 export type LandingTeamsRouteDeps = {
+  authSecret: string
   prisma: PrismaClient
+  uoaAssuranceResolver?: UoaAssuranceResolver
   /** `NESSIE_LANDING_ORIGIN`: the exact origins this route answers. */
   landingOrigins: ReadonlySet<string>
   teamHostBaseDomain: string | undefined
@@ -66,15 +69,14 @@ export const registerAuthLandingTeamsRoute = (
 
     // Every sign-in this browser holds, not only the original cookie: someone
     // signed into a personal and a work account has both accounts' teams.
-    const rawTokens = readPresentedRefreshCookies(request).map((cookie) => cookie.rawToken)
-    const teams = rawTokens.length > 0
-      ? await readLandingTeams(deps.prisma, rawTokens, {
+    const cookies = readPresentedRefreshCookies(request)
+    const teams = cookies.length > 0
+      ? await readLandingTeams(deps.prisma, cookies, {
+          authSecret: deps.authSecret,
           adminOrigin: deps.adminOrigin,
           teamHostBaseDomain: deps.teamHostBaseDomain,
           resolveTeamAddress: deps.resolveTeamAddress ?? resolveTeamAddressOrNull,
-          ...(deps.uoaDirectoryRefreshDeps
-            ? { uoaDirectoryRefreshDeps: deps.uoaDirectoryRefreshDeps }
-            : {}),
+          uoaDirectoryRefreshDeps: { assuranceResolver: deps.uoaAssuranceResolver, ...deps.uoaDirectoryRefreshDeps },
         })
       : []
     return createApiResponse(LandingTeamsResponseSchema.parse({ teams }))

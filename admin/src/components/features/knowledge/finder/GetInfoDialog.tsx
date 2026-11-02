@@ -274,14 +274,15 @@ export const GetInfoDialog = ({
   const spaceQuery = useSpaceInfo(target.kind === 'space' && open ? target.spaceId : undefined)
   const query = target.kind === 'page' ? pageQuery : spaceQuery
   const info = query.data
+  const unavailable = query.isFetched && !query.isFetching && info === null
 
   return (
-    <Dialog onClose={onClose} open={open} title={target.title}>
+    <Dialog onClose={onClose} open={open} title={info?.title ?? (unavailable ? t('getInfo') : target.title)}>
       <QueryState
         className="py-6"
         errorLabel={t('getInfoLoadError')}
         loadingLabel={t('getInfoLoading')}
-        query={{ isError: query.isError, isLoading: query.isLoading, refetch: query.refetch }}
+        query={{ isError: query.isError || unavailable, isLoading: query.isLoading, refetch: query.refetch }}
       >
         {() => (info ? (
           <InfoBody

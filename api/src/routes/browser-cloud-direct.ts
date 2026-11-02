@@ -3,6 +3,7 @@ import type { CredentialStore } from '@nessie/dashboard'
 
 import {
   agentBrowserScope,
+  hasBrowserTeamMembership,
   isCloudBrowserError,
   listAgentBrowserTabs,
   loadAgentBrowserLoginStatus,
@@ -71,14 +72,19 @@ export const registerBrowserCloudDirectRoutes = (
     const userId = actorContext.actor.actorId
     const selectedTeamId = actorContext.tenant.teamId ?? null
     if (!selectedTeamId) return null
-    const thread = await findThreadForUser(prisma, threadId, userId, organizationId, selectedTeamId)
+    const thread = await findThreadForUser(
+      prisma, threadId, userId, organizationId, selectedTeamId, actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
+    )
     if (!thread) return null
     const [teamId, selfTeam, member] = await Promise.all([
       browserTeamForThread(prisma, { channelId: thread.channel.id, organizationId, selectedTeamId }),
       selfConversationTeam(prisma, { organizationId, threadId, userId }),
-      prisma.teamMember.count({ where: { teamId: selectedTeamId, userId } }),
+      hasBrowserTeamMembership(prisma, { organizationId, teamId: selectedTeamId, userId,
+        sourceActor: actorContext }),
     ])
-    return teamId !== null && selfTeam === teamId && member > 0 ? teamId : null
+    return teamId !== null && selfTeam === teamId && member ? teamId : null
   }
 
   const notFound = (reply: FastifyReply) => {
@@ -134,7 +140,10 @@ export const registerBrowserCloudDirectRoutes = (
     if (!teamId) return notFound(reply)
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
-    const startPage = await operations.homepageFor({ organizationId, teamId, threadId, userId })
+    const startPage = await operations.homepageFor({
+      organizationId, teamId, threadId, userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
+    })
     const empty = { canReset: false, hasBrowser: false, quarantined: false, startPage, tabs: [] }
     if (session === 'private') return createApiResponse(DirectBrowserResponseSchema.parse(empty))
     const browser = await findStore({ organizationId, session, teamId, userId })
@@ -255,7 +264,10 @@ export const registerBrowserCloudDirectRoutes = (
           principalUserId,
           threadId,
           teamId,
-          homepage: await operations.homepageFor({ organizationId, teamId, threadId, userId }),
+          homepage: await operations.homepageFor({
+            organizationId, teamId, threadId, userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
+          }),
           userId,
         },
       )

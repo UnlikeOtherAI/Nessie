@@ -17,6 +17,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
 import {
   byteCounter,
+  type PutStreamOptions,
   type SignedDownloadRequest,
   type StorageConfig,
   StreamingStorage,
@@ -111,7 +112,7 @@ export class S3Storage extends StreamingStorage {
   async putStream(
     key: string,
     body: Readable,
-    opts: { mime: string; abortSignal?: AbortSignal },
+    opts: PutStreamOptions,
   ): Promise<{ bytesWritten: number }> {
     const counter = byteCounter()
     // Forward source errors onto the counted stream so the Upload rejects
@@ -126,6 +127,7 @@ export class S3Storage extends StreamingStorage {
         Key: key,
         Body: counter.stream,
         ContentType: opts.mime,
+        ...(opts.cacheControl ? { CacheControl: opts.cacheControl } : {}),
       },
       partSize: PART_SIZE,
       queueSize: QUEUE_SIZE,

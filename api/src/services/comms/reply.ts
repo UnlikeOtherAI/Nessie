@@ -1,6 +1,7 @@
+import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import type { MetaGraphClient } from '@nessie/comms-meta'
-import type { FileService } from '@nessie/runtime'
+import type { FileService, UoaAssuranceResolver } from '@nessie/runtime'
 import { CommsReplyInputSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -11,6 +12,9 @@ import {
   sendCommsMailboxReply,
   CommsMailboxReplyError,
   sendCommsSmsReply, smsReplyDependencies, SmsDomainError,
+  CommsWebReplyError,
+  sendCommsWebReply,
+  type CommsWebReplyErrorCode,
 } from '@nessie/team-admin'
 import type { CommsReplyFile, ConnectedMailDeps } from '@nessie/team-admin'
 import type { CommsSmsRuntime, CommsSmsReplyInput } from '@nessie/team-admin'
@@ -25,6 +29,8 @@ import { CommsReplyFilesError, loadCommsReplyFiles } from './reply-files.js'
 
 type ReplyInput = z.infer<typeof CommsReplyInputSchema>
 type ReplyDeps = {
+  uoaIdentityDirectory?: UoaIdentityDirectory
+  assuranceResolver?: UoaAssuranceResolver
   prisma: PrismaClient
   encryptionSecret: ConnectedMailDeps['encryptionSecret']
   threadTokenSecret: string
@@ -87,10 +93,11 @@ export const authorizeReplier = (
   actor: AuthorizedActionContext,
   conversationId: string,
   teamId: string,
+  directory?: UoaIdentityDirectory,
 ) => async (): Promise<boolean> => {
   const current = await loadCommsConversationAccess(prisma, actor, conversationId)
   if (!current?.permissions.canReply) return false
-  const members = await eligibleCommsAssignees(prisma, actor, [teamId])
+  const members = await eligibleCommsAssignees(prisma, actor, [teamId], directory)
   return members.some((user) => user.id === actor.actor.actorId)
 }
 
@@ -117,7 +124,7 @@ const sendMetaReply = async (
       expectedSendFenceRevision: input.expectedSendFenceRevision,
       inReplyToMessageId: input.inReplyToMessageId,
       author: { kind: 'person', userId: actor.actor.actorId },
-      authorize: authorizeReplier(prisma, actor, conversationId, target.endpointTeamId),
+      authorize: authorizeReplier(prisma, actor, conversationId, target.endpointTeamId, deps.uoaIdentityDirectory),
       files: target.files,
     }, {
       encryptionSecret: deps.encryptionSecret,
@@ -127,6 +134,49 @@ const sendMetaReply = async (
   } catch (error) {
     if (error instanceof CommsMetaReplyError) {
       throw new CommsReplyFailure(error.status, error.code, error.message)
+    }
+    throw error
+  }
+}
+
+/** A website chat refusal as the HTTP answer its Meta and SMS siblings give the same refusal. */
+const WEB_REFUSALS: Readonly<Record<CommsWebReplyErrorCode, { status: number; message: string }>> = {
+  SEND_KEY_REUSED: { status: 409, message: 'This send request changed' },
+  REPLY_UNAVAILABLE: { status: 409, message: 'This channel cannot send this reply now' },
+  MESSAGE_TOO_LONG: { status: 422, message: "The reply is longer than this channel's limit" },
+  CONVERSATION_CHANGED: { status: 409, message: 'A new message or send changed this conversation' },
+  REPLY_LIMIT_REACHED: { status: 409, message: 'The agent has reached its reply limit for this conversation' },
+  WIDGET_DAILY_LIMIT_REACHED: { status: 409, message: "The website chat's automatic replies for today are used up" },
+  AUTO_REPLIES_PAUSED: { status: 409, message: "The website chat's automatic replies are paused" },
+}
+
+/** A person's reply to a website visitor: there is no provider, so the send settles in the store. */
+const sendWebReply = async (
+  deps: ReplyDeps,
+  actor: AuthorizedActionContext,
+  target: { conversationId: string; endpointTeamId: string; input: ReplyInput },
+) => {
+  const { prisma } = deps
+  const { conversationId, input } = target
+  const replyingTo = await findReplyTarget(prisma, conversationId, input)
+  await requireLatestInbound(prisma, conversationId, input, replyingTo.id)
+  try {
+    return await sendCommsWebReply(prisma, {
+      organizationId: actor.tenant.organizationId,
+      conversationId,
+      streamId: input.streamId,
+      idempotencyKey: input.idempotencyKey,
+      body: input.body,
+      expectedRevision: input.expectedRevision,
+      expectedSendFenceRevision: input.expectedSendFenceRevision,
+      inReplyToMessageId: input.inReplyToMessageId,
+      author: { kind: 'person', userId: actor.actor.actorId },
+      authorize: authorizeReplier(prisma, actor, conversationId, target.endpointTeamId, deps.uoaIdentityDirectory),
+    })
+  } catch (error) {
+    if (error instanceof CommsWebReplyError) {
+      const refusal = WEB_REFUSALS[error.code]
+      throw new CommsReplyFailure(refusal.status, error.code, refusal.message)
     }
     throw error
   }
@@ -148,6 +198,49 @@ const loadFiles = async (deps: ReplyDeps, actor: AuthorizedActionContext, input:
   }
 }
 
+/**
+ * A translated send stores both sides after the provider admission has minted
+ * the message row. Replays repair an interrupted post-send write, while an
+ * already different pair makes idempotency reuse explicit.
+ */
+export const rememberTranslationSource = async <Result extends { messageId: string }>(
+  prisma: PrismaClient,
+  conversationId: string,
+  input: ReplyInput,
+  result: Result,
+): Promise<Result> => {
+  const source = input.translationSource
+  if (!source) return result
+  const written = await prisma.commsMessage.updateMany({
+    where: {
+      id: result.messageId,
+      conversationId,
+      body: input.body,
+      OR: [
+        {
+          translationSourceBody: null,
+          translationSourceLanguage: null,
+          translationTargetLanguage: null,
+        },
+        {
+          translationSourceBody: source.body,
+          translationSourceLanguage: source.sourceLanguage,
+          translationTargetLanguage: source.targetLanguage,
+        },
+      ],
+    },
+    data: {
+      translationSourceBody: source.body,
+      translationSourceLanguage: source.sourceLanguage,
+      translationTargetLanguage: source.targetLanguage,
+    },
+  })
+  if (written.count !== 1) {
+    throw new CommsReplyFailure(409, 'SEND_KEY_REUSED', 'This send request changed')
+  }
+  return result
+}
+
 export const sendHumanCommsReply = async (
   deps: ReplyDeps,
   actor: AuthorizedActionContext,
@@ -167,10 +260,10 @@ export const sendHumanCommsReply = async (
     const access = await loadCommsConversationAccess(prisma, actor, conversationId)
     if (!access) throw new CommsReplyFailure(404, 'NOT_FOUND', 'Conversation not found')
     const recovered = await recoverCommsReply(prisma, input.idempotencyKey)
-    return {
+    return rememberTranslationSource(prisma, conversationId, input, {
       messageId: previous.id,
       deliveryState: recovered ?? previous.deliveryState,
-    }
+    })
   }
 
   const access = await loadCommsConversationAccess(prisma, actor, conversationId)
@@ -180,12 +273,22 @@ export const sendHumanCommsReply = async (
   const link = access.conversation.streams.find((item) => item.streamId === input.streamId)
   const endpoint = link?.stream.endpoint
   // An SMS goes out as words: MMS sending needs a public link to the file, which Nessie does not mint.
-  if (endpoint?.provider === 'sms' && input.attachmentIds.length > 0) {
+  // A website visitor's widget shows words only.
+  if ((endpoint?.provider === 'sms' || endpoint?.provider === 'web') && input.attachmentIds.length > 0) {
     throw new CommsReplyFailure(422, 'ATTACHMENTS_UNSUPPORTED', 'This channel sends words only')
+  }
+  if (link && endpoint?.provider === 'web') {
+    const result = await sendWebReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
+    return rememberTranslationSource(prisma, conversationId, input, result)
   }
   const files = await loadFiles(deps, actor, input)
   if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')) {
-    return sendMetaReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input, files })
+    const result = await sendMetaReply(
+      deps,
+      actor,
+      { conversationId, endpointTeamId: endpoint.teamId, input, files },
+    )
+    return rememberTranslationSource(prisma, conversationId, input, result)
   }
   if (link && endpoint?.provider === 'sms') {
     if (actor.tenant.teamId !== endpoint.teamId) {
@@ -196,12 +299,16 @@ export const sendHumanCommsReply = async (
     await requireLatestInbound(prisma, conversationId, input, target.id)
     const smsInput: CommsSmsReplyInput = { ...input, organizationId: actor.tenant.organizationId, conversationId,
       author: { kind: 'person', userId: actor.actor.actorId },
-      authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId) }
-    try { smsInput.prepaid = await humanSmsPrepaid(prisma, deps.sms, actor, endpoint.teamId) } catch (error) {
+      authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory) }
+    try { smsInput.prepaid = await humanSmsPrepaid(prisma, deps.sms, actor, endpoint.teamId,
+      deps.assuranceResolver) } catch (error) {
       if (error instanceof CommsSmsSendFailure) throw new CommsReplyFailure(error.status, error.code, error.message)
       throw error
     }
-    try { return await sendCommsSmsReply(prisma, smsInput, smsReplyDependencies(deps.sms, smsInput)) }
+    try {
+      const result = await sendCommsSmsReply(prisma, smsInput, smsReplyDependencies(deps.sms, smsInput))
+      return rememberTranslationSource(prisma, conversationId, input, result)
+    }
     catch (error) {
       if (error instanceof SmsDomainError) throw new CommsReplyFailure(error.status, error.code, error.message)
       throw error
@@ -214,11 +321,12 @@ export const sendHumanCommsReply = async (
     throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This stream has no email sender')
   }
   try {
-    return await sendCommsMailboxReply(prisma, {
+    const result = await sendCommsMailboxReply(prisma, {
       ...input, organizationId: actor.tenant.organizationId, conversationId,
       author: { kind: 'person', userId: actor.actor.actorId },
-      authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId), files,
-    }, { encryptionSecret: deps.encryptionSecret, threadTokenSecret: deps.threadTokenSecret })
+      authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory), files,
+    }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret })
+    return rememberTranslationSource(prisma, conversationId, input, result)
   } catch (error) {
     if (error instanceof CommsMailboxReplyError) throw new CommsReplyFailure(error.status, error.code, error.message)
     throw error

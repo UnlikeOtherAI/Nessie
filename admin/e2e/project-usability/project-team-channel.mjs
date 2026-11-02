@@ -14,6 +14,8 @@ import { call, seedTeam } from '../navigation/lib/seed.mjs'
 
 const ADMIN_URL = `http://localhost:${ADMIN_PORT}`
 const SCREENSHOTS = resolve(import.meta.dirname, '..', '..', '..', 'e2e', 'screenshots', 'project-usability')
+const ARTIFACTS = process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? SCREENSHOTS
+const captureBaseline = process.argv.includes('--before')
 const runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
 const api = async (path, { body, method = 'GET', token } = {}) => {
@@ -31,8 +33,29 @@ const api = async (path, { body, method = 'GET', token } = {}) => {
   return payload?.data ?? payload
 }
 
-const createProjectThroughSidebar = async ({ name, page }) => {
-  await page.getByRole('button', { name: 'Create project' }).click()
+const createProjectThroughSidebar = async ({ mobilePage, name, page, captureValidation = false }) => {
+  if (captureValidation) {
+    for (const [width, formPage] of [[1280, page], [390, mobilePage]]) {
+      assert.ok(formPage, `${width}px screenshot page exists`)
+      const createAction = formPage.getByRole('button', { name: 'Create project' })
+      await createAction.waitFor({ state: 'visible' })
+      await createAction.evaluate((button) => button.click())
+      const validationDialog = formPage.getByRole('dialog', { name: 'Create a project' })
+      const nameField = validationDialog.getByRole('textbox', { name: 'Name' })
+      if (!captureBaseline) {
+        await validationDialog.getByRole('button', { name: 'Create project' }).click()
+        assert.equal(await nameField.getAttribute('aria-invalid'), 'true')
+        await validationDialog.getByRole('alert').waitFor()
+      }
+      await formPage.screenshot({ fullPage: true, path: resolve(ARTIFACTS,
+        `project-create-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
+      await validationDialog.getByRole('button', { name: 'Cancel' }).click()
+      await validationDialog.waitFor({ state: 'hidden' })
+    }
+  }
+  const createAction = page.getByRole('button', { name: 'Create project' })
+  await createAction.waitFor({ state: 'visible' })
+  await createAction.evaluate((button) => button.click())
   const dialog = page.getByRole('dialog', { name: 'Create a project' })
   await dialog.getByRole('textbox', { name: 'Name' }).fill(name)
   assert.equal(await dialog.getByLabel('Team').count(), 0, 'the dialog places the project in the active team without a picker')
@@ -65,17 +88,25 @@ const main = async () => {
   const channelName = `second-project-channel-${runId}`
   let browser
   let context
+  let mobileContext
   let page
+  let mobilePage
   let createdChannel
   let createdProjects = []
   try {
     browser = await launchBrowser()
+    await mkdir(ARTIFACTS, { recursive: true })
     context = await openViewportContext(browser, { name: 'desktop', token: seed.token })
     page = await context.newPage()
     await page.page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
     await page.page.locator('#sidebar-nav-projects').waitFor({ timeout: 60_000 })
+    mobileContext = await openViewportContext(browser, { name: 'phone', token: seed.token })
+    mobilePage = await mobileContext.newPage()
+    await mobilePage.page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
+    await mobilePage.page.locator('#sidebar-nav-projects').waitFor({ timeout: 60_000 })
 
-    await createProjectThroughSidebar({ name: firstProjectName, page: page.page })
+    await createProjectThroughSidebar({ captureValidation: true, mobilePage: mobilePage.page,
+      name: firstProjectName, page: page.page })
     await createProjectThroughSidebar({ name: secondProjectName, page: page.page })
 
     const projects = await api('/api/projects', { token: seed.token })
@@ -164,6 +195,8 @@ const main = async () => {
   } finally {
     if (page) await page.close()
     if (context) await context.close()
+    if (mobilePage) await mobilePage.close()
+    if (mobileContext) await mobileContext.close()
     if (browser) await browser.close()
     if (createdChannel) await removeFixtureChannel(createdChannel.id)
     for (const project of createdProjects.reverse()) {

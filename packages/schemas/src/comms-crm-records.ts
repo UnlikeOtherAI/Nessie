@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CrmOptionStyleSchema } from './crm-option-style.js'
 
 export const CrmRecordKindSchema = z.enum(['contacts', 'businesses', 'objects'])
 export const CrmFieldTypeSchema = z.enum([
@@ -21,7 +22,7 @@ export const CrmFieldTypeSchema = z.enum([
   'reference',
   'decimal',
 ])
-export const CrmFieldOptionSchema = z.object({
+export const CrmFieldOptionSchema = CrmOptionStyleSchema.extend({
   value: z.string().min(1).max(200),
   label: z.string().min(1).max(200),
 })
@@ -127,6 +128,7 @@ export type CrmRecordKind = z.infer<typeof CrmRecordKindSchema>
 export type CrmField = z.infer<typeof CrmFieldSchema>
 export type CrmFieldDefinition = z.infer<typeof CrmFieldDefinitionSchema>
 export type CrmRecord = z.infer<typeof CrmRecordSchema>
+export type CrmRecordDetail = z.infer<typeof CrmRecordDetailSchema>
 export type CrmObject = z.infer<typeof CrmObjectSchema>
 export type CrmMutationResult = z.infer<typeof CrmMutationResultSchema>
 export type CrmRecordWrite = z.infer<typeof CrmRecordWriteSchema>

@@ -126,6 +126,7 @@ const withProviders = (element: React.ReactElement): string => {
 
 const renderCredits = (
   credits: BillingCreditsManagerV1 | BillingCreditsMemberV1,
+  props: { billedIn?: string } = {},
 ): string => {
   const queryClient = new QueryClient()
   const scope = {
@@ -147,7 +148,7 @@ const renderCredits = (
       createElement(
         ApiClientProvider,
         { client: unusedApiClient },
-        createElement(UoaBillingCreditsPanel),
+        createElement(UoaBillingCreditsPanel, props),
       ),
     ),
   )
@@ -182,20 +183,28 @@ const valued = (currency: 'EUR' | 'USD', symbol: string) => ({
 /** What the markup reads as, without its tags and React's text separators. */
 const readText = (markup: string) => markup.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
-test('a Europe organisation sees its balance, entries and next credits\' rate in euros, as UOA values them', () => {
+test('a Europe organisation sees what its balance is worth first, its credits as about, and no dollar line', () => {
   const markup = renderCredits(valued('EUR', '€'))
   const text = readText(markup)
   assert.match(markup, /data-testid="remaining-credits-value"/)
-  assert.ok(text.includes('€29.77 left'), text)
+  assert.ok(text.includes('€29.77 left (about 34,100 credits)'), text)
   assert.ok(text.includes('−5,000 credits · −€4.00'), text)
   assert.ok(text.includes('+20,000 credits · +€5.00'), text)
-  assert.ok(text.includes('Usage and balances retain microcredit precision. · 1 EUR ≈ 1,146 credits'), text)
+  assert.ok(!text.includes(manager.conversion.description), 'No credits-to-dollars line beside a euro balance')
+  assert.doesNotMatch(text, /1 EUR ≈/)
 })
 
-test('a USD organisation gets no new lines, whatever UOA values its credits at', () => {
+test('a USD organisation keeps its exact credits and the credits-to-dollars line, whatever UOA values them at', () => {
   const markup = renderCredits(valued('USD', 'US$'))
   assert.doesNotMatch(markup, /remaining-credits-value|billing-region-rate/)
-  assert.doesNotMatch(readText(markup), /US\$29\.77 left|1 USD ≈|· [+−]US\$4\.00/)
+  const text = readText(markup)
+  assert.doesNotMatch(text, /US\$29\.77 left|1 USD ≈|· [+−]US\$4\.00|\(about /)
+  assert.ok(text.includes(manager.conversion.description))
+})
+
+test('an organisation whose region is set names its currency beside the balance; otherwise nothing does', () => {
+  assert.ok(readText(renderCredits(manager, { billedIn: 'EUR' })).includes('Billed in EUR'))
+  assert.doesNotMatch(renderCredits(manager), /billing-region-currency|Billed in/)
 })
 
 test('member view preserves team transparency without names or money actions', () => {
@@ -244,7 +253,9 @@ test('the member view renders UOA attention and its real enabled billing-request
   const markup = renderCredits(attentionCredits)
   assert.ok(markup.includes(catalogText('billing', 'credits.attention.low_credits')))
   assert.ok(markup.includes(catalogText('billing', 'credits.attention.card_expired')))
-  assert.match(markup, />Ask the billing manager</)
+  // One button in Nessie's words; UOA's action decides whether it can be pressed.
+  assert.match(markup, />Ask for credits</)
+  assert.doesNotMatch(markup, />Ask the billing manager</)
   assert.match(markup, /data-testid="billing-funding-request"/)
 })
 
@@ -261,11 +272,9 @@ test('the buy-credits dialog, opened, lists the real funding offers', () => {
   assert.match(markup, new RegExp(manager.funding_policy.title))
   const firstOffer = manager.funding_policy.offers[0]
   assert.ok(firstOffer)
-  assert.ok(markup.includes(firstOffer.name))
-  assert.ok(markup.includes(firstOffer.payment_amount.display))
-  assert.ok(markup.includes(firstOffer.credits_received.display))
   assert.match(markup, /type="radio"/)
-  assert.ok(markup.includes('Price: US$20.00 · receive 20,000 credits'))
+  // Price, then credits, as one line; UOA's description under it.
+  assert.ok(markup.includes(`${firstOffer.payment_amount.display} — ${firstOffer.credits_received.display}`))
   assert.ok(markup.includes(firstOffer.description))
 })
 
@@ -276,6 +285,8 @@ test('a UK or Europe organisation buys in its currency: about what each payment 
     as_of: '2026-10-12T12:00:00.000Z',
     display: 'At today’s rate, 1 EUR = 1.1464 USD. Your credits are fixed when you start the payment.' }
   const eur = (amount: string, credits: string, usd: string) => ({ ...offer, id: `eur-${amount}`, name: `EUR ${amount}`,
+    description: 'Credits for this team, bought in euros.',
+    action: { ...offer.action, label: `Pay €${amount}.00` },
     payment_amount: { amount, amount_minor: `${amount}00`, currency: 'EUR' as const, display: `€${amount}.00` },
     credits_received: { credits: credits.replace(',', ''), display: `${credits} credits`,
       usd_equivalent: { amount: usd, currency: 'USD' as const, display: `US$${usd}` } },
@@ -287,18 +298,19 @@ test('a UK or Europe organisation buys in its currency: about what each payment 
     open: true,
   }))
 
-  assert.ok(markup.includes('€50.00 buys ≈57,320 credits (≈ US$57.32)'))
-  assert.ok(markup.includes('€10.00 buys ≈11,464 credits (≈ US$11.46)'))
-  assert.equal(markup.split(rate.display).length - 1, 1, 'The rate is stated once')
-  assert.doesNotMatch(markup, /Price: /)
+  assert.ok(markup.includes('€50.00 — about 57,300 credits'))
+  assert.ok(markup.includes('€10.00 — about 11,500 credits'))
+  assert.equal(markup.split('Today’s rate: €1 ≈ 1,146 credits').length - 1, 1, 'The rate is stated once, in credits')
+  assert.doesNotMatch(markup, /US\$|Price: /, 'No dollar figure beside a euro offer')
+  assert.ok(!markup.includes(rate.display))
 })
 
-test('a USD organisation\'s offers read exactly as before, with no rate line', () => {
+test('a USD organisation\'s offers read in exact credits, with no rate line', () => {
   const markup = withProviders(createElement(UoaBillingBuyCreditsDialog, {
     credits: manager, onClose: () => undefined, open: true,
   }))
-  assert.ok(markup.includes('Price: US$20.00 · receive 20,000 credits'))
-  assert.doesNotMatch(markup, /≈|today’s rate/)
+  assert.ok(markup.includes('US$20.00 — 20,000 credits'))
+  assert.doesNotMatch(markup, /≈|Today’s rate|about/)
 })
 
 test('unavailable credit offers stay visible with their reason and cannot be selected', () => {
@@ -337,7 +349,7 @@ test('a closed buy-credits dialog renders nothing', () => {
   )
 })
 
-test('a region-currency reload option shows UOA\'s threshold value, its currency amounts and the rate', () => {
+test('a region-currency reload option is one sentence in its currency, with no rate line', () => {
   const usd = manager.automatic_top_up.options[0]
   assert.ok(usd)
   const rate = 'At today’s rate, 1 EUR = 1.1464 USD. Your credits are fixed when each reload is paid.'
@@ -360,22 +372,19 @@ test('a region-currency reload option shows UOA\'s threshold value, its currency
     open: true,
   }))
 
-  assert.ok(markup.includes('€10.00 (≈11,464 credits)'))
-  assert.ok(markup.includes('≈57,320 credits'))
-  assert.ok(markup.includes('€50.00'))
-  assert.ok(markup.includes('€200.00'))
-  assert.ok(markup.includes(rate))
+  assert.ok(markup.includes('When credits fall below €10.00, add €50.00 (about 57,300 credits). At most €200.00 a month.'))
+  assert.ok(!markup.includes(rate), 'The rate is said once, in Buy credits')
+  assert.ok(!markup.includes(eur.label), 'UOA\'s terse label is the sentence now')
 })
 
-test('a USD reload option reads exactly as before, with no rate line', () => {
+test('a USD reload option is one sentence in exact credits', () => {
   const markup = withProviders(createElement(UoaBillingAutoTopUpDialog, {
     credits: manager, onClose: () => undefined, open: true,
   }))
   const option = manager.automatic_top_up.options.find((entry) => entry.selected) ?? manager.automatic_top_up.options[0]
   assert.ok(option)
-  assert.ok(markup.includes(option.threshold.display))
-  assert.ok(markup.includes(option.refill_credits_received.display))
-  assert.doesNotMatch(markup, /≈|today’s rate/)
+  assert.ok(markup.includes('When credits fall below 5,000, add US$20.00 (20,000 credits). At most US$100.00 a month.'))
+  assert.doesNotMatch(markup, /≈|today’s rate|about/)
 })
 
 test('the automatic top-up dialog, opened, exposes the real options and actions', () => {
@@ -390,27 +399,29 @@ test('the automatic top-up dialog, opened, exposes the real options and actions'
 
   assert.match(markup, /role="dialog"/)
   assert.match(markup, /Automatic top-up options/)
-  assert.ok(markup.includes(automatic.threshold?.display ?? ''))
-  assert.ok(markup.includes(automatic.monthly_cap?.display ?? ''))
-  assert.ok(markup.includes(automatic.charged_this_month.display))
-  assert.ok(markup.includes(automatic.options[0]?.label ?? ''))
+  // On: what has been charged this month, once; no payment method, status or mechanism paragraph.
+  assert.ok(markup.includes(`Charged this month: ${automatic.charged_this_month.display}`))
+  assert.ok(!markup.includes(automatic.payment_method.display))
+  assert.ok(!markup.includes(automatic.description))
   const option = automatic.options[0]
   assert.ok(option)
+  assert.ok(!markup.includes(option.label))
   for (const value of [
-    option.threshold.display,
     option.refill_payment_amount.display,
     option.refill_credits_received.display,
     option.monthly_cap.display,
   ]) {
     assert.ok(markup.includes(value), `expected visible option term ${value}`)
   }
-  assert.ok(markup.includes(catalogText('billing', 'autoTopUp.refillPrice')))
-  assert.ok(markup.includes(catalogText('billing', 'autoTopUp.refillCredits')))
   const action = option.setup_action.enabled || !option.update_action.enabled
     ? option.setup_action : option.update_action
-  assert.ok(markup.includes(action.description))
+  assert.ok(markup.includes(action.label))
+  assert.ok(!markup.includes(action.description))
   if (!action.enabled) assert.ok(markup.includes(action.disabled_reason ?? ''))
-  if (automatic.disable_action) assert.ok(markup.includes(automatic.disable_action.label))
+  if (automatic.disable_action?.enabled) assert.ok(markup.includes(automatic.disable_action.label))
+  if (automatic.recover_action && !automatic.recover_action.enabled) {
+    assert.ok(!markup.includes(automatic.recover_action.label), 'A recovery UOA does not offer is not a button')
+  }
 })
 
 test('a selected automatic top-up choice uses its terms when the active settings are unset', () => {
@@ -433,16 +444,8 @@ test('a selected automatic top-up choice uses its terms when the active settings
       open: true,
     }),
   )
-  const optionStart = markup.indexOf(option.label)
-  assert.notEqual(optionStart, -1)
-  const optionRow = markup.slice(optionStart)
-
-  assert.ok(optionRow.includes(option.threshold.display))
-  assert.ok(optionRow.includes(option.refill_payment_amount.display))
-  assert.ok(optionRow.includes(option.refill_credits_received.display))
-  assert.ok(optionRow.includes(option.monthly_cap.display))
-  assert.ok(!optionRow.includes(catalogText('billing', 'autoTopUp.notSet')))
-  assert.ok(!markup.includes(catalogText('billing', 'autoTopUp.notSet')))
+  assert.ok(markup.includes('When credits fall below 5,000, add US$20.00 (20,000 credits). At most US$100.00 a month.'))
+  assert.ok(!markup.includes('Charged this month'), 'Nothing has been charged while it is off')
 })
 
 test('a closed automatic top-up dialog renders nothing', () => {

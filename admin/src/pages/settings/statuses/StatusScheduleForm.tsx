@@ -16,6 +16,9 @@ import { EmptyState } from '../../../components/shared/EmptyState'
 import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { FieldLabel } from '../../../components/primitives/FieldLabel'
+import { FormField } from '../../../components/shared/FormField'
+import { Input } from '../../../components/shared/FormControls'
+import { renderFieldError } from '../../../components/shared/FormFieldError'
 import {
   dayLabels,
   describeSchedule,
@@ -49,6 +52,8 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
   const [endTime, setEndTime] = useState('13:00')
   const [timezone, setTimezone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [scheduleError, setScheduleError] = useState<string>()
+  const [dateErrors, setDateErrors] = useState<{ endsAt?: string; startsAt?: string }>({})
+  const [daysError, setDaysError] = useState<string>()
   const [deletingGroupKey, setDeletingGroupKey] = useState<string>()
   const [deleteError, setDeleteError] = useState<string>()
   const labels = dayLabels(i18n.resolvedLanguage)
@@ -62,6 +67,8 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
   const closeEditor = () => {
     setEditorOpen(false)
     setScheduleError(undefined)
+    setDateErrors({})
+    setDaysError(undefined)
     setScheduleKind('weekly')
     setScheduleLabel('')
     setStartsAt('')
@@ -75,8 +82,17 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setScheduleError(undefined)
+    setDaysError(undefined)
+    if (scheduleKind === 'date_range') {
+      const errors = {
+        ...(!startsAt ? { startsAt: t('statuses.dateRequired') } : {}),
+        ...(!endsAt ? { endsAt: t('statuses.dateRequired') } : {}),
+      }
+      setDateErrors(errors)
+      if (Object.keys(errors).length > 0) return
+    }
     if (scheduleKind === 'weekly' && days.length === 0) {
-      setScheduleError(t('statuses.chooseDays'))
+      setDaysError(t('statuses.chooseDays'))
       return
     }
 
@@ -181,6 +197,7 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
       {editorOpen ? (
         <form
           className="admin-form-surface grid gap-4 p-4 md:p-5"
+          noValidate
           onSubmit={submit}
         >
           <div className="grid gap-3 md:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)]">
@@ -210,21 +227,32 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
 
           {scheduleKind === 'weekly' ? (
             <>
-              <div aria-label={t('statuses.day')} className="flex flex-wrap gap-2">
+              <div
+                aria-describedby={daysError ? 'status-schedule-days-error' : undefined}
+                aria-invalid={Boolean(daysError)}
+                aria-label={t('statuses.day')}
+                className="flex flex-wrap gap-2"
+                id="status-schedule-days"
+                role="group"
+              >
                 {WEEKDAYS.map((day) => (
                   <button
                     aria-pressed={days.includes(day)}
                     className={`settings-choice-button ${days.includes(day) ? 'is-selected' : ''}`}
                     key={day}
-                    onClick={() => setDays((current) => current.includes(day)
-                      ? current.filter((value) => value !== day)
-                      : [...current, day])}
+                    onClick={() => {
+                      setDaysError(undefined)
+                      setDays((current) => current.includes(day)
+                        ? current.filter((value) => value !== day)
+                        : [...current, day])
+                    }}
                     type="button"
                   >
                     {(labels[day] ?? '').slice(0, 2)}
                   </button>
                 ))}
               </div>
+              {renderFieldError('status-schedule-days', daysError)}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_1.1fr] lg:items-end">
                 <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-start-time">
                   {t('statuses.startTime')}
@@ -252,14 +280,18 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
             </>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
-              <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-starts-at">
-                {t('statuses.starts')}
-                <input className="admin-input" id="status-schedule-starts-at" onChange={(event) => setStartsAt(event.target.value)} required type="datetime-local" value={startsAt} />
-              </FieldLabel>
-              <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-ends-at">
-                {t('statuses.ends')}
-                <input className="admin-input" id="status-schedule-ends-at" onChange={(event) => setEndsAt(event.target.value)} required type="datetime-local" value={endsAt} />
-              </FieldLabel>
+              <FormField error={dateErrors.startsAt} label={t('statuses.starts')} required>
+                <Input onChange={(event) => {
+                  setStartsAt(event.target.value)
+                  setDateErrors((current) => ({ ...current, startsAt: undefined }))
+                }} type="datetime-local" value={startsAt} />
+              </FormField>
+              <FormField error={dateErrors.endsAt} label={t('statuses.ends')} required>
+                <Input onChange={(event) => {
+                  setEndsAt(event.target.value)
+                  setDateErrors((current) => ({ ...current, endsAt: undefined }))
+                }} type="datetime-local" value={endsAt} />
+              </FormField>
             </div>
           )}
 

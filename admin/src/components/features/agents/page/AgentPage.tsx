@@ -1,24 +1,25 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
 import { useAgentDocuments } from '../../../../facades/agents/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
-import { Skeleton } from '../../../primitives/Skeleton'
 import { TabBar } from '../../../primitives/TabBar'
+import { Skeleton } from '../../../primitives/Skeleton'
 import { PageBody } from '../../../shared/PageBody'
 import { useCanEditAgent } from '../agent-edit-authority'
 import { AgentTriggerPanel } from '../AgentTriggerPanel'
+import { AgentLearningPane } from '../AgentLearningPane'
 import { DesignerAssistantDock } from '../designer/DesignerAssistantDock'
 import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPanelContext'
 import { DesignerChat } from '../designer/DesignerChat'
 import { AgentAboutTab } from './AgentAboutTab'
 import { AgentAccessTab } from './AgentAccessTab'
+import { AgentSkillsTab } from './AgentSkillsTab'
 import { AgentActivityTab } from './AgentActivityTab'
 import { AgentInstructionsTab } from './AgentInstructionsTab'
-import { AgentLeaveGuard } from './AgentLeaveGuard'
 import { AgentPageHeader } from './AgentPageHeader'
-import { AgentSaveBar } from './AgentSaveBar'
+
 import { AgentSettingsTab } from './AgentSettingsTab'
 import { AgentSubAgentsTab } from './AgentSubAgentsTab'
 import { AgentTodosTab } from '../todos/AgentTodosTab'
@@ -39,29 +40,33 @@ type ReadyProps = {
   documents?: ReturnType<typeof useAgentDocuments>
   funding?: NonNullable<ReturnType<typeof useAgentModelFunding>['data']>
   onBack: () => void
+  instructionsReadable: boolean
 }
 
 /**
- * The page once the agent's core documents are known. The form's reducer
- * starts from them exactly once, so it mounts only after they have arrived —
- * starting it from the record and patching it later would count the published
- * instructions as an unsaved edit.
+ * Unrelated tabs remain usable when core reads fail. Instruction writes stay
+ * fenced until the published pair arrives; the availability key then mounts
+ * the form from those exact values without creating an unsaved edit.
  */
-const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, funding, onBack }: ReadyProps) => {
+const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, funding, onBack,
+  instructionsReadable }: ReadyProps) => {
   const { t } = useTranslation('agentPage')
   const tabs = useMemo(() => agentPageTabs(agent), [agent])
   const [tab, selectTab] = useTabParam('tab', tabs, 'about')
   const modelOnly = builtIn || !canEdit
-  const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding })
+  const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding, instructionsReadable })
+  // Leaving the Instructions tab, or the page, seals the version this sitting wrote into.
+  const sealInstructions = useRef(form.edit.sealInstructions)
+  sealInstructions.current = form.edit.sealInstructions
+  useEffect(() => () => sealInstructions.current(), [tab])
   const assistant = useAgentDesignAssistant({
     agentId: agent.id,
     form,
     pageContext: agentPageAssistantContext(tab, t),
     showTab: selectTab,
   })
-  const [dockOpen, setDockOpen] = useState(true)
+  const [dockOpen, setDockOpen] = useState(tab !== 'skills')
   const manages = canEdit && !builtIn
-  const formTab = tab === 'instructions' || tab === 'settings'
 
   const body = (() => {
     switch (tab) {
@@ -77,6 +82,10 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
         )
       case 'access':
         return <AgentAccessTab agent={agent} builtIn={builtIn} canEdit={canEdit} />
+      case 'memories':
+        return <AgentLearningPane agentId={agent.id} />
+      case 'skills':
+        return <AgentSkillsTab agentId={agent.id} agentName={agent.name} />
       case 'todos':
         return <AgentTodosTab agent={agent} />
       case 'sub-agents':
@@ -102,10 +111,11 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           avatarContext={{
             name: form.state.name,
             role: form.state.role.trim() || 'assistant',
-            systemPrompt: form.state.systemPrompt,
+            systemPrompt: instructionsReadable ? form.state.systemPrompt : '',
           }}
           builtIn={builtIn}
           canEdit={canEdit}
+          focused={tab === 'skills'}
           onBack={onBack}
           tabs={
             <TabBar
@@ -117,10 +127,9 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           }
         />
         <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${tab}`}>{body}</div>
-        {(manages && formTab) || (modelOnly && tab === 'settings') ? <AgentSaveBar form={form} onSave={() => void form.save()} /> : null}
-        <AgentLeaveGuard active={form.isDirty} onDiscard={form.discardDraft} />
+        {/* The agent's own fields save as they change; nothing on this page holds unsaved work. */}
       </div>
-      {manages ? (
+      {manages && instructionsReadable && tab !== 'skills' && tab !== 'memories' ? (
         <DesignerAssistantDock onOpen={() => setDockOpen(true)} open={dockOpen}>
           <DesignerChat
             continuingInChat={assistant.continuingInChat}
@@ -144,9 +153,9 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
 }
 
 /**
- * One agent: About · Instructions · Access · Schedule · Activity · Settings
+ * One agent: About · Instructions · Memories · Skills · Access · Schedule · Activity · Settings
  * (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3). Whoever manages the
- * agent edits it in place, with the Design Assistant docked beside every tab;
+ * agent edits it in place, with the Design Assistant beside the configuration tabs;
  * anybody else reads the same tabs with nothing to change and the way to a
  * copy of their own; a built-in agent shows only the tabs that work for it.
  */
@@ -159,14 +168,15 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
   const modelOnly = builtIn || !canEdit
   const funding = useAgentModelFunding(agent.id, agent.teamId ?? undefined, modelOnly)
 
-  if ((!builtIn && documents.isPending) || (modelOnly && funding.isPending)) {
-    return (
-      <div className="flex h-full min-h-0 flex-col">
-        <AgentPageHeader agent={agent} builtIn={builtIn} canEdit={canEdit} onBack={onBack} />
-        <PageBody><Skeleton variant="detail" /></PageBody>
-      </div>
-    )
+  if (modelOnly && funding.isPending) {
+    return <div className="flex h-full min-h-0 flex-col">
+      <AgentPageHeader agent={agent} builtIn={builtIn} canEdit={canEdit} onBack={onBack} />
+      <PageBody><Skeleton variant="detail" /></PageBody>
+    </div>
   }
+
+  const instructionsReadable = builtIn || (!documents.isError && !documents.isPending
+    && !documents.isPlaceholderData && Boolean(documents.data?.coreDocuments))
 
   return (
     <DesignerAssistantPanelProvider>
@@ -175,9 +185,11 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
         builtIn={builtIn}
         canEdit={canEdit}
         funding={funding.data}
-        {...(documents.data?.coreDocuments ? { coreDocuments: documents.data.coreDocuments } : {})}
+        instructionsReadable={instructionsReadable}
+        {...(instructionsReadable && documents.data?.coreDocuments
+          ? { coreDocuments: documents.data.coreDocuments } : {})}
         {...(builtIn ? {} : { documents })}
-        key={agent.id}
+        key={`${agent.id}:${instructionsReadable ? 'ready' : 'unavailable'}`}
         onBack={onBack}
       />
     </DesignerAssistantPanelProvider>

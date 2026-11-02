@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { createInstance } from 'i18next'
+import english from '../src/i18n/locales/en-GB/channels.json'
+import czech from '../src/i18n/locales/cs/channels.json'
 
 import { CONVERSATION_TITLE_MAX_CHARS } from '@nessie/schemas'
 import {
@@ -28,11 +31,16 @@ const source = (path: string): string =>
   readFileSync(fileURLToPath(new URL(`../src/${path}`, import.meta.url)), 'utf8')
 
 const ME = 'user_me'
+const localization = createInstance()
+await localization.init({ lng: 'en-GB', defaultNS: 'channels', fallbackLng: false,
+  resources: { 'en-GB': { channels: english }, cs: { channels: czech } } })
+const translate = (key: string): string => String(localization.t(key))
 
 const doorway = (
   overrides: Partial<ConversationRenameDoorway> = {},
 ): ConversationRenameDoorway => ({
   conversation: { isGeneral: false, startedByUserId: ME },
+  editing: null,
   onRename: () => undefined,
   viewerCanManageChannel: false,
   viewerUserId: ME,
@@ -40,7 +48,7 @@ const doorway = (
 })
 
 const actionIds = (input: ConversationRenameDoorway | null): string[] =>
-  renameConversationHeaderActions(input).map((action) => action.id)
+  renameConversationHeaderActions(input, translate).map((action) => action.id)
 
 describe('the rename doorway on a conversation header', () => {
   it('is offered to the person who started the conversation', () => {
@@ -96,17 +104,23 @@ describe('the rename doorway on a conversation header', () => {
     assert.deepEqual(actionIds(null), [])
   })
 
-  it('is one action in the header\'s own list, and opens the dialog when it is picked', () => {
+  it('steps aside while the title is the field: the field is the rename', () => {
+    const editing = { ariaLabel: 'Name', error: null, onChange: () => undefined, placeholder: '', value: 'Draft' }
+    assert.deepEqual(actionIds(doorway({ editing })), [])
+  })
+
+  it('is one action in the header\'s own list, and starts the rename when it is picked', () => {
     let opened = 0
     const actions = renameConversationHeaderActions(
       doorway({ onRename: () => { opened += 1 } }),
+      translate,
     )
     assert.equal(actions.length, 1)
     const [action] = actions
     assert.ok(action)
     assert.equal(action.id, RENAME_CONVERSATION_ACTION_ID)
-    assert.equal(action.label, 'child.rename.headerAction')
-    assert.equal(action.title, 'child.rename.headerTitle')
+    assert.equal(action.label, 'Rename')
+    assert.equal(action.title, 'Rename this conversation')
     assert.equal(action.kind ?? 'button', 'button')
     assert.ok('onSelect' in action)
     action.onSelect()
@@ -118,6 +132,13 @@ describe('the rename doorway on a conversation header', () => {
     assert.ok(action.priority < 90, 'sits below the favourite star')
     assert.ok(action.priority > 80, 'sits above the room\'s own controls')
     assert.equal(action.priority, RENAME_CONVERSATION_ACTION_PRIORITY)
+  })
+
+  it('uses the viewer language for the action and its accessible title', () => {
+    const [action] = renameConversationHeaderActions(doorway(),
+      key => String(localization.t(key, { lng: 'cs' })))
+    assert.equal(action?.label, czech.child.rename.headerAction)
+    assert.equal(action?.title, 'Přejmenovat tuto konverzaci')
   })
 
   it('gives up its slot to the tool doorways when the header runs out of room', () => {
@@ -137,7 +158,7 @@ describe('the rename doorway on a conversation header', () => {
 
   it('is spread into the one header action list rather than drawn as a second bar', () => {
     const header = source('components/features/channels/ChannelHeader.tsx')
-    assert.match(header, /\.\.\.renameConversationHeaderActions\(conversationRename\)/)
+    assert.match(header, /\.\.\.renameConversationHeaderActions\(conversationRename, t\)/)
     assert.doesNotMatch(header, /<header[\s>]/, 'the header is still ScreenHeader\'s')
   })
 })
@@ -186,15 +207,17 @@ describe('saving a renamed conversation', () => {
     )
   })
 
-  it('says what the name is for, and holds the field to the same bound', () => {
-    const dialog = source('components/features/channels/RenameConversationDialog.tsx')
-    assert.match(dialog, /title=\{t\('child\.rename\.title'\)\}/)
-    assert.match(dialog, /help=\{t\('child\.rename\.help'\)\}/)
-    assert.match(dialog, /maxLength=\{CONVERSATION_TITLE_MAX_CHARS\}/)
-    // The refusal lands on the field (`FormField`'s `error` renders
-    // `FormFieldError`), and only a failure that never reached the server
-    // becomes a `Notice` for the whole dialog.
-    assert.match(dialog, /error=\{fieldError\}/)
-    assert.match(dialog, /<FormError>\{noticeError\}<\/FormError>/)
+  it('renames in the title itself, held to the same bound, with the refusal under it', () => {
+    const edit = source('components/features/channels/useConversationTitleEdit.ts')
+    const header = source('components/features/channels/ChannelHeader.tsx')
+    assert.match(edit, /maxLength: CONVERSATION_TITLE_MAX_CHARS/)
+    assert.match(edit, /autoFocus: true/)
+    // Enter or leaving the field saves; Escape keeps the name.
+    assert.match(edit, /onCommit: \(\) => void commit\(\)/)
+    assert.match(edit, /onCancel: stop/)
+    assert.match(header, /titleInput=\{conversationRename\?\.editing \?\? undefined\}/)
+    assert.match(header, /role="alert">\{conversationRename\.editing\.error\}/)
+    assert.equal(source('components/features/channels/workspace/ChannelOverlays.tsx').includes('RenameConversation'),
+      false, 'there is no rename dialog')
   })
 })

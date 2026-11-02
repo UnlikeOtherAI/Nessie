@@ -60,7 +60,7 @@ const mount = async (dom: JSDOM, viewer: Viewer, entry: string) => {
   const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
   const { useAdminScope } = await import('../src/components/features/settings/useAdminScope')
   const { useTrackLocationKey } = await import('../src/navigation/redirect')
-  const { modelScopeOptions } = await import('../src/pages/admin/scope-entitlements')
+  const { modelScopeOptions } = await import('../src/facades/admin-scope/entitlements')
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
   const options = modelScopeOptions(viewer, [DESIGN, SALES])

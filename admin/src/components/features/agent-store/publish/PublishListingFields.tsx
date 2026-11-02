@@ -8,6 +8,11 @@ type PublishListingFieldsProps = {
   /** From the second version on, the listing says what changed. */
   changeNoteRequired: boolean
   onChange: (next: AgentStoreListingFields) => void
+  /**
+   * A field was left, or the category chosen: where the listing saves as it
+   * changes, this is when. Absent where the listing is sent once, in step 1.
+   */
+  onCommit?: (next: AgentStoreListingFields) => void
   /** Marked only once the person has tried to go on. */
   problems: readonly PublishFormProblem[]
   value: AgentStoreListingFields
@@ -21,11 +26,13 @@ type PublishListingFieldsProps = {
 export const PublishListingFields = ({
   changeNoteRequired,
   onChange,
+  onCommit,
   problems,
   value,
 }: PublishListingFieldsProps) => {
   const { t } = useTranslation('agentStore')
   const patch = (next: Partial<AgentStoreListingFields>) => onChange({ ...value, ...next })
+  const leave = onCommit ? { onBlur: () => onCommit(value) } : {}
   const required = (problem: PublishFormProblem): string | undefined =>
     problems.includes(problem) ? t('publish.required') : undefined
 
@@ -36,6 +43,7 @@ export const PublishListingFields = ({
           <Input
             maxLength={FIELD_LIMITS.name}
             onChange={(event) => patch({ name: event.target.value })}
+            {...leave}
             value={value.name}
           />
         </FormField>
@@ -43,6 +51,7 @@ export const PublishListingFields = ({
           <Input
             maxLength={FIELD_LIMITS.role}
             onChange={(event) => patch({ role: event.target.value })}
+            {...leave}
             value={value.role}
           />
         </FormField>
@@ -56,6 +65,7 @@ export const PublishListingFields = ({
         <Input
           maxLength={FIELD_LIMITS.summary}
           onChange={(event) => patch({ summary: event.target.value })}
+          {...leave}
           value={value.summary}
         />
       </FormField>
@@ -68,13 +78,18 @@ export const PublishListingFields = ({
         <Textarea
           maxLength={FIELD_LIMITS.description}
           onChange={(event) => patch({ description: event.target.value })}
+          {...leave}
           rows={5}
           value={value.description}
         />
       </FormField>
       <FormField className="max-w-sm" label={t('publish.fieldCategory')}>
         <Select
-          onChange={(event) => patch({ category: event.target.value as AgentStoreCategory })}
+          onChange={(event) => {
+            const next = { ...value, category: event.target.value as AgentStoreCategory }
+            onChange(next)
+            onCommit?.(next)
+          }}
           value={value.category}
         >
           {AGENT_STORE_CATEGORIES.map((category) => (
@@ -92,6 +107,7 @@ export const PublishListingFields = ({
           <Textarea
             maxLength={FIELD_LIMITS.changeNote}
             onChange={(event) => patch({ changeNote: event.target.value })}
+            {...leave}
             rows={2}
             value={value.changeNote ?? ''}
           />

@@ -5,7 +5,7 @@ import { changedDashboardWidgets } from '../src/components/features/dashboards/u
 import type { DashboardDetailRecord } from '../src/facades/dashboards/hooks'
 import { channelConversationPath } from '../src/lib/channel-route'
 import { surfaceParent, surfaceScreen } from '../src/navigation/surface-lookup'
-import { reviveDashboardLayoutDraft } from '../src/components/features/dashboards/dashboard-layout-draft'
+import { layoutSignature } from '../src/components/features/dashboards/useDashboardLayoutAutosave'
 
 const id = '33333333-3333-4333-8333-000000000001'
 const spec = WidgetDefinitionSchema.parse({ schemaVersion: 1, kind: 'stat', sourceId: id,
@@ -17,11 +17,13 @@ const dashboard: DashboardDetailRecord = {
   widgets: [{ id, dashboardId: id, sourceId: id, kind: 'stat', schemaVersion: 1, spec, lockedAt: null }],
 }
 
-test('restored manual layouts preserve their original revision and never adopt a later agent edit', () => {
-  const stored = { layout: dashboard.layout, revision: 7 }
-  assert.deepEqual(reviveDashboardLayoutDraft(JSON.parse(JSON.stringify(stored))), stored)
-  assert.deepEqual(reviveDashboardLayoutDraft(dashboard.layout), { layout: dashboard.layout, revision: 0 })
-  assert.equal(reviveDashboardLayoutDraft({ layout: 'invalid', revision: 7 }), null)
+test('an arrangement is the same layout whatever order its rects and keys arrived in', () => {
+  const rect = { widgetId: id, x: 0, y: 0, w: 4, h: 4 }
+  const other = { widgetId: '33333333-3333-4333-8333-000000000002', x: 4, y: 0, w: 4, h: 4 }
+  const stored = { lg: [rect, other], md: [], sm: [] }
+  const dragged = { lg: [other, { h: 4, w: 4, y: 0, x: 0, widgetId: id }], md: [], sm: [] }
+  assert.equal(layoutSignature(stored), layoutSignature(dragged), 'a grid echo of the stored layout saves nothing')
+  assert.notEqual(layoutSignature(stored), layoutSignature({ ...stored, lg: [{ ...rect, y: 4 }, other] }))
 })
 
 test('live following ignores revision replay and another dashboard, then finds changed definitions and layout', () => {

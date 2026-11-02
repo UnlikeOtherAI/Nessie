@@ -125,7 +125,7 @@ export const listPageShares = async (
 }
 
 export const findPageShare = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: { organizationId: string; pageId: string; granteeUserId: string },
 ): Promise<KnowledgePageShareRow | null> => {
   const row = await prisma.knowledgePageShare.findFirst({
@@ -148,7 +148,7 @@ export const findPageShare = async (
  * with an unchanged level.
  */
 export const upsertPageShare = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     organizationId: string
     pageId: string

@@ -6,7 +6,7 @@ import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { agentClientChannels, channelName } from './clients-conversations.js'
-import { clientsReplySendKey } from './clients-reply-token.js'
+import { clientsReplySendKey } from '@nessie/team-admin'
 import { CLIENTS_NOT_SENT, roleStillAuthorized } from './clients-tools.js'
 
 const TextSchema = z.object({

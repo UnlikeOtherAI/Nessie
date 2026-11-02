@@ -1,8 +1,10 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useNavigate } from 'react-router-dom'
+
 import { useActivateStatus, useClearActiveStatus, useCreateStatus, useStatuses } from '../../facades/statuses/hooks'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { FormError } from '../../components/shared/FormActions'
@@ -32,7 +34,7 @@ type StatusesListProps = {
 
 const StatusesList = ({ frame }: StatusesListProps) => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const statuses = useStatuses()
   // Memoised so the empty-array fallback is not a fresh literal every render.
@@ -67,7 +69,7 @@ const StatusesList = ({ frame }: StatusesListProps) => {
   }
 
   const [initialState] = useState(statusesListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('statuses')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
 
   const totalPages = Math.max(1, Math.ceil(statusRows.length / pageSize))
@@ -77,8 +79,8 @@ const StatusesList = ({ frame }: StatusesListProps) => {
   const rangeEnd = Math.min((page + 1) * pageSize, statusRows.length)
 
   useEffect(() => {
-    statusesListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    statusesListStore.save({ page })
+  }, [page])
 
   const actions: PageHeaderAction[] = [
     {

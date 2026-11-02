@@ -1,3 +1,6 @@
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
+import { selectedTeamIdOf } from '@nessie/db'
+import { organizationPersonNames } from '../../organization-person-names.js'
 import type {
   CommsContact, CommsContactIdentity as IdentityRow, CommsContactRecordLink as LinkRow,
   CommsCrmAuthority, PrismaClient,
@@ -13,6 +16,8 @@ import type {
 import { commsConversationWhere, type CommsConversationScope } from '../conversation-query.js'
 import { commsCustomerPictureUrl } from '../overview.js'
 import { contactRecordKey, type ContactRecordRead, type ContactRecordReader } from './record-reader.js'
+import { identityAssignmentViews } from './assignment.js'
+import type { ContactServiceDeps } from './deps.js'
 
 /**
  * What a screen shows for a contact (contact-identities/identity-model.md §3,
@@ -22,7 +27,8 @@ import { contactRecordKey, type ContactRecordRead, type ContactRecordReader } fr
  * intact and never widens what the viewer may see.
  */
 
-export type ContactReadDeps = { prisma: PrismaClient; records: ContactRecordReader }
+export type ContactReadDeps = { prisma: PrismaClient; records: ContactRecordReader;
+  personDisplays?:LivePersonDisplayResolver }
 
 type LinkedRecord = { link: LinkRow; authority: CommsCrmAuthority; read: ContactRecordRead }
 
@@ -93,7 +99,7 @@ export const loadContactRecords = async (
 /** A record link as the wire shows it. */
 export const contactRecordLinkView = (
   linked: LinkedRecord,
-  users: Map<string, string>,
+  users: ReadonlyMap<string, string | null>,
 ): CommsContactRecordLink => {
   const key = contactRecordKey(linked.authority, linked.link.providerRecordId)
   if (linked.read.status === 'restricted') return { status: 'restricted', id: linked.link.id, key }
@@ -109,7 +115,7 @@ export const contactRecordLinkView = (
     linkedAt: linked.link.linkedAt.toISOString(),
     linkedBy: linked.link.linkedByUserId ? {
       userId: linked.link.linkedByUserId,
-      label: users.get(linked.link.linkedByUserId) ?? '',
+      label: users.get(linked.link.linkedByUserId) ?? null,
     } : null,
   }
 }
@@ -178,13 +184,15 @@ export const loadContactLabels = async (
 
 /** A contact's identities as the wire shows them, newest first. */
 export const loadContactIdentities = async (
-  prisma: PrismaClient,
+  deps: ContactServiceDeps,
+  actor: AuthorizedActionContext,
   contactId: string,
 ): Promise<CommsContactIdentity[]> => {
-  const rows = await prisma.commsContactIdentity.findMany({
+  const rows = await deps.prisma.commsContactIdentity.findMany({
     where: { contactId },
     include: { streams: { select: { endpoint: { select: { id: true, label: true } } } } },
   })
+  const assignments = await identityAssignmentViews(deps, actor, rows.map((row) => row.id))
   return rows.sort(newestFirst).map((row) => ({
     id: row.id,
     provider: row.provider,
@@ -192,6 +200,7 @@ export const loadContactIdentities = async (
     senderKey: row.senderKey,
     senderLabel: row.senderLabel,
     handle: row.handle,
+    assignment: assignments.get(row.id) ?? null,
     endpoints: identityEndpoints(row),
     firstSeenAt: row.firstSeenAt.toISOString(),
     lastSeenAt: row.lastSeenAt.toISOString(),
@@ -224,9 +233,8 @@ export const loadContactSummaries = async (
     where: commsConversationWhere(scope, { state: 'open', contact: id }),
   })] as const)))
   const linkerIds = [...records.values()].flatMap(({ link }) => link.linkedByUserId ? [link.linkedByUserId] : [])
-  const users = new Map((linkerIds.length === 0 ? [] : await deps.prisma.user.findMany({
-    where: { id: { in: [...new Set(linkerIds)] } }, select: { id: true, displayName: true },
-  })).map((user) => [user.id, user.displayName]))
+  const users = await organizationPersonNames(deps.prisma,{organizationId:actor.tenant.organizationId,
+    teamId:selectedTeamIdOf(actor.tenant),uoaIdentity:actor.actionContext.uoaIdentity},deps.personDisplays)(linkerIds)
   const summaries = new Map<string, CommsContactSummary>()
   for (const contact of contacts) {
     const rows = (identities.get(contact.id) ?? []).sort(newestFirst)
@@ -257,3 +265,38 @@ export const loadContactSummaries = async (
   return summaries
 }
 
+
+/**
+ * The contact each CRM record is linked to, as its summary: the join the
+ * People list, a lifecycle stage and a contact list's members all make. Only
+ * an active link in the team's CRM, from a contact of that team, counts; when
+ * two contacts name one record, the one linked first shows it.
+ */
+export const loadRecordContacts = async (
+  deps: ContactReadDeps,
+  actor: AuthorizedActionContext,
+  authority: CommsCrmAuthority,
+  recordIds: string[],
+  scope: CommsConversationScope,
+): Promise<Map<string, CommsContactSummary>> => {
+  if (recordIds.length === 0) return new Map()
+  const links = await deps.prisma.commsContactRecordLink.findMany({
+    where: {
+      authorityId: authority.id, revokedAt: null, providerRecordId: { in: [...new Set(recordIds)] },
+      contact: { organizationId: authority.organizationId, teamId: authority.teamId, mergedIntoId: null },
+    },
+    select: { contactId: true, providerRecordId: true },
+    orderBy: [{ linkedAt: 'asc' }, { id: 'asc' }],
+  })
+  const contactByRecord = new Map<string, string>()
+  for (const link of links) {
+    if (!contactByRecord.has(link.providerRecordId)) contactByRecord.set(link.providerRecordId, link.contactId)
+  }
+  const contactIds = [...new Set(contactByRecord.values())]
+  const summaries = await loadContactSummaries(deps, actor, contactIds.length === 0 ? []
+    : await deps.prisma.commsContact.findMany({ where: { id: { in: contactIds } } }), scope)
+  return new Map([...contactByRecord].flatMap(([recordId, contactId]) => {
+    const summary = summaries.get(contactId)
+    return summary ? [[recordId, summary] as const] : []
+  }))
+}

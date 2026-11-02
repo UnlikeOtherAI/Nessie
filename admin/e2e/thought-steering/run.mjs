@@ -16,22 +16,22 @@ import { createMockApi, EARLY_STEER, EARLY_THOUGHT_STEER, ids } from './mock-api
  * suites prove consumption. At 1280 px and at 390 px under a finger it pins:
  *
  * - the three composer shapes — "reads this at its next step" in a one-on-one
- *   room's main chat and in the viewer's run's thread, "is answering in a
- *   thread" with the link that opens it, the plain room placeholder in a shared
- *   room's main chat — and the thought composer's own;
+ *   room's main chat and in the viewer's run's thread, the slim "is answering
+ *   in a thread · Open thread" row over a plain "Message" in a one-on-one
+ *   room, the plain room placeholder in a shared room's main chat — and the
+ *   thought composer's own, "Message Maxis" with its one line;
  * - a thought steer: its waiting row at the dialog's foot, then the person's
  *   row where the run read it, and nothing in the feed;
  * - a chat steer: its feed row, the line under it until 👀 lands, the bubble
  *   under it, and its row in the dialog whose jump finds it in the feed;
- * - a steer the run ended before reading: the reason, "Send to the chat"
- *   posting it once with the steer's own key, and the row still there after a
- *   reload, reopened from the pause notice the run left;
+ * - a steer the run ended before reading: a row that says it was not read and
+ *   offers nothing, still there after a reload, reopened from the pause notice
+ *   the run left;
  * - a finished run reopened from its reply: the people's rows where it read
- *   them, the steer it never read with "Send to the chat", no composer — and
- *   the doorway only on what a run posted;
+ *   them, the steer it never read, no composer — and the doorway only on what
+ *   a run posted;
  * - a record the viewer may not read, which says so and nothing else;
- * - who can read a thought process, said in a shared room and not in a DM;
- * - the bubble's reply control focusing the composer that reaches the run.
+ * - the bubble carrying Pause and Stop and nothing else.
  */
 
 const screenshots = process.env.NESSIE_THOUGHT_STEERING_SCREENS
@@ -75,6 +75,14 @@ const at = (page) => ({
 
 const placeholder = async (editor) => editor.getAttribute('data-placeholder')
 
+// The bubble keeps the run's Pause and Stop; the composer on screen is how to write.
+const onlyPauseAndStop = async (bubble) => {
+  const controls = await bubble.locator('button').evaluateAll((nodes) => nodes.map((node) => node.dataset.testid))
+  assert.deepEqual(controls, ['run-pause-button', 'run-stop-button'])
+}
+
+const NOTE = 'Maxis reads this at its next step · kept in its thought process'
+
 // At rest a composer is one line, its hint included: nothing wraps under it.
 const oneLineAtRest = async (editor, label) => {
   const { client, scroll } = await editor.evaluate((node) => ({ client: node.clientHeight, scroll: node.scrollHeight }))
@@ -104,9 +112,6 @@ const before = async (first, second) => first.evaluate(
   await second.elementHandle(),
 )
 
-const focusedIn = async (page, selector) => page.evaluate(
-  (scope) => Boolean(document.activeElement?.closest(scope)), selector,
-)
 
 const fixture = (page, call, ...args) => page.evaluate(({ call: name, args: values }) => {
   window.__steeringFixture[name](...values)
@@ -165,14 +170,12 @@ const oneOnOne = async (browser, options, width) => {
   assert.equal(await page.getByTestId('steering-sub-line').count(), 0)
   await shot(page, '01-dm-working', width)
 
-  // The full bubble's reply control is the feed's composer.
-  await bubble.getByRole('button', { name: 'Message Maxis' }).click()
-  assert.ok(await focusedIn(page, 'section.admin-chat-surface form.admin-compose'), 'the feed composer has the caret')
+  await onlyPauseAndStop(bubble)
 
   // A thought steer waits at the foot of the record, and never enters the feed.
   await openDialog(page, bubble)
-  assert.equal(await placeholder(at(page).steerEditor), 'Steer Maxis — it reads this at its next step')
-  assert.equal(await dialog.getByTestId('thought-process-audience').count(), 0, 'a DM has nobody else to tell')
+  assert.equal(await placeholder(at(page).steerEditor), 'Message Maxis')
+  assert.equal(await dialog.getByTestId('thought-process-composer-note').textContent(), NOTE)
   await shot(page, '02-dm-dialog', width)
   const words = 'Leave out the Makita receipt — that one is personal.'
   await steer(page, words)
@@ -250,8 +253,8 @@ const oneOnOne = async (browser, options, width) => {
   await context.close()
 }
 
-// The run ends before reading a steer: its reason, the chat one press away,
-// and the same row when the record is opened again.
+// The run ends before reading a steer: the row says so, offers nothing, and
+// is the same row when the record is opened again.
 const endedFirst = async (browser, options, width) => {
   const api = createMockApi()
   const { context, errors, page } = await open(browser, options, api, 'dm')
@@ -265,14 +268,12 @@ const endedFirst = async (browser, options, width) => {
   await fixture(page, 'endRun', ids.runMain)
   await fixture(page, 'refresh')
   const unread = dialog.getByTestId('thought-person-row').filter({ hasText: words })
-  await unread.getByText('Maxis was paused before reading this').waitFor()
+  await unread.getByText('Maxis didn’t read this').waitFor()
+  assert.equal(await unread.getByRole('button').count(), 0, 'a row it never read only says so')
   assert.equal(await dialog.locator('form.admin-compose-bare').count(), 0, 'nothing to write to once it ended')
+  assert.equal(await dialog.getByTestId('thought-process-composer-note').count(), 0, 'the line goes with the composer')
+  assert.equal(api.state.steers[0].id, sent.id)
   await shot(page, '09-dm-paused-row', width)
-
-  await unread.getByRole('button', { name: 'Send to the chat' }).click()
-  await unread.getByTestId('thought-steer-sent').waitFor()
-  assert.deepEqual(api.state.messagePosts, [{ clientMessageId: sent.id, content: words }], 'posted once, with its key')
-  await shot(page, '10-dm-sent-to-chat', width)
 
   // Reloaded, with no run working: the pause notice the run left reopens its
   // record, which still says why.
@@ -283,13 +284,11 @@ const endedFirst = async (browser, options, width) => {
   await press(width, fromNotice)
   await dialog.waitFor()
   const again = page.getByTestId('thought-person-row').filter({ hasText: words })
-  await again.getByText('Maxis was paused before reading this').waitFor()
+  await again.getByText('Maxis didn’t read this').waitFor()
+  assert.equal(await again.getByRole('button').count(), 0)
   assert.equal(await dialog.locator('form.admin-compose-bare').count(), 0, 'no composer on a finished record')
   await shot(page, '11-dm-reopened', width)
-  await again.getByTestId('thought-steer-sent').waitFor()
-  assert.equal(await again.getByRole('button', { name: 'Send to the chat' }).count(), 0, 'the receipt survives a reload')
-  assert.equal(api.state.messagePosts.length, 1, 'a reload never sends the message again')
-  assert.equal(api.messages().filter((entry) => entry.content === words).length, 1, 'one message in the chat')
+  assert.equal(api.state.messagePosts.length, 0, 'a thought steer never becomes a chat message')
   assert.deepEqual(api.state.unexpected, [])
   assert.deepEqual(errors, [])
   await context.close()
@@ -301,11 +300,15 @@ const answeringInThread = async (browser, options, width) => {
   const api = createMockApi()
   const { context, errors, page } = await open(browser, options, api, 'dm-thread')
   const { bubble, editor, panel, panelEditor } = at(page)
-  assert.equal(await placeholder(editor), 'Maxis is answering in a thread. Reply there to change what it is doing')
+  assert.equal(await placeholder(editor), 'Message')
   await oneLineAtRest(editor, 'answering in a thread')
+  const threadRow = page.getByTestId('steering-thread-row')
+  assert.equal((await threadRow.textContent()).replace(/\s+/g, ' '), 'Maxis is answering in a thread·Open thread')
   const link = page.getByTestId('steering-thread-link')
-  assert.equal(await link.textContent(), 'Reply in Maxis’s thread')
+  assert.equal(await link.textContent(), 'Open thread')
   assert.equal(await bubble.getAttribute('data-variant'), 'compact')
+  assert.equal(await bubble.getAttribute('data-one-line'), 'true', 'a compact marker is one line at every width')
+  await onlyPauseAndStop(bubble)
   await shot(page, '12-dm-thread-composer', width)
 
   const later = 'Also flag anything over 500 EUR.'
@@ -321,37 +324,32 @@ const answeringInThread = async (browser, options, width) => {
   await panel.waitFor()
   await page.waitForFunction(() => Boolean(document.activeElement?.closest('aside.thread-panel form.admin-compose')))
   assert.equal(await placeholder(panelEditor), 'Message Maxis — it reads this at its next step')
-  assert.equal(await panel.getByTestId('run-reply-button').getAttribute('aria-label'), 'Message Maxis')
+  await onlyPauseAndStop(panel.getByTestId('thinking-bubble'))
   await shot(page, '14-dm-thread-panel', width)
   assert.deepEqual(api.state.unexpected, [])
   assert.deepEqual(errors, [])
   await context.close()
 }
 
-// A shared room: the main chat promises nothing, the compact bubble's reply
-// control opens its thread ready to write, and the record says who can read it.
+// A shared room: the main chat promises nothing, the compact bubble under its
+// root is one line with Pause and Stop, and the record's composer carries the
+// same one line it carries in a DM, nothing about who else can read it.
 const sharedRoom = async (browser, options, width) => {
   const api = createMockApi()
   const { context, errors, page } = await open(browser, options, api, 'shared')
-  const { bubble, dialog, editor, panel, panelEditor } = at(page)
+  const { bubble, dialog, editor } = at(page)
   assert.equal(await placeholder(editor), 'Message #sales or @mention an agent')
   assert.equal(await page.getByTestId('steering-sub-line').count(), 0)
   assert.ok(await before(at(page).row(ids.sharedAsk), bubble), 'the compact bubble under its root')
-  // A phone has no room for the ticker beside three finger-sized controls.
-  assert.equal(await bubble.getAttribute('data-one-line'), width === 'phone' ? null : 'true')
+  assert.equal(await bubble.getAttribute('data-one-line'), 'true')
+  await onlyPauseAndStop(bubble)
   await shot(page, '15-shared-room', width)
 
   await openDialog(page, bubble)
-  assert.equal(await dialog.getByTestId('thought-process-audience').textContent(),
-    'Everyone who can open Maxis’s thought process can read this')
+  assert.equal(await dialog.getByTestId('thought-process-composer-note').textContent(), NOTE)
+  assert.equal(await dialog.getByText('can read this', { exact: false }).count(), 0, 'no audience note')
   await shot(page, '16-shared-dialog', width)
   await closeDialog(page)
-
-  await bubble.getByRole('button', { name: 'Reply to Maxis’s thread' }).click()
-  await panel.waitFor()
-  await page.waitForFunction(() => Boolean(document.activeElement?.closest('aside.thread-panel form.admin-compose')))
-  assert.equal(await placeholder(panelEditor), 'Message Maxis — it reads this at its next step')
-  await shot(page, '17-shared-thread-focused', width)
   assert.deepEqual(api.state.unexpected, [])
   assert.deepEqual(errors, [])
   await context.close()
@@ -386,18 +384,13 @@ const reopenedFromReply = async (browser, options, width) => {
   assert.equal(await tools.count(), 2)
   assert.ok(await before(tools.first(), read), 'after the line it interrupted')
   assert.ok(await before(read, dialog.getByText('Alza goes under Electronics, as asked')), 'before what it turned')
-  // The thought steer the run ended before reading: why, and the chat one press away.
+  // The thought steer the run ended before reading: it says so, and nothing more.
   const unread = dialog.getByTestId('thought-person-row').filter({ hasText: EARLY_THOUGHT_STEER })
-  assert.equal(await unread.getByTestId('thought-steer-unread').textContent(), 'Maxis finished before reading this')
+  assert.equal(await unread.getByTestId('thought-steer-unread').textContent(), 'Maxis didn’t read this')
   assert.equal(await unread.getAttribute('data-pending'), 'true')
+  assert.equal(await unread.getByRole('button').count(), 0)
   assert.ok(await before(dialog.getByText('Alza goes under Electronics, as asked'), unread), 'at the foot')
   await shot(page, '19-reopened-from-reply', width)
-
-  await press(width, unread.getByRole('button', { name: 'Send to the chat' }))
-  await unread.getByTestId('thought-steer-sent').waitFor()
-  assert.deepEqual(api.state.messagePosts,
-    [{ clientMessageId: ids.earlyThoughtSteer, content: EARLY_THOUGHT_STEER }], 'posted once, with its key')
-  await shot(page, '20-reopened-sent-to-chat', width)
 
   // The record leads back to what the person wrote in the chat.
   await press(width, read.getByTestId('thought-person-jump'))

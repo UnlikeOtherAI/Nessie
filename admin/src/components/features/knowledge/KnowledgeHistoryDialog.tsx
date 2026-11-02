@@ -1,0 +1,49 @@
+import { useTranslation } from 'react-i18next'
+import { useKnowledgePage, useKnowledgeVersions } from '../../../facades/knowledge/hooks'
+import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
+import { downloadAuthedPath } from '../../../lib/uploads'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Dialog } from '../../shared/Dialog'
+import { Icon } from '../../primitives/icons/Icon'
+import { useSiteAgentDrawer } from '../../../providers/site-agent-context'
+import { useKnowledge } from './KnowledgeProvider'
+import { VersionHistory } from './VersionHistory'
+
+/** One history consumer, mounted in the owning document's overlay layer. */
+export const KnowledgeHistoryDialog = () => {
+  const { t: tKnowledge } = useTranslation('knowledgeContent')
+  const { t: tCommon } = useTranslation('common')
+  const siteAgent = useSiteAgentDrawer()
+  const { token } = useAuthSession()
+  const {
+    closeHistory, editor, historyPageId, pageById, restorePending, restoreVersion, selectedSpace,
+  } = useKnowledge()
+  const versions = useKnowledgeVersions(historyPageId)
+  const fullPage = useKnowledgePage(historyPageId)
+  const page = historyPageId ? pageById(historyPageId) : undefined
+  if (!page || (editor && selectedSpace?.canWrite)) return null
+  return (
+    <Dialog
+      description={page.title}
+      onClose={closeHistory}
+      open
+      size={page.kind === 'file' ? 'md' : 'xl'}
+      title={tKnowledge('versionHistory')}
+      headerActions={siteAgent?.enabled ? (
+        <button aria-label={tCommon('siteAgent.chat')} className="admin-button admin-button-secondary !px-2"
+          onClick={() => siteAgent.show('chat')} title={tCommon('siteAgent.chat')} type="button">
+          <Icon name="message" size="md" />
+        </button>
+      ) : undefined}
+    >
+      <VersionHistory
+        canRestore={selectedSpace?.canWrite ?? false}
+        onDownload={(versionId) => void downloadAuthedPath(versionDownloadPath(page.id, versionId), page.title, token)}
+        onRestore={(versionId) => restoreVersion({ pageId: page.id, versionId })}
+        page={fullPage.data?.id === page.id ? fullPage.data : page}
+        pending={restorePending}
+        versions={versions.data ?? []}
+      />
+    </Dialog>
+  )
+}

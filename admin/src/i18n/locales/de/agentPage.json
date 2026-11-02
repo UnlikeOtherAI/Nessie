@@ -25,7 +25,8 @@
     "whatItMayUse": "Was es gebrauchen kann",
     "whereItWorks": "Wo es funktioniert",
     "whoManages": "Wer verwaltet es?",
-    "workingUsing": "Verwendet gerade {{tool}}."
+    "workingUsing": "Verwendet gerade {{tool}}.",
+    "skillAccessHelp": "Skills beschreiben die Arbeitsweise des Agenten. Zugriff bestimmt die verfügbaren Werkzeuge und Daten."
   },
   "access": {
     "appGrant": "Welche verbundenen Apps verwendet werden dürfen, wird auf den Agenten jeder App mit Zugriff ausgewählt.",
@@ -43,7 +44,8 @@
     "researchGrant": "Recherchen werden auf der Seite des Recherchedienstes gewährt.",
     "toolsAndApps": "Tools und Apps",
     "accountGrant": "Verbinde deine Konten oder verbinde sie erneut, damit der Agent sie auf deine Bitte verwenden kann.",
-    "openAccounts": "Verbundene Konten öffnen"
+    "openAccounts": "Verbundene Konten öffnen",
+    "email": "E-Mail"
   },
   "activity": {
     "conversations": "Unterhaltungen",
@@ -82,7 +84,9 @@
       "schedule": "Alles, was diesen Agenten weckt: Zeitpläne, Intervalle, Tafelspalten und Dokumentenüberwachungen.",
       "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Guthabenbudgets, seine Stimme, sein Eigentum und seine Aufgaben.",
       "subAgents": "die Spezialistenstruktur prüfen; zum Entwerfen und Speichern eines Teams im Chat fortfahren",
-      "todos": "Erstellen, prüfen und verwalten Sie die Aufgaben und wiederverwendbaren Vorlagen dieses Agenten."
+      "todos": "Erstellen, prüfen und verwalten Sie die Aufgaben und wiederverwendbaren Vorlagen dieses Agenten.",
+      "skills": "die Skills auswählen, die dieser Agent nutzen darf",
+      "memories": "Was sich dieser Agent aus der Zusammenarbeit mit Ihnen oder für das Team merkt."
     },
     "continueFailedBody": "Der Entwurf bleibt hier; versuchen Sie es erneut.",
     "continueFailedTitle": "Der Chat konnte nicht fortgesetzt werden",
@@ -97,7 +101,9 @@
   "config": {
     "effort": "Bemühung",
     "effortHelp": "Wie intensiv das Modell denkt. Es schränkt nicht ein, was eine Aufgabe ausgeben darf.",
+    "personalEffortRequired": "Dieses ChatGPT-Modell benötigt Schlussfolgerungen. Wählen Sie eine unterstützte Stufe oder ein anderes Modell.",
     "effortHints": {
+      "max": "maximaler Denkaufwand",
       "high": "gründliches Denken in mehreren Schritten",
       "low": "schnelles, oberflächliches Denken",
       "medium": "ausgewogen — Standard",
@@ -105,6 +111,7 @@
       "ultra": "tiefstes verfügbares Denken"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "Hoch",
       "low": "Niedrig",
       "medium": "Mittel",
@@ -125,7 +132,8 @@
     "contextStrategy": "Arbeitskontext",
     "contextStandard": "Standard",
     "contextManaged": "Vom Agenten verwaltet",
-    "contextHelp": "Lassen Sie den Agenten entscheiden, was er während der Arbeit behält, kürzt oder erneut abruft. Das kann lange Aufgaben verbessern; Kosten und Qualität hängen vom Modell ab."
+    "contextHelp": "Lassen Sie den Agenten entscheiden, was er während der Arbeit behält, kürzt oder erneut abruft. Das kann lange Aufgaben verbessern; Kosten und Qualität hängen vom Modell ab.",
+    "nameRequired": "Geben Sie dem Agenten einen Namen. Bis dahin behält er seinen bisherigen."
   },
   "create": {
     "back": "Zurück",
@@ -154,6 +162,7 @@
     "openConversationFailed": "Eine Konversation mit diesem Agenten konnte nicht geöffnet werden."
   },
   "instructions": {
+    "loadError": "Die Anweisungen dieses Agenten konnten nicht geladen werden.",
     "allowed": "erlaubt",
     "checklists": "Checklisten",
     "checklistsDescription": "Wiederverwendbare Aufgaben, die dieser Agent bearbeiten kann; man kann es nach einem Zeitplan wiederholen.",
@@ -163,17 +172,19 @@
     "overTokenLimit": "Diese Anweisungen sind für dieses Modell zu lang. Kürzen Sie sie, bevor der Agent startet oder fortfährt.",
     "todosOff": "Aufgaben sind für diesen Agenten deaktiviert.",
     "turnOnTodos": "Aktivieren Sie sie in den Einstellungen",
-    "openTodos": "To-dos öffnen"
+    "openTodos": "To-dos öffnen",
+    "restoreTitle": "Erforderliche Anweisungen wiederherstellen",
+    "restoreDescription": "Eine erforderliche Datei wurde archiviert. Stellen Sie sie wieder her, um diese Anweisungen zu lesen oder zu bearbeiten. Der Verlauf bleibt erhalten.",
+    "restoring": "Wird wiederhergestellt…",
+    "restoreFile": "Erforderliche Datei wiederherstellen",
+    "restoreOwner": "Bitten Sie die für diesen Agenten zuständige Person, die erforderliche Datei wiederherzustellen.",
+    "restoreFailed": "Die Datei konnte nicht wiederhergestellt werden. Laden Sie die Anweisungen neu und versuchen Sie es erneut."
   },
   "save": {
     "discard": "Änderungen verwerfen",
     "leaveBody": "Deine Änderungen an diesem Agenten sind nicht gespeichert.",
     "leaveTitle": "Änderungen verwerfen?",
-    "stay": "Bleiben",
-    "allSaved": "Alle Änderungen gespeichert.",
-    "saveChanges": "Änderungen speichern",
-    "saving": "Wird gespeichert…",
-    "unsavedChanges": "Nicht gespeicherte Änderungen"
+    "stay": "Bleiben"
   },
   "settings": {
     "aiModels": "KI-Modelle",
@@ -184,6 +195,15 @@
     "deleteThisAgent": "Löschen Sie diesen Agenten",
     "deleteTitle": "{{name}} löschen?",
     "modelAndLimits": "Modell und Grenzen",
+    "telephoneTitle": "Telefonstimme",
+    "telephoneModel": "Modell",
+    "telephoneOpenAi": "OpenAI",
+    "telephoneVoice": "Stimme",
+    "telephoneLoading": "Telefonstimme wird geladen…",
+    "telephoneUnavailable": "Telefonstimme ist derzeit nicht verfügbar.",
+    "telephoneNoModel": "Für dieses Team ist kein Telefonmodell verfügbar.",
+    "telephoneOtherProviders": "{{providers}} sind für Anrufe noch nicht verfügbar.",
+    "telephoneSaveFailed": "Telefonstimme konnte nicht gespeichert werden.",
     "modelMissing": "Fehlt Ihnen ein Modell? Bitten Sie einen Organisationsadministrator, es zu aktivieren.",
     "modelsAdminPrefix": "Welche Modelle die Organisation anbietet, wird unter",
     "nameAndRole": "Name und Beschreibung",
@@ -201,6 +221,23 @@
     "schedule": "Zeitplan",
     "settings": "Einstellungen",
     "subAgents": "Unteragenten",
-    "todos": "Aufgaben"
+    "todos": "Aufgaben",
+    "skills": "Skills",
+    "memories": "Erinnerungen"
+  },
+  "proposal": {
+    "body": "Der Assistent hat Folgendes geändert: {{fields}}. Gespeichert wird erst, wenn Sie es übernehmen.",
+    "apply": "Übernehmen",
+    "discard": "Verwerfen",
+    "fields": {
+      "name": "den Namen",
+      "role": "die Kurzbeschreibung",
+      "systemPrompt": "die Anweisungen",
+      "speakingStyle": "die Art zu sprechen",
+      "model": "das Modell",
+      "effort": "den Aufwand",
+      "contextStrategy": "den Arbeitskontext",
+      "voiceName": "die Stimme"
+    }
   }
 }

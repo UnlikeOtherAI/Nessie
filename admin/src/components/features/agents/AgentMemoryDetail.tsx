@@ -6,7 +6,7 @@ import { useAgentMemoryActions } from '../../../facades/memory/hooks'
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
-import { MessageMarkdown } from '../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { LearningRevisionEditor } from './LearningRevisionEditor'
 import { memoryErrorText, memorySourceLabel } from './memory-labels'
 

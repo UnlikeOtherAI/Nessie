@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ProviderHttpError } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { handleRunExecutionFailure } from './failure.js'
 import { executeRunJob } from './run-job.js'
 import { PrivateAgentPlacementError } from './private-agent-placement.js'
@@ -20,7 +21,14 @@ const ID = {
   thread: '00000000-0000-4000-8000-000000000006',
 }
 
-test('an interactive run tells the person waiting that Ledger credits are exhausted', async () => {
+for (const scenario of [
+  { key: 'credits_exhausted', message: 'credits exhausted', code: 'budget_exceeded', status: 402 },
+  { key: 'provider_connection_unavailable', message: 'no provider connection',
+    code: 'ledger_upstream_key_unavailable', status: 503 },
+  { key: 'billing_configuration', message: 'Ledger reservation runtime keys are misconfigured',
+    code: 'unavailable', status: 503 },
+  { key: 'billing', message: 'provider billing problem', code: 'quota_exceeded', status: 402 },
+]) test(`an interactive ${scenario.key} failure persists its notice and recovery`, async () => {
   const messages: Array<{ content: string; role: string }> = []
   const streamEvents: string[] = []
   let streamDone: Record<string, unknown> | undefined
@@ -114,11 +122,11 @@ test('an interactive run tells the person waiting that Ledger credits are exhaus
     context,
     {
       error: new ProviderHttpError(
-        'openai-compatible chat request failed with HTTP 402',
+        scenario.message,
         {
-          creditRefusal: 'ledger',
-          providerCode: 'budget_exceeded',
-          statusCode: 402,
+          ...(scenario.key === 'credits_exhausted' ? { creditRefusal: 'ledger' as const } : {}),
+          providerCode: scenario.code,
+          statusCode: scenario.status,
         },
       ),
       planContext: null,
@@ -126,24 +134,26 @@ test('an interactive run tells the person waiting that Ledger credits are exhaus
     },
   )
 
+  const recoveryMetadata = scenario.key === 'credits_exhausted'
+    ? { orchestrationNotice: { kind: 'credits_exhausted',
+      triggerMessageId: '00000000-0000-4000-8000-000000000008' } }
+    : { runRestart: { restartable: true, runId: ID.run } }
   assert.deepEqual(messages, [
     {
       agentId: ID.agent,
       content:
-        'credits_exhausted',
+        scenario.key,
       // The failure notice records its run, so the thought process reopens from it.
-      metadata: { agentFailureNotice: { key: 'credits_exhausted' }, orchestrationNotice: {
-        kind: 'credits_exhausted', triggerMessageId: '00000000-0000-4000-8000-000000000008',
-      }, postedByRunId: ID.run },
+      metadata: { agentFailureNotice: { key: scenario.key }, ...recoveryMetadata, postedByRunId: ID.run },
       role: 'assistant',
       threadId: ID.thread,
     },
   ])
   assert.deepEqual(streamEvents, ['stream.done'])
-  assert.equal(streamDone?.content, 'credits_exhausted')
+  assert.equal(streamDone?.content, scenario.key)
   assert.deepEqual(streamDone?.metadata, {
-    orchestrationNotice: { kind: 'credits_exhausted', triggerMessageId: '00000000-0000-4000-8000-000000000008' },
-    agentFailureNotice: { key: 'credits_exhausted' },
+    ...recoveryMetadata,
+    agentFailureNotice: { key: scenario.key },
   })
 })
 
@@ -261,7 +271,11 @@ test('a direct peer failure posts one top-level result and redelivery leaves it 
     },
   } as unknown as ExecutionDependencies
   const peerPayload = {
-    actorContext: { actionContext: { purpose: 'agent.peer_delegation' } },
+    actorContext: AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: '00000000-0000-4000-8000-000000000010', roles: ['member'] },
+      tenant: { organizationId: ID.organization, teamId: ID.team },
+      actionContext: { purpose: 'agent.peer_delegation', requestId: 'terminal-peer-original' },
+    }),
     agentId: ID.agent,
     messageId: '00000000-0000-4000-8000-00000000000a',
     runId: ID.run,

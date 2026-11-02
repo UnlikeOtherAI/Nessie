@@ -1,3 +1,4 @@
+import { executorChildCommand } from '../executor-child-command.js'
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { realpathSync } from 'node:fs'
@@ -27,8 +28,9 @@ const HOST_LOG_BYTES = 1024 * 1024
 /** A host takes a second or three to start on Windows; the bridge does not start a second one meanwhile. */
 const SPAWN_GRACE_MS = 15_000
 /**
- * A detached host that is still running has not failed, it is slow: a loaded machine can take longer than the
- * grace to load the executor. Another host is started only once that process has gone, or after this long.
+ * A host that is still running, in its unit or detached, has not failed, it is slow: a loaded machine can take
+ * longer than the grace to load the executor. Another host is started only once that process has gone, or after
+ * this long.
  */
 const SLOW_START_LIMIT_MS = 120_000
 
@@ -63,19 +65,20 @@ export type HostSpawnOptions = {
  * its own (see `host-unit.ts`); everywhere else, and whenever that start is
  * refused, it is a detached process — its own session on POSIX, and on
  * Windows a process whose agent the native helper's Job Object contains.
+ * Either way the answer names the host's process when it can, which is how a
+ * host that is slow to start is told from one that has gone.
  */
 export const spawnCodingSessionHost = async (input: {
   configPath: string
   entry: string
   paths: CodingSessionPaths
   sessionId: string
-}, options: HostSpawnOptions = {}): Promise<{ mode: 'unit' } | { mode: 'detached'; pid: number | undefined }> => {
+}, options: HostSpawnOptions = {}): Promise<{ mode: 'unit' | 'detached'; pid: number | undefined }> => {
   await rotateLogIfLarge(input.paths.hostLog, HOST_LOG_BYTES)
   const log = await open(input.paths.hostLog, 'a', 0o600)
-  const argv = [
-    process.execPath, ...process.execArgv,
-    input.entry, 'coding-session-host', '--config', input.configPath, '--session', input.sessionId,
-  ]
+  const argv = executorChildCommand({ execPath: process.execPath, execArgv: process.execArgv,
+    entry: input.entry, packaged: process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1',
+  }, ['coding-session-host', '--config', input.configPath, '--session', input.sessionId])
   const manager = (options.userManager ?? reachableUserManager)()
   if (manager) {
     await log.close()
@@ -83,7 +86,7 @@ export const spawnCodingSessionHost = async (input: {
       argv, hostLog: input.paths.hostLog, sessionId: input.sessionId, manager,
       ...(options.runUnit ? { run: options.runUnit } : {}),
     })
-    if (started) return { mode: 'unit' }
+    if (started) return { mode: 'unit', pid: started.pid }
     // Said in the session's own log: a detached host shares the executor's cgroup, so an executor restart can stop it.
     await appendFile(input.paths.hostLog, `${new Date().toISOString()} systemd-run refused the unit; starting the host detached\n`)
       .catch(() => undefined)
@@ -112,7 +115,9 @@ export const spawnCodingSessionHost = async (input: {
  * it serves — leaves the count climbing, and after `MAX_HOST_SPAWN_ATTEMPTS`
  * no more hosts are started for the requests already waiting: the session
  * reads `host_failed_to_start` instead of `starting` for ever. A new request
- * (a send, an interrupt, a close) gets fresh attempts of its own.
+ * (a send, an interrupt, a close) gets fresh attempts of its own. `pid` is the
+ * started host's process — the unit's main process, or the detached child —
+ * which the bridge waits for past the grace while it still runs.
  */
 type SpawnMarker = { at: number; attempts?: number; pid?: number }
 
@@ -164,7 +169,7 @@ export const ensureCodingSessionHost = async (input: {
   const next: SpawnMarker = { at: now, attempts: attempts + 1 }
   if (!await createJsonExclusive(input.paths.spawnMarker, next)) return 'starting'
   const spawned = await spawnCodingSessionHost(input, options)
-  if (spawned.mode === 'detached' && spawned.pid !== undefined) {
+  if (spawned.pid !== undefined) {
     // Only while the marker is still this spawn's: a host that already served deleted it.
     const current = await readJson<SpawnMarker>(input.paths.spawnMarker)
     if (current?.at === next.at) await writeJsonAtomic(input.paths.spawnMarker, { ...next, pid: spawned.pid })

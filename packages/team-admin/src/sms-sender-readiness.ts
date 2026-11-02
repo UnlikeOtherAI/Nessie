@@ -25,7 +25,7 @@ NonNullable<SmsDomainDeps['verifySenderReadiness']> => async (input) => {
     && resource.phone_number === number.number && resource.capabilities.sms
 }
 
-/** Fresh operator evidence can cover any country supported by the account and regional product.
+/** Operator evidence can cover any country supported by the account and regional product.
  * A country with sender registration must name each inspected registered number explicitly.
  */
 export const configuredSmsSenderReadiness = (input: {
@@ -40,9 +40,9 @@ export const configuredSmsSenderReadiness = (input: {
   return async (request) => {
     if (!smsRegionSupportsCountry(input.provider, request.country)) return false
     const now = (input.now?.() ?? new Date()).getTime()
-    const observed = Date.parse(evidence.observedAt), expires = Date.parse(evidence.expiresAt)
+    const observed = Date.parse(evidence.observedAt)
     if (evidence.accountSid !== config.accountSid || evidence.region !== (config.region ?? 'us1')
-      || observed > now || expires <= now || expires <= observed) return false
+      || observed > now) return false
     const registration = evidence.routes.find((route) => route.senderCountry === request.country)?.senderRegistration
     if (!registration || (registration.state === 'verified' && !registration.numberSids.includes(request.providerSid))) return false
     const number = await input.prisma.smsNumber.findUnique({ where: { id: request.numberId } })

@@ -9,6 +9,6 @@ export type ChannelAgentParticipant = AgentRecord | PersonalAssistantPresencePar
 export type MessageUserIdentity = {
   avatarAttachmentId?: string | null
   avatarUrl?: string | null
-  displayName: string
+  displayName: string | null
   id: string
 }

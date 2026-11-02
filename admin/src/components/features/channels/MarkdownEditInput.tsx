@@ -7,6 +7,7 @@ import {
   setMarkdownEditorText,
 } from '../../../lib/markdown-editor'
 import { useConcealedFenceInput } from '../../../hooks/useConcealedFenceInput'
+import { useSiteAgentEditable } from '../../../hooks/useSiteAgentEditable'
 
 interface MarkdownEditInputProps {
   value: string
@@ -33,6 +34,15 @@ export const MarkdownEditInput = ({
   }, [value])
 
   useConcealedFenceInput(editorRef, onChange)
+  useSiteAgentEditable(editorRef, {
+    format: 'markdown', fill: (text, { signal }) => {
+      const element = editorRef.current
+      if (!element || signal?.aborted) return false
+      setMarkdownEditorText(element, text)
+      onChange(text)
+      return true
+    },
+  })
 
   return (
     <div

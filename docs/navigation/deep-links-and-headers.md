@@ -53,11 +53,19 @@ message, accept this call, review this change, announce this checkout. Each
 registry row lists what its route reads beyond the path under `intent`
 (`page-types.ts` `SurfaceIntent`):
 
+Unauthenticated entry screens retain their outside-stack classification and
+declare consumed parameters in `OUTSIDE_STACK_INTENTS`. Login's organisation
+`sso_intent` and existing `launch` hint use the same capture/strip owner as
+in-app screens. Organisation intents then enter the existing PKCE flow;
+[enterprise sign-in](../testing/enterprise-sso-ui.md) owns that contract.
+
 Clients Contacts declares `importId` as retained route state. It references a
 person-owned import without carrying any source data. A cold link or reload
-opens the same shared import Dialog, reads current receipts under fresh
-authority and requires explicit Resume before another row page. Account or
-organization switching clears the active reference and dialog.
+opens Add contacts onto it, reads it back under fresh authority and requires
+an explicit Resume before another row is written. Account or organization
+switching clears the active reference and dialog. `list` is retained state
+too, naming the team's list on screen, and `add` is consumed once: it is how
+the Clients menu asks the page for its Add contacts dialog.
 
 - **`consume`** — a one-shot instruction in the search string (`messageId`,
   `incomingCall`, `acceptCall`, `spaceId`, `pageId`, `connect`, `create`,
@@ -151,7 +159,10 @@ loading and not-found branches — so a phone standing on one had no Back.
   into the lane. A Flow that returns to an address the registry cannot know
   (wherever New agent was opened, the compose flow's `returnTo`) declares
   `flowOwnsBack` and owns the control on both layouts; it is still one
-  control, never a second doorway beside the shared one.
+  control, never a second doorway beside the shared one. A standalone document
+  window may keep the screen-role header while hiding section and route
+  navigation because that window has no parent screen; its nested editor stage
+  still publishes its own Back action.
 - **Every screen has exactly one `h1`, and it is the header's title.** The
   settle focuses it and the live region announces it (§12), so a screen with
   no `h1` — or with two, as the Agents root had on a phone — silently loses
@@ -216,6 +227,17 @@ once, and both renderers dispatch through the resulting handler map.
 The contract and constant-height invariant are in
 [the native shell contract](native-shell.md) §10. The standalone contract is
 [`packages/screen-bar/schema/screen-bar.json`](../../packages/screen-bar/schema/screen-bar.json).
+
+### Help and chat
+
+`ScreenHeader` owns the one trailing assistant action on every screen. Page
+rails contribute `onOpen` through `HelpRailLayout`; they do not draw body or
+tab-row Help buttons. An enabled site agent supplies Chat on screens without
+written guidance, and Help and chat on screens with guidance. The shared
+measured overflow moves the action into More when the title bar is narrow.
+The same descriptor carries its callback to native screen bars. Inbox and
+connected mail keep their shared header on desktop as well as phones; their
+list/reader headings are subordinate to that owning title.
 
 ### Ordinary visible Back controls
 

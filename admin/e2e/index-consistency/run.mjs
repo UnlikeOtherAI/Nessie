@@ -10,6 +10,7 @@ const admin = await startAdmin()
 const browser = await launchBrowser()
 const artifacts = process.env.NESSIE_INDEX_ARTIFACTS_DIR
   ?? resolve('e2e/screenshots/index-consistency')
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 await mkdir(artifacts, { recursive: true })
 const errors = []
 try {
@@ -82,9 +83,18 @@ try {
     await page.getByText('Feedback 1', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Send feedback', exact: true }).click()
     const dialog = page.getByRole('dialog')
+    const sendFeedback = dialog.getByRole('button', { name: 'Send feedback', exact: true })
+    assert.equal(await sendFeedback.isDisabled(), !expectInlineValidation)
+    await sendFeedback.click()
+    if (expectInlineValidation) {
+      assert.equal(await dialog.getByLabel('Title', { exact: false }).getAttribute('aria-invalid'), 'true')
+      assert.equal(await dialog.getByLabel('Details', { exact: false }).getAttribute('aria-invalid'), 'true')
+      await dialog.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
+    }
+    await page.screenshot({ path: resolve(artifacts, `feedback-required-validation-${width}.png`), fullPage: true })
     await dialog.getByLabel('Title', { exact: false }).fill('Saved feedback from browser')
     await dialog.getByLabel('Details', { exact: false }).fill('A verified persistent fixture write.')
-    await dialog.getByRole('button', { name: 'Send feedback', exact: true }).click()
+    await sendFeedback.click()
     await dialog.getByText('Something went wrong. Try again.', { exact: true }).waitFor()
     assert.equal((await page.evaluate(() => window.indexFixture.saved())).includes('Saved feedback from browser'), false)
     await page.evaluate(() => window.indexFixture.allowWrite())

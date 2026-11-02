@@ -18,60 +18,29 @@ import {
 } from '../src/services/at-rest-secret-rotation.js'
 import { sealImportStaging } from '../src/services/comms/customer-import/staging.js'
 
-const legacyRoot = 'legacy-root-for-rotation-tests'
-const activeRoot = 'active-root-for-rotation-tests'
-const ring = {
-  activeVersion: '2026-09',
-  keys: { '2026-09': activeRoot },
-  legacyKey: legacyRoot,
-} as const
-
-const emptyFindMany = async () => []
-
-const basePrisma = (
-  uoaSessionCredential: Record<string, unknown>,
-  overrides: Record<string, unknown> = {},
-) => ({
-  boardSource: { findMany: emptyFindMany },
-  boardSourceConnectionCredential: { findMany: emptyFindMany },
-  cloudBrowser: { findMany: emptyFindMany },
-  commsConnectionCredential: { findMany: emptyFindMany },
-  commsCustomerImportBatch: { findMany: emptyFindMany },
-  commsMetaConnectSession: { findMany: emptyFindMany },
-  commsMetaPageCredential: { findMany: emptyFindMany },
-  executorCommand: { findMany: emptyFindMany },
-  kelpieJob: { findMany: emptyFindMany },
-  mailboxConnectionCredential: { findMany: emptyFindMany },
-  mcpOAuthSecret: { findMany: emptyFindMany },
-  productWebhookSecret: { findMany: emptyFindMany },
-  uoaSessionCredential,
-  ...overrides,
-})
-
-const legacyUoaRow = () => {
-  const encrypted = encryptWithKey(deriveSecretKey(legacyRoot), 'refresh-token')
-  return { familyId: 'family-a', ...{
-    refreshTokenAuthTag: encrypted.authTag,
-    refreshTokenCiphertext: encrypted.ciphertext,
-    refreshTokenIv: encrypted.iv,
-  } }
-}
+import { basePrisma, emptyFindMany, legacyRoot, legacyUoaRow, ring }
+  from './at-rest-secret-fixture.js'
 
 test('rotates batch-bound import staging and cannot restore a concurrently cancelled batch', async () => {
   const rotationRing = { ...ring, keys: { '2026-06': 'prior-import-root', ...ring.keys } }
   const stage = { workbook: [], selection: null, properties: [], mappings: [], schemaHash: null,
-    suggestion: { state: 'idle' as const, code: null, message: null }, validation: null, propertyAttempts: [] }
+    suggestion: { state: 'idle' as const, code: null, message: null }, validation: null, propertyAttempts: [],
+    remote: null, included: null }
   const rows = ['batch-a', 'batch-b'].map((id) => ({ id,
     stagingCiphertext: sealImportStaging({ ...rotationRing, activeVersion: '2026-06' }, id, stage) as string | null }))
   const original = rows.map((row) => ({ ...row }))
   const prisma = basePrisma({ findMany: emptyFindMany }, {
     commsCustomerImportBatch: {
-      findMany: async (args: { where: { id?: { gt: string }; stagingCiphertext: { not: null } }; take: number }) => {
+      findMany: async (args: {
+        where: { id?: { gt: string }; stagingCiphertext: { not: null } }; take: number
+      }) => {
         assert.deepEqual(args.where.stagingCiphertext, { not: null })
         return rows.filter((row) => row.stagingCiphertext && row.id > (args.where.id?.gt ?? ''))
           .slice(0, args.take).map((row) => ({ ...row }))
       },
-      updateMany: async (args: { where: { id: string; stagingCiphertext: string }; data: { stagingCiphertext: string } }) => {
+      updateMany: async (args: {
+        where: { id: string; stagingCiphertext: string }; data: { stagingCiphertext: string }
+      }) => {
         const row = rows.find((row) => row.id === args.where.id)!
         assert.equal(args.where.stagingCiphertext, original.find((item) => item.id === row.id)!.stagingCiphertext)
         assert.deepEqual(Object.keys(args.data), ['stagingCiphertext'])
@@ -493,4 +462,31 @@ test('serializes an expired prior-version MCP refresh with maintenance rotation 
   assert.deepEqual(rerun.mcp_oauth_secret, { conflicts: 0, rotated: 1 })
   const afterRerun = decryptWithKeyRing(rotationRing, AT_REST_SECRET_PURPOSE.mcpOauth, row)
   assert.equal((JSON.parse(afterRerun.plaintext) as { refreshToken: string }).refreshToken, 'refresh-2')
+})
+
+
+test('rotates every historical board epoch using purpose-bound envelopes and ciphertext CAS', async () => {
+  const priorRing = { activeVersion: '2026-06', keys: { '2026-06': legacyRoot } }
+  const rotationRing = { ...ring, keys: { ...priorRing.keys, ...ring.keys } }
+  const access = sealSecret(priorRing, 'epoch-access', AT_REST_SECRET_PURPOSE.boardSourceCredential)
+  const refresh = sealSecret(priorRing, 'epoch-refresh', AT_REST_SECRET_PURPOSE.boardSourceCredential)
+  let replacement: { accessTokenCiphertext: string; refreshTokenCiphertext: string; keyVersion: string } | undefined
+  const prisma = basePrisma({ findMany: emptyFindMany }, { boardSourceAuthorityEpoch: {
+    findMany: async (args: { where?: unknown }) => args.where ? []
+      : [{ id: 'epoch-a', accessTokenCiphertext: access, refreshTokenCiphertext: refresh }],
+    updateMany: async (args: { where: Record<string, string>; data: NonNullable<typeof replacement> }) => {
+      assert.equal(args.where.accessTokenCiphertext, access)
+      assert.equal(args.where.refreshTokenCiphertext, refresh)
+      replacement = args.data
+      return { count: 1 }
+    },
+  } })
+  const result = await rotateDurableAtRestSecrets(prisma as never, rotationRing)
+  assert.deepEqual(result.board_source_authority_epochs, { conflicts: 0, rotated: 1 })
+  assert.ok(replacement)
+  assert.equal(replacement.keyVersion, ring.activeVersion)
+  assert.equal(openSecret(ring, replacement.accessTokenCiphertext,
+    AT_REST_SECRET_PURPOSE.boardSourceCredential), 'epoch-access')
+  assert.equal(openSecret(ring, replacement.refreshTokenCiphertext,
+    AT_REST_SECRET_PURPOSE.boardSourceCredential), 'epoch-refresh')
 })

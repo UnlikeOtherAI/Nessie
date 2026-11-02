@@ -15,6 +15,7 @@ import {
   type AccessReadout,
 } from './sharing-copy'
 import { finderText } from './finder-text'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 
 /**
  * "Who can see this" — the sharing surface for everything a person cannot
@@ -84,8 +85,8 @@ const ProjectMembers = ({ projectId }: { projectId: string }) => {
         {members.slice(0, MEMBER_CAP).map((member) => (
           <PersonRow
             displayName={member.userId === me?.user.id
-              ? t('memberNamedYou', { name: member.displayName })
-              : member.displayName}
+              ? t('memberNamedYou', { name: userDisplayLabel(member.displayName) })
+              : userDisplayLabel(member.displayName)}
             key={member.userId}
             token={token}
             userId={member.userId}

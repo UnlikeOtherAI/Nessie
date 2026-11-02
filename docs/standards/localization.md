@@ -97,6 +97,9 @@ seven languages. Prefer short semantic keys, for example:
 ```
 
 Use `useTranslation('<namespace>')` in React components. Non-component code
+building header actions receives the owning component's bound translator, so
+its labels, tooltips and accessible names follow the viewer's language.
+Other non-component code
 imports the shared `i18n` singleton and calls
 `i18n.t('key', { ns: '<namespace>', name })`. Interpolation uses i18next's
 `{{name}}` form; plurals use i18next's locale-aware suffixes such as `_one`,
@@ -146,6 +149,28 @@ labels. Dynamic user content, code, user-authored documents, provider output,
 protocols, logs, and system/developer prompts are data or instructions rather
 than application UI and remain untranslated. Do not translate stable machine
 identifiers, API values, or user-authored content.
+
+## Clients bilingual conversation messages
+
+When conversation translation is active in Clients, every message leads with
+the operator's selected language. An inbound provider message uses its cached
+model translation as the primary body and keeps the customer's exact words
+below it. An automatically translated reply persists the operator's source
+body and the source and target language tags on the outbound message; the
+exact body sent through email, SMS or a connected social channel remains the
+message's provider body. This retained pair lets the operator's wording remain
+primary after a reload or an idempotent send recovery.
+
+The other participant's language appears directly below the primary body in
+smaller text, led by the regional emoji flag derived from that text's language
+tag. Unknown languages omit the flag rather than guessing a country. The text
+is limited to two lines by default and offers localized Show more and Show less
+controls only when it overflows. The row says whether the customer wrote it or
+it was sent to the customer and names the language. The message menu's
+original-language view shows the provider body by itself. Copy uses the body
+currently presented as primary. Turning conversation translation off returns
+the timeline to provider bodies alone.
+
 Moving copy into a catalog translates it; it does not rewrite it. A status
 label translates the reviewed label, never the code it maps from: ticket work
 a limit ended is `failed` on the wire and reads “stopped”. A shortened line

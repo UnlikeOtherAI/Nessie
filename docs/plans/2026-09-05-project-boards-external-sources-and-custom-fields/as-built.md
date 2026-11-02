@@ -32,8 +32,12 @@ fact. Read this before treating any section above as a description of the code.
 - **Board administration now has its own project flow.**
   `/projects/:projectId/boards` is the table of every board, and its one
   primary action opens the shared New board dialog. A new board lands on
-  `/projects/:projectId/boards/:boardId/settings`, where General, Columns and
-  Watchers are URL-backed tabs. The old all-in-one Boards settings section was
+  the board itself (`/projects/:projectId/board?board=…`), from the directory
+  and from the sidebar's "+" alike — a person makes a board to put work on
+  it, and its settings are one press away in the board's Configure menu
+  (changed 2026-10-21; it used to land on the settings page). The settings
+  page, `/projects/:projectId/boards/:boardId/settings`, keeps General,
+  Columns and Watchers as URL-backed tabs. The old all-in-one Boards settings section was
   removed; legacy `/settings?section=boards` links replace to the directory or
   selected board, preserving `board` and `create=board`. The directory returns
   to the working board and an individual board settings page returns to the
@@ -249,6 +253,30 @@ fact. Read this before treating any section above as a description of the code.
   comment arrives only through the webhook. Jira has no flat feed: comments
   ride on the search page (50 issues per page, under the 1 MiB envelope), and
   the webhook re-read tops a long thread up with its newest hundred.
+
+### Managed Linear reconciliation freshness
+
+After a provider accepts an exact managed move or mapped edit, ordering-pool,
+aggregate-project and agent-principal discovery finishes before refreshing the
+source owner's authority. Reconciliation retains the one-second snapshot and
+prepared-UOA-read limits. It locks tasks, projects, then the source, reads the
+canonical task/link/source once under those locks, and rechecks the aggregate
+project and pool fingerprint before applying the echo. Changed route, attempt,
+credential or entitlement still refuses; a slow structural read does not spend
+the fresh authority budget or repeat an accepted provider mutation.
+
+The shared inbound writer validates the owner's snapshot once, then runs the
+managed actor, readable-pool and exact-column checks through its `beforeApply`
+callback before any mutation. Ordinary inbound callers retain their existing
+owner gate. An already reconciled echo instead validates authority directly
+before the same checks and ordering-only update. No unchecked authority skip
+or renewed snapshot timestamp is used.
+
+`linear-managed-move-db.test.ts` covers delayed ordering discovery and a held
+project lock that expires standing, releases the transaction and refreshes it.
+The API's managed MCP regression exercises this same reconciliation path.
+Retiring the target after the provider effect proves callback refusal leaves
+the canonical task, placements, remote-state pin and history unchanged.
 
 ### Live verification and remaining vendor checks
 

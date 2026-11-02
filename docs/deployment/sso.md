@@ -4,7 +4,7 @@ Chapter of [deployment.md](../deployment.md). How Nessie signs people in through
 
 ## SSO (UnlikeOtherAuthenticator)
 
-The admin login page shows a single **"Sign in with SSO"** button that takes the
+The admin login page shows a single **"Login / Register"** button that takes the
 user to **`https://authentication.unlikeotherai.com`** (UOA). UOA is **not**
 standard OIDC — Nessie integrates via UOA's config-JWT flow
 (`api/src/services/uoa-auth.ts`), implemented per the integration guide at
@@ -19,14 +19,14 @@ standard OIDC — Nessie integrates via UOA's config-JWT flow
   callback: `nessie://auth/callback`. The config endpoint accepts
   `?theme=<theme-id>` so UOA can render with the user's selected Nessie palette.
 - On the web, clicking the button sends the browser to
-  `GET <uoa>/auth?config_url=…&redirect_url=https://app.nessie.works/login&code_challenge=…&code_challenge_method=S256`.
+  `GET <uoa>/auth?config_url=…&redirect_url=https://nessie.works/login&code_challenge=…&code_challenge_method=S256`.
   The admin includes the resolved selected theme when it asks the API for this
   authorize URL; the API adds that theme to the UOA `config_url`.
 - In the Tauri desktop app, clicking the button keeps the admin webview on the
   login page, opens the UOA authorize URL in the user's system browser, and uses
   `redirect_url=nessie://auth/callback`.
 - UOA renders its login UI (email/password, Google, …). On web success it redirects
-  to `https://app.nessie.works/login?code=…` (byte-exact allowlist; the
+  to `https://nessie.works/login?code=…` (byte-exact allowlist; the
   admin immediately replaces that landing with its dedicated
   `/login/completing?code=…` screen while retaining `/login` as the redirect URI
   used for the code exchange). On desktop success macOS opens
@@ -51,7 +51,7 @@ standard OIDC — Nessie integrates via UOA's config-JWT flow
   team and becomes its owner — there is no separate owner-account step.
   Bootstrap mode is automatically suppressed whenever an SSO provider is
   configured.
-- **Invitation mail returns to `UOA_REDIRECT_URL`** (`<admin>/login` in
+- **Invitation mail returns to `UOA_REDIRECT_URL`** (`https://nessie.works/login` in
   production). Every invitation Nessie creates or resends, at team scope and at
   organisation scope, sends `redirectUrl` set to that same registered value, so
   UOA's hosted acceptance page can offer a way back into Nessie instead of
@@ -78,7 +78,7 @@ standard OIDC — Nessie integrates via UOA's config-JWT flow
    `curl -XPOST <uoa>/config/validate -d '{"config_url":"https://api.nessie.works/api/auth/sso/config"}'`
    — expect `schema_valid: true`, `domain_match: true`. The signature check
    stays `false` until UOA stores the JWKS at approval time.
-3. Click **Sign in with SSO** once. UOA captures an integration request
+3. Click **Login / Register** once. UOA captures an integration request
    ("Integration pending review") for `api.nessie.works`.
 4. A UOA **superuser approves** the integration; the contact email then receives
    a **one-time link to copy the `client_secret`**.

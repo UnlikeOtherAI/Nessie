@@ -1,12 +1,21 @@
+import { readClientsRunAuthorityBinding } from '../../control/clients-run-authority-binding.js'
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
-import { authorizeCommsMailboxAgent, commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
+import { prepareCommsAgentEndpointAuthority, findAgentChannelRole, prepareCommsQuestionReplyAuthority,
+  type CommsSourceAuthorityDeps } from '@nessie/team-admin'
 
-import { decodeClientsReplyToken } from '../pa-tools/clients-reply-token.js'
+import { decodeClientsReplyToken } from '@nessie/team-admin'
 import { liveApproverOrNull } from './approver.js'
 import { subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
 import type { RunContext } from './types.js'
+
+/** Send policy depends on customer/run provenance, not the rest of execution setup. */
+export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'commsConversationId'> & {
+  agent: Pick<RunContext['agent'], 'id'>
+  channel: Pick<RunContext['channel'], 'organizationId'>
+  run?: Pick<RunContext['run'], 'id'>
+}
 
 /**
  * Whether a proposed `clients_reply` needs a person before it reaches a
@@ -14,14 +23,19 @@ import type { RunContext } from './types.js'
  * requirement is structural, stated here rather than in `PolicyRule` rows,
  * because the policy evaluator defaults to allow and seeds no rule for it.
  *
- * Approval is not required only when all four hold, checked in this order:
+ * Ordinary email requires human Send, including legacy `auto` grants. Only
+ * the fresh exact Share-answer wake may use its human-released reply authority.
+ * For other providers, approval is not required only when all four
+ * hold, checked in this order:
  *
  *  1. the agent's role on the channel is `auto`, and whoever set it still
  *     manages the channel and is an active member;
  *  2. the run is a customer's wake (`clients.reply`) of the very conversation
  *     the reply token names;
  *  3. the run consumed nothing beyond what its activity room implies — the
- *     organisation, project, team and channel of the room, and its agents;
+ *     organisation, project, team and channel of the room, and its agents,
+ *     and on a website chat the folders its page names to answer visitors
+ *     from (what a page in them was built from still counts on its own);
  *  4. the conversation is under both reply limits.
  *
  * The limits are enforced inside the send's claim for every agent-written
@@ -39,7 +53,9 @@ export type ClientsSendGateDecision = {
 }
 
 const HOUR_MS = 60 * 60 * 1000
-const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
+const PROVIDER_NAMES: Readonly<Record<string, string>> = {
+  facebook: 'Facebook', instagram: 'Instagram', web: 'Website chat',
+}
 
 /** Why the person is being asked, in their words. Never the customer's name or the draft. */
 export const clientsGateReason = (decision: ClientsSendGateDecision): string => {
@@ -74,14 +90,15 @@ export type ClientsSendTarget = {
 /** The conversation the token names, on a channel this agent was added to; null otherwise. */
 const loadTarget = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: ClientsSendGateContext,
   conversationId: string,
+  streamId: string,
 ): Promise<ClientsSendTarget | null> => {
   const conversation = await prisma.commsConversation.findFirst({
     where: { id: conversationId, organizationId: context.channel.organizationId },
     select: {
       id: true, assignedUserId: true,
-      streams: { orderBy: { streamId: 'asc' }, take: 1, select: { stream: { select: { endpoint: { select: {
+      streams: { where: { streamId }, take: 1, select: { stream: { select: { endpoint: { select: {
         id: true, organizationId: true, teamId: true, label: true, provider: true,
         monitorUserId: true, roomChannelId: true,
       } } } } } },
@@ -111,7 +128,7 @@ const roomImpliedScopes = async (
     { scopeId: endpoint.organizationId, scopeType: 'organization' },
     { scopeId: endpoint.teamId, scopeType: 'team' },
     ...(room ? [
-      { scopeId: room.projectId, scopeType: 'project' },
+      ...(room.projectId ? [{ scopeId: room.projectId, scopeType: 'project' }] : []),
       { scopeId: room.teamId, scopeType: 'team' },
       { scopeId: room.id, scopeType: 'channel' },
       ...room.agentBindings.map((binding) => ({ scopeId: binding.agentId, scopeType: 'agent' })),
@@ -126,13 +143,14 @@ const agentRepliesSince = (prisma: PrismaClient, conversationId: string, since: 
 
 const assess = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: ClientsSendGateContext,
   input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<{ decision: ClientsSendGateDecision; target: ClientsSendTarget | null }> => {
   const token = decodeClientsReplyToken(input.args.replyToken)
   // A token this worker did not write, or a conversation off the agent's
   // channels: the tool refuses it, so there is nothing to approve.
-  const target = token ? await loadTarget(prisma, context, token.c) : null
+  const target = token ? await loadTarget(prisma, context, token.c, token.s) : null
   if (!token || !target) return { decision: { externalSources: [], reason: null, required: false }, target }
   const externalSources = subtractImpliedScopes(
     context.consumedSources.list(),
@@ -140,17 +158,23 @@ const assess = async (
   )
   const ask = (reason: NonNullable<ClientsSendGateDecision['reason']>, extra: Partial<ClientsSendGateDecision> = {}) =>
     ({ decision: { externalSources, reason, required: true, ...extra }, target })
-  const authorized = target.access.mode === 'auto' && (target.endpoint.provider === 'email'
-    ? await authorizeCommsMailboxAgent(prisma, {
-      endpointId: target.endpoint.id, agentId: context.agent.id, sending: true,
-    })
-    : await commsAgentRoleAuthorized(prisma, {
-    endpointId: target.endpoint.id,
-    grantedByUserId: target.access.grantedByUserId,
-    organizationId: target.endpoint.organizationId,
-  }))
+  const questionReply = target.endpoint.provider === 'email' && context.run?.id
+    ? await prepareCommsQuestionReplyAuthority(prisma, {
+      organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
+      purpose: input.purpose, conversationId: context.commsConversationId ?? undefined, receipt: token,
+    }, deps) : null
+  const binding = input.purpose === CLIENTS_REPLY_PURPOSE && context.run?.id
+    ? await readClientsRunAuthorityBinding(prisma, { runId: context.run.id, agentId: context.agent.id,
+      organizationId: context.channel.organizationId }) : undefined
+  const standing = target.endpoint.provider !== 'email'
+    ? await prepareCommsAgentEndpointAuthority(prisma, { endpointId: target.endpoint.id,
+      organizationId: target.endpoint.organizationId, teamId: target.endpoint.teamId,
+      agentId: context.agent.id, sending: true, expectedBinding: binding }, deps) : null
+  const authorized = target.endpoint.provider === 'email'
+    ? questionReply !== null && await questionReply(prisma)
+    : target.access.mode === 'auto' && standing !== null && await standing(prisma)
   if (!authorized) return ask('role_needs_approval')
-  if (input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
+  if (token.e || input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
     return ask('not_this_conversations_wake')
   }
   if (externalSources.length > 0) return ask('external_disclosure')
@@ -170,9 +194,10 @@ const assess = async (
 
 export const evaluateClientsSendGate = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: ClientsSendGateContext,
   input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
-): Promise<ClientsSendGateDecision> => (await assess(prisma, context, input)).decision
+  deps: CommsSourceAuthorityDeps = {},
+): Promise<ClientsSendGateDecision> => (await assess(prisma, context, input, deps)).decision
 
 /**
  * Who is asked, the first of these who is live: the conversation's assignee;
@@ -222,10 +247,11 @@ export const buildClientsReplyApprovalHook = (
   prisma: PrismaClient,
   context: RunContext,
   run: { purpose: string | null | undefined; requesterUserId: string | null },
+  deps: CommsSourceAuthorityDeps = {},
 ) =>
   async (input: { toolName: string; args: Record<string, unknown> }) => {
     if (input.toolName !== CLIENTS_REPLY_TOOL_ID) return null
-    const { decision, target } = await assess(prisma, context, { args: input.args, purpose: run.purpose })
+    const { decision, target } = await assess(prisma, context, { args: input.args, purpose: run.purpose }, deps)
     if (!decision.required || !target) return { escalate: false }
     return {
       escalate: true,

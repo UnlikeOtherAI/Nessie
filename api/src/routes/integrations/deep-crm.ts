@@ -100,6 +100,7 @@ export const registerDeepCrmRoutes = (
         requestId: request.id,
         probe,
         realtime: deps.realtimeHub,
+        rosterTransport: deps.deepCrmRosterTransport,
       })
     } catch (error) {
       if (error instanceof DeepCrmSyncFailure) return sendSyncFailure(reply, error)

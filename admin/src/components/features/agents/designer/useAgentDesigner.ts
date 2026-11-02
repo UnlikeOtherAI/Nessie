@@ -1,5 +1,5 @@
 import type { AgentContextStrategy } from '@nessie/schemas'
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { findModelOption } from './model-options'
@@ -71,6 +71,8 @@ const reducer = (state: AgentFormState, action: AgentDesignerAction): AgentFormS
       return { ...state, visibility: action.visibility }
     case 'restore':
       return { ...action.state, contextStrategy: action.state.contextStrategy ?? 'standard', streamingField: null }
+    case 'restore_fields':
+      return { ...state, ...action.fields }
     case 'set_streaming':
       return { ...state, streamingField: action.field }
     case 'clear_streaming':
@@ -86,47 +88,32 @@ const sameAsBaseline = (value: AgentFormState, baseline: AgentFormState): boolea
   JSON.stringify({ ...value, streamingField: null })
   === JSON.stringify({ ...baseline, streamingField: null })
 
-export const useAgentDesigner = (
+export const useAgentDesignerState = (
   initialState?: Partial<AgentFormState>,
-  // The catalogue the Design Assistant was shown, so a model it names can be
-  // resolved back to the entry the picker renders.
-  modelOptions: AgentModelOption[] = [],
-  // The agent being edited, or undefined for a new one — the draft's entity.
+  // The agent being edited, or undefined for a new one. Only a new agent keeps
+  // a draft: an existing one saves each field as it changes (`useAgentAutosave`).
   agentId?: string,
-  toolOptions: DesignerToolOption[] = [],
 ) => {
   const [state, dispatch] = useReducer(reducer, {
     ...DEFAULT_STATE,
     ...initialState,
   })
 
-  // Drafts (docs/navigation/overview.md → "Drafts"): the form is buffered under
-  // `draft:agent-designer:<agentId | new>`, so leaving the designer — Back, a
-  // reload, a tab close — no longer discards a half-written system prompt.
-  // Local only: a debounced PUT would publish an agent's behaviour to every
-  // channel it is bound to on every keystroke, and creating one needs a model
-  // the form may not have yet, so Save stays the deliberate act.
+  // Drafts (docs/navigation/overview.md → "Drafts"): a new agent's form is
+  // buffered under `draft:agent-designer:new`, so leaving New agent — Back, a
+  // reload, a tab close — never discards a half-written system prompt, and
+  // Create stays the deliberate act because creating one needs a model the
+  // form may not have yet. An existing agent keeps no draft: what is typed
+  // into it is saved within a moment, so there is nothing unsent to keep.
   // Memoised on `initialState` (itself memoised by useAgentConfigForm), so the
   // mirror effect below can depend on it honestly instead of on a fresh object
   // every render.
-  const recordBaseline: AgentFormState = useMemo(
+  const baseline: AgentFormState = useMemo(
     () => ({ ...DEFAULT_STATE, ...initialState }),
     [initialState],
   )
-  // The baseline is the STORED entity as this form knows it: what counts as
-  // "nothing unsent", and what a draft clear falls back to. A successful save
-  // makes the values just sent the stored entity, so the baseline has to move
-  // with them. While it did not, `markSaved`'s clear put the form back to the
-  // record read at mount — repainting a save that had just succeeded with the
-  // values it replaced, and leaving them there until a reload.
-  const [savedBaseline, setSavedBaseline] = useState<AgentFormState | null>(null)
-  // The override only bridges the gap until the refetched record arrives; from
-  // then on the record is the baseline again, so a change made elsewhere is
-  // not measured against a save of ours forever.
-  useEffect(() => { setSavedBaseline(null) }, [recordBaseline])
-  const baseline = savedBaseline ?? recordBaseline
 
-  const formDraft = useDraft<AgentFormState>(draftKey('agent-designer', agentId ?? 'new'), {
+  const formDraft = useDraft<AgentFormState>(draftKey('agent-designer', agentId ? null : 'new'), {
     initial: baseline,
     isEmpty: (value) => sameAsBaseline(value, baseline),
   })
@@ -137,19 +124,6 @@ export const useAgentDesigner = (
     setDraft: setFormDraft,
   } = formDraft
 
-  /**
-   * A save landed: these values are the stored entity now.
-   *
-   * Both halves matter. The baseline moves so the form is measured against
-   * what was saved, and the draft is cleared ONTO those same values so the
-   * hook's own restore settles the form where it already is rather than
-   * dragging it backwards.
-   */
-  const markSaved = useCallback((saved: AgentFormState) => {
-    const settled: AgentFormState = { ...saved, streamingField: null }
-    setSavedBaseline(settled)
-    clearDraft(settled)
-  }, [clearDraft])
 
   // The reducer stays the single writer of form state, so the draft is written
   // from it rather than replacing it.
@@ -219,6 +193,21 @@ export const useAgentDesigner = (
     [],
   )
 
+  const actions: Omit<AgentDesignerActions, 'applyToolCall'> = {
+    dispatch, setEffort, setContextStrategy, setModelSelection, setName, setRole,
+    setSpeakingStyle, setSystemPrompt, setVisibility, setTodosEnabled, setVoiceName, toggleTool,
+  }
+  return { actions, clearDraft, state }
+}
+
+/** Bind the assistant after the form's audience has selected its catalogue. */
+export const useAgentDesignerBindings = (
+  form: ReturnType<typeof useAgentDesignerState>,
+  modelOptions: AgentModelOption[],
+  toolOptions: DesignerToolOption[],
+) => {
+  const { state, actions: { dispatch } } = form
+
   const applyToolCall = useCallback((name: string, args: Record<string, unknown>) => {
     switch (name) {
       case 'set_model': {
@@ -270,23 +259,18 @@ export const useAgentDesigner = (
         }
         break
     }
-  }, [modelOptions, state.tools, toolOptions])
+  }, [dispatch, modelOptions, state.tools, toolOptions])
 
   const actions: AgentDesignerActions = {
+    ...form.actions,
     applyToolCall,
-    dispatch,
-    setEffort,
-    setContextStrategy,
-    setModelSelection,
-    setName,
-    setRole,
-    setSpeakingStyle,
-    setSystemPrompt,
-    setVisibility,
-    setTodosEnabled,
-    setVoiceName,
-    toggleTool,
   }
-
-  return { actions, clearDraft, markSaved, state }
+  return { ...form, actions }
 }
+
+export const useAgentDesigner = (
+  initialState?: Partial<AgentFormState>,
+  modelOptions: AgentModelOption[] = [],
+  agentId?: string,
+  toolOptions: DesignerToolOption[] = [],
+) => useAgentDesignerBindings(useAgentDesignerState(initialState, agentId), modelOptions, toolOptions)

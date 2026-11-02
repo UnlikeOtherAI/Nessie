@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentModelOption } from '../../../../lib/api-client'
@@ -9,9 +10,13 @@ import { ModelCombobox } from './ModelCombobox'
 import { findProfile } from './model-picker-rows'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
+import { modelOptionUsesExecutor } from './model-options'
+import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
 
 type AgentModelFieldProps = {
   disabled: boolean
+  /** Distinct from the capability group anchor when both controls coexist. */
+  id?: string
   agentId?: string
   error?: string
   loading: boolean
@@ -40,6 +45,7 @@ const SelectionDetail = ({ profiles, selected, tiers }: {
 }) => {
   const { t } = useTranslation('agents')
   const { t: tiersT } = useTranslation('modelTiers')
+  if (selected.source === 'personal_plan') return null
   const tier = tiers ? findTier(tiers, selected) : null
   const profile = tier ? null : findProfile(profiles, selected)
   if (profile) {
@@ -76,20 +82,26 @@ const SelectionDetail = ({ profiles, selected, tiers }: {
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  agentId, disabled, error, loading, model, onSelect, options, profiles = null, provider,
+  disabled, error, id = 'agent-model', loading, model, onSelect, options, profiles = null, provider,
   selected, streaming, tiers = null,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
+  const navigate = useOpenRoute()
   const unavailable = Boolean((model || provider) && !selected)
+  const personalPlan = provider === 'executor/chatgpt'
+  const visibleError = personalPlan ? undefined : error
+  const errorAria = fieldErrorAria(id, visibleError)
   return (
     <div className="grid gap-1.5">
-      <FieldLabel htmlFor="agent-model">{t('designer.model')}</FieldLabel>
+      <FieldLabel htmlFor={id}>{t('designer.model')}</FieldLabel>
       <ModelCombobox
+        ariaDescribedBy={errorAria['aria-describedby']}
+        ariaInvalid={errorAria['aria-invalid']}
         disabled={loading || disabled}
         emptyLabel={t('designer.noModelMatches')}
         highlighted={streaming}
-        id="agent-model"
-        onLinkSubscription={() => { window.open('/settings/accounts?tab=ai', '_blank', 'noopener,noreferrer') }}
+        id={id}
+        onLinkSubscription={() => { void navigate('/settings/accounts?tab=ai') }}
         onSelect={onSelect}
         options={options}
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}
@@ -97,15 +109,16 @@ export const AgentModelField = ({
         tiers={tiers}
         value={selected}
       />
-      {unavailable ? <ModelUnavailableNotice model={model} /> : null}
+      {unavailable ? <ModelUnavailableNotice model={model} provider={provider} /> : null}
       {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
-      {selected?.source === 'local' ? <LocalModelNotice agentId={agentId} option={selected} /> : null}
-      <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
+      {selected && modelOptionUsesExecutor(selected)
+        ? <LocalModelNotice option={selected} /> : null}
+      {!personalPlan ? <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
         {t('overhaul.localIntro')}{' '}
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
         {t('overhaul.localNoCloud')}
-      </p>
-      {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+      </p> : null}
+      {renderFieldError(id, visibleError)}
     </div>
   )
 }

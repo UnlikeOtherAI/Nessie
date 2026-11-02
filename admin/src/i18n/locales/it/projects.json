@@ -31,8 +31,7 @@
     "photo": "Foto",
     "uploadPhoto": "Carica foto",
     "uploadFailed": "Impossibile caricare la foto del progetto",
-    "saveFailed": "Impossibile aggiornare il progetto",
-    "saveChanges": "Salva modifiche"
+    "saveFailed": "Impossibile aggiornare il progetto"
   },
   "membersDialog": {
     "changeFailed": "Impossibile apportare la modifica.",
@@ -104,6 +103,7 @@
     "archiveCompleted": "Archivia le attività completate",
     "archiveAllDone": "Archivia tutte le attività completate",
     "archiveOlderThanWeek": "Archivia quelle di oltre una settimana",
+    "archiveDoneHelp": "Sposta le attività completate fuori da Fatto; restano completate e tornano con Mostra archiviate",
     "noCancelledOrFailedWork": "Nessuna attività annullata o non riuscita.",
     "openExternal": "Apri {{key}} in {{provider}}",
     "reorderNamed": "Riordina {{name}}",
@@ -300,7 +300,6 @@
     "unarchive": "Ripristina dall’archivio",
     "restoreStatus": "Ripristina ({{status}})",
     "close": "Chiudi",
-    "saveChanges": "Salva modifiche",
     "createTask": "Crea attività",
     "priority": {
       "label": "Priorità",
@@ -344,7 +343,8 @@
     "typeLeavesEpic": "Lascerà “{{title}}”",
     "typeLeavesEpicAndSprint": "Lascerà “{{title}}” e il suo sprint",
     "typeLeavesSprint": "Lascerà il suo sprint",
-    "assigneeNotLinked": "Impossibile confermare l’assegnazione: questo account non è collegato alla fonte. Controlla l’assegnatario attuale, poi scegli una persona collegata oppure chiedi al proprietario della connessione di controllare Impostazioni → Fonti → Persone."
+    "assigneeNotLinked": "Impossibile confermare l’assegnazione: questo account non è collegato alla fonte. Controlla l’assegnatario attuale, poi scegli una persona collegata oppure chiedi al proprietario della connessione di controllare Impostazioni → Fonti → Persone.",
+    "titleRequired": "Un ticket ha bisogno di un titolo. Fino ad allora mantiene quello precedente."
   },
   "comments": {
     "connectionOwner": "il proprietario della connessione",
@@ -400,27 +400,24 @@
     "loading": "Caricamento della lista di controllo…",
     "loadError": "Impossibile caricare la lista di controllo.",
     "empty": "Questa attività non ha ancora una lista di controllo.",
-    "saved": "Salvato.",
     "saveError": "Impossibile salvare la lista.",
     "completeStep": "Completa {{title}}",
     "resultFor": "Risultato per {{title}}",
     "resultPlaceholder": "Che cosa hai scoperto?",
-    "saving": "Salvataggio…",
-    "saveResult": "Salva risultato",
     "title": "Titolo della lista",
     "create": "Crea lista",
-    "saveTitle": "Salva titolo",
     "newStep": "Nuovo passaggio",
     "addStep": "Aggiungi passaggio",
     "editStep": "Modifica passaggio",
     "stepTitle": "Titolo del passaggio",
     "instructions": "Istruzioni",
-    "saveStep": "Salva passaggio",
     "moveUp": "Sposta {{title}} su",
     "moveDown": "Sposta {{title}} giù",
     "removeStep": "Rimuovi {{title}}",
     "remove": "Rimuovi",
-    "removeChecklist": "Rimuovi lista vuota"
+    "removeChecklist": "Rimuovi lista vuota",
+    "titleRequired": "Una lista ha bisogno di un titolo. Fino ad allora mantiene quello precedente.",
+    "stepTitleRequired": "Un passaggio ha bisogno di un titolo. Fino ad allora mantiene quello precedente."
   },
   "taskDescription": {
     "title": "Descrizione",
@@ -595,8 +592,6 @@
     "watchersTell": "Avvisa",
     "watchersPlaceholder": "Inserisci un nome",
     "watchersAgentHint": "Gli agenti iniziano il lavoro dal menu della colonna: “Avvia lavoro con un agente…” su una colonna della board.",
-    "watchersSaving": "Salvataggio…",
-    "watchersSave": "Salva osservatori",
     "stage": {
       "todo": "Da fare",
       "in_progress": "In corso",
@@ -680,7 +675,8 @@
       "teamNameManaged": "Il nome del team è gestito dal provider di accesso.",
       "membershipManaged": "L’appartenenza al progetto è gestita dal provider di accesso.",
       "generic": "Impossibile salvare le modifiche al progetto. Riprova."
-    }
+    },
+    "nameRequired": "Un progetto ha bisogno di un nome. Fino ad allora mantiene quello precedente."
   },
   "sourceSettings": {
     "signInError": "Impossibile avviare l’accesso",
@@ -761,6 +757,46 @@
     "readOnly": "Sola lettura",
     "makeOneAt": "Creane uno su",
     "remotePersonTooltip": "La persona {{displayName}} su {{provider}} non ha un account Nessie. Collegala in Impostazioni → Fonti → Persone."
+  },
+  "linearBoards": {
+    "title": "Bacheche Linear",
+    "description": "Scegli dove appare il lavoro di Linear. Viene usata la connessione già salvata per questa fonte.",
+    "ownerOnly": "Solo la persona che ha collegato questo account Linear può configurarne le bacheche.",
+    "loading": "Caricamento dei progetti Linear…",
+    "loadError": "Impossibile caricare la configurazione Linear.",
+    "projectsError": "Impossibile caricare i progetti di destinazione.",
+    "importScope": "Cosa importare",
+    "wholeTeam": "Intero team Linear",
+    "selectedProjects": "Progetti Linear selezionati",
+    "automaticStates": "Linear gestisce ogni colonna del flusso, inclusi nuovi stati, nomi e ordine. Gli spostamenti usano lo stato esatto di Linear.",
+    "noActiveProjects": "Nessun progetto Linear è in corso. Il lavoro dell’intero team può ancora usare Generale.",
+    "retained": "Questo progetto non è più in corso. La sua bacheca storica e la destinazione vengono conservate.",
+    "destinationProject": "Progetto Nessie per {{name}}",
+    "destinationBoard": "Bacheca per {{name}}",
+    "boardName": "Nome della bacheca per {{name}}",
+    "newBoard": "Crea una bacheca separata",
+    "boardsError": "Impossibile caricare le bacheche. Aggiorna la pagina e riprova.",
+    "projectPermission": "Scegli un progetto che puoi gestire.",
+    "all": "Tutti",
+    "general": "Generale",
+    "generalHelp": "La destinazione delle attività dell’intero team senza un progetto attivo assegnato. L’importazione dei progetti selezionati esclude le attività fuori dalla selezione.",
+    "allHelp": "Mostra le stesse attività in queste bacheche. Ogni persona vede solo le attività a cui può accedere.",
+    "saveError": "Impossibile salvare le bacheche Linear.",
+    "invalidMove": "Questa attività non può usare questo stato Linear.",
+    "moveHelp": "Si possono scegliere solo gli stati attuali del flusso Linear di questa attività.",
+    "errors": {
+      "nativeDefault": "Mantieni la bacheca predefinita per le attività native. Scegli una bacheca separata.",
+      "nativeTickets": "Quella bacheca contiene attività native. Scegline una vuota o creane una separata.",
+      "changed": "Una destinazione è cambiata. Aggiorna questa configurazione e sceglila di nuovo.",
+      "inactive": "Un progetto Linear non è più in corso. Aggiorna l’elenco dei progetti.",
+      "publicationPending": "Completa o scarta le pubblicazioni di schermate in attesa prima di cambiare le destinazioni.",
+      "permission": "Devi poter gestire ogni progetto di destinazione in questo team."
+    },
+    "create": "Crea le bacheche Linear",
+    "creating": "Creazione…",
+    "createHelp": "Creando le bacheche inizia l’importazione del lavoro da Linear. Potrai cambiare ogni destinazione in seguito.",
+    "changeHelp": "Ogni modifica si applica subito: le attività già sincronizzate seguono le nuove destinazioni e il lavoro i cui permessi sul progetto cambiano termina. Le copie storiche vengono conservate.",
+    "held": "Non ancora salvato: scegli almeno un progetto Linear, assegna a ogni bacheca un nome e un progetto e usa ogni bacheca una sola volta."
   },
   "fieldSettings": {
     "duplicateOption": "“{{label}}” è già un’opzione di {{name}}.",
@@ -846,12 +882,8 @@
     "loading": "Caricamento…",
     "history": "Cronologia",
     "addWidget": "Aggiungi widget",
-    "saving": "Salvataggio…",
     "done": "Fatto",
     "edit": "Modifica",
-    "conflict": "Qualcun altro ha modificato la disposizione del dashboard durante le tue modifiche. La tua disposizione è stata mantenuta.",
-    "keepMine": "Mantieni la mia",
-    "takeTheirs": "Usa la loro",
     "noWidgets": "Nessun widget per ora",
     "emptyBody": "Chiedi all’assistente di aggiungere un widget o collega una fonte dati.",
     "addWidgetYourself": "Aggiungi un widget manualmente",

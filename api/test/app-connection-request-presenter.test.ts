@@ -17,11 +17,12 @@ const agentId = '00000000-0000-4000-8000-000000000004'
 const channelId = '00000000-0000-4000-8000-000000000005'
 const requestId = '00000000-0000-4000-8000-000000000006'
 const appId = '00000000-0000-4000-8000-000000000007'
+const teamId = '00000000-0000-4000-8000-000000000009'
 
 const actorContextFor = (actorId: string): AuthorizedActionContext => ({
   actionContext: { requestId: `request-${actorId}` },
   actor: { actorId, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId },
 } as unknown as AuthorizedActionContext)
 
 const requestRow = {
@@ -69,6 +70,10 @@ const makePrisma = (row: unknown = requestRow, grants: Array<{
   state: string
   toolId: string
 }> = [], catalogAuth: 'none' | 'oauth2' = 'oauth2') => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
+  organizationMember: { findFirst: async () => ({ role: 'member' }) },
+  teamMember: { findFirst: async () => ({ id: 'team-membership' }) },
   agentAppConnectionRequest: {
     findFirst: async ({ where }: { where: { requestedByUserId: string } }) =>
       where.requestedByUserId === userId ? row : null,
@@ -150,8 +155,8 @@ test('an active app is ready only while the Personal Assistant keeps its app acc
     inputSchema: { type: 'object' },
     metadata: { requiresExplicitGrant: true },
     outputSchema: null,
-    toolId: 'mcp:linear:create_issue',
-    transportConfig: { toolName: 'create_issue' },
+    toolId: 'mcp:linear:legacy_suffix',
+    transportConfig: { toolName: 'issues:create' },
   }
   const connectedRow = {
     ...requestRow,
@@ -164,7 +169,7 @@ test('an active app is ready only while the Personal Assistant keeps its app acc
     annotations: {},
     description: tool.description,
     inputSchema: tool.inputSchema,
-    name: 'create_issue',
+    name: 'issues:create',
     outputSchema: tool.outputSchema,
   })
 
@@ -182,11 +187,18 @@ test('an active app is ready only while the Personal Assistant keeps its app acc
     actorContextFor(userId),
     requestId,
   )
+  const changedDescriptor = { ...connectedRow, mcpInstance: { ...connectedRow.mcpInstance,
+    toolRegistryEntries: [{ ...tool, description: 'Create an issue with changed authority.' }] } }
+  const stale = await getAppConnectionRequestPresenter(
+    makePrisma(changedDescriptor, [{ config: { [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: descriptorFingerprint },
+      state: 'allowed', toolId: registryEntryId }]), actorContextFor(userId), requestId,
+  )
 
   assert.equal(ready?.status, 'ready')
   assert.equal(ready?.detail, null)
   assert.equal(revoked?.status, 'awaiting_grant')
   assert.equal(revoked?.detail, 'Connected, but this agent’s access is switched off in App Management.')
+  assert.equal(stale?.status, 'awaiting_grant', 'a card must not announce readiness using stale descriptor consent')
 })
 
 

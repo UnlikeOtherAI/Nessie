@@ -78,6 +78,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
     boardId: string,
   ): Promise<TrelloList[]> =>
     http.json<TrelloList[]>({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
       url: `https://${TRELLO_API_HOST}/1/boards/${boardId}/lists?${auth(ctx)}`,
       allowedHosts: TRELLO_ALLOWED_HOSTS,
     })
@@ -138,6 +139,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       const boards = await http.json<
         { id: string; name: string; closed: boolean; url: string }[]
       >({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         url: `https://${TRELLO_API_HOST}/1/members/me/boards?filter=open&fields=name,closed,url&${auth(ctx)}`,
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       })
@@ -165,10 +167,12 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       const open = lists.filter((list) => !list.closed).sort((a, b) => a.pos - b.pos)
 
       const members = await http.json<{ id: string; fullName: string; username: string }[]>({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         url: `https://${TRELLO_API_HOST}/1/boards/${boardId}/members?${auth(ctx)}`,
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       }).catch(() => [])
       const labels = await http.json<TrelloLabel[]>({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         url: `https://${TRELLO_API_HOST}/1/boards/${boardId}/labels?fields=id,name,color&limit=1000&${auth(ctx)}`,
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       })
@@ -202,7 +206,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       checkpoint: SyncCheckpoint,
     ): Promise<SyncPage> => {
       const boardId = String(container.boardId ?? '')
-      const deps = { http, auth: auth(ctx), boardId }
+      const deps = { http, auth: auth(ctx), boardId, assertCurrent: ctx.assertCurrent, signal: ctx.signal }
       return checkpoint.lane === 'comments'
         ? fetchCommentsLane(deps, checkpoint)
         : fetchCardsLane(deps, await listsFor(ctx, boardId), checkpoint)
@@ -219,6 +223,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       const cards = await Promise.all(
         externalIds.slice(0, 20).map((cardId) =>
           http.json<TrelloCard>({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
             // The webhook path: the card with its files and its newest comments.
             url:
               `https://${TRELLO_API_HOST}/1/cards/${cardId}?fields=${CARD_FIELDS}` +
@@ -251,6 +256,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
         `&idBoards=${encodeURIComponent(boardId)}` +
         `&modelTypes=cards&card_fields=all&cards_limit=${Math.min(query.limit, 100)}`
       const found = await http.json<{ cards?: TrelloCard[] }>({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         url,
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       })
@@ -265,6 +271,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       // Trello proves the callback with a HEAD before it will register, which
       // the intake route answers 200 unconditionally.
       const created = await http.json<{ id: string }>({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         url: `https://${TRELLO_API_HOST}/1/webhooks?${auth(ctx)}`,
         method: 'POST',
         allowedHosts: TRELLO_ALLOWED_HOSTS,
@@ -309,6 +316,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       if (change.labelIds !== undefined) params.set('idLabels', change.labelIds.join(','))
 
       const echo = await http.json<TrelloCard>({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         url: `https://${TRELLO_API_HOST}/1/cards/${item.externalId}?${auth(ctx)}&${params.toString()}`,
         method: 'PUT',
         allowedHosts: TRELLO_ALLOWED_HOSTS,
@@ -330,6 +338,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       url.hostname = TRELLO_API_HOST
       try {
         const response = await http.stream({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           url: url.toString(),
           allowedHosts: TRELLO_ALLOWED_HOSTS,
           headers: {
@@ -354,6 +363,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       body: string,
     ): Promise<NormalisedComment> => {
       const echo = await http.json<TrelloCommentAction>({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         url: `https://${TRELLO_API_HOST}/1/cards/${encodeURIComponent(item.externalId)}/actions/comments?${auth(ctx)}`,
         method: 'POST',
         allowedHosts: TRELLO_ALLOWED_HOSTS,
@@ -370,6 +380,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       body: string,
     ): Promise<NormalisedComment> => {
       const echo = await http.json<TrelloCommentAction>({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         url: `https://${TRELLO_API_HOST}/1/actions/${encodeURIComponent(comment.externalId)}?${auth(ctx)}`,
         method: 'PUT',
         allowedHosts: TRELLO_ALLOWED_HOSTS,
@@ -385,6 +396,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       comment: { externalId: string },
     ): Promise<void> => {
       await http.json({
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         url: `https://${TRELLO_API_HOST}/1/actions/${encodeURIComponent(comment.externalId)}?${auth(ctx)}`,
         method: 'DELETE',
         allowedHosts: TRELLO_ALLOWED_HOSTS,

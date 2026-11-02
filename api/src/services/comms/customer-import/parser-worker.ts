@@ -8,9 +8,9 @@ const { inflateRawSync } = require('node:zlib');
 const limits = workerData.limits;
 const fail = (code, message) => { throw Object.assign(new Error(message), { code, importRefusal: true }); };
 try {
-  const bytes = Buffer.from(workerData.bytes);
-  const extension = workerData.extension;
-  const archiveXml = new Map();
+  let bytes = Buffer.from(workerData.bytes);
+  let extension = workerData.extension;
+  const archiveXml = new Map(), archiveTables = [];
   const checkExtras = (start, length, boundary) => {
     const end = start + length;
     if (end > boundary) fail('INVALID_ARCHIVE', 'Workbook archive metadata is inconsistent.');
@@ -78,11 +78,23 @@ try {
       if (entryNames.has(name)) fail('INVALID_ARCHIVE', 'The workbook archive contains ambiguous duplicate entry names.');
       entryNames.add(name);
       if (name.endsWith('.xml') || name.endsWith('.rels')) archiveXml.set(name, inflated);
+      if (extension === 'zip' && name.toLowerCase().endsWith('.csv') && !posix.basename(name).startsWith('.'))
+        archiveTables.push({ name: posix.basename(name).toLowerCase(), bytes: inflated });
       cursor += 46 + bytes.readUInt16LE(cursor + 28) + bytes.readUInt16LE(cursor + 30) + bytes.readUInt16LE(cursor + 32);
     }
     if (cursor !== end) fail('INVALID_ARCHIVE', 'The workbook archive directory is inconsistent.');
-  } else if (['xlsx','xlsm','xlsb','ods'].includes(extension)) {
+  } else if (['xlsx','xlsm','xlsb','ods','zip'].includes(extension)) {
     fail('INVALID_SOURCE', 'The selected file is not a supported spreadsheet archive.');
+  }
+  // An export a service hands out as an archive of CSV tables (LinkedIn's):
+  // the connections table when the archive names one, else the only table in it.
+  if (extension === 'zip') {
+    const named = archiveTables.filter(table => table.name === 'connections.csv');
+    const table = named.length === 1 ? named[0] : archiveTables.length === 1 ? archiveTables[0] : null;
+    if (!table) fail('ARCHIVE_TABLE', 'The archive does not hold one CSV table. Choose the CSV file itself.');
+    if (!table.bytes.length) fail('EMPTY_SOURCE', 'The spreadsheet has no table.');
+    if (table.bytes.length > limits.bytes) fail('INPUT_TOO_LARGE', 'The table in the archive exceeds the 8 MiB input limit.');
+    bytes = Buffer.from(table.bytes); extension = 'csv';
   }
   if (extension === 'xls') {
     const cfb = bytes.length >= 512 && bytes.subarray(0, 8).equals(Buffer.from('d0cf11e0a1b11ae1', 'hex'));

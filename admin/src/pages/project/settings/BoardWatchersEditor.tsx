@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useBoardWatchers,
@@ -6,10 +6,11 @@ import {
 } from '../../../facades/boards/hooks'
 import { useUsers } from '../../../facades/users/hooks'
 import { type Recipient } from '../../../lib/channel-compose-recipients'
-import { FormError } from '../../../components/shared/FormActions'
 import { QueryState } from '../../../components/shared/QueryState'
 import { RecipientBar } from '../../../components/shared/RecipientBar'
 import { Section } from '../../../components/shared/PageBody'
+import { SaveStatus } from '../../../components/shared/SaveStatus'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
@@ -28,8 +29,9 @@ const NO_AGENTS: never[] = []
  * Who hears that a connected ticket changed remotely.
  *
  * The same address bar as New message, on purpose: choosing a person is one
- * act in this product. Saving replaces the list, because a watcher list is
- * short and read as a document — a diff would be two orderings of one edit.
+ * act in this product. Each pick and each removal saves the list as it now
+ * stands — it replaces the stored one, because a watcher list is short and
+ * read as a document; a diff would be two orderings of one edit.
  */
 export const BoardWatchersEditor = ({
   projectId,
@@ -40,7 +42,7 @@ export const BoardWatchersEditor = ({
   const { token } = useAuthSession()
   const { data: users = [] } = useUsers()
   const watchersQuery = useBoardWatchers(projectId, boardId)
-  const setWatchers = useSetBoardWatchers(projectId, boardId)
+  const { mutateAsync: setWatchers } = useSetBoardWatchers(projectId, boardId)
   const [error, setError] = useState<string | null>(null)
 
   const saved = useMemo<Recipient[]>(
@@ -52,26 +54,29 @@ export const BoardWatchersEditor = ({
   )
 
   const [recipients, setRecipients] = useState<Recipient[]>(saved)
+  const savedRef = useRef(saved)
+  savedRef.current = saved
+  const autosave = useAutosave<{ watchers: Recipient[] }>(
+    ({ watchers }) => setWatchers(watchers.map((recipient) => ({ kind: recipient.kind, id: recipient.id }))),
+    (_patch, cause) => {
+      setError(formErrorMessage(cause, t('boardSettings.watchersSaveError')))
+      // A refused list goes back to the one the board holds.
+      setRecipients(savedRef.current)
+    },
+  )
+  const savingRef = useRef(false)
+  savingRef.current = autosave.state === 'saving'
   // The server's answer is the truth; a refetch or another editor's save
-  // replaces what is on screen rather than being silently overwritten by it.
-  useEffect(() => setRecipients(saved), [saved])
+  // replaces what is on screen — except while a pick of this person's is
+  // still on its way, which the next answer will carry.
+  useEffect(() => {
+    if (!savingRef.current) setRecipients(saved)
+  }, [saved])
 
-  const dirty =
-    recipients.length !== saved.length ||
-    recipients.some(
-      (recipient) =>
-        !saved.some((item) => item.id === recipient.id && item.kind === recipient.kind),
-    )
-
-  const save = () => {
+  const change = (next: Recipient[]) => {
+    setRecipients(next)
     setError(null)
-    setWatchers.mutate(
-      recipients.map((recipient) => ({ kind: recipient.kind, id: recipient.id })),
-      {
-        onError: (cause) =>
-          setError(formErrorMessage(cause, t('boardSettings.watchersSaveError'))),
-      },
-    )
+    autosave.save({ watchers: next })
   }
 
   return (
@@ -91,9 +96,8 @@ export const BoardWatchersEditor = ({
             <RecipientBar
               agents={NO_AGENTS}
               closeAfterSelection
-              disabled={setWatchers.isPending}
               label={t('boardSettings.watchersTell')}
-              onChange={setRecipients}
+              onChange={change}
               placeholder={t('boardSettings.watchersPlaceholder')}
               recipients={recipients}
               token={token}
@@ -102,22 +106,7 @@ export const BoardWatchersEditor = ({
             <p className="text-xs text-[color:var(--tx3)]" data-testid="watchers-agents-moved">
               {t('boardSettings.watchersAgentHint')}
             </p>
-            <FormError>{error ?? undefined}</FormError>
-            {dirty ? (
-              <div className="flex justify-end gap-2">
-                <button className="admin-button" onClick={() => setRecipients(saved)} type="button">
-                  {t('common.cancel')}
-                </button>
-                <button
-                  className="admin-button admin-button-primary"
-                  disabled={setWatchers.isPending}
-                  onClick={save}
-                  type="button"
-                >
-                  {setWatchers.isPending ? t('boardSettings.watchersSaving') : t('boardSettings.watchersSave')}
-                </button>
-              </div>
-            ) : null}
+            <SaveStatus error={error} onRetry={autosave.retry} state={autosave.state} />
           </div>
         )}
       </QueryState>

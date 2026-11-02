@@ -9,13 +9,17 @@ import {
   type MailboxConnectionRow,
 } from '@nessie/team-admin'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { reconcileMailboxFolderArrivals } from './mail-folder-arrivals.js'
+import type { MailFolderArrivalDependencies } from './mail-folder-arrivals.js'
+import type { MailboxArrival } from './mailbox-arrivals.js'
 
 const LEASE_MS = 90_000
 const TICK_MS = 30_000
-const authorize = (deps: Pick<Deps, 'prisma' | 'resolveEntitlements'>, row: MailboxConnectionRow) =>
+const authorize = (deps: Pick<Deps, 'prisma' | 'resolveEntitlements' | 'humanAuthorityAdmission'>, row: MailboxConnectionRow) =>
   authorizeMailEvents(deps.prisma, { organizationId: row.organizationId,
-    userId: row.ownerUserId ?? row.createdByUserId, teamId: row.teamId, requireManager: row.ownerUserId === null,
-  }, deps.resolveEntitlements)
+    userId: row.ownerUserId ?? row.createdByUserId, teamId: row.teamId,
+    requireManager: row.ownerUserId === null, sourceOrigin: row.authorizationOrigin,
+  }, deps.resolveEntitlements, { humanAuthority: deps.humanAuthorityAdmission })
 
 type Deps = {
   prisma: PrismaClient
@@ -24,31 +28,31 @@ type Deps = {
   abortSignal: AbortSignal
   watch?: typeof watchMailboxChanges
   readStatus?: typeof readMailboxStatus
-  onArrival?: (tx: Prisma.TransactionClient, input: { organizationId: string; accountId: string;
-    source: 'mailbox'; userId: string; teamId: string | null; receiptId: string;
-    uidFrom: number; uidUntil: number; uidValidity: number }) => Promise<void>
+  listFolders?: MailFolderArrivalDependencies['listFolders']
+  onArrival?: (tx: Prisma.TransactionClient, input: MailboxArrival) => Promise<void>
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision
 }
 
 const listenerIdentity = (row: MailboxConnectionRow): string => JSON.stringify([
-  row.ownerUserId, row.ownershipRevision, row.teamId, row.username, row.imapHost, row.imapPort,
+  row.ownerUserId, row.ownershipRevision, row.authorizationOrigin, row.teamId, row.username, row.imapHost, row.imapPort,
   row.imapSecurity, row.lastVerifiedAt, row.pollIntervalMinutes,
 ])
 
 export const mailPollIntervalMs = (minutes: number | null): number => (minutes ?? 10) * 60_000
 
-/** Current ownership is checked on every renewal; a private listener dies with its owner. */
+/** Candidates only: each renewal consumes the mailbox original authority through authorize. */
 export const mailboxEventEligibility = {
   status: 'active' as const,
   OR: [
-    { ownerUserId: { not: null }, ownerMembership: { deactivatedAt: null } },
+    { ownerUserId: { not: null } },
     { ownerUserId: null, teamId: { not: null } },
   ],
 }
 
 /** Status changes invalidate provider-live mail and wake only explicitly enrolled Clients. */
 export const recordMailboxStatus = async (
-  deps: Pick<Deps, 'prisma' | 'realtimeTransport' | 'resolveEntitlements' | 'onArrival'>,
+  deps: Pick<Deps, 'prisma' | 'realtimeTransport' | 'resolveEntitlements' | 'humanAuthorityAdmission' | 'onArrival'>,
   connection: MailboxConnectionRow,
   claimId: string,
   status: MailboxStatus,
@@ -146,6 +150,10 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           signal: controller.signal,
           beforeRead: () => readAuthority(row, claimId),
           onStatus: async (status) => {
+            if (firstStatus) await reconcileMailboxFolderArrivals({
+              ...deps, authorize: (current) => authorize(deps, current),
+            }, { connection: row, claimId, endpoints, signal: controller.signal,
+              beforeRead: () => readAuthority(row, claimId) })
             await recordMailboxStatus(deps, row, claimId, status, firstStatus)
             firstStatus = false
           },
@@ -206,6 +214,10 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           const endpoints = await mailboxEndpointsFor(deps.prisma, current, deps.encryptionKeyRing)
           const status = await (deps.readStatus ?? readMailboxStatus)(endpoints, mailboxDialOptions(), {
             signal: listener.controller.signal, beforeRead: () => readAuthority(current, listener.claimId),
+          })
+          await reconcileMailboxFolderArrivals({ ...deps, authorize: (row) => authorize(deps, row) }, {
+            connection: current, claimId: listener.claimId, endpoints, signal: listener.controller.signal,
+            beforeRead: () => readAuthority(current, listener.claimId),
           })
           await recordMailboxStatus(deps, current, listener.claimId, status, true)
           const checked = await deps.prisma.mailboxConnection.findUnique({ where: { id } })

@@ -312,6 +312,25 @@ with that marker reaches it.
 The build host's Node is the Node that ships, so build on Node 22 — the version
 the bundle targets — or the packaged runtime will pin a different one.
 
+The app now bundles the native custody helper. Runtime preparation requires
+Cargo and compiles its publisher pin from `NESSIE_DESKTOP_SIGNING_TEAM_ID`.
+Inside-out signing rewrites the helper and Node hashes before sealing the app.
+For personal ChatGPT custody, the menu bar controller selects the exact matching
+root-owned immutable release and invokes its native creator for every CLI operation
+and daemon. Without that installed release, ordinary local controls retain their
+existing runtime; personal authentication still refuses the unverified context.
+
+`node executor/packaging/macos/build-custody-package.mjs <prepared-runtime> <output> <version>`
+assembles a separate root-owned custody payload and never installs it. Release
+output additionally requires a matching `NESSIE_EXECUTOR_INSTALLER_SIGNING_IDENTITY`
+of type Developer ID Installer, notarization and Gatekeeper install assessment.
+Use the finalized runtime under the built app's `Contents/Resources/executor-runtime`,
+not the intermediate pre-signing runtime. Development DMGs finalize that layout
+without signing; native publisher checks still categorically reject activation.
+The existing unsigned-development opt-in produces a conspicuously marked candidate
+that must not be installed or published. The Application and Installer certificates
+are external prerequisites for successful signed installed verification.
+
 ### In CI
 
 `.github/workflows/release.yml` → **macOS Executor menu bar** builds the Apple

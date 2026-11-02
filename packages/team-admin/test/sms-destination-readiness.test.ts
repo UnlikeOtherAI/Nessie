@@ -29,7 +29,7 @@ const fixture = (override: unknown = evidence) => {
     time: (value: number) => { now = new Date(value) } }
 }
 
-test('operator evidence only permits the inspected account/region/sender/destination route while fresh', async () => {
+test('operator evidence only permits the inspected account/region/sender/destination route', async () => {
   const f = fixture()
   assert.equal(await f.verify(input), true)
   assert.equal(f.calls(), 1)
@@ -38,16 +38,15 @@ test('operator evidence only permits the inspected account/region/sender/destina
   assert.equal(await f.verify(input), false)
   f.number.country = 'GB'
   f.time(observed + 3600000)
-  assert.equal(await f.verify(input), false)
+  assert.equal(await f.verify(input), true)
   f.time(observed - 1)
   assert.equal(await f.verify(input), false)
-  assert.equal(f.calls(), 1)
+  assert.equal(f.calls(), 2)
 })
 
-test('missing, malformed, mismatched and invalid-lifetime evidence never grants a destination', async () => {
+test('missing, malformed and mismatched evidence never grants a destination', async () => {
   for (const value of [null, {}, { ...evidence, accountSid: 'AC' + 'b'.repeat(32) },
     { ...evidence, region: 'us1' }, { ...evidence, source: 'a-price' },
-    { ...evidence, expiresAt: new Date(observed - 1).toISOString() },
     { ...evidence, routes: [evidence.routes[0], evidence.routes[0]] }]) {
     const f = fixture(value)
     assert.equal(await f.verify(input), false)
@@ -68,7 +67,7 @@ test('regional provider membership must still match and a provider outage fails 
 })
 
 
-test('directory candidates expose the verified route with one provider read and disappear on expiry or changed membership', async () => {
+test('directory candidates expose the verified route despite an old deadline, but not changed membership', async () => {
   const f = fixture()
   assert.deepEqual(await f.candidates(input), ['GB', 'CZ'])
   assert.equal(f.calls(), 1)
@@ -76,8 +75,8 @@ test('directory candidates expose the verified route with one provider read and 
   assert.deepEqual(await f.candidates(input), [])
   f.number.serviceSid = sid('MG')
   f.time(observed + 3600000)
-  assert.deepEqual(await f.candidates(input), [])
-  assert.equal(f.calls(), 1)
+  assert.deepEqual(await f.candidates(input), ['GB', 'CZ'])
+  assert.equal(f.calls(), 2)
 })
 
 

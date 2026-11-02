@@ -153,6 +153,8 @@ export const providerError = (input: {
   operationType: InvocationRecord['operationType']
   provider: InvocationRecord['provider']
   requestId: string
+  usage?: InvocationUsage
+  finishReason?: NormalizedFinishReason
 }): ProviderInvocationError => {
   const message = input.cause instanceof Error
     ? input.cause.message
@@ -163,14 +165,14 @@ export const providerError = (input: {
     message,
     createInvocationRecord({
       correlationId: input.correlationId,
-      finishReason: 'error',
+      finishReason: input.finishReason ?? 'error',
       latencyMs: input.latencyMs,
       metadata: input.metadata,
       model: input.model,
       operationType: input.operationType,
       provider: input.provider,
       requestId: input.requestId,
-      usage: {},
+      usage: input.usage ?? {},
     }),
     input.cause,
     details,

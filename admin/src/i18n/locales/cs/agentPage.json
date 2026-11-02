@@ -25,7 +25,8 @@
     "whatItMayUse": "Co může využít",
     "whereItWorks": "Kde to funguje",
     "whoManages": "Kdo to řídí",
-    "workingUsing": "Práce: pomocí {{tool}}."
+    "workingUsing": "Práce: pomocí {{tool}}.",
+    "skillAccessHelp": "Dovednosti určují, jak agent pracuje. Přístup určuje, které nástroje a data může používat."
   },
   "access": {
     "appGrant": "Které připojené aplikace může používat, se volí u agentů každé aplikace s přístupem.",
@@ -43,7 +44,8 @@
     "researchGrant": "Výzkum je poskytován na stránce výzkumné služby.",
     "toolsAndApps": "Nástroje a aplikace",
     "accountGrant": "Připojte nebo znovu připojte své účty, aby je agent mohl použít, když ho o to požádáte.",
-    "openAccounts": "Otevřít připojené účty"
+    "openAccounts": "Otevřít připojené účty",
+    "email": "E-mail"
   },
   "activity": {
     "conversations": "Konverzace",
@@ -82,7 +84,9 @@
       "schedule": "Vše, co probudí tohoto agenta: plány, intervaly, sloupce tabulek a sledování dokumentů.",
       "settings": "Její jméno, role, model, úsilí, limity provozu, hlas, vlastnictví a úkoly.",
       "subAgents": "prohlédnout strukturu specialistů; návrh a uložení týmu dokončit v chatu",
-      "todos": "Vytvářejte, prohlížejte a spravujte úkoly a opakovaně použitelné šablony tohoto agenta."
+      "todos": "Vytvářejte, prohlížejte a spravujte úkoly a opakovaně použitelné šablony tohoto agenta.",
+      "skills": "vybrat dovednosti, které agent smí používat",
+      "memories": "Co si tento agent pamatuje ze spolupráce s vámi nebo pro tým."
     },
     "continueFailedBody": "Návrh zůstává zde; zkuste to znovu.",
     "continueFailedTitle": "V chatu nelze pokračovat",
@@ -97,7 +101,9 @@
   "config": {
     "effort": "Úsilí",
     "effortHelp": "Jak tvrdě modelka přemýšlí. Neomezuje to, co může úkol utratit.",
+    "personalEffortRequired": "Tento model ChatGPT vyžaduje uvažování. Vyberte podporovanou úroveň nebo jiný model.",
     "effortHints": {
+      "max": "maximální úroveň uvažování",
       "high": "důkladné vícekrokové uvažování",
       "low": "rychlé, povrchní uvažování",
       "medium": "vyvážené — výchozí",
@@ -105,6 +111,7 @@
       "ultra": "nejhlubší uvažování, které model nabízí"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "Vysoká",
       "low": "Nízká",
       "medium": "Střední",
@@ -125,7 +132,8 @@
     "contextStrategy": "Pracovní kontext",
     "contextStandard": "Standardní",
     "contextManaged": "Spravovaný agentem",
-    "contextHelp": "Nechte agenta rozhodovat, co při práci zachovat, zkrátit nebo znovu načíst. To může zlepšit dlouhé úkoly; náklady a kvalita závisí na modelu."
+    "contextHelp": "Nechte agenta rozhodovat, co při práci zachovat, zkrátit nebo znovu načíst. To může zlepšit dlouhé úkoly; náklady a kvalita závisí na modelu.",
+    "nameRequired": "Dejte agentovi jméno. Do té doby si ponechá to současné."
   },
   "create": {
     "back": "Zpět",
@@ -154,6 +162,7 @@
     "openConversationFailed": "Konverzaci s tímto agentem nelze otevřít."
   },
   "instructions": {
+    "loadError": "Pokyny tohoto agenta se nepodařilo načíst.",
     "allowed": "povoleno",
     "checklists": "Kontrolní seznamy",
     "checklistsDescription": "Opakovaně použitelné úkoly, kterými může tento agent pracovat; lze opakovat podle plánu.",
@@ -163,17 +172,19 @@
     "overTokenLimit": "Tyto pokyny jsou pro tento model příliš dlouhé. Zkraťte je před spuštěním nebo obnovením práce.",
     "todosOff": "Úkoly jsou pro tohoto agenta vypnuté.",
     "turnOnTodos": "Zapněte je v Nastavení",
-    "openTodos": "Otevřít úkoly"
+    "openTodos": "Otevřít úkoly",
+    "restoreTitle": "Obnovit povinné pokyny",
+    "restoreDescription": "Povinný soubor byl archivován. Obnovte ho, abyste mohli pokyny číst nebo upravit. Historie zůstane zachována.",
+    "restoring": "Obnovování…",
+    "restoreFile": "Obnovit povinný soubor",
+    "restoreOwner": "Požádejte správce tohoto agenta o obnovení povinného souboru.",
+    "restoreFailed": "Soubor se nepodařilo obnovit. Načtěte pokyny znovu a zkuste to ještě jednou."
   },
   "save": {
     "discard": "Zahodit změny",
     "leaveBody": "Změny u tohoto agenta nejsou uložené.",
     "leaveTitle": "Zahodit změny?",
-    "stay": "Zůstat",
-    "allSaved": "Všechny změny uloženy.",
-    "saveChanges": "Uložit změny",
-    "saving": "Ukládání…",
-    "unsavedChanges": "Neuložené změny"
+    "stay": "Zůstat"
   },
   "settings": {
     "aiModels": "AI modely",
@@ -184,6 +195,15 @@
     "deleteThisAgent": "Smazat tohoto agenta",
     "deleteTitle": "Smazat agenta {{name}}?",
     "modelAndLimits": "Model a limity",
+    "telephoneTitle": "Hlas pro telefonní hovory",
+    "telephoneModel": "Model",
+    "telephoneOpenAi": "OpenAI",
+    "telephoneVoice": "Hlas",
+    "telephoneLoading": "Načítání hlasu pro hovory…",
+    "telephoneUnavailable": "Nastavení hlasu pro hovory není dostupné.",
+    "telephoneNoModel": "Pro tento tým není dostupný žádný model pro hovory.",
+    "telephoneOtherProviders": "{{providers}} zatím nejsou pro hovory dostupní.",
+    "telephoneSaveFailed": "Hlas pro hovory se nepodařilo uložit.",
     "modelMissing": "Chybí vám modelka? Požádejte správce organizace, aby jej zapnul.",
     "modelsAdminPrefix": "Vybírá se, v jakých modelech organizace nabízí",
     "nameAndRole": "Jméno a popis",
@@ -201,6 +221,23 @@
     "schedule": "Naplánovat",
     "settings": "Nastavení",
     "subAgents": "Podřízení agenti",
-    "todos": "Úkoly"
+    "todos": "Úkoly",
+    "skills": "Dovednosti",
+    "memories": "Vzpomínky"
+  },
+  "proposal": {
+    "body": "Asistent změnil: {{fields}}. Nic se neuloží, dokud změny nepoužijete.",
+    "apply": "Použít",
+    "discard": "Zahodit",
+    "fields": {
+      "name": "jméno",
+      "role": "krátký popis",
+      "systemPrompt": "pokyny",
+      "speakingStyle": "způsob vyjadřování",
+      "model": "model",
+      "effort": "úsilí",
+      "contextStrategy": "pracovní kontext",
+      "voiceName": "hlas"
+    }
   }
 }

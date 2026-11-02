@@ -77,15 +77,15 @@ export const UOA_SIGN_IN_THEMES = {
   },
   nebula: {
     colors: {
-      primary: '#7c3aed',
-      bg: '#1a1d21',
-      surface: '#222629',
-      text: '#d1d2d3',
+      primary: '#853a8c',
+      bg: '#fdfdfd',
+      surface: '#fdfdfd',
+      text: '#1f1e1f',
       primary_text: '#ffffff',
-      muted: '#949597',
-      border: '#2d2a35',
-      danger: '#ef4444',
-      danger_text: '#fca5a5',
+      muted: '#605f62',
+      border: '#dedcde',
+      danger: '#dc2626',
+      danger_text: '#b91c1c',
     },
   },
   midnight: {
@@ -223,11 +223,12 @@ export const UOA_SIGN_IN_THEMES = {
 const resolveUoaSignInTheme = (theme?: SsoTheme): { colors: UoaSignInThemeColors } =>
   UOA_SIGN_IN_THEMES[theme ?? DEFAULT_SSO_THEME]
 
-export const themedConfigUrl = (settings: UoaSettings, theme?: SsoTheme): string => {
+export const themedConfigUrl = (settings: UoaSettings, theme?: SsoTheme, organizationId?: string): string => {
   const configUrl = new URL(settings.configUrl)
   if (theme) {
     configUrl.searchParams.set('theme', theme)
   }
+  if (organizationId) configUrl.searchParams.set('organizationId', organizationId)
   return configUrl.toString()
 }
 
@@ -264,7 +265,7 @@ export const ensureAllowedRedirectUrl = (settings: UoaSettings, redirectUri: str
  * `contact_email` are always included so the first call against a new domain
  * triggers UOA auto-discovery / onboarding.
  */
-export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme): string => {
+export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme, organizationId?: string): string => {
   const header = base64UrlJson({ alg: 'RS256', kid: settings.kid, typ: 'JWT' })
   const payload = base64UrlJson({
     domain: settings.domain,
@@ -300,6 +301,7 @@ export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme): string 
     login_flow: {
       email_code_enabled: true,
       team_selection: 'auto',
+      ...(organizationId ? { organization_id: organizationId } : {}),
     },
     jwks_url: settings.jwksUrl,
     contact_email: settings.contactEmail,
@@ -323,26 +325,36 @@ export const buildPublicJwks = (settings: UoaSettings): { keys: Record<string, u
 
 /**
  * Build the UOA authorization URL. The config-JWT flow identifies the client via
- * `config_url` (not a client_id) and carries no `state` — PKCE protects the
- * exchange and the RP keeps its own CSRF token in sessionStorage.
+ * `config_url` (not a client_id). The RP keeps its state and PKCE verifier in
+ * sessionStorage; enterprise continuations also bind that state at UOA.
  */
 export const buildUoaAuthorizeUrl = (input: {
+  ssoIntent?: string
+  state?: string
   codeChallenge: string
   // `select_account` when a person is adding another account: UOA's social
   // buttons forward it so Google shows its account chooser.
   prompt?: 'select_account'
   redirectUri: string
+  organizationId?: string
   teamHint?: string
   theme?: SsoTheme
 }): string => {
   const settings = loadUoaSettings()
   ensureAllowedRedirectUrl(settings, input.redirectUri)
+  if (input.ssoIntent && input.redirectUri === DESKTOP_REDIRECT_URL) {
+    throw new Error('Open enterprise sign-in in your browser.')
+  }
+  if (input.ssoIntent && !input.state) throw new Error('Enterprise sign-in requires browser state.')
 
   const url = new URL(`${settings.baseUrl}/auth`)
-  url.searchParams.set('config_url', themedConfigUrl(settings, input.theme))
+  // Enterprise intents pin the registered config exactly; presentation options cannot change it.
+  url.searchParams.set('config_url', input.ssoIntent ? settings.configUrl : themedConfigUrl(settings, input.theme, input.organizationId))
   url.searchParams.set('redirect_url', input.redirectUri)
   url.searchParams.set('code_challenge', input.codeChallenge)
   url.searchParams.set('code_challenge_method', 'S256')
+  if (input.ssoIntent) url.searchParams.set('sso_intent', input.ssoIntent)
+  if (input.state) url.searchParams.set('state', input.state)
   if (input.teamHint) {
     url.searchParams.set('team_hint', input.teamHint)
   }

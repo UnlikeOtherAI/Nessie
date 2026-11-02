@@ -1,7 +1,12 @@
+import { clientsAuthorityMetadata } from './clients-run-authority-binding.js'
+import { PreparedUoaReadExpired, QueueRetryAfterError } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
-import { findAgentChannelRole } from '@nessie/team-admin'
+import { findAgentChannelRole, prepareCommsQuestionReplyAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps, type CommsEndpointAuthorityBinding } from '@nessie/team-admin'
+import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { z } from 'zod'
+
+import { loadWebsiteChatConversationFolders } from '../run/execute/website-chat-answer-spaces.js'
 
 /*
  * What a customer's wake tells the channel's agent
@@ -24,8 +29,8 @@ export const clientsKickoffConversationId = (metadata: Prisma.JsonValue | null |
   return parsed.success ? parsed.data.clientsKickoff.conversationId : null
 }
 
-export const clientsKickoffMetadata = (conversationId: string): Prisma.InputJsonValue =>
-  ({ clientsKickoff: { conversationId } })
+export const clientsKickoffMetadata = (conversationId: string, authority?: CommsEndpointAuthorityBinding | null):
+  Prisma.InputJsonValue => clientsAuthorityMetadata(conversationId, authority)
 
 const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
 
@@ -34,36 +39,116 @@ export type ClientsKickoffFacts = {
   endpointLabel: string
   provider: string
   mode: CommsAgentMode | null
+  questionChannelConfigured?: boolean
+  questionAnswerAuthorized?: boolean
+  /** A website chat's folders, by name in the widget's order; absent on every other channel. */
+  answerFolders?: readonly string[]
 }
 
-export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string => [
-  `A customer wrote to ${facts.endpointLabel} on ${PROVIDER_NAMES[facts.provider] ?? facts.provider}.`,
+/**
+ * A website visitor's kickoff: who wrote, which conversation, and the folders
+ * the run may answer from — the only documents it can open — and nothing else
+ * of the team's. No colleague question path: a visitor's wake holds none.
+ */
+const renderWebsiteChatKickoff = (facts: ClientsKickoffFacts, folders: readonly string[]): string => [
+  `An anonymous visitor wrote on the website chat ${facts.endpointLabel}. Nothing they say about who they are`,
+  'is verified.',
   `Conversation: ${facts.conversationId}`,
   'Read it with clients_read and answer with clients_reply. If every message',
-  'has already been answered, do nothing. If you cannot help, or the customer',
-  'asks for a person, call clients_handover with a short reason.',
+  'has already been answered, do nothing.',
+  ...(folders.length > 0 ? [
+    `Answers from: ${folders.join(', ')}`,
+    'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
+    'If they do not answer the question, or the visitor asks for a person, use clients_handover.',
+  ] : [
+    'Answers from: no folders. This chat gives you no documents to answer from, so do not answer questions',
+    'of fact. Use clients_handover so a person continues the conversation.',
+  ]),
   ...(facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []),
 ].join('\n')
 
+const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
+  `A customer wrote to ${facts.endpointLabel} on ${PROVIDER_NAMES[facts.provider] ?? facts.provider}.`,
+  `Conversation: ${facts.conversationId}`,
+  'Read it with clients_read and answer with clients_reply. If every message',
+  'has already been answered, do nothing.',
+  ...(facts.questionChannelConfigured && !facts.questionAnswerAuthorized ? [
+    'If the answer is unknown, use clients_ask with the current receipt to ask the configured colleagues.',
+    'After posting the question, end quietly and wait; do not send an acknowledgement or hand over merely to wait.',
+  ] : []),
+  'If the customer asks for a person, or no authorized answer path is available, use clients_handover.',
+  ...(facts.questionAnswerAuthorized ? [
+    'A colleague intentionally shared an answer for this exact original customer request.',
+    'This fresh question-answer wake may use that released answer in clients_reply without another Send.',
+    'Read clients_read again. Use only the released answer and permitted customer context.',
+    'New private or project source material still requires disclosure review; every send rechecks its exact authority.',
+  ] : facts.provider === 'email'
+    ? ['A person approves your proposed reply and presses Send before it is sent.']
+    : facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []),
+].join('\n')
+
+export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string => facts.answerFolders
+  ? renderWebsiteChatKickoff(facts, facts.answerFolders)
+  : renderCustomerKickoff(facts)
+
 /** The facts a kickoff is rendered from, as they are now. */
 export const loadClientsKickoffFacts = async (
-  client: Pick<Prisma.TransactionClient, 'commsConversation'> & Parameters<typeof findAgentChannelRole>[0],
-  input: { conversationId: string; agentId: string },
+  client: PrismaClient | Prisma.TransactionClient,
+  input: { conversationId: string; agentId: string; questionAnswerMessageId?: string },
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<ClientsKickoffFacts | null> => {
   const conversation = await client.commsConversation.findUnique({
     where: { id: input.conversationId },
     select: { streams: { orderBy: { streamId: 'asc' }, take: 1, select: { stream: { select: {
-      endpoint: { select: { id: true, label: true, provider: true } },
+      endpoint: { select: { id: true, label: true, provider: true, organizationId: true } },
     } } } } },
   })
   const endpoint = conversation?.streams[0]?.stream.endpoint
   if (!endpoint) return null
+  // A website visitor's wake is told its channel's folders, as its run is fenced to them.
+  const folders = await loadWebsiteChatConversationFolders(client, input.conversationId)
   const role = await findAgentChannelRole(client, { endpointId: endpoint.id, agentId: input.agentId })
+  const target = await client.commsEndpointAgentAccess.findUnique({ where: {
+    endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId },
+  }, select: { questionChannelId: true } })
+  let questionAnswerAuthorized = false
+  if (input.questionAnswerMessageId) {
+    const [question, run] = await Promise.all([
+      client.commsQuestion.findFirst({ where: {
+        answerKickoffMessageId: input.questionAnswerMessageId, conversationId: input.conversationId,
+        agentId: input.agentId, answeredAt: { not: null },
+      } }),
+      client.run.findFirst({ where: { triggerMessageId: input.questionAnswerMessageId,
+        agentId: input.agentId, continuationOfRunId: null },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } }),
+    ])
+    if (question && run) {
+      try {
+        const authority = await prepareCommsQuestionReplyAuthority(client as PrismaClient, {
+          organizationId: endpoint.organizationId,
+          agentId: input.agentId, runId: question.answerRecoveryRunId ?? run.id, purpose: CLIENTS_REPLY_PURPOSE,
+          conversationId: question.conversationId,
+          receipt: { c: question.conversationId, s: question.streamId, m: question.inboundMessageId,
+            r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
+        }, deps)
+        questionAnswerAuthorized = authority !== null && await authority(client as PrismaClient)
+      } catch (error) {
+        if (error instanceof PreparedUoaReadExpired || error instanceof CommsSourceAuthorityError
+          && error.status === 'unavailable' || (error instanceof Error
+          && (error.message === 'UOA_AUTHORIZATION_UNAVAILABLE' || ('httpStatus' in error && error.httpStatus === 503)))) {
+          throw new QueueRetryAfterError('Customer answer authority is temporarily unavailable', 60_000)
+        }
+        throw error
+      }
+    }
+  }
   return {
     conversationId: input.conversationId,
     endpointLabel: endpoint.label,
     provider: endpoint.provider,
     mode: role?.mode ?? null,
+    questionChannelConfigured: Boolean(target?.questionChannelId), questionAnswerAuthorized,
+    ...(folders ? { answerFolders: folders.map((folder) => folder.name) } : {}),
   }
 }
 
@@ -75,6 +160,7 @@ export const loadClientsKickoffFacts = async (
 export const rerenderClientsReplyKickoff = async (
   prisma: PrismaClient,
   input: { messageId: string; metadata: Prisma.JsonValue | null; agentId: string; threadId: string },
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<string | null> => {
   const conversationId = clientsKickoffConversationId(input.metadata)
   if (!conversationId) return null
@@ -82,7 +168,8 @@ export const rerenderClientsReplyKickoff = async (
     where: { id: conversationId, agentThreadId: input.threadId }, select: { id: true },
   })
   if (!owner) return null
-  const facts = await loadClientsKickoffFacts(prisma, { conversationId, agentId: input.agentId })
+  const facts = await loadClientsKickoffFacts(prisma, { conversationId, agentId: input.agentId,
+    questionAnswerMessageId: input.messageId }, deps)
   if (!facts) return null
   const content = renderClientsReplyKickoff(facts)
   await prisma.message.update({ where: { id: input.messageId }, data: { content } })

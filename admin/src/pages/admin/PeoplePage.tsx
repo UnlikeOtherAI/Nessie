@@ -15,7 +15,7 @@ import {
 import { useTeams } from '../../facades/projects/hooks'
 import { OrganizationAdministrationGate } from '../settings/OrganizationAdministrationGate'
 import { LocalPeopleRoster } from './LocalPeopleRoster'
-import { peopleScopeOptions } from './scope-entitlements'
+import { peopleScopeOptions } from '../../facades/admin-scope/entitlements'
 
 // A different scope is a different roster: its status strip, its page and the
 // rule a health alert pointed at mean nothing there, so a scope change clears

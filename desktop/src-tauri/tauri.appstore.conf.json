@@ -1,19 +1,11 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "identifier": "com.km.nessie",
-  "version": "0.1.1",
+  "identifier": "com.unlikeotherai.nessie",
+  "version": "0.1.3",
   "bundle": {
-    "resources": {
-      "infoplist/en-GB.lproj/InfoPlist.strings": "en-GB.lproj/InfoPlist.strings",
-      "infoplist/en-US.lproj/InfoPlist.strings": "en-US.lproj/InfoPlist.strings",
-      "infoplist/cs.lproj/InfoPlist.strings": "cs.lproj/InfoPlist.strings",
-      "infoplist/de.lproj/InfoPlist.strings": "de.lproj/InfoPlist.strings",
-      "infoplist/fr.lproj/InfoPlist.strings": "fr.lproj/InfoPlist.strings",
-      "infoplist/it.lproj/InfoPlist.strings": "it.lproj/InfoPlist.strings",
-      "infoplist/es.lproj/InfoPlist.strings": "es.lproj/InfoPlist.strings"
-    },
+    "resources": [],
     "macOS": {
-      "bundleVersion": "1",
+      "bundleVersion": "5",
       "entitlements": "./Entitlements.appstore.plist",
       "files": {
         "embedded.provisionprofile": "./appstore/embedded.provisionprofile"

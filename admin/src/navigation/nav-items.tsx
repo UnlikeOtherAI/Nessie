@@ -65,7 +65,7 @@ const ProjectsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   </svg>
 );
 
-const CommsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
+export const CommsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   <svg className={className} {...svgProps}>
     <path d="M4 5h16v11H9l-5 4V5z" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M8 9h8M8 12h5" strokeLinecap="round" />

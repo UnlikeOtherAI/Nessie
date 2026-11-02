@@ -1,3 +1,4 @@
+import type { z } from 'zod'
 import type {
   AgentRecord,
   AgentMessageNotice,
@@ -9,6 +10,7 @@ import type {
   MailboxLegFailure,
   MailboxTransportSecurity,
   MeResponse,
+  UserRecordSchema,
 } from '@nessie/schemas'
 
 export type {
@@ -37,34 +39,16 @@ export type BootstrapModeResponse = {
 }
 
 export type ProjectMemberRecord = {
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   role: string
   userId: string
 }
 
-export type TeamRecord = {
-  callProvider: 'google_meet' | 'jitsi' | 'microsoft_teams'
-  callProviderAvailability: Record<'google_meet' | 'jitsi' | 'microsoft_teams', boolean>
-  createdAt: string
-  /** UOA holds this team's name, so it cannot be renamed in Nessie. */
-  externallyManaged?: boolean
-  id: string
-  memberCount: number
-  name: string
-  /** Everyone in the organisation is in this team; its owners and admins are the organisation's. */
-  organizationWide?: boolean
-  projectId: string
-  projectIds?: string[]
-  /**
-   * Whether the signed-in person is a member of this team — the placement
-   * `POST /api/projects` requires of anybody but an organisation owner or admin.
-   */
-  viewerIsMember?: boolean
-}
+export type { TeamDirectoryRecord as TeamRecord } from '@nessie/schemas'
 
 export type CallParticipantRecord = {
-  displayName: string
+  displayName: string | null
   joinedAt: string
   leftAt: string | null
   userId: string
@@ -76,7 +60,7 @@ export type CallRecord = {
   endedAt: string | null
   id: string
   invites: Array<{
-    displayName: string
+    displayName: string | null
     respondedAt: string | null
     state: 'ringing' | 'accepted' | 'declined' | 'missed' | 'cancelled'
     userId: string
@@ -88,26 +72,15 @@ export type CallRecord = {
   ringExpiresAt: string | null
   roomId: string | null
   startedAt: string
-  startedByDisplayName: string
+  startedByDisplayName: string | null
   startedById: string
   status: 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled'
 }
 
-export type UserRecord = {
-  channelIds: string[]
-  createdAt: string
-  displayName: string
-  email: string
-  id: string
-  role: string
-  // ISO timestamp when this org membership was deactivated, or null/absent when
-  // the member is active.
-  deactivatedAt?: string | null
-  activeStatus?: UserActiveStatus | null
-  avatarUrl?: string | null
-  avatarAttachmentId?: string | null
-  updatedAt: string
-}
+// Preserve the client's plain-string reference API while deriving every
+// profile field and optional reference from the validated directory contract.
+export type UserRecord = Omit<z.infer<typeof UserRecordSchema>, 'id' | 'channelIds'>
+  & { id: string; channelIds: string[] }
 
 export type UserActiveStatus = {
   activeNow: boolean
@@ -201,7 +174,7 @@ export type MessageReaction = import('@nessie/schemas').MessageReactionRecord
 // the real sender's name + avatar. Absent for assistant/system messages.
 export type MessageAuthor = {
   id: string
-  displayName: string
+  displayName: string | null
   avatarUrl?: string | null
   avatarAttachmentId?: string | null
 }

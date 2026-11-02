@@ -3,6 +3,9 @@ import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from './team-scope.js'
 
+/** A website agent enters ordinary conversations only after its administrator opts in. */
+export const conversableSiteAgentFilter = () => ({ isNot: { conversationEnabled: false } })
+
 /** The privacy half of agent reach: who the person is, never where they stand. */
 export type AgentVisibilityScope = {
   organizationId: string
@@ -35,7 +38,9 @@ export type VisibleAgentWhereInput = Pick<
 export const buildOwnedAgentWhere = (
   visibility: AgentVisibilityScope,
 ): Prisma.AgentWhereInput => ({
-  ...(visibility.uoaMembershipVerified ? {} : { ownerMembership: { deactivatedAt: null } }),
+  ...(visibility.uoaMembershipVerified ? {} : { ownerPrincipal: { uoaSub: null,
+    organizationMembers: { some: { organizationId: visibility.organizationId, deactivatedAt: null,
+      role: { not: null } } } } }),
   ownerUserId: visibility.userId,
   parentAgentId: null,
 })
@@ -51,6 +56,9 @@ export const buildOwnedAgentWhere = (
 export const buildAgentVisibilityWhere = (
   visibility: AgentVisibilityScope,
 ): Prisma.AgentWhereInput => ({
+  // Website-only installations stay private to setup. Opted-in agents retain
+  // the ordinary owner, visibility and selected-team checks below.
+  siteAgentInstallation: conversableSiteAgentFilter(),
   OR: [
     { visibility: 'team' },
     {
@@ -85,6 +93,7 @@ export const buildVisibleAgentWhere = (
 ): Prisma.AgentWhereInput => ({
   organizationId: input.organizationId,
   systemManaged: false,
+  siteAgentInstallation: conversableSiteAgentFilter(),
   deletedAt: null,
   AND: [
     // The team first: no arm below reaches an agent of another team, for an

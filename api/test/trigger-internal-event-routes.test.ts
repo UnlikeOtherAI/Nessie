@@ -14,6 +14,7 @@ import {
 import type { InternalEventInstallHooks } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
@@ -70,6 +71,8 @@ const seed = async (prisma: PrismaClient) => {
   })
   const project = await prisma.project.create({ data: { name: 'Finance', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [owner!, otherOwner!, installer!, stranger!].map(user =>
+    ({ teamId: team.id, userId: user.id })) })
   const channel = await prisma.channel.create({
     data: {
       label: 'research', organizationId: organization.id, projectId: project.id, slug: `research-${suffix}`,
@@ -88,8 +91,10 @@ const seed = async (prisma: PrismaClient) => {
     },
   })
   return {
-    organizationId: organization.id, ownerId: owner!.id, otherOwnerId: otherOwner!.id, installerId: installer!.id,
-    strangerId: stranger!.id, agentId: agent!.id, reviewerId: reviewer!.id, channelId: channel.id, endpointId: endpoint.id,
+    teamId: team.id, organizationId: organization.id, ownerId: owner!.id,
+    otherOwnerId: otherOwner!.id, installerId: installer!.id,
+    strangerId: stranger!.id, agentId: agent!.id, reviewerId: reviewer!.id,
+    channelId: channel.id, endpointId: endpoint.id,
     cleanup: async () => {
       await prisma.$executeRawUnsafe(
         'DELETE FROM queue_jobs WHERE payload->\'actorContext\'->\'tenant\'->>\'organizationId\' = $1',
@@ -107,16 +112,20 @@ const buildApp = (prisma: PrismaClient, s: Seed) => {
   const context = (): AuthorizedActionContext => ({
     actor: { actorId: as.userId, actorType: 'user', roles: [as.owner ? 'owner' : 'member'] },
     actionContext: { requestId: randomUUID() },
-    tenant: { organizationId: parseOrganizationId(s.organizationId) },
+    tenant: { organizationId: parseOrganizationId(s.organizationId), teamId: s.teamId },
   })
   const app = Fastify({ logger: false })
+  const authority = createLocalHumanAuthorityFixture(prisma)
+  const requireActorContext = authority.install(app, context)
   registerTriggerRoutes(app, {
+    ...authority,
     isTriggerAccessibleToActor: async () => true,
     isTriggerTargetWritableByActor: async () => true,
     parseHeaderValue: (value: unknown) => (typeof value === 'string' ? value : undefined),
     prisma,
-    requireActorContext: () => context(),
-    requireOrgAdmin: (actor: AuthorizedActionContext, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
+    requireActorContext,
+    requireOrgAdmin: (actor: AuthorizedActionContext,
+      reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
       if ((actor.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
       reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } })
       return false

@@ -2,11 +2,9 @@ import {
   attributionFromActorContext,
   completeLedgerAttribution,
   isCreditsExhaustedError,
-  reasoningTextFromOpenAi,
   runWebSearch,
   WebSearchError,
   TOOL_CATALOG_NAME,
-  type ToolCatalogSnapshot,
   type ModelClient,
 } from '@nessie/runtime'
 import {
@@ -16,14 +14,21 @@ import {
 } from '@nessie/team-admin'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import type { FastifyReply } from 'fastify'
+import {
+  openEventStream,
+  runToolRounds,
+  streamModelTurn,
+  writeSseEvent,
+  type ChatLoopMessage,
+  type ChatToolCall,
+} from './chat-tool-loop.js'
 import { isWebSearchConfigured } from './web-search.js'
 import {
   buildDesignerSystemPrompt,
   type DesignerChatInput,
 } from './designer-prompt.js'
 import { createDesignerToolCatalog, designerDeclarations } from './designer-tool-catalog.js'
-import { recordDesignerLedgerUsage, type DesignerUsageChunk,
-  type DesignerUsageContext } from './designer-usage.js'
+import type { DesignerUsageContext } from './designer-usage.js'
 
 /**
  * The Designer's model, by the blueprint's own rule (D1/D9): a blueprint pin,
@@ -63,29 +68,6 @@ export type DesignerErrorCode = 'CREDITS_EXHAUSTED' | 'UNAVAILABLE'
 
 export const designerErrorCodeFor = (error: unknown): DesignerErrorCode =>
   isCreditsExhaustedError(error) ? 'CREDITS_EXHAUSTED' : 'UNAVAILABLE'
-
-type OpenAIMessage = {
-  content: string | null
-  // The turn's reasoning, sent back under DeepSeek's field name so a provider
-  // that refuses a tool round without it (DeepSeek) accepts the next request;
-  // the connector strips it for providers that have no such field.
-  reasoning_content?: string
-  role: 'assistant' | 'system' | 'tool' | 'user'
-  tool_call_id?: string
-  tool_calls?: Array<{
-    id: string
-    type: 'function'
-    function: { name: string; arguments: string }
-  }>
-}
-
-const writeSseEvent = (
-  reply: FastifyReply,
-  event: string,
-  data: unknown,
-): void => {
-  reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
-}
 
 /**
  * The sidebar's web search is the builtin's, not a second one.
@@ -132,174 +114,6 @@ const executeWebSearch = async (
   }
 }
 
-type DesignerToolCall = { argsBuffer: string; id: string; name: string }
-
-type DesignerTurn = {
-  /** The reasoning the model showed, joined, for replay on the next round. */
-  reasoning: string
-  /** An empty streamed turn must not leave the person with no visible result. */
-  hasText: boolean
-  toolCalls: DesignerToolCall[]
-}
-
-/**
- * Stream a single model turn. Returns collected tool calls (if any)
- * so the caller can execute them and continue the loop.
- */
-const streamModelTurn = async (
-  reply: FastifyReply,
-  messages: OpenAIMessage[],
-  modelClient: ModelClient,
-  usageContext: DesignerUsageContext,
-  toolSnapshot: ToolCatalogSnapshot,
-): Promise<DesignerTurn> => {
-  const startedAt = Date.now()
-  const response = await modelClient.fetchCompletion(
-    {
-      model: resolveDesignerModel(modelClient),
-      messages,
-      tools: designerDeclarations(toolSnapshot),
-      max_completion_tokens: 4096,
-      stream: true,
-      stream_options: { include_usage: true },
-    },
-    {
-      usage: attributionFromActorContext(usageContext.actorContext, {
-        systemComponent: 'designer',
-      }),
-    },
-  )
-
-  if (!response.body) {
-    throw new Error('Designer model returned no response body')
-  }
-
-  const reader = response.body.getReader()
-  const decoder = new TextDecoder()
-  let buffer = ''
-  let reasoning = ''
-  let text = ''
-  const toolCalls = new Map<number, DesignerToolCall>()
-  const visibleToolNames = new Set(toolSnapshot.descriptors.map((tool) => tool.toolName))
-  const shouldStreamTool = (name: string): boolean =>
-    name !== TOOL_CATALOG_NAME && visibleToolNames.has(name)
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-
-      buffer += decoder.decode(value, { stream: true })
-      const lines = buffer.split('\n')
-      buffer = lines.pop() ?? ''
-
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue
-        const data = line.slice(6).trim()
-        if (data === '[DONE]') {
-          // Finalize open tool calls
-          for (const [, tc] of toolCalls) {
-            try {
-              const args = JSON.parse(tc.argsBuffer) as Record<string, unknown>
-              if (shouldStreamTool(tc.name)) writeSseEvent(reply, 'tool_call.done', {
-                id: tc.id,
-                name: tc.name,
-                args,
-              })
-            } catch {
-              if (shouldStreamTool(tc.name)) writeSseEvent(reply, 'tool_call.done', {
-                id: tc.id,
-                name: tc.name,
-                args: tc.argsBuffer,
-              })
-            }
-          }
-          return { reasoning, hasText: Boolean(text.trim()), toolCalls: Array.from(toolCalls.values()) }
-        }
-
-        try {
-          const chunk = JSON.parse(data) as {
-            choices?: Array<{
-              delta?: {
-                content?: string
-                reasoning_content?: string | null
-                reasoning?: string | null
-                tool_calls?: Array<{
-                  function?: { arguments?: string; name?: string }
-                  id?: string
-                  index: number
-                }>
-              }
-            }>
-            usage?: DesignerUsageChunk
-          }
-
-          if (chunk.usage) {
-            modelClient.usage.record(
-              usageContext.designerModel,
-              chunk.usage.prompt_tokens,
-              chunk.usage.completion_tokens,
-            )
-            await recordDesignerLedgerUsage(
-              usageContext,
-              chunk.usage,
-              Date.now() - startedAt,
-            )
-          }
-
-          const delta = chunk.choices?.[0]?.delta
-          if (!delta) continue
-
-          const reasoningDelta = reasoningTextFromOpenAi(delta)
-          if (reasoningDelta) {
-            reasoning += reasoningDelta
-            writeSseEvent(reply, 'reasoning.delta', { content: reasoningDelta })
-          }
-
-          if (delta.content) {
-            text += delta.content
-            writeSseEvent(reply, 'text.delta', { content: delta.content })
-          }
-
-          if (delta.tool_calls) {
-            for (const tc of delta.tool_calls) {
-              const idx = tc.index
-              let existing = toolCalls.get(idx)
-
-              if (tc.id && tc.function?.name) {
-                existing = {
-                  argsBuffer: '',
-                  id: tc.id,
-                  name: tc.function.name,
-                }
-                toolCalls.set(idx, existing)
-                if (shouldStreamTool(tc.function.name)) writeSseEvent(reply, 'tool_call.start', {
-                  id: tc.id,
-                  name: tc.function.name,
-                })
-              }
-
-              if (tc.function?.arguments && existing) {
-                existing.argsBuffer += tc.function.arguments
-                if (shouldStreamTool(existing.name)) writeSseEvent(reply, 'tool_call.delta', {
-                  id: existing.id,
-                  args: tc.function.arguments,
-                })
-              }
-            }
-          }
-        } catch {
-          // ignore malformed chunks
-        }
-      }
-    }
-  } finally {
-    reader.releaseLock()
-  }
-
-  return { reasoning, hasText: Boolean(text.trim()), toolCalls: Array.from(toolCalls.values()) }
-}
-
 export const streamDesignerChat = async (
   reply: FastifyReply,
   input: DesignerChatInput,
@@ -331,19 +145,9 @@ export const streamDesignerChat = async (
     webSearchAvailable: isWebSearchConfigured(usageContext.ledgerIdentity),
   })
 
-  // Writing to reply.raw directly bypasses @fastify/cors, so the cross-origin
-  // allow-origin header must be merged in here (computed by the route).
-  reply.raw.writeHead(200, {
-    ...corsHeaders,
-    'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive',
-    'Content-Type': 'text/event-stream',
-    'X-Accel-Buffering': 'no',
-  })
+  openEventStream(reply, corsHeaders)
 
-  reply.raw.socket?.setNoDelay(true)
-
-  const messages: OpenAIMessage[] = [
+  const messages: ChatLoopMessage[] = [
     {
       role: 'system',
       content: buildDesignerSystemPrompt({
@@ -365,91 +169,69 @@ export const streamDesignerChat = async (
     })),
   ]
 
+  /** One call's result: the catalog's own answer, a search's results, or the form's acknowledgement. */
+  const answer = async (tc: ChatToolCall): Promise<string> => {
+    if (tc.name === TOOL_CATALOG_NAME) {
+      let result = { output: 'Invalid catalog arguments.', success: false }
+      try {
+        result = catalog.execute(JSON.parse(tc.argsBuffer) as Record<string, unknown>)
+      } catch { /* Invalid JSON. */ }
+      return result.output
+    }
+    if (!catalog.isActive(tc.name)) {
+      return 'That operation is available in the catalog but is not loaded. Load it with tool_catalog, then retry.'
+    }
+    if (tc.name === 'web_search') {
+      let query = ''
+      try {
+        const args = JSON.parse(tc.argsBuffer) as { query?: string }
+        query = args.query ?? ''
+      } catch {
+        query = tc.argsBuffer
+      }
+
+      writeSseEvent(reply, 'status', {
+        message: `Searching: ${query}`,
+      })
+
+      return executeWebSearch(query, usageContext, tc.id)
+    }
+    // Non-search tool calls get a simple ack so the model can continue
+    return DESIGNER_FORM_TOOLS.has(tc.name)
+      ? 'Draft update was sent for review by the form.'
+      : 'Done.'
+  }
+
   try {
     // Multi-turn loop: if the model calls web_search, execute it
     // and feed results back for another turn.
-    let exhausted = true
-    let hasText = false
-    for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-      const { reasoning, hasText: turnHasText, toolCalls } = await streamModelTurn(
-        reply,
-        messages,
-        modelClient,
-        usageContext,
-        catalog.snapshot(),
-      )
-      hasText ||= turnHasText
-
-      // No tool calls — model is done
-      if (toolCalls.length === 0) { exhausted = false; break }
-
+    const { exhausted, hasText } = await runToolRounds({
+      messages,
+      maxRounds: MAX_TOOL_ROUNDS,
+      turn: () => {
+        // The catalog's loaded operations change between rounds; each turn declares what is loaded now.
+        const snapshot = catalog.snapshot()
+        const visibleToolNames = new Set(snapshot.descriptors.map((tool) => tool.toolName))
+        return streamModelTurn(reply, {
+          messages,
+          model: resolveDesignerModel(modelClient),
+          modelClient,
+          streams: (name) => name !== TOOL_CATALOG_NAME && visibleToolNames.has(name),
+          tools: designerDeclarations(snapshot),
+          usageContext: { ...usageContext, model: usageContext.designerModel, systemComponent: 'designer' },
+        })
+      },
       // Every recognised form update gets an acknowledgement and another
       // bounded turn. Sequential-tool models otherwise stop after `set_name`
       // and never reach role, prompt, or tool judgement. Unknown calls remain
       // terminal rather than being silently treated as designer actions.
-      const needsContinuation = toolCalls.every((tc) =>
+      answers: (toolCalls) => toolCalls.every((tc) =>
         (tc.name === TOOL_CATALOG_NAME || catalog.hasOperation(tc.name))
-        && (tc.name !== 'set_tool_selection' || hasValidToolSelection(tc.argsBuffer, eligibleToolIds)))
-      if (!needsContinuation) { exhausted = false; break }
-
-      // Build assistant message with all tool calls for conversation history
-      const assistantToolCalls = toolCalls.map((tc) => ({
-        id: tc.id,
-        type: 'function' as const,
-        function: { name: tc.name, arguments: tc.argsBuffer },
-      }))
-      messages.push({
-        role: 'assistant',
-        content: null,
-        ...(reasoning ? { reasoning_content: reasoning } : {}),
-        tool_calls: assistantToolCalls,
-      })
-
-      // Execute web_search calls and add tool result messages
-      for (const tc of toolCalls) {
-        if (tc.name === TOOL_CATALOG_NAME) {
-          let result = { output: 'Invalid catalog arguments.', success: false }
-          try {
-            result = catalog.execute(JSON.parse(tc.argsBuffer) as Record<string, unknown>)
-          } catch { /* Invalid JSON. */ }
-          messages.push({ role: 'tool', content: result.output, tool_call_id: tc.id })
-        } else if (!catalog.isActive(tc.name)) {
-          messages.push({ role: 'tool', tool_call_id: tc.id,
-            content: 'That operation is available in the catalog but is not loaded. Load it with tool_catalog, then retry.' })
-        } else if (tc.name === 'web_search') {
-          let query = ''
-          try {
-            const args = JSON.parse(tc.argsBuffer) as { query?: string }
-            query = args.query ?? ''
-          } catch {
-            query = tc.argsBuffer
-          }
-
-          writeSseEvent(reply, 'status', {
-            message: `Searching: ${query}`,
-          })
-
-          const results = await executeWebSearch(query, usageContext, tc.id)
-          messages.push({
-            role: 'tool',
-            content: results,
-            tool_call_id: tc.id,
-          })
-        } else {
-          // Non-search tool calls get a simple ack so the model can continue
-          messages.push({
-            role: 'tool',
-          content: DESIGNER_FORM_TOOLS.has(tc.name)
-            ? 'Draft update was sent for review by the form.'
-            : 'Done.',
-            tool_call_id: tc.id,
-          })
-        }
-      }
-
+        && (tc.name !== 'set_tool_selection' || hasValidToolSelection(tc.argsBuffer, eligibleToolIds))),
+      answer,
       // Signal that search is complete and model will continue
-      writeSseEvent(reply, 'status', { message: 'Processing results...' })
-    }
+      afterRound: () => writeSseEvent(reply, 'status', { message: 'Processing results...' }),
+    })
     if (exhausted) writeSseEvent(reply, 'status', {
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
     })

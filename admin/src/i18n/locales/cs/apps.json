@@ -1,4 +1,10 @@
 {
+  "catalog": {
+    "reviewDates": "Ověřeno {{tested}} · schválení platí do {{expires}}",
+    "reviewEvidence": "Zobrazit posouzení",
+    "unavailableForNewConnections": "Tuto aplikaci nelze nově připojit. Stávající účty můžete dál spravovat.",
+    "capabilitiesUnavailable": "Možnosti této aplikace nejsou dostupné."
+  },
   "category": {
     "communication": "Komunikace",
     "development": "Vývoj",
@@ -252,16 +258,14 @@
     "save": "Uložit klíč"
   },
   "trust": {
-    "nessie": "Nessie",
-    "nessieHelp": "Vytvořila a prověřila Nessie.",
-    "verified": "Ověřeno",
-    "verifiedHelp": "Nessie aplikaci prověřila a potvrdila s jejím vydavatelem.",
-    "community": "Komunitní",
-    "communityHelp": "Vydal člen komunity; Nessie aplikaci neprověřila.",
-    "unknown": "Neznámý",
-    "unknownHelp": "Přidáno podle adresy; vydavatel není znám.",
     "blocked": "Blokováno",
-    "blockedHelp": "Vypnuto pro tuto organizaci."
+    "blockedHelp": "Vypnuto pro tuto organizaci.",
+    "reviewed": "Zkontrolováno Nessie",
+    "reviewedHelp": "Nessie tuto verzi aplikace zkontrolovala.",
+    "made": "Vytvořila Nessie",
+    "madeHelp": "Tuto aplikaci vytvořila Nessie.",
+    "notReviewed": "Nezkontrolováno",
+    "notReviewedHelp": "Nessie tuto aplikaci nezkontrolovala. Připojte ji, jen pokud důvěřujete tomu, kdo ji vytvořil."
   },
   "agentAccess": {
     "assistant": "Asistent",
@@ -339,8 +343,6 @@
     "transportLabel": "Způsob připojení",
     "transportHttp": "Streamable HTTP",
     "transportSse": "Starší SSE",
-    "transportSave": "Uložit způsob",
-    "transportSaving": "Ukládání…",
     "transportLoading": "Načítání připojení…",
     "transportLoadFailed": "Připojení se nepodařilo načíst.",
     "transportSaveFailed": "Způsob připojení se nepodařilo uložit.",
@@ -487,5 +489,59 @@
       "empty": "Vaše organizace nemá zamčenou žádnou aplikaci. Aplikaci lze zamknout na její stránce v části Aplikace."
     },
     "you": "vy"
+  },
+  "curation": {
+    "edit": "Upravit",
+    "title": "Upravit {{name}}",
+    "name": "Název",
+    "shortDescription": "Stručný popis",
+    "description": "Popis",
+    "classificationLabel": "Zařazení",
+    "moreDetails": "Další podrobnosti",
+    "category": "Kategorie",
+    "tags": "Štítky",
+    "aliases": "Názvy pro vyhledávání",
+    "commaSeparated": "Názvy oddělte čárkami.",
+    "vendor": "Vydavatel",
+    "websiteUrl": "Web",
+    "documentationUrl": "Dokumentace",
+    "repositoryUrl": "Zdrojový repozitář",
+    "agentSummary": "Shrnutí pro agenty",
+    "save": "Uložit změny",
+    "saveAndCheck": "Uložit a zkontrolovat",
+    "saving": "Ukládání…",
+    "apply": "Použít změny",
+    "applying": "Používání změn…",
+    "denied": "Nemáte oprávnění upravovat tuto aplikaci.",
+    "loadError": "Aplikaci se nepodařilo načíst pro úpravy.",
+    "conflict": "Od otevření někdo provedl změny.",
+    "reload": "Načíst nejnovější",
+    "unsavedCopy": "Kopie vašich neuložených změn",
+    "checkHelpTitle": "Co tato kontrola zahrnuje",
+    "checkHelp": "Kontrola zahrnuje zachycený text katalogu a instrukce aplikace. Musí být dostupné úplné informace o nástrojích, zdrojích a promptech. Obsah přihlášených účtů ani nedostupné šablony promptů zde nelze zkontrolovat. Vzdálené aplikace se po kontrole mohou změnit. Jejich použití nadále řídí oprávnění a schvalování nástrojů.",
+    "classification": {
+      "nessie_made": "Vytvořeno Nessie",
+      "nessie_approved": "Schváleno Nessie",
+      "checked": "Zkontrolováno na manipulaci s instrukcemi",
+      "public_unverified": "Veřejné, neověřené"
+    },
+    "help": {
+      "nessie_made": "Tento obsah katalogu vytvořila nebo upravila Nessie. Stav kontroly je uveden níže.",
+      "nessie_approved": "Nessie doporučuje tuto verzi katalogu. Stav kontroly je uveden níže.",
+      "checked": "Vyžádejte kontrolu této verze. Označení se zobrazí po úspěšné úplné kontrole.",
+      "public_unverified": "Komunitní obsah bez aktuální úspěšné kontroly."
+    },
+    "check": {
+      "notChecked": "Kontrola: Nezkontrolováno",
+      "checking": "Kontrola: Probíhá…",
+      "checked": "Kontrola: Zkontrolováno",
+      "changed": "Kontrola: Změny vyžadují kontrolu",
+      "needsChanges": "Kontrola: Vyžaduje změny",
+      "tooLarge": "Kontrola: Příliš velké pro úplnou kontrolu",
+      "uncertain": "Kontrola: Obsah se nepodařilo potvrdit",
+      "unavailable": "Kontrola: Nedostupná"
+    },
+    "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
+    "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
   }
 }

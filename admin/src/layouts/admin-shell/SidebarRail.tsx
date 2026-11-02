@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useViewport } from '../../hooks/useViewport';
 import { CreateMenuTrigger } from './CreateMenuTrigger';
 import { NAV_ITEMS } from '../../navigation/nav-items';
-import { usePhoneNavigation } from './PhoneNavigationProvider';
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { RailTooltip } from './RailTooltip';
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y';
 import { UserMenuTrigger } from './UserMenuTrigger';

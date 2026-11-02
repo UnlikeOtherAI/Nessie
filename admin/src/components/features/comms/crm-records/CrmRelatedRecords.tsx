@@ -66,6 +66,7 @@ export const CrmRelatedRecords = ({
   const [target, setTarget] = useState<unknown>(null)
   const [picker, setPicker] = useState<string | null>(null)
   const [creating, setCreating] = useState<{
+    role: 'affiliation' | 'location' | 'address' | 'financial_observation' | 'social'
     objectId: string
     values: Record<string, unknown>
     context: string
@@ -108,6 +109,8 @@ export const CrmRelatedRecords = ({
     selected &&
     !((isParent || isTurnover) && selected.direction === 'to') &&
     !mapped?.relations.affiliation_person?.includes(selected.relation.id) &&
+    !mapped?.relations.affiliation_business?.includes(selected.relation.id) &&
+    !mapped?.relations.affiliation_location?.includes(selected.relation.id) &&
     !(parentField?.readOnly && !isParent && !isTurnover) &&
     !mapped?.relations.observation_entity?.includes(selected.relation.id),
   )
@@ -149,6 +152,7 @@ export const CrmRelatedRecords = ({
         disabled={action.pending || action.result?.state === 'partial'}
         onClick={() =>
           setCreating({
+            role,
             objectId: mapped.objects[role]!,
             context: JSON.stringify([schema.objectId, record.id, role, field]),
             values: {
@@ -198,6 +202,7 @@ export const CrmRelatedRecords = ({
       {creating ? (
         <CreateCrmRecordDialog
           kind="objects"
+          role={creating.role}
           initialValues={creating.values}
           context={{ key: creating.context, label: record.displayName }}
           scope={{ ...scope, objectId: creating.objectId }}

@@ -4,6 +4,7 @@ import { McpConnection } from './client.js'
 import { McpNotConnectedError } from './errors.js'
 import type {
   McpConnectionId,
+  McpContentDiscovery,
   McpConnectionSpec,
   McpConnectionState,
   McpEventCallback,
@@ -108,6 +109,11 @@ export class McpClientManager {
     return this.requireConnection(id).listPrompts(opts)
   }
 
+  /** All resource-template metadata pages, bounded independently from ordinary count discovery. */
+  async listResourceTemplates(id: McpConnectionId, opts?: CallOptions): Promise<unknown[]> {
+    return this.requireConnection(id).listResourceTemplates(opts)
+  }
+
   /** Force a fresh `tools/list` round-trip, bypassing the discovery cache. */
   async refresh(
     id: McpConnectionId,
@@ -122,6 +128,11 @@ export class McpClientManager {
    */
   async listToolsWithMeta(id: McpConnectionId, opts?: CallOptions): Promise<McpToolList> {
     return this.requireConnection(id).listToolsWithMeta(opts)
+  }
+
+  /** A privileged reviewer explicitly requests every advertised metadata page. */
+  async discoverCompleteMetadata(id: McpConnectionId, opts?: CallOptions): Promise<McpContentDiscovery> {
+    return this.requireConnection(id).discoverCompleteMetadata(opts)
   }
 
   /**

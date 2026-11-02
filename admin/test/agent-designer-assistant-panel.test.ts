@@ -35,7 +35,7 @@ test('agent rows open the agent page, the only way into editing', () => {
   const table = readSource('../src/components/features/agents/AgentsTable.tsx')
   const row = readSource('../src/components/features/agents/AgentsTable.tsx')
 
-  assert.match(list, /onOpen=\{\(agentId\) => void navigate\(`\/admin\/agents\/\$\{agentId\}`\)\}/)
+  assert.match(list, /onOpen=\{\(agentId\) => void navigate\(`\/admin\/agents\/\$\{agentId\}\?tab=settings`\)\}/)
   assert.doesNotMatch(list, /agents\/designer/)
   assert.doesNotMatch(table, /onEdit|showMenu/)
   assert.doesNotMatch(row, /AgentRowMenu|Edit in designer|Actions for/)

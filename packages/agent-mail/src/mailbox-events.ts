@@ -52,7 +52,7 @@ export const watchMailboxChanges = async (
 export const readMailboxStatus = async (
   endpoints: MailboxEndpoints,
   options: MailboxClientOptions,
-  input?: { signal?: AbortSignal; beforeRead?: () => Promise<void> },
+  input?: { signal?: AbortSignal; beforeRead?: () => Promise<void>; folder?: string },
 ): Promise<MailboxStatus> => {
   if (input?.signal?.aborted) throw new Error('Mailbox status read ended')
   await input?.beforeRead?.()
@@ -63,6 +63,6 @@ export const readMailboxStatus = async (
   try {
     if (input?.signal?.aborted) throw new Error('Mailbox status read ended')
     await input?.beforeRead?.()
-    return await session.selectFolder('INBOX')
+    return await session.selectFolder(input?.folder ?? 'INBOX')
   } finally { input?.signal?.removeEventListener('abort', close); session.close() }
 }

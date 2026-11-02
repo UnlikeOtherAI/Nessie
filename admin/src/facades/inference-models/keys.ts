@@ -9,6 +9,7 @@ export const inferenceModelKeys = {
   // `usePagedList` appends the page identity through `paginationKeys.page`, so
   // a toggle invalidating the root reaches every page of it.
   catalog: ['inference-models', 'catalog'] as const,
+  customerPrices: (pairs: string) => ['inference-models', 'customer-prices', pairs] as const,
   teamCatalog: (teamId: string) => ['inference-models', 'team-catalog', teamId] as const,
   // The agents still running on one pair, behind a row's "Still used by".
   pinnedAgents: (provider: string, model: string, teamId: string | null) =>

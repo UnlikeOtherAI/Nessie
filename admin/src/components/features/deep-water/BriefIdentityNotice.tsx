@@ -7,28 +7,20 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Notice } from '../../primitives/Notice'
 import { briefActionFailure } from './brief-action-errors'
 import { useIntentActionId } from './useIntentActionId'
+import { requiresNewResearchBrief } from './research-presentation'
+import { startAgainPlace, type StartAgain } from './research-brief-origin'
 
-/**
- * "Sign in again to continue this brief" (amendments-fable F4). DeepWater
- * could not be asked about this brief with the sign-in it was opened with —
- * the requester signed out, or their organisation sign-in changed — so the
- * watch stopped. The requester's next live action carries their current
- * sign-in and carries on: signing in again first, or, if they already have,
- * Retry (offered where the server says `viewer.canRetryDelivery`).
- *
- * It is the requester's, whoever is agreeing the brief. On an agent's brief
- * the worker tells them in the conversation to sign in again and choose Retry
- * so the agent can continue, and the brief they open from there says the same
- * and offers the same Retry. An agent's own actions are not theirs to redo,
- * so only the blocked brief — never an agent action's refusal — asks it.
- */
+/** Source withdrawal cannot be repaired by a newer login. A new action's own
+ * authentication refusal still uses the existing account sign-in flow. */
 
 export const briefNeedsSignIn = (brief: DeepWaterBriefView): boolean =>
   brief.status === 'drafting'
-  && (brief.delivery.blockedReason === 'requester_identity_changed'
-    || (brief.origin.kind === 'person' && brief.pendingAction?.error?.code === 'identity_required'))
+  && !requiresNewResearchBrief(brief)
+  && brief.origin.kind === 'person' && brief.pendingAction?.error?.code === 'identity_required'
 
-export const BriefIdentityNotice = ({ brief, meUserId }: { brief: DeepWaterBriefView; meUserId: string }) => {
+export const BriefIdentityNotice = ({ brief, meUserId, onStartAgain }: {
+  brief: DeepWaterBriefView; meUserId: string; onStartAgain?: StartAgain
+}) => {
   const { t } = useTranslation('deepWater')
   const { logout } = useAuthSession()
   const retry = useRetryResearchDelivery()
@@ -36,7 +28,19 @@ export const BriefIdentityNotice = ({ brief, meUserId }: { brief: DeepWaterBrief
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
   const [error, setError] = useState<string | null>(null)
   const requester = brief.requestedByUserId !== null && brief.requestedByUserId === meUserId
-  if (!requester || !briefNeedsSignIn(brief)) return null
+  if (!requester || brief.status !== 'drafting') return null
+  if (requiresNewResearchBrief(brief)) return (
+    <Notice data-testid="research-brief-sign-in" role="status" size="sm" tone="warning">
+      <div className="flex flex-col items-start gap-2">
+        <span>{t('delivery.requester.identityChanged')}</span>
+        {onStartAgain ? <button className="admin-button admin-button-primary admin-button-compact"
+          onClick={() => onStartAgain('', { ...startAgainPlace(brief), freshForRunId: brief.id })} type="button">
+          {t('common.newResearch')}
+        </button> : null}
+      </div>
+    </Notice>
+  )
+  if (!briefNeedsSignIn(brief)) return null
 
   const carryOn = () => {
     setError(null)

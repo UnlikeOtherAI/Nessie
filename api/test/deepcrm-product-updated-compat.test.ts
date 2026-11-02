@@ -70,11 +70,14 @@ test('the previous build\'s unchecked reads all find what they dereference', asy
 })
 
 test('the fan-out delivers it to that team’s sessions only, and does not throw', async () => {
-  const delivery = createWsNotificationDelivery({})
+  const delivery = createWsNotificationDelivery({ entitlements: {
+    canAccessTeamEvent: async (input) => input.teamId === teamId && input.selectedTeamId === teamId,
+  } })
   const received: Record<string, WsEventMessage[]> = { organization: [], otherTeam: [], channel: [] }
   const connection = (name: 'organization' | 'otherTeam' | 'channel', scopes: WsScope[]) => ({
     close: () => undefined,
     organizationId,
+    teamId: scopes.find((scope) => scope.kind === 'team')?.teamId,
     scopes,
     send: (message: WsEventMessage) => { received[name]!.push(message) },
     userId: randomUUID(),

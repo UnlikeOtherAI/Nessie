@@ -5,6 +5,7 @@
 
 export const channelKeys = {
   all: ['channels'] as const,
+  agentNavigation: ['channels', 'agent-navigation'] as const,
   detail: (id?: string) => ['channels', 'detail', id] as const,
   messageSearch: (channelId: string | undefined, query: string) =>
     ['channels', channelId, 'messages', 'search', query] as const,

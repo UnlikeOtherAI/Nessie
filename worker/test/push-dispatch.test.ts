@@ -338,7 +338,7 @@ test('excludes the author and notifies only active organization members', async 
   }
   const prisma = makeFakePrisma(state)
   prisma.channelMember.findMany = (async (args: { where: unknown }) => {
-    appliedWhere = args.where
+    appliedWhere ??= args.where
     return state.members
   }) as typeof prisma.channelMember.findMany
   const { senders, apnsCalls } = recordingSenders()

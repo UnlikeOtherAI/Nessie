@@ -17,6 +17,7 @@ import {
 } from '../../lib/markdown-editor'
 import { formatDictationInsertion } from '../../lib/dictation-text'
 import { useConcealedFenceInput } from '../../hooks/useConcealedFenceInput'
+import { useSiteAgentEditable } from '../../hooks/useSiteAgentEditable'
 import { readAgentMentions } from './mention-input-agents'
 import { clearChildren, getMentionContext, matchesEntityQuery } from './mention-input-dom'
 import { MentionSuggestionList } from './MentionSuggestionList'
@@ -65,6 +66,8 @@ export type MentionInputHandle = {
 type Props = {
   /** Enter sends an empty draft — set while staged files are the message. */
   canSubmitEmpty?: boolean
+  /** Keep text and structured mentions until the owning composer confirms success. */
+  clearOnSubmit?: boolean
   entities: MentionEntity[]
   maxLength?: number
   onChange?: (text: string) => void
@@ -88,6 +91,7 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
   (
     {
       canSubmitEmpty = false,
+      clearOnSubmit = true,
       entities,
       maxLength,
       onChange,
@@ -192,6 +196,23 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
     )
 
     useConcealedFenceInput(editorRef, onEdit)
+    useSiteAgentEditable(editorRef, {
+      format: 'markdown', fill: (text, { signal }) => {
+        const element = editorRef.current
+        if (!element || signal?.aborted || submitDisabled
+          || (maxLength !== undefined && text.length > maxLength)) return false
+        decorateMarkdownEditor(element, text)
+        element.focus({ preventScroll: true })
+        const cursor = document.createRange()
+        cursor.selectNodeContents(element)
+        cursor.collapse(false)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(cursor)
+        onEdit(text)
+        return true
+      },
+    })
 
     // Everything the component inserts on the author's behalf — toolbar
     // triggers, pastes, suggestions — goes through the same splice as typing,
@@ -292,6 +313,12 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
       setText(text: string) {
         const el = editorRef.current
         if (!el) return
+        if (!text) {
+          clearChildren(el)
+          setHasContent(false)
+          setMentionContext(null)
+          return
+        }
         decorateMarkdownEditor(el, text)
         setHasContent(text.trim().length > 0)
       },
@@ -352,6 +379,7 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
             !hasContent ? 'is-empty' : '',
           ].join(' ')}
           contentEditable
+          aria-label={placeholder}
           data-placeholder={placeholder}
           enterKeyHint="send"
           onCompositionEnd={() => {
@@ -420,12 +448,14 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
               const text = extractEditorText(editor).trim()
               if (!text && !canSubmitEmpty) return
               const agentMentions = readAgentMentions(editor)
-              // Clear synchronously BEFORE notifying the caller so a second
-              // Enter keystroke can't re-read the same text.
-              clearChildren(editor)
-              setHasContent(false)
-              setMentionContext(null)
-              onChange?.('')
+              // Persisted composers clear only after acknowledgement so a
+              // refusal can leave its exact text and mention tags available.
+              if (clearOnSubmit) {
+                clearChildren(editor)
+                setHasContent(false)
+                setMentionContext(null)
+                onChange?.('')
+              }
               onSubmit(text, agentMentions)
             }
           }}

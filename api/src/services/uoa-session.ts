@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto'
+import type { UoaAssuranceInput } from './uoa-assurance.js'
+import { sameOriginalAssurance } from './uoa-refresh-original.js'
 import type { SsoTheme } from '../contracts/auth.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { safeFetch } from '@nessie/runtime'
@@ -20,6 +23,8 @@ import {
   type UoaSessionHttpDeps,
   type UoaTeamDirectory,
 } from './uoa-team-directory.js'
+export { readUoaLocale, writeUoaLocale } from './uoa-locale.js'
+import { requestUoaRefreshTokens } from './uoa-session-refresh-request.js'
 
 export type {
   UoaSessionHttpDeps,
@@ -28,6 +33,8 @@ export type {
 } from './uoa-team-directory.js'
 
 type UoaTokenResponse = {
+  assurance_ref?: unknown
+  assurance_expires_at?: unknown
   access_token?: unknown
   expires_in?: unknown
   refresh_token?: unknown
@@ -44,6 +51,8 @@ export type UoaSessionExchange = {
     uoaTokenVersion: number
     team: ExternalAuthTeam
   }
+  assurance?: { id: string; assuranceId: string; reference: string; expiresAt: Date;
+  clientDomain: string; connectionId?: string }
   refreshToken: string
   refreshTokenExpiresInSeconds: number
   teamDirectory?: UoaTeamDirectory
@@ -204,11 +213,27 @@ export const parseUoaSessionExchange = (
   ) {
     throw new Error('[uoa] token response carried an incomplete session proof')
   }
+  const assuranceRef = trimString(payload.assurance_ref)
+  const assuranceId = trimString(claims.assurance_id)
+  const expiresAt = typeof payload.assurance_expires_at === 'string'
+    ? new Date(payload.assurance_expires_at) : undefined
+  const carriesAssurance = assuranceRef || assuranceId || payload.assurance_expires_at !== undefined
+    || claims.assurance_version !== undefined
+  if (carriesAssurance && (claims.assurance_version !== 1 || !assuranceRef || !assuranceId || !expiresAt
+    || !Number.isFinite(expiresAt.getTime()) || expiresAt.getTime() <= Date.now())) {
+    throw new Error('[uoa] token response carried incomplete assurance proof')
+  }
+  const assurance = assuranceRef && assuranceId && expiresAt
+    ? { id: randomUUID(), assuranceId, reference: assuranceRef, expiresAt, clientDomain: settings.domain,
+      ...(trimString(claims.assurance_connection_id)
+        ? { connectionId: trimString(claims.assurance_connection_id) } : {}) } : undefined
   return { accessToken, exchange: {
     accessToken,
     configUrl,
+    ...(assurance ? { assurance } : {}),
     identity: {
       ...identity,
+      ...(assurance ? { assuranceCredentialId: assurance.id } : {}),
       externalSubject: identity.externalSubject,
       uoaTokenVersion: identity.uoaTokenVersion,
       team: identity.team,
@@ -230,54 +255,6 @@ const uoaFetchOptions = (options?: UoaSessionHttpDeps) => ({
   maxRedirects: 0,
 })
 
-/** Read the ecosystem-wide locale using the fresh, server-held access token. */
-export const readUoaLocale = async (
-  accessToken: string,
-  options?: UoaSessionHttpDeps,
-): Promise<unknown> => {
-  const settings = loadUoaSettings()
-  const url = new URL(`${settings.baseUrl}/settings/me/global`)
-  url.searchParams.set('domain', settings.domain)
-  const response = await safeFetch(url, {
-    method: 'GET',
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${clientHash(settings)}`,
-      'X-UOA-Access-Token': accessToken,
-    },
-    signal: AbortSignal.timeout(5_000),
-  }, uoaFetchOptions(options))
-  if (response.status === 404) return undefined
-  if (!response.ok) throw new Error(`[uoa] user locale read returned ${response.status}`)
-  const payload = await response.json() as { settings?: { locale?: unknown } }
-  return payload.settings?.locale
-}
-
-/** Replace the ecosystem-wide locale; the browser never receives this token. */
-export const writeUoaLocale = async (
-  accessToken: string,
-  locale: string,
-  options?: UoaSessionHttpDeps,
-): Promise<void> => {
-  const settings = loadUoaSettings()
-  const url = new URL(`${settings.baseUrl}/settings/me/global`)
-  url.searchParams.set('domain', settings.domain)
-  const response = await safeFetch(url, {
-    method: 'PATCH',
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${clientHash(settings)}`,
-      'Content-Type': 'application/json',
-      'X-UOA-Access-Token': accessToken,
-    },
-    body: JSON.stringify({ settings: { locale } }),
-    signal: AbortSignal.timeout(5_000),
-  }, uoaFetchOptions(options))
-  if (!response.ok) throw new Error(`[uoa] user locale write returned ${response.status}`)
-  const payload = await response.json() as { settings?: { locale?: unknown } }
-  if (payload.settings?.locale !== locale) throw new Error('[uoa] user locale write was not confirmed')
-}
-
 export const ensureStoredConfigUrl = (
   settings: UoaSettings,
   storedConfigUrl: string,
@@ -285,10 +262,15 @@ export const ensureStoredConfigUrl = (
   try {
     const expected = new URL(settings.configUrl)
     const actual = new URL(storedConfigUrl)
+    const organizationIds = actual.searchParams.getAll('organizationId')
+    const organizationId = organizationIds[0]
+    actual.searchParams.delete('organizationId')
     const theme = actual.searchParams.get('theme')
     actual.searchParams.delete('theme')
     if (
       actual.toString() !== expected.toString()
+      || organizationIds.length > 1
+      || (organizationId !== undefined && !/^[A-Za-z0-9_-]{1,256}$/.test(organizationId))
       || (theme !== null && !(theme in UOA_SIGN_IN_THEMES))
     ) {
       throw new Error('invalid')
@@ -311,6 +293,7 @@ export const exchangeUoaSession = async (
     code: string
     codeVerifier: string
     redirectUri: string
+    organizationId?: string
     theme?: SsoTheme
   } & UoaSessionHttpDeps,
   options?: UoaSessionHttpDeps,
@@ -323,7 +306,7 @@ export const exchangeUoaSession = async (
   }
 
   const tokenUrl = new URL(`${settings.baseUrl}/auth/token`)
-  const configUrl = themedConfigUrl(settings, input.theme)
+  const configUrl = themedConfigUrl(settings, input.theme, input.organizationId)
   tokenUrl.searchParams.set('config_url', configUrl)
 
   const response = await safeFetch(tokenUrl, {
@@ -361,6 +344,7 @@ export const exchangeUoaCode = async (
     code: string
     codeVerifier: string
     redirectUri: string
+    organizationId?: string
     theme?: SsoTheme
   } & UoaSessionHttpDeps,
   options?: UoaSessionHttpDeps,
@@ -387,17 +371,23 @@ const isSafeTeamSwitchFailure = (
 export const refreshUoaSession = async (input: {
   configUrl: string
   expectedIdentity: UoaSessionIdentity
+  expectedAssurance?: UoaAssuranceInput
   refreshToken: string
   teamSwitch?: UoaTeamSwitchTarget
 } & UoaSessionHttpDeps): Promise<UoaSessionExchange> => {
   const settings = loadUoaSettings()
   const configUrl = ensureStoredConfigUrl(settings, input.configUrl)
+  if (input.expectedAssurance?.id !== input.expectedIdentity.assuranceCredentialId
+    || (input.expectedAssurance && (input.expectedAssurance.clientDomain !== settings.domain
+      || input.expectedAssurance.expiresAt.getTime() <= Date.now()))) {
+    throw new UoaSessionRefreshError('[uoa] original refresh custody is unavailable', true)
+  }
   const tokenUrl = new URL(`${settings.baseUrl}/auth/token`)
   tokenUrl.searchParams.set('config_url', configUrl)
   let response: Response
+  let payload: unknown
   try {
-    response = await safeFetch(tokenUrl, {
-      method: 'POST',
+    const result = await requestUoaRefreshTokens(tokenUrl, {
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${clientHash(settings)}`,
@@ -414,12 +404,9 @@ export const refreshUoaSession = async (input: {
             grant_type: 'refresh_token',
             refresh_token: input.refreshToken,
           }),
-      signal: AbortSignal.timeout(10_000),
-    }, {
-      fetchImpl: input.fetchImpl,
-      maxRedirects: 0,
-      resolveHost: input.resolveHost,
-    })
+    }, input)
+    response = result.response
+    payload = result.payload
   } catch {
     throw new UoaSessionRefreshError(
       '[uoa] refresh endpoint is temporarily unavailable',
@@ -434,7 +421,7 @@ export const refreshUoaSession = async (input: {
     throw new UoaSessionRefreshError(
       `[uoa] refresh endpoint returned ${response.status}`,
       code === 'INVALID_REFRESH_TOKEN'
-        || (!input.teamSwitch && [400, 401, 403].includes(response.status)),
+        || (!input.teamSwitch && [401, 403].includes(response.status)),
       code,
       safeSwitchFailure,
     )
@@ -443,7 +430,7 @@ export const refreshUoaSession = async (input: {
   let parsedRefresh: ReturnType<typeof parseUoaSessionExchange>
   try {
     parsedRefresh = parseUoaSessionExchange(
-      await response.json() as UoaTokenResponse,
+      payload as UoaTokenResponse,
       settings,
       configUrl,
     )
@@ -455,23 +442,14 @@ export const refreshUoaSession = async (input: {
   }
   const refreshed = parsedRefresh.exchange
   const selected = resolveExternalTeamSelection(refreshed.identity.team)
-  // Subject equality and a non-regressing epoch are the two facts that prove
-  // the successor is the same person's credential; both stay strict.
-  //
-  // The successor's TEAM is deliberately not compared on an ordinary
-  // refresh. UOA can commit a team change on its own side, and with a
-  // silent switch in the product a drifted team is the ordinary way a
-  // committed switch surfaces on the next refresh — refusing it would make a
-  // *successful* switch look like a logout. Team is not an identity
-  // claim, so adopting it substitutes nothing: the caller re-derives the local
-  // binding from the successor's own team and fails closed if it does not
-  // map. An explicit switch keeps exact-target equality (requirement 2d): that
-  // request named a team, so anything else is a refusal.
-  const expectedTeam = input.teamSwitch
+  // An ordinary refresh retains its exact original epoch and selected scope.
+  // An explicit legacy switch still names its target; proof-bearing switches
+  // require fresh authorization upstream and cannot replace original custody.
+  const expectedTeam = input.teamSwitch ?? input.expectedIdentity
   if (
     input.expectedIdentity.tokenVersion === null
     || refreshed.identity.externalSubject !== input.expectedIdentity.subject
-    || refreshed.identity.uoaTokenVersion < input.expectedIdentity.tokenVersion
+    || refreshed.identity.uoaTokenVersion !== input.expectedIdentity.tokenVersion
     || (
       expectedTeam
       && (
@@ -484,6 +462,19 @@ export const refreshUoaSession = async (input: {
       '[uoa] refresh response changed the bound session identity',
       true,
     )
+  }
+  const original = input.expectedAssurance
+  if (original?.id !== input.expectedIdentity.assuranceCredentialId
+    || !sameOriginalAssurance(original, refreshed.assurance)
+    || (original && (selected.organizationId !== input.expectedIdentity.organizationId
+      || selected.teamId !== input.expectedIdentity.teamId))) {
+    throw new UoaSessionRefreshError('[uoa] refresh response replaced its original session proof', true)
+  }
+  // No directory or service request may use a substituted proof. Normalize only
+  // the decoder's ephemeral local ID after the complete original matches.
+  if (original && refreshed.assurance) {
+    refreshed.assurance = { ...refreshed.assurance, id: original.id }
+    refreshed.identity = { ...refreshed.identity, assuranceCredentialId: original.id }
   }
   return {
     ...refreshed,

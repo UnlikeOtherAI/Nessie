@@ -329,6 +329,26 @@ test('an unbounded main attempt omits Ollama num_predict', async () => {
   assert.equal((request?.options as Record<string, unknown> | undefined)?.num_predict, undefined)
 })
 
+test('model-default context preserves Ollama configuration while explicit contexts retain their value', async () => {
+  const requests: Array<Record<string, unknown>> = []
+  const fetchImpl: OllamaFetch = async (url, init) => {
+    requests.push(JSON.parse(String(init.body)) as Record<string, unknown>)
+    return ollama([{ done: true, message: { content: 'answer' }, model: 'local:latest' }])(url, init)
+  }
+  for (const useModelDefaultContext of [true, undefined] as const) {
+    for await (const event of streamOllamaChat({
+      attempt: { ...attempt(), numCtx: 4096 }, fetchImpl, origin: 'http://127.0.0.1:11434',
+      signal: new AbortController().signal, think: false,
+      ...(useModelDefaultContext ? { useModelDefaultContext, preventContextLoss: true as const } : {}),
+    })) void event
+  }
+  assert.equal((requests[0]?.options as Record<string, unknown>).num_ctx, undefined)
+  assert.equal(requests[0]?.truncate, false)
+  assert.equal(requests[0]?.shift, false)
+  assert.equal((requests[1]?.options as Record<string, unknown>).num_ctx, 4096)
+  assert.equal(requests[1]?.truncate, undefined)
+})
+
 test('tool ids are scoped to the durable invocation, not an Ollama-local counter', async () => {
   const toolAttempt = (): LocalInferenceAttemptRequest => ({
     ...attempt(),

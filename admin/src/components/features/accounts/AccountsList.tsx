@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import type { AccountRecord } from '@nessie/schemas'
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
@@ -51,7 +52,7 @@ const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] =
             {account.status.word === 'connected' ? null : (
               <p className="whitespace-normal text-xs text-[color:var(--tx2)]">{account.status.sentence}</p>
             )}
-            <p className="text-xs text-[color:var(--tx3)]">{agentsSummary(account.agents)}</p>
+            <p className="text-xs text-[color:var(--tx3)]">{agentsSummary(account)}</p>
           </div>
         </div>
       )
@@ -75,7 +76,7 @@ const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] =
     header: t('accountsPresentation.agentsColumn'),
     key: 'agents',
     render: (account) => (
-      <span className="text-xs text-[color:var(--tx2)]">{agentsSummary(account.agents)}</span>
+      <span className="text-xs text-[color:var(--tx2)]">{agentsSummary(account)}</span>
     ),
     secondary: true,
     width: '24%',
@@ -86,7 +87,7 @@ export const AccountsList = ({
   accounts, empty, label, loading = false, pathFor = accountPagePath,
 }: AccountsListProps) => {
   const { t } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   return (
     <DataTable

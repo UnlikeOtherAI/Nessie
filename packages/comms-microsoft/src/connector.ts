@@ -12,7 +12,7 @@ import type {
   WebhookRequest,
 } from '@nessie/comms-connect'
 
-import { MicrosoftGraphClient, type MicrosoftMailFolder } from './client.js'
+import { MicrosoftGraphClient } from './client.js'
 import { nowMs, type MicrosoftConnectorDeps } from './config.js'
 import {
   MicrosoftIdentityError,
@@ -26,7 +26,7 @@ import { decodeMicrosoftMailNotifications, renewMicrosoftMailSubscriptions, stop
 import { runMicrosoftIncrementalSync, runMicrosoftInitialSync } from './sync.js'
 
 const MAIL_FOLDER_RESOURCE = 'mail_folder'
-const DEFAULT_OFF_FOLDERS = new Set(['junkemail', 'deleteditems'])
+const DEFAULT_OFF_FOLDERS = new Set(['junkemail', 'deleteditems', 'sentitems'])
 const INCREMENTAL_POLL_INTERVAL_MS = 10 * 60 * 1000
 
 const splitScopes = (value: string | undefined): string[] =>
@@ -127,27 +127,18 @@ export const createMicrosoftConnector = (
   const discoverResources = async (
     connection: ConnectorConnectionContext,
   ): Promise<Resource[]> => {
-    const folders: MicrosoftMailFolder[] = []
-    let pageUrl: string | undefined
-    for (let pageCount = 0; pageCount < 20; pageCount += 1) {
-      const page = await client.listMailFolders(connection.credential.accessToken, pageUrl)
-      folders.push(...(page.value ?? []))
-      pageUrl = page['@odata.nextLink']
-      if (!pageUrl) break
-    }
-    if (pageUrl) {
-      throw new Error('[comms-microsoft] Graph returned too many mail-folder pages')
-    }
+    const folders = await client.listAllMailFolders(connection.credential.accessToken)
+    const excludedIds = new Set(await client.excludedMailFolderIds(connection.credential.accessToken))
     return folders.flatMap((folder) => {
       if (typeof folder.id !== 'string' || folder.id.length === 0) return []
       const known = folder.wellKnownName?.toLowerCase()
       return [{
         resourceType: MAIL_FOLDER_RESOURCE,
         externalId: folder.id,
-        name: folder.displayName ?? folder.id,
+        name: folder.displayName,
         visibility: MICROSOFT_MAIL_VISIBILITY,
         userHasAccess: true,
-        syncEnabled: !DEFAULT_OFF_FOLDERS.has(known ?? ''),
+        syncEnabled: !excludedIds.has(folder.id) && !DEFAULT_OFF_FOLDERS.has(known ?? ''),
       }]
     })
   }
@@ -170,6 +161,8 @@ export const createMicrosoftConnector = (
       decodeMicrosoftMailNotifications(request)
       return Promise.resolve([])
     },
+    readMailAutomationPlacement: (connection, messageId) =>
+      client.readMailAutomationPlacement(connection.credential.accessToken, messageId),
     renewSubscriptions: (connection: ConnectorConnectionContext): Promise<SubscriptionDescriptor[]> =>
       renewMicrosoftMailSubscriptions(deps.fetch, connection, deps.notificationUrl, nowMs(deps)),
     // Microsoft v2 does not expose a delegated OAuth revocation endpoint. The

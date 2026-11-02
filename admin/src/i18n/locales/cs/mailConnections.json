@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Změnit šířku seznamu e-mailů",
     "back": "Zpět na Schránky",
     "compose": "Napsat e-mail",
     "draftUnavailable": "Z tohoto účtu nelze psát e-maily.",
@@ -151,6 +152,7 @@
     "conversations": "Poštovní konverzace",
     "selectConversation": "Vyberte e-mail, který chcete číst.",
     "loadConversationError": "Konverzaci se nepodařilo načíst.",
+    "markReadError": "Tento e-mail se nepodařilo označit jako přečtený.",
     "loadingConversation": "Načítání konverzace…",
     "loadingAccounts": "Načítání připojených účtů…",
     "accountsError": "Připojené účty se nepodařilo načíst.",
@@ -219,6 +221,7 @@
     "you": "vám",
     "cc": "kopie",
     "reply": "Odpovědět",
+    "replyAll": "Odpovědět všem",
     "restore": "Obnovit",
     "maximize": "Zvětšit",
     "restoreComposer": "Obnovit okno pro psaní e-mailu",

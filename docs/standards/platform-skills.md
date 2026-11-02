@@ -23,9 +23,12 @@ serve both surfaces without sharing their access rules.
 
 A category groups skill bundles. Each bundle has a root `SKILL.md`, ordinary
 folders and Markdown references. Metadata describes when to use the skill.
-Management category pages derive distinct names from the complete library;
-skill pages can filter by exact category. This keeps category navigation
-complete as the library grows past a single list page without storing a taxonomy.
+Categories have stable IDs and slugs, editable names, ordering and optimistic
+revisions. Existing category-name links still resolve by their exact label;
+new links use IDs. Rename changes current navigation and leaves release names
+unchanged. Archive requires an empty category or an explicit destination for
+every skill. The library composes search, category and publication filters,
+with URL cursors and a bounded shared catalogue table.
 Folders contain no document body. Optimistic revision checks reject stale
 edits, and a bundle lock prevents publication from interleaving with changes.
 Paths contain at most eight segments, including a document's filename.
@@ -34,7 +37,17 @@ moves or renames that folder.
 
 ## Publication and reads
 
-Saving creates a draft revision. Publishing snapshots the bundle's metadata
+Saving creates a draft revision. **Check content** queues an attributed durable
+review of every raw document and all discovery/source metadata. Publication
+requires the completed successful check for that exact digest in the same
+locked transaction. Metadata, path, reference and restored-version edits need
+another check. A pending or failed check never replaces published content.
+Existing legacy releases remain explicitly unchecked pending migration audit;
+their old IDs are not stamped clean. New seeds and imports create unpublished
+bundles. A checked release revalidates matching evidence on every read and at
+provider-call/resume boundaries. Human provenance is a separate source/license
+footer and never enters loaded Markdown or the worker's discovery receipts.
+Publishing snapshots the bundle's metadata
 and exact document versions. A running agent can continue reading that release
 after a newer one is published. Unpublishing revokes earlier releases too;
 republishing does not revive their IDs. Archived documents cannot be read from
@@ -61,6 +74,28 @@ allowance and hiding continuation fields. The optional reference inventory
 lists at most eight targets and reports its listed/available counts; the
 Markdown retains its links. Catalogue output has a 28,000-character JSON
 budget and resumes at the last returned entry, so a shorter page loses no skills.
+The shared catalogue formatter exposes only skill ID, slug, release name,
+description, category and exact release ID. A smaller prompt-index budget also
+keeps complete entries; if none fits, it marks truncation and retains the input
+cursor so the ordinary catalogue reader can continue with its larger budget.
+
+An explicit catalogue query is a literal substring of the exact readable
+release's name and description. An empty result for a natural language query
+does not establish that no guide is relevant. Candidate pages
+are bounded before release, review and query filtering, so even an empty page
+may have a continuation. Discovery metadata states the query mode, returned
+and scanned counts, whether that page chain is exhausted and whether a budget
+shortened the output. An empty literal search includes a recovery descriptor
+that removes the query and restarts inside the same category. The model may
+continue the filtered pages or browse metadata and judge relevance itself.
+Neither action changes admitted IDs, frozen releases or live policy. An absent
+frozen release binding never falls back to the current published release.
+Metadata exposure carries its own skill/release/hash receipt. That receipt
+rechecks publication, withdrawal, review evidence and the same six metadata
+fields at provider-call and resume boundaries; the worker also checks the live
+agent policy and admitted release. It records discovery, not a body read or
+proof that the guide was applied. Body reads retain their separate exact
+document-version receipts.
 
 Publication checks local instruction links. Each read checks the published
 bundle, release, document and version again. An exact version/release/hash
@@ -69,10 +104,77 @@ at provider-call and resume boundaries. Instructions confer no tool, browser,
 identity, tenant-data or action permission and cannot override higher-priority
 instructions or the person's request.
 
-The main prompt carries only a compact discovery doorway, emitted when both
-readers survived the run's resolved tool policy. Skill bodies and catalogue
-contents stay on demand. In this implementation, the orchestrator alone edits
-that main prompt, as Ondrej requested.
+Every readable agent has a Skills tab beside Instructions and Access. It uses
+the same published catalogue and reader, while drafts, edit history and review
+details remain superuser-only. Each skill row has one switch, “Fin can use
+this”, and once it is on a second, “Read it at the start of every task”; both
+save when pressed, one optimistic revision at a time through the patch queue.
+All published skills is the initial mode, and any skill in it can be switched
+off (an `excluded` choice); Selected skills only remains an explicit allowlist,
+where a skill is off by not being selected. There is no mode control: the two
+switches map onto the stored policy, and switches that say what a skill
+inherits save no choice at all, so turning the effective Unslop default back on
+restores the default. Defaults are switches already on, marked “Added by
+Nessie”. Built-in agents show effective choices read-only. A refused press
+draws the switches back to the saved policy and says why; live team/read/edit
+authority is checked again inside each mutation transaction.
+
+One policy resolver governs listing, guessed IDs, references, continuation and
+retained receipts. Run admission freezes available IDs, exact releases and the
+always-loaded set before recovery can restore a checkpoint; later grants wait for a new run
+and restrictions take effect immediately. Always-loaded roots and their pinned
+local dependency graph load completely with ordinary version/hash receipts.
+Unavailable always-loaded choices or overflow block starting the task rather
+than silently dropping content. Skills never override the separate tool policy.
+Formerly published inherited defaults remain visible when withdrawn; an explicit
+exclusion lets the agent proceed. A draft default that has never had a release
+does not become a required instruction.
+Clones preserve configured choices. Portable Agent Store policies carry slugs;
+unresolved slugs stay visible as unavailable and never widen selected-only.
+All choices retain known skill bindings through withdrawal and republication;
+current published-release eligibility is decided separately at every use.
+A negative unresolved slug also denies a later matching default; it never
+becomes an inherited grant. Saving its resolved policy binds the exclusion once.
+Delegation intersects the recipient's policy with its parent's admitted skills.
+The parent's restrictions suppress inherited defaults on delegated runs. An
+explicit Always loaded choice outside that intersection blocks admission rather
+than silently disappearing.
+Always-loaded documents enter as supplemental catalogue content below platform
+and agent instructions. They carry version/hash receipts; provenance metadata
+stays outside model instructions. The complete dependency graph may occupy at
+most a quarter of the estimated input window, capped at 80,000 characters.
+External MCP agent bridges bypass this inference setup, so their Skills tab
+explains that loading is unsupported and offers no misleading edit control.
+
+## Run discovery context
+
+When both skill readers survive tool policy and the worker's capability scope,
+the task prompt receives a thin page of the admitted published catalogue.
+Each entry contains only its ID, slug, name, description, category and pinned
+release ID. The same policy-aware catalogue reader supplies this page and
+`skills_list`; missing admission never opens an unscoped catalogue. Reviewed
+email-reply confinement receives neither the index nor a discovery doorway.
+The index's JSON is bounded to the smaller of 8,000 characters and one sixteenth
+of the estimated input character window. Whole entries are retained, with
+pagination metadata for the rest. If even the empty envelope cannot fit, the
+prompt retains only the ordinary reader doorway. This budget does not change
+the separate always-loaded dependency budget or its failure behavior.
+
+The model judges relevance from descriptions, reads a relevant `SKILL.md`
+before applying it, and follows references only as needed. It may proceed
+without unrelated reads when no guide applies. Empty literal searches and
+empty pages with continuation are not evidence that no guide is available.
+The prompt explains clearing a narrow query, following cursors and retrying
+ordinary `skills_list` when the thin index has no room for an entry.
+
+Only metadata actually exposed by the index or a catalogue tool result enters
+the consumed-source system as a `platform_skill_release` receipt. Its hash
+binds the exact six-field projection and release. The provider/resume source
+gate checks current publication, release review, policy and admitted pins.
+This receipt proves metadata exposure only. Document reads and always-loaded
+documents retain their separate `platform_skill_version` receipts; useful
+application requires observed work and grounded output, not a listing or read
+alone. Repository source edits do not update an existing published release.
 
 ## Shipped source material
 
@@ -85,8 +187,28 @@ The existing database reconciliation step provisions absent starter slugs.
 Repeated reconciliation never overwrites edits or republishes an unpublished
 skill. Later source changes therefore do not silently change an existing
 installation's library; platform superusers maintain its published guidance.
+Import previews an exact commit from `UnlikeOtherAI/nessie-skills`, then creates
+only missing slugs as unpublished bundles. It never executes repository code,
+updates from branch heads, overwrites a retained slug or publishes automatically.
 See the corpus README for source evidence and licensing. Public availability
 alone is not permission to copy another skill.
+Imports retain full licence and modification notices as human-readable
+provenance with their distribution commit. They never become agent instructions.
+The checked digest binds that retained metadata along with the complete bundle.
+Category aliases preserve old name-based links through renames and moves.
+Retired names remain reserved, so an old link cannot silently select a different category.
+Superusers may approve the current complete draft from its Details dialog,
+whose fields save as they change — name and description when left, the
+category when chosen, the approval when its switch is pressed — over the
+revision last read, with Close and no Save; a new skill keeps **Write
+instructions**. Category names save the same way in Manage categories.
+Approval stores the exact content digest privately and is shown only while that
+digest still matches. Changes to instructions, paths or covered metadata remove
+the approval from the new draft; prior published releases retain their own
+classification and matching review evidence.
+The `unslop` import has an inherited Always loaded default that becomes effective
+only when a checked release is published. An existing slug keeps its current
+content and settings during subsequent imports.
 
 ## Verification
 
@@ -96,3 +218,6 @@ described in [testing](testing.md). The gate covers role denial, revision
 continuation, publication, reference boundaries, withdrawal, seed preservation,
 tool summaries, catalogue discovery, dispatch and the compact prompt. UI journeys run locally and headlessly,
 never in CI. An API implementation alone does not complete the capability.
+The content-check subscription requires a configured Ledger credential and UOA
+identity signer. A bearer-only deployment cannot produce checked catalogue
+content; every model call requires the requesting operator's linked identity.

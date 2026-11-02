@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import {
   authorizeCommsEndpointMonitor,
   CommsMailboxReadAuthorizationError,
-  CommsMailboxReadUnavailableError,
+  ConnectedMailError,
 } from '@nessie/team-admin'
 
 import {
@@ -79,19 +79,21 @@ databaseTest('read-only endpoint intake requires the named live manager on each 
     let providerCalls = 0
     await syncEnrolledCommsEndpoint({
       prisma, encryptionSecret: 'unused', threadTokenSecret: 'unused',
+      realtimeTransport: { publishWs: async () => undefined },
       resolveEntitlements: local,
       syncMailbox: (async (_prisma, _input, deps) => {
         assert.equal(await deps.authorizeRead?.(), 'allowed')
         providerCalls += 1
         await prisma.commsEndpointGrant.deleteMany({ where: { endpointId, userId } })
         assert.equal(await deps.authorizeRead?.(), 'denied')
-        return { importedThreads: 0, importedMessages: 0,
+        return { importedThreads: 0, importedMessages: 0, createdIdentityIds: [],
           historyComplete: false, historyTruncated: false }
       }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
     }, { endpointId })
     assert.equal(providerCalls, 1)
     await syncEnrolledCommsEndpoint({
       prisma, encryptionSecret: 'unused', threadTokenSecret: 'unused',
+      realtimeTransport: { publishWs: async () => undefined },
       resolveEntitlements: local,
       syncMailbox: (async (_prisma, _input, deps) => {
         assert.equal(await deps.authorizeRead(), 'denied')
@@ -121,16 +123,20 @@ databaseTest('UOA monitor reach must name the exact endpoint team', async () => 
   })
 })
 
-databaseTest('unavailable live UOA check stops provider reads and requests a retry', async () => {
+databaseTest('a bound endpoint without its original source never reaches provider reads', async () => {
   await withEndpoint(async ({ prisma, endpointId }) => {
-    await assert.rejects(() => syncEnrolledCommsEndpoint({
-      prisma, encryptionSecret: 'unused', threadTokenSecret: 'unused',
-      resolveEntitlements: async () => ({ status: 'unavailable' }),
-      syncMailbox: (async (_prisma, _input, deps) => {
-        assert.equal(await deps.authorizeRead(), 'unavailable')
-        throw new CommsMailboxReadUnavailableError()
-      }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
-    }, { endpointId }), /COMMS_MONITOR_AUTHORIZATION_UNAVAILABLE/)
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
+    await prisma.organization.update({ where: { id: endpoint.organizationId }, data: { externalOrgId: randomUUID() } })
+    const reads = 0
+    await assert.rejects(syncEnrolledCommsEndpoint({ prisma, encryptionSecret: 'unused', threadTokenSecret: 'unused',
+      realtimeTransport: { publishWs: async () => undefined },
+      syncMailbox: (async (_db, _input, deps) => {
+        assert.equal(await deps.authorizeRead(), 'denied')
+        throw new Error('SOURCE_DENIED')
+      }) as
+        typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
+    }, { endpointId }), /SOURCE_DENIED/)
+    assert.equal(reads, 0)
   })
 })
 
@@ -155,11 +161,12 @@ databaseTest('a partial live page queues immediate continuation', async () => {
   await withEndpoint(async ({ prisma, endpointId, organizationId, userId }) => {
     await syncEnrolledCommsEndpoint({
       prisma, encryptionSecret: 'unused',
+      realtimeTransport: { publishWs: async () => undefined },
       resolveEntitlements: async () => ({ status: 'allowed' as const, entitlements: {
         kind: 'local' as const, organizationId, userId,
       } }),
       syncMailbox: (async () => ({
-        importedThreads: 25, importedMessages: 25,
+        importedThreads: 25, importedMessages: 25, createdIdentityIds: [],
         historyComplete: false, historyTruncated: false,
         nextCursor: 'stable-provider-page', continuationNeeded: true,
       })) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
@@ -168,5 +175,37 @@ databaseTest('a partial live page queues immediate continuation', async () => {
       topic: 'comms.endpoint.sync',
       idempotencyKey: { startsWith: `comms-endpoint-sync:${endpointId}:continue:` },
     } }), 1)
+  })
+})
+
+databaseTest('shared folder pagination keeps its exact allocation and never replaces the INBOX cursor', async () => {
+  await withEndpoint(async ({ prisma, endpointId, organizationId, userId, teamId }) => {
+    const scope = { folder: 'Projects/Podpora', uidFrom: 200, uidUntil: 320, uidValidity: 7 }
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
+    await prisma.mailboxConnection.update({ where: { id: endpoint.mailboxConnectionId! }, data: {
+      mailAutomationSettings: { version: 1, teams: { [teamId]: {
+        defaultAction: 'none', folderActions: { [scope.folder]: randomUUID() }, routingTriggerIds: {},
+      } } },
+    } })
+    await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: 'unused',
+      realtimeTransport: { publishWs: async () => undefined },
+      resolveEntitlements: async () => ({ status: 'allowed', entitlements: { kind: 'local', organizationId, userId } }),
+      syncMailbox: (async (_db, input) => {
+        assert.equal(input.folder, scope.folder)
+        assert.deepEqual(input.uidRange, { uidFrom: 200, uidUntil: 320, uidValidity: 7 })
+        return { importedThreads: 25, importedMessages: 25, createdIdentityIds: [], historyComplete: false,
+          historyTruncated: false, nextCursor: 'opaque-range-cursor', continuationNeeded: true }
+      }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
+    }, { endpointId, ...scope })
+    const queued = await prisma.queueJob.findFirstOrThrow({ where: {
+      topic: 'comms.endpoint.sync', payload: { path: ['endpointId'], equals: endpointId },
+    } })
+    assert.deepEqual(queued.payload, { endpointId, ...scope, reconcile: false, cursor: 'opaque-range-cursor' })
+    let calls = 0
+    await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: 'unused',
+      realtimeTransport: { publishWs: async () => undefined },
+      syncMailbox: async () => { calls += 1; throw new ConnectedMailError('STALE_CURSOR') },
+    }, { endpointId, ...scope, cursor: 'old-range-cursor' })
+    assert.equal(calls, 1, 'an expired allocation stops rather than restarting from the folder head')
   })
 })

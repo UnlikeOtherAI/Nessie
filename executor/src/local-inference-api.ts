@@ -1,5 +1,7 @@
+import { PersonalInferenceReceiptStatusSchema } from '@nessie/schemas'
 import type {
   LocalInferenceAttemptControlState,
+  LocalInferenceAttemptPoll,
   LocalInferenceAttemptRequest,
   LocalInferenceResult,
   LocalInferenceSignedEnvelope,
@@ -8,6 +10,7 @@ import type {
   LocalInferenceResourceSync,
   LocalInferenceResourceAdmission,
   LocalInferenceTermination,
+  PersonalInferenceReceiptStatus,
 } from '@nessie/schemas'
 
 const REQUEST_TIMEOUT_MS = 25_000
@@ -47,7 +50,7 @@ export type LocalInferenceAttemptControl = {
 export type LocalInferenceHostTransport = {
   attachResource: (resource: LocalInferenceResourceSync) => Promise<LocalInferenceResourceControl>
   accept: (control: LocalInferenceAttemptControl) => Promise<{ state: LocalInferenceAttemptControlState }>
-  claim: (poll: { requestId: string }) => Promise<LocalInferenceAttemptLease>
+  claim: (poll: LocalInferenceAttemptPoll) => Promise<LocalInferenceAttemptLease>
   frame: (frame: LocalInferenceFrame) => void
   heartbeat: (heartbeat: { inventory: ObservedLocalModel[]; paused: boolean }) => Promise<{ serverTime: string }>
   result: (receipt: LocalInferenceResultReceipt) => Promise<{ acknowledged: true }>
@@ -56,6 +59,15 @@ export type LocalInferenceHostTransport = {
 
 /** The few one-off signed requests that stay plain HTTPS: before the socket, and at exit. */
 export type LocalInferenceDaemonApi = {
+  receiptStatus: (input: {
+    envelope: LocalInferenceSignedEnvelope; receipt: LocalInferenceResultReceipt
+  }) => Promise<PersonalInferenceReceiptStatus>
+  resultReceipt: (input: {
+    envelope: LocalInferenceSignedEnvelope; receipt: LocalInferenceResultReceipt
+  }) => Promise<{ acknowledged: true }>
+  terminationReceipt: (input: {
+    envelope: LocalInferenceSignedEnvelope; termination: LocalInferenceTermination
+  }) => Promise<{ acknowledged: true }>
   claim: (input: { challenge: string; envelope: LocalInferenceSignedEnvelope }) => Promise<{
     connectionEpoch: string
     serverTime: string
@@ -173,5 +185,9 @@ export const createLocalInferenceDaemonApi = (input: {
     claim: (body) => post('/api/local-inference/daemon/claim', body),
     issueChallenge: (body) => post('/api/local-inference/daemon/challenge', body),
     goodbye: (body) => post('/api/local-inference/daemon/goodbye', body),
+    receiptStatus: async body => PersonalInferenceReceiptStatusSchema.parse(
+      await post('/api/local-inference/daemon/receipts/status', body)),
+    resultReceipt: (body) => post('/api/local-inference/daemon/receipts/result', body),
+    terminationReceipt: (body) => post('/api/local-inference/daemon/receipts/termination', body),
   }
 }

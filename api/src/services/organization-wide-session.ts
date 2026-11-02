@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { enterOrganizationWideTeam } from '@nessie/team-admin'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   readEnteredOrganizationWideTeam,
@@ -13,18 +14,9 @@ export type EnteredOrganizationWideTeam = {
   teamId: string
 }
 
-/**
- * Where a refreshed session lands when it had entered an organisation-wide
- * team (docs/standards/team-model.md → organisation-wide teams).
- *
- * A refresh rebuilds a session from what the identity provider proves — a UOA
- * session from the team its credential was issued for, a local one from the
- * person's oldest membership — and an organisation-wide team is entered
- * without either, so the session remembers it (`switchActorContext`). It is
- * entered again exactly as a switch enters it: the person must still be an
- * active member of its organisation, and a UOA session must still be in that
- * organisation (`organizationId`, the organisation its credential proves).
- * Anything else forgets the team and the refresh lands where it always did.
+/** Re-enter a remembered organisation-wide team only on an unbound installation.
+ * Bound sessions refresh through UOA's exact selected-team admission instead;
+ * any marker retained from a local installation is forgotten without mutation.
  */
 export const resolveEnteredOrganizationWideTeam = async (
   prisma: PrismaClient,
@@ -33,6 +25,7 @@ export const resolveEnteredOrganizationWideTeam = async (
     organizationId: string | null
     sessionId: string
     userId: string
+    identity?: UoaSessionIdentity
   },
 ): Promise<EnteredOrganizationWideTeam | null> => {
   const teamId = await readEnteredOrganizationWideTeam(prisma, input.sessionId)
@@ -43,12 +36,18 @@ export const resolveEnteredOrganizationWideTeam = async (
   }
   const team = await prisma.team.findUnique({
     where: { id: teamId },
-    select: { project: { select: { organizationId: true } } },
+    select: { externalOrgId: true, externalTeamId: true,
+      project: { select: { organizationId: true, organization: { select: { externalOrgId: true } } } } },
   })
   const organizationId = team?.project.organizationId
   if (!organizationId || (input.organizationId !== null && organizationId !== input.organizationId)) {
     return forget()
   }
+  // Organisation-wide projections exist only in an install with no UOA IdP.
+  // A previous local session can retain this marker across a reviewed cutover;
+  // discard the marker instead of recreating membership in a bound tenant.
+  if (input.organizationId !== null || team?.externalOrgId || team?.externalTeamId
+    || team?.project.organization.externalOrgId) return forget()
   const entered = await enterOrganizationWideTeam(prisma, {
     organizationId,
     teamId,
@@ -60,6 +59,6 @@ export const resolveEnteredOrganizationWideTeam = async (
         select: { role: true },
       })
     : null
-  if (!entered || !member) return forget()
+  if (!entered || !member?.role) return forget()
   return { organizationId, projectId: entered.projectId, role: member.role, teamId: entered.teamId }
 }

@@ -11,6 +11,11 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
   let clients = createClientsFixture(sms)
   const sessions = new Map()
   const initialSession = { teamId, role: 'owner', superAdmin: false }
+  let telephoneReview = false
+  let telephoneSenderReady = false
+  let telephone = null
+  const telephoneCalls = []
+  const voiceCalls = []
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost')
     const path = url.pathname
@@ -49,6 +54,9 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (body.reset) {
           sms.reset(body.scenario); clients = createClientsFixture(sms)
+          telephoneReview = false; telephoneSenderReady = false; telephone = null
+          telephoneCalls.length = 0
+          voiceCalls.length = 0
           Object.assign(initialSession, { teamId, role: 'owner', superAdmin: false })
           for (const value of sessions.values()) Object.assign(value, initialSession)
         }
@@ -70,7 +78,19 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (body.role) initialSession.role = body.role
         if (body.teamId) initialSession.teamId = body.teamId
-        return json({ calls: sms.calls })
+        if (typeof body.telephoneReview === 'boolean') telephoneReview = body.telephoneReview
+        if (typeof body.telephoneSenderReady === 'boolean') telephoneSenderReady = body.telephoneSenderReady
+        if (body.connectCall && voiceCalls[0]) {
+          voiceCalls[0].status = 'in-progress'
+          voiceCalls[0].answeredAt = new Date().toISOString()
+        }
+        if (body.seedCall) voiceCalls.unshift({ id: crypto.randomUUID(), direction: 'inbound',
+          fromNumber: telephone?.number ?? '+447700900999', toNumber: sms.state.numbers[0].number,
+          status: 'completed', billingState: 'settled', dispatchState: 'accepted',
+          createdAt: new Date().toISOString(), answeredAt: new Date().toISOString(),
+          endedAt: new Date().toISOString(), agentId, historyAvailable: true, transfer: null,
+          participantSubject: 'alex-uoa-subject', durationSeconds: 61, consumedCredits: '1.5' })
+        return json({ calls: sms.calls, telephoneCalls })
       }
       const request = { url: () => 'http://localhost' + req.url, method: () => req.method,
         postData: () => raw || null, postDataJSON: () => body, headers: () => req.headers }
@@ -85,6 +105,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         me.context.teamId = session.teamId
         me.user.roleIds = [session.role]
         me.user.superAdmin = session.superAdmin
+        if (telephoneReview) me.auth = { ...me.auth, providerId: 'uoa', providerType: 'uoa' }
         return me
       }
       if (path === '/api/auth/refresh' || path === '/api/auth/switch-context') {
@@ -98,6 +119,102 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         return json({ token, me: await getMe() })
       }
       if (path === '/api/auth/me') return json(await getMe())
+      if (path === '/api/team/members' && req.method === 'GET') {
+        const me = await getMe()
+        res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+        res.end(JSON.stringify({ data: { items: [
+          { uoaSub: 'alex-uoa-subject', userId: me.user.id, displayName: 'Alex Example',
+            email: 'alex@example.com', status: 'ACTIVE' },
+          { uoaSub: 'sofia-uoa-subject', displayName: 'Sofia Rossi',
+            email: 'sofia@example.com', status: 'ACTIVE' },
+        ], permissions: {} }, meta: { hasMore: false, nextCursor: null, prevCursor: null } }))
+        return
+      }
+      if (telephoneReview && path === '/api/statuses' && req.method === 'GET') return json([])
+      if (telephoneReview && path === '/api/organizations/current' && req.method === 'GET') {
+        return json({ id: '22222222-2222-4222-8222-222222222222', name: 'Sample organisation',
+          logoAttachmentId: null, nameManagedExternally: true, theme: null,
+          administration: { status: 'allowed' } })
+      }
+      if (telephoneReview && path.startsWith('/api/voice/telephone/profile')) {
+        telephoneCalls.push({ path, method: req.method, body })
+        const profile = () => ({ phone: telephone })
+        if (path === '/api/voice/telephone/profile' && req.method === 'GET') {
+          return json({ ...profile(), canVerify: telephoneSenderReady })
+        }
+        if (path === '/api/voice/telephone/profile' && req.method === 'POST') {
+          telephone = { number: telephone?.number ?? null, pendingNumber: body.number,
+            verifiedAt: telephone?.verifiedAt ?? null, visibility: telephone?.visibility ?? 'private' }
+          return json(profile())
+        }
+        if (path.endsWith('/start') && req.method === 'POST' && telephoneSenderReady
+          && body.number === (telephone?.pendingNumber ?? telephone?.number)) {
+          return json({ challengeId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', expiresAt: '2036-10-21T12:00:00.000Z' })
+        }
+        if (path.endsWith('/verify') && req.method === 'POST' && body.code === '123456'
+          && telephone?.pendingNumber) {
+          telephone = { number: telephone.pendingNumber, pendingNumber: null,
+            verifiedAt: '2026-10-21T12:00:00.000Z', visibility: 'private' }
+          return json(profile())
+        }
+        if (path.endsWith('/visibility') && req.method === 'POST' && telephone?.verifiedAt) {
+          telephone = { ...telephone, visibility: body.visibility }
+          return json(profile())
+        }
+        if (path === '/api/voice/telephone/profile' && req.method === 'DELETE') {
+          telephone = null
+          return json(profile())
+        }
+        throw Object.assign(new Error('Telephone action unavailable.'), { status: 409 })
+      }
+      if (path === '/api/voice/telephone/usage' && req.method === 'GET') {
+        return json({ month: url.searchParams.get('month'), people: voiceCalls.length ? [{
+          subject: 'alex-uoa-subject', calls: voiceCalls.length, connectedSeconds: 61,
+          billedMinutes: 2, phoneCredits: '1.5', unsettledCalls: 0,
+        }] : [] })
+      }
+      if (path === '/api/voice/telephone/calls') {
+        if (req.method === 'GET') return json({ calls: voiceCalls })
+        if (req.method === 'POST') {
+          const source = sms.state.numbers.find((number) => number.id === body.numberId)
+          if (!source?.voiceAllowed) throw Object.assign(new Error('Calls are off.'), { status: 409 })
+          const existing = voiceCalls.find((call) => call.idempotencyKey === body.idempotencyKey)
+          if (existing) return json({ id: existing.id, state: existing.status })
+          const call = { id: crypto.randomUUID(), idempotencyKey: body.idempotencyKey,
+            direction: 'outbound', fromNumber: source.number, toNumber: body.to,
+            status: 'ringing', billingState: 'reserved', dispatchState: 'accepted',
+            createdAt: new Date().toISOString(), answeredAt: null, endedAt: null,
+            agentId: source.voiceAgentId, historyAvailable: true, transfer: null,
+            participantSubject: 'alex-uoa-subject', durationSeconds: null, consumedCredits: null }
+          voiceCalls.unshift(call)
+          return json({ id: call.id, state: call.status })
+        }
+      }
+      const callPath = /^\/api\/voice\/telephone\/calls\/([^/]+)\/(history|transfer|end)$/.exec(path)
+      if (callPath) {
+        const call = voiceCalls.find((entry) => entry.id === callPath[1])
+        if (!call) throw Object.assign(new Error('Call not found.'), { status: 404 })
+        if (callPath[2] === 'history' && req.method === 'GET') return json({ id: call.id,
+          status: call.status, startedAt: call.createdAt, endedAt: call.endedAt,
+          callerTranscriptAvailable: false, transcriptKind: 'assistant_generated_text',
+          playbackVerified: false, truncated: false, entries: [{ id: 'agent-speech', role: 'assistant',
+            source: 'ledger_openai_audio_transcript', text: 'Hello, this is your assistant.',
+            receivedAt: call.createdAt }], transfer: call.transfer })
+        if (callPath[2] === 'transfer' && req.method === 'POST') {
+          call.status = 'in-progress'
+          call.transfer ??= { id: crypto.randomUUID(), to: body.to, state: 'dialing',
+            status: 'ringing', billingState: 'reserved', deadline: new Date(Date.now() + 30_000).toISOString(),
+            createdAt: new Date().toISOString() }
+          return json(call.transfer)
+        }
+        if (callPath[2] === 'end' && req.method === 'POST') {
+          call.status = 'completed'; call.endedAt = new Date().toISOString()
+          return json({ id: call.id, status: call.status })
+        }
+      }
+      if (path.startsWith('/api/sms/endpoints/') && path.endsWith('/inbox-access') && req.method === 'POST') {
+        return json({ id: sms.state.numbers[0].id })
+      }
       if (path === '/api/agents' || path === '/api/agents/all') return json(session.teamId === teamId ? [{
         id: agentId, teamId, name: 'Alex · client assistant', role: 'Client support', status: 'idle', visibility: 'team',
         lastActivityAt: now, todosEnabled: true, createdAt: now, updatedAt: now, channelIds: [],
@@ -112,7 +229,9 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         path, method: req.method, body, ...session, origin: publicOrigin, query: url.searchParams,
       }))
       if (path === '/api/teams') return json(sms.state.teams.map((team) => ({ ...team,
-        projectId: clients.base.ids.mailbox, callProvider: 'jitsi', createdAt: now })))
+        projectId: clients.base.ids.mailbox, callProvider: 'jitsi', createdAt: now,
+        memberCount: 1, externallyManaged: true,
+        callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false } })))
       await clients.respond(route, request, session.teamId)
     } catch (error) {
       res.writeHead(error.status ?? 400, { 'content-type': 'application/json', 'cache-control': 'no-store' })

@@ -43,7 +43,6 @@ export * from './agent-todo-instances.js'
 export * from './agent-todo-list.js'
 export * from './agent-todo-kickoff.js'
 export * from './agent-todo-lock.js'
-export * from './agent-todo-lock.js'
 export * from './agent-todo-prompt-facts.js'
 export * from './agent-todo-records.js'
 export * from './agent-todo-realtime.js'
@@ -80,11 +79,31 @@ export * from './deepsignal-insight.js'
 export * from './channel-slugs.js'
 export * from './call-links.js'
 export * from './call-action-token.js'
+export * from './newsletter-tokens.js'
+export * from './newsletter-message.js'
+export * from './newsletter-suppression.js'
+export * from './newsletter-errors.js'
+export * from './newsletter-sanitize.js'
+export * from './newsletter-campaign-view.js'
+export * from './newsletter-senders.js'
+export * from './newsletter-choices.js'
+export * from './newsletter-audience.js'
+export * from './newsletter-campaigns.js'
+export * from './newsletter-templates.js'
+export * from './newsletter-settings.js'
+export * from './newsletter-assets.js'
+export * from './newsletter-admission.js'
+export * from './newsletter-tracking.js'
+export * from './newsletter-report.js'
+export * from './newsletter-consent.js'
+export * from './newsletter-signup-fields.js'
+export * from './newsletter-signup-forms.js'
+export * from './newsletter-signup-intake.js'
+export * from './newsletter-signup-rows.js'
 export * from './call-push-jobs.js'
 export * from './call-realtime.js'
 export * from './call-start.js'
-export * from './comms-connection-management.js'
-export * from './comms-credential-coordinator.js'
+export * from './comms.js'
 export * from './connected-mail.js'
 export * from './mailbox-send-actions.js'
 export * from './ledger-agent-model-catalog.js'
@@ -143,6 +162,8 @@ export * from './trigger-internal-event-config.js'
 export * from './trigger-internal-event-write.js'
 export * from './internal-event-install-hooks.js'
 export * from './internal-event-scope.js'
+export * from './newsletter-follow-up-install.js'
+export * from './newsletter-follow-up.js'
 export * from './trigger-health-transition.js'
 export * from './trigger-target-channel.js'
 export * from './document-trigger-enqueue.js'
@@ -159,6 +180,7 @@ export * from './roster-local-identity.js'
 export * from './uoa-org-profile.js'
 export * from './uoa-org-provisioning.js'
 export * from './uoa-org-roster.js'
+export * from './live-team-people.js'
 export * from './uoa-org-roster-pages.js'
 export { createTeamInvitations } from './uoa-org-roster-invitations.js'
 export * from './uoa-org-members.js'
@@ -175,6 +197,8 @@ export * from './workflow-access.js'
 export * from './workflow-graph-pin.js'
 export * from './workflow-run-references.js'
 export * from './workflow-run-start.js'
+export * from './workflow-execution-context.js'
+export * from './workflow-overlap-recovery.js'
 export * from './workflow-secrets.js'
 export * from './sandboxed-jmespath.js'
 export * from './workflow-jmespath.js'
@@ -183,103 +207,7 @@ export * from './workflow-template-list.js'
 export * from './workflow-template-update.js'
 export * from './workflow-trigger-create.js'
 export * from "./workflow-concurrency.js"
-export {
-  AgentMailboxError,
-  assertMailboxEligible,
-  createAgentMailbox,
-  loadAgentMailbox,
-  resolveMailboxByAddress,
-  retireAgentMailbox,
-  updateAgentMailbox,
-  type CreateMailboxInput,
-  type MailboxAgent,
-  type MailboxRecord,
-  type MailboxRefusal,
-  type UpdateMailboxInput,
-} from './agent-mailbox.js'
-
-export {
-  GmailDraftError,
-  composeDraftForUser,
-  updateDraftForUser,
-  readDraftForUser,
-  sendDraftForUser,
-  dispatchClaimedDraft,
-  resolveStaleGmailDispatches,
-  resolveStaleGmailDraftValidations,
-  resolveStaleGmailDraftUpdates,
-  undoHeldSend,
-  discardDraftForUser,
-  attachDraftMessage,
-  fingerprintDraft,
-  type GmailDraftActionRecord,
-  type GmailDraftDeps,
-  type GmailDraftErrorCode,
-  type SendDraftResult,
-} from './gmail-drafts.js'
-
-export {
-  SEND_GRANT_DURATIONS,
-  expiryForSendGrant,
-  hasStandingSendAuthorization,
-  grantSendAuthorization,
-  revokeSendAuthorization,
-  listSendAuthorizations,
-  resolveStandingConsentForToolCall,
-  loadLiveSendGrant,
-  recordSendDecision,
-  type LiveSendGrant,
-  type StandingConsentDecision,
-  type SendGrantDuration,
-  type SendGrantRecord,
-} from './send-authorization.js'
-
-export {
-  MailboxConnectionError,
-  createMailboxConnection,
-  listMailboxConnectionsForUser,
-  mailboxConnectionFailureMessage,
-  mailboxConnectionTestFailure,
-  mailboxResolutionRefusal,
-  presentMailboxConnection,
-  type ActingMember as MailboxActingMember,
-  type CreateMailboxConnectionInput,
-  type MailboxConnectionRefusal,
-  type MailboxConnectionTestFailure,
-} from './mailbox-connections.js'
-
-export {
-  deleteMailboxConnection,
-  isCredentialRejection,
-  listManageableMailboxConnectionsForUser,
-  loadManageableMailboxConnection,
-  verifyMailboxConnection,
-} from './mailbox-connection-management.js'
-
-export { mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
-
-export {
-  MailboxCredentialMissingError,
-  mailboxDialOptions,
-  mailboxEndpointsFor,
-  type MailboxConnectionRow,
-} from './mailbox-connection-endpoints.js'
-
-export {
-  MailboxAccessError,
-  listReachableMailboxes,
-  markMailboxNeedsReauthorization,
-  openMailboxEndpoints,
-  resolveMailboxForToolCall,
-  type MailboxAccessErrorCode,
-  type ReachableMailbox,
-} from './mailbox-connection-access.js'
-
-export {
-  ConnectedMailPresentationError,
-  resolveConnectedMailPresentationAccess,
-  type ConnectedMailPresentationAccess,
-} from './connected-mail-presentation.js'
+export * from './mail.js'
 
 export * from './resource-shares.js'
 export * from './board-source-apply-activity.js'
@@ -317,36 +245,11 @@ export * from './task-set-items.js'
 export * from './task-set-processors.js'
 export * from './task-set-write.js'
 export * from './task-set-controls.js'
-export * from './comms-reply-settlement.js'
-export * from './comms-reply-recovery.js'
-export * from './comms-reply-admission.js'
-export * from './comms-team-membership.js'
-export * from './comms-attachment-queue.js'
 export * from './attachment-thumbnail-queue.js'
-export * from './comms-media-download.js'
 export * from './sms-provider-media.js'
-export * from './comms-reply-window.js'
-export * from './comms-mailbox-sync.js'
-export * from './comms-contact-names.js'
-export * from './comms-contact-identity.js'
-export * from './comms-endpoint-monitor.js'
-export * from './comms-meta-connect.js'
-export * from './comms-meta-connections.js'
-export * from './comms-meta-health.js'
-export * from './comms-meta-comment-intake.js'
-export * from './comms-meta-comment-reach.js'
-export * from './comms-meta-comment-reply.js'
+export * from './newsletter-send.js'
+export * from './newsletter-send-bounce.js'
 export * from './social-page-comment-install.js'
-export * from './comms-customer-picture.js'
-export * from './comms-meta-intake.js'
-export * from './comms-meta-receipts.js'
-export * from './comms-meta-seen.js'
-export * from './comms-delivery-receipts.js'
-export * from './comms-meta-reply.js'
-export * from './comms-channel-responder.js'
-export * from './comms-endpoint-agents.js'
-export * from './comms-endpoint-room.js'
-export * from './comms-automation-pause.js'
 export * from './task-set-documents.js'
 
 export * from './task-set-disclosure.js'
@@ -437,6 +340,7 @@ export * from './agent-store/checks/text-fold.js'
 
 export * from './goal-policy.js'
 export * from './goal-budget.js'
+export * from './run-invocation-ownership.js'
 export * from './goal-assignment.js'
 export * from './goal-service.js'
 export * from './goal-dispatch-events.js'
@@ -447,6 +351,7 @@ export * from './goal-resume.js'
 export * from './run-resume-core.js'
 
 export * from './run-continuation-context.js'
+export * from './run-trigger-lineage.js'
 
 export * from './board-source-remove.js'
 export * from './ticket-comment-display.js'
@@ -478,17 +383,32 @@ export * from './sms-provider-numbers.js'
 export * from './sms-provider-regulatory.js'
 export * from './sms-provider-messaging.js'
 export * from './sms-provider-webhook.js'
+export * from './voice-provider-calls.js'
+export * from './voice-provider-number.js'
 export * from './sms-provider-addresses.js'
 export * from './sms-domain.js'
 export * from './sms-legal-address.js'
 export * from './sms-number-acquisition.js'
 export * from './sms-payment-cancellation.js'
 export * from './sms-number-allocation.js'
+export * from './phone-voice-binding.js'
+export * from './phone-number-owner.js'
+export * from './phone-call-intent.js'
+export * from './phone-call-dispatch.js'
+export * from './phone-call-answer.js'
+export * from './phone-call-incoming.js'
 export * from './sms-number-lifecycle.js'
 export * from './sms-receipt-intake.js'
 export * from './sms-receipt-processing.js'
-export * from './comms-sms-reply.js'
-export * from './comms-sms-start.js'
+export * from './sms-routing-recovery.js'
+export * from './sms-number-readiness.js'
+export * from './sms-inbox-access.js'
+export * from './telephony-exports.js'
+export * from './comms-mailbox-start.js'
+export * from './sms-inbound-recovery.js'
+export * from './sms-inbox-recovery.js'
+export * from './sms-receipt-realtime.js'
+export * from './website-chat-support-template.js'
 export * from './sms-regulatory-requirements.js'
 export * from './sms-delivery-settlement.js'
 export * from './sms-application-drafts.js'
@@ -511,6 +431,7 @@ export * from './sms-regulatory-callback.js'
 export * from './sms-destination-permissions.js'
 export * from './sms-uoa-runtime.js'
 export * from './sms-prepaid.js'
+export * from './profile-verification-sms.js'
 export * from './sms-provider-lookup.js'
 export * from './sms-financial-recovery.js'
 export * from './sms-prepaid-retirement.js'
@@ -519,5 +440,56 @@ export * from './sms-agent-prepaid.js'
 export * from './private-mailbox-transfer.js'
 
 export { authorizeMailEvents } from './mail-event-authority.js'
-export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
-export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'
+
+export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
+export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
+
+
+export * from './personal-inference.js'
+export { readConnectedMailAttachment } from './connected-mail-attachments.js'
+
+export { mailAutomationSettings } from './mail-automation-settings.js'
+
+export { mailSyncSettings } from './mail-sync-settings.js'
+export * from './email-signature.js'
+export * from './email-signature-admin.js'
+export * from './email-signature-inline-images.js'
+export * from './mailbox-signature-settings.js'
+export * from './email-trigger-reply-consent.js'
+export * from './email-trigger-reply-authority.js'
+export * from './email-trigger-reply-dispatch-authority.js'
+export * from './email-trigger-reply.js'
+export { readClientsEmailTriggerSources, readEmailTriggerSetupOptions,
+  readOwnPersonalAssistantTriggerHolder } from './email-trigger-sources.js'
+export { configureEmailTrigger } from './email-trigger-setup.js'
+export { EmailTriggerSetupError } from './email-trigger-conflicts.js'
+export * from './public-form-challenges.js'
+export * from './public-form-installation.js'
+export * from './public-form-lists.js'
+export * from './public-form-rows.js'
+export * from './contact-form-fields.js'
+export * from './contact-forms.js'
+export * from './contact-form-intake.js'
+export * from './contact-form-submissions.js'
+export * from './live-person-display.js'
+
+export * from './private-mailbox-recipients.js'
+export * from './team-membership-snapshot.js'
+
+export * from './call-authority.js'
+export * from './call-action-source.js'
+
+export * from './team-member-disclosure.js'
+
+export * from './board-source-authority.js'
+export { boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority,
+  type BoardSourceResultAuthority } from './board-source-result-authority.js'
+export * from './board-source-connection-scope.js'
+
+export * from './private-sms-dispatch.js'
+export * from './personal-sms-scope.js'
+
+export * from './telephone-sms-admission.js'
+
+
+export * from './client-task-reminders.js'

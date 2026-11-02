@@ -93,8 +93,9 @@ type MiddleTruncateProps = {
 }
 
 /**
- * Measures the cell it is in and re-measures on resize. The element always
- * carries the *whole* name on `title` and `aria-label`, so nothing a person
+ * Fills the available cell and re-measures on resize. Its width must come
+ * from the layout, not the shortened text, so widening can restore the name.
+ * The element always carries the *whole* name on `title` and `aria-label`, so nothing a person
  * or a screen reader needs is ever only in the ellipsis.
  */
 export const MiddleTruncate = ({ className, text }: MiddleTruncateProps) => {
@@ -127,7 +128,7 @@ export const MiddleTruncate = ({ className, text }: MiddleTruncateProps) => {
   return (
     <span
       aria-label={text}
-      className={['block min-w-0 truncate', className ?? ''].filter(Boolean).join(' ')}
+      className={['block min-w-0 flex-1 truncate', className ?? ''].filter(Boolean).join(' ')}
       data-middle-truncate
       ref={ref}
       title={text}

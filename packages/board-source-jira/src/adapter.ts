@@ -1,16 +1,14 @@
+import { createJiraAuth } from './oauth.js'
 import { createHash } from 'node:crypto'
 
 import {
   type AssetStream,
   type BoardSourceAdapter,
-  type ConnectResult,
   type ConnectionContext,
   type ContainerDescription,
   type ContainerDescriptor,
-  type CredentialBundle,
   type NormalisedComment,
   type NormalisedItem,
-  type OAuthExchangeInput,
   type OutboundChange,
   type RemoteItemQuery,
   SourceContainerGoneError,
@@ -35,7 +33,6 @@ import {
   ISSUE_FIELDS,
   JIRA_ALLOWED_HOSTS,
   JIRA_API_HOST,
-  JIRA_AUTH_HOST,
   JIRA_SYNC_PAGE_SIZE,
   type JiraTransport,
   SYNC_FIELDS,
@@ -53,8 +50,6 @@ import { jiraSearchJql } from './search.js'
 import { parseJiraWebhook } from './webhook-parse.js'
 
 export { JIRA_ALLOWED_HOSTS, JIRA_API_HOST, JIRA_AUTH_HOST } from './http.js'
-
-const SCOPES = 'read:jira-work write:jira-work read:jira-user offline_access'
 
 export type JiraAdapterConfig = {
   clientId: string
@@ -95,99 +90,13 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
 
     assetHosts: JIRA_ASSET_HOSTS,
 
-    auth: {
-      oauth: {
-        buildAuthorizeUrl: ({ state, redirectUri }) => {
-          const url = new URL(`https://${JIRA_AUTH_HOST}/authorize`)
-          url.searchParams.set('audience', JIRA_API_HOST)
-          url.searchParams.set('client_id', config.clientId)
-          url.searchParams.set('scope', SCOPES)
-          url.searchParams.set('redirect_uri', redirectUri)
-          url.searchParams.set('state', state)
-          url.searchParams.set('response_type', 'code')
-          // Atlassian only issues a refresh token when consent is prompted.
-          url.searchParams.set('prompt', 'consent')
-          return url.toString()
-        },
-
-        exchange: async ({ code, redirectUri }: OAuthExchangeInput): Promise<ConnectResult> => {
-          const token = await http.json<{
-            access_token: string
-            refresh_token?: string
-            expires_in?: number
-            scope?: string
-          }>({
-            url: `https://${JIRA_AUTH_HOST}/oauth/token`,
-            method: 'POST',
-            allowedHosts: JIRA_ALLOWED_HOSTS,
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({
-              grant_type: 'authorization_code',
-              client_id: config.clientId,
-              client_secret: config.clientSecret,
-              code,
-              redirect_uri: redirectUri,
-            }),
-          })
-          const scopes = (token.scope ?? '').split(/\s+/).filter(Boolean)
-          const me = await http.json<{ account_id: string }>({
-            url: `https://${JIRA_API_HOST}/me`,
-            allowedHosts: JIRA_ALLOWED_HOSTS,
-            headers: { authorization: `Bearer ${token.access_token}` },
-          })
-          return {
-            externalAccountId: me.account_id,
-            // A 3LO token spans every site the person granted, so the tenant is not
-            // on the connection — each container carries its own `cloudId`.
-            externalTenantId: '',
-            credential: {
-              accessToken: token.access_token,
-              ...(token.refresh_token ? { refreshToken: token.refresh_token } : {}),
-              ...(token.expires_in
-                ? { expiresAt: new Date(Date.now() + token.expires_in * 1000).toISOString() }
-                : {}),
-              scopes,
-            },
-            grantedScopes: scopes,
-          }
-        },
-
-        refresh: async (credential: CredentialBundle): Promise<CredentialBundle> => {
-          if (!credential.refreshToken) return credential
-          const token = await http.json<{
-            access_token: string
-            refresh_token?: string
-            expires_in?: number
-          }>({
-            url: `https://${JIRA_AUTH_HOST}/oauth/token`,
-            method: 'POST',
-            allowedHosts: JIRA_ALLOWED_HOSTS,
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({
-              grant_type: 'refresh_token',
-              client_id: config.clientId,
-              client_secret: config.clientSecret,
-              refresh_token: credential.refreshToken,
-            }),
-          })
-          return {
-            accessToken: token.access_token,
-            // Atlassian rotates refresh tokens: keeping the old one would end the
-            // connection at the next refresh.
-            refreshToken: token.refresh_token ?? credential.refreshToken,
-            ...(token.expires_in
-              ? { expiresAt: new Date(Date.now() + token.expires_in * 1000).toISOString() }
-              : {}),
-            scopes: credential.scopes,
-          }
-        },
-      },
-    },
+    auth: createJiraAuth(config, http),
 
     listContainers: async (ctx: ConnectionContext): Promise<ContainerDescriptor[]> => {
       const sites = await http.json<{ id: string; name: string; url: string }[]>({
         url: `https://${JIRA_API_HOST}/oauth/token/accessible-resources`,
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
       const containers: ContainerDescriptor[] = []
@@ -197,6 +106,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
         }>({
           url: `${apiBase(site.id)}/project/search?maxResults=50`,
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
         })
         for (const project of projects.values ?? []) {
@@ -225,6 +135,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
         statuses = await http.json({
           url: `${apiBase(cloudId)}/project/${encodeURIComponent(projectKey)}/statuses`,
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
         })
       } catch {
@@ -250,6 +161,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       >({
         url: `${apiBase(cloudId)}/user/assignable/search?project=${encodeURIComponent(projectKey)}&maxResults=100`,
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       }).catch(() => [])
 
@@ -308,6 +220,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       }>({
         url: url.toString(),
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
 
@@ -350,6 +263,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       const page = await http.json<{ issues?: JiraIssue[] }>({
         url: url.toString(),
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
       const issues = await Promise.all(
@@ -373,6 +287,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       const page = await http.json<{ issues?: JiraIssue[] }>({
         url: url.toString(),
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
       return (page.issues ?? []).map((issue) => normaliseJiraIssue(issue, siteUrl))
@@ -391,6 +306,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
         url: `${apiBase(cloudId)}/webhook`,
         method: 'POST',
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
         body: JSON.stringify({
           url: callback.url,
@@ -443,6 +359,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
         }>({
           url: `${apiBase(cloudId)}/issue/${item.externalKey}/transitions`,
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
         })
         const transition = (available.transitions ?? []).find(
@@ -458,6 +375,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
           url: `${apiBase(cloudId)}/issue/${item.externalKey}/transitions`,
           method: 'POST',
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
           body: JSON.stringify({ transition: { id: transition.id } }),
         })
@@ -468,6 +386,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
           url: `${apiBase(cloudId)}/issue/${item.externalKey}/assignee`,
           method: 'PUT',
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
           body: JSON.stringify({ accountId: change.assigneeExternalUserId }),
         })
@@ -483,6 +402,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
           url: `${apiBase(cloudId)}/issue/${item.externalKey}`,
           method: 'PUT',
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
           body: JSON.stringify({ fields }),
         })
@@ -493,6 +413,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       const echo = await http.json<JiraIssue>({
         url: `${apiBase(cloudId)}/issue/${item.externalKey}?fields=${ISSUE_FIELDS}`,
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
       return normaliseJiraIssue(echo, siteUrl, cloudId)

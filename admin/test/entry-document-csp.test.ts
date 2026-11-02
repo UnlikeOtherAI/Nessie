@@ -16,6 +16,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { nginxDirectives, readNginxDocumentPolicy } from '../../packages/spreadsheet/test/support/nginx-document-policy.mjs'
 import { THEME_IDS } from '../src/lib/theme-storage.js'
 
 const adminRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -29,6 +30,91 @@ const adminConf = fs.readFileSync(
 )
 
 const scriptTags = [...entryDocument.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag)
+const documentLocations = [['/'], ['=', '/index.html'], ['~', '^/site-agent/embed/([0-9a-fA-F-]{36})$']]
+const documentPolicies = documentLocations.map((location) => readNginxDocumentPolicy(adminConf, location, {
+  upstream_http_x_nessie_frame_ancestor: '',
+}))
+const publicForm = readNginxDocumentPolicy(adminConf,
+  ['~', '^/(newsletter/subscribe|contact)/[0-9a-fA-F-]{36}$'])
+
+test('hosted public forms can load and submit to the API without relaxing signed-in pages', () => {
+  assert.deepEqual(publicForm.directives.get('script-src'),
+    ["'self'", "'wasm-unsafe-eval'", 'https://api.nessie.works'])
+  assert.deepEqual(publicForm.directives.get('form-action'), ["'self'", 'https://api.nessie.works'])
+  assert.deepEqual(publicForm.directives.get('worker-src'), ["'self'", 'blob:'])
+  assert.deepEqual(publicForm.directives.get('frame-ancestors'), ["'none'"])
+  assert.deepEqual(publicForm.headers.get('x-frame-options'), { value: 'DENY', always: true })
+  assert.equal(publicForm.headers.get('content-security-policy')?.always, true)
+  assert.deepEqual(nginxDirectives(publicForm.location, 'try_files'), [['/index.html', '=404']])
+  for (const [name, sources] of documentPolicies[0].directives) {
+    if (['script-src', 'form-action', 'frame-ancestors'].includes(name)) continue
+    assert.deepEqual(publicForm.directives.get(name), sources, `${name} drifted from the admin policy`)
+  }
+  assert.deepEqual(documentPolicies[0].directives.get('script-src'), ["'self'", "'wasm-unsafe-eval'"])
+  assert.deepEqual(documentPolicies[0].directives.get('form-action'), ["'self'"])
+  assert.equal(documentPolicies[0].directives.has('worker-src'), false)
+})
+
+test('frames admit only the canonical helper and announcement provider beside local previews', () => {
+  for (const policy of documentPolicies) {
+    assert.deepEqual(policy.directives.get('frame-src'), [
+      "'self'", 'blob:', 'https://nessie.works', 'https://www.youtube-nocookie.com',
+    ])
+  }
+})
+
+test('optional product counts permit only the two exact collector paths', () => {
+  for (const policy of documentPolicies) {
+    assert.deepEqual(policy.directives.get('connect-src').filter((value) => value.includes('unlikeotherai.com')), [
+      'https://unlikeotherai.com/_metrics/v1/collect/nessie',
+      'https://unlikeotherai.com/_metrics-qa/v1/collect/nessie',
+    ])
+  }
+})
+
+test('both ordinary admin document owners deny framing with enforcing always headers', () => {
+  for (const policy of documentPolicies.slice(0, 2)) {
+    assert.deepEqual(policy.headers.get('x-frame-options'), { value: 'DENY', always: true })
+    assert.equal(policy.headers.get('content-security-policy')?.always, true)
+    assert.deepEqual(policy.directives.get('frame-ancestors'), ["'none'"])
+  }
+})
+
+test('the embed document allows only the admitted parent and defaults to no ancestors', () => {
+  const embed = documentPolicies[2]
+  assert.equal(embed.headers.has('x-frame-options'), false)
+  assert.equal(embed.headers.get('content-security-policy')?.always, true)
+  assert.deepEqual(embed.directives.get('frame-ancestors'), ["'none'"])
+  assert.deepEqual(nginxDirectives(embed.location, 'auth_request'), [['/_site_agent_frame_policy']])
+  assert.deepEqual(nginxDirectives(embed.location, 'auth_request_set'), [
+    ['$site_agent_ancestor', '$upstream_http_x_nessie_frame_ancestor'],
+  ])
+  assert.deepEqual(nginxDirectives(embed.location, 'set'), [
+    ['$site_agent_public_id', '$1'], ['$site_agent_host_origin', '$arg_hostOrigin'],
+  ])
+  // Serve this file in the approved location; an internal redirect to
+  // = /index.html would reinstall the ordinary DENY headers.
+  assert.deepEqual(nginxDirectives(embed.location, 'try_files'), [['/index.html', '=404']])
+  for (const origin of ['https://nessie.works', 'https://acme.nessie.works',
+    'https://shop.example.test', 'https://replacement.example.test:8443']) {
+    const approved = readNginxDocumentPolicy(adminConf, documentLocations[2], {
+      upstream_http_x_nessie_frame_ancestor: origin,
+    })
+    assert.deepEqual(approved.directives.get('frame-ancestors'), [origin])
+  }
+  const subrequest = embed.server.children.find((node) => node.name === 'location'
+    && node.args.join(' ') === '= /_site_agent_frame_policy')
+  assert.ok(subrequest)
+  assert.deepEqual(nginxDirectives(subrequest, 'internal'), [[]])
+  assert.deepEqual(nginxDirectives(subrequest, 'set'), [['$site_agent_api', 'http://nessie-api:5554']])
+  assert.deepEqual(nginxDirectives(subrequest, 'proxy_pass'), [
+    ['$site_agent_api/api/site-agent/frame-policy/$site_agent_public_id?origin=$site_agent_host_origin'],
+  ])
+  assert.deepEqual(nginxDirectives(subrequest, 'proxy_pass_request_body'), [['off']])
+  assert.deepEqual(nginxDirectives(subrequest, 'proxy_set_header'), [
+    ['Content-Length', ''], ['Authorization', ''], ['Cookie', ''],
+  ])
+})
 
 test('the entry document carries no inline script for the CSP to refuse', () => {
   const inline = scriptTags.filter((tag) => !/\ssrc\s*=/.test(tag))
@@ -54,19 +140,13 @@ test('the pre-paint script is loaded same-origin, classic and blocking', () => {
 })
 
 test("the CSP still refuses inline script, which is why the file exists", () => {
-  const policy = /set\s+\$csp\s+"([^"]+)"/.exec(adminConf)
-  assert.ok(policy, 'admin-nginx.conf no longer defines the CSP as `set $csp "…"`')
-  const scriptSrc = policy[1]
-    .split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith('script-src'))
-  assert.ok(scriptSrc, 'the admin CSP has no script-src directive')
-  assert.doesNotMatch(
-    scriptSrc,
-    /'unsafe-inline'/,
-    "the admin `script-src` gained 'unsafe-inline' — the session-token origin that also " +
-      'renders email HTML is the last one that should have it',
-  )
+  for (const policy of documentPolicies) {
+    assert.deepEqual(policy.directives.get('script-src'), ["'self'", "'wasm-unsafe-eval'"],
+      'The document must allow same-origin scripts and WebAssembly compilation only; '
+        + 'inline JavaScript, nonces, hashes and general eval remain refused.')
+    assert.equal(policy.directives.has('script-src-elem'), false)
+    assert.equal(policy.directives.has('script-src-attr'), false)
+  }
 })
 
 test('the pre-paint script is revalidated, never heuristically cached', () => {
@@ -79,10 +159,10 @@ test('the pre-paint script is revalidated, never heuristically cached', () => {
 })
 
 test('the PDF module worker is served as JavaScript under nosniff', () => {
-  // The ordinary /assets/ location uses nginx's MIME table, which has no .mjs
+  // The ordinary /admin-assets/ location uses nginx's MIME table, which has no .mjs
   // entry. An octet-stream response passes build checks but Safari refuses to
   // start the worker, so the whole PDF preview fails after deployment.
-  const location = /location\s+~\s+\^\/assets\/\.\*\\\.mjs\$\s*\{\s*types\s*\{([^}]+)\}/
+  const location = /location\s+~\s+\^\/admin-assets\/\.\*\\\.mjs\$\s*\{\s*types\s*\{([^}]+)\}/
     .exec(adminConf)
   assert.ok(location, 'admin-nginx.conf must handle fingerprinted .mjs assets')
   assert.match(location[1], /text\/javascript\s+mjs\s*;/)

@@ -75,7 +75,7 @@ export const seed = async (prisma: PrismaClient, writeMode: BoardSourceWriteMode
   } })
   const connection = await prisma.boardSourceConnection.create({
     data: {
-      organizationId: organization.id,
+      organizationId: organization.id, selectedTeamId: team.id,
       ownerUserId: user.id,
       provider: 'linear',
       externalAccountId: `acct-${suffix}`,
@@ -100,7 +100,8 @@ export const seed = async (prisma: PrismaClient, writeMode: BoardSourceWriteMode
     projectId: project.id,
     sourceId: source.id,
     connectionId: connection.id,
-    userId: user.id, teamId: team.id, agentId: agent.id, tenantKey: connection.externalTenantId,
+    userId: user.id, teamId: team.id, agentId: agent.id, tenantKey: JSON.stringify([connection.id,
+      connection.externalTenantId]),
   }
 }
 

@@ -35,7 +35,6 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   })
   await prisma.agentBinding.deleteMany({ where: { agentId: s.agentId } })
   await prisma.agent.update({ where: { id: s.agentId }, data: { visibility: 'private', ownerUserId: s.editorId } })
-  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.editorId } })
   await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
   const home = await prisma.project.create({ data: { organizationId: s.organizationId, teamId: s.teamId, name: 'Home' } })
   await prisma.team.update({ where: { id: s.teamId }, data: { projectId: home.id } })
@@ -57,7 +56,10 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   await assert.rejects(prisma.$transaction(tx => resolveTicketChangedTrigger(tx, {
     ...input, config: { ...input.config, pickup: { columnIds: [s.columns.inProgress] } },
   })))
-  await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: resolved })
+  const original = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  const authorizerOrigin = (original.config as Record<string, unknown>)['authorizerOrigin']
+  await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { ...resolved,
+    config: { ...(resolved.config as Record<string, unknown>), authorizerOrigin } } })
   const task = await newTask(prisma, s, { detail: 'Project-owned ticket details.' })
   const unrelated = await newTask(prisma, s, { title: 'Unrelated ticket' })
   const assignment = await assignProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId,
@@ -140,6 +142,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.match((await runTicketMoveTool(context, { ticketId: task.id, columnId: s.columns.inProgress })).outputPreview,
     /Moved ticket/)
   await prisma.projectMember.create({ data: { projectId: s.projectId, userId: s.outsiderId } })
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId } })
   const ownLabel = await prisma.taskLabel.create({ data: { organizationId: s.organizationId,
     projectId: s.projectId, boardId: s.boardId, name: 'Assigned-board label', normalizedName: 'assigned-board label' } })
   const siblingLabel = await prisma.taskLabel.create({ data: { organizationId: s.organizationId,
@@ -151,7 +154,11 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.ok(!labels.outputPreview.includes(otherBoard.id))
   assert.ok(!labels.outputPreview.includes('tickets='))
   await assert.rejects(runTicketLabelsReadTool(context, { boardId: otherBoard.id }))
-  context.consumedSources?.add({ scopeType: 'agent', scopeId: s.agentId })
+  const privateResearch = await prisma.agent.create({ data: {
+    organizationId: s.organizationId, teamId: s.teamId, ownerUserId: s.editorId,
+    name: 'Private research', visibility: 'private',
+  } })
+  context.consumedSources?.add({ scopeType: 'agent', scopeId: privateResearch.id })
   await assert.rejects(runTicketCommentAddTool(context, { ticketId: task.id, body: 'Private process text' }))
   assert.equal(await prisma.taskComment.count({ where: { taskId: task.id } }), 0)
   const authorityInput = { organizationId: s.organizationId, agentId: s.agentId, runId: run.id,
@@ -175,7 +182,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const source = RunExecuteJobPayloadSchema.parse(job.payload)
   const checkpoint = (runId: string, taskId: string) => persistRunCheckpoint(prisma, {
     agentId: s.agentId, organizationId: s.organizationId, runId, taskId, threadId: work.threadId,
-    basis: [{ scopeType: 'project', scopeId: s.projectId }, { scopeType: 'agent', scopeId: s.agentId }],
+    basis: [{ scopeType: 'project', scopeId: s.projectId }, { scopeType: 'agent', scopeId: privateResearch.id }],
     disclosureSources: [], generation: 1, note: 'Private working notes', reason: 'token_limit',
     rootMessageId: null, sources: [],
   })

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ModelTier } from '../../../facades/inference-models/model-tiers'
 import { CostMeter } from './CostMeter'
 import { findTier, tierName } from './tier-copy'
+import { PersonalPlanUsage } from '../local-inference/PersonalPlanUsage'
 
 type ModelTierLabelProps = {
   /** The model's own name, shown as it is when it is not one of the choices. */
@@ -27,6 +28,7 @@ export const ModelTierLabel = ({
   tiers,
 }: ModelTierLabelProps) => {
   const { t } = useTranslation('modelTiers')
+  if (provider === 'executor/chatgpt') return <PersonalPlanUsage />
   const tier = tiers ? findTier(tiers, { model, provider }) : null
   if (!tier) return <>{displayName}</>
   return (

@@ -318,8 +318,8 @@ WebSocket relay only if still needed.
 
 - Focused tests in each owned package through Turbo on Minis with
   `DATABASE_URL` exported; a red-then-green proof for each behavioural change
-  (a claim follows the notification with no sleep; `attempt_available` reaches
-  the host within 100 ms and a sibling host does not claim; the review's first message list equals the
+  (a claim follows the notification with no sleep; `attempt_available` starts a
+  claim with every timer held still and a sibling host does not claim; the review's first message list equals the
   main call's; a second `capability_use` continues the same transcript).
 - Product path on the Minis local stack with the worktree's executor and the
   Strata endpoint forwarded from Maxis, exactly as the 2026-10-11 reliability

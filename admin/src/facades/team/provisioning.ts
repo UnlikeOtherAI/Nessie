@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { useTeamSwitchNavigation } from './navigation'
+import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { teamProvisioningKeys } from './keys'
 import { createApiClient } from '../../lib/api-client'
-import { classifyTeamSwitchFailure } from '../../lib/team-switch-failure'
+import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -127,7 +127,10 @@ const useProvisionAndSwitch = (path: string) => {
         await switchUoaTeam(target)
       } catch (error) {
         const providerId = me?.auth.providerId
-        if (classifyTeamSwitchFailure(error) !== 'reauthorize' || !providerId) throw error
+        const sourceUserId = me?.user.id
+        if (
+          classifyTeamSwitchFailure(error) !== 'reauthorize' || !providerId || !sourceUserId
+        ) throw error
         // UOA kept the current session and asked for target-bound
         // authorization; this leaves the page, so nothing below it runs. The
         // region is therefore still unset, which is what
@@ -135,6 +138,7 @@ const useProvisionAndSwitch = (path: string) => {
         // Credits and billing, which asks for the region and says why.
         await startTeamSwitchReauthorization({
           providerId,
+          sourceUserId,
           ...(region === undefined ? {} : { successPath: BILLING_REGION_UNSET_PATH }),
           targetTeam: target,
           theme: signInTheme,
@@ -149,7 +153,7 @@ const useProvisionAndSwitch = (path: string) => {
       const regionUnset = region !== undefined && !await postBillingRegion(
         createApiClient(readCurrentToken()), region).then(() => true, () => false)
       // The new team may have an address of its own, and on a tenant host the
-      // current one is certainly wrong (facades/team/navigation.ts).
+      // current one is certainly wrong (providers/useTeamSwitchNavigation.ts).
       await landInTeam(created.externalTeamId, regionUnset ? BILLING_REGION_UNSET_PATH : undefined)
       return created
     },

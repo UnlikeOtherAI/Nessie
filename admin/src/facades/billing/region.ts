@@ -25,12 +25,12 @@ export const billingRegionKey = (scope: { userId: string; organisationId: string
  * The organisation's billing region, as UOA states it: chosen or not, what it suggests, and whether this person
  * may choose. Keyed by the billing capability scope, like every other UOA billing read.
  */
-export const useBillingRegion = () => {
+export const useBillingRegion = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const api = useApiClient()
   const capability = useUoaBillingCapability()
   const scope = capability.data?.scope
   return useQuery<BillingRegionViewV1>({
-    enabled: scope !== undefined,
+    enabled: enabled && scope !== undefined,
     queryKey: billingRegionKey(scope),
     queryFn: () => api.get('/api/billing/region'),
     retry: false, staleTime: 0,

@@ -1,23 +1,28 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { downloadAuthedPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { EmptyState } from '../../shared/EmptyState'
 import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
 import { PdfPreview } from '../../shared/PdfPreview'
-import { MessageMarkdown } from '../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
-import { isMarkdownFilename, isSpreadsheetSourceFilename, isZipFilename, previewKindForFilename } from '../../shared/file-icons'
+import { isArchiveFilename, isMarkdownFilename, isSpreadsheetSourceFilename, previewKindForFilename } from '../../shared/file-icons'
 import { KnowledgePane } from './KnowledgePane'
 import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
-import { ZipContents } from './ZipContents'
+import { ArchiveContentsDialog } from './ArchiveContentsDialog'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
+import { HtmlFileViewer } from './HtmlFileViewer'
+import { useKnowledge } from './KnowledgeProvider'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
+import { classifyUpload } from '@nessie/schemas'
+import { useDocumentContentController } from '../../../facades/knowledge/document-content'
+import { ReadableFilePagination, ReadableFilePreview } from './ReadableFilePreview'
 
 // Which filenames can become a workbook is `file-icons.ts`'s answer, because
 // the Finder's file-row menu asks the same question and two spellings of it
@@ -26,6 +31,8 @@ export { isSpreadsheetSourceFilename }
 
 type FileNodeViewerProps = {
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   page: KnowledgePageRecord
   // On a phone the team owns the doorway through the local-back
   // registry and passes no onBack; wider layouts keep the pane's own Back.
@@ -37,34 +44,47 @@ type FileNodeViewerProps = {
    * still download the bytes they uploaded.
    */
   onOpenAsSpreadsheet?: () => void
-  onSaveMarkdown?: (markdown: string, baseVersionId: string) => Promise<void>
+  onSaveHtml?: (html: string, baseVersionId: string) => Promise<void>
+  /** One autosave of the Markdown editor; `version` seals the sitting. Resolves to the version written. */
+  onSaveMarkdown?: (markdown: string, baseVersionId: string, version: boolean) => Promise<{ id: string }>
   onUploadVersion: () => void
 }
 
 export const FileNodeViewer = ({
   canWrite,
+  hideNavigation = false,
   page,
+  screen = false,
   onBack,
   onOpenAsSpreadsheet,
   onOpenHistory,
   onSaveMarkdown,
+  onSaveHtml,
   onUploadVersion,
 }: FileNodeViewerProps) => {
   const { t } = useTranslation('knowledgeContent')
-  const navigate = useNavigate()
+  const { openPageDeepLink, pages } = useKnowledge()
+  const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const version = page.latestVersion
   const titlePreviewKind = previewKindForFilename(page.title)
   // A verified canonical projection is authoritative even after the display
   // title is renamed to another extension (or has no extension).
   const previewKind = version?.sourceContentHash ? 'text' : titlePreviewKind
+  const documentKind = classifyUpload(page.title, 'application/octet-stream')
+  const documentPreview = !version?.sourceContentHash && (documentKind === 'docx' || documentKind === 'document'
+    || previewKind === null && !isArchiveFilename(page.title))
+  const readableFile = useDocumentContentController(page.id, version?.id, documentPreview)
   // A `.md` file node is a document that happens to be stored as a file — a
   // streamed document saves exactly this way — so it renders as markdown
   // through the message renderer (not TipTap, which owns *editing* documents).
   // Remote images are never fetched: the bytes may be model-authored.
   const markdownPreview = previewKind === 'text'
     && (Boolean(version?.sourceContentHash) || isMarkdownFilename(page.title))
+  const htmlPreview = /\.html?$/i.test(page.title) && !version?.sourceContentHash
+  const [htmlPreviewOpen, setHtmlPreviewOpen] = useState(false)
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
+  const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
   const [markdownEditorBaseVersionId, setMarkdownEditorBaseVersionId] = useState<string | null>(null)
   // Pin the PDF preview blob's MIME to application/pdf so a file with an
@@ -89,7 +109,26 @@ export const FileNodeViewer = ({
     // scripts, so they keep the server's media type for correct codec selection.
     previewMime,
   )
+  const unavailablePreview = (
+    <EmptyState action={
+      <button className="admin-button admin-button-secondary admin-button-compact"
+        onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)} type="button">
+        {t('downloadToView')}
+      </button>
+    }>{t('noInlinePreview')}</EmptyState>
+  )
   const detailActions: PageHeaderAction[] = [
+    ...(htmlPreview && downloadPath
+      ? [{
+          compact: true,
+          icon: 'eye',
+          id: 'preview-html',
+          label: t('htmlPreview'),
+          onSelect: () => setHtmlPreviewOpen(true),
+          priority: 115,
+          title: t('htmlPreview'),
+        } satisfies PageHeaderAction]
+      : []),
     ...(canWrite
       ? [{
           icon: 'paperclip',
@@ -176,12 +215,23 @@ export const FileNodeViewer = ({
 
   return (
     <KnowledgePane
+      footer={documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
+      hideNavigation={hideNavigation}
       onBack={onBack}
+      screen={screen}
       title={page.title}
     >
       <>
+        {/* A PDF is read, not glanced at: it takes the whole pane rather than
+            a 70vh box inside a scrolling page, so on a phone the document is
+            the screen and on a desktop it is the window's height. */}
+        {previewKind === 'pdf' && previewUrl && version?.attachmentId ? (
+          <div className="flex h-full min-h-0 flex-col px-[var(--page-gutter)] pb-2 pt-2">
+            <PdfPreview title={page.title} url={previewUrl} />
+          </div>
+        ) : (
         <div className="mx-auto my-8 w-full max-w-4xl px-4">
         {version ? (
           <p className="mb-4 text-xs text-[color:var(--tx3)]">{t('versionNumber', { number: version.versionNumber })}</p>
@@ -190,16 +240,14 @@ export const FileNodeViewer = ({
         <div className="mt-6">
           {!version?.attachmentId ? (
             <EmptyState>{t('fileNoContent')}</EmptyState>
+          ) : documentPreview ? (
+            <ReadableFilePreview controller={readableFile} fallback={unavailablePreview} />
           ) : previewKind === 'image' && previewUrl ? (
             <img
               alt={page.title}
               className="mx-auto max-h-[70vh] rounded-lg border border-[color:var(--sep)] object-contain"
               src={previewUrl}
             />
-          ) : previewKind === 'pdf' && previewUrl ? (
-            <div className="h-[70vh] w-full overflow-hidden rounded-lg border border-[color:var(--sep)] bg-[var(--surface-inverse)]">
-              <PdfPreview title={page.title} url={previewUrl} />
-            </div>
           ) : previewKind === 'video' && previewUrl ? (
             <video
               className="mx-auto max-h-[70vh] w-full rounded-lg border border-[color:var(--sep)] bg-[var(--scrim-strong)]"
@@ -214,6 +262,17 @@ export const FileNodeViewer = ({
                 {t('audioUnavailable')}
               </audio>
             </div>
+          ) : htmlPreview && downloadPath && onSaveHtml ? (
+            <HtmlFileViewer
+              canWrite={canWrite}
+              downloadPath={downloadPath}
+              onClosePreview={() => setHtmlPreviewOpen(false)}
+              onSave={onSaveHtml}
+              page={page}
+              pages={pages}
+              previewOpen={htmlPreviewOpen}
+              token={token}
+            />
           ) : markdownPreview && downloadPath ? (
             <RetryableTextFilePreview
               downloadPath={downloadPath}
@@ -245,8 +304,10 @@ export const FileNodeViewer = ({
               )}
               token={token}
             />
-          ) : isZipFilename(page.title) && version ? (
-            <ZipContents pageId={page.id} versionId={version.id} />
+          ) : isArchiveFilename(page.title) && version ? (
+            <button className="admin-button admin-button-secondary" onClick={() => setArchiveOpen(true)} type="button">
+              {t('viewArchiveContents')}
+            </button>
           ) : (previewKind === 'image' ||
               previewKind === 'pdf' ||
               previewKind === 'video' ||
@@ -258,23 +319,12 @@ export const FileNodeViewer = ({
             // in-flight load — see the knowledge content-kit migration report.
             <p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('loadingPreview')}</p>
           ) : (
-            <EmptyState
-              action={
-                <button
-                  className="admin-button admin-button-secondary admin-button-compact"
-                  onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)}
-                  type="button"
-                >
-                  {t('downloadToView')}
-                </button>
-              }
-            >
-              {t('noInlinePreview')}
-            </EmptyState>
+            unavailablePreview
           )}
         </div>
 
         </div>
+        )}
         <div className="mx-auto w-full max-w-4xl px-4">
         <AttachmentsDrawer
           canWrite={canWrite}
@@ -292,15 +342,20 @@ export const FileNodeViewer = ({
       {markdownEditorOpen && markdownEditorBaseVersionId && onSaveMarkdown ? (
         <MarkdownFileEditorDialog
           baseVersionId={markdownEditorBaseVersionId}
-          downloadPath={versionDownloadPath(page.id, markdownEditorBaseVersionId)}
           filename={page.title}
           onClose={() => {
             setMarkdownEditorOpen(false)
             setMarkdownEditorBaseVersionId(null)
           }}
           onSave={onSaveMarkdown}
+          pageId={page.id}
           token={token}
         />
+      ) : null}
+      {archiveOpen && version ? (
+        <ArchiveContentsDialog canWrite={canWrite} onClose={() => setArchiveOpen(false)} open
+          onExtracted={(folderId) => openPageDeepLink({ pageId: folderId, spaceId: page.spaceId })}
+          pageId={page.id} spaceId={page.spaceId} title={page.title} versionId={version.id} />
       ) : null}
     </KnowledgePane>
   )

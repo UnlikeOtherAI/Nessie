@@ -23,14 +23,12 @@
   "loadingWorkflow": "Načítání workflow",
   "staleWorkflow": "Toto workflow mezitím uložil někdo jiný. Vaše plátno zůstalo zachováno.",
   "savedWorkflow": "Workflow uloženo",
-  "autoSave": "Automatické ukládání",
   "testRun": "Testovací běh",
   "running": "Spouštění…",
   "starting": "Zahajování…",
   "takeTheirs": "Použít jejich verzi",
   "keepMine": "Ponechat moji verzi",
   "saving": "Ukládání…",
-  "save": "Uložit",
   "workflowDesignerAria": "Návrhář workflow",
   "noFailedRuns": "Žádné neúspěšné běhy — vše funguje.",
   "failedRunsError": "Neúspěšné běhy se nepodařilo načíst.",
@@ -335,5 +333,7 @@
     "stopsOn": "Končí při: {{outcomes}}",
     "bandUpTo": "do {{value}}",
     "addStepAfterOutcome": "Přidat krok za „{{node}}“: {{outcome}}"
-  }
+  },
+  "createWorkflow": "Vytvořit workflow",
+  "creating": "Vytváření…"
 }

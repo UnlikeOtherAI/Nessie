@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, type PropsWithChildren } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import {
   useMessageNotifications,
   type NotificationToastInput,
@@ -21,7 +22,7 @@ import { useFocusMode } from '../providers/FocusModeProvider'
  * producer, so other surfaces can share the same corner viewport.
  */
 export const MessageNotificationBridge = ({ children }: PropsWithChildren) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const { focusModeEnabled } = useFocusMode()
 

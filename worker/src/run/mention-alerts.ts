@@ -1,9 +1,11 @@
+import { readWorkerMentionPeople } from './mention-people.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   createMentionUserAlerts,
   followReplyThread,
-  listOpenChannelMentionCandidates,
-  mergeMentionCandidates,
   resolveMessageMentions,
   type PgRealtimeTransport,
 } from '@nessie/runtime'
@@ -26,11 +28,14 @@ import {
  */
 type AlertDeps = {
   prisma: PrismaClient
+  personDisplays?: LivePersonDisplayResolver
+  uoaAssuranceResolver?: UoaAssuranceResolver
   realtimeTransport: Pick<PgRealtimeTransport, 'publishWs'>
 }
 
 type AlertTarget = {
   organizationId: string
+  actorContext?: AuthorizedActionContext
   channelId: string
   threadId: string
   messageId: string
@@ -140,30 +145,8 @@ export const createMessageMentionAlerts = async (
     // The same audience a person's send resolves against: members, plus every
     // active organisation member in an open channel. A non-member of a private
     // channel is never addressed, so they get no alert and no follow.
-    const [members, channel] = await Promise.all([
-      deps.prisma.channelMember.findMany({
-        where: { channelId: input.channelId },
-        select: { user: { select: { id: true, displayName: true } } },
-      }),
-      deps.prisma.channel.findUnique({
-        where: { id: input.channelId },
-        select: { systemChannelType: true, type: true, visibility: true },
-      }),
-    ])
-    const openCandidates = channel
-      ? await listOpenChannelMentionCandidates(deps.prisma, {
-        ...channel,
-        organizationId: input.organizationId,
-      })
-      : []
     mentionedUserIds = resolveMessageMentions(input.content, {
-      members: mergeMentionCandidates(
-        members.map((member) => ({
-          userId: member.user.id,
-          displayName: member.user.displayName,
-        })),
-        openCandidates,
-      ),
+      members: await readWorkerMentionPeople(deps, input),
     }).userIds
   } catch (error) {
     if (input.durableEventKey) throw error

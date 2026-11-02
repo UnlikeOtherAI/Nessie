@@ -3,6 +3,7 @@ import {
   useArchiveKnowledgePage,
   useCreateKnowledgePage,
   useCreateKnowledgeSpace,
+  useRecoverKnowledgePageCreation,
   usePublishKnowledgePage,
   useRestoreKnowledgeVersion,
   useUpdateKnowledgePage,
@@ -13,6 +14,9 @@ import {
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
 import type { KnowledgeNavigation } from './useKnowledgeNavigation'
+import type { PageSaveAttempt } from './page-save-attempt'
+import { scopedContentStorageKey } from '../../../lib/team-content-context'
+import { removeStored } from '../../../lib/draft-storage'
 
 type UseKnowledgeMutationsInput = {
   navigation: KnowledgeNavigation
@@ -48,7 +52,6 @@ export const useKnowledgeMutations = ({
     selectedSpaceId,
     selectSpace,
     setEditor,
-    setSpaceSettingsOpen,
   } = navigation
 
   const createSpaceMutation = useCreateKnowledgeSpace()
@@ -58,6 +61,7 @@ export const useKnowledgeMutations = ({
   const publishPageMutation = usePublishKnowledgePage()
   const archivePageMutation = useArchiveKnowledgePage()
   const restoreVersionMutation = useRestoreKnowledgeVersion()
+  const recoverCreationMutation = useRecoverKnowledgePageCreation(selectedSpaceId)
 
   const createSpace = useCallback(async (
     name: string,
@@ -85,20 +89,30 @@ export const useKnowledgeMutations = ({
     input: Omit<UpdateSpaceInput, 'spaceId'>,
   ): Promise<void> => {
     if (!selectedSpaceId) return
+    // Each setting saves on its own; the dialog stays open until it is closed.
     await updateSpaceMutation.mutateAsync({ spaceId: selectedSpaceId, ...input })
-    setSpaceSettingsOpen(false)
-  }, [selectedSpaceId, setSpaceSettingsOpen, updateSpaceMutation])
+  }, [selectedSpaceId, updateSpaceMutation])
 
-  const savePage = useCallback(async (input: SavePageInput, publish = false): Promise<void> => {
+  const savePage = useCallback(async (
+    input: SavePageInput, publish = false, attempt?: PageSaveAttempt,
+  ): Promise<void> => {
     const editor = readEditor()
+    attempt?.bindEditorOwner(() => readEditor() === editor)
+    const completeEditor = () => readEditor() === editor && (attempt?.completeDraft() ?? true)
     if (editor?.mode === 'edit') {
       await updatePageMutation.mutateAsync({ ...input, pageId: editor.page.id })
-      setEditor(null)
+      if (completeEditor()) setEditor(null)
       return
     }
 
-    const created = await createPageMutation.mutateAsync(input)
-    if (publish) await publishPageMutation.mutateAsync({ pageId: created.id })
+    if (!editor) return
+    if (!attempt?.creation) throw new Error('Document creation requires its durable recovery reference')
+    const created = await recoverCreationMutation.mutateAsync({
+      recovery: attempt.creation, values: input, publish,
+    })
+    if (!completeEditor()) return
+    const key = scopedContentStorageKey(`knowledge-page-creation:${attempt.creation.key}`)
+    if (key) removeStored(key)
     const parentPageId = input.parentPageId ?? null
     if (parentPageId) {
       const parentPath: string[] = []
@@ -115,11 +129,10 @@ export const useKnowledgeMutations = ({
     }
     setEditor(null)
   }, [
-    createPageMutation,
     pagesById,
     openPagePath,
-    publishPageMutation,
     readEditor,
+    recoverCreationMutation,
     setEditor,
     updatePageMutation,
   ])
@@ -141,8 +154,8 @@ export const useKnowledgeMutations = ({
   // Publish and restore are fire-and-forget from their menu items, so they run
   // through `mutate`: the failure lands on the mutation's own error state
   // instead of becoming an unhandled rejection nothing in the tree can see.
-  const publishPage = useCallback((pageId: string): void => {
-    publishPageMutation.mutate({ pageId })
+  const publishPage = useCallback((pageId: string, expectedVersionId: string): void => {
+    publishPageMutation.mutate({ pageId, expectedVersionId })
   }, [publishPageMutation])
 
   const restoreVersion = useCallback((input: { pageId: string; versionId: string }): void => {
@@ -175,9 +188,9 @@ export const useKnowledgeMutations = ({
     restorePending: restoreVersionMutation.isPending,
     restoreVersion,
     savePage,
-    savePending: createPageMutation.isPending || updatePageMutation.isPending || publishPageMutation.isPending,
+    savePending: createPageMutation.isPending || updatePageMutation.isPending || publishPageMutation.isPending
+      || recoverCreationMutation.isPending,
     updateSpace,
-    updateSpacePending: updateSpaceMutation.isPending,
   }), [
     archivePage,
     archivePageMutation.isPending,
@@ -188,10 +201,10 @@ export const useKnowledgeMutations = ({
     publishPage,
     publishPageMutation.isPending,
     restoreVersion,
+    recoverCreationMutation.isPending,
     restoreVersionMutation.isPending,
     savePage,
     updatePageMutation.isPending,
     updateSpace,
-    updateSpaceMutation.isPending,
   ])
 }

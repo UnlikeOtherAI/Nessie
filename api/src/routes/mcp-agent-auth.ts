@@ -4,8 +4,10 @@ import { AgentAccessScope } from '@prisma/client'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveAdminOrigin } from './mcp/oauth.js'
+import { connectionTeamNames } from '../services/mcp-agent/agent-teams.js'
+import { decideAgentAuthorization } from '../services/mcp-agent/authorization-decision.js'
+import { resolveAgentApprovalTenant } from './mcp-agent-approval.js'
 import {
-  decideDeviceAuthorization,
   loadPendingAuthorization,
   normalizeUserCode,
   redeemDeviceAuthorization,
@@ -16,9 +18,9 @@ import {
   AGENT_CREDENTIAL_TTL_MS,
   revokeAgentAccessCredential,
 } from '../services/mcp-agent/agent-credential.js'
-import { loadLedgerIdentitySettings, resolveScopedSetting } from '@nessie/runtime'
-import { AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, isAdminActor } from '@nessie/schemas'
+import { isAdminActor } from '@nessie/schemas'
 import type { RouteDeps } from './types.js'
+import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 
 /**
  * Pairing an agent with a person's account (RFC 8628), and managing what that
@@ -30,10 +32,6 @@ import type { RouteDeps } from './types.js'
  * signed-in human approves the request through the approval routes below, which
  * are ordinary authenticated routes.
  */
-
-// Read once at startup, exactly as the runtime signer is: whether this
-// deployment signs Ledger calls is never a per-request decision.
-const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
 const ScopeSchema = z.nativeEnum(AgentAccessScope)
 
@@ -109,7 +107,8 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       const result = await redeemDeviceAuthorization(prisma, {
         deviceCode: body.deviceCode,
         ...(body.label === undefined ? {} : { label: body.label }),
-      })
+      }, (organizationId, identity) => authorizeUoaRequest(organizationId, identity,
+        { assuranceResolver: deps.uoaAssuranceResolver }))
 
       if (result.kind === 'issued') {
         return reply.code(201).send({
@@ -157,13 +156,20 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
+    const proofId = actorContext.actionContext.uoaIdentity?.assuranceCredentialId
+    const proof = proofId ? await prisma.uoaAssuranceCredential.findUnique({ where: { id: proofId },
+      select: { expiresAt: true, revokedAt: true } }) : null
+    if (proofId && (!proof || proof.revokedAt || proof.expiresAt.getTime() <= Date.now())) {
+      return sendApiError(reply, 403, 'UOA_REAUTH_REQUIRED', 'Sign in again to approve this agent.')
+    }
     return createApiResponse({
       clientName: pending.clientName,
       // What the person is actually agreeing to, in the only unit that means
       // anything to them: a date. The TTL lives on the server, so a surface
       // that wants to say "until 7 December" should be told, not left to
       // hardcode ninety days and drift the day that changes.
-      credentialExpiresAt: new Date(Date.now() + AGENT_CREDENTIAL_TTL_MS).toISOString(),
+      credentialExpiresAt: new Date(Math.min(Date.now() + AGENT_CREDENTIAL_TTL_MS,
+        proof?.expiresAt.getTime() ?? Number.POSITIVE_INFINITY)).toISOString(),
       requestedScopes: pending.requestedScopes,
     })
   })
@@ -186,96 +192,20 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
-    // One team, decided once.
-    //
-    // The tenant's team and the action context's are not always both present,
-    // and reading the setting from one while minting the credential against the
-    // other is a bypass: a team that locked pairing off would be skipped by the
-    // resolve and then be the team the credential is scoped to.
-    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null
-    const projectId = actorContext.tenant.projectId
-
-    // Is pairing allowed for this person at all?
-    //
-    // Checked on approval rather than at the start of the flow on purpose: the
-    // organisation's answer depends on who is approving, and nobody is signed
-    // in when an agent starts a device request. Refusing here is also the only
-    // refusal that matters — a pairing request that is never approved mints
-    // nothing.
-    if (body.approve) {
-      const pairing = await resolveScopedSetting(
-        prisma,
-        {
-          organizationId: actorContext.tenant.organizationId,
-          teamId,
-          userId: actorContext.actor.actorId,
-        },
-        AGENT_PAIRING_SETTING_KEY,
-      )
-      if (!agentPairingAllowed(pairing.value)) {
-        sendApiError(
-          reply,
-          403,
-          'AGENT_PAIRING_DISABLED',
-          pairing.lockedAtScope === 'organization'
-            ? 'Pairing outside agents is turned off for this organisation.'
-            : pairing.lockedAtScope === 'team'
-              ? 'Pairing outside agents is turned off for your team.'
-              : 'Pairing outside agents is turned off for your account.',
-        )
-        return reply
-      }
-    }
-
-    // A team is required, not optional.
-    //
-    // Attribution here is scoped by project AND team — the knowledge indexer
-    // refuses a version whose origin carries no team, so a credential minted
-    // without one can read documents but fails the moment it writes any. The
-    // same requirement the scheduled-trigger route already states, and for the
-    // same reason: refuse now, while there is somebody to tell, rather than at
-    // every use.
-    if (body.approve && (!teamId || !projectId)) {
-      sendApiError(
-        reply,
-        400,
-        'AGENT_ACCESS_TEAM_REQUIRED',
-        'Pairing an agent needs an active project and team. Pick one, then approve again.',
-      )
-      return reply
-    }
-
     // The credential will act as this person, in this tenant. Taking the scope
     // from their live session rather than anything the agent proposed is what
     // stops an agent naming a workspace its human cannot reach.
-    // A signing deployment cannot let an agent write documents without an
-    // identity to sign the indexing that follows: the tool would report success
-    // and the embedding would fail later, in the background, where nobody is
-    // looking. Refuse now, while there is somebody to tell — the same refusal
-    // the scheduled-trigger create route makes, for the same reason.
-    const writesDocuments =
-      body.approve && (body.scopes ?? []).some((scope) => scope.startsWith('documents_'))
-    if (
-      writesDocuments
-      && ledgerSigningConfigured
-      && !actorContext.actionContext.uoaIdentity
-    ) {
-      sendApiError(
-        reply,
-        400,
-        'AGENT_ACCESS_UOA_IDENTITY_REQUIRED',
-        'Granting document access needs an UnlikeOtherAI SSO session. Sign in through SSO and approve again.',
-      )
-      return reply
-    }
+    const tenant = await resolveAgentApprovalTenant(deps, actorContext, body, reply)
+    if (!tenant) return reply
 
-    const outcome = await decideDeviceAuthorization(prisma, {
+    const outcome = await decideAgentAuthorization(prisma, {
       approve: body.approve,
       approvedScopes: body.scopes ?? [],
+      grant: 'device_code',
       organizationId: actorContext.tenant.organizationId,
-      projectId: projectId ?? '',
+      projectId: tenant.projectId,
       requestId: pending.id,
-      teamId: teamId ?? null,
+      teamId: tenant.teamId,
       ...(actorContext.actionContext.uoaIdentity
         ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
         : {}),
@@ -309,6 +239,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         lastUsedAt: true,
         revokedAt: true,
         scopes: true,
+        teamId: true,
         tokenPrefix: true,
       },
       // Their own. An owner-wide view is a separate, deliberate surface — a
@@ -319,13 +250,15 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       },
     })
 
+    const teams = await connectionTeamNames(prisma, credentials)
     return createApiResponse({
-      credentials: credentials.map((credential) => ({
+      credentials: credentials.map(({ teamId: _teamId, ...credential }) => ({
         ...credential,
         createdAt: credential.createdAt.toISOString(),
         expiresAt: credential.expiresAt.toISOString(),
         lastUsedAt: credential.lastUsedAt?.toISOString() ?? null,
         revokedAt: credential.revokedAt?.toISOString() ?? null,
+        teams: teams.get(credential.id) ?? [],
       })),
     })
   })
@@ -386,6 +319,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         lastUsedAt: true,
         revokedAt: true,
         scopes: true,
+        teamId: true,
         // Name and id, never email.
         //
         // `User.displayName` is a documented non-authoritative mirror, re-synced
@@ -402,6 +336,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       where: { organizationId: actorContext.tenant.organizationId },
     })
 
+    const teams = await connectionTeamNames(prisma, credentials)
     return createApiResponse({
       credentials: credentials.map((credential) => ({
         createdAt: credential.createdAt.toISOString(),
@@ -411,6 +346,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         lastUsedAt: credential.lastUsedAt?.toISOString() ?? null,
         revokedAt: credential.revokedAt?.toISOString() ?? null,
         scopes: credential.scopes,
+        teams: teams.get(credential.id) ?? [],
         user: {
           displayName: credential.user.displayName,
           id: credential.user.id,

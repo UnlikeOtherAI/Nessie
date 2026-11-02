@@ -252,10 +252,8 @@ test('the project section switch is written with replace, and lives in the sideb
  * shrinks. Every entry is a form field rather than a section of a screen: the
  * answer is submitted and thrown away, so a URL param would outlive the control
  * that asked, survive its cancellation, and collide with the tab of the page it
- * sits on. The two dialogs cannot use one because the param would outlast the
- * dialog; the approval gate cannot because a feed renders one gate per pending
- * approval, and a single param has no way to hold N independent answers. Each
- * says so where it stands.
+ * sits on. The dialogs cannot use one because the param would outlast the
+ * dialog. Each says so where it stands.
  */
 /** Every `<TabBar …/>` element in a file, as its own attribute text. */
 const tabBarElements = (content: string): string[] => {
@@ -306,8 +304,12 @@ const derivesFromSearchParams = (content: string, identifier: string): boolean =
 // closed. Everything that survives a reload stays on `useTabParam`.
 const COMPONENT_STATE_ALLOWLIST = [
   'admin/src/components/features/apps/AppConnectDialog.tsx',
+  // The way contacts come in (by hand, import, pasted text) and the import's
+  // source are answers of one dialog, thrown away with it; `/comms/customers`
+  // already owns `view`.
+  'admin/src/components/features/comms/add-contacts/AddContactsDialog.tsx',
+  'admin/src/components/features/comms/add-contacts/ImportSourcePanel.tsx',
   'admin/src/components/features/apps/AppSecretDialog.tsx',
-  'admin/src/components/features/channels/ApprovalGate.tsx',
   'admin/src/layouts/admin-shell/CreateTeamDialog.tsx',
   'admin/src/components/features/settings/MemberInvitationDialog.tsx',
   // Light/Dark on the organisation theme form: one field of an unsaved draft,

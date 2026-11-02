@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -6,11 +6,16 @@ import {
   ConnectedMailComposeInputSchema,
   type ConnectedMailAccountRecord,
   type ConnectedMailMessage,
+  type MailReplyMode,
+  type MailComposeCardRecord,
 } from '@nessie/schemas'
 
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
+import { ComposerAttachments } from '../channels/ComposerAttachments'
+import { ComposerAttachButton } from '../channels/DraftComposerAttachments'
+import { MailComposeSignatureRow } from '../email-signatures/MailComposeSignatureRow'
 import {
   type ConnectedMailDraftResult,
   type MailAddress,
@@ -25,9 +30,12 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { GmailSendOutcomePanel, type GmailSendOutcome } from './GmailSendOutcomePanel'
 import { GmailUnsupportedDraftPanel } from './GmailUnsupportedDraftPanel'
 import { deriveMailSendOutcome } from './mail-send-outcome'
+import { useMailComposeAttachments } from './useMailComposeAttachments'
 
 import {
   emptyDraft,
+  initialMailReplyDraft,
+  mailComposeReplyHeaders,
   isFutureDate,
   recipients,
   reviveMailComposeDraft,
@@ -56,32 +64,38 @@ type ConnectedMailComposeProps = {
   onOpenSettings?: () => void
   gmailDraftId?: string
   replyTo?: ConnectedMailMessage
+  replyMode?: MailReplyMode
+  replyReference?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>
 }
 
 export const ConnectedMailCompose = ({
   account, address, composeId, gmailDraftId, initialDraft, newCompose,
   onNewComposeReady, onOpenSettings, onSent, onStartNewEmail,
-  replyTo,
+  replyTo, replyMode = 'sender', replyReference,
 }: ConnectedMailComposeProps) => {
   const { t } = useTranslation('mailConnections')
   const { me } = useAuthSession()
   const principalScope = me ? `${me.user.id}:${me.context.organizationId}` : 'unresolved-session'
   const [activeGmailDraftId, setActiveGmailDraftId] = useState<string | undefined>(gmailDraftId)
-  const identity = activeGmailDraftId ? `gmail-draft:${activeGmailDraftId}` : composeId ? `new:${composeId}` : replyTo ? `reply:${replyTo.id}` : 'new:default'
+  const identity = activeGmailDraftId ? `gmail-draft:${activeGmailDraftId}` : composeId ? `new:${composeId}`
+    : replyTo ? `${replyMode === 'all' ? 'reply-all' : 'reply'}:${replyTo.id}` : 'new:default'
   const initial = useMemo<MailComposeDraft>(() => initialDraft ?? (!composeId && replyTo
-    ? { ...emptyDraft, subject: replyTo.subject.startsWith('Re:') ? replyTo.subject : `Re: ${replyTo.subject}`, to: replyTo.from ?? '' }
-    : emptyDraft), [composeId, initialDraft, replyTo])
+    ? initialMailReplyDraft(replyTo, account.address, replyMode)
+    : emptyDraft), [account.address, composeId, initialDraft, replyMode, replyTo])
   const providerDraft = useGmailDraft(address.source === 'gmail' && activeGmailDraftId ? activeGmailDraftId : null)
   const draft = useDraft(activeGmailDraftId ? null : draftKey('mail-compose', `${principalScope}:${address.source}:${address.accountId}:${identity}`), {
     initial,
     // A reply's prefilled To/subject is a baseline, not an edited draft. The
     // draft primitive must therefore still hydrate a saved held-send action.
     isEmpty: (value) => !value.gmailDraftId && !value.gmailHeldSend && !value.mailboxSendActionId
+      && !value.attachments?.length
       && !value.mailboxSendNeedsCheck && !value.requestId
       && value.to === initial.to && value.cc === initial.cc && value.bcc === initial.bcc
       && value.subject === initial.subject && value.body === initial.body,
     revive: reviveMailComposeDraft,
   })
+  const { files, clearFileDraft } = useMailComposeAttachments({ draft, gmailDraftId: activeGmailDraftId,
+    principalScope, accountId: address.accountId, providerFiles: providerDraft.data?.attachments })
   const createDraft = useConnectedMailDraft(address)
   const updateDraft = useUpdateConnectedMailDraft(address)
   const send = useConnectedMailSend(address)
@@ -109,7 +123,8 @@ export const ConnectedMailCompose = ({
   const gmailActionId = heldGmailSend?.draftId ?? activeGmailDraftId ?? recoverableGmailDraftId ?? null
   const gmailActionStatus = useGmailDraftStatus(gmailActionId)
   // `useDraft`/`useQuery` hand back a fresh result object every render, so the effects below take the stable callbacks.
-  const { clear: clearDraft, setDraft: setComposeDraft } = draft, refetchGmailAction = gmailActionStatus.refetch
+  const { clear: clearComposeDraft, setDraft: setComposeDraft } = draft, refetchGmailAction = gmailActionStatus.refetch
+  const clearDraft = useCallback(() => { clearComposeDraft(); clearFileDraft() }, [clearComposeDraft, clearFileDraft])
 
   useEffect(() => {
     if (!newCompose || consumedNewComposeRef.current) return
@@ -222,16 +237,21 @@ export const ConnectedMailCompose = ({
 
   const submit = async () => {
     setError(null)
+    if (files.isUploading || files.staged.some((file) => file.status === 'error')) return
     if (!account.canSend) {
       setError(t('compose.sendUnavailable'))
       return
     }
     const current = draft.draft
     const input = {
+      attachmentIds: files.attachmentIds,
+      ...(address.source === 'gmail' ? { retainedAttachmentFingerprints: files.staged
+        .flatMap((file) => file.emailFileFingerprint ? [file.emailFileFingerprint] : []) } : {}),
       bcc: recipients(draft.draft.bcc), body: draft.draft.body, cc: recipients(draft.draft.cc),
+      ...(typeof current.includeSignature === 'boolean' ? { includeSignature: current.includeSignature } : {}),
       // The provider-facing reply header is its RFC Message-ID, not the
       // mailbox-local UID/Gmail message id used by this reader's route.
-      inReplyTo: replyTo?.messageId ?? undefined, providerThreadId: replyTo?.threadId,
+      ...mailComposeReplyHeaders(replyTo, replyReference),
       subject: draft.draft.subject, to: recipients(draft.draft.to),
     }
     const parsedInput = ConnectedMailComposeInputSchema.safeParse(input)
@@ -289,6 +309,7 @@ export const ConnectedMailCompose = ({
         })
         : await send.mutateAsync({
           ...validInput,
+          folder: address.folder,
           idempotencyKey: requestId!,
         })
       const heldSend = gmailAction && result.status === 'sending' && result.sendAfter
@@ -304,10 +325,13 @@ export const ConnectedMailCompose = ({
         await draft.flush()
       } else {
         clearDraft()
+        files.clearStaged()
       }
       setSent({ ...result, id: result.id || result.actionId || gmailAction?.id || '' })
     } catch (cause) {
-      if (address.source === 'mailbox' && !(cause instanceof ApiClientError)) {
+      if (cause instanceof ApiClientError && ['ATTACHMENTS_UNAVAILABLE', 'ATTACHMENTS_TOO_LARGE'].includes(cause.code ?? '')) {
+        setError(t(cause.code === 'ATTACHMENTS_TOO_LARGE' ? 'reader.filesTooLarge' : 'reader.filesUnavailable', { ns: 'comms' }))
+      } else if (address.source === 'mailbox' && !(cause instanceof ApiClientError)) {
         setComposeDraft({ ...current, mailboxSendNeedsCheck: true, requestId })
         await draft.flush()
         setError(t('compose.unknownDelivery'))
@@ -369,6 +393,7 @@ export const ConnectedMailCompose = ({
       // existing-draft composer on its pre-Undo content.
       const refreshed = await providerDraft.refetch()
       if (!refreshed.data) throw new Error(t('compose.draftReloadFailed'))
+      clearFileDraft()
       hydratedDraftRef.current = refreshed.data.id
       providerDraftRef.current = {
         contentFingerprint: refreshed.data.contentFingerprint,
@@ -404,6 +429,8 @@ export const ConnectedMailCompose = ({
   const gmailActionLocked = Boolean(gmailActionId && (
     gmailActionStatus.isPending || gmailActionStatus.isError || gmailActionStatus.data?.state !== 'draft'
   ))
+  const composerLocked = !account.canSend || gmailActionLocked || mailboxSendLocked
+    || send.isPending || createDraft.isPending || updateDraft.isPending
 
   if (sentConfirmation) return <GmailSendOutcomePanel
     onBackToMail={onSent}
@@ -431,7 +458,8 @@ export const ConnectedMailCompose = ({
   />
 
   return (
-    <form className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--page-gutter)] py-4" onSubmit={(event) => { event.preventDefault(); void submit() }}>
+    <form className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--page-gutter)] py-4" noValidate
+      onSubmit={(event) => { event.preventDefault(); void submit() }}>
       <label className="grid gap-1 text-sm text-[color:var(--tx2)]">{t('compose.from')}
         <input aria-label={t('compose.from')} className="admin-input" disabled value={account.address} />
       </label>
@@ -442,13 +470,25 @@ export const ConnectedMailCompose = ({
       <label className="grid gap-1 text-sm text-[color:var(--tx2)]">{t('compose.message')}
         <textarea aria-label={t('compose.message')} className="admin-input min-h-44 resize-y" onChange={(event) => updateComposeDraft((value) => ({ ...value, body: event.target.value }))} value={draft.draft.body} />
       </label>
+      <MailComposeSignatureRow
+        accountId={`${address.source === 'mailbox' ? 'mailbox' : 'comms'}:${address.accountId}`}
+        onChange={(includeSignature) => updateComposeDraft((value) => ({ ...value, includeSignature }))}
+        value={draft.draft.includeSignature ?? null}
+      />
       {replyTo ? <p className="text-xs text-[color:var(--tx3)]">{t('compose.replyingTo', { sender: replyTo.from ?? t('compose.thisMessage') })}</p> : null}
       {gmailActionStatus.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="gmail-action-status-error">{t('compose.deliveryCheck')} <button className="font-semibold text-[color:var(--accent)]" onClick={() => void refetchGmailAction()} type="button">{t('compose.retry')}</button></p> : null}
       {mailboxAction.data?.state === 'delivery_unknown' ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="mailbox-delivery-unknown">{t('compose.deliveryUnknown')}</p> : null}
       {error ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{error}</p> : null}
       {recreateGmailDraft ? <button className="admin-button admin-button-secondary" onClick={startNewGmailDraft} type="button">{t('compose.newGmailDraft')}</button> : null}
       {!account.canSend ? <p className="text-sm text-[color:var(--tx2)]">{t('compose.cannotSend')} {onOpenSettings ? <button className="font-semibold text-[color:var(--accent)]" onClick={onOpenSettings} type="button">{t('mail.openSettings')}</button> : t('compose.checkSettings')}</p> : null}
-      <div><button className="admin-button admin-button-primary" disabled={!account.canSend || gmailActionLocked || mailboxSendLocked || send.isPending || createDraft.isPending || updateDraft.isPending} type="submit">{send.isPending ? t('compose.sending') : t('compose.send')}</button></div>
+      <ComposerAttachments attachments={files} disabled={composerLocked} />
+      <div className="flex items-center gap-3">
+        <ComposerAttachButton disabled={composerLocked} files={files} testId="mail-compose-file-input" />
+        <button className="admin-button admin-button-primary" disabled={composerLocked
+          || files.isUploading || files.staged.some((file) => file.status === 'error')} type="submit">
+          {send.isPending ? t('compose.sending') : t('compose.send')}
+        </button>
+      </div>
     </form>
   )
 }

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { ListQuerySchema, MAX_PAGE_LIMIT, PaginationMetaSchema } from './api.js'
 import { CommsCustomerKeySchema, CommsCustomerSummarySchema } from './comms-customers.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
+import { CommsContactLanguagePolicySchema } from './comms-translation.js'
 
 /**
  * Contact identities (docs/plans/2026-09-28-comms/contact-identities/api.md).
@@ -14,6 +15,49 @@ import { CommsEndpointProviderSchema } from './comms-provider.js'
 export const CommsContactProviderSchema = CommsEndpointProviderSchema
 export type CommsContactProvider = z.infer<typeof CommsContactProviderSchema>
 
+export const CommsContactAssignmentKeySchema = z.object({
+  kind: z.enum(['person', 'business', 'location']),
+  provider: z.enum(['deepcrm', 'hubspot']),
+  objectId: z.string().min(1).max(200),
+  recordId: z.string().min(1).max(200),
+}).strict()
+export type CommsContactAssignmentKey = z.infer<typeof CommsContactAssignmentKeySchema>
+
+export const CommsContactAssignmentSchema = CommsContactAssignmentKeySchema.extend({
+  status: z.enum(['ready', 'restricted', 'unavailable']),
+  label: z.string().nullable(),
+}).strict()
+export type CommsContactAssignment = z.infer<typeof CommsContactAssignmentSchema>
+
+export const CommsContactAssignInputSchema = z.object({
+  requestId: z.string().uuid(),
+  expectedRevision: z.number().int().positive(),
+  expectedTarget: CommsContactAssignmentKeySchema.nullable(),
+  target: CommsContactAssignmentKeySchema.nullable(),
+}).strict()
+export type CommsContactAssignInput = z.infer<typeof CommsContactAssignInputSchema>
+
+export const CommsContactAssignResultSchema = z.object({
+  contactId: z.string().uuid(),
+  identityId: z.string().uuid(),
+  revision: z.number().int().positive(),
+  target: CommsContactAssignmentSchema.nullable(),
+}).strict()
+export type CommsContactAssignResult = z.infer<typeof CommsContactAssignResultSchema>
+
+export const CommsContactAssignmentsQuerySchema = CommsContactAssignmentKeySchema.extend({
+  teamId: z.string().uuid(),
+}).strict()
+export const CommsContactAssignmentsResponseSchema = z.object({
+  identities: z.array(z.object({
+    id: z.string().uuid(),
+    contactId: z.string().uuid(),
+    provider: CommsContactProviderSchema,
+    senderKey: z.string(),
+    senderLabel: z.string().nullable(),
+  }).strict()),
+}).strict()
+
 export const CommsContactIdentitySchema = z.object({
   id: z.string().uuid(),
   provider: CommsContactProviderSchema,
@@ -21,6 +65,7 @@ export const CommsContactIdentitySchema = z.object({
   senderKey: z.string(),
   senderLabel: z.string().nullable(),
   handle: z.string().nullable(),
+  assignment: CommsContactAssignmentSchema.nullable(),
   /** The endpoints this identity's streams arrived through. */
   endpoints: z.array(z.object({ id: z.string().uuid(), label: z.string() }).strict()),
   firstSeenAt: z.string().datetime(),
@@ -52,7 +97,7 @@ export const CommsContactRecordLinkSchema = z.discriminatedUnion('status', [
     record: CommsCustomerSummarySchema,
     source: CommsRecordLinkSourceSchema,
     linkedAt: z.string().datetime(),
-    linkedBy: z.object({ userId: z.string().uuid(), label: z.string() }).strict().nullable(),
+    linkedBy: z.object({ userId: z.string().uuid(), label: z.string().nullable() }).strict().nullable(),
   }).strict(),
   z.object({ status: z.literal('restricted'), id: z.string().uuid(), key: CommsCustomerKeySchema }).strict(),
   z.object({
@@ -90,30 +135,47 @@ export type CommsContactSummary = z.infer<typeof CommsContactSummarySchema>
 
 export const CommsContactListRowSchema = z.discriminatedUnion('kind', [
   CommsContactSummarySchema.extend({ kind: z.literal('contact') }).strict(),
-  // Lifecycle view only: a CRM record no contact is linked to.
+  // People, lifecycle and list views: a CRM record no contact is linked to.
   z.object({ kind: z.literal('record'), record: CommsCustomerSummarySchema, seed: z.string() }).strict(),
+  // A list view only: a member whose record this reader cannot be shown —
+  // the CRM hides it from them, or does not answer. The key stays, so the
+  // row can still be taken out of the list.
+  z.object({
+    kind: z.literal('missing'), key: CommsCustomerKeySchema,
+    status: z.enum(['restricted', 'unavailable']), seed: z.string(),
+  }).strict(),
 ])
 export type CommsContactListRow = z.infer<typeof CommsContactListRowSchema>
 
 export const CommsContactListQuerySchema = ListQuerySchema.extend({
-  view: z.enum(['all', 'suggestions']).default('all'),
+  /**
+   * `people`: the CRM's people joined to their contacts, the one general
+   * list (docs/plans/2026-10-16-clients-people-list.md §1); `unlinked`: the
+   * contacts with no person record yet; `suggestions`: merge suggestions.
+   * `all` is an older spelling of `people` that saved links still carry.
+   */
+  view: z.enum(['people', 'unlinked', 'all', 'suggestions']).default('people'),
   teamId: z.string().uuid().optional(),
   endpointId: z.string().uuid().optional(),
   /** A lifecycle stage key; requires teamId. */
   stage: z.string().min(1).max(100).optional(),
+  /** One of the team's contact lists: its members, newest first. */
+  listId: z.string().uuid().optional(),
   sort: z.enum(['lastSeen', 'name']).default('lastSeen'),
 }).strict()
 export type CommsContactListQuery = z.infer<typeof CommsContactListQuerySchema>
 
 export const CommsContactListResponseSchema = z.object({
   rows: z.array(CommsContactListRowSchema),
-  /** `total` is present except when the provider cannot count a lifecycle stage. */
+  /** `total` is absent from a People page read from the CRM and a stage the provider cannot count. */
   meta: PaginationMetaSchema,
 }).strict()
 export type CommsContactListResponse = z.infer<typeof CommsContactListResponseSchema>
 
 export const CommsContactCountsSchema = z.object({
   all: z.number().int().nonnegative(),
+  /** Contacts with no person record link yet; the menu row shows only above zero. */
+  unlinked: z.number().int().nonnegative(),
   suggestions: z.number().int().nonnegative(),
 }).strict()
 export type CommsContactCounts = z.infer<typeof CommsContactCountsSchema>
@@ -251,6 +313,12 @@ export const CommsContactDetailSchema = z.discriminatedUnion('status', [
       suggestions: z.array(CommsContactSuggestionSchema),
       /** Newest first, at most ten. */
       merges: z.array(CommsContactMergeSchema),
+      languagePolicy: CommsContactLanguagePolicySchema.default({
+        languages: [],
+        preferredLanguage: null,
+        handling: 'translation_allowed',
+        revision: 1,
+      }),
     }).strict(),
   }).strict(),
   z.object({ status: z.literal('merged'), survivorId: z.string().uuid() }).strict(),

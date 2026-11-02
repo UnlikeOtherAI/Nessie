@@ -77,7 +77,7 @@ const main = async () => {
   try {
     fixture = await seedDesignerFixture(pipeline.prisma, seedScope)
     scenarios = buildDesignerScenarios(parseScenario, fixture)
-    const token = issueSessionToken({
+    const token = (await issueSessionToken({
       org: fixture.scope.organizationId,
       proj: fixture.scope.projectId,
       team: fixture.scope.teamId,
@@ -86,7 +86,7 @@ const main = async () => {
       roles: ['owner'],
       sub: fixture.scope.userId,
       tv: 0,
-    }, process.env.NESSIE_AUTH_SECRET, 3_600, fixture.sessionId).token
+    }, process.env.NESSIE_AUTH_SECRET, 3_600, fixture.sessionId)).token
     apiServer = await startApi({ reuseExisting: false })
     adminServer = await startAdmin({ reuseExisting: false })
     browser = await launchBrowser()

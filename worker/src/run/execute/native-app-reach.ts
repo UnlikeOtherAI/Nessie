@@ -29,7 +29,7 @@ export const hasNativeAppReach = async (prisma: PrismaClient, input: {
       }
     }
   }
-  if (['mailbox_search', 'mailbox_read', 'mailbox_send', 'mailbox_compose'].some(id => catalog.hasOperation(id))) {
+  if (['mailbox_search', 'mailbox_read', 'mailbox_mark_read', 'mailbox_send', 'mailbox_compose'].some(id => catalog.hasOperation(id))) {
     const mailboxes = await listReachableMailboxes(prisma, {
       organizationId, agentId: context.agent.id, effectiveUserId: userId,
     })
@@ -37,6 +37,6 @@ export const hasNativeAppReach = async (prisma: PrismaClient, input: {
       || (mailbox.basis.scopeType === 'team' && mailbox.basis.scopeId === teamId))) return true
   }
   return tools.some(tool => tool.category === 'social') && runHasSocialReach(prisma, {
-    actorContext, agentId: context.agent.id, organizationId,
+    actorContext, agentId: context.agent.id, organizationId, teamId,
   })
 }

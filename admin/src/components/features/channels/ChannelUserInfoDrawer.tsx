@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import {
   useCallback,
   useEffect,
@@ -185,7 +186,7 @@ export const ChannelUserInfoDrawer = ({
 
   return (
     <>
-      <Sheet onClose={onClose} open side="right" size="md" title={t('userInfo.title', { name: user.displayName })}>
+      <Sheet onClose={onClose} open side="right" size="md" title={t('userInfo.title', { name: userDisplayLabel(user.displayName) })}>
         <div
           className={[
             'admin-chat-surface flex h-full w-full min-h-0 flex-col',
@@ -198,7 +199,7 @@ export const ChannelUserInfoDrawer = ({
               <div className="flex min-w-0 items-center gap-3">
                 <UserAvatar
                   {...toAvatarSources(user)}
-                  displayName={user.displayName}
+                  displayName={userDisplayLabel(user.displayName)}
                   ringColor="var(--main)"
                   showPresence
                   showStatus
@@ -207,7 +208,7 @@ export const ChannelUserInfoDrawer = ({
                 />
                 <div className="min-w-0">
                   <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
-                    {user.displayName}
+                    {userDisplayLabel(user.displayName)}
                   </h2>
                   {user.email ? (
                     <div className="truncate text-xs text-[color:var(--tx3)]">
@@ -291,7 +292,7 @@ export const ChannelUserInfoDrawer = ({
               mentionEntities={emptyMentions}
               mentionRef={mentionRef}
               message={message}
-              placeholder={t('userInfo.messagePlaceholder', { name: user.displayName })}
+              placeholder={t('userInfo.messagePlaceholder', { name: userDisplayLabel(user.displayName) })}
               onChangeMessage={setMessage}
               onInsertAtSign={() => mentionRef.current?.insertAtSign()}
               onInsertEmoji={insertEmoji}

@@ -13,10 +13,11 @@ panes on narrow screens and keeps them beside each other on larger screens.
 
 Only platform
 superusers may manage it. Organisation owner/admin authority never grants
-this access. Category folders group skill bundles; each bundle contains
-`SKILL.md` and optional supporting documents in nested folders. A category
-is skill metadata, so changing a skill's category moves its folder; empty
-categories do not require a separate taxonomy store.
+this access. The library lists skill names, purpose, classification and useful
+publication state, with search, category and publication filters. Categories
+are editable records with stable IDs; Manage categories creates, renames and
+archives them, moving existing skills first when needed. Each bundle contains
+`SKILL.md` and optional supporting documents in nested folders.
 Documents and folders have an Archive confirmation; archiving removes the
 selected subtree and withdraws published releases that include its documents.
 
@@ -26,8 +27,9 @@ Browser automation and Working with Clients supply realistic fixture text.
 The preview has no production route or live mutation.
 
 The production route reads the separate platform document API through its
-own facade. Categories have a paged distinct listing, and bundle listings use
-the selected category as a server filter. Page tree reads fetch at most four
+own facade. Categories have a bounded paged listing, and bundle listings use
+the selected category as a server filter. Old category names resolve through
+durable aliases after rename or movement. Page tree reads fetch at most four
 metadata pages (the server's 200-node bundle bound); document bodies load only
 on opening a document. Revisions accompany metadata, document, folder,
 restore and publication mutations. Publish receipts are `{releaseId}` and
@@ -53,11 +55,24 @@ pnpm --filter @nessie/admin test:e2e:platform-skills
 The production journey uses the actual `main.tsx`, lazy routes, navigation
 ledger and Admin shell. Its transport fixtures follow the shared schemas and
 replace only network responses; they do not replace product components.
-It verifies the Advanced doorway; category and bundle continuation;
+Set `PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1` to stop after the introduction and
+delayed-save ownership checks. Set `PLATFORM_SKILLS_PUBLICATION_ACCESS_ONLY=1`
+to run the remaining authoring, history, publication and access checks from a
+fresh fixture, without replaying the introduction or save-ownership checks.
+The focused modes are mutually exclusive; leaving both unset runs the full
+journey. Each success message names only the scope that actually ran.
+Publication/access mode uses the normal fixture's existing bundle, document
+tree and version history; it does not depend on the ownership journey's writes.
+These controlled transport checks establish browser behavior, not live UOA
+authorization, PostgreSQL mutation or provider behavior.
+
+It verifies the Advanced doorway; catalogue filters and continuation;
 opening a percent-encoded spaced/Unicode Markdown reference; real Back and
 reload; preserving words after a 409; moving a document; history continuation
 and restore; raw publication/withdrawal receipts; folder creation, rename and
-move and archival; category editing; creating a bundle and its `SKILL.md`; and access
+move and archival; category creation and rename; pinned import preview and a
+retained commit after failure; check failure details and unavailable checks;
+exact-version endorsement; creating a bundle and its `SKILL.md`; and access
 revocation plus direct organisation owner/admin/member denial without reads.
 Screenshots cover desktop 1280 and touch-enabled phone 390 pixels. Phone
 captures wait for navigation to settle and check the shared Finder's
@@ -73,3 +88,94 @@ mock, including realistic Browser and Clients text and empty/denied states.
 `NESSIE_PLATFORM_SKILLS_E2E_FIXTURE=1` explicitly includes the preview entry
 in a manual fixture bundle. Ordinary production bundles omit it. UI suites
 remain local and headless; CI does not invoke this script.
+
+Every readable agent has a Skills tab, also linked from About and Access. Run
+`pnpm --filter @nessie/admin test:e2e:agent-skills`, using the same port and
+browser environment above. Its
+transport uses the real Agent page, tab framework, shared catalogue and reader.
+It covers the two switches per skill saved as they are pressed (off as an
+exclusion while every skill is offered, back on as no choice, reading at the
+start of every task), the default shown on and marked “Added by Nessie”, its
+exclusion and restoration, reload, retained search after Back, empty search,
+a refused press drawn back after someone else's save, built-in read-only
+switches, and the human source/licence disclosure. It runs en-GB, en-US, Czech, German, French, Italian
+and Spanish at desktop 1280 and phone 390 pixels. The Skills surface keeps
+the agent's identity and tabs while omitting unrelated telemetry and the
+Designer dock. There is no draft and no leave guard: each press is saved,
+and the press after a conflict lands on the newer revision. The journey also
+verifies a withdrawn default that stays listed so it can be switched off.
+
+The 2026-10-13 verification ran locally on Windows Maxis in headless Chrome.
+The management journey passed at 1280 and 390 pixels; the agent journey passed
+all seven locales at both sizes. It uses synthetic check evidence for browser
+states, while the focused server gate verifies actual persisted digest and
+release boundaries against a migrated dedicated Postgres database.
+
+The focused `PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1` branch of the existing real
+router journey checks delayed create/edit acknowledgments at 1280/390, newer
+typing, cancel/reopen replacement ownership and explicit same-page retry using
+the acknowledged revision. It shares PageEditor with Documents but does not use
+native creation receipts. Set PLATFORM_SKILLS_SCREENSHOT_DIRECTORY to a fresh
+durable external directory; no runtime pass for this assembled batch is claimed
+before the [Documents consumer gates](documents-recovery-consumers.md) run.
+
+The assembled Documents delivery's focused ownership branch subsequently
+passed at both 1280/390 on frozen f4942fb4c, with all sixteen screenshots
+inspected and in-run 200/@vite/client verification. Its existing setup and
+ownership-only early-exit coverage, raw log hash, provider limitations and
+explicit resource release are recorded in the linked consumer guide; the
+later full Skills publication/access matrix was not repeated.
+
+## Focused publication and access verification, 2026-10-15
+
+The still-unrun authoring/history/publication/access scope subsequently passed
+on Maxis in headless Chrome at both default widths, 1280 and touch-enabled 390,
+using exact source 841ca4cf77747959d5a9f2341195336fac7eeebb (tree
+a92acc4919cec066447698cd954f6b2ab71dba6d). The normal
+`pnpm --filter @nessie/admin test:e2e:platform-skills` command exited 0 with
+PLATFORM_SKILLS_PUBLICATION_ACCESS_ONLY=1; save-ownership mode was unset.
+No introduction/save-ownership assertion was repeated. The success label names
+only authoring, history, publication and access.
+
+The run exercised blocked/unavailable content checks, Unicode/spaced reference
+navigation and Back/reload, retained edits after 400/409, document relocation,
+history pagination and restore, root placement before publish, raw releaseId
+and unpublished receipts, folder creation/rename/move/archive, exact-version
+endorsement, new bundle/SKILL.md creation, live fixture access revocation,
+empty state, and owner/admin/member direct-route denial without platform reads.
+Expected synthetic 400/409/403 responses appear in console output. Page-error
+and horizontal-overflow assertions passed. All 24 PNGs were individually
+inspected, including the phone's stacked history diff and accessible controls.
+
+Admin ran through normal Vite on fixed ports 5584/5585 with a 5120 MiB heap
+bound. The independent in-run health capture returned HTTP 200 with @vite/client.
+Raw log creation/last-write timestamps span 19:53:38.430–19:55:35.029Z
+(116.599 seconds of log capture, not per-case timing).
+Evidence is preserved outside the worktree at
+`C:/Users/ondre/.codex/audit-evidence/skills-publication-access-20261015/run-7358faa2cddc46dd9adbb7284e064416/`.
+
+| Artifact | SHA256 |
+| --- | --- |
+| stdout-stderr.log | 8FA4758ABB3605B5B5A6AC0431D23077FF5926CA901CC76B4130218C05C1119B |
+| health.json | 3EB01C8ED699DA69E42FC95C5C0C928A91B1FE268386A466D8D1378BD76DE1D2 |
+| release.json | AC486D33D41512405BF57B978539BF07750FD403A8FEF0BAFD36C138B6C988B9 |
+| manifest.json | 89E539C25D39176874180920F4DA662F1756C22F7994751D019596BD3823D1DF |
+
+The manifest hashes every PNG and raw evidence file. Explicit all-child release
+at 19:55:54Z checked worktree command-line roots, recursive descendants and
+gate-window browser/server/wrapper processes with PID/creation-time fields;
+all were empty, as were 5584/5585 listeners. Nothing was killed or manually
+cleaned. Runtime was released before this evidence-only documentation change.
+Existing branches and old evidence remain intact. No install, compiler,
+typecheck, unit suite, production build, database/migration or live UOA/provider
+operation ran. Controlled local-superuser transport proves browser behavior;
+it does not establish live UOA, PostgreSQL or provider acceptance.
+
+PR1347 CI38798098591 at evidence head de3f8683 failed both Lint and Build
+at the same prerequisite: the inherited AGENTS.md had 1006 lines against the
+1000-line documentation limit. Main's existing correction debe9bc13 consolidates
+the Clients standards signposts without changing their linked contracts. That
+exact correction is included in the delivery branch; the normal markdown
+structure check passes with AGENTS.md at 999 lines. The Skills runner is
+unchanged, so the accepted browser journey was not repeated. Both failed job
+logs remain preserved; required checks must pass again on the corrected head.

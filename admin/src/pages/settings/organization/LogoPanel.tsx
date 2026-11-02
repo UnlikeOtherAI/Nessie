@@ -5,7 +5,8 @@ import {
   useUpdateOrganizationLogo,
 } from '../../../facades/organization/hooks'
 import { getInitials } from '../../../lib/avatar'
-import { uploadAttachment, useAuthedObjectUrl } from '../../../lib/uploads'
+import { uploadAttachment } from '../../../lib/uploads'
+import { useAuthedObjectUrl } from '../../../hooks/useAuthedFile'
 import { CircleImageCropper } from '../../../components/shared/CircleImageCropper'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { FormError, FormSuccess } from '../../../components/shared/FormActions'

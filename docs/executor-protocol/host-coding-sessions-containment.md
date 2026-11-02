@@ -10,7 +10,7 @@ requests reach the machine.
 | Windows, desktop companion or hand-run daemon | detached; a packaged runtime starts the agent through the native helper's `job-run`, which holds it in a Job Object with `KILL_ON_JOB_CLOSE` | yes | the helper exits with the agent, and ends the job at once when the host dies; closing or killing the helper kills everything in the job. A development run has no verified helper: it starts the agent through the agent guard, and it and the guard kill the tree they can see pid by pid, through one PowerShell (by its absolute System32 path) that reads the table and terminates each process through a handle it holds while it checks that process's start time; a packaged runtime whose helper is missing starts no agent (`containment_failed`) |
 | Windows service (virtual account) | refused: the session fails with `unsupported_supervisor` | — | — |
 | macOS | detached, its own session; the agent runs under the agent guard | yes | group kill, then a sweep of every descendant in a `ps -A -o pid=,ppid=,pgid=,lstart=` snapshot taken before signalling (`/proc` on Linux); SIGTERM first, SIGKILL two seconds later — three when the guard does it because the host died |
-| Linux with a reachable user manager | `systemd-run --user --collect --unit nessie-coding-<sessionId> -p KillMode=control-group -p TimeoutStopSec=10` | yes, and it can never block the executor unit's stop | the unit's cgroup dies with the host; a closing host stops its own unit |
+| Linux with a reachable user manager | `systemd-run --user --collect --unit nessie-coding-<sessionId>-<start> -p KillMode=control-group -p TimeoutStopSec=10`, a unit of its own for every host start | yes, and it can never block the executor unit's stop | the unit's cgroup dies with the host; a closing host stops its own unit |
 | Linux without one | detached (`setsid`); the agent runs under the agent guard | no | as macOS |
 
 `job-run -- <program> [args…]` starts the program suspended, assigns it to
@@ -34,14 +34,22 @@ The Linux unit gets the bridge's environment through `--setenv=NAME` (a
 transient unit starts from the manager's environment, not its caller's); only
 names go on `systemd-run`'s command line, which copies its own values, so no
 value is readable in its `/proc/<pid>/cmdline`. Its output goes to the
-session's `host.log`, and `NESSIE_CODING_SESSION_UNIT` names the unit.
+session's `host.log`, and `NESSIE_CODING_SESSION_UNIT` names the unit. Each
+host start names a unit of its own, `<start>` being eight random hex digits:
+systemd keeps a finished unit's name until it collects it, so a follow-up
+arriving a moment after the last host exited would otherwise be refused that
+name and run detached. `systemctl --user list-units 'nessie-coding-<sessionId>-*'`
+lists a session's units; a host honours `NESSIE_CODING_SESSION_UNIT` only in
+that form.
 `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`, which the MCP SDK strips,
-are derived from `/run/user/<uid>`. `systemd-run` gets two seconds; one that
-timed out may have started the unit anyway, so the unit is asked
-(`systemctl --user is-active`) before a second host is started beside it.
+are derived from `/run/user/<uid>`. `systemd-run` gets two seconds. The
+bridge then asks the unit for its main process (`systemctl --user show
+--property=MainPID`), which is the host, and records it in `spawn.json` so a
+host still loading is waited for rather than joined by a second. A
+`systemd-run` that timed out may have started the unit anyway, so a unit with
+a main process counts as started, and only one without starts a host beside it.
 When `systemd-run` refuses — no manager, an older systemd without
-`StandardOutput=append:` or name-only `--setenv`, a unit of that name still
-loaded or deactivating — the host starts detached instead, says so in
+`StandardOutput=append:` or name-only `--setenv` — the host starts detached instead, says so in
 `host.log` (a detached host shares the executor's cgroup, so an executor
 restart can stop it), and the lock still decides which host serves the
 session. The daemon's close-all asks every session's host side by side, so
@@ -262,8 +270,8 @@ that causes it (`executor-coding-session-closes.ts`):
   `20260925090000_executor_coding_session_reassigned_close_reason`)
   ([ticket-driven agents](../plans/2026-09-23-ticket-driven-agents/machine-access.md#server-side-closes)).
   A request expires after a day like every other, counted from when it was
-  written — except `machine_reassigned`, which exists for a machine that is
-  away and so waits for a report of it that shows the session done. A ticket's sessions have an owner key of their own ("Owners" in
+  written — except `machine_reassigned` and `access_revoked`, which wait for a report
+  confirming closure even while the machine is away. A ticket's sessions have an owner key of their own ("Owners" in
   [host-coding-sessions.md](host-coding-sessions.md)), so no owner-wide
   request above that is keyed without a context reaches them.
 
@@ -283,6 +291,60 @@ heartbeat carries when that report's `coding-sessions` status lists no open
 session for the owner (or not the named session), was observed more than the
 heartbeat's one-minute clock allowance after the request was made, and is not
 cut at its 32-session maximum; by any report from a daemon that fronts no
-bridge, whose close would do nothing; and by any heartbeat once it is a day
-old. A status without `codingSessions` settles nothing, because the bridge was
+bridge, whose close would do nothing; and, except for access withdrawal and machine reassignment, by any heartbeat
+once it is a day old. A status without `codingSessions` settles nothing, because the bridge was
 not asked.
+
+### Original SSO source withdrawal
+
+UOA revocation keeps the executor pairing and machine connection intact. It
+cancels commands captured from the withdrawn original proof and asks the
+executor to close only that proof's coding-session owner namespace. Ticket
+namespaces retain their exact policy/work and ticket context. A healthy
+successor proof sharing the same namespace prevents a close; cumulative
+withdrawal of the final source creates one durable request. It cannot close
+another agent's, ticket's or machine's sessions.
+
+Access-withdrawal requests remain pending until the machine confirms closure.
+New calls to that coding namespace wait for confirmation, so an old close
+cannot terminate newly started work. Other local MCP servers remain usable.
+Binding and command delivery consume the original proof under their database
+locks; current UOA membership supplies authority without local membership
+mirrors. A replacement login cannot adopt an existing binding. Ticket computer
+binding uses only the configured owner's independently prepared narrow grant,
+requires that owner to be the machine pairing owner, and preserves the selected
+team. It does not make the agent a general human actor.
+
+The original coding namespace is captured once on each new binding by migration
+`20261018022000_capture_coding_session_namespace`. Existing null captures remain
+unknown and cannot acquire a later policy's namespace. Bound legacy bridge use
+requires a new explicit computer selection; it cannot adopt a current login.
+The executor session list continues to show acknowledged-only withdrawals as
+closing even after an offline interval longer than a day.
+
+Migration `20261018023000_capture_persistent_coding_source` retains each explicit
+native grant's stable proof source and namespace independently of run/binding
+retention. A digest deduplicates repeated use of the same source in the same
+namespace. These immutable product grant rows survive run deletion, contain no
+roles, profiles or credential contents, and expire in authority with their
+original proof. They are retained with their executor for withdrawal history;
+removing the executor removes its grant rows. A new bound bridge call requires
+both its original binding capture and that exact persistent grant. No legacy
+row is reconstructed from a current account or policy.
+
+Persistent source withdrawal is terminal. Migration 661 permits only a one-way
+`withdrawnAt` transition after the owner-wide `access_revoked` request is durable.
+Heartbeat reconciliation applies the same local custody expiry rule after run
+retention; a complete later machine report acknowledges the close, and the old
+source never recreates it. A new explicit selection with a distinct healthy proof
+can establish a new source after acknowledgement. Existing pending owner closes
+are coalesced without removing history. Native bridge use also checks the exact
+original source's current custody and terminal marker.
+
+Capture and withdrawal share a sorted, exact executor/owner namespace fence.
+Revocation does not acquire the daemon executor lock after updating credentials;
+this avoids reversing daemon control's executor-before-custody lock order. Both
+binding and delivery recheck the selected executor team and run channel under the
+existing executor lock. Once persistent sources exist, changing the executor's
+pairing organisation, owner or team requires a new pairing (and new executor ID),
+so reused global agent IDs cannot carry an old team's native context across teams.

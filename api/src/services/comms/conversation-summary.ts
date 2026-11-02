@@ -50,13 +50,18 @@ export const commsConversationSummary = (
 ): CommsConversationSummary => {
   const first = [...conversation.streams].sort((left, right) =>
     left.streamId.localeCompare(right.streamId))[0]!.stream
+  // A captured identity initially uses its transport address as a fallback
+  // label. A later provider profile name is more useful until a CRM name or
+  // another actual contact name replaces that fallback.
+  const contactLabel = contact?.label && contact.label !== first.customerAddress
+    ? contact.label : null
   return {
     id: conversation.id,
     topic: conversation.topic,
     state: conversation.state,
     endpointId: first.endpointId,
     provider: first.endpoint.provider,
-    customerLabel: contact?.label ?? first.customerDisplayName ?? first.customerAddress,
+    customerLabel: contactLabel ?? first.customerDisplayName ?? (contact?.label || first.customerAddress),
     contactId: contact?.id ?? null,
     customerSeed: contact?.id ?? commsCustomerSeed(first.customerAddress),
     pictureUrl: commsCustomerPictureUrl(first.customerPictureAttachmentId),

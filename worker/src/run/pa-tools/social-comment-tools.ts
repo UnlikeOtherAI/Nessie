@@ -16,6 +16,7 @@ import { z } from 'zod'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import { socialCommentReachOf } from '../social-comment-reach.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { resolveRunTeamId } from './access.js'
 import {
   channelsAllowingComments,
   reachableComment,
@@ -106,7 +107,7 @@ const stillReaches = async (context: BuiltinToolRuntimeContext, channel: SocialC
   })
   if (!reach) return false
   const channels = await listSocialCommentChannels(context.prisma, {
-    organizationId: context.channel.organizationId, reach,
+    organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context), reach,
   })
   return channels.some((candidate) => candidate.endpointId === channel.endpointId)
 }

@@ -47,3 +47,5 @@ runtime and deployment checks.
 `admin/test/alert-row-call-missed.test.ts` also checks that an announcement
 alert labels the post correctly and opens the exact post even if an old alert
 row has no root reference.
+
+Reminder requests capture the actual original author's stable authority in the durable job. The worker re-admits that same source before reading a bound team's canonical audience and consumes the original custody and audience snapshot under the reminder transaction. It never uses a recipient's login as the sender or consults copied UOA membership rows. An old bound job without its original source is held; an explicit retry captures the person's current authorization. Run the API `test:identity-readers-delivery` gate for this contract and the existing confirmation/display journey.

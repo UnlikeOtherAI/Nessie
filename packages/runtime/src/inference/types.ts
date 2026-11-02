@@ -1,10 +1,13 @@
-import type { AuthorizedActionContext, ProviderReasoningEffort } from '@nessie/schemas'
+import type { AuthorizedActionContext, ProviderReasoningEffort, ResponsesContinuation } from '@nessie/schemas'
+import type { ProviderProtocolCapture } from './provider-protocol-capture.js'
 
 export type ModelProviderName =
   | 'openai'
   | 'kimi'
   | 'deepseek'
   | 'openai-compatible'
+  /** Signed personal executor cloud results; never a deployment connector or Ledger fallback. */
+  | 'executor/chatgpt'
   /**
    * ChatGPT's Codex backend, reached with a person's own subscription grant.
    * It speaks the Responses API rather than chat/completions, which is why it
@@ -91,6 +94,7 @@ export type ProviderMessage =
      * the transport boundary; see `reasoning-dialect.ts`.
      */
     reasoning?: string
+    responsesContinuation?: ResponsesContinuation
     /** A persisted visible Message, not a provider turn from this invocation.
      * DeepSeek thinking-mode tool requests must quote it as historical data
      * when its original reasoning is unavailable. Never sent as a wire field. */
@@ -160,6 +164,8 @@ export type InvocationRecord = {
 }
 
 export type ProviderInvocationRequest = {
+  /** Code-owned opt-in for the fixed fictional bank; never serialized to the provider. */
+  providerProtocolCapture?: ProviderProtocolCapture
   requestId: string
   correlationId?: string
   messages: ProviderMessage[]
@@ -188,6 +194,7 @@ export type ProviderInvocationRequest = {
 }
 
 export type ProviderInvocationResult = {
+  responsesContinuation?: ResponsesContinuation
   finishReason?: NormalizedFinishReason
   invocation: InvocationRecord
   outputText: string
@@ -286,6 +293,7 @@ export interface CapabilityCatalog {
 }
 
 export type InferenceRequest = {
+  providerProtocolCapture?: ProviderProtocolCapture
   actorContext?: AuthorizedActionContext
   correlationId?: string
   maxOutputTokens?: number
@@ -309,6 +317,7 @@ export type InferenceRequest = {
 }
 
 export type InferenceResult = {
+  responsesContinuation?: ResponsesContinuation
   correlationId?: string
   finishReason?: NormalizedFinishReason
   invocations: InvocationRecord[]

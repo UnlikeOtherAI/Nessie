@@ -37,6 +37,7 @@ dbTest('an agent change reaches its own team’s sessions only', async () => {
       canAccessAgent: async () => true,
       canAccessChannel: async () => true,
       canAccessOrganization: async () => true,
+      canAccessTeam: async () => true,
       connectionScopes,
       notificationScopes,
     })

@@ -361,12 +361,12 @@ export const resolveAccessibleScopes = async (
 
 /**
  * The scope chain a destination surface itself sits on. Every `Channel` carries
- * a complete, non-nullable chain (organization → project → team → channel), so
- * this is always fully populated for a real destination.
+ * an organization → optional project → team → channel chain. Clients activity
+ * rooms have no project and imply no project memory audience.
  */
 export type DestinationScopeChain = {
   organizationId: string
-  projectId: string
+  projectId: string | null
   teamId: string
   channelId: string
 }
@@ -399,7 +399,7 @@ export const constrainScopesToDestination = (
 ): AccessibleScopes => ({
   ...keepAudiences(scopes, new Set<string>([
     `organization:${destination.organizationId}`,
-    `project:${destination.projectId}`,
+    ...(destination.projectId ? [`project:${destination.projectId}`] : []),
     `team:${destination.teamId}`,
     `channel:${destination.channelId}`,
   ])),
@@ -421,7 +421,7 @@ const projectWriteScopeKeys = (
   destination: Pick<DestinationScopeChain, 'organizationId' | 'projectId'>,
 ): Set<string> => new Set([
   `organization:${destination.organizationId}`,
-  `project:${destination.projectId}`,
+  ...(destination.projectId ? [`project:${destination.projectId}`] : []),
 ])
 
 /**

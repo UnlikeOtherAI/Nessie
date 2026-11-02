@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   ensureExecutorLogicalTools,
   reviewedCodingSessionsServer,
@@ -25,6 +26,7 @@ import { HOST_OUTPUT_OPERATION_KEYS, type ExecutorHostOutputDisclosure } from '.
 import { createExecutorMcpCatalogs, type ExecutorMcpCatalogAnswer } from './executor-mcp-catalog.js'
 import { descriptorFor, executorToolName } from './executor-tool-descriptors.js'
 import { shapeExecutorToolArguments } from './executor-tool-arguments.js'
+import { coerceToolArgumentsToSchema, toolArgumentShapeFailure } from './tool-argument-coercion.js'
 import {
   TICKET_WORK_CODING_WAIT_TIMING,
   TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS,
@@ -88,7 +90,8 @@ export type ExecutorToolset = {
    * A local program's whole catalog, walked page by page through `mcp.tools`
    * the first time this run asks and kept for the rest of it.
    */
-  mcpCatalog: (server: string, providerToolCallId: string, executorId?: unknown) => Promise<ExecutorMcpCatalogAnswer>
+  mcpCatalog: (server: string, providerToolCallId: string, executorId?: unknown,
+    signal?: AbortSignal) => Promise<ExecutorMcpCatalogAnswer>
   finishCatalogRead: (toolCallRecordId: string, success: boolean, executorId?: string) => Promise<void>
   /**
    * Fatal and replay-safe for this run's executor tools, naming the ToolCall
@@ -102,6 +105,7 @@ export type ExecutorToolset = {
 export const buildExecutorToolset = async (
   prisma: PrismaClient,
   input: {
+    actorContext?: AuthorizedActionContext
     agentToolPolicy: Record<string, boolean> | null
     agentId: string
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput | undefined
@@ -326,10 +330,11 @@ export const buildExecutorToolset = async (
   }
   const catalogs = createExecutorMcpCatalogs({
     endPage: endRecord('A page of the program catalog.'),
-    listPage: (args, providerToolCallId) => dispatch(executorToolName('mcp.tools'), args, providerToolCallId),
+    listPage: (args, providerToolCallId, signal) => dispatch(executorToolName('mcp.tools'), args, providerToolCallId, { signal }),
     mcpServers: () => entryByName.get(executorToolName('mcp.tools'))?.mcpServers ?? [],
   })
   const dispatchCommand = createExecutorCommandDispatch({
+    actorContext: input.actorContext,
     agentId: input.agentId, encryptionSecret, prisma, recordHostOutput, recordIdByProviderCall, runId: input.runId,
   })
   const ticketWork = input.ticketWork?.find((scope) => scope.executorId === bindings[0]?.executorId) ?? null
@@ -383,11 +388,16 @@ export const buildExecutorToolset = async (
   let browserControl: ReturnType<typeof createExecutorBrowserControl> | null = null
   const dispatch: ExecutorToolset['dispatch'] = async (toolName, modelArgs, providerToolCallId, options) => {
     options?.signal?.throwIfAborted()
+    try { modelArgs = coerceToolArgumentsToSchema(undefined, modelArgs) } catch (error) {
+      const failure = toolArgumentShapeFailure(error)
+      if (failure) return failure
+      throw error
+    }
     if (browserControl && toolName === EXECUTOR_BROWSER_CONTROL_TOOL_NAME) {
       return browserControl.execute(modelArgs, providerToolCallId, options)
     }
     if (codingSessions && isCodingSessionToolName(toolName)) {
-      return codingSessions.execute(toolName, modelArgs, providerToolCallId)
+      return codingSessions.execute(toolName, modelArgs, providerToolCallId, { signal: options?.signal })
     }
     const entry = entryByName.get(toolName)
     if (!entry && standing) {
@@ -410,7 +420,7 @@ export const buildExecutorToolset = async (
     if (HOST_OUTPUT_OPERATION_KEYS.has(entry.operationKey) && reachesBridge(entry, args.server)) {
       return bridgeViaGenericPair(args)
     }
-    const outcome = await dispatchCommand(entry, toolName, args, providerToolCallId, { expiresBy: options?.expiresBy })
+    const outcome = await dispatchCommand(entry, toolName, args, providerToolCallId, options)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     return outcome.result
   }
@@ -437,9 +447,9 @@ export const buildExecutorToolset = async (
       ...(browserControl ? [EXECUTOR_BROWSER_CONTROL_TOOL_NAME] : []),
       ...(codingSessions?.descriptors ?? []).map((descriptor) => descriptor.toolName),
     ]),
-    mcpCatalog: async (server, providerToolCallId) => (reachesBridge(entryByName.get(executorToolName('mcp.tools')), server)
+    mcpCatalog: async (server, providerToolCallId, _executorId, signal) => (reachesBridge(entryByName.get(executorToolName('mcp.tools')), server)
       ? { failure: bridgeViaGenericPair({ server }) }
-      : catalogs.load(server, providerToolCallId)),
+      : catalogs.load(server, providerToolCallId, signal)),
     finishCatalogRead: async (recordId, success) => endRecord('Program capability catalog inspected.')(
       recordId, { inputSummary: 'program catalog', output: '', success }, 0,
     ),

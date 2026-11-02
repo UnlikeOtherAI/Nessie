@@ -175,13 +175,13 @@
     "requester": {
       "destination": "Die Seite in Documents wurde vor dem Speichern des Ergebnisses gelöscht oder geändert. Mit erneutem Import wird sie wiederhergestellt.",
       "unavailable": "DeepWater konnte den Bericht gerade nicht übergeben. Versuche den Import erneut.",
-      "identityChanged": "Deine Anmeldung hat sich geändert, seit diese Recherche angefordert wurde. Melde dich erneut an und wähle „Erneut versuchen“."
+      "identityChanged": "Erstelle einen neuen Rechercheauftrag, um fortzufahren. Die Berechtigung für diesen Auftrag ist nicht mehr gültig."
     },
     "reportExpired": "Der Bericht kann nicht mehr importiert werden.",
     "reportUnreadable": "Der Bericht konnte nicht gelesen werden.",
     "others": {
       "destination": "Das Ergebnis konnte noch nicht in Documents gespeichert werden. Die Person, die es angefordert hat, kann es erneut versuchen.",
-      "identityChanged": "Diese Recherche wartet darauf, dass sich die anfragende Person erneut anmeldet."
+      "identityChanged": "Die Berechtigung für diese Recherche ist nicht mehr gültig. Die anfragende Person muss einen neuen Auftrag erstellen."
     },
     "retry": "Erneut versuchen",
     "retryImport": "Import erneut versuchen"
@@ -335,8 +335,10 @@
   "newBrief": {
     "topicHelp": "Stelle die Frage, die beantwortet werden soll. DeepWaters Rechercheplaner antwortet mit Fragen und einem Plan.",
     "topicLabel": "Was möchtest du recherchieren?",
+    "topicInvalid": "Gib eine Recherchefrage mit 3 bis 20.000 Zeichen ein.",
     "backgroundHelp": "Optional: für wen es ist, was du schon weißt oder was ausgelassen werden soll.",
     "backgroundLabel": "Hintergrund",
+    "contextTooLong": "Verwende höchstens 50.000 Zeichen.",
     "plan": "Mit DeepWater planen"
   },
   "outcome": {

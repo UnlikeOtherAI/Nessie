@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import type {
   AgentRecord,
@@ -7,10 +8,13 @@ import type {
 } from '../../../../lib/api-client'
 import { isGlobalAgentChannel } from '../../../../facades/personal-assistant/channel-kinds'
 import { useCanEditAgent } from '../../agents/agent-edit-authority'
+import { useAgentDocuments } from '../../../../facades/agents/hooks'
+import { isBuiltInAgent } from '../../agents/page/agent-page-tabs'
 import { AgentAvailableTools } from '../../agents/AgentAvailableTools'
 import { AgentIdentityBlock } from '../../agents/AgentIdentityBlock'
 import { SystemAgentBanner } from '../../agents/SystemAgentBanner'
 import { SectionLabel } from '../../../primitives/SectionLabel'
+import { QueryState } from '../../../shared/QueryState'
 import { ChannelPersonalAssistantPresences } from './ChannelPersonalAssistantPresences'
 
 /**
@@ -42,7 +46,12 @@ export const ChannelAgentPanel = ({
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
 }) => {
   const { t } = useTranslation('channels')
-  const navigate = useNavigate()
+  const { t: instructionT } = useTranslation('agentPage')
+  const { t: common } = useTranslation('common')
+  const builtIn = isBuiltInAgent(agent)
+  const documents = useAgentDocuments(builtIn ? undefined : agent.id)
+  const identity = documents.data?.coreDocuments?.find(document => document.role === 'identity')
+  const navigate = useOpenRoute()
   // Who may edit is the agent's ownership state, not the organization owner
   // role. A system-managed agent has no Designer to open either, which
   // `canEditAgent` already refuses.
@@ -82,17 +91,25 @@ export const ChannelAgentPanel = ({
           </div>
         </div>
 
-        {/* Every agent's prompt is read here, the Personal Assistant's
-            included: its prompt is the one its administrators add on top of
-            its built-in behaviour, hence the "custom" wording when empty. */}
         <div className="mt-4 border-t border-[color:var(--sep)] pt-4">
           <SectionLabel>{t('agentsPanel.instructions')}</SectionLabel>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[color:var(--tx2)]">
-            {agent.systemPrompt
-              ?? (agent.agentKind === 'personal_assistant'
-                ? t('agentsPanel.noCustomSystemPrompt')
-                : t('agentsPanel.noSystemPrompt'))}
-          </p>
+          {builtIn ? (
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[color:var(--tx2)]">
+              {agent.systemPrompt ?? (agent.agentKind === 'personal_assistant'
+                ? t('agentsPanel.noCustomSystemPrompt') : t('agentsPanel.noSystemPrompt'))}
+            </p>
+          ) : (
+            <QueryState errorLabel={instructionT('instructions.loadError')} loadingLabel={common('loading')}
+              query={{ ...documents, isLoading: documents.isPending || documents.isPlaceholderData }}>
+              {() => (
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[color:var(--tx2)]">
+                  {documents.data?.space?.canRead && identity
+                    ? identity.markdown || t('agentsPanel.noSystemPrompt')
+                    : instructionT('instructions.noDocumentAccess')}
+                </p>
+              )}
+            </QueryState>
+          )}
         </div>
       </section>
 

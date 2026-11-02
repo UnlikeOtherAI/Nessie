@@ -16,6 +16,7 @@ const SECTIONS = ['About', "What's inside", 'Checks']
 const row = (index) => `listing-item-c0000000-0000-4000-8000-${String(index).padStart(12, '0')}`
 
 export const reviewSteps = async (context, viewport) => {
+  const before = process.argv.includes('--before')
   // Anybody else is told who reviews; no queue is drawn for them.
   const outsider = await openAt(context, QUEUE)
   assert.equal(
@@ -86,7 +87,20 @@ export const reviewSteps = async (context, viewport) => {
   await page.getByTestId('review-ask-changes').click()
   const form = page.getByTestId('review-note-form')
   await form.getByText('Dana Whitfield will be shown this.').waitFor()
-  assert.equal(await form.getByTestId('review-note-send').isDisabled(), true)
+  const noteSend = form.getByTestId('review-note-send')
+  const noteField = form.getByRole('textbox')
+  const decisionsBeforeNote = await reviewDecisions(page)
+  if (before) {
+    assert.equal(await noteSend.isDisabled(), true)
+  } else {
+    await noteSend.click()
+    assert.equal(await noteField.getAttribute('aria-invalid'), 'true')
+    const describedBy = await noteField.getAttribute('aria-describedby')
+    const error = form.getByRole('alert')
+    assert.ok(describedBy?.split(/\s+/).includes(await error.getAttribute('id')))
+    assert.deepEqual(await reviewDecisions(page), decisionsBeforeNote, 'an empty review note does not decide the submission')
+  }
+  await shoot(page, viewport, `review-ask-changes-empty${before ? '-before' : '-after'}`)
   await form.getByRole('textbox').fill('Remove the line about every message.')
   await shoot(page, viewport, 'review-ask-changes')
   await form.getByTestId('review-note-send').click()
@@ -114,8 +128,23 @@ export const reviewSteps = async (context, viewport) => {
   await rejecting.getByTestId('review-reject').click()
   const reason = rejecting.getByTestId('review-note-form')
   await reason.getByText('Reason').first().waitFor()
-  await reason.getByRole('textbox').fill('It is a copy of an existing listing.')
-  await reason.getByTestId('review-note-send').click()
+  const reasonField = reason.getByRole('textbox')
+  const rejectSend = reason.getByTestId('review-note-send')
+  const decisionsBeforeReject = await reviewDecisions(rejecting)
+  if (before) {
+    assert.equal(await rejectSend.isDisabled(), true)
+  } else {
+    await rejectSend.click()
+    assert.equal(await reasonField.getAttribute('aria-invalid'), 'true')
+    const describedBy = await reasonField.getAttribute('aria-describedby')
+    const error = reason.getByRole('alert')
+    assert.ok(describedBy?.split(/\s+/).includes(await error.getAttribute('id')))
+    assert.deepEqual(await reviewDecisions(rejecting), decisionsBeforeReject,
+      'an empty rejection reason does not decide the submission')
+  }
+  await shoot(rejecting, viewport, `review-reject-empty${before ? '-before' : '-after'}`)
+  await reasonField.fill('It is a copy of an existing listing.')
+  await rejectSend.click()
   await rejecting.getByText('Refund Desk was not approved.').waitFor()
   assert.deepEqual(await reviewDecisions(rejecting), [
     { decision: 'reject', note: 'It is a copy of an existing listing.' },

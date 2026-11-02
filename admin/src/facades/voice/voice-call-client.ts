@@ -252,7 +252,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
       failCall('Call usage could not be saved on this device. End the call and free browser storage before retrying.')
       return
     }
-    void drainUsageOutbox({ send: (report) => deps.api.reportUsage(report).then(() => undefined) }, context)
+    void drainUsageOutbox({ send: (report) => deps.api.reportUsage(report) }, context)
   }
 
   const openSocket = (accessToken: string, websocketUrl: string): Promise<void> =>
@@ -404,7 +404,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   return {
     getState: () => state,
 
-    start: async () => {
+    start: async (target) => {
       if (disposed || !isCurrentTeamContent(context)) return
       if (state.phase !== 'idle' && state.phase !== 'failed') return
       publish({ ...IDLE_STATE, phase: 'connecting' })
@@ -424,7 +424,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
 
         if (disposed || !isCurrentTeamContent(context)) { await teardown(); return }
         const installationId = await deps.api.ensureInstallation()
-        credential = await deps.api.startSession(installationId)
+        credential = await deps.api.startSession(installationId, target)
         latestCatalogSequence = credential.catalogSequence
         publish({ agentName: credential.agentName })
         handoff = createAssistantHandoff({
@@ -472,7 +472,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
           if (!stored) publish({ phase: 'failed', error: 'Call usage could not be saved on this device. Free browser storage before retrying.' })
         }
         await drainUsageOutbox({
-          send: (report) => deps.api.reportUsage(report).then(() => undefined),
+          send: (report) => deps.api.reportUsage(report),
         }, context).catch(() => undefined)
 
         try {

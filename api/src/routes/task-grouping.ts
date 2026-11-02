@@ -20,7 +20,7 @@ export const registerTaskGroupingRoutes = (app: FastifyInstance, deps: RouteDeps
     const visibility = await deps.taskVisibilityFor(actorContext)
     const result = await reorderEpicInColumn(deps.prisma, actor, { ...body, taskId }, {
       isReadable: async (id) => Boolean(await getTask(deps.prisma, id, actor.organizationId, visibility,
-        actorContext.actor.actorId, actorContext.actionContext.uoaIdentity)),
+        actorContext.actor.actorId, actorContext.actionContext.uoaIdentity, deps.personDisplays)),
     })
     if ('error' in result) {
       if (sendTaskActivityError(reply, result)) return reply
@@ -43,7 +43,7 @@ export const registerTaskGroupingRoutes = (app: FastifyInstance, deps: RouteDeps
     const result = await groupProjectTask(deps.prisma, actor, { ...body, taskId }, {
       isReadable: async (id) => Boolean(await getTask(
         deps.prisma, id, actor.organizationId, visibility, actorContext.actor.actorId,
-        actorContext.actionContext.uoaIdentity,
+        actorContext.actionContext.uoaIdentity, deps.personDisplays,
       )),
     })
     if ('error' in result) {

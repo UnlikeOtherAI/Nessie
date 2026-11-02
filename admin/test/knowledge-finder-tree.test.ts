@@ -18,12 +18,14 @@ test('Knowledge Finder exposes Tree, Columns and List views', () => {
   assert.match(view, /case 'full':\n      return 'list'/)
   assert.match(documents, /view === 'tree'/)
   assert.match(documents, /<FinderTreePane/)
-  assert.match(documents, /const treeView = !scopeReadFailed && view === 'tree' && !single\n/)
+  assert.match(documents,
+    /const scopeReadUnavailable = scopedReadUnresolved \|\| \(!orgScope && knowledge.spacesLoadFailed\)/)
+  assert.match(documents, /const treeView = !scopeReadUnavailable && view === 'tree' && !single\n/)
   assert.doesNotMatch(documents, /view === 'tree'[^?]+!agentsDirectoryOpen/)
   assert.match(readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx'), /<FinderTreeDetail/)
   const detail = readSource('../src/components/features/knowledge/finder/FinderTreeDetail.tsx')
   assert.match(detail, /if \(documentPane\) return documentPane/)
-  assert.match(detail, /t\('selectDocumentHint'\)/)
+  assert.match(detail, /t\(empty \? 'empty' : 'selectDocumentHint'\)/)
   assert.doesNotMatch(detail, /FinderAgentsColumn|FinderTreeSurface/)
   assert.match(documents, /rowsIn=\{rowsIn\}/)
   assert.match(tree, /rowsIn/)
@@ -55,7 +57,11 @@ test('Tree runs its menu column the full height, with the header and strip over 
   // Tree hands both to its pane; Columns and List keep them spanning the window.
   assert.match(documents, /\) : treeView \? \(\n\s*<FinderTreePane[^/]*footer=\{statusBar\} header=\{toolbar\}/)
   assert.match(documents, /\{treeView \? null : toolbar\}/)
-  assert.match(documents, /\{treeView \? null : statusBar\}/)
+  // On a single-column screen the strip (then only an upload tray) rides in
+  // each folder column, under its header: the column is the screen there and
+  // the Finder's root is the underlay beneath it.
+  assert.match(documents, /\{treeView \|\| single \? null : statusBar\}/)
+  assert.match(documents, /banner=\{single \? statusBar : undefined\}/)
   // Beside the tree, in order: the header, the reading pane, the strip.
   assert.match(
     pane,
@@ -171,7 +177,9 @@ test('returning to the Knowledge root route clears the previously selected root'
   const page = readSource('../src/pages/KnowledgeBasePage.tsx')
   const directory = readSource('../src/components/features/knowledge/useKnowledgeRootDirectory.ts')
 
-  assert.match(page, /useKnowledgeRootDirectory\(\{/)
+  const selection = readSource('../src/components/features/knowledge/useKnowledgeRouteSelection.ts')
+  assert.match(selection, /useKnowledgeRootDirectory\(\{/)
+  assert.doesNotMatch(page, /selectVirtual|useKnowledgeRootDirectory/)
   assert.match(directory, /pathname !== '\/knowledge-base'/)
   assert.match(directory, /selectedRoot !== null \|\| activeProductView !== undefined/)
   assert.match(directory, /selectVirtual\(null\)/)

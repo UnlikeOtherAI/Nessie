@@ -1,5 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import { PairedAgentsTable } from '../../components/features/paired-agents/PairedAgentsTable'
@@ -40,7 +42,7 @@ const orgPairedAgentsListStore = createListPageStore()
  */
 const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   // A revoke or a switch that silently failed would leave an owner believing
   // they had ended access they had not, which is the one outcome this surface
   // must never produce.
@@ -55,7 +57,7 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
   const rows = credentials.data?.credentials ?? []
 
   const [initialState] = useState(orgPairedAgentsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('organisation-programs')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
 
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
@@ -65,8 +67,8 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
   const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
 
   useEffect(() => {
-    orgPairedAgentsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    orgPairedAgentsListStore.save({ page })
+  }, [page])
 
   // Whether pairing is allowed at all is a standing rule, not an action you
   // fire, so it is a switch in the body above the list it governs — the

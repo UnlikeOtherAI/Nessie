@@ -3,14 +3,29 @@ import { useMutation } from '../../providers/useContentMutation'
 import { cacheSentThreadMessage } from '../messages/sent-message-cache'
 import { AgentRecordSchema } from '@nessie/schemas'
 import type {
+  AgentEffort,
   AgentAvatarBackgroundColor,
   AgentConversationRecord,
+  RestoreAgentCoreDocumentBodySchema,
 } from '@nessie/schemas'
+import type { z } from 'zod'
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from './keys'
+import { refreshAgentRecord } from './record-realtime'
 import { channelKeys } from '../channels/keys'
 import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+
+export const useRestoreAgentCoreDocument = (agentId: string) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: z.infer<typeof RestoreAgentCoreDocumentBodySchema>) =>
+      apiClient.post<void>(`/api/agents/${agentId}/core-documents/restore`, input),
+    onError: () => undefined, // The restore action owns its inline error.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: agentKeys.documents(agentId) }),
+  })
+}
 
 export const useCreateAgent = () => {
   const apiClient = useApiClient()
@@ -19,8 +34,9 @@ export const useCreateAgent = () => {
   return useMutation({
     mutationFn: (input: {
       avatarAttachmentId?: string
-      effort?: 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+      effort?: AgentEffort
       contextStrategy?: 'standard' | 'agent_managed'
+      executorModelSelection?: { hostId: string; modelName: string; manifestDigest: string }
       model?: string
       /**
        * Which linked personal subscription a `subscription/<key>` model spends.
@@ -44,8 +60,8 @@ export const useCreateAgent = () => {
       visibility?: AgentRecord['visibility']
     }) =>
       apiClient.post<AgentRecord>('/api/agents', input, undefined, AgentRecordSchema),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
+    onSuccess: (agent) => {
+      return refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined)
     },
   })
 }
@@ -57,7 +73,7 @@ export const useUpdateAgent = () => {
   return useMutation({
     mutationFn: (input: {
       agentId: string
-      effort?: 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+      effort?: AgentEffort
       contextStrategy?: 'standard' | 'agent_managed'
       model?: string
       /** See `useCreateAgent`: which linked account the model spends. */
@@ -77,6 +93,8 @@ export const useUpdateAgent = () => {
       voiceName?: string | null
       speakingStyle?: string | null
       toolPolicy?: Record<string, boolean>
+      /** Seals the instructions version an autosave sitting left open (docs/standards/agent-documents.md). */
+      instructionsVersion?: true
     }) => {
       const { agentId, ...body } = input
       return apiClient.put<AgentRecord>(
@@ -86,8 +104,11 @@ export const useUpdateAgent = () => {
         AgentRecordSchema,
       )
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
+    onSuccess: (agent, input) => {
+      if (input.systemPrompt !== undefined || input.speakingStyle !== undefined || input.instructionsVersion) {
+        void queryClient.invalidateQueries({ queryKey: agentKeys.documents(agent.id), exact: true })
+      }
+      return refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined)
     },
   })
 }

@@ -6,7 +6,7 @@ type OriginRow = {
   run_id: string
   organization_id: string
   team_id: string
-  project_id: string
+  project_id: string | null
   uoa_org_id: string
   uoa_team_id: string
   owner_subject: string
@@ -30,7 +30,7 @@ export async function loadRunBillingOrigin(
     LEFT JOIN run_billing_origins AS root ON root.run_id = origin.budget_run_id
       AND root.organization_id = origin.organization_id
       AND root.team_id = origin.team_id
-      AND root.project_id = origin.project_id
+      AND root.project_id IS NOT DISTINCT FROM origin.project_id
       AND root.uoa_org_id = origin.uoa_org_id
       AND root.uoa_team_id = origin.uoa_team_id
     WHERE origin.run_id = ${attribution.runId}::uuid
@@ -41,7 +41,7 @@ export async function loadRunBillingOrigin(
   if (!row) return {}
   if (row.organization_id !== attribution.organizationId
     || row.team_id !== attribution.teamId
-    || (attribution.projectId && row.project_id !== attribution.projectId)
+    || row.project_id !== (attribution.projectId ?? null)
     || row.uoa_org_id !== attribution.uoaIdentity?.organizationId
     || row.uoa_team_id !== attribution.uoaIdentity?.teamId
     || row.owner_subject !== subject) {

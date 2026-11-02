@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 
@@ -41,6 +42,7 @@ export type MailboxConnectionFormProps = {
    */
   onConnected?: (connection: MailboxConnectionRecord) => void
   /** Opens straight onto the address step, for a flow chosen in another dialog. */
+  initialProvider?: 'icloud'
   startOpen?: boolean
   /** Every way the dialog closes: cancel, connected, or handed to Google. */
   onClose?: () => void
@@ -130,9 +132,9 @@ const discoveryKey = (input: {
  * host to a password form on its own.
  */
 export const useMailboxConnection = ({
-  scope, teamId: namedTeamId, onConnected, onClose, startOpen = false,
+  scope, teamId: namedTeamId, onConnected, onClose, initialProvider, startOpen = false,
 }: MailboxConnectionFormProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
@@ -149,7 +151,7 @@ export const useMailboxConnection = ({
   const [discovery, setDiscovery] = useState<MailboxDiscoveryResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [errorCode, setErrorCode] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(() => initialProvider === 'icloud' ? t('setup.icloudNotice') : null)
   const [helpOpen, setHelpOpen] = useState(false)
   const [isDiscovering, setIsDiscovering] = useState(false)
   const [isSubmittingDiscovery, setIsSubmittingDiscovery] = useState(false)

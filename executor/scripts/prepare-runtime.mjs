@@ -151,6 +151,7 @@ export const prepareExecutorRuntime = async ({
   }
 
   const manifest = {
+    ...(platform === 'win32' ? { managedRuntimeGuardVersion: 2 } : {}),
     executorBundleSha256: await digest(executorBundlePath),
     format: EXECUTOR_RUNTIME_MANIFEST_FORMAT,
     ...(nativeHelper === undefined

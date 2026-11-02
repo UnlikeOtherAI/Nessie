@@ -217,6 +217,8 @@ export const boardTools = (): McpToolDefinition[] => [
       'List the boards in a project. Covers boards whose tasks originate in '
       + 'Nessie and boards mirrored from Linear, Jira, GitHub or Trello alike.',
     inputSchema: { projectId: z.string().uuid() },
+    effect: 'read',
+    title: 'List boards',
     name: 'nessie_board_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -239,6 +241,8 @@ export const boardTools = (): McpToolDefinition[] => [
       boardId: z.string().uuid(),
       projectId: z.string().uuid(),
     },
+    effect: 'read',
+    title: 'Read a board',
     name: 'nessie_board_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -252,7 +256,7 @@ export const boardTools = (): McpToolDefinition[] => [
       // The same viewer-scoped disclosure as the board route and `nessie_task_get`.
       const { tasks, truncated, epics } = await listBoardTasksForUser(context.prisma, board, {
         limit: BOARD_TASK_LIMIT,
-      }, taskViewerOf(context.actorContext))
+      }, taskViewerOf(context.actorContext, context.personDisplays))
       return {
         board,
         types: await listBoardTaskTypes(context.prisma, board.id),
@@ -270,6 +274,8 @@ export const boardTools = (): McpToolDefinition[] => [
       + 'the epic it is in and, for an epic, `task.progress` counts its tasks done. '
       + `\`task.detail\` is the description. ${MARKDOWN_NOTE}`,
     inputSchema: { taskId: z.string().uuid() },
+    effect: 'read',
+    title: 'Read a ticket',
     name: 'nessie_task_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -282,14 +288,15 @@ export const boardTools = (): McpToolDefinition[] => [
       )
       // The detail route's own projection: where it is, its epic, an epic's progress.
       const placed = await describeTaskPlacement(
-        context.prisma, task as unknown as ProjectTaskRecord, taskViewerOf(context.actorContext),
+        context.prisma, task as unknown as ProjectTaskRecord, taskViewerOf(context.actorContext,
+          context.personDisplays),
       )
       return {
         origin: describeOrigin(task.externalLink),
         task: { ...task, ...placed },
         labels: task.labels ?? [],
         attachments: 'error' in files ? [] : await projectTicketAttachments(context.prisma, files.attachments,
-          ticketDisplayViewer(context.prisma, context.actorContext)),
+          ticketDisplayViewer(context.prisma, context.actorContext, context.personDisplays)),
         commentCount: task.commentCount ?? 0,
       }
     },
@@ -315,6 +322,8 @@ export const boardTools = (): McpToolDefinition[] => [
       typeId: z.string().uuid().optional(),
       parentTaskId: z.string().uuid().optional(),
     },
+    effect: 'write',
+    title: 'Create a ticket',
     name: 'nessie_task_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -345,7 +354,8 @@ export const boardTools = (): McpToolDefinition[] => [
       } as Parameters<typeof createHumanTask>[1])
 
       if ('error' in result) return describeWriteFailure(result)
-      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)) }
+      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext,
+        context.personDisplays)) }
     },
   },
   {
@@ -370,6 +380,8 @@ export const boardTools = (): McpToolDefinition[] => [
       typeId: z.string().uuid().nullable().optional(),
       parentTaskId: z.string().uuid().nullable().optional(),
     },
+    effect: 'write',
+    title: 'Update a ticket',
     name: 'nessie_task_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -404,7 +416,7 @@ export const boardTools = (): McpToolDefinition[] => [
           parentReadable: async (taskId: string) => Boolean(await context.getTask(taskId)),
           ...(context.taskEventOrigin ? { origin: context.taskEventOrigin } : {}),
         } as Parameters<typeof updateTask>[1],
-        context.encryptionKeyRing,
+        context.encryptionKeyRing, context.humanAuthority,
       )
       if ('error' in result) return describeWriteFailure(result)
       // The PATCH route announces the change; an agent's edit must repaint an
@@ -416,7 +428,8 @@ export const boardTools = (): McpToolDefinition[] => [
           fallbackTeamId: selectedTeamIdOf(context.actorContext.tenant),
         })], result.id, result.status as TaskStatus)
       }
-      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)) }
+      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext,
+        context.personDisplays)) }
     },
   },
   {
@@ -430,6 +443,8 @@ export const boardTools = (): McpToolDefinition[] => [
       position: z.number().int().optional(),
       taskId: z.string().uuid(),
     },
+    effect: 'write',
+    title: 'Move a ticket',
     name: 'nessie_task_move',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -448,11 +463,12 @@ export const boardTools = (): McpToolDefinition[] => [
           ...(input.position !== undefined ? { position: input.position as number } : {}),
           ...(context.taskEventOrigin ? { origin: context.taskEventOrigin } : {}),
         } as Parameters<typeof moveTaskToColumn>[1],
-        context.encryptionKeyRing,
+        context.encryptionKeyRing, context.humanAuthority,
       )
       if ('error' in result) return describeWriteFailure(result)
       return {
-        task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)),
+        task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext,
+          context.personDisplays)),
         ...(result.leftEpicId ? { note: 'The task left its epic, which stays on its own board.' } : {}),
       }
     },

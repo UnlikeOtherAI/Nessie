@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import type { FileService } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { computeReplyBasis, createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { mergeCurrentWorkerVersionDisclosure } from './knowledge-provider.js'
@@ -11,6 +12,7 @@ import {
 } from './knowledge.js'
 
 import { buildFakePrisma, buildPageRow, buildSpaceRow, makeContext } from './knowledge-fixture.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 
 test('clampKbSearchLimit clamps to the 1-8 range and falls back to 5', () => {
   assert.equal(clampKbSearchLimit(undefined), 5)
@@ -143,10 +145,11 @@ test('kb_page_read explains when a stored file has no readable extraction', asyn
     space: buildSpaceRow({ visibility: 'organization' }),
     agentBindings: [{ channelId: 'channel-1', channel: { teamId: 'team-1', projectId: 'project-1' } }],
   })
-  const result = await runKbPageReadTool(makeContext(prisma), { pageId: 'page-1' })
+  const result = await runKbPageReadTool(makeContext(prisma), { pageId: 'page-1' }, {
+    files: { openStream: async () => null } as unknown as FileService,
+  })
 
-  assert.match(result.outputPreview, /No extracted text is available for brief\.pdf/)
-  assert.match(result.outputPreview, /file-specific tool|text-readable version/)
+  assert.match(result.outputPreview, /Document attachment bytes are unavailable/)
 })
 
 test('kb_page_read lets a subtask child read its parent agent\'s space only', async () => {
@@ -253,11 +256,12 @@ test('a bare kb_list catalogue leaves a following shared-channel reply unrestric
     actorContext: {
       actor: { actorId: 'user-1', actorType: 'user', roles: [] },
       actionContext: {},
-      tenant: { organizationId: 'org-1' },
+      tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
     consumedSources,
   })
 
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
   const result = await runKbListTool(context, {})
 
   assert.match(result.outputPreview, /Engineering/)
@@ -280,10 +284,11 @@ test('a delegated bare kb_list catalogue includes the acting user\'s My Docs', a
     actorContext: {
       actor: { actorId: 'agent-1', actorType: 'agent', roles: [] },
       actionContext: { effectiveUserId: 'user-1' },
-      tenant: { organizationId: 'org-1' },
+      tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
 
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
   const result = await runKbListTool(context, {})
 
   assert.match(result.outputPreview, /Engineering/)

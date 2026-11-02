@@ -79,7 +79,7 @@ export const Conversation = ({ fixture }: { fixture: FixtureCase }) => {
   })
   const steering = useFeedSteering({
     activeChannel: channel, activeThreadId: threadId, agents, canPost: true, currentUserId: ME,
-    exchangeRootId: null, focusComposer: () => composer.mentionRef.current?.focus(),
+    exchangeRootId: null,
     idlePlaceholder: channel.type === 'dm'
       ? t('channels.messageRecipient', { recipient: channel.label }) : t('channels.messageRoom', { channel: channel.label }),
     jumpHere: jump.jumpToMessage, messages, openThread: thread.openThread, pending, users,

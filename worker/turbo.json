@@ -1,6 +1,7 @@
 {
   "extends": ["//"],
   "tasks": {
+    "test:mail-reply": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false },
     "eval:product-awareness": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "PRODUCT_AWARENESS_MODEL_URL"],

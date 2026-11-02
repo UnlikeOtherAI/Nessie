@@ -1372,7 +1372,8 @@ button {
 /* Cookie consent */
 .n-cookie {
   position: fixed;
-  right: 16px;
+  /* Stops short of the chat bubble in the corner (56px plus its 24px offset), so Accept all is never under it. */
+  right: 104px;
   bottom: 16px;
   left: 16px;
   z-index: 100;
@@ -1524,10 +1525,11 @@ button {
   padding-top: 8px;
 }
 
-/* Include the tour's vertical centring in the gap: lift both columns together
-   by about 30% of the space below the teams, only when that rail is present. */
+/* Tighten the tour's vertical centring without lifting its transparent hit
+   areas into the team cards. The teams section leaves 48px below its cards;
+   the lift cannot exceed that space, even in a very tall viewport. */
 .n-teams + .n-hero .n-tour-grid {
-  margin-top: min(-17px, calc(70px - 15svh));
+  margin-top: max(-48px, min(-17px, calc(70px - 15svh)));
 }
 
 /* ---------------------------------------------------------------- teams ---
@@ -1616,7 +1618,7 @@ button {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.n-teams-entry:hover {
+.n-teams-entry[href]:hover {
   border-color: var(--n-sea);
   background: var(--n-foam);
 }
@@ -1949,13 +1951,13 @@ button {
   margin-bottom: 8px;
 }
 
-.n-prose a {
+.n-prose a:not(.n-btn) {
   color: var(--n-sea);
   text-decoration-color: rgba(2, 102, 250, 0.35);
   text-underline-offset: 2px;
 }
 
-.n-prose a:hover {
+.n-prose a:not(.n-btn):hover {
   text-decoration-color: currentcolor;
 }
 
@@ -4068,4 +4070,19 @@ button {
   .n-term-cursor {
     animation: none;
   }
+}
+
+/* The newsletter signup: Nessie's own embed code, centred at the width the form lays itself out at. */
+.n-newsletter {
+  padding-top: 0;
+}
+
+.n-newsletter-inner {
+  display: grid;
+  justify-items: center;
+}
+
+.n-newsletter .n-embed {
+  width: 100%;
+  max-width: 640px;
 }

@@ -1,3 +1,4 @@
+import { consumeDeepWaterSource, deepWaterSourceIdentity, prepareDeepWaterSource, type DeepWaterSourceDeps } from './deepwater-source-authority.js'
 import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 
@@ -17,7 +18,6 @@ import {
   loadDeepWaterOriginDestination,
   recordDeepWaterArtifactFile,
   resolveDisclosureViewer,
-  resolveLiveEntitlements,
   type DeepWaterBriefRun,
   type FileService,
   type LedgerAttribution,
@@ -40,7 +40,7 @@ import { buildViewerThreadWhere, documentTriggerOnVersionCreated } from '@nessie
  * attempt made instead of making a second one.
  */
 
-export type DeepWaterImportDeps = {
+export type DeepWaterImportDeps = DeepWaterSourceDeps & {
   prisma: PrismaClient
   fileService: Pick<FileService, 'store' | 'delete' | 'openStream'>
   /** Keys the page's embedding job, as every other knowledge writer does. */
@@ -69,7 +69,7 @@ export const deepWaterDeliveryAttribution = (run: DeepWaterBriefRun): LedgerAttr
     systemComponent: DELIVERY_COMPONENT,
     actorId: run.requestedByUserId,
     actorType: 'system',
-    ...(run.uoaIdentity ? { uoaIdentity: run.uoaIdentity } : {}),
+    ...(deepWaterSourceIdentity(run) ? { uoaIdentity: deepWaterSourceIdentity(run) } : {}),
   })
 }
 
@@ -90,7 +90,8 @@ const RUN_COLUMN: Record<DeepWaterArtifactKind, 'reportFileId' | 'sourcesFileId'
 /**
  * Store `report.md` (the exact markdown Ledger returned) and `sources.csv`,
  * each once. A store that loses the receipt race deletes its own copy and uses
- * the winner's. A crash between the store and the receipt leaves one orphan
+ * the winner's. A rejected receipt cleans up only its own unrecorded file.
+ * A crash between the store and the receipt leaves one orphan
  * attachment — the residual task-set artifacts accept for the same reason: a
  * receipt cannot be written in the object store's transaction.
  *
@@ -130,6 +131,8 @@ export const storeDeepWaterArtifacts = async (
       stored[kind] = existing
       continue
     }
+    if (!deps.sourceAuthority) throw new Error('The original research source is unavailable')
+    await deps.prisma.$transaction(tx => consumeDeepWaterSource(tx, deps.sourceAuthority!))
     const file = files[kind]
     const { attachment } = await deps.fileService.store({
       attribution,
@@ -140,12 +143,27 @@ export const storeDeepWaterArtifacts = async (
       body: Readable.from(Buffer.from(file.body, 'utf8')),
       scope: { projectId: input.projectId, teamId: run.teamId },
     })
-    const receipt = await deps.prisma.$transaction((tx) => recordDeepWaterArtifactFile(tx, {
-      organizationId: run.organizationId,
-      runId: run.id,
-      kind,
-      attachmentId: attachment.id,
-    }))
+    const receipt = await deps.prisma.$transaction(async (tx) => {
+      if (!deps.sourceAuthority) throw new Error('The original research source is unavailable')
+      await consumeDeepWaterSource(tx, deps.sourceAuthority)
+      return recordDeepWaterArtifactFile(tx, {
+        organizationId: run.organizationId,
+        runId: run.id,
+        kind,
+        attachmentId: attachment.id,
+      })
+    }).catch(async error => {
+      // A lost commit acknowledgement must not delete an already recorded result.
+      const recorded = await deps.prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM product_integration_runs WHERE id = ${run.id}::uuid FOR UPDATE`
+        return tx.productIntegrationRun.findFirst({ where: {
+          id: run.id, organizationId: run.organizationId }, select: { reportFileId: true, sourcesFileId: true } })
+      })
+      if (recorded?.reportFileId !== attachment.id && recorded?.sourcesFileId !== attachment.id) {
+        await deps.fileService.delete(attachment.id, run.organizationId, attribution)
+      }
+      throw error
+    })
     if (!receipt.stored) {
       await deps.fileService.delete(attachment.id, run.organizationId, attribution)
     }
@@ -165,15 +183,14 @@ export type DeepWaterReportDestination = { spaceId: string; projectId: string }
 export const resolveDeepWaterReportDestination = async (
   prisma: PrismaClient,
   run: DeepWaterBriefRun,
+  deps: DeepWaterSourceDeps = { prisma },
 ): Promise<DeepWaterReportDestination | null> => {
   if (!run.threadId || !run.requestedByUserId) return null
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped?.sourceAuthority || scoped.sourceAuthority.prepared.decision.status !== 'allowed') return null
   const viewer = await resolveDisclosureViewer(prisma, run.organizationId, run.requestedByUserId, {
-    teamId: run.teamId,
-    liveEntitlements: await resolveLiveEntitlements(prisma, {
-      organizationId: run.organizationId,
-      userId: run.requestedByUserId,
-      ...(run.uoaIdentity ? { uoaIdentity: run.uoaIdentity } : {}),
-    }),
+    teamId: run.teamId, liveEntitlements: scoped.sourceAuthority.prepared.decision.entitlements,
+    sourceActor: scoped.sourceAuthority.prepared.actorContext,
   })
   const [reachable, originDestination] = await Promise.all([
     prisma.thread.findFirst({
@@ -191,7 +208,7 @@ export const resolveDeepWaterReportDestination = async (
     select: { channel: { select: { projectId: true, type: true, systemChannelType: true,
       project: { select: { channelRoot: true } } } } },
   })
-  if (!thread) return null
+  if (!thread || !thread.channel.project || !thread.channel.projectId) return null
   const { projectId } = thread.channel
   const personal = thread.channel.type === 'dm' || thread.channel.systemChannelType === 'personal_assistant'
     || thread.channel.project.channelRoot
@@ -199,6 +216,7 @@ export const resolveDeepWaterReportDestination = async (
     // The requester's My Docs in the team the research was run in.
     const myDocs = await ensureMyDocsSpace(prisma, {
       organizationId: run.organizationId, projectId, teamId: run.teamId, userId: run.requestedByUserId,
+      consumeAuthority: tx => consumeDeepWaterSource(tx, scoped.sourceAuthority!),
     })
     const filed = await prisma.knowledgeSpace.findUniqueOrThrow({
       where: { id: myDocs.spaceId }, select: { projectId: true },
@@ -209,6 +227,7 @@ export const resolveDeepWaterReportDestination = async (
     organizationId: run.organizationId,
     projectId,
     actorId: run.requestedByUserId,
+    consumeAuthority: tx => consumeDeepWaterSource(tx, scoped.sourceAuthority!),
   })
   return { spaceId: space.spaceId, projectId }
 }
@@ -252,33 +271,40 @@ const reportPageProblem = (page: ReportPageRow, runId: string, reportFileId: str
 export const restoreDeepWaterReportPage = async (
   prisma: PrismaClient,
   run: DeepWaterBriefRun,
+  deps: DeepWaterSourceDeps = { prisma },
 ): Promise<boolean> => {
   if (run.deliveredAt !== null || run.reportFileId === null) return false
-  const pageId = deepWaterReportPageId(run.organizationId, run.id)
-  const page = await prisma.knowledgePage.findFirst({
-    where: { id: pageId, organizationId: run.organizationId },
-    select: { deletedAt: true, status: true, metadata: true },
+  const reportFileId = run.reportFileId
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped?.sourceAuthority) return false
+  return prisma.$transaction(async tx => {
+    await consumeDeepWaterSource(tx, scoped.sourceAuthority!)
+    const pageId = deepWaterReportPageId(run.organizationId, run.id)
+    const page = await tx.knowledgePage.findFirst({
+      where: { id: pageId, organizationId: run.organizationId },
+      select: { deletedAt: true, status: true, metadata: true },
+    })
+    if (!page) return false
+    const problem = reportPageProblem(page, run.id, reportFileId)
+    if (!problem) return false
+    const metadata = page.metadata && typeof page.metadata === 'object' && !Array.isArray(page.metadata)
+      ? page.metadata as Record<string, unknown>
+      : {}
+    await tx.knowledgePage.update({
+      where: { id: pageId },
+      data: {
+        deletedAt: null,
+        // Created as a draft, which is what an archive took it from.
+        ...(page.status === 'archived' ? { status: 'draft' as const } : {}),
+        metadata: {
+          ...metadata,
+          deepWaterReport: { runId: run.id, reportFileId: run.reportFileId },
+        } as Prisma.InputJsonValue,
+      },
+    })
+    console.info(`[deep-water] run ${run.id}: Retry import restored its report page (${problem})`)
+    return true
   })
-  if (!page) return false
-  const problem = reportPageProblem(page, run.id, run.reportFileId)
-  if (!problem) return false
-  const metadata = page.metadata && typeof page.metadata === 'object' && !Array.isArray(page.metadata)
-    ? page.metadata as Record<string, unknown>
-    : {}
-  await prisma.knowledgePage.update({
-    where: { id: pageId },
-    data: {
-      deletedAt: null,
-      // Created as a draft, which is what an archive took it from.
-      ...(page.status === 'archived' ? { status: 'draft' as const } : {}),
-      metadata: {
-        ...metadata,
-        deepWaterReport: { runId: run.id, reportFileId: run.reportFileId },
-      } as Prisma.InputJsonValue,
-    },
-  })
-  console.info(`[deep-water] run ${run.id}: Retry import restored its report page (${problem})`)
-  return true
 }
 
 /**
@@ -328,7 +354,7 @@ export const ensureDeepWaterReportPage = async (
     actorType: 'system',
     requestId: `${DELIVERY_COMPONENT}:${run.id}`,
     systemComponent: DELIVERY_COMPONENT,
-    ...(run.uoaIdentity ? { uoaIdentity: run.uoaIdentity } : {}),
+    ...(deepWaterSourceIdentity(run) ? { uoaIdentity: deepWaterSourceIdentity(run) } : {}),
   }
   const provider = createNativeKnowledgeProvider(deps.prisma, {
     readMarkdownAttachment: async (attachmentId, organizationId) =>
@@ -342,7 +368,11 @@ export const ensureDeepWaterReportPage = async (
       })
     },
     // A report landing in a watched space is a new document there, like any other.
-    onVersionCreated: documentTriggerOnVersionCreated,
+    onVersionCreated: async (tx, event) => {
+      if (!deps.sourceAuthority) throw new Error('The original research source is unavailable')
+      await consumeDeepWaterSource(tx, deps.sourceAuthority)
+      await documentTriggerOnVersionCreated(tx, event)
+    },
   })
   const source = await readCanonicalMarkdownAttachment(
     async (attachmentId, organizationId) =>

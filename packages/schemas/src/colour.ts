@@ -1,6 +1,6 @@
 /**
  * Colour maths for the organisation theme derivation
- * (docs/plans/2026-09-05-organisation-custom-theme.md §1.4).
+ * (docs/done/2026-09-05-organisation-custom-theme.md §1.4).
  *
  * Lives in `@nessie/schemas` for the same reason `secret-precedence.ts` does:
  * the API refuses a palette that fails a contrast floor and the admin previews

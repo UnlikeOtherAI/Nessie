@@ -187,7 +187,7 @@ export const useTriggersPageState = (): TriggersPageState => {
     ...(agentFilter ? { agent: agentFilter } : {}), ...(projectFilter ? { project: projectFilter } : {}),
     ...(searchQuery ? { search: searchQuery } : {}),
   }
-  const list = usePagedList<AgentTriggerRecord>({
+  const list = usePagedList<AgentTriggerRecord>({ preferenceKey: 'triggers',
     path: '/api/triggers', queryKey: triggerKeys.all, schema: AgentTriggerRecordSchema.array(),
     params, enabled: isOrganizationAdmin, scope: JSON.stringify(params),
   })

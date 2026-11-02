@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -13,7 +13,6 @@ import { AgentAvatarDraftPanel } from '../AgentAvatarDraftPanel'
 import { AgentCreationModeTabs, CREATION_MODE_VALUES, type CreationMode } from '../designer/AgentCreationModeTabs'
 import { DesignerChat } from '../designer/DesignerChat'
 import { NewAgentTools } from './AgentAccessTab'
-import { AgentLeaveGuard } from './AgentLeaveGuard'
 import {
   AgentInstructionsField,
   AgentMannerFields,
@@ -79,8 +78,8 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       : undefined)
   }
 
-  // Create leaves the flow itself; that departure is not one to ask about.
-  const leaving = useRef(false)
+  // Form and conversation drafts survive navigation; only explicit Start over
+  // or successful creation clears them. Account setup can therefore return safely.
   const startOver = () => {
     assistant.clearConversation()
     form.discardDraft()
@@ -89,11 +88,10 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
     || Boolean(form.state.name.trim() || form.state.systemPrompt.trim())
 
   const create = () => {
-    void form.save().then((agent) => {
+    void form.create().then((agent) => {
       if (!agent) return
       // The next New agent starts with no conversation, as it starts with no form.
       assistant.clearConversation()
-      leaving.current = true
       onCreated(agent)
     })
   }
@@ -102,9 +100,9 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   // button itself, not in a strip that appears and disappears above the form.
   const actions: PageHeaderAction[] = [
     {
-      disabled: form.blocker !== null || form.isSaving,
+      disabled: form.blocker !== null || form.isCreating,
       id: 'create-agent',
-      label: form.isSaving ? t('create.creating') : t('create.createAgent'),
+      label: form.isCreating ? t('create.creating') : t('create.createAgent'),
       onSelect: create,
       primary: true,
       priority: 100,
@@ -124,7 +122,6 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
         tabs={<AgentCreationModeTabs onChange={selectMode} value={mode} />}
         title={t('create.newAgent')}
       />
-      <AgentLeaveGuard active={started} leaving={leaving} onDiscard={startOver} />
       {form.saveError ? (
         <Notice className="mx-[var(--page-gutter)] mt-3 flex-shrink-0" role="alert" size="sm" tone="danger">
           {form.saveError}
@@ -202,7 +199,8 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                     onOpenChange={setModelOptionsOpen}
                     open={modelOptionsOpen}
                   >
-                    <AgentModelFields form={form} includeModel={!capabilityIsModelField(form)} readOnly={false} />
+                    <AgentModelFields form={form} includeModel={!capabilityIsModelField(form)}
+                      modelFieldId="agent-custom-model" readOnly={false} />
                   </Disclosure>
                 </div>
               </SettingsGroup>

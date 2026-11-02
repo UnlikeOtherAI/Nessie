@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SkeletonBlock } from '../primitives/Skeleton'
 import { EmptyState } from './EmptyState'
@@ -17,9 +17,12 @@ import { ExpandableTable } from './ExpandableTable'
  * skeleton can be derived rather than hand-kept in sync. Sorting is a server
  * round-trip by design — `onSortChange` reports the intent and the caller
  * re-queries; a table that re-sorts the page it happens to be holding lies
- * about the rows it is not holding.
+ * about the rows it is not holding. Authored dashboard bindings sort their
+ * complete bounded dataset before supplying rows; this renderer does not sort.
  *
- * It owns its own frame and is never placed inside a `Card`.
+ * Record presentation owns its frame and is never placed inside a `Card`.
+ * Embedded presentation leaves the frame to its bounded host and uses compact,
+ * sticky headings and truncated cells while sharing column and row semantics.
  */
 
 export type SortOrder = 'asc' | 'desc'
@@ -35,6 +38,8 @@ export type DataTableColumn<T> = {
   /** Matches the API's `sort` field name when `sortable`. */
   key: string
   render: (row: T) => ReactNode
+  /** Full formatted value when the presentation truncates a cell. */
+  title?: (row: T) => string
   /**
    * Drops the column below the `sm` breakpoint. The caller is expected to fold
    * that value into the primary cell there, as `ActiveSessionsTable` does —
@@ -61,6 +66,10 @@ export type DataTableColumn<T> = {
 
 type DataTableProps<T> = {
   columns: DataTableColumn<T>[]
+  /** Compact sticky cells inside a bounded content surface; records remain the default. */
+  presentation?: 'records' | 'embedded'
+  /** Layout of the shared viewport within its owning surface. */
+  viewportClassName?: string
   /** Shown in place of the body when there are no rows and nothing is loading. */
   empty?: ReactNode
   /** Renders an empty-state row inside the shared table frame. */
@@ -93,6 +102,9 @@ type DataTableProps<T> = {
   onRowPrewarm?: (row: T) => void
   /** Adds the standard trailing disclosure action for a row-level detail view. */
   rowActionLabel?: (row: T) => string
+  /** Explicit inline disclosures; the action remains a native button inside the table row. */
+  renderRowDetails?: (row: T) => ReactNode
+  isRowExpanded?: (row: T) => boolean
   onSortChange?: (next: SortState) => void
   /**
    * Per-row presentation, for a row the surface must show but must not present
@@ -106,6 +118,14 @@ type DataTableProps<T> = {
   rows: T[]
   skeletonRows?: number
   sort?: SortState
+  /**
+   * Below `sm`, each row becomes a block of its cells, one under another,
+   * each under its column's heading, so a phone never scrolls sideways. The
+   * first column names the row and carries no heading of its own there. For
+   * a table whose rows are each one thing to read and decide, with a control
+   * in a cell; a table to scan across keeps its columns and scrolls.
+   */
+  stackBelowSm?: boolean
 }
 
 const headCellClass = 'px-4 py-2 text-left'
@@ -126,12 +146,12 @@ const cellClass = 'px-4 py-3 align-middle text-sm text-[color:var(--tx)]'
 const compactCellClass = 'px-2 py-3 align-middle text-sm text-[color:var(--tx)]'
 
 /**
- * The trailing Open column's width in a fixed table: the 2rem chevron button
+ * The trailing Open column's width in a fixed table: the pointer-sized chevron button
  * and the cell's own 1rem of padding either side. Without one, a fixed table
  * gives it an equal share of what the other columns leave, like any column
  * with no width — half the row on a phone.
  */
-const ROW_ACTION_COLUMN_WIDTH = '4rem'
+const ROW_ACTION_COLUMN_WIDTH = 'calc(2rem + var(--table-row-open-target, 2rem))'
 
 const SortIndicator = ({ order }: { order: SortOrder }) => (
   <span aria-hidden="true" className="ml-1 text-[color:var(--tx3)]">
@@ -141,6 +161,8 @@ const SortIndicator = ({ order }: { order: SortOrder }) => (
 
 export const DataTable = <T,>({
   columns,
+  presentation = 'records',
+  viewportClassName,
   empty,
   emptyRow,
   expandable,
@@ -152,18 +174,41 @@ export const DataTable = <T,>({
   canOpenRow,
   onRowPrewarm,
   rowActionLabel,
+  renderRowDetails,
+  isRowExpanded,
   onSortChange,
   rowClassName,
   rowKey,
   rows,
   skeletonRows = 5,
   sort,
+  stackBelowSm = false,
 }: DataTableProps<T>) => {
+  const embedded = presentation === 'embedded'
   const { t } = useTranslation('common')
+  const disclosureId = useId()
+  const tableRef = useRef<HTMLTableElement>(null)
+  const [detailsColumns, setDetailsColumns] = useState(columns.length + 1)
+  const hasDetails = Boolean(renderRowDetails)
+  useLayoutEffect(() => {
+    const table = tableRef.current
+    if (!hasDetails || !table) return
+    // A colspan that includes display:none columns creates phantom columns in
+    // a fixed table. Count the actual header cells at this container width.
+    const measure = () => setDetailsColumns(Array.from(table.querySelectorAll('thead th'))
+      .filter((cell) => window.getComputedStyle(cell).display !== 'none').length)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(table)
+    return () => observer.disconnect()
+  }, [hasDetails, columns])
   const body = (
     <table
-      className="admin-table w-full border-collapse"
+      ref={tableRef}
+      aria-label={embedded ? label : undefined}
+      className={embedded ? 'w-full border-collapse text-xs' : 'admin-table w-full border-collapse'}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
+      data-stack={stackBelowSm ? 'sm' : undefined}
       style={
         layout === 'fixed'
           ? {
@@ -173,9 +218,9 @@ export const DataTable = <T,>({
           : minWidth ? { minWidth: `max(${minWidth}, 100%)` } : undefined
       }
     >
-      <caption className="sr-only">{label}</caption>
+      {embedded ? null : <caption className="sr-only">{label}</caption>}
       <thead>
-        <tr className="border-b border-[color:var(--sep)]">
+        <tr className={embedded ? undefined : 'border-b border-[color:var(--sep)]'}>
           {columns.map((column) => {
             const active = sort?.field === column.key
             const nextOrder: SortOrder = active && sort?.order === 'asc' ? 'desc' : 'asc'
@@ -184,7 +229,9 @@ export const DataTable = <T,>({
               <th
                 aria-sort={active ? (sort?.order === 'asc' ? 'ascending' : 'descending') : undefined}
                 className={[
-                  column.compact ? compactHeadCellClass : headCellClass,
+                  embedded
+                    ? 'sticky top-0 truncate bg-[color:var(--panel)] px-2 py-1.5 text-left font-medium text-[color:var(--tx3)]'
+                    : column.compact ? compactHeadCellClass : headCellClass,
                   column.align === 'right' ? 'text-right' : '',
                   hiddenClass(column),
                 ]
@@ -200,13 +247,13 @@ export const DataTable = <T,>({
                     onClick={() => onSortChange({ field: column.key, order: nextOrder })}
                     type="button"
                   >
-                    <span className={column.headerSrOnly ? 'sr-only' : 'text-sm font-medium text-[color:var(--tx2)]'}>
+                    <span className={column.headerSrOnly ? 'sr-only' : embedded ? undefined : 'text-sm font-medium text-[color:var(--tx2)]'}>
                       {column.header}
                     </span>
                     {active && sort ? <SortIndicator order={sort.order} /> : null}
                   </button>
                 ) : (
-                  <span className={column.headerSrOnly ? 'sr-only' : 'text-sm font-medium text-[color:var(--tx2)]'}>
+                  <span className={column.headerSrOnly ? 'sr-only' : embedded ? undefined : 'text-sm font-medium text-[color:var(--tx2)]'}>
                     {column.header}
                   </span>
                 )}
@@ -215,9 +262,9 @@ export const DataTable = <T,>({
           })}
           {onRowClick && rowActionLabel ? (
             <th
-              className={headCellClass}
+              className={renderRowDetails ? compactHeadCellClass : headCellClass}
               scope="col"
-              style={layout === 'fixed' ? { width: ROW_ACTION_COLUMN_WIDTH } : undefined}
+              style={layout === 'fixed' ? { width: renderRowDetails ? '3.75rem' : ROW_ACTION_COLUMN_WIDTH } : undefined}
             >
               <span className="sr-only">{t('open')}</span>
             </th>
@@ -230,7 +277,12 @@ export const DataTable = <T,>({
             <tr key={`skeleton-${rowIndex}`}>
               {columns.map((column) => (
                 <td
-                  className={[column.compact ? compactCellClass : cellClass, hiddenClass(column)]
+                  className={[
+                    embedded
+                      ? 'max-w-[240px] truncate px-2 py-1.5 tabular-nums text-[color:var(--tx2)]'
+                      : column.compact ? compactCellClass : cellClass,
+                    hiddenClass(column),
+                  ]
                     .filter(Boolean)
                     .join(' ')}
                   key={column.key}
@@ -249,15 +301,21 @@ export const DataTable = <T,>({
             </tr>
           ) : rows.map((row) => {
             const canOpen = Boolean(onRowClick && (!canOpenRow || canOpenRow(row)))
+            const expanded = Boolean(renderRowDetails && isRowExpanded?.(row))
+            const detailsId = `${disclosureId}-${encodeURIComponent(rowKey(row))}`
             return (
+              <Fragment key={rowKey(row)}>
               <tr
-                className={[canOpen ? 'cursor-pointer' : '', rowClassName?.(row) ?? '']
+                className={[embedded ? 'border-t border-[color:var(--sep)]' : '', canOpen ? 'cursor-pointer' : '', rowClassName?.(row) ?? '']
                   .filter(Boolean)
                   .join(' ') || undefined}
-                key={rowKey(row)}
                 onFocus={canOpen && onRowPrewarm ? () => onRowPrewarm(row) : undefined}
                 onPointerDown={canOpen && onRowPrewarm ? () => onRowPrewarm(row) : undefined}
-                onClick={canOpen && onRowClick ? () => onRowClick(row) : undefined}
+                onClick={canOpen && onRowClick ? (event) => {
+                  if (renderRowDetails && event.target instanceof Element
+                    && event.target.closest('button, input, a, select, textarea, [role="switch"]')) return
+                  onRowClick(row)
+                } : undefined}
                 onKeyDown={canOpen && onRowClick
                   ? (event) => {
                       if (event.target !== event.currentTarget) return
@@ -267,40 +325,61 @@ export const DataTable = <T,>({
                       }
                     }
                   : undefined}
-                tabIndex={canOpen ? 0 : undefined}
+                tabIndex={canOpen && !renderRowDetails ? 0 : undefined}
               >
-                {columns.map((column) => (
+                {columns.map((column, index) => (
                   <td
                     className={[
-                      column.compact ? compactCellClass : cellClass,
+                      embedded
+                        ? 'max-w-[240px] truncate px-2 py-1.5 tabular-nums text-[color:var(--tx2)]'
+                        : column.compact ? compactCellClass : cellClass,
                       column.align === 'right' ? 'text-right tabular-nums' : '',
                       hiddenClass(column),
                     ]
                       .filter(Boolean)
                       .join(' ')}
                     key={column.key}
+                    title={column.title?.(row)}
                   >
+                    {stackBelowSm && index > 0 && !column.headerSrOnly ? (
+                      <span className="mb-1 block text-xs font-medium text-[color:var(--tx3)] sm:hidden">{column.header}</span>
+                    ) : null}
                     {column.render(row)}
                   </td>
                 ))}
                 {onRowClick && rowActionLabel ? (
-                  <td className={`${cellClass} text-right`}>
+                  <td className={`${renderRowDetails ? compactCellClass : cellClass} text-right`}>
                     {canOpen ? <button
                       aria-label={rowActionLabel(row)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
+                      aria-expanded={renderRowDetails ? expanded : undefined}
+                      aria-controls={renderRowDetails ? detailsId : undefined}
+                      className={[
+                        'admin-table-row-open inline-flex items-center justify-center rounded text-[color:var(--tx3)]',
+                        'hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]',
+                        renderRowDetails ? 'h-11 w-11' : 'h-8 w-8',
+                      ].join(' ')}
                       onClick={(event) => {
                         event.stopPropagation()
                         onRowClick(row)
                       }}
                       type="button"
                     >
-                      <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className={`h-4 w-4 ${expanded ? 'rotate-90' : ''}`}
+                        fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                         <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </button> : null}
                   </td>
                 ) : null}
               </tr>
+              {renderRowDetails && expanded ? (
+                <tr id={detailsId}>
+                  <td className="px-4 py-4" colSpan={detailsColumns}>
+                    {renderRowDetails(row)}
+                  </td>
+                </tr>
+              ) : null}
+              </Fragment>
             )
           })}
       </tbody>
@@ -316,7 +395,10 @@ export const DataTable = <T,>({
   return (
     <ExpandableTable
       // The frame is the width a narrow-hidden column and its fold both read.
-      className={columns.some((column) => column.hideWhenNarrow) ? 'admin-table-frame @container' : 'admin-table-frame'}
+      className={[
+        embedded ? '' : columns.some((column) => column.hideWhenNarrow) ? 'admin-table-frame @container' : 'admin-table-frame',
+        viewportClassName,
+      ].filter(Boolean).join(' ')}
       expandable={expandable}
       label={label}
     >

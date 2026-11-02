@@ -14,6 +14,7 @@ import {
   wrapNativeWebViewScript,
 } from '../lib/native-shell'
 import { isNativeVoiceCallAvailable } from '../../modules/nessie-voice-call'
+import { isNativeFileExportAvailable } from '../lib/native-file-storage'
 import { NATIVE_BACK_FORWARD_GESTURES } from '../lib/webview-back-gesture'
 
 type Props = {
@@ -26,7 +27,7 @@ type Props = {
   onError: (event: WebViewErrorEvent) => void
   onHttpError: (event: WebViewHttpErrorEvent) => void
   onLoadEnd: () => void
-  onLoadStart: () => void
+  onLoadStart: (url: string) => void
   onMessage: (event: WebViewMessageEvent) => void
   onRenderProcessGone: () => void
   onShouldStartLoadWithRequest: (request: ShouldStartLoadRequest) => boolean
@@ -72,6 +73,7 @@ export const MobileAdminWebView = ({
     platform,
     voiceCall: isNativeVoiceCallAvailable(),
     connectorAuthorizationAcknowledgement: true,
+    fileExport: isNativeFileExportAvailable(),
   }
 
   return (
@@ -99,7 +101,7 @@ export const MobileAdminWebView = ({
         runScript(nativeAppForegroundScript(nativeAppForeground.current))
         onLoadEnd()
       }}
-      onLoadStart={onLoadStart}
+      onLoadStart={(event) => onLoadStart(event.nativeEvent.url)}
       onMessage={onMessage}
       onRenderProcessGone={onRenderProcessGone}
       onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
@@ -112,6 +114,7 @@ export const MobileAdminWebView = ({
       // button (nessie:full-refresh).
       pullToRefreshEnabled={false}
       ref={webRef}
+      renderError={() => <></>}
       // The document never scrolls: `body` is `overflow: hidden` at the live
       // height and every scroller is an element inside it. WKWebView still
       // gives its own scroll view room as the keyboard rises, measured against

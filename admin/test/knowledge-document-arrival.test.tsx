@@ -40,7 +40,7 @@ for (const scenario of ['existing', 'new-in-cached-home', 'refused-refresh'] as 
     const get: ApiClient['get'] = async <T,>(path: string): Promise<T> => {
       if (path.startsWith('/api/knowledge-base/spaces?')) return [space] as T
       if (path === `/api/knowledge-base/spaces/${spaceId}`) return space as T
-      if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) {
+      if (path === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) {
         reads += 1
         if (scenario === 'refused-refresh') throw new Error('403: document access refused')
         return [page] as T
@@ -56,7 +56,7 @@ for (const scenario of ['existing', 'new-in-cached-home', 'refused-refresh'] as 
         return { spaceId } as T
       }, patch: unavailable, put: unavailable, delete: unavailable } as ApiClient
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 300_000 } } })
-    if (scenario !== 'existing') client.setQueryData(knowledgeKeys.pages(spaceId), [])
+    if (scenario !== 'existing') client.setQueryData(knowledgeKeys.pageSummaries(spaceId), [])
     const container = dom.window.document.createElement('div')
     dom.window.document.body.append(container)
     const root = createRoot(container)

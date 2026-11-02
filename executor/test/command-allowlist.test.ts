@@ -10,7 +10,7 @@ import { canonicalExecutorJson, type ExecutorCommandEnvelope } from '@nessie/sch
 import { executeExecutorCommand } from '../src/daemon.js'
 import { describeExecutor } from '../src/describe.js'
 import { buildSignedDescriptor } from '../src/descriptor.js'
-import { parseCommand } from '../src/index.js'
+import { parseCommand } from '../src/cli-arguments.js'
 import { configureExecutorLocalPolicy } from '../src/pair.js'
 import { saveExecutorState } from '../src/state-store.js'
 import type { ExecutorCommandSessionManager } from '../src/command-session-manager.js'

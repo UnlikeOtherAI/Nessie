@@ -45,6 +45,7 @@ export const useTeamSessionRecovery = ({
   const recoveryExchange = useCallback(async (
     input: ExternalLoginInput,
     expectedTeam: ExpectedTeamTarget,
+    sourceUserId: string,
   ): Promise<SessionPayload> => {
     if (input.providerId !== 'uoa') {
       throw new Error(i18n.t('teamRecovery.uoaOnly', { ns: 'auth' }))
@@ -75,6 +76,12 @@ export const useTeamSessionRecovery = ({
         if (!source) {
           throw new Error(i18n.t('teamRecovery.uoaOnly', { ns: 'auth' }))
         }
+        // Compare inside the mutation queue, before exchanging the code or
+        // rotating cookies. Another tab may have selected an account while
+        // this document was at the provider or while this mutation waited.
+        if (!sourceUserId || source.userId !== sourceUserId) {
+          throw new Error(i18n.t('teamRecovery.unverifiedRenewal', { ns: 'auth' }))
+        }
         capturedSource = source
         const recoveryInput: RecoverTeamSessionInput = {
           code: input.code,
@@ -82,6 +89,7 @@ export const useTeamSessionRecovery = ({
           expectedTeam,
           providerId: 'uoa',
           redirectUri: input.redirectUri,
+          ...(input.organizationId ? { organizationId: input.organizationId } : {}),
           ...(input.theme === undefined ? {} : { theme: input.theme }),
         }
         return authApi.recoverTeamSession(currentToken, recoveryInput)

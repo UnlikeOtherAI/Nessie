@@ -96,9 +96,11 @@ this file is about what goes on a screen and why.
 - Help lives in a rail on the right, open by default on a wide screen. It
   slides in and out and pushes the content; where the page cannot give up the
   width (below the `lg` breakpoint) the same rail slides over the content as a
-  drawer with a scrim. Closing it is remembered per page. When closed, a help
-  icon at the right end of the tab-strip row brings it back; that icon is the
-  only way to reopen it, so it is always there when the rail is closed. The
+  drawer with a scrim. Closing it is remembered per page. The shared screen header owns one Help/chat
+  action at the far right of the title row; on narrow bars it can move into
+  the existing More menu. Never add a Help button in the body or tab row.
+  Every page offers Chat when the site agent is enabled. Only pages with
+  written guidance show the Help/Chat switch; other pages open Chat alone. The
   rail explains what the thing is for, who decides what, how it connects, and
   what the status words mean. It never repeats the page.
 - Pages run edge to edge with the one `--page-gutter`; colours are tokens
@@ -116,7 +118,9 @@ Dialogs must fit or scroll with their buttons reachable.
 
 1. Draw the screens over mock data in a fixture (`admin/e2e/<name>/`, a
    `NESSIE_<NAME>_E2E_FIXTURE` flag, query switches for every state) and
-   screenshot each state at 1280 and 390 px. Run it on Minis, never on the Mac.
+   screenshot each state at 1280 and 390 px. Run the UI tests in a local or
+   test environment; headless is the default, with desktop and phone visual
+   verification.
 2. Hand every screenshot to an Opus subagent briefed as a naive first-time
    user, in each state, and ask for ranked problems with exact replacement
    wording. Adopt the wording and flow fixes; list what you did not adopt and

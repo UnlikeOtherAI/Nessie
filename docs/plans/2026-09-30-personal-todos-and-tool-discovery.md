@@ -90,7 +90,7 @@ or authority container. Keep specialist-only and resource-level authorization;
 - Personal instances/templates are invisible to other members and administrators
   even with direct IDs. Principal scope is immutable; no private-to-shared
   promotion path is added. Shared proposals refuse scoped sources; personal
-  templates accept only intrinsic owner/home material as specified below.
+  templates accept only intrinsic owner/home/agent material as specified below.
   An explicit user request can save their personal template active, using their
   private route authority. Shared templates retain admin publication approval.
 - Update the original to-do plan's authorization and disclosure sections,
@@ -136,10 +136,11 @@ Private checklist names, instructions and receipts are private reads, including
 structural prompt facts. Stamp the principal's user scope whenever those facts
 or tool results enter a run, so later project/document/mail writes retain their
 existing disclosure checks. Saving a private template may accept only intrinsic
-owner material: user scopes equal to its principal and channel scopes equal to
-its exact current private home, with any private-conversation lineage authored
-by that same principal in that home. Other scoped sources or unknown authors
-remain refused. Shared proposals still refuse every scoped source. This narrow
+owner material: user scopes equal to its principal, channel scopes equal to
+its exact current private home, and the audience of its exact agent or
+server-resolved canonical parent. Any private-conversation lineage must be
+authored by that same principal in that home. Other scoped sources or unknown
+authors remain refused. Shared proposals still refuse every scoped source. This narrow
 exception permits a requester to reuse their own checklist after reading it;
 it adds no broader-source provenance mechanism or private-to-shared export.
 Regression tests cover allowed own-user/home cases, other users/channels/projects
@@ -151,7 +152,7 @@ parent is missing or belongs to another organisation.
 
 
 Model-authored private standalone checklist titles/steps and step notes use the
-same intrinsic owner/home source predicate as personal templates. This prevents
+same intrinsic owner/home/agent source predicate as personal templates. This prevents
 foreign-source text from becoming an owner-stamped fact on a later run. Existing
 same-principal template/to-do claims and status updates without a note remain
 available after other reads. The step-update schema has no title/instruction
@@ -166,6 +167,24 @@ and loaded all three tools but its first write was refused: automatic thought
 recall had injected other home/DM sources into a clean first-turn task before
 the agent chose a read. Kimix approved extending the established offered-write
 recall floor to private checklist tools. Automatic thought and history recall
-now uses the same intrinsic owner/home and private-author predicate before
+now uses the same intrinsic owner/home/agent and private-author predicate before
 injection, excluding legacy home thoughts without represented authors. Chosen
 reads and durable conversation/checkpoint lineage keep their restrictions.
+
+## Agent instruction audience regression
+
+The 28 October FullSend context receipts identify an `agent` scope from the
+ordinary agent's mandatory canonical instructions, alongside the expected
+requester and home scopes. That scope caused every private `todo_start` to
+fail before persistence. A verified private home already requires access to
+that exact agent; its private checklist has a narrower audience. The shared
+recall/write predicate therefore accepts that agent's audience and its
+server-resolved canonical parent. It retains the source scope in the sink.
+
+This also permits an authorized same-agent notebook read. The version's full
+basis and private authors remain independent restrictions: another agent,
+project, team, user, home or unknown source still refuses the private write.
+An agent-owned document cannot erase a narrower source carried by its version.
+Shared checklist writes and template proposals keep their existing refusal.
+The focused `test:todo-source-admission` gate checks these boundaries, actual
+private handler persistence and the offered-tool recall floor.

@@ -18,7 +18,7 @@ import {
   sheetNamesOf,
 } from './head.js'
 import { remapFiltersForBatch } from './filter-model.js'
-import { captureSpreadsheetInferenceOrigin } from './inference-origin.js'
+import { captureSpreadsheetInferenceOrigin, spreadsheetInferenceScope } from './inference-origin.js'
 import {
   toAppliedBatch,
   type SpreadsheetBatchRow,
@@ -262,10 +262,10 @@ export const commitSpreadsheetBatch = async (
     const page = await tx.knowledgePage.update({
       where: { id: input.pageId },
       data: { revision: { increment: 1 } },
-      select: { organizationId: true, projectId: true, teamId: true },
+      select: { organizationId: true, projectId: true, teamId: true, spaceId: true },
     })
     const origin = captureSpreadsheetInferenceOrigin({
-      attribution: input.attribution, actor: input.actor, page, seq,
+      attribution: input.attribution, actor: input.actor, page: await spreadsheetInferenceScope(tx, page), seq,
     })
     await tx.spreadsheetHead.update({
       where: { pageId: input.pageId },

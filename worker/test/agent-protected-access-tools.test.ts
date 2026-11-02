@@ -9,6 +9,7 @@ import {
   runAgentToolAccessSetTool,
 } from '../src/run/pa-tools/agent-config.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
+import { prepareLocalFixtureActor } from '../src/run/local-human-authority.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -21,19 +22,20 @@ const refusal = async (promise: Promise<unknown>): Promise<string> => {
   throw new Error('expected the protected-access handler to refuse')
 }
 
-const contextFor = (
+const contextFor = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string; agentId: string },
+  input: { organizationId: string; userId: string; agentId: string; teamId: string },
   published: Array<{ event: string; scopes: unknown }>,
-): BuiltinToolRuntimeContext => ({
+): Promise<BuiltinToolRuntimeContext> => {
+  const context = ({
   actorContext: {
     actionContext: { requestId: randomUUID() },
     actor: { actorId: input.userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: input.organizationId },
+    tenant: { organizationId: input.organizationId, teamId: input.teamId },
   },
   agentId: input.agentId,
   agentKind: 'shared',
-  channel: { id: randomUUID(), organizationId: input.organizationId },
+  channel: { id: randomUUID(), organizationId: input.organizationId, owningTeamId: input.teamId },
   prisma,
   realtimeTransport: {
     publishWs: async (scopes: unknown, event: { event: string }) => {
@@ -42,7 +44,10 @@ const contextFor = (
   },
   run: { id: randomUUID(), interactive: true, messageId: randomUUID(), threadId: randomUUID() },
   toolCallId: randomUUID(),
-} as unknown as BuiltinToolRuntimeContext)
+  } as unknown as BuiltinToolRuntimeContext)
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
+  return context
+}
 
 const catalogEntry = (prisma: PrismaClient, input: { organizationId: string; userId: string }) =>
   prisma.mcpCatalogEntry.create({
@@ -87,6 +92,7 @@ dbTest('protected access revalidates owner, tenant, connector visibility, execut
   const teamId = randomUUID()
   const privateChannelId = randomUUID()
   const published: Array<{ event: string; scopes: unknown }> = []
+  let passed = false
   try {
     await prisma.organization.createMany({ data: [
       { id: organizationId, name: 'Protected access owner org' },
@@ -100,6 +106,7 @@ dbTest('protected access revalidates owner, tenant, connector visibility, execut
     ] })
     await prisma.project.create({ data: { id: projectId, name: 'Protected access project', organizationId } })
     await prisma.team.create({ data: { id: teamId, name: 'Protected access team', projectId } })
+    await prisma.teamMember.createMany({ data: [ownerUserId, demotedUserId].map(userId => ({ teamId, userId })) })
     await prisma.agent.createMany({ data: [
       // The canonical policy-target list deliberately includes a person's
       // system-managed PA even though generic agent administration hides it.
@@ -130,9 +137,9 @@ dbTest('protected access revalidates owner, tenant, connector visibility, execut
       overview: 'Executor controlled', scopeKey: `executor-${randomUUID()}`, source: 'executor', status: 'active', toolId: `executor:${randomUUID()}`,
     } })
 
-    const ownerContext = contextFor(prisma, { agentId, organizationId, userId: ownerUserId }, published)
+    const ownerContext = await contextFor(prisma, { agentId, organizationId, teamId, userId: ownerUserId }, published)
     await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId, userId: demotedUserId } }, data: { role: 'member' } })
-    const demotedContext = contextFor(prisma, { agentId, organizationId, userId: demotedUserId }, published)
+    const demotedContext = await contextFor(prisma, { agentId, organizationId, teamId, userId: demotedUserId }, published)
     assert.match(await refusal(runAgentToolAccessSetTool(demotedContext, { agentId, enabled: true, toolRegistryEntryId: ownTool.id })), /organisation owner/)
     assert.equal(await prisma.toolGrant.count({ where: { agentId } }), 0)
 
@@ -159,9 +166,15 @@ dbTest('protected access revalidates owner, tenant, connector visibility, execut
     await prisma.toolRegistryEntry.update({ where: { id: ownTool.id }, data: { description: 'Descriptor changed after grant' } })
     const stale = await runAgentToolAccessInspectTool(ownerContext, { agentId })
     assert.match(stale.outputPreview, /Own private MCP.*not granted/)
+    passed = true
   } finally {
-    await prisma.organization.deleteMany({ where: { id: { in: [organizationId, foreignOrganizationId] } } })
-    await prisma.user.deleteMany({ where: { id: { in: [ownerUserId, demotedUserId, otherUserId] } } })
+    if (passed) {
+      await prisma.organization.deleteMany({ where: { id: { in: [organizationId, foreignOrganizationId] } } })
+      await prisma.user.deleteMany({ where: { id: { in: [ownerUserId, demotedUserId, otherUserId] } } })
+    } else console.error('Retained failing protected-access fixture', {
+      organizationId, foreignOrganizationId, teamId, projectId, agentId,
+      ownerUserId, demotedUserId, otherUserId,
+    })
     await prisma.$disconnect()
   }
 })

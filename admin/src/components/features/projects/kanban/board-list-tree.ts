@@ -1,4 +1,4 @@
-import { compareEpicChildren, type EpicSummary } from '@nessie/schemas'
+import { compareEpicChildren, type BoardEpicDisplayRecord } from '@nessie/schemas'
 
 /**
  * The board's List view as data (docs/standards/ticket-types-and-epics.md →
@@ -30,13 +30,13 @@ export type BoardListTicket = {
 export type BoardListRow<T extends BoardListTicket> =
   | { kind: 'ticket'; task: T }
   /** An epic drawn only for the tickets under it: muted, still openable. */
-  | { kind: 'context'; epic: EpicSummary }
+  | { kind: 'context'; epic: BoardEpicDisplayRecord }
 
 export type BoardListNode<T extends BoardListTicket> = {
   id: string
   row: BoardListRow<T>
   /** An epic's summary — its progress — from the board read; null for a ticket that is not an epic. */
-  epic: EpicSummary | null
+  epic: BoardEpicDisplayRecord | null
   archived: boolean
   /** Its tickets, in board order. Only an epic has any. */
   children: BoardListNode<T>[]
@@ -54,7 +54,7 @@ export type BoardListInput<T extends BoardListTicket> = {
   /** The cards to draw, already narrowed by the board's filters, in board-read order. */
   tasks: readonly T[]
   /** The board read's epics: every epic among its cards or holding one of them. */
-  epics: readonly EpicSummary[]
+  epics: readonly BoardEpicDisplayRecord[]
   /** The board's columns; their positions order the rows. */
   columns: readonly { id: string; position: number }[]
   showArchived: boolean
@@ -69,7 +69,7 @@ const isEpicTicket = (task: BoardListTicket): boolean => task.type?.role === 'ep
 export const buildBoardListTree = <T extends BoardListTicket>(input: BoardListInput<T>): BoardListTree<T> => {
   const position = new Map(input.columns.map((column) => [column.id, column.position]))
   const drawn = input.tasks.filter((task) => input.showArchived || !task.archivedAt)
-  const summaries = new Map<string, EpicSummary>(input.epics.map((epic) => [epic.id, epic]))
+  const summaries = new Map<string, BoardEpicDisplayRecord>(input.epics.map((epic) => [epic.id, epic]))
   const order = new Map<string, Sortable>()
   const compare = (a: string, b: string): number => {
     const left = order.get(a)

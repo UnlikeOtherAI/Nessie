@@ -1,0 +1,435 @@
+{
+  "baseCommit": "7df77e8567b657d4f01e440c10ae0f5502a4cf4b",
+  "baseTree": "764f2e7d2095e7cefda39f423b9dad608c5e826d",
+  "directRoutes": {
+    "agents": 15,
+    "dashboards": 27,
+    "retainedKnowledge": 5,
+    "total": 47
+  },
+  "registrationOrderPreserved": true,
+  "importedCallbackBindingsPreserved": true,
+  "oneCanonicalAgentCoreProvider": true,
+  "oneDashboardRouteContext": true,
+  "knowledgeBlobUnchanged": {
+    "path": "api/src/routes/knowledge-base.ts",
+    "sha256": "df2b7507cbbb6ea9bae6e054daecf4be1a00736df2d21a1dce6d2653db579b81"
+  },
+  "sharedResponsibilities": [
+    {
+      "name": "AgentMessagesQuerySchema",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-activity-routes.ts",
+      "initializerSha256": "2e7644e0bf1ef68b5f2131d243e18f4350d8e62df1f0fbd5668c480549ae8765"
+    },
+    {
+      "name": "validateAgentAvatarAttachment",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-avatar-admission.ts",
+      "initializerSha256": "156d6114f73d80229159d05c097136cdfa6b28b4ae86073ca33954dd0aeaac7b"
+    },
+    {
+      "name": "sendDashboardError",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-route-context.ts",
+      "initializerSha256": "c16287ca3efddbf63aeb34ecfe0da6d0ade234c39be13125be9e395f8a93a7c9"
+    },
+    {
+      "name": "contextFor",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-route-context.ts",
+      "initializerSha256": "a86a2969f9a79fbb12ccdb33b955a50f9b36279db4abe2c8bbe0cf2018f10ce1"
+    },
+    {
+      "name": "dashboardForWidget",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-route-context.ts",
+      "initializerSha256": "745ff82fcfcee042806aaaaf762c217b69c836565ae100049cd7d48dc83fc8bf"
+    },
+    {
+      "name": "applyAndPublish",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-route-context.ts",
+      "initializerSha256": "2be66abe8aee109231ccad59f9f381ccc04aa685649741b0eff1c15cbaa0beb8"
+    },
+    {
+      "name": "CreateDashboardBodySchema",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/contracts/dashboards.ts",
+      "initializerSha256": "44c0d4d8b44a24a231899eff0b44857634d28eb0d4acd8c36637bb44545d6740"
+    },
+    {
+      "name": "CreateSourceBodySchema",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/contracts/dashboards.ts",
+      "initializerSha256": "56adf6d91f11e260816f7f9691bcaeec3c1df62c5488d8d8d46e153886f3f68e"
+    },
+    {
+      "name": "ImportStaticSourceBodySchema",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/contracts/dashboards.ts",
+      "initializerSha256": "2b9af2a8047574a23d2e986e47358c9562a8e7923d282be03861dd3c489e2c58"
+    },
+    {
+      "name": "ProbeBodySchema",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/contracts/dashboards.ts",
+      "initializerSha256": "1af7d41657afc46373abc6468dbc8ba82df3af5cc6ef17520e058c7c0f8959fe"
+    },
+    {
+      "name": "CredentialBodySchema",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/contracts/dashboards.ts",
+      "initializerSha256": "193fa37fc726267728ea2e8b3d1443d85c5a2a1e160c0de92fc36fcd187ed228"
+    },
+    {
+      "name": "IdParamsSchema",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/contracts/dashboards.ts",
+      "initializerSha256": "ec29ef33868d08aef89a039a30264ba9893afdebce6dc34d9f2cf361ea5511ba"
+    },
+    {
+      "name": "EmbedBodySchema",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/contracts/dashboards.ts",
+      "initializerSha256": "0213bd624e2f8e67e6d75fcb7bbd1a5d151b97b401030885902ae9a52839b209"
+    },
+    {
+      "name": "GrantBodySchema",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/contracts/dashboards.ts",
+      "initializerSha256": "fe5ce26e254ac8efb38e7fe8f8e0b01c6f4e8fba211390f2e4bdc136ac909142"
+    }
+  ],
+  "registrations": [
+    {
+      "route": "GET /api/agents/paused-private-count",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-activity-routes.ts",
+      "registrationSha256": "50adf0aa27eca83f22116db5df070818e1b9235295dcb05a2c7f416a62187e95",
+      "handlerSha256": "0f9282f412cf2ee2867e2275018375dbf79d2e656e762ff476f226172fa896be"
+    },
+    {
+      "route": "POST /api/agents",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-creation-routes.ts",
+      "registrationSha256": "222a4e3ca8f93bd3be92efafe130130a0c1eda3f0aebff96cb6cdad36bd3cacf",
+      "handlerSha256": "ca791a37da2dea86c21677610bc7f38ea5a639d6443b5c8cb04e364894da2a5f"
+    },
+    {
+      "route": "PUT /api/agents/:agentId",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-configuration-routes.ts",
+      "registrationSha256": "902211e14b576086f6976f5fd6a1ed1da76d9b6e8d8b4a01f7e57aeb7b0aedad",
+      "handlerSha256": "6aadbf8049d1ae8b7d0cb2482ac293ae0c14cb9035694ca89b055a81211e471a"
+    },
+    {
+      "route": "PATCH /api/agents/:agentId/avatar",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-appearance-routes.ts",
+      "registrationSha256": "6ba22722c7946b0c956141229671969dfc2e87de761cf00d9cc000a63bde6af6",
+      "handlerSha256": "b0ece378899cc200fb27a4d8f15899ada694a75e8625470a84d6d277b2175869"
+    },
+    {
+      "route": "POST /api/agents/:agentId/avatar/generate",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-appearance-routes.ts",
+      "registrationSha256": "c2ed2df76423aac8e9c4ae90c009492c1b951624134435d2064549f326f7263a",
+      "handlerSha256": "992886eecae336ccfe54eae5a3417a4ce017e0567e38f8db9b225ae48be37e1f"
+    },
+    {
+      "route": "POST /api/agents/:agentId/bindings",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-bindings-routes.ts",
+      "registrationSha256": "31d1ecb3a594a7f84ee4c3a2197ffefd1cd22f7815a39ac69a70d3ae922311df",
+      "handlerSha256": "d334f7f7c806d45d53fcfb6d6fd098d870752c4582eda89d0f15b25c9478cf45"
+    },
+    {
+      "route": "DELETE /api/agents/:agentId/bindings/:channelId",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-bindings-routes.ts",
+      "registrationSha256": "a8bb6a8810212a1e5606d5d7d62c5e1ec959c4836cac1cde3950d1a978a1af4d",
+      "handlerSha256": "0806939700bf56d51b82d64ebd94007ebbaef50638d1298af3f835815e4c9842"
+    },
+    {
+      "route": "POST /api/agents/:agentId/clone",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-creation-routes.ts",
+      "registrationSha256": "24f64eb247762902f3a46d64190f8393fc830084575f0597f173d556aa7beaa1",
+      "handlerSha256": "001045e1c08cc2aa09d68e1de1ed8edc3aabf0c87eec1dfb2278286cb604dd1d"
+    },
+    {
+      "route": "GET /api/agents/:agentId/status",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-activity-routes.ts",
+      "registrationSha256": "6bde13322d7f5f9aa1b9fb98d9c3526b095537c8ea75fc29de4975a6eab6ab29",
+      "handlerSha256": "2c3b4b2d40b1a94bbfc6f5ebfe50388292bd03b1d02dad94103e34ca4b420d81"
+    },
+    {
+      "route": "GET /api/agents/:agentId/availability",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-activity-routes.ts",
+      "registrationSha256": "d5f45119dacd951fd030d4137888cc56e1df9935668d21a8136fb3e57e2f9d93",
+      "handlerSha256": "abd13c053e2a7fe005947137790248bc108ba37e255f5c5e256f0188231e9c23"
+    },
+    {
+      "route": "GET /api/agents/:agentId/activity",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-activity-routes.ts",
+      "registrationSha256": "825859a5a0742723247f572cf396f020e408cd3dc1f48c668dc1de0445a8f56d",
+      "handlerSha256": "f5537243dc369b24e6a0a0097f2e514b3a1db4c19ed575ad67fdbe7bea8185dc"
+    },
+    {
+      "route": "GET /api/agents/:agentId/run-failures",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-activity-routes.ts",
+      "registrationSha256": "0ab559b6284c34fb7fae59dadc7e8b8ec66a93c5c1b565ab2d24d852ed7a8916",
+      "handlerSha256": "ab949453b94d2a1db8086fd23ae9b2c7f2a52c3968ae57ba9700b8ea397a1fe6"
+    },
+    {
+      "route": "GET /api/agents/:agentId/messages",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-activity-routes.ts",
+      "registrationSha256": "2d69713651c9f45bf36af7f8e21e7e1c912da7f4f97ac28de3caf53b845e510e",
+      "handlerSha256": "ba217006af1c45c297823b6377d964e8ff83587436a36574a4dca9358f06bcd0"
+    },
+    {
+      "route": "GET /api/agents/:agentId/children",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-activity-routes.ts",
+      "registrationSha256": "1f016857fd61f928753e373507d592b8534c0eb5e461f090778523d10c17a418",
+      "handlerSha256": "02c3f0eb5e39e00d3fcd8c2ccfe8b53aba47efb86ee4e5bb31804342b9b8e7b6"
+    },
+    {
+      "route": "GET /api/agents/:agentId/runs/:runId/tools",
+      "before": "api/src/routes/agents.ts",
+      "after": "api/src/routes/agent-activity-routes.ts",
+      "registrationSha256": "2288636ca4387e0d6bfa7207fbee50cc62fb668dcedc810a8c2d25c2cbce6db2",
+      "handlerSha256": "89b5c144cac81378f976bd95597692011aa87d48cf79ffa55d53afa513730f23"
+    },
+    {
+      "route": "GET /api/dashboards",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "720d1d6e2935e0cb1ab69e59b374ec7c5a353e2ad6510a45b7865393e4d029a5",
+      "handlerSha256": "677fa7b1a43b361f07377a011ae4e73d57cd233cfd4e9f43c1a9f070e0c6170f"
+    },
+    {
+      "route": "POST /api/dashboards",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "b427f744207bd3d3aec97a5e6316b1444e5119a4efba8212440584f0db50baed",
+      "handlerSha256": "2b30942bb328c9cda60df34a8fd9e187f8d2ba0d9c403bfbe6017070bc782f46"
+    },
+    {
+      "route": "GET /api/dashboards/:id",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "f866b68ee26892c0b02d4e5d5482f03e00d7d33a529d7f6daddd8baa075e2629",
+      "handlerSha256": "677ea27e36e8cbacc61dbc6dee7213f38251c51da086e59c71eb1efe6714af27"
+    },
+    {
+      "route": "POST /api/dashboards/:id/conversation",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "dd6ae9c19642ecf46e6d87a4527db7be251742a0ab1f913d306d6978957fcc9e",
+      "handlerSha256": "62bf2b0a6d8c40113a7a40d32255b265a20c3e22b4b81b28b6e0ddac95f07f3f"
+    },
+    {
+      "route": "DELETE /api/dashboards/:id",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "1b7f5e1f5faa4f6e7763faf7178b6027ff33972c7f3df0ee1d3ede866ca7aa3f",
+      "handlerSha256": "40dbc77bce5927fb890b25f775b2ba596b461cd566a8e9e2e774d4e6e9de0786"
+    },
+    {
+      "route": "GET /api/dashboards/:id/triggers",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "3cd7a0b39528a0edc81e0f0ae933c652ab9621f41965548ae01f863c4dcf51d1",
+      "handlerSha256": "924dbf69ad7a97e91cc6a2f692ff207b5a729f0f4a36de0b33d099e1f60c5425"
+    },
+    {
+      "route": "PUT /api/dashboards/:id/layout",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "b878a65637b8d5d2d2d3a9bf72134a43b6aeb35558851307c038ed01fd402cb6",
+      "handlerSha256": "72b3549769b0615dbbcb6ab6e501a265625299cb802fdd237461f79b8142503e"
+    },
+    {
+      "route": "GET /api/dashboards/:id/source-notes",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "471a1cfb4d6e24022f4fb22f846691898b64f52ad5f3632badb788c21021f71d",
+      "handlerSha256": "c01af110b18541a0abd76f256d59062edb0f192ac977c828f8edddc230aab567"
+    },
+    {
+      "route": "POST /api/dashboards/:id/deltas",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "a41febf1b34c01d9483c13633f6d50a8a4266e0200165cdaaf1f0588caa5b05e",
+      "handlerSha256": "50d47550184f2821602b1c41a08ff24b20681f2c3ae239599018383ea3d22399"
+    },
+    {
+      "route": "POST /api/dashboards/:id/widgets",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "f58831016385ba16b4239011b241e75f8bf1be01adbbb09b70f358eecbb4ca6b",
+      "handlerSha256": "9d21fc2422b0ad10ecab2bba4ca79682cc82c5dc492d0376d5148bd95e775736"
+    },
+    {
+      "route": "PUT /api/dashboard-widgets/:id",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "80921df7a5c6cceea9e9bb331bfd92642b604fd2c9498a01ad80985a1898a7fc",
+      "handlerSha256": "a2a1b66b8b0a16e4deffc7f5347aea03c7b65f9b50f4b654fbd7a81df004c82b"
+    },
+    {
+      "route": "DELETE /api/dashboard-widgets/:id",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "a42d3481a26c9c49782111ff2896004c0facfd5349fd229a24102302ba39b2ae",
+      "handlerSha256": "cfe436a697630165304bea0b320a9749d8326980ddd8113427ca1cd254eab29c"
+    },
+    {
+      "route": "PUT /api/dashboard-widgets/:id/lock",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "27b4b7eff8818370709987091d3b2999c62ba8c11ad69f6216728dd6aab1560d",
+      "handlerSha256": "871d936cb3e4e9d8be930ee020915047847a3c93e57c9e6337a0f61f18ece094"
+    },
+    {
+      "route": "GET /api/dashboard-widgets/:id/data",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "bced5724975a4195c7c126474068e06aadee8099680b84b14a307c52c910cd1f",
+      "handlerSha256": "36cc83b21944debed583b0c7895a8d663c056b1889ff964723df1555a1fc0f44"
+    },
+    {
+      "route": "POST /api/dashboard-widgets/:id/refresh",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "cd7ad9ee992aea31956940c9121110273ef870aaba7b1fa07366225c85fe5e6e",
+      "handlerSha256": "bc35da89e79c028886c9cd480da59ba8c80c59685313989058c07326c0ac4abe"
+    },
+    {
+      "route": "GET /api/dashboard-sources",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sources-routes.ts",
+      "registrationSha256": "ad732b787e433e78714c574aaac61317bd455ed08fac31c840576d7a582231d3",
+      "handlerSha256": "6699d4d42de8f876563bf4e9984a8e281a1ebece7989550ba8072b1002850df8"
+    },
+    {
+      "route": "POST /api/dashboard-sources",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sources-routes.ts",
+      "registrationSha256": "972ac197aeb689d0d8c2df103c761a267f2798b7759875e37251184ccf0552cd",
+      "handlerSha256": "7151686e590be8270d4e68d8d2c1fc7a5fa26f8b6d2263696c89cb5a42a1efa8"
+    },
+    {
+      "route": "POST /api/dashboard-sources/import",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sources-routes.ts",
+      "registrationSha256": "98d86d94fa93909474fde5cd0db71b569b0a79b56e863986fe90abd5f90242fa",
+      "handlerSha256": "a8cbcaa5e7204c4c91959398bd55b5f408fe97e9a3d139181ab7523d34c17df2"
+    },
+    {
+      "route": "POST /api/dashboard-sources/probe",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sources-routes.ts",
+      "registrationSha256": "d554b5582ca53849e06c0364b71c01e095eae17c759d9760707a406b1320c092",
+      "handlerSha256": "a59c4dc34c980e138b2909c2083336e0f420c7bda13e424fa4ff0d1bebbad6e8"
+    },
+    {
+      "route": "PUT /api/dashboard-sources/:id/credential",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sources-routes.ts",
+      "registrationSha256": "83a48cae6a76aace5b889f4caf052c365df1fb29e7b051a6347ab9db6878c7f5",
+      "handlerSha256": "a5038c5db665d2b2a673b7937e19fbed2d410a2532dcc9a8d96823a29a6bf7e1"
+    },
+    {
+      "route": "POST /api/dashboard-widgets/:id/freeze",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sharing-routes.ts",
+      "registrationSha256": "0b4aaf7e726b9094713a5f8c28d5355d72e5526d82b99b640678979a94fecf35",
+      "handlerSha256": "7ce9ec630ac94cd086e2b4d8ee01660ae98692281f0be95a7a1f0bba5e9fcb2b"
+    },
+    {
+      "route": "POST /api/dashboard-embeds",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sharing-routes.ts",
+      "registrationSha256": "9e0cb4533360d3d4126f94e6959559105659e765384de9b8873294186348a8e8",
+      "handlerSha256": "540a5c6f3e5b7a33d07950efba2d3bbe8508a499f7a397f215780b1c06255510"
+    },
+    {
+      "route": "GET /api/dashboard-embeds/:id",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sharing-routes.ts",
+      "registrationSha256": "cb29755c0ead28b3a7faa437376789d5bedd9c87cd9136815480c51f821b3463",
+      "handlerSha256": "285b2304a57a173b70f73723509435cc4fc5157b7650880b3bd7188eb10b07f0"
+    },
+    {
+      "route": "GET /api/dashboards/:id/grants",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sharing-routes.ts",
+      "registrationSha256": "789e6e0dc3b8bb04c524bedafe7bba0f66315845aa003de193a82e41e1641865",
+      "handlerSha256": "fed28076035bcb05ca167d357310864333cbb75255875479aad789ab105d0481"
+    },
+    {
+      "route": "POST /api/dashboards/:id/grants",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sharing-routes.ts",
+      "registrationSha256": "350405fdf53f3f20d94dd6c3c65b36b41fc5b95a7a54ec8e4708c5b69c9e4bb6",
+      "handlerSha256": "04d7dd1e683469f9821382ba0132b8eda13003126db5df690c8b36275d8757ea"
+    },
+    {
+      "route": "DELETE /api/dashboard-grants/:id",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboard-sharing-routes.ts",
+      "registrationSha256": "0ff5706d69784b07da429c7531faaabaf0c3ee405c67c1bacf53cdf6a12a8b6e",
+      "handlerSha256": "23062a3aa602f80d156459de26f137ebb2d38ec57dbca63135d6ac4e4be0fe97"
+    },
+    {
+      "route": "GET /api/dashboards/:id/versions",
+      "before": "api/src/routes/dashboards.ts",
+      "after": "api/src/routes/dashboards.ts",
+      "registrationSha256": "609267831dacc3bd29741b086cfa0e89c1e0e17fb9df92e1b84998808e124d2d",
+      "handlerSha256": "0f0013e4b5d8b4838d6badc9b96aac302d95570897ca01032ca3bfbcfd0d4514"
+    },
+    {
+      "route": "PATCH /api/knowledge-base/pages/:pageId",
+      "before": "api/src/routes/knowledge-base.ts",
+      "after": "api/src/routes/knowledge-base.ts",
+      "registrationSha256": "4b359f08c8785f9ce71622abcab1324901d554de997139a45aa7d52be5ed584e",
+      "handlerSha256": "7ff533a12649ff5636e0d2ae691ae6fd25aaa19cefecf5bc3076843283997be2"
+    },
+    {
+      "route": "DELETE /api/knowledge-base/pages/:pageId",
+      "before": "api/src/routes/knowledge-base.ts",
+      "after": "api/src/routes/knowledge-base.ts",
+      "registrationSha256": "b3ecaf3b3a6efc625a6be8ac238bf313995278ff66d96abff333847e87bca6b4",
+      "handlerSha256": "173b44d5c01e0cf687c880f4baf2b583886cf47e0f9f8833b017c1801e829586"
+    },
+    {
+      "route": "POST /api/knowledge-base/pages/:pageId/publish",
+      "before": "api/src/routes/knowledge-base.ts",
+      "after": "api/src/routes/knowledge-base.ts",
+      "registrationSha256": "6de2d96c7f9f41ae8341676de7faba9a37369ee1ac036c33c832fad6171db3c0",
+      "handlerSha256": "439056af072b853b4ae0dfe3e92e62f07fc007a6c4e34e91703b575e50506f1a"
+    },
+    {
+      "route": "POST /api/knowledge-base/pages/:pageId/move",
+      "before": "api/src/routes/knowledge-base.ts",
+      "after": "api/src/routes/knowledge-base.ts",
+      "registrationSha256": "ee8555047f88be401481cdf65e292fc23f17e4729335c49390db11ae37b8df58",
+      "handlerSha256": "a4024502b58e2409248bb3f9aa7aa77bf6520e9dba55b7283fe3ab89c1e5df0c"
+    },
+    {
+      "route": "POST /api/knowledge-base/pages/:pageId/versions/:versionId/restore",
+      "before": "api/src/routes/knowledge-base.ts",
+      "after": "api/src/routes/knowledge-base.ts",
+      "registrationSha256": "1ab1c2a6a9a178b49382980d21dfb7bd28f3157bc614ef501ad376e7287c9c91",
+      "handlerSha256": "dad6b5ef1e888b250bf65bc49db657d7f628d1d94d285269f080080fd8de45d6"
+    }
+  ]
+}

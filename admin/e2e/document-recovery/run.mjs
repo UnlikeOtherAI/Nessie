@@ -26,7 +26,9 @@ try {
   })
   assert.equal(upload.status, 201)
   saved = (await upload.json()).data
-  saved = await call(`/api/knowledge-base/pages/${saved.id}/publish`, { method: 'POST', token: seed.token })
+  saved = await call(`/api/knowledge-base/pages/${saved.id}/publish`, {
+    body: { expectedVersionId: saved.latestVersion.id }, method: 'POST', token: seed.token,
+  })
   assert.equal(saved.status, 'published')
   const canonical = `/knowledge-base/spaces/${spaceId}?pageId=${saved.id}`
   const previousLink = `/knowledge-base/pages/${saved.id}`

@@ -229,14 +229,11 @@ Non-technical users (and the personal assistant) don't hand-author transport
 configs. Three signed-in endpoints, backed by `@nessie/mcp-manage`
 (`library.ts`, `discovery.ts`), close the gap:
 
-- `GET /api/mcp/library?search=` — unified search over (a) a **curated list**
-  of well-known officially hosted remote servers (key-based: DeepWiki,
-  Context7, GitHub, Stripe, Zapier, Hugging Face, PayPal, Square, Cloudflare
-  Docs, Semgrep; OAuth sign-in: Notion, Linear, Sentry, Atlassian, Asana) and
-  (b) the **official MCP registry** (`registry.modelcontextprotocol.io`),
-  filtered to HTTP/SSE remotes (stdio/package-only servers are dropped) with
-  auth classified from the registry's header metadata. Registry outages
-  degrade to curated-only.
+- `GET /api/mcp/library?search=` — searches the same authorized operational
+  projection as Apps, populated by the public
+  [Nessie catalog](standards/mcp-public-catalog.md). Search makes no upstream
+  request; `curatedOnly=true` selects current Nessie approvals. Package-only
+  components remain in the public source repository.
 - `POST /api/mcp/discover` `{ url }` — probes a pasted link for an MCP
   endpoint: the URL itself plus well-known suffixes (`/mcp`, `/sse`,
   `/mcp/sse`), streamable HTTP first then legacy SSE, every candidate through
@@ -245,9 +242,10 @@ configs. Three signed-in endpoints, backed by `@nessie/mcp-manage`
   `oauth2` proposal when the server publishes genuine RFC 9728/8414 metadata
   (sign-in based, nothing to paste), else a `bearer` proposal with guidance
   to obtain a key. Redirects are never followed.
-- `POST /api/mcp/library/import` — turns a library entry / discovery proposal
-  into a catalog entry: private self-published for members, or (owners with
-  `shareToOrg: true`) published straight into the org store.
+- `POST /api/mcp/library/import { catalogEntryId }` — reuses the selected
+  public operational row after a fresh server authorization/availability check.
+  Explicit custom proposals still create private self-published entries, or
+  (owners with `shareToOrg: true`) publish into the organization store.
 
 The personal assistant and the remote API use these for guided setup. In the
 browser, `/admin/apps` owns the human path: **Add a custom app** accepts the address,
@@ -303,7 +301,7 @@ rights through the same `@nessie/mcp-manage` helpers as the routes):
 | Tool | Purpose |
 | --- | --- |
 | `connector_list` | Instances the user can reach (own + shared), state + tool counts |
-| `connector_library_search` | Org catalog + curated library + official registry, by service name |
+| `connector_library_search` | Authorized catalog + public catalog projection, by service name |
 | `connector_discover` | Probe a pasted URL for an MCP endpoint + auth requirements |
 | `connector_install` | Install from catalog id, or register + install from url/transport/auth; owners/admins may target `organization`/`team`/`channel` scope; OAuth connectors get their sign-in link minted immediately |
 | `connector_authorize` | Mint an OAuth sign-in link for the user to open in their browser (dynamic discovery + registration under the hood) |

@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { CrmObjectDefinitionSchema, type CrmCatalog } from '@nessie/schemas'
 import { useCrmAction } from '../../../../facades/comms-crm/records'
 import { crmObjectsPath, crmProfilesBase } from '../../../../facades/comms-crm/profiles'
@@ -18,7 +19,8 @@ export const CrmObjectDefinitionDialog = ({
   onClose: () => void
 }) => {
   const { t } = useTranslation('commsCrm')
-  const navigate = useNavigate()
+  const { t: commonT } = useTranslation('common')
+  const navigate = useOpenRoute()
   const [definition, setDefinition] = useState({
     key: '',
     singular: '',
@@ -26,6 +28,7 @@ export const CrmObjectDefinitionDialog = ({
     description: '',
   })
   const [invalid, setInvalid] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<'key' | 'singular' | 'plural' | 'description', string>>>({})
   const action = useCrmAction(
     { ...catalog, kind: 'objects' },
     (outcome) => {
@@ -36,6 +39,14 @@ export const CrmObjectDefinitionDialog = ({
   )
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    const errors: Partial<Record<'key' | 'singular' | 'plural' | 'description', string>> = {}
+    for (const control of Array.from(event.currentTarget.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[name]'))) {
+      if (!control.validity.valid) errors[control.name as keyof typeof definition] = control.validity.valueMissing
+        ? commonT('required') : t('fields.invalid')
+    }
+    setFieldErrors(errors)
+    if (Object.keys(errors).length) { setInvalid(false); return }
+    setInvalid(false)
     const parsed = CrmObjectDefinitionSchema.safeParse(definition)
     if (!parsed.success) {
       setInvalid(true)
@@ -54,7 +65,7 @@ export const CrmObjectDefinitionDialog = ({
   }
   return (
     <Dialog dismissDisabled={action.pending} onClose={onClose} open title={t('profiles.newObject')}>
-      <form className="grid gap-4" onSubmit={submit}>
+      <form className="grid gap-4" noValidate onSubmit={submit}>
         <CrmMutationFeedback action={action} />
         {invalid ? (
           <Notice tone="danger" role="alert">
@@ -62,22 +73,30 @@ export const CrmObjectDefinitionDialog = ({
           </Notice>
         ) : null}
         {(['singular', 'plural', 'key', 'description'] as const).map((member) => (
-          <FormField key={member} label={t(`profiles.objectDefinition.${member}`)} required>
+          <FormField error={fieldErrors[member]} key={member} label={t(`profiles.objectDefinition.${member}`)} required>
             {member === 'description' ? (
               <Textarea
                 disabled={action.pending || action.result?.state === 'confirmation'}
                 maxLength={500}
+                name={member}
                 required
                 value={definition[member]}
-                onChange={(event) => setDefinition({ ...definition, [member]: event.target.value })}
+                onChange={(event) => {
+                  setFieldErrors((current) => ({ ...current, [member]: undefined }))
+                  setDefinition({ ...definition, [member]: event.target.value })
+                }}
               />
             ) : (
               <Input
                 disabled={action.pending || action.result?.state === 'confirmation'}
                 maxLength={member === 'key' ? 63 : 80}
+                name={member}
                 required
                 value={definition[member]}
-                onChange={(event) => setDefinition({ ...definition, [member]: event.target.value })}
+                onChange={(event) => {
+                  setFieldErrors((current) => ({ ...current, [member]: undefined }))
+                  setDefinition({ ...definition, [member]: event.target.value })
+                }}
                 pattern={member === 'key' ? '[a-z][a-z0-9_]+' : undefined}
               />
             )}

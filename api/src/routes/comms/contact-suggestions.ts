@@ -91,6 +91,7 @@ export const registerCommsContactSuggestionRoutes = (
       helpers.sendKnownError(reply, suggestionNotFound())
       return reply
     }
+    await helpers.publishChange(row.organizationId, row.teamId)
     const scope = await resolveCommsConversationScope(prisma, actor)
     const updated = await prisma.commsContactSuggestion.findUniqueOrThrow({ where: { id: row.id } })
     const [view] = await suggestionViews(contacts, actor, scope!, [{ row: updated, record: shown.record }])

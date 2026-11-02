@@ -13,6 +13,7 @@ import {
   useUoaBillingRecurringAddons,
 } from '../../../facades/billing/hooks'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
+import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
@@ -32,6 +33,10 @@ export const UoaBillingRecurringAddonsPanel = () => {
   const [confirmation, setConfirmation] =
     useState<BillingRecurringAddonCancellationConfirmationV1 | null>(null)
   const data = addons.data
+  // An App Store app sells nothing: it lists only the add-ons the team already
+  // has, with cancelling as their one action, and no heading when there are none.
+  const sells = !isAppStoreApp()
+  const offers = (sells ? data?.offers : data?.offers.filter((offer) => offer.subscription !== null)) ?? []
   const actionPending = checkout.isPending
     || cancellationPreview.isPending
     || cancellationConfirm.isPending
@@ -40,6 +45,8 @@ export const UoaBillingRecurringAddonsPanel = () => {
     cancellationPreview.error,
     cancellationConfirm.error,
   ].find((value): value is Error => value instanceof Error)
+
+  if (!sells && data && offers.length === 0) return null
 
   return (
     <section data-testid="uoa-billing-recurring-addons">
@@ -65,7 +72,7 @@ export const UoaBillingRecurringAddonsPanel = () => {
               {t('addons.retry')}
             </button>
           </li>
-        ) : data?.offers.map((offer) => (
+        ) : data && offers.map((offer) => (
           <Row
             key={offer.id}
             subtitle={offer.description}
@@ -88,7 +95,7 @@ export const UoaBillingRecurringAddonsPanel = () => {
             )}
             {data.viewer.role === 'billing_manager' && (
               <div className="mt-3 flex flex-wrap gap-2">
-                {offer.actions.map((action) => (
+                {offer.actions.filter((action) => sells || action.id === 'cancel').map((action) => (
                   <button
                     className={action.id === 'subscribe'
                       ? 'admin-button admin-button-primary admin-button-compact'

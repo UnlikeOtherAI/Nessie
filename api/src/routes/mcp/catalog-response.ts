@@ -3,6 +3,8 @@ import {
   isManagedIntegrationCatalogRecord,
   loadCatalogLocks,
   redactConfigSecrets,
+  effectiveNessieApproval,
+  effectiveNessieAuthorship,
   type CatalogLockScope,
   type McpCatalogEntryRow,
 } from '@nessie/mcp-manage'
@@ -73,8 +75,15 @@ export const presentCatalogEntries = async (
 
   return entries.map((entry) => {
     const inForce = locks.get(entry.id)?.[0] ?? null
+    // Internal projection fields contain bigint watermarks and are never part of the connector wire.
+    const safeEntry = { ...entry } as McpCatalogEntryRow & Record<string, unknown>
+    for (const key of ['ownedCatalogSequence', 'ownedCatalogEvidence', 'catalogFieldOwnership', 'upstream']) {
+      delete safeEntry[key]
+    }
     return {
-      ...entry,
+      ...safeEntry,
+      nessieApproved: Boolean(effectiveNessieApproval(entry)),
+      madeByNessie: effectiveNessieAuthorship(entry),
       locked: inForce !== null,
       lockedAt: inForce?.lockedAt ?? null,
       lockedBy: inForce?.lockedBy ?? null,

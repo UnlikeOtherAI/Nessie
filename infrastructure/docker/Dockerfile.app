@@ -8,7 +8,9 @@
 # reliable than maintaining two partial-copy builds that each have to re-derive
 # the Prisma client. The API runs `api/dist/index.js`; the worker container
 # overrides the command to run `worker/dist/index.js`.
-FROM node:22-slim
+# Kreuzberg's Linux native reader requires glibc >= 2.39 and GCC 13's C++ ABI.
+# Keep the Debian release explicit; Node 22's default slim is still Bookworm.
+FROM node:22-trixie-slim
 
 WORKDIR /app
 
@@ -17,7 +19,7 @@ WORKDIR /app
 # git fetches the pinned private Deep.Agent package through a
 # BuildKit secret that never enters an image layer.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl ca-certificates git \
+  && apt-get install -y --no-install-recommends openssl ca-certificates git libarchive-tools \
   && rm -rf /var/lib/apt/lists/*
 
 RUN corepack enable
@@ -63,9 +65,12 @@ RUN --mount=type=secret,id=turbo_token \
 
 # What the two containers start. A build restored from the cache must have
 # put its output back, not only reported a hit.
-RUN test -s api/dist/index.js && test -s worker/dist/index.js
+RUN test -s api/dist/index.js && test -s worker/dist/index.js \
+  && test -s packages/website-chat/dist/chat.js \
+  && node scripts/check-document-readers.mjs
 
 ENV NODE_ENV=production
+LABEL works.nessie.server-codex-retired="1" works.nessie.uoa-authority="1"
 
 EXPOSE 5554
 

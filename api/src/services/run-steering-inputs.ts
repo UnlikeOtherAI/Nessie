@@ -78,6 +78,7 @@ export type SteerRunResult =
   | { kind: 'existing'; input: RunSteeringInputView }
 
 type SteerRunInput = {
+  sourceActor?: import('@nessie/schemas').AuthorizedActionContext
   organizationId: string
   /** The caller's selected team: a run of another team is a missing one. */
   teamId: string
@@ -111,6 +112,7 @@ export const steerRun = async (prisma: PrismaClient, input: SteerRunInput): Prom
   // The one entitlement every run lifecycle action asks: the agent and the
   // room are the caller's to reach inside the selected team.
   const run = await loadRunForActor(prisma, input.runId, {
+    sourceActor: input.sourceActor,
     organizationId: input.organizationId,
     teamId: input.teamId,
     userId: input.userId,

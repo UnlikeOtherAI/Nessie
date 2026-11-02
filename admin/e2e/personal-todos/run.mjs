@@ -44,6 +44,7 @@ const checkNoHorizontalOverflow = async (page) => {
 }
 const pageSnapshot = (page) => page.evaluate(() => window.__todoFixture.snapshot())
 const privateFixtureEvidence = 'simulated localStorage-backed client fixture; no live API or database writes'
+const before = process.argv.includes('--before')
 let fixtureHtml
 const installFixtureDocumentRoute = async (page) => {
   if (!fixtureHtml) {
@@ -149,13 +150,33 @@ try {
     const templateSwitch = page.getByRole('switch', { name: text(agents, 'todos.editor.saveAsTemplate') })
     assert.equal(await templateSwitch.getAttribute('aria-checked'), 'false', 'standalone to-do is the default')
     const addStep = page.getByRole('button', { name: text(agents, 'todos.editor.addStep') })
+    const createTodoButton = dialog.getByRole('button', { name: text(agents, 'todos.editor.createTodo') })
+    const todosBeforeInvalidSubmit = (await pageSnapshot(page)).todos.length
+    await createTodoButton.click()
+    const titleField = dialog.locator('input, textarea').first()
+    if (!before) {
+      assert.equal(await titleField.getAttribute('aria-invalid'), 'true')
+      const errorId = await titleField.getAttribute('aria-describedby')
+      assert.ok(errorId, 'the required title error is associated with the field')
+      assert.equal(await dialog.locator(`#${errorId}`).getAttribute('role'), 'alert')
+      assert.equal(await dialog.locator('[aria-invalid="true"]').count(), 3,
+        'blank name and both required step fields are marked on submit')
+      await dialog.getByText(text(common, 'required'), { exact: true }).first().waitFor()
+    }
+    await dialog.waitFor()
+    assert.equal((await pageSnapshot(page)).todos.length, todosBeforeInvalidSubmit,
+      'an invalid to-do submit does not write a record')
+    await page.screenshot({ path: resolve(output, `${viewport.name}-dialog-required-error.png`) })
+    if (process.argv.includes('--validation-only')) {
+      await page.close()
+      continue
+    }
     for (let index = 0; index < 8; index += 1) await addStep.click()
     const scrollMetrics = await dialog.evaluate((element) => ({
       client: element.clientHeight,
       scroll: element.scrollHeight,
     }))
     assert.ok(scrollMetrics.scroll > scrollMetrics.client, 'long editor scrolls inside its dialog')
-    const createTodoButton = dialog.getByRole('button', { name: text(agents, 'todos.editor.createTodo') })
     await createTodoButton.scrollIntoViewIfNeeded()
     const actionBox = await createTodoButton.boundingBox()
     assert.ok(actionBox && actionBox.y >= 0 && actionBox.y + actionBox.height <= viewport.height,
@@ -231,6 +252,9 @@ try {
     await page.close()
   }
 
+  if (process.argv.includes('--validation-only')) {
+    console.log(`Todo validation browser checks passed; screenshots: ${output}`)
+  } else {
   // Organization admins retain the existing template scheduling controls.
   // Use a long channel label so the inline phone form proves the select fits.
   const scheduleAgents = await readLocale('en-US', 'agents')
@@ -342,9 +366,12 @@ try {
   await page.getByRole('button', { name: text(agents, 'todos.templates.edit') }).click()
   dialog = page.getByRole('dialog', { name: text(agents, 'todos.editor.editTitle') })
   await dialog.waitFor()
+  // An existing template saves as it changes: leaving the name is the save, and the dialog only closes.
+  assert.equal(await dialog.getByRole('button', { name: text(agents, 'todos.editor.saveTemplate') }).count(), 0)
   await dialog.getByRole('textbox').nth(0).fill('Shared popup template edited')
-  await dialog.getByRole('button', { name: text(agents, 'todos.editor.saveTemplate') }).click()
+  await dialog.getByRole('textbox').nth(0).blur()
   await page.getByTestId('agent-todo-template-detail').getByRole('heading', { name: 'Shared popup template edited' }).waitFor()
+  await dialog.getByRole('button', { name: text(agents, 'todos.editor.close') }).click()
   stored = await pageSnapshot(page)
   const editedTemplate = stored.templates.find((template) => template.id === sharedPopupTemplate.id)
   assert.equal(editedTemplate?.version, sourceTemplateBeforeCreate.version + 1, 'editing the template advances its version')
@@ -396,6 +423,7 @@ try {
   await page.close()
 
   console.log(`Personal to-do table, pagination, shared editor, detail navigation and template snapshots pass. Browser fixture evidence: ${output}. ${privateFixtureEvidence}.`)
+  }
 } finally {
   await browser.close()
   await stopProcess(admin)

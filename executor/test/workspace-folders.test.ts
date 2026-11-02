@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto'
 
 import { executeExecutorCommand } from '../src/daemon.js'
 import { describeExecutor } from '../src/describe.js'
-import { parseCommand } from '../src/index.js'
+import { parseCommand } from '../src/cli-arguments.js'
 import { configureExecutorLocalPolicy } from '../src/pair.js'
 import {
   promotionManifestForSandbox,

@@ -37,7 +37,7 @@ const lockLocalMemberships = async (
   const actor = await member(input.actorUserId)
   if (!actor || actor.deactivatedAt || !isAdminRole(actor.role)) throw new Error('ADMIN_REQUIRED')
   const target = await member(input.userId)
-  if (!target) throw new Error('MEMBER_NOT_FOUND')
+  if (!target || !target.role) throw new Error('MEMBER_NOT_FOUND')
   return { actor, target }
 }
 
@@ -52,7 +52,7 @@ export const updateOrganizationMemberRole = async (
   await prisma.$transaction(async (transaction) => {
     if (input.role === 'owner') throw new Error('OWNER_ROLE_RESERVED')
     const { target } = await lockLocalMemberships(transaction, input)
-    assertMutableMember(target.role)
+    assertMutableMember(target.role!)
     if (input.actorUserId === input.userId) throw new Error('CANNOT_CHANGE_OWN_ROLE')
     await transaction.organizationMember.update({
       where: {
@@ -89,7 +89,7 @@ export const setOrganizationMemberDeactivated = async (
     await lockUserSessions(transaction, input.userId)
     const { target: membership } = await lockLocalMemberships(transaction, input)
     if (input.deactivated) {
-      assertMutableMember(membership.role)
+      assertMutableMember(membership.role!)
       if (input.actorUserId === input.userId) throw new Error('CANNOT_DEACTIVATE_SELF')
     }
     await transaction.organizationMember.update({

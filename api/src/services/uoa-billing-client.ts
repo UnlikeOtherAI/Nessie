@@ -1,3 +1,4 @@
+import { loadTelephoneRoutingSettings } from '@nessie/team-admin'
 import {
   createPrivateKey,
   randomUUID,
@@ -19,12 +20,14 @@ import {
   BILLING_REGION_PROTOCOL_HEADER,
   BILLING_REGION_PROTOCOL_VERSION,
   BILLING_SMS_PATHS,
+  BILLING_VOICE_PATHS,
   type BillingCustomerLocale,
 } from '@unlikeotherai/billing-statement-protocol'
 import {
   safeFetch,
   type PinnedFetch,
   type ResolveHost,
+  type UoaAssuranceResolver,
 } from '@nessie/runtime'
 import {
   BillingTeamError,
@@ -65,9 +68,11 @@ export type UoaBillingSubject = {
   teamId: string
   tokenVersion: number
   userId: string
+  assuranceCredentialId?: string
 }
 
 export type UoaBillingClientDeps = {
+  assuranceResolver?: UoaAssuranceResolver
   env?: NodeJS.ProcessEnv
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
@@ -205,10 +210,18 @@ const loadBillingSettings = (
   const actor = parsePrivateActorKey(privateJwk)
   return {
     actorIssuer,
+    clientDomain: envValue(env, 'UOA_DOMAIN') ?? undefined,
     actorKey: actor.key,
     actorKeyId: actor.keyId,
     appKey,
     baseUrl,
+  }
+}
+
+/** Service-to-service telephone routing has no signed-in user actor. */
+export const loadUoaTelephoneServiceSettings = (env: NodeJS.ProcessEnv = process.env) => {
+  try { return loadTelephoneRoutingSettings(env) } catch {
+    throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', 'Telephone routing service is not configured.', 503)
   }
 }
 
@@ -227,6 +240,7 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
   const allowedPath =
     path.startsWith('/billing/v1/')
     || path === '/billing/v2/customer-statement'
+    || /^\/apps\/v1\/nessie\/phone-profile\/(read|set|start|verify|remove|visibility)$/.test(path)
   if (
     !allowedPath
     || url.origin !== settings.baseUrl
@@ -243,9 +257,12 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
   return url
 }
 
-const ORGANISATION_LIFECYCLE_PATHS: readonly string[] = ['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH]
+const CUSTOMER_LIFECYCLE_PATHS: readonly string[] = [
+  '/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH, '/billing/v1/model-prices',
+]
 /** The organisation-billing read and the region set negotiate the region protocol (1.1.0 adds `suggested_from`). */
-const REGION_PROTOCOL_PATHS: ReadonlySet<string> = new Set(['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH])
+const REGION_PROTOCOL_PATHS: ReadonlySet<string> = new Set(['/billing/v1/organisation-billing',
+  BILLING_ORG_REGION_PATH])
 /**
  * The credits read, a one-time top-up's checkout, and the setup and update of an automatic reload negotiate the
  * credits protocol: the read is what UOA answers in the region's currency, and each action picks from it.
@@ -267,14 +284,20 @@ const requestBilling = async (
   // Validate the path first: the assertion's audience is exactly the
   // endpoint this request hits, and a rejected action must never be signed.
   const url = billingUrl(settings, path)
+  if (path.startsWith('/billing/v1/voice/') && path !== BILLING_VOICE_PATHS.grant) {
+    throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
+      'Voice runtime requests require the Voice machine key.', 502)
+  }
   let appKey = settings.appKey
-  // The organisation-billing read and the billing-region choice are customer-lifecycle actions at UOA.
-  const organisationLifecycle = ORGANISATION_LIFECYCLE_PATHS.includes(path)
-  if (path.startsWith('/billing/v1/sms/') || organisationLifecycle) {
+  // Billing views, region choice and advisory model prices use UOA's customer-lifecycle authority.
+  const customerLifecycle = CUSTOMER_LIFECYCLE_PATHS.includes(path)
+  if (path.startsWith('/billing/v1/sms/') || customerLifecycle
+    || path === BILLING_VOICE_PATHS.grant) {
     const entitlement = [BILLING_SMS_PATHS.quote, BILLING_SMS_PATHS.verifyQuote,
       BILLING_SMS_PATHS.numberStatus, BILLING_SMS_PATHS.reserve].includes(path as never)
-    const lifecycle = organisationLifecycle || [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
-      BILLING_SMS_PATHS.grant].includes(path as never)
+    const lifecycle = customerLifecycle || path === BILLING_VOICE_PATHS.grant
+      || [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
+        BILLING_SMS_PATHS.grant].includes(path as never)
     if (!entitlement && !lifecycle) throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
       'This SMS action requires its dedicated machine authority.', 502)
     const name = entitlement ? 'UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE' : 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE'
@@ -284,10 +307,21 @@ const requestBilling = async (
     }
     appKey = key
   }
+  if (path.startsWith('/apps/v1/nessie/phone-profile/')) {
+    const key = envValue(deps.env ?? process.env, 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE')
+    if (!key || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(key)) {
+      throw new UoaBillingError('UOA_BILLING_UNCONFIGURED',
+        'A Nessie customer lifecycle app key is required for the telephone profile.', 503)
+    }
+    appKey = key
+  }
   if (query) url.search = new URLSearchParams(query).toString()
+  if (subject.assuranceCredentialId && !settings.clientDomain) {
+    throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', 'UOA_DOMAIN is required for assured billing actors.', 503)
+  }
   const nowSeconds = deps.now?.() ?? Math.floor(Date.now() / 1000)
-  const actor = signBillingActor(
-    settings,
+  const actor = await signBillingActor(
+    { ...settings, assuranceResolver: deps.assuranceResolver },
     subject,
     `${settings.baseUrl}${path}`,
     nowSeconds,
@@ -437,6 +471,7 @@ export const createUoaBillingClient = async (
     organizationId: team.sessionIdentity.organizationId,
     teamId: team.sessionIdentity.teamId,
     tokenVersion: team.sessionIdentity.tokenVersion,
+    assuranceCredentialId: team.sessionIdentity.assuranceCredentialId,
     userId: team.sessionIdentity.subject,
   }
   return clientForSubject(settings, subject, deps)

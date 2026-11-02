@@ -2,6 +2,24 @@
 
 Chapter of [deployment.md](../deployment.md). Images build on GitHub and the host only pulls; the swap is a health-gated blue-green rollout, gated again on the public endpoints.
 
+UOA authority cutover requires protected capability floor `2`, the full holder
+stop proof and verified capability-two source/images. Supported manual promotion
+uses `/var/lib/nessie-deployment/promote-compatible-v2.sh`; older protected
+launchers remain installed and refuse floor two. Follow
+[credential-authority cutover](server-codex-retirement.md) before reviewed identity
+cleanup. The floor never substitutes for the reviewed migration digest.
+
+## Runtime source revision
+
+After verifying the backend image, `redeploy.sh` reads its
+`org.opencontainers.image.revision` label and supplies it to the API and worker
+as `NESSIE_SOURCE_REVISION`. Evaluation claims record that server-owned value.
+The image tag, client request and release checkout cannot supply it. An
+identical-tree promotion retains the source image's revision, which may name
+the verified branch commit rather than the main commit used for its tag.
+An unlabelled local image leaves the value unknown; a failed metadata read
+stops deployment. Existing claims are never backfilled with a later revision.
+
 ## Redeploying a new version
 
 **Automatic (default):** a push to `main` or a completed `CI` run for `main`
@@ -85,6 +103,26 @@ ships: the candidates stay `main`'s history, newest first, and an older
 completion arriving late walks back from the tip to the commit it can prove,
 never past what is live. A push or a manual dispatch carries no CI run, so an
 empty listing there is still a stall.
+
+**Metadata request deadlines recover within the gate.** Each read-only GitHub
+API request keeps its 10-second deadline, including response-body consumption.
+A deadline timeout gets at most three attempts with 250 ms and 500 ms pauses
+and a fresh deadline per attempt. Exhaustion names the API path and attempt
+limit; it never supplies metadata or makes a commit eligible. A response-body
+`AbortError` qualifies only when that attempt's own signal is aborted with a
+`TimeoutError` reason. HTTP errors, invalid JSON, non-deadline cancellation and
+other transport errors are not retried. Existing
+optional-read behavior remains unchanged; required branch/history/main-CI reads
+still fail the gate on exhaustion. The two-minute gate job limit is unchanged.
+
+On 2026-10-15 Deploy `38773891919` failed during metadata collection after
+10.318 seconds, before publication or deployment. Its old error omitted the
+endpoint, so it establishes a request deadline failure but cannot identify which
+required read timed out. Deploy has no scheduled retry: a subsequent main push
+or completed main CI run wakes the same gate again. This request recovery does
+not dispatch another workflow or retry any publication or remote command.
+Focused policy regressions live in `scripts/deploy-gate.test.mjs`, which also
+imports the transport cases in `scripts/deploy-gate-request.test.mjs`.
 
 **Manual:** use **Run workflow** for `Deploy` from `main`. It uses the same CI
 gate and does not promote the UI-selected revision or bypass a
@@ -269,6 +307,13 @@ they compete for the same startup slots.
 
 ### Zero-downtime rollout (health-gated blue-green swap)
 
+Server Codex retirement is the deliberate exception: follow the
+[credential-authority cutover](server-codex-retirement.md). Its external
+compatibility floor is durable before mutation, all old credential holders
+must stop, and cleanup must finish before admission. After the floor is armed,
+backup rollback must never restore legacy credential authority; use a verified
+compatible build and replay retirement offline before reopening.
+
 `redeploy.sh` does **not** stop-then-start the public-facing services. For
 `api`, `admin`, and `web` it scales the Compose service to a second replica
 built from the just-built image, polls the new container's Docker healthcheck
@@ -286,7 +331,7 @@ Consequences worth knowing:
   healthy, `rollout()` removes it, the old container keeps serving, and the
   script (and the Deploy workflow) fails red with the new container's logs.
 - The script ends with a **public-endpoint gate** — it curls
-  `https://api.nessie.works/api/health`, `https://app.nessie.works/`, and
+  `https://api.nessie.works/api/health`, `https://nessie.works/login`, and
   `https://nessie.works/` through Caddy. Each endpoint has up to five attempts
   (with a 15-second response timeout and three seconds between attempts) to
   allow Caddy's upstream discovery to converge after the swap; a persistent
@@ -300,7 +345,11 @@ Consequences worth knowing:
   waits out the gap).
 - `redeploy.sh` takes a host-wide `flock` on `/var/lock/nessie-redeploy.lock`
   (30-min wait), so an out-of-band manual run cannot interleave with a Deploy
-  workflow run. The workflow additionally serializes its own runs through the
+  workflow run. The protected launcher passes its held descriptor to the release
+  script, which verifies the descriptor's file identity and lock. This accepts
+  `/var/lock` resolving to `/run/lock`, while rejecting a closed descriptor,
+  another file, a replaced lock file or a competing lock. The workflow
+  additionally serializes its own runs through the
   `deploy-production` GitHub concurrency group; queued runs it shows as
   "cancelled" were subsumed by a newer run that deploys their commits too.
 - Migrations normally run **before** the swap, while the old API is serving, so
@@ -330,8 +379,9 @@ Consequences worth knowing:
   break, accepting the deliberate maintenance gap while the deploy drains. If a
   drained deploy or the subsequent compatible boot fails, the script exits with
   the API and worker still stopped: do not roll an old image back onto the new
-  schema. Fix and roll forward, or restore the database backup before starting
-  the previous release.
+  schema. Fix and roll forward. A pre-retirement database backup may only be
+  restored offline with the external floor retained, then retired and reconciled
+  by a compatible build; it never authorizes restarting server Codex.
 - **The reconcile job runs between the migrations and the swap**, as a one-shot
   `$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile`.
   It seeds each organisation's default policy rules, backfills protected-MCP
@@ -394,9 +444,11 @@ Both edges set baseline security headers:
   alone breaks every workbook on web and in both desktop shells
   ([docs/standards/spreadsheets.md](../standards/spreadsheets.md)). It does not
   permit `eval()` on JavaScript, and `'unsafe-eval'` must never replace it.
-- **Public web** (`infrastructure/docker/web-nginx.conf`) — the holding page
-  uses the same baseline document headers and an enforcing CSP because it only
-  serves static local assets.
+- **Public web** (`infrastructure/docker/web-nginx.conf`) — the site uses the
+  same baseline document headers and an enforcing CSP. Its newsletter and
+  contact forms load only Nessie's API embed script and send their fallback
+  forms to that origin. Their generated JSON configuration is queued by the
+  site's own bundle, so `script-src` does not allow inline JavaScript.
 
 Verify after deploy: `curl -sI https://api.nessie.works/api/health`,
 `curl -sI https://app.nessie.works/`, and `curl -sI https://nessie.works/`

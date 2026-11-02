@@ -2,7 +2,7 @@ import { applyMcpRequestIdentity, callInstanceTool } from '@nessie/mcp-manage'
 import { classifyUoaExchangeFailure, deepCrmToolArguments, UoaDelegatedIdentityError } from '@nessie/runtime'
 import type { McpToolCallContinuation, McpToolResult } from '@nessie/mcp-client'
 
-import { CustomerProviderError } from './customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 import type { CustomerViewer, DeepCrmConnection } from './customer-provider-resolution.js'
 
 const deepCrmCallFailure = (error: unknown): CustomerProviderError => {
@@ -46,7 +46,8 @@ export const createDeepCrmHumanCall = (input: {
       'Sign in with UnlikeOtherAI to read this team’s DeepCRM customers.',
     )
   }
-  const identity = { subject: uoa.subject, tokenVersion: uoa.tokenVersion }
+  const identity = { subject: uoa.subject, tokenVersion: uoa.tokenVersion,
+    ...(uoa.assuranceCredentialId ? { assuranceCredentialId: uoa.assuranceCredentialId } : {}) }
   const team = { externalOrgId, externalTeamId }
   return async (toolName, rawArgs, continuation) => {
     try {

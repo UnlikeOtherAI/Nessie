@@ -1,6 +1,7 @@
 import type { RealtimeNotificationPayload } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
-import { createEntitlementGate } from './delivery-entitlements.js'
+import { createEntitlementGate, type RealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 
 /**
  * The per-document live lane: connection bookkeeping and the fan-out branch,
@@ -29,6 +30,8 @@ export type DocumentSseConnection = {
   spaceId: string
   organizationId: string
   userId: string
+  teamId?: string
+  uoaIdentity?: UoaSessionIdentity
   /** One per open pane, so a `leave` can name exactly the pane that closed. */
   clientId: string
   response: DocumentResponseSink
@@ -85,11 +88,8 @@ export const createDocumentLane = (input: {
    * a document out: unlike the ws lanes there is no declared-scope match to
    * fall back on, and `pageId` alone is an opaque id, never a grant.
    */
-  canAccessKnowledgePage?: (input: {
-    pageId: string
-    organizationId: string
-    userId: string
-  }) => Promise<boolean>
+  canAccessKnowledgePage?: RealtimeDeliveryEntitlements['canAccessKnowledgePage']
+  canAccessOrganizationEvent?: RealtimeDeliveryEntitlements['canAccessDocumentOrganization']
   /** Clock behind the per-connection entitlement cache's TTL. */
   now?: () => number
 }) => {
@@ -102,14 +102,15 @@ export const createDocumentLane = (input: {
     let gate = gates.get(connection)
     if (!gate) {
       gate = createEntitlementGate(
-        async (pageId: string) =>
-          input.canAccessKnowledgePage
-            ? input.canAccessKnowledgePage({
-                pageId,
-                organizationId: connection.organizationId,
-                userId: connection.userId,
-              })
-            : false,
+        async (pageId: string) => {
+          if (!connection.teamId || !input.canAccessOrganizationEvent || !input.canAccessKnowledgePage) return false
+          const actor = { organizationId: connection.organizationId, userId: connection.userId,
+            teamId: connection.teamId, uoaIdentity: connection.uoaIdentity }
+          try {
+            if (!(await input.canAccessOrganizationEvent(actor))) return false
+            return await input.canAccessKnowledgePage({ ...actor, pageId })
+          } catch { return false }
+        },
         input.now ? { now: input.now } : {},
       )
       gates.set(connection, gate)
@@ -127,7 +128,13 @@ export const createDocumentLane = (input: {
       // Dropped before the entitlement query, not after: a saturated socket
       // cannot be written to either way, and the query is the expensive half.
       if (connection.saturated) continue
-      if (!(await canAccessPage(connection))) continue
+      if (!(await canAccessPage(connection))) {
+        // An EOF triggers the existing reconnect/onOpen REST catch-up. Keeping
+        // this socket alive would silently lose a final event during an outage.
+        documentConnections.delete(connection)
+        try { connection.response.end?.() } catch { /* A closed transport carries no event. */ }
+        continue
+      }
       writeDocumentSseEvent(connection, document)
     }
   }

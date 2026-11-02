@@ -50,13 +50,13 @@ export const registerAuthUoaTeamRoute = (
     requireActorContext,
   } = deps
 
-  app.post('/api/auth/uoa/team', async (request, reply) => {
+  app.post('/api/auth/uoa/team', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(UoaTeamSwitchRequestSchema, request.body, reply)
     if (!body) return reply
     const bearer = getAuthorizationToken(request)
-    const verification = bearer ? verifySessionToken(bearer, authSecret) : null
+    const verification = bearer ? (await verifySessionToken(bearer, authSecret)) : null
     const source = verification?.ok ? verification.claims : null
     if (
       !source
@@ -95,7 +95,7 @@ export const registerAuthUoaTeamRoute = (
         rateLimitFor(config, 'refreshAccount'),
         request,
         reply,
-        { accountIdentity: tokenHint.userId },
+        { accountOnly: true, accountIdentity: tokenHint.userId },
       ))
     ) return reply
 
@@ -122,6 +122,8 @@ export const registerAuthUoaTeamRoute = (
           target: body,
         } }),
         ...createUoaRefreshCallbacks(prisma, {
+          encryption: deps.encryptionKeyRing,
+          assuranceResolver: deps.uoaAssuranceResolver,
           onSystemAgentsBootstrapError: (error) =>
             request.log.error({ err: error }, 'system_agents_bootstrap_failed'),
         }),

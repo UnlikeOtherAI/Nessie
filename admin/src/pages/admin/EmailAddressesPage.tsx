@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
@@ -6,9 +7,11 @@ import {
   ADD_EMAIL_ADDRESS_PATH,
   emailAddressPath,
 } from '../../components/features/email-addresses/email-address-paths'
+import { CompanySignaturePanel } from '../../components/features/email-signatures/CompanySignaturePanel'
 import { Icon } from '../../components/primitives/icons'
+import { TabBar } from '../../components/primitives/TabBar'
 import { EmptyState } from '../../components/shared/EmptyState'
-import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
+import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -16,7 +19,10 @@ import { useAccounts } from '../../facades/accounts/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { teamScopeValue } from '../../lib/admin-scope'
+import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+
+const EMAIL_TABS = ['addresses', 'signature'] as const
 
 /**
  * Admin › Email addresses: the selected team's shared addresses, beside its
@@ -28,20 +34,28 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  */
 export const EmailAddressesPage = () => {
   const { t } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me } = useAuthSession()
   const canManage = useIsOrganizationAdmin()
   const teamId = me?.context.teamId ?? null
   const teams = useTeams()
   const teamName = teams.data?.find((team) => team.id === teamId)?.name
   const accounts = useAccounts(teamId ? teamScopeValue(teamId) : '', canManage && Boolean(teamId))
-  const addresses = (accounts.data?.accounts ?? []).filter((account) => account.kind === 'mailbox')
+  const personal = useAccounts('me', canManage && Boolean(teamId))
+  const addresses = [...(accounts.data?.accounts ?? []), ...(personal.data?.accounts ?? [])]
+    .filter((account) => account.purpose === 'mail' && (account.kind === 'mailbox' || account.kind === 'comms'))
+  const inventory = {
+    isError: accounts.isError || personal.isError,
+    isLoading: accounts.isLoading || personal.isLoading,
+    refetch: () => Promise.all([accounts.refetch(), personal.refetch()]),
+  }
   const rail = useHelpRail('email-addresses')
   const ready = canManage && Boolean(teamId)
+  const [tab, selectTab] = useTabParam('tab', EMAIL_TABS, 'addresses')
 
   return (
     <HelpRailLayout
-      onClose={() => rail.setOpen(false)}
+      onOpen={() => rail.setOpen(true)} onClose={() => rail.setOpen(false)}
       open={rail.open}
       rail={(
         <HelpRail id="email-addresses-help" onClose={() => rail.setOpen(false)}>
@@ -51,7 +65,7 @@ export const EmailAddressesPage = () => {
       wide={rail.wide}
     >
       <ScreenHeader
-        actions={ready ? [{
+        actions={ready && tab === 'addresses' ? [{
           id: 'add-email-address',
           label: t('emailAddresses.add'),
           onSelect: () => void navigate(ADD_EMAIL_ADDRESS_PATH),
@@ -63,16 +77,25 @@ export const EmailAddressesPage = () => {
         title={t('emailAddresses.title')}
       />
       <PageBody>
-        <div className="flex min-w-0 items-center justify-end gap-3">
-          <HelpButton onClick={() => rail.setOpen(!rail.open)} />
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <TabBar
+            ariaLabel={t('emailAddresses.title')}
+            items={[
+              { label: t('emailAddresses.tabs.addresses'), value: 'addresses' },
+              { label: t('emailAddresses.tabs.signature'), value: 'signature' },
+            ]}
+            onChange={selectTab}
+            value={tab}
+          />
         </div>
         {!canManage ? <p>{t('emailAddresses.adminRequired')}</p>
           : !teamId ? <p>{t('emailAddresses.chooseTeam')}</p>
+          : tab === 'signature' ? <CompanySignaturePanel />
           : (
             <QueryState
               errorLabel={t('emailAddresses.loadError')}
               loadingLabel={t('emailAddresses.loading')}
-              query={accounts}
+              query={inventory}
             >
               {() => (
                 <AccountsList

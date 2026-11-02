@@ -31,7 +31,7 @@ const rowFacts = (page, id) => page.locator(`a.comms-queue-row[href^="/comms/con
   .evaluate((row) => ({
     unread: row.dataset.unread === 'true',
     badge: row.querySelector('.comms-unread-badge [aria-hidden="true"]')?.textContent ?? null,
-    stage: row.querySelector('.comms-stage-pill')?.textContent ?? null,
+    stage: row.querySelector('.comms-stage-pill')?.textContent.trim() ?? null,
     tone: row.querySelector('.comms-stage-pill')?.getAttribute('data-stage-tone') ?? null,
     topic: row.querySelector('.comms-topic-pill')?.textContent ?? null,
     arrow: Boolean(row.querySelector('.comms-queue-row-preview svg')),
@@ -230,8 +230,8 @@ const photograph = async ({ adminUrl, browser, createCommsFixtures, createPage, 
       await page.screenshot({ path: join(shots, `inbox-slash-picker-${tag}.png`) })
       await reply.press('Escape')
       await reply.fill('')
-      await page.getByRole('tab', { name: 'Internal note' }).click()
-      await page.getByRole('textbox', { name: 'Internal note' }).fill('Maya confirms the date on Friday.')
+      await page.getByRole('tab', { name: 'Note', exact: true }).click()
+      await page.getByRole('textbox', { name: 'Note', exact: true }).fill('Maya confirms the date on Friday.')
       await page.waitForTimeout(250)
       await page.screenshot({ path: join(shots, `inbox-note-mode-${tag}.png`) })
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)

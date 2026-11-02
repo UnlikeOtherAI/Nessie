@@ -9,8 +9,10 @@ import type {
 
 import { iterationKeys } from '../iterations/keys'
 import { taskKeys } from './keys'
+import { observeProductOperation } from '../../lib/product-usage'
 import { followTicketWorkAfterMove } from '../ticket-work/hooks'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { patchOptimisticTaskStatus, rollbackOptimisticTaskStatus, type TaskStatusReceipt } from './optimistic-task-status'
 
 export type { TaskPriority, TaskStatus }
 
@@ -24,7 +26,7 @@ export type PresentedTask = TaskDetailRecord
 
 export type AssignableUser = {
   id: string
-  displayName: string
+  displayName: string | null
 }
 
 export const useTasks = (projectId?: string) => {
@@ -108,7 +110,8 @@ export const useCreateTask = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: CreateTaskInput) => apiClient.post<TaskRecord>('/api/tasks', input),
+    mutationFn: (input: CreateTaskInput) =>
+      observeProductOperation('task_create', () => apiClient.post<TaskRecord>('/api/tasks', input)),
     onSuccess: (_task, input) => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })
       // A new ticket of an epic moves its progress, which its open dialog reads.
@@ -203,31 +206,6 @@ export const useAssignTask = () => {
   })
 }
 
-type OptimisticContext = { snapshots: [readonly unknown[], unknown][] }
-
-// Optimistically patch the matching task across every per-project cache so the
-// board reacts instantly; returns the snapshots for rollback on error.
-const optimisticPatch = (
-  queryClient: ReturnType<typeof useQueryClient>,
-  id: string,
-  patch: Partial<TaskRecord>,
-): OptimisticContext => {
-  const snapshots = queryClient.getQueriesData<unknown>({ queryKey: taskKeys.all })
-  for (const [key, data] of snapshots) {
-    // Task checklist reads live under the same root so one task invalidation
-    // reaches them too. Only board/list payloads are task arrays to patch.
-    if (!Array.isArray(data)) continue
-    queryClient.setQueryData(
-      key,
-      data.map((task) => {
-        if (!task || typeof task !== 'object' || !('id' in task)) return task
-        return task.id === id ? { ...task, ...patch } : task
-      }),
-    )
-  }
-  return { snapshots }
-}
-
 // No optimistic cache patch: the board keeps a local ordered copy for instant
 // feedback while dragging, and an optimistic field-only patch (no array reorder)
 // would briefly fight the dropped order. We just persist and refetch.
@@ -248,7 +226,7 @@ export const useMoveTask = () => {
   })
 }
 
-type TransitionContext = OptimisticContext
+type TransitionContext = TaskStatusReceipt[]
 
 export const useTransitionTask = () => {
   const apiClient = useApiClient()
@@ -260,10 +238,10 @@ export const useTransitionTask = () => {
     // instant; roll back on failure (e.g. a transition the API rejects).
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: taskKeys.all })
-      return optimisticPatch(queryClient, input.id, { status: input.status })
+      return patchOptimisticTaskStatus(queryClient, input.id, input.status)
     },
     onError: (_error, _input, context) => {
-      context?.snapshots.forEach(([key, data]) => queryClient.setQueryData(key, data))
+      if (context) rollbackOptimisticTaskStatus(queryClient, context)
     },
     onSettled: (_task, _error, input) => {
       refreshPresentedTask(queryClient, input.id)

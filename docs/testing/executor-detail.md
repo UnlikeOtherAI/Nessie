@@ -8,7 +8,8 @@ Run pnpm --filter @nessie/admin test:e2e:executor-detail on the worktree's
 fixed ports. The real page (`ComputerDetailContent`) is exercised headlessly at
 1280 and 390 pixels: it opens on Overview, with what the signed report in force
 allows in words and no raw status or operation name on screen, its local apps'
-status, Rename (which writes `PATCH /api/executors/:id`) and the local AI
+status, renaming by pressing its name in the title (which writes
+`PATCH /api/executors/:id` on Enter and says so on the status line) and the local AI
 models dialog with its nested confirmation; Agents writes the one grant; on
 People, a person found through the recipient bar receives use/admin access, a
 project receives use access, the current team has one switch, and each action

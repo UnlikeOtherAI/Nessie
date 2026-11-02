@@ -1,5 +1,9 @@
 # Theming and the design system
 
+The [UI source catalog](../design-system/catalog.md) maps canonical component
+families and renderer boundaries; the [app map](../design-system/app-map.md)
+provides route and rendered-source coverage for consolidation reviews.
+
 Authoritative standard, moved verbatim out of
 the former `CLAUDE.md` so it is read when the work touches this area
 rather than loaded into every session. `CLAUDE.md` carries the one-line
@@ -15,7 +19,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
 
 
 - The admin is fully color-themed via CSS custom properties. **All color lives in
-  `admin/src/styles.css`** — the base `:root` is the default "nebula" theme, and
+  `admin/src/styles.css`** — the base `:root` is the Classic (`nebula`) theme, and
   each `[data-theme="<id>"]` block re-declares the same tokens. Components carry
   **no** raw hex or Tailwind named-color utilities; they reference tokens via
   `var(--x)` / `bg-[var(--x)]`.
@@ -48,7 +52,22 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   Its selected Knowledge tree row uses a stronger grey fill so it remains
   visible against the white sidebar without an outline.
   The Agent Designer's black user-message bubble uses `--on-accent` for its
-  foreground so the message remains legible.
+  foreground, and the Markdown inside it inherits that foreground rather than
+  painting `--tx`, so the message remains legible. A designer conversation
+  centres its header, thread and composer on one 48rem measure
+  (`.designer-chat-gutter`) so a wide New agent screen does not pull the
+  person's bubble a screen-width from the Designer's.
+- **Classic (`nebula`) has a near-white page and panel surface**, neutral charcoal
+  content text and plum actions. Its plum navigation and warm lavender labels
+  use the shared `--navigation-*` path. The selected menu row uses a pale lavender
+  fill and dark plum ink; text-only navigation recovery actions use its
+  readable link foreground. Focus mode retains its neutral selection. These roles
+  follow the visually inspected Slack reference with about two RGB steps of
+  separation, using flat navigation tokens instead of copying its gradient.
+  Shared typography and each person’s text-size preference remain unchanged. The Appearance swatch and hosted
+  sign-in use the same white content palette. System follows Midnight in dark
+  mode and Daylight in light mode, including first paint and hosted sign-in
+  counterparts for uploaded dark palettes.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
   navy (`#232646`) for the sidebars, and a white work surface. Contextual phone
@@ -97,7 +116,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   There is no lock — an organisation theme is a default, never a mandate, since
   forcing one takes High Contrast away from the person who needs it. Full
   design, formulas and contrast floors:
-  [docs/plans/2026-09-05-organisation-custom-theme.md](../plans/2026-09-05-organisation-custom-theme.md).
+  [docs/done/2026-09-05-organisation-custom-theme.md](../done/2026-09-05-organisation-custom-theme.md).
 - **Document titles** use the self-hosted Source Serif 4 variable font at
   regular (400) weight by default. Uploaded custom themes may select another
   built-in font family through their validated typography settings; personal
@@ -122,9 +141,17 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   with or without headers and nesting — is
   `admin/src/components/shared/sidebar-menu`: a surface hands `SidebarMenu` a
   model of what its menu holds and a controller that says what is open, and
-  the component alone decides how a row is drawn. A surface writes no sidebar
-  class name and the component has no words of its own. Where a list's rows
-  carry a mark, a row with nothing under it draws its mark in the chevron's
+  the component alone decides how a row is drawn. A ready list may supply a
+  `reorder` descriptor naming its movable row IDs, callback and translated
+  drag/keyboard announcements. The shared menu owns the grip and sorting
+  gestures; fixed rows and headings cannot move. Clients uses this for its
+  locally remembered mailbox order.
+  A surface writes no sidebar class name and the component has no words of its
+  own. Where a list's rows scroll, the thumb appears on arrival or pointer,
+  touch, keyboard and scroll activity, then hides after 1.5 seconds idle, even
+  while hovered. The shared menu preserves its gutter and scroll memory across
+  Windows, web and mobile WebViews; fading the thumb never changes the row geometry.
+  Where a list's rows carry a mark, a row with nothing under it draws its mark in the chevron's
   column, centred where a sibling's chevron stands, never after an empty
   one. A row with a mark keeps its chevron at the row's end; a row without one
   keeps it first. The Projects list carries a non-folding "Projects" title
@@ -164,6 +191,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
   the component promises, and `test:e2e:sidebar-menus` sets a menu beside
   what it was.
+  Measured document and folder names fill the available label cell, so
+  narrowing shortens them and widening reveals the name again. Their own
+  shortened text must never determine the next available width.
 - **One icon library.** Those marks come from
   `admin/src/components/primitives/icons`: `<Icon name="…" />` over one
   registry of names (`registry.ts`), drawn from lucide. A caller names the
@@ -188,8 +218,13 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   shells outside `Dialog`). The inventory, the proposed kit, the scale and the
   phased migration are in
   [docs/plans/2026-09-01-content-design-system/overview.md](../plans/2026-09-01-content-design-system/overview.md);
-  navigation, page headers, buttons and chat are deliberately outside it. One
-  rule from it applies now, ahead of the kit: **no nesting** — a card
+  navigation, page headers, buttons and chat are deliberately outside it.
+  Field validation uses `FormField` and `FormFieldError`: on a rejected submit,
+  show a small red line directly below the affected control, with `aria-invalid`
+  and `aria-describedby` pointing to an announced message. The shared error
+  renderer owns its appearance; forms handle required, format and server errors
+  explicitly instead of relying on browser validation bubbles. One rule from
+  it applies now, ahead of the kit: **no nesting** — a card
   never contains a card, a table never contains a table, a bordered box never
   sits inside a bordered box. Depth is dividers and spacing, not a second
   frame. A second rule is decided ahead of the kit too: **big elements are
@@ -207,6 +242,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   that are part of Projects, Knowledge, or Channels use `true`, so the shared
   viewport keeps its horizontal-scroll behaviour without leaking an expand
   control into operational screens.
+- **A table of decisions stacks on a phone; a table to scan scrolls.**
+  `DataTable stackBelowSm` turns each row into a block of its cells below
+  `sm`, every cell under its column's heading and the first cell naming the
+  row, parted by the table's own rule rather than framed again. It is for a
+  table whose rows are each one thing to read and decide with a control in a
+  cell — Add contacts' *what each column holds* — where a sideways scroll
+  would hide the control. The rules live in `styles.css` beside the viewport's
+  own, because those are unlayered.
 - **A page-header action is styled by the role it declares.** The header is
   where a screen says what a person can do here, so its controls carry a box:
   `ResponsivePageHeader` puts `.admin-page-action` plus one role class on every
@@ -312,10 +355,15 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   shorter `compactLabel`; `TabBar` keeps the full `label` as the accessible
   name, so visual economy never makes the control ambiguous to a screen
   reader. This is still `collapse="never"`, not a second mobile tab system.
+  `size="xs"` is the explicit compact 22px visual variant, including on coarse
+  pointers; Help/Chat uses it at the user's requested height. Other sizes retain
+  the shared coarse-pointer target rule. All sizes keep the same pill, keyboard
+  behavior and accessible panel links.
   Admin keeps flat content homes in its shared sidebar. Other destinations
   appear as vertical `SettingsGroup`/`SettingsRow` sections in the owning
-  scrollable page body, never as a new route-tab strip. Agents keeps its list
-  first and puts the Agent Store and Automations doorways below it. Settings
+  scrollable page body, never as a new route-tab strip. Agents keeps Mine,
+  Shared and Built-in in its list tab strip, and puts
+  Agent Store and Automations links beside New agent in its header. Settings
   homes group related controls in those same primitives;
   the wide settings
   column centers at 1120px and stacks a label above wide controls when the
@@ -335,11 +383,15 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   for its kind; a call site says what it depicts and never assembles a tile. Its
   radius is proportional (`identityTileRadius`) because the `--radius-*` tokens
   are re-declared on `:root`, so `rounded-md` was a flat 10px at every size — a
-  96px portrait read as a square, an 18px tile a circle. An agent's picture
+  96px portrait read as a square, an 18px tile a circle. Rings around identity
+  tiles use `identityRingRadius`, including the rail's team switcher, so the
+  outline follows the picture instead of forming a circle behind it. Identity
+  wrappers use flex layout so inline baseline space cannot offset the picture
+  inside its ring. An agent's picture
   resolves from its **id** through `providers/AgentIdentityProvider.tsx`, since
   `GET /api/agents` omits `systemManaged` agents — which is why the Personal
   Assistant was a portrait in the sidebar and a `⚡` in the thread panel; see
-  [identity avatars](../plans/2026-09-02-identity-avatars.md).
+  [identity avatars](../done/2026-09-02-identity-avatars.md).
 - **One actor name, and it is never an id.** The two governance surfaces —
   `/approvals` ("which agent is asking") and the audit log on
   `/admin/security` ("which agent did this")
@@ -374,6 +426,20 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   The toolbar fades for 200ms before dismissal; reduced motion dismisses it
   immediately. Dismissal also closes its reaction picker. Mouse hover and
   keyboard focus keep their existing reveal behavior.
+- **Context activation reveals the existing message controls.** Channel and
+  comment rows accept ContextMenu/Shift+F10; Enter/Space and touch toggle the
+  same row state. Child controls retain their own gestures. A reaction pill's
+  context activation shows who reacted without toggling the reaction; its
+  ordinary click and touch long-press keep their existing behavior. These
+  owners explicitly declare the SDK `context` gesture; rows advertise no
+  primary click. Their existing permissions still decide which toolbar
+  buttons exist. The Site agent uses these gestures and then observes/clicks
+  the normal controls, with no second menu or arbitrary keyboard bridge.
+  A readonly projected message keeps Copy and suppresses the thread shortcut
+  together with the hidden Reply action.
+  While a comment editor is open its floating actions and row context gesture
+  are hidden, so Save and Cancel remain unobstructed on narrow screens. Editing
+  closes the old reveal state; actions can be revealed again after completion.
 - **One composer, and at rest it is one line.** Every message composer is
   `components/features/channels/ChannelComposer.tsx` (six call sites, the New
   message page's first message among them — so it pastes, attaches and
@@ -550,18 +616,18 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   preference, and letting a personal pick through repainted it (Sandstone gave
   a brown bar and brown buttons where the website has navy and blue). Geometry,
   motion and the body face still come from the host.
-  The surface is the marketing homepage's hero, not a floating card: a brand
-  bar in the icon's navy carrying the mark and the wordmark, the site's water
-  edge hanging off it, then a full-bleed hero that runs from white into foam,
-  with the copy and controls left-aligned and the showcase band on the right
-  from `lg` up. Desktop hosts set `reserveWindowControls` to keep the wordmark at
-  least 100 CSS pixels from the left edge, beyond macOS's native traffic lights
-  and the shared Windows/Linux frame controls. Browser and mobile hosts keep
-  the ordinary brand-bar gutter. Its display face is Geist, self-hosted by the
-  package (`@fontsource-variable/geist`) so the doorway does not depend on a
-  host's theme fonts. The showcase band is the same navy, and everything drawn on its white thread card takes its
-  colour from the card (`currentColor`), never from the host's text tokens,
-  which on a dark theme left pale type on white.
+  The sign-in doorway uses a white header with the existing product mark and
+  wordmark on the left and the language picker on the right. The headline and
+  short description lead to a full-width blue sign-in button; the private-beta
+  note follows the action. Desktop, Linux and Android downloads use compact
+  neutral buttons below a divider. Mac architecture choices expand inline;
+  More discloses the separate Mac executor and release archive. Unavailable
+  platforms are omitted. These download and disclosure controls remain in
+  `AppDownloads`, shared by every consumer, with geometry in `downloads.css`.
+  The navy showcase remains on wide screens (`showcase.css`). Desktop hosts
+  preserve `reserveWindowControls` and its 100 CSS pixel leading clearance.
+  The display face is the package's self-hosted Geist. The signed-out surface
+  retains its brand palette independently of the signed-in app theme.
   The landing's sign-in link is `/login?launch=sso`: the PKCE verifier is
   minted on the admin origin. The landing hands off to the admin sign-in
   screen, where a person can choose a language before opening the provider.
@@ -571,13 +637,12 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   Those sections are the landing's own and live in `web/`, set in the same
   tokens. The admin, whose body never scrolls, never sets `flow`.
 
-Clients' Lifecycle category uses the shared sidebar fold with indented children.
-An indented fold aligns its guide one pixel right of its own chevron centre,
-including the list's reserved disclosure column; its stage rows sit beyond that guide.
-Its CRM stage icons are a semantic-colour exception to neutral navigation marks:
-lead/prospect and unknown stages use `--info-text`, active `--warning-text`,
+Clients' Records row uses the shared sidebar row's right-hand disclosure, starts
+collapsed, and owns the lifecycle stage children directly. Default CRM stage
+colours use theme tokens: lead/prospect `--info-text`, active `--warning-text`,
 customer `--success-text`, partner `--thinking`, and former/other `--tx3`.
-Stage keys, never translated labels, select these styles in `styles.css`.
+Saved stage icon and hexadecimal colour choices override these defaults;
+`LifecycleStageMark` shares them across the sidebar, editor and Inbox pills.
 
 Ticket priorities share `TicketPriorityGlyph`: Low, Medium, High and Urgent
 show two, three, four and five ascending bars in the existing priority colours.
@@ -624,9 +689,10 @@ rules.
   value, not as more buttons.
 - **Whose version of a page is showing is a `ScopeSelect`** — one labelled
   dropdown at the right end of the header's navigation row, for Personal /
-  Team / Organisation. The Agents list's Mine / Shared is the exception: two
-  short choices over one list are the segmented `TabBar` (`radiogroup`) in the
-  header's tabs slot, and Built-in is listed below whichever is showing.
+  Team / Organisation. The Agents list uses a segmented `TabBar`
+  (`radiogroup`) for Mine / Shared / Built-in at the top of its page body.
+  Each choice owns one list and its pagination; built-ins never repeat below
+  another tab.
 - **A picture a person can replace** — their photo, a team's image, the
   company logo — is a `SettingsMediaRow`: the picture at 56px, what it is and
   which files it takes beside it, the actions at the row's end.
@@ -642,22 +708,43 @@ rules.
   agent, Add member, Add a key, Connect — and a form's Save. Anything else a
   person can do on the page (Change password, Sign out, Refresh, Export, a
   switch, a link to another page) sits in the body beside what it acts on.
+  The Agents home also keeps Agent Store and Automations as secondary header
+  links beside New agent; the shared overflow menu preserves them on phones.
 - **A single on/off setting is a `Switch`.** A checkbox is for picking items
   out of a set — row selection, a multi-pick list, a checklist, a consent tick
   in a submitted form — never for one setting that is on or off.
-- **A switch saves when it is pressed.** Pressing a switch — or a checkbox
-  picking an existing thing's settings — is the change; there is no Save to
-  press after it. It sends only what it moved: its own field, or the saved
-  record with only that switch moved, so a half-typed field beside it never
-  rides along, and fields a person types keep their Save. Presses on one
-  record go one request at a time, merged while one is in flight
-  (`admin/src/hooks/usePatchQueue.ts`), because the routes merge into the
-  stored row by reading it first. A refused save draws the switch back to what
-  the server holds and says why beside it. A list of switches with a header
-  switch (the agent's Tools and apps, every section) moves the whole list in
-  one save. Three places keep a Save: a dialog, where the person may still
-  Cancel the lot; a form creating something that does not exist yet; and an
-  assistant's switching, which waits for the person to apply it.
+- **Settings save as they change; nothing needs a Save button.** Pressing a
+  switch, choosing from a select, adding a chip, picking a colour is the
+  change; a typed field saves when the person leaves it, presses Enter in a
+  single-line field, or stops typing for a moment, and what they typed is
+  flushed when the control leaves the screen. Every such write goes through
+  `admin/src/hooks/useAutosave.ts` (one request in flight, later changes
+  merged into the next, a refusal handed back so the control draws back to
+  what the server holds) and the screen shows one `SaveStatus` line
+  (`components/shared/SaveStatus.tsx`): nothing, "Saving…", "Saved" for a
+  moment, or "Couldn't save · Retry". There is no Save, no Discard, no
+  "Unsaved changes" note and no leave guard. An endpoint that takes the whole
+  object is sent the current object; a revision guard sends the last revision
+  read and a refusal reloads the live values and says "Updated by someone
+  else just now"; a change that would make the object invalid (a ladder with
+  no level on, a reply language the client does not speak) is held with its
+  rule shown inline and sent once it holds. A document, an agent's
+  instructions and a dashboard layout autosave the same way, and a version
+  is minted when the person publishes, leaves, or stops for ten minutes —
+  never per keystroke: the server collapses one sitting's saves into one
+  version, decided from stored timestamps
+  (`packages/knowledge/src/version-collapse.ts`,
+  `packages/dashboard/src/services/dashboard-layout-versions.ts`). A one-field rename is inline: press the name, type,
+  Enter. What keeps a button is named for what it does and never "Save":
+  creating something that does not exist yet (Create, Add, Connect, Publish,
+  Send, Schedule); entering a secret, which is submitted and verified whole
+  (Change password, Connect HubSpot); an irreversible or consented act (the
+  billing region, a purchase, a transfer of ownership, a deletion, showing
+  something to everyone); editing text others have already read, which is an
+  edit mode with Save and Cancel (a posted message, a comment); an
+  assistant's proposal, which the person applies (Apply); a review the server
+  drives (a CRM confirmation, a curation check); and the end of a gesture
+  (Use photo on a crop).
 - **A group's home is the page its sidebar entry is named for**, and its other
   destinations are link rows under it. Each of those pages draws a Back to the
   home in its header on a wide layout (`AdminContentFrame.useHome`), because
@@ -668,10 +755,6 @@ rules.
   `components/shared/Disclosure.tsx` is the one fold — a native `<details>`
   row with the shared chevron — used inside a group for "More options". It
   never hides something a person must fill in, and it is not a second page.
-
-- **Built-in agents are not a scope.** The Agents list's Scope chooses Mine or
-  Shared; the agents Nessie provides are listed under either, in a section of
-  their own, because they are the same whichever is showing.
 
 ### List pagination and scroll ownership
 
@@ -688,6 +771,16 @@ pager at that owning surface’s bottom.
 A pager is drawn only when there is something to page. A list whose rows all
 fit on one page has no strip at all; it stays for a single page only while the
 page size is above the default of 25, so a widened list can be narrowed again.
+
+Each owning list remembers its chosen 10/25/50/100 display size across reloads
+and fresh visits, independently of other lists. `usePagedList` names a stable
+`preferenceKey`; client-side lists use the same `usePageSizePreference` hook.
+Preferences use the admitted server/account/organisation/team storage boundary,
+never an ambient global size. A valid URL size overrides the remembered default
+without rewriting it; choosing a size saves the preference and starts a fresh
+cursor walk. Narrower server contracts validate both restored and requested
+sizes against their supported maximum. Browser proof and the surface audit are
+in [list pagination](../testing/list-pagination.md).
 
 Feedback history is a bounded, personal organization history: it preserves
 records across selected-team switches. Attachment authorization still uses the
@@ -732,17 +825,18 @@ at least a 44px target. The close control reserves its own space beside a
 shrinkable title. Inline form choices pass the existing `TabBar.touchTarget`
 option, as do billing and usage filters. Desktop geometry is unchanged.
 
-### Long messages fold unless being read
+### Only older messages fold
 
 Message text taller than 400px is folded to 240px behind a fade, with
-"Show all" / "Show less" below (`CollapsibleMessageText`). The one exception
-is a message the viewer watched arrive — one that appeared after the
-conversation's history loaded (`useWatchedArrivals`) — which stays whole until
-anyone writes after it, including the viewer's own optimistic send; then it
-folds with an animation. A conversation opened or reloaded shows every long
-message folded, the last one included, without animating. Reduced motion skips
-the transition. Cards and attachments never fold. `pnpm --filter
-@nessie/admin test:e2e:collapsible-messages` pins it.
+"Show all" / "Show less" below (`CollapsibleMessageText`) — but only an
+older message. The newest message in a conversation never folds, and nothing
+collapses while it is on screen: a message drawn whole stays whole when
+somebody writes after it, the viewer's own send included, and folds the next
+time the conversation is opened. A conversation opened or reloaded draws its
+older long messages folded without animating; the height animates only when
+the person toggles it. Reduced motion skips the transition. Cards and
+attachments never fold. `pnpm --filter @nessie/admin
+test:e2e:collapsible-messages` pins it.
 
 ### Steering a working run
 
@@ -751,24 +845,22 @@ Where a person writes to a working agent is drawn from one predicate
 [tech-and-run-budgets.md](tech-and-run-budgets.md) → "A message reaches a
 working run"), and every piece reuses a part that already exists:
 
-- **The bubble's third media control.** Before Pause and Stop the thinking
-  bubble carries a reply control in the same `.admin-run-stop-button` frame —
-  lucide's `Reply` glyph at 12px in the 22px frame, 26px under a mouse and
-  44px under a finger. Its name says where it goes: "Reply to Fin's thread"
-  under a compact marker, "Message Fin" for a run answering where the composer
-  is. It is drawn only where the surface has a composer the viewer may send
-  from. Three finger-sized controls leave a phone's compact marker no room
-  for its ticker, so there it takes a second row with one ticker line.
+- **The bubble carries Pause and Stop, and nothing else.** The composer
+  already on screen is how a person writes to the run, and a compact marker's
+  thread opens from the root row it hangs under, so the bubble has no reply
+  control of its own. A compact marker is one line at every width.
 - **The line under the viewer's own message is message meta.** "Fin reads this
   at its next step" or "Fin will see this after it finishes" sits under the
   body of the viewer's own newest message in the exchange, in the row's muted
   `text-xs` meta colour (`ChannelMessageRow`'s `steeringNote`), and goes when
   the run's 👀 lands on the row or the run ends. It is never under somebody
   else's message and leaves nothing behind.
-- **A link above the composer, not in its placeholder.** When the main chat's
-  composer says the agent is answering in a thread, the thread's link is a
-  slim accent row above the composer, like the reply panel's "Also send to"
-  row, because a placeholder vanishes on the first keystroke.
+- **A row above the composer, not in its placeholder.** When the agent of a
+  one-on-one room is answering in a thread, a slim row above the main chat's
+  composer says "Fin is answering in a thread · Open thread" — muted words and
+  an accent link that opens the thread with the caret in its composer, like
+  the reply panel's "Also send to" row — and the placeholder is the plain
+  "Message", because a placeholder vanishes on the first keystroke.
 - **A person in the thought process.** A message the run read is a person's
   row in the dialog's timeline (`ThoughtPersonRow`): their `UserAvatar` at
   24px, their name, their words, on the `--panel-soft` tint with a `--sep`
@@ -776,12 +868,12 @@ working run"), and every piece reuses a part that already exists:
   carries "Jump to message" at the end of its name line. A thought steer not
   read yet is the same row with a dashed `--border-strong` frame, its state
   under the words — the bubble's dots and "Fin reads this at its next step",
-  or the reason the run ended first with one secondary compact "Send to the
-  chat", which becomes "Sent to the chat".
-- **Who can read it, beside the composer.** In a room anyone else can open,
-  the dialog's footer status row carries "Everyone who can open Fin's thought
-  process can read this" at its end, wrapping under the status at phone width
-  rather than truncating, for as long as the composer is there.
+  or, once the run ended first, "Fin didn't read this" and nothing to press.
+- **The thought composer is named like the chat's.** Its placeholder is
+  "Message Fin", and the dialog's footer status row carries one short line at
+  its end, "Fin reads this at its next step · kept in its thought process",
+  wrapping under the status at phone width, for as long as the composer is
+  there — nothing else around it. A pasted or dropped file is not picked up.
 - **The record stays reachable from what the run posted.** An agent's message
   that records the run that posted it (`metadata.postedByRunId`, read by
   `posted-run.ts`) — its reply, or the notice it left when it was stopped,
@@ -803,15 +895,20 @@ working run"), and every piece reuses a part that already exists:
 
 An admin page that a first-time person must understand carries its help in a
 rail (`components/shared/HelpRail.tsx`: `HelpRail`, `HelpRailLayout`,
-`useHelpRail`, `HelpButton`), not in the page's own prose. On a wide screen
+`useHelpRail`), not in the page's own prose. On a wide screen
 (`lg` and up) `HelpRailLayout` wraps the whole page shell: `ScreenHeader`,
 scrolling body and optional `PageFooter`. The rail starts at the page's top
 edge, beside the header, and scrolls independently of the body. It opens the
 first time and pushes the page as it slides in and out; below `lg` it slides over the
 content as a drawer with a scrim. Closing it is remembered per page
-(`nessie.help.<page>` in `localStorage`); while it is closed, the help icon
-at the right end of the page's tab-strip row is the one way back, so the icon
-is drawn there exactly while the rail is closed. The rail is rendered once, in
+(`nessie.help.<page>` in `localStorage`). `HelpRailLayout.onOpen` contributes
+the local doorway to `ScreenHeader`, which owns exactly one Help/chat action
+at the far right of its title row. The measured overflow can move it into More
+on narrow bars. Never render another Help button in the body or tabs.
+Every admitted application screen offers Chat, including while its helper is
+connecting or needs a retry; availability must never remove the doorway. The shared rail shows
+the Help/Chat switch only when that page supplies written guidance. Pages
+without guidance open Chat directly, without an empty Help panel. The rail is rendered once, in
 whichever home the viewport gives it, so its heading exists a single time in
 the document. `ComputersHelpRail` supplies only its page-specific passages to
 the shared rail, rather than drawing a second rail and drawer.
@@ -828,3 +925,14 @@ Apps and the [Agent Store](agent-store.md) share
 `admin/src/components/shared/catalogue/` for shelves, grids and their search
 and category controls. Their card class constants preserve the Apps markup
 without adding wrapper elements. Domain actions remain in their own cards.
+
+Compact `.admin-button` controls keep their 32px fine-pointer density and use
+44px minimum targets under `(pointer: coarse)`. The coarse-pointer selector
+matches the compact modifier's specificity so it also covers shared billing
+and download actions; the local billing-cycle browser journey checks these
+targets at phone width.
+The shared `DataTable` trailing Open button follows the same coarse-pointer
+target, including the width reserved for its fixed-layout action column.
+Shared text inputs and selects, including compact variants, also grow to
+44px on a coarse pointer. Their existing fine-pointer density stays in place;
+the installation screenshot journey measures both pointer modes.

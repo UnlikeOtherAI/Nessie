@@ -79,6 +79,29 @@ common operation is available. The shared schema is filtered to backend methods
 and uses the compact catalogue projection, so unsupported Playwright locator grammar
 does not enter Nessie's model schema.
 
+Browser connection discovery uses the requesting person's original admitted
+authority in both the API and conversational account discovery. Reconstructing
+that authority from identity fields loses its private custody resolver and can
+hide the connection form behind a failed account read. The directory checks the
+person, organisation and selected team before consuming that authority; copied
+or revoked custody cannot disclose the accounts. Team keys are connected from
+Company connections with that team selected. An agent receives browser access
+through its existing Access → Browser switch.
+
+The agent's browser-status and session-viewer reads use the same original
+admitted authority through the shared agent-access predicate. They consume its
+current receipt rather than reconstructing a UOA read from identity fields.
+Revoked access is refused; unavailable or expired custody returns a retryable
+503. Unbound local installations retain their live local membership check.
+
+Manual team-browser sign-in lives in the person's conversation with themselves:
+Browser → Team. Opening, viewing and claiming its controls consume that person's
+original UOA authority for the selected team, including the locked sign-in
+recording step. They never require a local copy of UOA team membership. The
+existing explicit confirmation that saved sign-ins are shared with the whole
+team remains required before control is granted. An agent conversation remains
+an observation surface; it does not acquire personal browser controls.
+
 Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-control
 --filter=@nessie/worker --filter=@nessie/runtime --filter=@nessie/browser-cloud
 --filter=@nessie/executor --concurrency=1`. It builds the dependency closure and
@@ -128,3 +151,22 @@ projection retains public labels and omits those values. The captured Chromium
 fixture is shared by TypeScript and guest Go regression tests; the worker verifies
 filtered reference-to-node mapping, private metadata omission, and older-guest
 refusal. This fixture uses no Browserbase session or user browser profile.
+
+## Cloud and private browser transport invariants
+
+Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase. Those invariants, their rationale and the as-built deltas (§5a) live in [docs/plans/2026-09-02-browserbase-cloud-browsers.md](../plans/2026-09-02-browserbase-cloud-browsers.md) — read it before touching this.
+
+Private browser access, human control, selected-site Chrome import, and their
+explicit grants are a separate contract: read
+[docs/plans/2026-09-07-private-browser-access-and-import.md](../plans/2026-09-07-private-browser-access-and-import.md)
+before touching those surfaces.
+
+Every login store belongs to one team; a team's agents share its one team
+session, a person's personal session opens only in their private
+conversation with their personal agents or the global agents, every agent
+and person keeps its own tabs, and a store of another team or person answers
+as a missing one. One grant covers every browser verb. A person drives the
+browser themselves only from their conversation with themselves, and a team
+sign-in needs their "shared with the whole team" confirmation. Read
+[docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md](../plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
+before touching login stores, saved tabs or the Browser column's resting face.

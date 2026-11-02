@@ -7,12 +7,9 @@
   "linkOptional": "Link (optional)",
   "linkHelp": "Verwenden Sie einen Nessie-Pfad wie /projects oder eine externe URL. Die gesamte Leiste öffnet den Link.",
   "showEveryone": "Diese Leiste allen zeigen",
-  "saving": "Wird gespeichert…",
-  "saveStrip": "Leiste speichern",
-  "stripSaved": "Die Leiste wurde für diese Installation gespeichert.",
   "stripSaveFailed": "Die Leiste konnte nicht gespeichert werden.",
   "imageTooLarge": "Wählen Sie ein Bild unter 5 MB.",
-  "imageHelp": "Oder laden Sie eine PNG-, JPEG-, WebP- oder GIF-Datei bis 5 MB hoch. Beim Speichern ersetzt die Datei die Bild-URL.",
+  "imageHelp": "Oder laden Sie eine PNG-, JPEG-, WebP- oder GIF-Datei bis 5 MB hoch. Die Datei ersetzt die Bild-URL.",
   "editArticle": "Artikel bearbeiten",
   "newArticle": "Neuer Artikel",
   "header": "Überschrift",
@@ -26,7 +23,6 @@
   "published": "Für alle veröffentlicht",
   "draft": "Entwurf",
   "delete": "Löschen",
-  "saveArticle": "Artikel speichern",
   "articleSaved": "Artikel veröffentlicht.",
   "draftSaved": "Entwurf gespeichert.",
   "articleSaveFailed": "Der Artikel konnte nicht gespeichert werden.",
@@ -56,5 +52,9 @@
   "newsTitle": "Neuigkeiten",
   "notificationFallback": "Öffnen Sie die Neuigkeiten über Ihr Kontomenü.",
   "advanced": "Erweitert",
-  "pageRange": "{{start}}–{{end}} von {{count}}"
+  "pageRange": "{{start}}–{{end}} von {{count}}",
+  "createArticle": "Artikel erstellen",
+  "creating": "Wird erstellt…",
+  "close": "Schließen",
+  "stripTextRequired": "Die Hinweisleiste braucht einen Text."
 }

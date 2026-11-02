@@ -20,11 +20,11 @@ export type AuthSessionContextValue = {
    * screen says why. Every API client of this session reports through it.
    */
   admission: AdmissionRecovery
-  applyMeResponse: (nextMe: MeResponse) => void
+  applyMeResponse: (nextMe: MeResponse) => Promise<void>
   bootstrap: (input: BootstrapInput) => Promise<void>
   bootstrapState: BootstrapModeResponse | null
   devLogin: () => Promise<void>
-  redeemLoginCode: (code: string) => Promise<void>
+  redeemLoginCode: (code: string, siteAgent?: { installationId: string; hostOrigin: string }) => Promise<void>
   /** Every account this device is signed into, the current one included. */
   listSignedInAccounts: () => Promise<SignedInAccount[]>
   login: (input: LoginInput) => Promise<void>
@@ -35,6 +35,8 @@ export type AuthSessionContextValue = {
    * The bearer as of this instant, for work that continues after a switch
    * within one handler: `token` is the value of the render that started it.
    */
+  readCurrentAccountSlot: () => string | null
+  readCurrentUserId: () => string | null
   readCurrentToken: () => string | null
   reconcileSession: () => Promise<SessionPayload | null>
   /**
@@ -47,6 +49,7 @@ export type AuthSessionContextValue = {
   recoveryExchange: (
     input: ExternalLoginInput,
     expectedTeam: ExpectedTeamTarget,
+    sourceUserId: string,
   ) => Promise<SessionPayload>
   refreshAccessToken: (expected?: SessionCredentialSnapshot) => Promise<string | null>
   refreshSession: () => Promise<void>

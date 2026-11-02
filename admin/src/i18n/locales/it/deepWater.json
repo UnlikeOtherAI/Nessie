@@ -175,13 +175,13 @@
     "requester": {
       "destination": "La pagina in Documents è stata eliminata o modificata prima di salvare il risultato. Ripeti l’importazione per ripristinarla.",
       "unavailable": "DeepWater non è riuscito a consegnare il rapporto. Riprova a importarlo.",
-      "identityChanged": "Il tuo accesso è cambiato da quando è stata richiesta la ricerca. Accedi di nuovo e seleziona Riprova."
+      "identityChanged": "Crea una nuova richiesta di ricerca per continuare. L’autorizzazione per questa non è più valida."
     },
     "reportExpired": "Il rapporto non è più disponibile per l’importazione.",
     "reportUnreadable": "Impossibile leggere il rapporto.",
     "others": {
       "destination": "Non è stato ancora possibile salvare il risultato in Documents. La persona che l’ha richiesto può riprovare.",
-      "identityChanged": "Questa ricerca attende che chi l’ha richiesta acceda di nuovo."
+      "identityChanged": "L’autorizzazione per questa ricerca non è più valida. Chi l’ha richiesta deve creare una nuova richiesta."
     },
     "retry": "Riprova",
     "retryImport": "Riprova importazione"
@@ -335,8 +335,10 @@
   "newBrief": {
     "topicHelp": "Scrivi la domanda a cui vuoi una risposta. Il pianificatore di DeepWater risponderà con domande e un piano.",
     "topicLabel": "Cosa vuoi ricercare?",
+    "topicInvalid": "Inserisci una domanda di ricerca da 3 a 20.000 caratteri.",
     "backgroundHelp": "Facoltativo: a chi è destinata, cosa sai già o cosa escludere.",
     "backgroundLabel": "Contesto",
+    "contextTooLong": "Usa al massimo 50.000 caratteri.",
     "plan": "Pianifica con DeepWater"
   },
   "outcome": {

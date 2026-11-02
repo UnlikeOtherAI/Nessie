@@ -1,5 +1,6 @@
 import type { ChannelSystemType, PrismaClient, RunReplyPlacement } from '@prisma/client'
 import type { AgentEffort, AgentRunLimits } from '@nessie/schemas'
+import type { CommsContactAgentRequest } from '@nessie/schemas'
 import type { CloudBrowserDeps } from '@nessie/browser-cloud'
 import type { ExecutorLeaseCarryOutcome } from '@nessie/executor-manage'
 import type { SecretResolver, SecretStore } from '@nessie/mcp-manage'
@@ -28,6 +29,13 @@ import type {
 export type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from '@nessie/executor-manage'
 
 export type ExecutionDependencies = {
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
+  /** Attempt-owned closure, never persisted or supplied by a job payload. */
+  assertHumanAuthority?: () => Promise<unknown>
+  clientsIdentityOperation?: (request: CommsContactAgentRequest) => Promise<unknown>
+  personalInferenceConfig?: import('@nessie/config').NessieConfig
   /** Dedicated deployment ring for every durable secret a builtin reads or writes. */
   atRestEncryptionKeyRing?: EncryptionKeyRingInput
   /**
@@ -98,7 +106,25 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  originalHumanActor?: import('@nessie/schemas').AuthorizedActionContext
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
+  assertHumanAuthority?: () => Promise<unknown>
+  admittedSkillIds?: readonly string[]
+  admittedSkillReleases?: Readonly<Record<string, string>>
+  publishedSkillIndex?: ReturnType<typeof import('@nessie/knowledge').formatPlatformSkillCatalogue>
+  publishedSkillIndexSources?: import('./context-state-store.js').ContextSourceReceipt[]
+  alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;
+    contentHash: string; path: string; body: string }>
+  /** Server-verified unattended mail dispatch; presentation is decided at completion. */
+  mailAutomation?: boolean
+  /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */
+  emailTriggerReply?: import('./email-trigger-reply-confinement.js').EmailReplyConfinement
+  mailAutomationNeedsAttention?: boolean
+  mailAutomationToolFailed?: boolean
+  mailDecisionCardDelivered?: boolean
+  deferredMailDoorway?: import("@nessie/schemas").MailPresentToolInput
   assertContextSources?: () => Promise<void>
+  captureContextSourceReceipts?: () => Promise<import('./context-state-store.js').ContextSourceReceipt[]>
   archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_evaluate';
     requestId: string }) => Promise<string>
   admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>
@@ -160,8 +186,8 @@ export type RunContext = {
     organizationId: string
     // The destination's own scope chain, used to contain memory recall to what
     // this room already implies (packages/memory `constrainScopesToDestination`).
-    // Non-nullable on `Channel`, so always populated for a real destination.
-    projectId: string
+    // Clients activity rooms are team-owned and deliberately have no project.
+    projectId: string | null
     teamId: string
     /**
      * The team the run acts in: the channel's project's team (`Project.teamId`,
@@ -218,6 +244,15 @@ export type RunContext = {
    */
   commsConversationId?: string | null
   /**
+   * The document folders a website visitor's wake may read
+   * (`website-chat-answer-spaces.ts`). Non-null exactly when a customer's
+   * message woke this run on a `web` channel, which also confines its toolset
+   * to the Clients reply tools and the three knowledge reads
+   * (`clients-reply-setup.ts`). Empty means it reads no folder at all. Loaded
+   * once with the context.
+   */
+  websiteChatAnswerSpaceIds?: readonly string[] | null
+  /**
    * Scoped sources this run has consumed, accumulated as they arrive (memories
    * at setup, knowledge-base pages from tool handlers, transcript turns as the
    * window is admitted). Everything the run materialises is stamped from this.
@@ -245,6 +280,8 @@ export type RunContext = {
    */
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
   run: {
+    personalInferenceSnapshot?: unknown
+    triggerMessageId?: string | null
     id: string
     goalBudgetRootRunId?: string | null
     goalOwnerKind?: string | null

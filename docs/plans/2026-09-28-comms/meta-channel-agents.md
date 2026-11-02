@@ -39,9 +39,10 @@ that already work this way — an agent's own mailbox
 7. **Automatic replies are bounded.** At most 8 automatic replies to one
    conversation in an hour and 30 in a day. Reaching a limit pauses the
    conversation and tells a person.
-8. **Email channels are unchanged.** Agent access is offered on `facebook`
-   and `instagram` endpoints only; an email endpoint answers
-   `409 AGENT_ACCESS_UNAVAILABLE`.
+8. **Connected email uses the same roles.** The later email extension is in
+   [connected mailboxes](../../standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
+   An email role requires current shared-mail authority; an unattached email
+   endpoint answers `404 NOT_FOUND` even if it has a manager grant.
 
 ## 2. Access
 
@@ -60,8 +61,9 @@ export const setCommsEndpointAgentAccess: (prisma: PrismaClient, input: {
 
 Under the endpoint's advisory lock, in one transaction, it:
 
-- refuses an endpoint that is not `facebook` or `instagram`
-  (`AGENT_ACCESS_UNAVAILABLE`), or is `disconnected`;
+- refuses an unsupported provider or a disconnected channel
+  (`AGENT_ACCESS_UNAVAILABLE`); connected email and SMS use the same writer,
+  with their provider-specific authority and eligibility checks;
 - refuses an agent that is `systemManaged`, archived, private, or from
   another organisation (`AGENT_NOT_ELIGIBLE`). The Personal Assistant and the
   global agents are nobody's customer-service agent, and a private agent is
@@ -87,8 +89,8 @@ Under the endpoint's advisory lock, in one transaction, it:
 
 | Refusal | Status | When |
 | --- | --- | --- |
-| `NOT_FOUND` | 404 | the viewer does not manage the endpoint, or the agent is not one they may see |
-| `AGENT_ACCESS_UNAVAILABLE` | 409 | an email endpoint, or a disconnected one |
+| `NOT_FOUND` | 404 | the viewer does not manage the endpoint, the agent is not one they may see, or current shared-mail authority cannot be established for an email role mutation |
+| `AGENT_ACCESS_UNAVAILABLE` | 409 | an unsupported provider, or a disconnected channel the viewer still manages; email mutations first require current shared-mail authority |
 | `AGENT_NOT_ELIGIBLE` | 409 | a system-managed or archived agent |
 | `RESPONDER_EXISTS` | 409 | another agent drafts or replies on this channel; `details.agentName` names it |
 
@@ -217,8 +219,11 @@ is "not found", exactly as one that does not exist. Customer text is quoted
 under its author and time; an attachment is its label; an unsent message says
 so.
 
-**The reply token** is base64url JSON of
-`{ c: conversationId, s: streamId, m: latestInboundMessageId, r: revision, f: sendFenceRevision }`.
+**The reply token** is the versioned receipt
+`clients-reply:v1:<conversationId>:<streamId>:<latestInboundMessageId>:<revision>:<sendFenceRevision>`.
+Separating its public UUIDs lets it survive the credential scanner applied to
+tool results and durable context evidence. The decoder retains previously
+issued base64url JSON receipts for frozen approvals and crash checkpoints.
 It is not a secret and carries no authority: `clients_reply` re-resolves the
 access row and re-checks every value against the database. It exists so that
 what the agent answers is pinned to what the agent read, across a resumed run

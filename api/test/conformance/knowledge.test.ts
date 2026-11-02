@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import Fastify from 'fastify'
+import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerKnowledgeBaseRoutes } from '../../src/routes/knowledge-base.js'
 import { IDS, foreignOwner } from './harness.js'
+import { createLocalHumanAuthorityFixture } from '../fixtures/local-human-authority.js'
 
 /**
  * The knowledge base delegates row-level `organizationId` filtering to the
@@ -55,16 +57,19 @@ test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider'
     // organisation with an active membership.
     channelMember: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
     knowledgeSpaceMember: { findMany: async () => [] },
   }
+  const admittedActor = await createLocalHumanAuthorityFixture(prisma as unknown as PrismaClient).prepare(actor)
 
   const app = Fastify({ logger: false })
   registerKnowledgeBaseRoutes(app, {
     prisma,
     knowledgeProvider: provider,
-    requireActorContext: () => actor,
+    requireActorContext: () => admittedActor,
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
 
   // Even if a client tries to smuggle a foreign org in the query, the route must

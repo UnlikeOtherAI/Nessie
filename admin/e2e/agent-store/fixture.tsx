@@ -14,6 +14,7 @@ import { AgentStoreSubmissionPage } from '../../src/pages/admin/AgentStoreSubmis
 import { AgentListingPage } from '../../src/pages/AgentListingPage'
 import { AgentPublishPage } from '../../src/pages/AgentPublishPage'
 import { AgentStorePage } from '../../src/pages/AgentStorePage'
+import { AppDetailPage } from '../../src/pages/AppDetailPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
@@ -21,7 +22,12 @@ import { useTeamContentContext } from '../../src/providers/useTeamContentContext
 import { requestUrl } from '../support/request-url'
 import { AGENT_NEW } from './fixture-data'
 import { fixtureClient } from './fixture-server'
+import { NavigationAgentDestination } from '../support/NavigationAgentDestination'
+import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
+import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
+import { withModelAccountAnswers } from '../support/model-account-client'
 import '../../src/styles.css'
+import '../../src/providers/notifications.css'
 
 /**
  * The Agent Store's screens over a stubbed API
@@ -38,10 +44,13 @@ import '../../src/styles.css'
 
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'store'
+const navigationJourney = params.get('navigation') === '1'
+const basename = params.get('basename') ?? '/'
 const superAdmin = params.get('superAdmin') === '1'
 const role = params.get('role') ?? 'member'
 
 window.localStorage.setItem('nessie.admin.token', 'agent-store-e2e')
+window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token: 'agent-store-e2e', mode: 'imported' }))
 window.fetch = async (input) => {
   const url = new URL(requestUrl(input), window.location.origin)
   if (url.pathname === '/api/auth/me') {
@@ -72,11 +81,10 @@ const LeftTo = () => {
   return <p data-testid="left-to">{`${location.pathname}${location.search}`}</p>
 }
 
-const framed = (body: ReactNode) => (
-  <LocalBackProvider>
-    <div className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]" data-ready="true">{body}</div>
-  </LocalBackProvider>
-)
+const framed = (body: ReactNode) => {
+  const content = <div className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]" data-ready="true">{body}</div>
+  return navigationJourney ? content : <LocalBackProvider>{content}</LocalBackProvider>
+}
 
 /**
  * The app mounts its screens inside the shell, once the session has named whose
@@ -87,9 +95,12 @@ const framed = (body: ReactNode) => (
 const WhenSignedIn = ({ children }: { children: ReactNode }) =>
   (useTeamContentContext().key === null ? null : <>{children}</>)
 
-const entry = scenario === 'apps' ? '/apps-fixture' : params.get('at') ?? '/admin/agent-store'
+const entry = params.get('at') ?? (scenario === 'apps' ? '/apps-fixture' : '/admin/agent-store')
 
-const router = createMemoryRouter([
+const routeDefinitions = [
+  ...(navigationJourney ? [{ element: framed(<NavigationAgentDestination />), path: '/admin/agents/:agentId' }] : []),
+  { element: framed(<ConnectionsPage />), path: '/settings/accounts' },
+  { element: framed(<AppDetailPage />), path: '/admin/apps/:slug' },
   {
     // The same ancestors the baseline capture was taken under, so the
     // comparison measures the catalogue and nothing around it.
@@ -115,7 +126,10 @@ const router = createMemoryRouter([
     path: '/fixture/agent-section',
   },
   { element: framed(<LeftTo />), path: '*' },
-], { initialEntries: [entry] })
+]
+const router = createMemoryRouter(navigationJourney
+  ? [{ element: <NavigationFixtureFrame />, children: routeDefinitions }] : routeDefinitions,
+{ basename, initialEntries: [`${basename === '/' ? '' : basename}${entry}`] })
 Object.assign(window, { __agentStoreRouter: router })
 
 const root = document.querySelector('#root')
@@ -129,7 +143,7 @@ document.documentElement.lang = i18n.language
 createRoot(root).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
-      <ApiClientProvider client={fixtureClient}>
+      <ApiClientProvider client={navigationJourney ? withModelAccountAnswers(fixtureClient) : fixtureClient}>
         <AgentIdentityProvider>
           <WhenSignedIn>
             {/* Above the routes, as in the app: a toast outlives the navigation that follows it. */}

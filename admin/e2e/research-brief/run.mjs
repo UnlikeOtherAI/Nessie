@@ -20,7 +20,8 @@ import {
   walkStartAgain,
 } from './steps.mjs'
 import {
-  walkAgentBriefSignIn, walkLostNewBrief, walkLostSummaryStart, walkNotReadyNewBrief, walkOutdatedTeam,
+  walkAgentBriefSignIn, walkEndedResearchAuthority, walkLostNewBrief, walkLostSummaryStart,
+  walkNotReadyNewBrief, walkOutdatedTeam,
 } from './steps-recovery.mjs'
 import { walkHeroCancelRefused, walkHeroCancelUnseen, walkReadinessUnread } from './steps-hero.mjs'
 import {
@@ -72,7 +73,7 @@ import {
  * Every state is screenshotted under e2e/screenshots/research-brief/.
  */
 
-const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/research-brief')
+const SHOTS = resolve(process.env.RESEARCH_SHOTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/research-brief'))
 const shot = (name) => resolve(SHOTS, name)
 
 const ORG = '10000000-0000-4000-8000-000000000001'
@@ -146,6 +147,44 @@ const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
+  if (process.env.RESEARCH_AUTHORITY_ONLY === '1') {
+    for (const width of [390, 1280]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } })
+      await routeServer(context)
+      const ordinary = await open(context, 'create=lost-once')
+      await ordinary.getByTestId('composer-research-button').click()
+      await ordinary.getByTestId('research-brief-new').getByRole('textbox').first().fill('Keep my unsent research question.')
+      await ordinary.getByTestId('research-brief-new').getByRole('button', { name: 'Plan with DeepWater' }).click()
+      await ordinary.getByTestId('research-brief-new').getByRole('alert').waitFor()
+      const held = await ordinary.evaluate(() => window.__research.calls.find(call =>
+        call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs').body)
+      await snap(ordinary, `ordinary-${width}-held.png`)
+      await ordinary.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+      await ordinary.close()
+      const person = await open(context,
+        'preserveDraft=1&brief=sign-in&at=/channels/c?research=50000000-0000-4000-8000-000000000001')
+      const personCreation = await walkEndedResearchAuthority(person, snap, `person-${width}`)
+      assert.notEqual(personCreation.actionId, held.actionId, 'a withdrawn run cannot replay the uncertain ordinary creation')
+      assert.deepEqual({ ...personCreation, actionId: null }, { ...held, actionId: null })
+      await person.close()
+      const agent = await open(context, 'preserveDraft=1&agent=sign-in')
+      const agentCreation = await walkAgentBriefSignIn(agent, snap, `agent-${width}`)
+      assert.notEqual(agentCreation.actionId, held.actionId)
+      assert.notEqual(agentCreation.actionId, personCreation.actionId)
+      await agent.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+      await agent.getByTestId('composer-research-button').click()
+      await agent.waitForFunction(() => document.querySelector('[data-testid="research-brief-new"] textarea')?.value
+        === 'Keep my unsent research question.')
+      await snap(agent, `ordinary-${width}-restored.png`)
+      await agent.getByTestId('research-brief-new').getByRole('button', { name: 'Plan with DeepWater' }).click()
+      await agent.getByTestId('research-brief-replying').waitFor()
+      const resumed = await agent.evaluate(() => window.__research.calls.filter(call =>
+        call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs').at(-1).body)
+      assert.equal(resumed.actionId, held.actionId, 'the ordinary pending creation keeps its own key')
+      await snap(agent, `ordinary-${width}-resumed.png`)
+      await context.close()
+    }
+  } else {
   const desktop = await browser.newContext({
     acceptDownloads: true,
     permissions: ['clipboard-read', 'clipboard-write'],
@@ -257,9 +296,7 @@ try {
 
   // 11 — the sign-in the brief was opened with no longer works (F4).
   const signIn = await open(desktop, 'brief=sign-in&at=/channels/c?research=50000000-0000-4000-8000-000000000001')
-  await signIn.getByTestId('research-brief-sign-in').getByText('Sign in again to continue this brief.').waitFor()
-  await signIn.getByRole('button', { name: 'Sign in again' }).waitFor()
-  await snap(signIn, '11-brief-sign-in.png')
+  await walkEndedResearchAuthority(signIn, snap, '11-person-authority')
   await signIn.close()
   // 11b — the same for the requester of an agent's brief, who has the card's Retry in the brief too.
   const agentSignIn = await open(desktop, 'agent=sign-in')
@@ -435,6 +472,7 @@ try {
   await phone.close()
 
   await desktop.close()
+  }
   assert.deepEqual(pageErrors, [], 'no page threw')
   console.log(`Research brief proofs passed: ${SHOTS}`)
 } finally {

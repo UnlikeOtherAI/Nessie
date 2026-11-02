@@ -120,7 +120,7 @@ test('missing credentials return no invented models', async () => {
   assert.ok(catalog.error)
 })
 
-for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as const) {
+for (const provider of ['kimi', 'grok', 'deepseek', 'glm'] as const) {
   test(`${provider} refresh replaces metadata without retaining removed or empty model lists`, async () => {
     const f = await fixture()
     f.row.provider = provider
@@ -142,12 +142,10 @@ for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as co
 }
 
 
-for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as const) {
+for (const provider of ['kimi', 'grok', 'deepseek', 'glm'] as const) {
   test(`${provider} adapter accepts a future ID and preserves provider metadata`, async () => {
     const original = globalThis.fetch
-    globalThis.fetch = async () => Response.json(provider === 'openai_codex'
-      ? { models: [{ slug: 'future-id-with-dashes', visibility: 'list', context_window: 524288 }] }
-      : { data: [{ id: 'future-id-with-dashes', context_length: 524288 }] })
+    globalThis.fetch = async () => Response.json({ data: [{ id: 'future-id-with-dashes', context_length: 524288 }] })
     try {
       assert.deepEqual(await requireSubscriptionAdapter(provider).discoverModels({ accessToken: 'test-only-key' }),
         [{ model: 'future-id-with-dashes', displayName: 'future-id-with-dashes',
@@ -155,3 +153,31 @@ for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as co
     } finally { globalThis.fetch = original }
   })
 }
+
+
+test('cache-only private draft reads never discover or open credentials and honor epoch and revocation', async () => {
+  const f = await fixture(), adapter = requireSubscriptionAdapter('kimi')
+  const original = adapter.discoverModels
+  let calls = 0
+  adapter.discoverModels = async () => {
+    calls++
+    return [{ model: 'k3', displayName: 'Kimi K3', availability: 'listed' }]
+  }
+  const metadataOnly = { ...f.deps, secretStore: null }
+  try {
+    assert.deepEqual((await readSubscriptionModels(metadataOnly, { ...f.input, cacheOnly: true })).models, [])
+    assert.equal(calls, 0)
+    await resolveSubscriptionModels(f.deps, f.input)
+    adapter.discoverModels = async () => { throw new Error('Provider reached from cache-only draft') }
+    assert.equal((await resolveSubscriptionModels(metadataOnly, { ...f.input, cacheOnly: true })).models[0]?.model, 'k3')
+    f.membership.deactivatedAt = new Date()
+    await assert.rejects(resolveSubscriptionModels(metadataOnly, { ...f.input, cacheOnly: true }))
+    f.membership.deactivatedAt = null
+    f.row.credentialEpoch++
+    assert.deepEqual((await resolveSubscriptionModels(metadataOnly, { ...f.input, cacheOnly: true })).models, [])
+    f.row.credentialEpoch--
+    f.advance()
+    assert.deepEqual((await resolveSubscriptionModels(metadataOnly, { ...f.input, cacheOnly: true })).models, [])
+    assert.equal(calls, 1)
+  } finally { adapter.discoverModels = original }
+})

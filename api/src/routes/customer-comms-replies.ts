@@ -2,16 +2,22 @@ import type { FastifyInstance } from 'fastify'
 import {
   CommsMarkSeenInputSchema, CommsMarkSeenResponseSchema, CommsReplyInputSchema, CommsTypingInputSchema,
   SmsConversationStartInputSchema, SmsConversationStartResultSchema,
+  CommsEmailDraftInputSchema,
+  CommsEmailStartInputSchema, CommsConversationStartResultSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { ClientsDraftPreviewError, readClientsDraftPreview,
+  readConversationClientsDraftPreview } from '../services/comms/draft-preview.js'
+import { prepareCommsEmailDraft } from '../services/comms/email-draft.js'
 import { loadCommsConversationAccess } from '../services/comms/access.js'
 import { authorizeReplier, CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
 import { sendCommsTypingSignal } from '../services/comms/typing.js'
 import { CommsSmsSendFailure, startHumanSmsConversation } from '../services/comms/sms-send.js'
+import { startHumanEmailConversation } from '../services/comms/email-start.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
-import { markCommsMetaSeen, type CommsSmsRuntime } from '@nessie/team-admin'
+import { CommsMailboxReplyError, markCommsMetaSeen, type CommsSmsRuntime } from '@nessie/team-admin'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
@@ -25,6 +31,71 @@ export const registerCustomerCommsReplyRoutes = (
 ): void => {
   const metaReplies = meta
     ? { client: meta.client, humanAgentTag: meta.config.humanAgentTag } : null
+  app.post('/api/comms/email/conversations', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const input = parseInput(CommsEmailStartInputSchema, request.body, reply)
+    if (!input) return reply
+    try {
+      return createApiResponse(CommsConversationStartResultSchema.parse(await startHumanEmailConversation({
+        prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, encryptionSecret: deps.encryptionKeyRing,
+        threadTokenSecret: deps.authSecret, fileService: deps.fileService,
+      }, actor, input)))
+    } catch (error) {
+      if (error instanceof CommsMailboxReplyError) return sendApiError(reply, error.status, error.code, error.message)
+      throw error
+    }
+  })
+  app.post('/api/comms/conversations/:id/email-draft', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    const input = parseInput(CommsEmailDraftInputSchema, request.body, reply)
+    if (!params || !input) return reply
+    try {
+      return createApiResponse(await prepareCommsEmailDraft({
+        prisma: deps.prisma, modelClient: deps.sharedModelClient,
+      }, actor, params.id, input))
+    } catch (error) {
+      if (error instanceof CommsReplyFailure) return sendApiError(reply, error.status, error.code, error.message)
+      throw error
+    }
+  })
+  app.get('/api/comms/approvals/:approvalId/draft', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(z.object({ approvalId: z.string().uuid() }).strict(), request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      const preview = await readClientsDraftPreview(deps.prisma, actor, params.approvalId, undefined, deps.fileService,
+        { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver })
+      return preview ? createApiResponse(preview) : sendApiError(reply, 404, 'NOT_FOUND', 'Draft not found')
+    } catch (error) {
+      if (error instanceof ClientsDraftPreviewError) return sendApiError(reply, error.status, error.code, error.message)
+      throw error
+    }
+  })
+
+  app.get('/api/comms/conversations/:id/draft-approval', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      const preview = await readConversationClientsDraftPreview(deps.prisma, actor, params.id, deps.fileService,
+        { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver })
+      return preview ? createApiResponse(preview) : sendApiError(reply, 404, 'NOT_FOUND', 'Draft not found')
+    } catch (error) {
+      if (error instanceof ClientsDraftPreviewError) return sendApiError(reply, error.status, error.code, error.message)
+      throw error
+    }
+  })
+
   app.post('/api/comms/conversations/:id/replies', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -34,8 +105,9 @@ export const registerCustomerCommsReplyRoutes = (
     if (!params || !input) return reply
     try {
       const result = await sendHumanCommsReply({
-        prisma: deps.prisma,
+        prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory,
         encryptionSecret: deps.encryptionKeyRing,
+        assuranceResolver: deps.uoaAssuranceResolver,
         threadTokenSecret: deps.authSecret,
         meta: metaReplies,
         sms,
@@ -59,7 +131,8 @@ export const registerCustomerCommsReplyRoutes = (
     if (!input) return reply
     try {
       return createApiResponse(SmsConversationStartResultSchema.parse(
-        await startHumanSmsConversation({ prisma: deps.prisma, sms }, actor, input)))
+        await startHumanSmsConversation({ prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, sms,
+          assuranceResolver: deps.uoaAssuranceResolver }, actor, input)))
     } catch (error) {
       if (error instanceof CommsSmsSendFailure) return sendApiError(reply, error.status, error.code, error.message)
       throw error
@@ -83,7 +156,7 @@ export const registerCustomerCommsReplyRoutes = (
       ? await markCommsMetaSeen(deps.prisma, {
         organizationId: actor.tenant.organizationId, conversationId: params.id, messageId: input.messageId,
         // Asked again with the channel's team, exactly as a reply asks before Meta is called.
-        authorize: (teamId) => authorizeReplier(deps.prisma, actor, params.id, teamId)(),
+        authorize: (teamId) => authorizeReplier(deps.prisma, actor, params.id, teamId, deps.uoaIdentityDirectory)(),
       }, { client: meta.client, encryptionSecret: deps.encryptionKeyRing })
       : { marked: false }
     return createApiResponse(CommsMarkSeenResponseSchema.parse(outcome))
@@ -100,7 +173,7 @@ export const registerCustomerCommsReplyRoutes = (
     if (!params || !input) return reply
     try {
       return createApiResponse(await sendCommsTypingSignal({
-        prisma: deps.prisma,
+        prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory,
         encryptionSecret: deps.encryptionKeyRing,
         meta: meta ? { client: meta.client } : null,
       }, actor, params.id, input))

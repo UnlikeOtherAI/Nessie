@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { ExecutorCodingSessionCloseSchema } from '@nessie/schemas'
+import { ExecutorCodingSessionCloseSchema, type PersonalInferenceAuthority } from '@nessie/schemas'
+import { assertPersonalHostExecution } from '../personal-host-execution.js'
 
 import {
   argumentsFor,
@@ -74,6 +75,7 @@ import {
  * daemon's close-all and list-all) answers `coding_session_config_changed`.
  */
 export type CodingBridgeCallMeta = {
+  personalAuthority?: PersonalInferenceAuthority
   ownerKey?: string
   commandId?: string
   daemonControl: boolean
@@ -243,6 +245,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
 
   const start = async (
     value: unknown, ownerKey: string, commandId: string, commandRules: LocalCommandPolicy | undefined,
+    personalAuthority?: PersonalInferenceAuthority,
   ): Promise<Record<string, unknown>> => {
     // A command already acted on answers with its first outcome, before anything is checked again: rules
     // tightened or a folder removed since then must not turn the retry of a start that happened into a refusal.
@@ -279,6 +282,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
     const { rootName, path, title } = target
     const meta: CodingSessionMeta = {
       version: 1, sessionId, ownerKey, agent, rootName, path, title, createdAt: new Date().toISOString(),
+      ...(personalAuthority ? { personalAuthority } : {}),
       ...(target.command ? { command: target.command, cwd: target.cwd! } : {}),
     }
     await createJsonExclusive(paths.meta, meta)
@@ -446,6 +450,9 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
     rewriter: rootSet.rewriter,
     call: async (tool, args, meta) => {
       try {
+        if (['session_start', 'session_send', 'session_review'].includes(tool)) {
+          await assertPersonalHostExecution(meta.personalAuthority)
+        }
         const commandId = commandIdOf(meta)
         if (!reviewed && !ALLOWED_UNREVIEWED.has(tool)) requireReviewedConfig()
         if (tool === 'session_close_all') return await closeAll(args, meta, commandId)
@@ -465,7 +472,9 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
           argumentsFor(args, [])
           return await list(ownerKey)
         }
-        if (tool === 'session_start') return await start(args, ownerKey, commandId, meta.commandRules)
+        if (tool === 'session_start') {
+          return await start(args, ownerKey, commandId, meta.commandRules, meta.personalAuthority)
+        }
         if (tool === 'session_status') return await status(args, ownerKey)
         if (tool === 'session_send') return await request('send', args, ownerKey, commandId)
         if (tool === 'session_interrupt') return await request('interrupt', args, ownerKey, commandId)

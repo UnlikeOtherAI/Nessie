@@ -33,8 +33,6 @@
   "purposeHint": "Popište, kdy specialistu oslovit, co má vrátit a jak koordinátor výsledek zkontroluje.",
   "enabled": "Dostupný pro delegování",
   "cancel": "Zrušit",
-  "save": "Uložit",
-  "saving": "Ukládání…",
   "saveFailed": "Vztah se nepodařilo uložit. Zkontrolujte přístup, odstraňte cykly a zkuste to znovu.",
   "edit": "Upravit",
   "remove": "Odebrat",
@@ -158,5 +156,8 @@
     "blocked": "Blokováno",
     "waiting": "Čeká na odpověď",
     "needs_capability": "Potřebuje další schopnost"
-  }
+  },
+  "close": "Zavřít",
+  "adding": "Přidávání…",
+  "purposeRequired": "Specialista potřebuje odpovědnost. Do té doby si ponechá tu původní."
 }

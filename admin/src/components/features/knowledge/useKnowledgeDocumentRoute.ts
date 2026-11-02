@@ -1,5 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { knowledgeKeys } from '../../../facades/knowledge/keys'
+import { useLocation } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import {
   isKnowledgeAncestorPath,
@@ -15,7 +18,8 @@ export const useKnowledgeDocumentRoute = (
   refreshPages: () => Promise<unknown>,
 ) => {
   const location = useLocation()
-  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const navigate = useOpenRoute()
   const live = useRef({ location, navigate, navigation, pages })
   live.current = { location, navigate, navigation, pages }
   const restored = useRef<string | null>(null)
@@ -54,6 +58,10 @@ export const useKnowledgeDocumentRoute = (
     if (routeSpace && routeSpace !== selectedSpace) return
     const target = pages.find((page) => page.id === last)
     if (!target) {
+      // A live exact-row read already established page entitlement. Re-reading
+      // the whole space cannot add access beyond that exact entitlement read.
+      if (queryClient.getQueryData(knowledgeKeys.page(last)) === null
+        || queryClient.getQueryData(knowledgeKeys.pageDirectory(last)) !== undefined) return
       // A newly saved page can be absent from a still-fresh visited directory.
       // Re-read that entitled list once per arrival; refusal keeps it closed.
       const arrival = `${location.key}:${selectedSpace}`
@@ -84,7 +92,7 @@ export const useKnowledgeDocumentRoute = (
     if (target.kind === 'folder') navigation.browseTo(path)
     else navigation.openPagePath(path)
     if (legacyFolder || path.join('/') !== routePath.join('/')) write(path, target.spaceId, true)
-  }, [location.key, location.pathname, location.search, navigation, pages, refreshPages, write])
+  }, [location.key, location.pathname, location.search, navigation, pages, queryClient, refreshPages, write])
 
   // Browser Back to the space is a real close, even though the provider lives on.
   useEffect(() => {

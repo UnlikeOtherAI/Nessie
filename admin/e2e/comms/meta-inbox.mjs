@@ -205,7 +205,7 @@ export const walkComposer = async (h, { refusals = true } = {}) => {
   assert(await page.getByRole('tablist').count() === 0, 'a closed window still offers Reply')
   if (h.locale === 'en-GB') {
     await page.getByText("Meta only allows a reply within 24 hours of the customer's last message. You can answer when Dana Whitfield writes again.").waitFor()
-    await page.getByRole('textbox', { name: 'Internal note' }).waitFor()
+    await page.getByRole('textbox', { name: 'Note', exact: true }).waitFor()
   }
   await h.shot('composer', 'window-closed')
 

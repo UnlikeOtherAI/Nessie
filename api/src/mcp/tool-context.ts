@@ -1,3 +1,4 @@
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 import type { ZodTypeAny } from 'zod'
 import type {
@@ -14,6 +15,9 @@ import type {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
 
+import type { McpClientsRuntime } from './clients-runtime.js'
+import type { McpSitePagesRuntime } from './site-pages-runtime.js'
+
 /**
  * What a tool is handed, and what a tool is.
  *
@@ -27,24 +31,33 @@ import type { AuthorizedActionContext, TaskEventOrigin, TaskLabelSummary } from 
  */
 export type McpToolContext = {
   /**
-   * The granting human, resolved fresh from the credential on every call.
+   * The granting human, resolved fresh from the credential on every call, in
+   * the one team of the connection this call runs in (`admitAgentTeam`, which
+   * re-proves the person's place in that team per call).
    *
-   * Its `tenant.projectId` / `tenant.teamId` are pinned at pairing time and are
-   * **attribution, not authority**. Only organisation membership and role are
-   * re-read per call, so a tool must never treat the pinned project or team as
-   * proof of access — derive that from the live predicates instead
+   * Its `tenant.projectId` is the team's project at pairing time and is
+   * **attribution, not authority**, so a tool must never treat it as proof of
+   * access to a project — derive that from the live predicates instead
    * (`isProjectAccessibleToActor`, `getTask`'s visibility narrowing,
    * `canReadSpace` / `canWriteSpace`, `checkPolicy`). Every tool here does; a
    * new one that reads `tenant.projectId` to decide what a caller may see
    * would be the first to get this wrong.
    */
+  personDisplays?: LivePersonDisplayResolver
   actorContext: AuthorizedActionContext
   /**
    * The deployment at-rest key ring. Task mutations build their board-source
    * write-back collaborator from it so provider credentials stay separate from
    * signing material.
    */
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   encryptionKeyRing: EncryptionKeyRingInput
+  /**
+   * What the Clients tools are built with (`McpClientsRuntime`). Optional for
+   * partial test contexts; absent, those tools say Clients is unavailable.
+   */
+  clients?: McpClientsRuntime | null
+  sitePages?: McpSitePagesRuntime | null
   /** The shared policy engine, exactly as the routes call it. */
   checkPolicy: (
     prisma: PrismaClient,
@@ -125,8 +138,29 @@ export type KnowledgeAccess = {
   provider: KnowledgeProvider
 }
 
+/**
+ * What calling a tool does to the person's workspace, declared by the tool
+ * rather than guessed by any client.
+ *
+ * It becomes the MCP `readOnlyHint` / `destructiveHint` annotations, which is
+ * what clients decide confirmation on: ChatGPT treats a tool without
+ * `readOnlyHint` as a write and asks before every call, so an undeclared read
+ * turned "show me the board" into a prompt. `write` creates or changes and
+ * keeps history; `delete` removes something a person may not get back.
+ */
+export type McpToolEffect = 'read' | 'write' | 'delete'
+
 export type McpToolDefinition = {
+  /** This tool can reach a registered external website. */
+  openWorld?: boolean
   description: string
+  effect: McpToolEffect
+  /**
+   * What a person sees for this tool in a client's tool list and approval
+   * prompt — a short sentence-case phrase, never the snake_case name. Claude's
+   * connector directory requires one on every tool.
+   */
+  title: string
   /** Raw Zod shape, which is what the MCP SDK turns into a JSON schema. */
   inputSchema: Record<string, ZodTypeAny>
   name: string

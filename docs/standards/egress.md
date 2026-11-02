@@ -47,3 +47,10 @@ to rebind — with TLS verified against the configured hostname, not the
 address.
 
 See [docs/security-audit-2026-06.md](../security-audit-2026-06.md).
+
+
+The executor's one-shot ChatGPT OAuth callback is an incoming server bound only
+to `127.0.0.1`, not an outbound transport. Its file-specific lint admission permits
+only `createServer` and the request/response server types from `node:http`.
+Outbound OAuth discovery, exchange, JWKS, refresh and revoke retain pinned egress;
+this server admission does not exempt global fetch or permit raw HTTP clients.

@@ -93,6 +93,8 @@ export const rootRowDescriptor = (row: FinderRootRow): FinderMenuRootRow => {
 const menuKind = (kind: KnowledgePageRecord['kind']): FinderMenuKind => kind
 
 const pageDescriptor = (page: KnowledgePageRecord) => ({
+  publishedReadOnly: page.publishedReadOnly,
+  ...(page.publishedReadOnly ? { access: 'view' as const } : {}),
   id: page.id,
   indexing: page.indexing,
   kind: menuKind(page.kind),

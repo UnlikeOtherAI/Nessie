@@ -48,11 +48,3 @@ export const paginationKeys = {
     limit: number,
   ) => [...resourceKey, paramsKey, cursor ?? null, direction ?? null, limit] as const,
 }
-
-export const opsHealthKeys = {
-  all: ['ops-health'] as const,
-}
-
-export const policyKeys = {
-  rules: ['policy-rules'] as const,
-}

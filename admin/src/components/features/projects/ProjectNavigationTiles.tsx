@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { useChannels } from '../../../facades/channels/hooks'
 import { useDashboard, useDashboards } from '../../../facades/dashboards/hooks'
@@ -83,7 +84,7 @@ export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigati
  */
 const DashboardTile = ({ tile }: { tile: ProjectNavigationTile }) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { data: dashboard } = useDashboard(tile.dashboardId)
   const frameRef = useRef<HTMLDivElement | null>(null)
 

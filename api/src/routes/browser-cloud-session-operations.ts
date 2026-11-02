@@ -4,6 +4,7 @@ import { browserTeamForChannel } from '@nessie/browser-cloud'
 import {
   BROWSER_HOMEPAGE_SETTING_KEY,
   resolveBrowserHomepage,
+  type UoaSessionIdentity, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { resolveScopedSetting } from '@nessie/runtime'
 
@@ -17,6 +18,8 @@ export const createBrowserSessionOperations = (
     teamId: string
     threadId: string
     userId: string
+    sourceActor?: AuthorizedActionContext
+    uoaIdentity?: UoaSessionIdentity
   }): Promise<string> {
     const thread = await findThreadForUser(
       prisma,
@@ -24,6 +27,7 @@ export const createBrowserSessionOperations = (
       input.userId,
       input.organizationId,
       input.teamId,
+      input.uoaIdentity, undefined, input.sourceActor,
     )
     // The conversation's team, resolved like the sessions' own — never the
     // channel's `teamId`, which in an assistant home is a hidden system team.

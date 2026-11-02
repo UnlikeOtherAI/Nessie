@@ -1,6 +1,6 @@
 /**
  * The three keys behind a themed first paint
- * (docs/plans/2026-09-05-organisation-custom-theme.md §4.2).
+ * (docs/done/2026-09-05-organisation-custom-theme.md §4.2).
  *
  * One key each, with one meaning, replacing the single `nessie.theme` that
  * conflated "what this person chose" with "what was last painted". That

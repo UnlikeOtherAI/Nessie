@@ -24,7 +24,7 @@ export type ComputerSession = {
   reason: string | null
   status: 'done' | 'failed' | 'unknown' | 'waiting' | 'working'
   /** A ticket's own work: whose standing access it runs under, and the ticket when the reader can read it. */
-  ticket: { author: string; href: string | null; title: string | null } | null
+  ticket: { author: string | null; href: string | null; title: string | null } | null
   title: string
   /** When the computer last reported on it. */
   updatedAt: string
@@ -112,7 +112,8 @@ export type ComputerPageActions = {
   onEndUse: (leaseId: string) => void
   onLifecycle: (action: ComputerLifecycleAction) => void
   onOpenSession: (sessionId: string) => void
-  onRename: () => void
+  /** The new name everyone sees in Nessie, from pressing the name and typing; absent for a reader who cannot. */
+  onRename?: (name: string) => void
   onReviewDraft: (draftId: string) => void
   onSetAgent: (agentId: string, allowed: boolean) => void
   onShare: (change: ComputerSharingChange) => void

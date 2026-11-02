@@ -1,8 +1,10 @@
+import type { RunInference, RunUtilityOptions } from './run-inference-contract.js'
+export { hasDocumentComposeTool, type RunInference, type RunUtilityOptions } from './run-inference-contract.js'
+import { startHumanAuthorityMonitor } from '../human-authority-monitor.js'
 import { loadConfig } from '@nessie/config'
-import { randomUUID } from 'node:crypto'
-import { reserveRootInference, rootInferenceInvocationId, settleRootInference } from '@nessie/team-admin'
 import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
-import { reserveChildInferenceAfterSibling, rethrowRootBudgetAdmission } from './root-budget-retry.js'
+import { runRootBudgetedInference } from './root-inference-admission.js'
+import { runInterruptionOf } from './run-control.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import { admitRunModelSnapshot } from './run-model-snapshot.js'
 import {
@@ -10,7 +12,6 @@ import {
   EMPTY_TOOL_CATALOG_SNAPSHOT,
   type InferenceResult,
   type JsonObjectResponseFormat,
-  type RunDecisionEvaluator,
   type InvocationRecord,
   type ProviderMessage,
   type ToolSchemaDescriptor,
@@ -19,14 +20,11 @@ import {
   parseRunId,
   reasoningEffortForAgentEffort,
   type RunExecuteJobPayload,
-  type WorkerModelSnapshot,
 } from '@nessie/schemas'
-import { KB_DOCUMENT_COMPOSE_TOOL_ID, resolveWorkIdleLimitMs } from '@nessie/runtime'
-import type { DelegateToolResultCapture } from '../delegate.js'
+import { resolveWorkIdleLimitMs } from '@nessie/runtime'
 import {
   buildDirectRoute, persistInvocationLedgerEvents, runInferenceGraph, type PrepareProviderMessages,
 } from '../inference.js'
-import { runInterruptionOf } from './run-control.js'
 import { InferenceAbortedError } from '../inference-abort.js'
 import { noteWorkActivity, startIdleWatchdog, WorkIdleError } from '../work-idle.js'
 import { createProviderRequestHeadersResolver } from '../inference-identity.js'
@@ -48,70 +46,6 @@ import {
 
 const runtimeModelConfig = loadConfig().model
 
-export type RunUtilityOptions = {
-  /** Structural child attribution for root reservations, never model-supplied authority. */
-  child?: true
-  /**
-   * The messages extend the latest main turn's: send them on the run's own
-   * model through that turn's image step, so the shared prefix reaches the
-   * provider exactly as the main turn sent it.
-   */
-  continuesMainCall?: true
-  responseFormat?: JsonObjectResponseFormat
-  toolResults?: DelegateToolResultCapture[]
-  signal?: AbortSignal
-  utilityPurpose?: 'utility' | 'follow_up_review' | 'reviewer'
-  /** Non-content diagnostics, computed before the first durable usage write. */
-  invocationMetadata?: (outputText: string) => Record<string, unknown>
-}
-
-export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =>
-  tools.some((tool) => tool.toolName === KB_DOCUMENT_COMPOSE_TOOL_ID)
-
-/**
- * How this run calls the model. One construction point for every inference the
- * run makes — the main turn, delegate sub-agents, compaction and checkpoint
- * notes — so all of them carry identical routing, credentials, and signed
- * attribution. Only the model id and the streaming callbacks differ.
- */
-export type RunInference = {
-  /** The lane every call of this run takes; the completion review's form follows it. */
-  lane: WorkerModelSnapshot['lane']
-  workerModelSnapshot: WorkerModelSnapshot
-  /** True when the current main turn already streamed text to the thread. */
-  consumeStreamedFlag: () => boolean
-  runMain: (
-    messages: ProviderMessage[],
-    tools: ToolSchemaDescriptor[],
-    options?: {
-      maxOutputTokens?: number
-      /** Run once the call's model is known; see `PrepareProviderMessages`. */
-      prepareMessages?: PrepareProviderMessages
-      stream?: boolean
-      signal?: AbortSignal
-    },
-  ) => Promise<InferenceResult>
-  /**
-   * Silent, non-streaming inference on the pinned utility model (falling back
-   * to the run's own model). Used by sub-agents and by the note calls.
-   */
-  runUtility: (
-    messages: ProviderMessage[],
-    tools: ToolSchemaDescriptor[],
-    options?: RunUtilityOptions,
-  ) => Promise<InferenceResult>
-  /** Task workers preserve this run's admitted route, model, effort and principal. */
-  runWorker: (
-    messages: ProviderMessage[], tools: ToolSchemaDescriptor[], options?: RunUtilityOptions,
-  ) => Promise<InferenceResult>
-  /**
-   * Jev, for the utility judgements it can answer first. Null when the
-   * installation has no Ledger route, and for a run on a personal subscription
-   * or a local model: those runs' evidence stays in their own lane.
-   */
-  decide: RunDecisionEvaluator | null
-}
-
 export const createRunInference = (
   deps: ExecutionDependencies,
   payload: Pick<RunExecuteJobPayload, 'actorContext'>,
@@ -130,14 +64,15 @@ export const createRunInference = (
     // Utility calls (sub-agents, compaction, checkpoint notes) stay silent.
     /**
      * The run's pinned personal-subscription lane, or null for the ordinary
-     * Ledger route. Every call this factory makes — main turn, delegates,
-     * compaction, checkpoint notes — carries the same binding, so a run never
+     * Ledger route. Every call this factory makes â€” main turn, delegates,
+     * compaction, checkpoint notes â€” carries the same binding, so a run never
      * mixes a person's plan with the organization's credits.
      */
     subscription: RunSubscriptionBinding | null
     local?: { binding: RunLocalInferenceBinding; runFence: string } | null
     thinkingRecorder: ThinkingRecorder
     utilityModel: UtilityModel | null
+    resolveDocumentResearchModel?: () => Promise<UtilityModel | null>
   },
 ): RunInference => {
   let currentTurnStreamed = false
@@ -154,6 +89,7 @@ export const createRunInference = (
     attribution,
     ledgerIdentity: deps.ledgerIdentity,
   })
+  const personalInference = options.local?.binding.personalInference
   const decisionClient = options.subscription || options.local ? undefined : deps.decisionClient
   const idleLimitMs = resolveWorkIdleLimitMs()
 
@@ -174,7 +110,7 @@ export const createRunInference = (
     subscriptionId: options.subscription.subscriptionId,
   } : null
 
-  const unmeteredCall = async (
+  const performUnmeteredCall = async (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
     agentModel: { model: string | null; provider: string | null },
@@ -189,10 +125,12 @@ export const createRunInference = (
     silent?: true,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
+    await context.assertHumanAuthority?.()
     if (options.local) {
       let localTextReceived = false
       const streamRedactor = createStreamRedactor()
       const publishSafeLocalText = async (content: string): Promise<void> => {
+        await context.assertHumanAuthority?.()
         if (!streaming || runReplyIsRestricted(context)) return
         const safe = streamRedactor.push(content)
         if (!safe) return
@@ -209,6 +147,7 @@ export const createRunInference = (
         // cloud provider's reasoning deltas; a silent utility call asks for
         // none, and so does an agent whose effort is `none`.
         onReasoningDelta: async (chunk) => {
+          await context.assertHumanAuthority?.()
           if (!streaming) return
           await options.thinkingRecorder.appendReasoning(chunk)
         },
@@ -225,13 +164,15 @@ export const createRunInference = (
         thinking: !silent && reasoningEffort !== 'none',
         // The agent's effort rides along for a thinking turn, so an
         // owner-configured endpoint can keep a low-effort agent's thinking brief.
-        ...(reasoningEffort === 'none' ? {} : { reasoningEffort }),
+        ...(personalInference ? { reasoningEffort: workerModelSnapshot.effort }
+          : reasoningEffort === 'none' ? {} : { reasoningEffort }),
         tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {
         throw new Error('Inference execution produced no final answer')
       }
       if (!localTextReceived && result.outputText) await publishSafeLocalText(result.outputText)
+      await context.assertHumanAuthority?.()
       const tail = streamRedactor.flush()
       if (tail && streaming && !runReplyIsRestricted(context)) {
         currentTurnStreamed = true
@@ -243,8 +184,8 @@ export const createRunInference = (
       return result
     }
     const documentStream = streaming ? deps.documentStream : undefined
-    // A streamed call lives while it streams: every delta — text, reasoning,
-    // a tool call's arguments — restarts the idle limit, and only a call silent
+    // A streamed call lives while it streams: every delta â€” text, reasoning,
+    // a tool call's arguments â€” restarts the idle limit, and only a call silent
     // for all of it is cut off. The run's Stop and Pause arrive in `signal`.
     const idle = streaming ? new AbortController() : null
     const subject = agentModel.model ?? agentModel.provider ?? 'The model'
@@ -269,20 +210,24 @@ export const createRunInference = (
         modelConfig: { ...runtimeModelConfig,
           temperature: workerModelSnapshot.temperature! },
         subscription,
-        onInferenceAttempt: ({ invocationId }) => {
+        onInferenceAttempt: async ({ invocationId }) => {
+          await context.assertHumanAuthority?.()
           alive()
           documentStream?.beginInvocation(invocationId)
         },
-        onToolCallDelta: (event) => {
+        onToolCallDelta: async (event) => {
+          await context.assertHumanAuthority?.()
           alive()
           documentStream?.handleToolCallDelta(event)
         },
         onVisibleReasoningDelta: async (chunk) => {
+          await context.assertHumanAuthority?.()
           alive()
           if (!streaming) return
           await options.thinkingRecorder.appendReasoning(chunk)
         },
         onVisibleTextDelta: async (chunk) => {
+          await context.assertHumanAuthority?.()
           alive()
           if (!streaming) return
           currentTurnStreamed = true
@@ -314,6 +259,7 @@ export const createRunInference = (
       })
       // The stream trails by a held-back tail; release it now the provider is
       // done, or the live lane ends short of the message it was previewing.
+      await context.assertHumanAuthority?.()
       const tail = streamRedactor.flush()
       if (tail && streaming && !runReplyIsRestricted(context)) {
         await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
@@ -341,6 +287,14 @@ export const createRunInference = (
     } finally {
       watchdog?.dispose()
     }
+  }
+  const unmeteredCall = async (...args: Parameters<typeof performUnmeteredCall>): Promise<InferenceResult> => {
+    const monitor = context.assertHumanAuthority ? startHumanAuthorityMonitor(context.assertHumanAuthority) : null
+    if (monitor) args[6] = args[6] ? AbortSignal.any([args[6], monitor.signal]) : monitor.signal
+    try { return await performUnmeteredCall(...args) } catch (error) {
+      if (monitor?.signal.aborted) throw monitor.signal.reason
+      throw error
+    } finally { monitor?.dispose() }
   }
   const call = async (
     utilityOptions: RunUtilityOptions | undefined,
@@ -373,14 +327,21 @@ export const createRunInference = (
       admitProviderContext?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
       assertContextSources?: () => Promise<void>
     }
+    await context.assertHumanAuthority?.()
     args[0] = await protectedContext.admitProviderContext?.(args[0]) ?? args[0]
     await protectedContext.assertContextSources?.()
     args[6]?.throwIfAborted()
-    if (options.local) {
+    if (options.local && !personalInference) {
       args[5] = resolveStageOutputTokens({
         capabilityMaxOutputTokens: options.local.binding.maxOutputTokens,
         requiresProviderOutputLimit: true, requestedMaxOutputTokens: args[5],
       })
+    }
+    if (personalInference) {
+      if (args[5] !== undefined && args[5] < personalInference.naturalMaxOutputTokens) {
+        throw new Error('ChatGPT cannot enforce this smaller output cap. Remove it or choose a supported model.')
+      }
+      args[5] = undefined // SIWC does not support max_output_tokens; natural capacity remains pinned.
     }
     if (!options.local) {
       const selected = buildDirectRoute(args[2], runtimeModelConfig).stages[0]!
@@ -392,10 +353,8 @@ export const createRunInference = (
       args[6]?.throwIfAborted()
     }
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
-    const reservationId = rootInferenceInvocationId(context.run.id, randomUUID())
-    let reserved = false
     let admittedInputTokens = 0
-    if (rootRunId) {
+    if (rootRunId && !personalInference) {
       const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
       const inputCapacity = options.local?.binding.numCtx ?? context.run.modelContextWindowTokens
       if (hasImages && (!inputCapacity || !Number.isSafeInteger(inputCapacity) || inputCapacity <= 0
@@ -407,63 +366,35 @@ export const createRunInference = (
       const inputTokens = hasImages ? inputCapacity! :
         new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
       admittedInputTokens = inputTokens
-      const child = utilityOptions?.child || Boolean(context.run.delegationInvocationId)
-      const admission = {
-        rootRunId, invocationId: reservationId, inputTokens,
-        maxOutputTokens: args[5],
-        child,
-      }
-      const reservation = child
-        ? await reserveChildInferenceAfterSibling(deps.prisma, admission, args[6])
-        : await reserveRootInference(deps.prisma, admission).catch(rethrowRootBudgetAdmission)
-      reserved = true
-      args[5] = reservation.maxOutputTokens
     }
-    const startedAt = Date.now()
     try {
-      const result = await meterDelegationInference(deps.prisma, payload.actorContext, {
-      agentId: context.agent.id, runId: context.run.id,
-    }, async () => {
-      const result = await unmeteredCall(...args)
-      if (!utilityOptions?.utilityPurpose && !utilityOptions?.invocationMetadata) return result
-      const metadata = {
-        ...utilityOptions.invocationMetadata?.(result.outputText),
-        ...(utilityOptions.utilityPurpose ? { utilityPurpose: utilityOptions.utilityPurpose } : {}),
-      }
-      // The ledger is idempotent: labels added after this write cannot replace
-      // the first row when the run later persists its invocation sink.
-      return { ...result, invocations: result.invocations.map((invocation) => ({
-        ...invocation, metadata: { ...invocation.metadata, ...metadata },
-      })) }
-      })
-      if (rootRunId && reserved) {
-        const usage = result.invocations.map((invocation) => invocation.usage)
-        const complete = usage.length > 0 && usage.every((entry) =>
-          typeof entry.inputTokens === 'number' && typeof entry.outputTokens === 'number')
-        await settleRootInference(deps.prisma, { rootRunId, invocationId: reservationId,
-          status: complete ? 'confirmed' : 'unknown',
-          ...(complete ? {
-            inputTokens: usage.reduce((sum, entry) => sum + (entry.inputTokens ?? 0)
-              + (entry.cacheReadTokens ?? 0) + (entry.cacheWriteTokens ?? 0), 0),
-            outputTokens: usage.reduce((sum, entry) => sum + (entry.outputTokens ?? 0), 0),
-            activeMs: Date.now() - startedAt,
-          } : {}),
+      const work = async (maxOutputTokens: number | undefined) => {
+        args[5] = maxOutputTokens
+        return meterDelegationInference(deps.prisma, payload.actorContext, {
+          agentId: context.agent.id, runId: context.run.id,
+        }, async () => {
+          const result = await unmeteredCall(...args)
+          if (!utilityOptions?.utilityPurpose && !utilityOptions?.invocationMetadata) return result
+          const metadata = {
+            ...utilityOptions.invocationMetadata?.(result.outputText),
+            ...(utilityOptions.utilityPurpose ? { utilityPurpose: utilityOptions.utilityPurpose } : {}),
+          }
+          // Labels added after the idempotent ledger write cannot replace its first row.
+          return { ...result, invocations: result.invocations.map(invocation => ({
+            ...invocation, metadata: { ...invocation.metadata, ...metadata },
+          })) }
         })
       }
-      return result
+      // Personal calls reserve and settle their original receipt atomically in
+      // the executor dispatcher. An ordinary lease would duplicate that liability.
+      if (personalInference) return await work(undefined)
+      return await runRootBudgetedInference(deps.prisma, { rootRunId, runId: context.run.id,
+        inputTokens: admittedInputTokens, maxOutputTokens: args[5], signal: args[6], control,
+        child: Boolean(utilityOptions?.child || context.run.delegationInvocationId),
+      }, work)
     } catch (error) {
-      // A person's Stop or Pause ends the call on purpose. Its liability closes
-      // at exactly what was admitted for it — what an unknown outcome would
-      // hold — without the unknown state that refuses all later spending, so
-      // the Continue after a Pause can still run on the same root.
-      const interrupted = runInterruptionOf(control) !== null
-      if (rootRunId && reserved) await settleRootInference(deps.prisma, interrupted
-        ? { rootRunId, invocationId: reservationId, status: 'confirmed', inputTokens: admittedInputTokens,
-          outputTokens: args[5] ?? 0, activeMs: Date.now() - startedAt }
-        : { rootRunId, invocationId: reservationId, status: 'unknown' })
       if (error instanceof Error) {
         const invocation = redactInferenceFailure(error, utilityOptions?.utilityPurpose)
-        if (rootRunId && reserved && !interrupted) Object.assign(error, { rootInferenceUsageUnknown: true })
         if (invocation) {
           await persistInvocationLedgerEvents(deps.prisma, { actorContext: payload.actorContext,
             agentId: context.agent.id, runId: context.run.id, invocations: [invocation] })
@@ -472,7 +403,25 @@ export const createRunInference = (
       throw error
     }
   }
+  let documentModel: Promise<UtilityModel | null> | undefined
   return {
+    documentUtility: {
+      configured: Boolean(options.resolveDocumentResearchModel || options.local || options.subscription),
+      run: async (messages, tools, utilityOptions) => {
+        documentModel ??= options.resolveDocumentResearchModel?.() ?? Promise.resolve(null)
+        const model = options.local || options.subscription ? runModel : await documentModel.catch(error => {
+          documentModel = undefined
+          throw error
+        })
+        if (!model) throw new Error('No priced document helper is available within this team’s model permissions.')
+        return call(
+          { ...utilityOptions, utilityPurpose: 'utility', invocationMetadata: () => ({ work: 'document-research' }) },
+          options.local ? coverGeneratedUtilityInput(messages) : messages,
+          tools.length ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
+          model, false, false, undefined, utilityOptions?.signal,
+        )
+      },
+    },
     lane: workerModelSnapshot.lane,
     workerModelSnapshot,
     decide: decisionClient
@@ -489,7 +438,7 @@ export const createRunInference = (
       return call(
         // Timing only: the prompt's size per source adapter, for run.stages.
         { invocationMetadata: () => ({ promptTokensByAdapter: estimatePromptTokensByAdapter(messages, tools) }) },
-        messages, tools, runModel, true, callOptions?.stream !== false,
+        messages, tools, runModel, true, callOptions?.stream !== false && !context.mailAutomation,
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
       )
     },

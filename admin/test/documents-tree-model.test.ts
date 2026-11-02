@@ -415,6 +415,12 @@ test('a new folder is named in place, where it will be made', () => {
   assert.equal(fieldIn(inSpace), 1)
   assert.equal(listed(contracts.children)[0]?.kind, 'field')
   assert.equal(fieldIn(listed(named(group(inFolder, 'top'), 'space:mine').children)), 0)
+
+  // A folder with nothing in it yet still holds the field a new one is named in.
+  const inEmpty = build({ createFolderColumnKey: 'folder:empty', expandedPageIds: new Set(['empty']) })
+  const empty = named(rowsOf(listed(named(group(inEmpty, 'top'), 'space:mine').children)), 'page:empty')
+  assert.equal(empty.expansion?.mode === 'toggle' && empty.expansion.id, 'page:empty')
+  assert.deepEqual(listed(empty.children).map((item) => item.kind), ['field'])
 })
 
 test('the tree says when it is loading and when a read failed, and offers it again', () => {
@@ -497,6 +503,11 @@ test('a project’s new folder is drawn where it will be made', () => {
   assert.equal(first?.kind, 'field')
   const contracts = named(rowsOf(listed(project({ createFolderColumnKey: 'folder:contracts' }))), 'page:contracts')
   assert.equal(listed(contracts.children)[0]?.kind, 'field')
+  const empty = named(rowsOf(listed(project({
+    createFolderColumnKey: 'folder:empty',
+    expandedPageIds: new Set(['empty']),
+  }))), 'page:empty')
+  assert.deepEqual(listed(empty.children).map((item) => item.kind), ['field'])
 })
 
 test('a project with several spaces lists them, the selected one open', () => {
@@ -545,4 +556,40 @@ test('a project’s documents say when they load, fail, or there are none', () =
   assert.equal(failedSpaces.message, 'Couldn’t load your document spaces.')
   failedSpaces.onRetry()
   assert.deepEqual(calls, [['retryPages'], ['retrySpaces']])
+})
+
+test('with the Finder’s menus a tree row carries the one menu behind a "⋯" and the gestures', () => {
+  // Jakub, 2026-10-21: "nejde mazat složky v tree view (nefunguje right
+  // click)". The tree drew its rows with no menu at all, so nothing could be
+  // deleted from it; a phone, which has no right-click, had no way in either.
+  // The fix is one menu in three places: the row's "⋯", its right-click /
+  // Shift+F10 / long press (the gesture set), and the column rows it already
+  // had — never a second list of items.
+  const pressed: string[] = []
+  const gestures = { onContextMenu: () => pressed.push('context') }
+  const menus: NonNullable<DocumentsTreeInput['menus']> = {
+    rowMenuButton: (row) => ({
+      label: 'Actions',
+      onPress: () => pressed.push(`button:${'kind' in row && row.kind === 'root' ? row.row.id : (row as KnowledgePageRecord).id}`),
+    }),
+    rowProps: () => ({ gestures }),
+  }
+  const mine = named(group(build({ menus }), 'top'), 'space:mine')
+  const contracts = named(rowsOf(listed(mine.children)), 'page:contracts')
+
+  assert.equal(contracts.gestures, gestures)
+  assert.ok(contracts.menu && 'onOpen' in contracts.menu, 'the "⋯" hands its button to the Finder’s menu')
+  assert.equal(contracts.menu.label, 'Actions for contracts')
+  contracts.menu.onOpen(null as unknown as HTMLElement)
+  assert.deepEqual(pressed, ['button:contracts'])
+
+  // The space row gets its own: Get Info, Sharing, New folder in it.
+  assert.ok(mine.menu && 'onOpen' in mine.menu)
+  mine.menu.onOpen(null as unknown as HTMLElement)
+  assert.deepEqual(pressed, ['button:contracts', 'button:mine'])
+
+  // Without menus (a project's Docs row in the Projects menu) the row has none.
+  const bare = named(rowsOf(listed(named(group(build(), 'top'), 'space:mine').children)), 'page:contracts')
+  assert.equal(bare.menu, undefined)
+  assert.equal(bare.gestures, undefined)
 })

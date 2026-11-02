@@ -84,12 +84,6 @@ export const steersFromThoughtProcess = (
   streaming: boolean,
 ): boolean => streaming && Boolean(currentUserId) && run.steeringRequesterUserId === currentUserId
 
-/**
- * A room somebody besides the viewer can open — anything but a DM whose only
- * person is the viewer — so a run's thought process there is not theirs alone.
- */
-export const isSharedRoom = (room: Pick<SteeringRoom<Named>, 'channel' | 'users' | 'currentUserId'>): boolean =>
-  room.channel?.type !== 'dm' || room.users.some((user) => user.id !== room.currentUserId)
 
 const WORKING_MARKER = '👀'
 

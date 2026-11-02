@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { isWithinProjectWriteScopes, type AccessibleScopes, type ScopeRef,
+import { isOwnedOrphanMemoryLineage, isWithinProjectWriteScopes, type AccessibleScopes, type ScopeRef,
   type ThoughtDisclosureLineage } from '@nessie/memory'
 import { runDelegatesToRequestingPerson, type DelegatedRunFacts } from '../delegated-identity.js'
 import { roomRestrictionOf } from './agent-message.js'
@@ -30,7 +30,12 @@ export const admitRememberedThoughtLineage = async (
     if (lineage.audienceId && lineage.audienceType) {
       sink.add({ scopeId: lineage.audienceId, scopeType: lineage.audienceType })
     }
-    for (const source of lineage.sources) sink.addPrivateConversationSource(source)
+    const asker = sink.requester()
+    const ownedOrphan = asker && isOwnedOrphanMemoryLineage(lineage, asker.userId)
+    for (const source of lineage.sources) {
+      if (ownedOrphan) sink.addOwnedOrphanMemorySource(source, asker.userId)
+      else sink.addPrivateConversationSource(source)
+    }
     if (
       lineage.audienceType === 'channel'
       && lineage.audienceId

@@ -1,4 +1,4 @@
-import { AuthProviderResponseTypeSchema, UserPreferencesSchema } from '@nessie/schemas'
+import { AuthProviderResponseTypeSchema, SsoIntentSchema, UserPreferencesSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { NonEmptyStringSchema } from './shared.js'
@@ -30,10 +30,12 @@ export const AuthProviderDescriptorSchema = z.object({
 export type AuthProviderDescriptor = z.infer<typeof AuthProviderDescriptorSchema>
 
 export const AuthProviderAuthorizeQuerySchema = z.object({
+  ssoIntent: SsoIntentSchema.optional(),
   codeChallenge: NonEmptyStringSchema,
   redirectUri: z.string().url(),
   state: NonEmptyStringSchema,
   theme: SsoThemeSchema.optional(),
+  organizationId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/).optional(),
   teamHint: z.string().trim().min(1).max(256).regex(/^[A-Za-z0-9_-]+$/).optional(),
   // Adding another account to this browser: the provider must show its account
   // chooser rather than silently reuse the account it is already signed into.
@@ -45,6 +47,7 @@ export type AuthProviderAuthorizeQuery = z.infer<typeof AuthProviderAuthorizeQue
 
 export const SsoConfigQuerySchema = z.object({
   theme: SsoThemeSchema.optional(),
+  organizationId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/).optional(),
 })
 
 export const BootstrapModeResponseSchema = z.object({
@@ -79,6 +82,7 @@ export const LoginRequestSchema = z.object({
   providerId: NonEmptyStringSchema.optional(),
   redirectUri: z.string().url().optional(),
   theme: SsoThemeSchema.optional(),
+  organizationId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/).optional(),
 })
 
 // Change the signed-in user's local-account password. Only valid for accounts

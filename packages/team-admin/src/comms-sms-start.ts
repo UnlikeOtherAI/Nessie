@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { sendCommsSmsReply, type CommsSmsReplyDeps, type CommsSmsReplyInput } from './comms-sms-reply.js'
 import { SmsDomainError } from './sms-domain.js'
 import { SmsE164 } from './sms-provider-request.js'
+import { resolveContactIdentity } from './comms-contact-identity.js'
 
 export type CommsSmsStartInput = Omit<CommsSmsReplyInput, 'conversationId' | 'streamId' | 'inReplyToMessageId'
   | 'expectedRevision' | 'expectedSendFenceRevision'> & {
@@ -36,14 +37,22 @@ export const startCommsSmsConversation = async (
     : await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
       const endpoint = await tx.commsEndpoint.findFirst({ where: { id: input.endpointId,
-        organizationId: input.organizationId, provider: 'sms', status: 'active' }, select: { id: true } })
+        organizationId: input.organizationId, provider: 'sms', status: 'active' },
+      select: { id: true, organizationId: true, teamId: true, externalAccountId: true } })
       if (!endpoint) throw new SmsDomainError('REPLY_UNAVAILABLE')
+      const identity = await resolveContactIdentity(tx, endpoint,
+        { provider: 'sms', number: to }, new Date())
       const existing = await tx.commsStream.findUnique({ where: { endpointId_externalStreamId: {
         endpointId: endpoint.id, externalStreamId: to } }, include: { conversations: { take: 1 } } })
       const linked = existing?.conversations[0]?.conversationId
+      if (existing && !existing.identityId && identity) {
+        await tx.commsStream.updateMany({ where: { id: existing.id, identityId: null },
+          data: { identityId: identity.id } })
+      }
       if (existing && linked) return { conversationId: linked, streamId: existing.id, existing: true }
       const stream = await tx.commsStream.create({ data: { endpointId: endpoint.id, externalStreamId: to,
-        customerAddress: to, conversations: { create: { conversation: { create: {
+        customerAddress: to, identityId: identity?.id ?? null,
+        conversations: { create: { conversation: { create: {
           organizationId: input.organizationId, topic: to, state: 'waiting_on_customer',
           ...(input.author.kind === 'person' ? { assignedUserId: input.author.userId } : {}),
         } } } } }, include: { conversations: { take: 1 } } })

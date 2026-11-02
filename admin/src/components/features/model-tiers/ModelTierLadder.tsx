@@ -17,6 +17,8 @@ type ModelTierLadderProps = {
   levels: readonly LevelDraft[]
   /** Absent renders the ladder read-only: a team that uses its organisation's. */
   onChange?: (index: number, next: LevelDraft) => void
+  /** A level's name was left: what was typed is saved now rather than after its rest. */
+  onNameBlur?: () => void
   /**
    * One more line under a level, lined up with its name — the installation's
    * estimate of what credits buy on it. Null leaves the row as it is.
@@ -56,7 +58,9 @@ const METER_INDENT = 'pl-[35px]'
  * level's cost and meaning on the left so the administrator puts a model
  * where its price belongs.
  */
-export const ModelTierLadder = ({ choices, idPrefix, levels, onChange, renderExtra }: ModelTierLadderProps) => {
+export const ModelTierLadder = ({
+  choices, idPrefix, levels, onChange, onNameBlur, renderExtra,
+}: ModelTierLadderProps) => {
   const { t } = useTranslation('modelTiers')
   const options = (choices ?? []).map(asOption)
   const readOnly = !onChange
@@ -109,7 +113,11 @@ export const ModelTierLadder = ({ choices, idPrefix, levels, onChange, renderExt
                     aria-label={t('settings.nameFor', { level })}
                     className="min-w-0 flex-1 font-medium"
                     maxLength={40}
+                    onBlur={onNameBlur}
                     onChange={(event) => onChange(index, { ...draft, label: event.target.value })}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') onNameBlur?.()
+                    }}
                     placeholder={defaultName}
                     size="compact"
                     value={draft.label}

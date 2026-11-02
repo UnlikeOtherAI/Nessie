@@ -9,11 +9,20 @@ import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { cacheSentThreadMessage } from './sent-message-cache'
+import { observeProductOperation } from '../../lib/product-usage'
 
 /** An agent @mentioned in a message that is not a member of the channel. */
 export interface PendingAgentInvite {
   id: string
   name: string
+}
+
+/** Local composer context added after the API response identifies the invite. */
+export interface ChannelPendingAgentInvite extends PendingAgentInvite {
+  /** The exact channel whose binding requires the person's confirmation. */
+  channelLabel: string
+  /** Binding is an organisation-admin action; false shows the required next step. */
+  canBind: boolean
 }
 
 /** Response of POST /api/threads/:threadId/messages. */
@@ -71,7 +80,8 @@ export const useSendMessage = (threadId?: string) => {
       // message the first attempt created instead of posting a second one.
       clientMessageId?: string
     } & SendMessageThreadExtras) =>
-      apiClient.post<SendMessageResponse>(`/api/threads/${threadId}/messages`, input),
+      observeProductOperation('chat_send', () =>
+        apiClient.post<SendMessageResponse>(`/api/threads/${threadId}/messages`, input)),
     onSuccess: (response) => {
       cacheSentThreadMessage(queryClient, response.message)
       void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
@@ -118,13 +128,13 @@ export const useSendMessageToThread = () => {
       creditBudgetIntent?: { limitCredits: string }
       threadId: string
     }) =>
-      apiClient.post<SendMessageResponse>(`/api/threads/${input.threadId}/messages`, {
+      observeProductOperation('chat_send', () => apiClient.post<SendMessageResponse>(`/api/threads/${input.threadId}/messages`, {
         agentMentions: input.agentMentions,
         attachmentIds: input.attachmentIds,
         clientMessageId: input.clientMessageId,
         content: input.content,
         ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
-      }),
+      })),
     onSuccess: (response, input) => {
       cacheSentThreadMessage(queryClient, response.message)
       void queryClient.invalidateQueries({
