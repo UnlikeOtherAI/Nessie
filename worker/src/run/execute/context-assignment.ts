@@ -1,12 +1,13 @@
 import { admitContextBlock, hashContextContent, hashJsonValue, type ContextBlock, type ContextScope } from '@deep/agent'
 import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { CLIENTS_REPLY_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { admitContextPredecessor } from './context-predecessor-admission.js'
 import { goalRevisionReceipt } from './context-goal-archive.js'
 import { authorizeContextSources } from './context-source-authority.js'
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
 import { ContextDurabilityError, readContextView, type ContextSourceReceipt, type StoredContextView } from './context-state-store.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { admitsFreshQuestionRecoveryContext } from '../../control/clients-question-recovery-proof.js'
 
 export const runContextScope = (payload: RunExecuteJobPayload, context: RunContext): ContextScope => {
   const userId = payload.actorContext.actionContext.effectiveUserId
@@ -24,7 +25,8 @@ export const readRunGoalAssignment = async (deps: ExecutionDependencies,
       select: { goalOwnerKind: true, goalOwnerId: true } })
     // A shared technical envelope does not activate Goal mode or create owner authority.
     if (!root.goalOwnerKind && !root.goalOwnerId) return null
-    return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id, expectedRevision)
+    return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id,
+      expectedRevision, deps.humanAuthorityAdmission)
   }
   const binding = context.run
   const { goalOwnerKind, goalOwnerId, goalRevision } = binding
@@ -92,6 +94,11 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   if (!parentId || parentId === context.run.id) return null
   const inherited = await readContextView(deps.prisma, parentId)
   if (!inherited) {
+    if (!activeGoal && payload.actorContext?.actionContext.purpose === CLIENTS_REPLY_PURPOSE
+      && await admitsFreshQuestionRecoveryContext(deps.prisma, payload, {
+      runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
+      organizationId: context.channel.organizationId, parentRunId: parentId,
+    }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })) return null
     if (await isUnstartedLocalRestart(deps, payload, context, parentId)) return null
     throw new ContextDurabilityError('Required parent assignment manifest is unavailable')
   }

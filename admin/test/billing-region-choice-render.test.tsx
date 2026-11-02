@@ -55,7 +55,7 @@ test('a capability with no scope renders nothing, its heading included', () => {
   assert.equal(markup, '')
 })
 
-test('a capability with its scope waits for the region, then shows the choice', () => {
+test('a capability with its scope waits for the region, then shows one button per region', () => {
   const capability = { canManageBilling: true, canReadStatement: false, scope }
   assert.match(render((client) => client.setQueryData(billingCapabilityKey(sessionScope), capability)),
     /Loading the billing region…/)
@@ -64,10 +64,24 @@ test('a capability with its scope waits for the region, then shows the choice', 
     client.setQueryData(billingRegionKey(scope), { region: null, currency: null, suggested_region: 'UK',
       suggested_currency: 'GBP', can_set: true })
   })
-  assert.match(markup, /United Kingdom · GBP/)
+  for (const label of ['Bill in pounds (GBP)', 'Bill in US dollars (USD)', 'Bill in euros (EUR)']) {
+    assert.ok(markup.includes(label), label)
+  }
+  assert.match(markup, /This can’t be changed later\./)
+  assert.match(markup, /Credits, phone numbers and texts are charged in this currency\./)
+  assert.doesNotMatch(markup, />Save</)
 })
 
-/** The region an organisation's choice opens on, for UOA's suggestion and the country `/api/auth/me` saw. */
+test('a region already set is no section at all; the page names its currency beside the balance', () => {
+  const markup = render((client) => {
+    client.setQueryData(billingCapabilityKey(sessionScope), { canManageBilling: true, canReadStatement: false, scope })
+    client.setQueryData(billingRegionKey(scope), { region: 'EUROPE', currency: 'EUR', suggested_region: 'EUROPE',
+      suggested_currency: 'EUR', can_set: false })
+  }, 'Billing region')
+  assert.equal(markup, '')
+})
+
+/** The region an organisation's choice leads with, for UOA's suggestion and the country `/api/auth/me` saw. */
 const prefilled = (suggested: 'UK' | 'US' | 'EUROPE', from: 'billing_country' | null,
   detectedCountry: string): string | undefined => {
   const markup = render((client) => {
@@ -75,10 +89,13 @@ const prefilled = (suggested: 'UK' | 'US' | 'EUROPE', from: 'billing_country' | 
     client.setQueryData(billingRegionKey(scope), { region: null, currency: null, suggested_region: suggested,
       suggested_currency: { UK: 'GBP', US: 'USD', EUROPE: 'EUR' }[suggested], suggested_from: from, can_set: true })
   }, 'Billing region', { ...me, detectedCountry })
-  return new JSDOM(markup).window.document.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value
+  const primary = new JSDOM(markup).window.document.querySelector('button.admin-button-primary')?.textContent
+  const regions: Record<string, string> = { 'Bill in pounds (GBP)': 'UK', 'Bill in US dollars (USD)': 'US',
+    'Bill in euros (EUR)': 'EUROPE' }
+  return regions[primary ?? '']
 }
 
-test('an organisation opens on the detected region, as creation does', () => {
+test('an organisation leads with the detected region, as creation does', () => {
   // UOA's US with no billing country is its default, so the person's own country decides: the production case.
   assert.equal(prefilled('US', null, 'GB'), 'UK')
   assert.equal(prefilled('US', null, 'CZ'), 'EUROPE')

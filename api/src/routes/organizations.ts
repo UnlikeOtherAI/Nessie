@@ -1,3 +1,5 @@
+import { organizationLiveSummary } from '../services/organization-live-summary.js'
+import { registerOrganizationSsoRoutes } from './organization-sso.js'
 import { Prisma } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -42,6 +44,8 @@ export const registerOrganizationRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
+  registerOrganizationSsoRoutes(app, deps, rosterDeps)
   const { prisma, requireActorContext, requireUserActor } = deps
 
   /**
@@ -85,7 +89,7 @@ export const registerOrganizationRoutes = (
       return await renameUoaOrganization(
         team,
         input.name,
-        withUoaRosterSubjectAssertion(
+        await withUoaRosterSubjectAssertion(
           team,
           input.actorContext.actionContext.uoaIdentity,
           rosterDeps,
@@ -151,7 +155,7 @@ export const registerOrganizationRoutes = (
     return false
   }
 
-  app.get('/api/organizations/current', async (request, reply) => {
+  app.get('/api/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -176,8 +180,8 @@ export const registerOrganizationRoutes = (
     return createApiResponse(
       OrganizationSummarySchema.parse({
         id: organization.id,
-        name: organization.name,
-        role: membership?.role ?? 'member',
+        ...await organizationLiveSummary(organization, actorContext.actionContext.uoaIdentity,
+          membership?.role ?? null, rosterDeps),
         logoAttachmentId: organization.logoAttachmentId ?? null,
         stripImageMetadata: organization.stripImageMetadata,
         nameManagedExternally: organization.externalOrgId !== null,
@@ -187,7 +191,7 @@ export const registerOrganizationRoutes = (
     )
   })
 
-  app.patch('/api/organizations/current', async (request, reply) => {
+  app.patch('/api/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -237,6 +241,7 @@ export const registerOrganizationRoutes = (
         !attachment ||
         !(await isRelinkableAttachment(prisma, attachment)) ||
         !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
           organizationId, teamId: selectedTeamIdOf(actorContext.tenant), userId,
         }))
       ) {
@@ -281,7 +286,7 @@ export const registerOrganizationRoutes = (
     const organization = await prisma.organization.update({
       where: { id: organizationId },
       data: {
-        ...(mirroredName !== undefined ? { name: mirroredName } : {}),
+        ...(!organizationBinding.externalOrgId && mirroredName !== undefined ? { name: mirroredName } : {}),
         ...(body.logoAttachmentId !== undefined ? { logoAttachmentId: body.logoAttachmentId } : {}),
         ...(body.stripImageMetadata !== undefined
           ? { stripImageMetadata: body.stripImageMetadata }
@@ -295,8 +300,8 @@ export const registerOrganizationRoutes = (
     return createApiResponse(
       OrganizationSummarySchema.parse({
         id: organization.id,
-        name: organization.name,
-        role: membership?.role ?? 'member',
+        ...await organizationLiveSummary(organization, actorContext.actionContext.uoaIdentity,
+          membership?.role ?? null, rosterDeps),
         logoAttachmentId: organization.logoAttachmentId ?? null,
         stripImageMetadata: organization.stripImageMetadata,
         nameManagedExternally: organization.externalOrgId !== null,

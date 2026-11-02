@@ -1,3 +1,5 @@
+import { consumeActorHumanAuthority } from '@nessie/runtime'
+import { listLiveTeamPeople } from '@nessie/team-admin'
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import {
   parseChannelId,
@@ -13,10 +15,11 @@ import {
   type ChannelAgent,
 } from './access.js'
 import { formatChannelScope } from './tool-output.js'
+import { channelReferenceProjectSelect } from '../channel-reference.js'
 
 type MessageDestinationContext = Pick<
   BuiltinToolRuntimeContext,
-  'actorContext' | 'prisma'
+  'actorContext' | 'prisma' | 'uoaAssuranceResolver'
 > & {
   channel: { organizationId: string; owningTeamId?: string | null }
   run: { threadId: string }
@@ -103,7 +106,7 @@ const resolveChannelAgents = async (
 }
 
 const resolveDmChannel = async (
-  prisma: PrismaClient,
+  context: MessageDestinationContext,
   input: {
     currentUserId: string
     organizationId: string
@@ -115,28 +118,20 @@ const resolveDmChannel = async (
     throw new Error('targetUserId must refer to another user.')
   }
 
-  const memberCount = await prisma.organizationMember.count({
-    where: {
-      organizationId: input.organizationId,
-      userId: { in: [input.currentUserId, input.targetUserId] },
-    },
-  })
-  if (memberCount < 2) {
-    throw new Error('Both users must belong to the organization.')
+  const { prisma } = context
+  const loadedAt = Date.now()
+  const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  const people = await listLiveTeamPeople(prisma, { organizationId: input.organizationId,
+    teamId: input.teamId, uoaIdentity: context.actorContext.actionContext.uoaIdentity },
+  { assuranceResolver: context.uoaAssuranceResolver })
+  if (!people.some(person => person.userId === input.currentUserId)
+    || !people.some(person => person.userId === input.targetUserId)) {
+    throw new Error('Both people must currently belong to the selected team.')
   }
-
-  const targetUser = await prisma.user.findUnique({
-    where: { id: input.targetUserId },
-    select: { displayName: true },
-  })
-  const team = await prisma.team.findUnique({
-    where: { id: input.teamId },
-    select: {
-      projectId: true,
-      project: { select: { organizationId: true } },
-    },
-  })
-  if (!team || team.project.organizationId !== input.organizationId) {
+  const team = await prisma.team.findUnique({ where: { id: input.teamId },
+    select: { projectId: true, project: { select: { organizationId: true } } } })
+  if (!organization || !team || team.project.organizationId !== input.organizationId) {
     throw new Error('Unable to resolve a team context for DM creation.')
   }
 
@@ -146,11 +141,28 @@ const resolveDmChannel = async (
     userIds: [input.currentUserId, input.targetUserId],
   })
 
-  try {
-    const channel = await prisma.channel.upsert({
+  const write = () => prisma.$transaction(async tx => {
+    if (Date.now() - loadedAt >= 30_000
+      || context.actorContext.tenant.organizationId !== input.organizationId
+      || resolveRunTeamId(context) !== input.teamId) {
+      throw new Error('Choose the recipient again using the current selected team.')
+    }
+    if (organization.externalOrgId) {
+      if ((await consumeActorHumanAuthority(tx, context.actorContext)).status !== 'allowed') {
+        throw new Error('The original author must authorize this direct message again.')
+      }
+    } else {
+      const current = await listLiveTeamPeople(tx as PrismaClient,
+        { organizationId: input.organizationId, teamId: input.teamId })
+      if (!current.some(person => person.userId === input.currentUserId)
+        || !current.some(person => person.userId === input.targetUserId)) {
+        throw new Error('Both people must currently belong to the selected team.')
+      }
+    }
+    return tx.channel.upsert({
       where: { dmKey },
       create: {
-        label: targetUser?.displayName ?? 'Direct Message',
+        label: 'Direct Message',
         type: 'dm',
         organizationId: input.organizationId,
         projectId: team.projectId,
@@ -168,48 +180,20 @@ const resolveDmChannel = async (
       select: {
         id: true,
         label: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        ...channelReferenceProjectSelect,
+        team: { select: { name: true } },
       },
     })
 
-    return {
-      channelId: channel.id,
-      channelLabel: channel.label,
-      channelScope: formatChannelScope(channel),
-    }
-  } catch (error) {
-    if (
-      error instanceof Error
-      && 'code' in error
-      && (error as { code?: string }).code === 'P2002'
-    ) {
-      const channel = await prisma.channel.findUniqueOrThrow({
-        where: { dmKey },
-        select: {
-          id: true,
-          label: true,
-          team: {
-            select: {
-              name: true,
-              project: { select: { name: true } },
-            },
-          },
-        },
-      })
-      return {
-        channelId: channel.id,
-        channelLabel: channel.label,
-        channelScope: formatChannelScope(channel),
-      }
-    }
-
-    throw error
+  })
+  let channel
+  try { channel = await write() }
+  catch (error) {
+    if (!(error instanceof Error) || !('code' in error) || error.code !== 'P2002') throw error
+    channel = await write()
   }
+  return { channelId: channel.id, channelLabel: channel.label, channelScope: formatChannelScope(channel) }
+
 }
 
 export const resolveMessageDestination = async (
@@ -248,7 +232,7 @@ export const resolveMessageDestination = async (
       throw new Error('Unable to resolve a team context for DM creation.')
     }
 
-    const dm = await resolveDmChannel(context.prisma, {
+    const dm = await resolveDmChannel(context, {
       currentUserId: userId,
       organizationId,
       targetUserId: input.targetUserId,
@@ -287,12 +271,8 @@ export const resolveMessageDestination = async (
         label: true,
         type: true,
         systemChannelType: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        ...channelReferenceProjectSelect,
+        team: { select: { name: true } },
       },
     })
 
@@ -337,12 +317,8 @@ export const resolveMessageDestination = async (
             label: true,
             type: true,
             systemChannelType: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
-              },
-            },
+            ...channelReferenceProjectSelect,
+            team: { select: { name: true } },
           },
         },
       },
@@ -384,12 +360,8 @@ export const resolveMessageDestination = async (
           label: true,
           type: true,
           systemChannelType: true,
-          team: {
-            select: {
-              name: true,
-              project: { select: { name: true } },
-            },
-          },
+          ...channelReferenceProjectSelect,
+          team: { select: { name: true } },
         },
       },
     },

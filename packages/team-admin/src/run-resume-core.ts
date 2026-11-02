@@ -1,8 +1,9 @@
+import { isPersonalGuestBookingPurpose, personalGuestBookingKind } from './personal-guest-booking.js'
 import { resumeOrdinaryRootPause } from './goal-budget.js'
 import { inheritRunContextFields } from './run-continuation-context.js'
 import { admitGoalResume } from './goal-resume.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { resolvePrivateTicketWorkAuthority, canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { privateTicketOwnerGrantForActor, type PrivateTicketOwnerGrant, resolvePrivateTicketWorkAuthority, canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import {
   AuthorizedActionContextSchema,
@@ -15,6 +16,7 @@ import {
   UserIdSchema,
   withActionContext,
   withDelegatedSystemDmIdentity,
+  restoreActorAuthorityReference,
   type AuthorizedActionContext,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
@@ -68,6 +70,8 @@ export const resumeSuspendedRun = async (
   input: {
     /** Extra fields merged onto the continuation's actor context (an approval proof). */
     actorContextExtra?: Record<string, unknown>
+    /** Prepared from the work record original source outside this transaction. */
+    ownerGrant?: PrivateTicketOwnerGrant
     /** The decision a DeepCRM approval continuation re-issues its parked call with. */
     deepCrmContinuation?: RunExecuteJobPayload['deepCrmContinuation']
     /**
@@ -120,6 +124,9 @@ export const resumeSuspendedRun = async (
   const run = await tx.run.findFirst({
     select: {
       goalOwnerKind: true, goalOwnerId: true, goalRevision: true, goalBudgetRootRunId: true,
+      personalInferenceSnapshot: true,
+      authorizationOrigin: true,
+      authorityCapturePending: true,
       agentId: true,
       ticketWorkId: true,
       triggerId: true,
@@ -148,17 +155,28 @@ export const resumeSuspendedRun = async (
       thread: {
         select: {
           channelId: true,
-          channel: { select: { systemChannelType: true } },
+          channel: { select: { systemChannelType: true, organization: { select: { externalOrgId: true } } } },
         },
       },
       threadId: true,
       triggerMessageId: true,
     },
-    where: { id: input.runId },
+    where: { id: input.runId, thread: { channel: { organizationId: input.organizationId } } },
   })
   if (!run || !run.triggerMessageId || run.triggerMessageId !== input.triggerMessageId) {
     throw new ResumeRollback('invalid_resume_state')
   }
+  const original = AuthorizedActionContextSchema.safeParse(run.authorizationOrigin)
+  if (run.thread.channel.organization.externalOrgId && (run.authorityCapturePending || !original.success)) {
+    throw new ResumeRollback('invalid_resume_state')
+  }
+  const originalHumanId = original.success ? original.data.actionContext.effectiveUserId
+    ?? (original.data.actor.actorType === 'user' ? original.data.actor.actorId : undefined) : undefined
+  if (run.principalUserId && originalHumanId && run.principalUserId !== originalHumanId) {
+    throw new ResumeRollback('invalid_resume_state')
+  }
+  const resumeActor = original.success
+    ? restoreActorAuthorityReference(input.resumeActorContext, original.data) : input.resumeActorContext
   if (run.ticketWorkId) {
     const agent = await tx.agent.findUnique({ where: { id: run.agentId }, select: { visibility: true } })
     if (agent?.visibility === 'private') {
@@ -167,7 +185,7 @@ export const resumeSuspendedRun = async (
       if (!work || !await resolvePrivateTicketWorkAuthority(tx, {
         organizationId: work.organizationId, agentId: run.agentId, runId: input.runId,
         threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: work.taskId, mode: 'resume',
-      })) throw new ResumeRollback('invalid_resume_state')
+      }, { ownerGrant: input.ownerGrant ?? privateTicketOwnerGrantForActor(input.resumeActorContext) })) throw new ResumeRollback('invalid_resume_state')
     }
   }
   let goalBinding
@@ -253,6 +271,9 @@ export const resumeSuspendedRun = async (
     where: { consumedByRunId: null, id: checkpoint.id },
   })
   if (claimed.count !== 1) throw new ResumeRollback('already_resumed')
+  await transferPersonalSmsRunBinding(tx, { organizationId: input.organizationId,
+    purpose: input.resumeActorContext.actionContext.purpose, agentId: run.agentId,
+    threadId: run.threadId, runId: input.runId, continuationId: continuation.id })
   // Transfer the owner atomically with the continuation. Expired sessions stay
   // on the parked run for the reaper to capture and release; they cannot be driven.
   await tx.cloudBrowserSession.updateMany({
@@ -309,7 +330,7 @@ export const resumeSuspendedRun = async (
   // last, a PA presence's continuation would be attributed to whoever pressed.
   const actorContext = AuthorizedActionContextSchema.parse({
     ...withActionContext(
-      withDelegatedSystemDmIdentity(input.resumeActorContext, {
+      withDelegatedSystemDmIdentity(resumeActor, {
         systemChannelType: run.thread.channel.systemChannelType,
       }),
       {
@@ -403,4 +424,25 @@ export const resumeGoalPausedHelpers = async (prisma: PrismaClient, input: {
     }
   }
   return result
+}
+
+
+/** Called only inside the canonical one-use checkpoint transaction. */
+export const transferPersonalSmsRunBinding = async (tx: Prisma.TransactionClient, input: {
+  organizationId: string; purpose?: string; agentId: string; threadId: string
+  runId: string; continuationId: string
+}): Promise<void> => {
+  if (input.purpose !== 'personal_sms.owner' && !isPersonalGuestBookingPurpose(input.purpose)) return
+  const operation = await tx.smsOperation.findFirst({ where: {
+    organizationId: input.organizationId,
+    kind: input.purpose === 'personal_sms.owner' ? 'personal_inference' : personalGuestBookingKind(input.purpose),
+    input: { path: ['runId'], equals: input.runId },
+  } })
+  const binding = operation?.input as Record<string, Prisma.InputJsonValue> | undefined
+  if (!operation || !binding || binding.agentId !== input.agentId || binding.threadId !== input.threadId) {
+    throw new ResumeRollback('invalid_resume_state')
+  }
+  await tx.smsOperation.update({ where: { id: operation.id }, data: {
+    input: { ...binding, rootRunId: binding.rootRunId ?? input.runId, runId: input.continuationId },
+  } })
 }

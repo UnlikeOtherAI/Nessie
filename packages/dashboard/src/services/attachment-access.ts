@@ -1,11 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
+import { canReadAgentMailbox, canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
   type LiveEntitlements } from '@nessie/runtime'
-import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import {
   buildDisclosureReadableThreadWhere,
   channelInTeamWhere,
-  isAgentVisibleToUser,
   isTaskAccessibleToUser,
   resolveOrganizationAdministrationAccess,
 } from '@nessie/team-admin'
@@ -76,6 +75,7 @@ export const canAccessMessageAttachment = async (
     userId: string
     /** Fresh server proof for an internally pinned preview reader; never tool arguments. */
     liveEntitlements?: LiveEntitlements
+    sourceActor?: AuthorizedActionContext
     uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<boolean> => {
@@ -92,6 +92,7 @@ export const canAccessMessageAttachment = async (
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
+            { systemChannelType: 'agent_email', agentMailbox: { isNot: null } },
           ],
         },
       },
@@ -99,9 +100,14 @@ export const canAccessMessageAttachment = async (
     select: { id: true, agentId: true,
       basisScopes: { select: { scopeType: true, scopeId: true } },
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-      thread: { select: { channel: { select: { id: true, dashboardId: true } } } } },
+      thread: { select: { channel: { select: { id: true, dashboardId: true,
+        systemChannelType: true, agentMailbox: { select: { id: true } } } },
+      emailConversation: { select: { id: true } } } } },
   })
   if (!message) return false
+  const mailbox = message.thread.channel.agentMailbox
+  const mailThread = message.thread.channel.systemChannelType === 'agent_email' || message.thread.emailConversation
+  if (mailbox && mailThread && !await canReadAgentMailbox(prisma, { ...input, mailboxId: mailbox.id })) return false
   if (message.basisScopes.length > 0 && !await canUserReadDisclosureBasis(prisma, {
     agentId: message.agentId, basis: message.basisScopes, channelId: message.thread.channel.id,
     disclosureSources: message.disclosureSources, messageId: message.id,
@@ -137,24 +143,21 @@ export const canAccessEmailAttachment = async (
     organizationId: string
     teamId: string
     userId: string
+    sourceActor?: AuthorizedActionContext
+    uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<boolean> => {
   const email = await prisma.emailMessage.findFirst({
     where: {
       id: input.emailMessageId,
+      deletedAt: null,
       mailbox: { retiredAt: null },
       organizationId: input.organizationId,
     },
-    select: { mailbox: { select: { agentId: true, agent: { select: { teamId: true } } } } },
+    select: { mailboxId: true },
   })
-  if (!email?.mailbox || email.mailbox.agent.teamId !== input.teamId) return false
-  // A saved mailbox file stays within the reader’s selected team.
-  return isAgentVisibleToUser(prisma, {
-    agentId: email.mailbox.agentId,
-    organizationId: input.organizationId,
-    teamId: email.mailbox.agent.teamId,
-    userId: input.userId,
-  })
+  if (!email) return false
+  return canReadAgentMailbox(prisma, { ...input, mailboxId: email.mailboxId })
 }
 
 /**
@@ -294,6 +297,7 @@ export const canAccessAttachment = async (
     /** The request's UOA assertion, for the disclosure checks; absent without an IdP. */
     /** Fresh server proof for an internally pinned preview reader; never tool arguments. */
     liveEntitlements?: LiveEntitlements
+    sourceActor?: AuthorizedActionContext
     uoaIdentity?: UoaSessionIdentity
     /** The team roles UOA returned at the request's admission; a Clients file needs them when bound. */
     uoaTeamRoles?: Record<string, string>
@@ -368,6 +372,7 @@ export const canAccessAttachment = async (
   if (attachment.emailMessageId) {
     return canAccessEmailAttachment(prisma, {
       emailMessageId: attachment.emailMessageId,
+      uoaIdentity: input.uoaIdentity,
       teamId: input.teamId,
       organizationId: input.organizationId,
       userId: input.userId,

@@ -1,0 +1,47 @@
+import type { Prisma } from '@prisma/client'
+import { approvalInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+
+/**
+ * Which approvals an actor may see. An approval carries a free-text `reason`,
+ * a `context` blob and the originating channel/task ids, so org scope alone
+ * leaks private-channel activity — and the task ids it exposes are usable
+ * against other endpoints. A named approver is a stricter disclosure boundary:
+ * only that person may read the request, including its reason and context.
+ * Unpinned approvals remain visible to owners and to their ordinary audience.
+ */
+export const approvalVisibilityWhere = (
+  actorContext: AuthorizedActionContext,
+): Prisma.ApprovalRequestWhereInput => {
+  const userId = actorContext.actor.actorId
+  const ordinaryVisibility: Prisma.ApprovalRequestWhereInput =
+    isAdminActor(actorContext)
+      ? {}
+      : {
+          OR: [
+            { requesterId: userId },
+            {
+              channel: {
+                OR: [
+                  { visibility: 'public' },
+                  { members: { some: { userId } } },
+                ],
+              },
+            },
+          ],
+        }
+  return {
+    AND: [
+      // The team first, for every arm below and for an owner too: a request
+      // raised in another team's channel is not listed or resolvable here.
+      approvalInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
+      {
+        OR: [
+          { requiredApproverUserId: userId },
+          { AND: [{ requiredApproverUserId: null }, ordinaryVisibility] },
+        ],
+      },
+    ],
+  }
+}
+

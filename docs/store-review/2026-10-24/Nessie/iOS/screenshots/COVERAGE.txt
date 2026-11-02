@@ -1,0 +1,5 @@
+Nessie — iOS
+
+iOS 0.1.3 (24) and macOS 0.1.3 (2) were submitted for external beta review. No fresh native Apple screenshot journey, orientations or Duo check is included. The dedicated support review account remains unverified.
+
+A web reference is not evidence of a native platform run. Original image dimensions are retained.

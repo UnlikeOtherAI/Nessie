@@ -1,4 +1,5 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+import { DOCUMENT_READ_CONTROL_DESCRIPTION, DOCUMENT_READ_CONTROL_PROPERTIES } from './builtin-document-controls.js'
 
 // Read-only knowledge-base discovery tools shared by every agent (not gated
 // behind personalAssistantOnly): search, read a single page's full content,
@@ -17,6 +18,7 @@ export const KB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
     type: 'object',
     properties: {
       query: { type: 'string', description: 'The search query' },
+      publishedOnly: { type: 'boolean', description: 'Search published versions without consuming pending draft metadata.' },
       spaceId: {
         type: 'string',
         description: 'Optional knowledge-base space id to scope the search to',
@@ -48,11 +50,16 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'KB Page Read',
   description:
     "Read a knowledge page's text. The result pins a versionId and returns a "
-    + 'nextOffset when more text remains; pass both back to continue without mixing revisions.',
+    + 'nextOffset when more text remains; pass both back to continue without mixing revisions. '
+    + 'Publication retains source restrictions. A person can review and share the exact published body '
+    + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.'
+    + DOCUMENT_READ_CONTROL_DESCRIPTION,
   parameters: {
     type: 'object',
     properties: {
       pageId: { type: 'string', description: 'Knowledge-base page id' },
+      ...DOCUMENT_READ_CONTROL_PROPERTIES,
+      publishedOnly: { type: 'boolean', description: 'Read only the published version and its caption, without draft metadata.' },
       versionId: {
         type: 'string',
         description: 'Exact version to continue reading; omit on the first call',
@@ -106,6 +113,7 @@ export const KB_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
   parameters: {
     type: 'object',
     properties: {
+      publishedOnly: { type: 'boolean', description: 'List published documents only; omit pending drafts and their metadata.' },
       spaceId: {
         type: 'string',
         description:
@@ -129,11 +137,14 @@ export const KB_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const KB_DRAFT_WRITE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_draft_write',
   category: 'knowledge',
-  summary: 'Create a rich-text page draft or a new draft version for review.',
+  summary: 'Amend an existing rich-text page with a draft version, or create a new page.',
   label: 'KB Draft Write',
   description:
-    'Create a knowledge page or add a new draft version to an existing page. ' +
-    'Drafts only — a human reviews and publishes.',
+    'Amend an existing rich-text knowledge page (kind=document) by supplying its pageId and complete revised HTML body. '
+    + 'Read the existing page first and preserve its identity; this appends a draft version, even when it is published. '
+    + 'For a project amendment, pass its publishedVersionId as baseVersionId and write only the revised body; '
+    + 'this preserves other pending drafts without inheriting their unread content. '
+    + 'Omit pageId only to create a new page. Drafts only — a human reviews and publishes.',
   parameters: {
     type: 'object',
     properties: {
@@ -145,6 +156,10 @@ export const KB_DRAFT_WRITE_TOOL_DEFINITION: BuiltinToolDefinition = {
         type: 'string',
         description:
           'Existing page id — when set, adds a new draft version to this page instead of creating a new one',
+      },
+      baseVersionId: {
+        type: 'string',
+        description: 'Current publishedVersionId to amend. Requires pageId; body only, no title/summary/labels edits.',
       },
       title: { type: 'string', description: 'Page title (required when creating a new page)' },
       body: { type: 'string', description: 'Draft body as an HTML string' },
@@ -193,7 +208,8 @@ export const KB_DOCUMENT_COMPOSE_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Live-write a complete markdown document as a new knowledge-base file.',
   label: 'KB Document Compose',
   description:
-    'Write a complete markdown document and save it as a .md file in the knowledge base. '
+    'Create a new Markdown document as a .md file in the knowledge base. This does not amend an existing page. '
+    + 'For an existing rich-text page (kind=document), use kb_draft_write with its pageId if that tool is enabled. '
     + 'Agree the destination with the person first (use kb_list to resolve names to ids). '
     + 'The person watches the document appear live as you write it, so put the finished '
     + 'document in `markdown` with no preamble, commentary, or wrapper fences.',
@@ -319,6 +335,10 @@ export const KB_PUBLISH_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
     properties: {
       pageId: { type: 'string', description: 'Knowledge-base page id' },
       reason: { type: 'string', description: 'Optional short justification shown to the reviewer' },
+      publishedOnly: {
+        type: 'boolean',
+        description: 'Review a published-base amendment without consuming unrelated private page metadata or history.',
+      },
     },
     required: ['pageId'],
   },

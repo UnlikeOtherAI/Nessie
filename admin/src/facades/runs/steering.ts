@@ -19,9 +19,6 @@ export type RunSteeringInputView = {
   id: string
   runId: string
   state: 'waiting' | 'taken' | 'dropped'
-  // Absent from a server predating the durable chat receipt.
-  sentToChatAt?: string | null
-  sentMessageId?: string | null
 }
 
 /** The log with this input in it: a repeat of an id replaces its row where it stands. */

@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePagedList } from '../pagination/usePagedList'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AgentMemoryDetailSchema,
   AgentMemoryEditResultSchema,
@@ -62,19 +63,11 @@ export const useAgentMemories = (
   agentId: string, scope: AgentMemoryScope, query: string, enabled: boolean,
   store: 'local' | 'remember' = 'remember',
 ) => {
-  const client = useApiClient()
-  return useInfiniteQuery<AgentMemoryList>({
-    enabled,
-    getNextPageParam: (last) => last.nextOffset ?? undefined,
-    initialPageParam: 0,
-    placeholderData: undefined,
-    queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ scope, store })
-      if (query) params.set('query', query)
-      if (typeof pageParam === 'number' && pageParam > 0) params.set('offset', String(pageParam))
-      return client.get(`${agentPath(agentId)}/memories?${params.toString()}`, AgentMemoryListSchema)
-    },
-    queryKey: memoryKeys.list(agentId, scope, query, store),
+  return usePagedList<AgentMemoryList['records'][number], AgentMemoryList>({
+    backward: 'trail', enabled, path: `${agentPath(agentId)}/memories`, schema: AgentMemoryListSchema,
+    queryKey: memoryKeys.list(agentId, scope, query, store), items: (data) => data.records,
+    params: { scope, store, query }, paramPrefix: store === 'local' ? 'saved-' : 'learned-',
+    scope: `${agentId}:${scope}:${query}`, preferenceKey: store === 'local' ? 'agent-saved-preferences' : 'agent-learned-memories',
   })
 }
 

@@ -23,6 +23,31 @@
     "autoRedirect": "Automatische Weiterleitung",
     "detailsGroup": "Kontodetails"
   },
+  "telephone": {
+    "title": "Telefonnummer",
+    "number": "Nummer",
+    "numberRequired": "Geben Sie eine Telefonnummer ein.",
+    "numberInvalid": "Geben Sie eine gültige internationale Nummer mit Vorwahl ein.",
+    "verified": "Verifiziert",
+    "pending": "Verifizierung ausstehend",
+    "pendingHint": "Ihre bisherige verifizierte Nummer bleibt aktiv, bis Sie diese Nummer verifizieren.",
+    "change": "Nummer ändern",
+    "add": "Nummer hinzufügen",
+    "save": "Nummer speichern",
+    "colleagueVisibility": "Für Kollegen sichtbar",
+    "verification": "Verifizierung",
+    "verifyButton": "Meine Nummer verifizieren",
+    "noSender": "Zur Verifizierung braucht dieses Team eine SMS-Nummer im selben Land.",
+    "code": "Sechsstelliger Code",
+    "codeInvalid": "Geben Sie den sechsstelligen Bestätigungscode ein.",
+    "confirm": "Code bestätigen",
+    "loadFailed": "Ihre Telefonnummer konnte nicht geladen werden.",
+    "saveFailed": "Nummer konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "sendFailed": "Code konnte nicht per SMS gesendet werden. Versuchen Sie es erneut.",
+    "visibilityFailed": "Sichtbarkeit der Nummer konnte nicht geändert werden. Versuchen Sie es erneut.",
+    "removeFailed": "Nummer konnte nicht entfernt werden. Versuchen Sie es erneut.",
+    "codeRejected": "Der Code konnte nicht verifiziert werden. Prüfen Sie ihn oder fordern Sie einen neuen an."
+  },
   "avatar": {
     "saveFailed": "Foto konnte nicht gespeichert werden",
     "removeFailed": "Foto konnte nicht entfernt werden",
@@ -263,6 +288,7 @@
     "planDescription": "Dein Status wird zur geplanten Zeit automatisch aktiviert.",
     "timezone": "Zeitzone",
     "chooseDays": "Wähle mindestens einen Tag aus.",
+    "dateRequired": "Geben Sie dieses Datum ein.",
     "partialScheduleFailure": "{{created}} von {{total}} Tagen hinzugefügt. Die übrigen Tage konnten nicht gespeichert werden: {{error}}",
     "removePlan": "Zeitplan entfernen",
     "removeScheduleFailed": "Zeitplan konnte nicht entfernt werden.",
@@ -285,6 +311,7 @@
     "icon": "Symbol",
     "newStatusIcon": "Symbol für neuen Status",
     "label": "Bezeichnung",
+    "labelRequired": "Geben Sie einen Statusnamen ein.",
     "labelPlaceholder": "z. B. Konzentriert",
     "adding": "Wird hinzugefügt…",
     "addStatus": "Status hinzufügen",
@@ -340,7 +367,6 @@
     "responseAgentDescription": "Verwende diese Anweisungen, wenn dich während dieses Status jemand kontaktiert.",
     "agentInstructions": "Agentenanweisungen",
     "agentInstructionsPlaceholder": "Agentenanweisungen",
-    "saveStatus": "Status speichern",
     "deleteConfirmation": "Dadurch werden auch Zeitpläne und Kontaktregeln entfernt.",
     "deleteConfirmationTitle": "„{{label}}“ löschen?",
     "deleteSchedulesConfirmation": "Dadurch werden auch die Zeitpläne entfernt."
@@ -352,14 +378,12 @@
     "teams": "Teams",
     "name": "Name",
     "teamName": "Teamname",
-    "renameHelp": "Dieser Name gehört zu deinem Team in UnlikeOtherAI. Beim Speichern wird er dort umbenannt und in allen anderen UnlikeOtherAI-Produkten aktualisiert.",
+    "renameHelp": "Dieser Name gehört zu deinem Team in UnlikeOtherAI. Wenn du ihn hier änderst, wird er dort umbenannt und in allen anderen UnlikeOtherAI-Produkten aktualisiert.",
     "renameInactiveHelp": "Dieser Name gehört zu deinem Team in UnlikeOtherAI. Änderungen sind nur direkt im Team möglich. Wechsle zu diesem Team, um es umzubenennen.",
-    "addressHelp": "Dies ist die Adresse deines Teams. Wenn du sie änderst, ändert sich die Webadresse; die alte funktioniert danach nicht mehr — {{slug}}.{{domain}}.",
+    "addressHelp": "Dies ist die Adresse deines Teams. Wenn du sie änderst, ändert sich die Webadresse; die alte funktioniert danach nicht mehr — {{domain}}/{{slug}}.",
     "address": "Teamadresse",
     "addressPlaceholder": "team-adresse",
     "saveFailed": "Team konnte nicht gespeichert werden.",
-    "saved": "Team gespeichert.",
-    "save": "Speichern",
     "avatarTypeError": "Wähle ein PNG-, JPEG- oder WebP-Bild aus.",
     "avatarSizeError": "Das Bild muss kleiner als 1 MB sein.",
     "avatarUpdated": "Team-Avatar aktualisiert.",
@@ -411,7 +435,11 @@
       "lockedKeys_many": "{{count}} Schlüssel auf höherer Ebene gesperrt",
       "ownKeys_few": "{{count}} Schlüssel für dieses Team verfügbar",
       "ownKeys_many": "{{count}} Schlüssel für dieses Team verfügbar"
-    }
+    },
+    "inOrganization": "einem Team in {{organization}}",
+    "inOrganizationTitle": "Ein Team in {{organization}}",
+    "addressChange": "{{current}} funktioniert dann nicht mehr; das Team ist unter {{next}} erreichbar.",
+    "changeAddress": "Adresse ändern"
   },
   "organization": {
     "settingsSections": "Einstellungsbereiche der Organisation",
@@ -419,10 +447,8 @@
     "organisation": "Organisation",
     "name": "Name",
     "organisationName": "Organisationsname",
-    "managedNameHelp": "Dieser Name gehört zu deiner UnlikeOtherAI-Organisation. Beim Speichern wird er dort umbenannt und auf dem Anmeldebildschirm sowie in allen anderen UnlikeOtherAI-Produkten aktualisiert.",
+    "managedNameHelp": "Dieser Name gehört zu deiner UnlikeOtherAI-Organisation. Wenn du ihn hier änderst, wird er dort umbenannt und auf dem Anmeldebildschirm sowie in allen anderen UnlikeOtherAI-Produkten aktualisiert.",
     "nameSaveFailed": "Organisationsname konnte nicht gespeichert werden.",
-    "nameSaved": "Organisationsname gespeichert.",
-    "saveName": "Name speichern",
     "logo": "Logo",
     "logoSaved": "Logo gespeichert.",
     "logoSaveFailed": "Logo konnte nicht gespeichert werden",
@@ -436,14 +462,11 @@
     "logoCropDescription": "Zum Neupositionieren ziehen, zum Zoomen scrollen oder den Regler verwenden. Der Rahmen wird zum Logo.",
     "saveLogo": "Logo speichern",
     "editLogo": "Logo bearbeiten",
-    "themeSaved": "Design gespeichert. Es ist jetzt die Vorgabe für alle in {{organization}}, die kein eigenes gewählt haben.",
     "themeSaveFailed": "Design konnte nicht gespeichert werden.",
-    "themeRemoved": "Design entfernt.",
     "themeRemoveFailed": "Design konnte nicht entfernt werden.",
-    "saveTheme": "Design speichern",
     "removeTheme": "Design entfernen",
     "themeDescription": "Die eigenen Farben der Organisation {{organization}} stehen allen als Design zur Verfügung und werden verwendet, wenn keine eigene Wahl getroffen wurde. Alle Designs, einschliesslich hoher Kontrast, bleiben verfügbar.",
-    "noTheme": "Noch kein Design. Beginne mit den Farben unten und ersetze den Akzent durch deine Markenfarbe.",
+    "noTheme": "Noch kein Design. Wenn du unten eine Farbe änderst, entsteht eines – ersetze zuerst den Akzent durch deine Markenfarbe.",
     "appearanceHelp": "Legt fest, ob Text dunkel auf hell oder hell auf dunkel erscheint. Hintergrund und Seitenleiste müssen dazu passen.",
     "light": "Hell",
     "dark": "Dunkel",
@@ -454,8 +477,7 @@
     "sidebar": "Seitenleiste",
     "sidebarHelp": "Die Navigationsspalte. Wird aus dem Akzent abgeleitet, sofern du nichts festlegst.",
     "deriveSidebar": "Aus Akzent ableiten",
-    "resetToSaved": "Gespeichertes zurücksetzen",
-    "previewNotice": "Du siehst den Entwurf. Beim Verlassen der Seite wird dein eigenes Design wiederhergestellt. Wähle {{organization}} unter Konto → Darstellung, um es beizubehalten.",
+    "previewNotice": "Du siehst das Design von {{organization}}. Beim Verlassen der Seite wird dein eigenes wiederhergestellt. Wähle {{organization}} unter Konto → Darstellung, um es beizubehalten.",
     "removeThemeConfirmation": "Für alle ohne eigenes Design gilt wieder Sandstein. Personen mit dem Design {{organization}} sehen Sandstein, bis erneut ein Design gespeichert wurde.",
     "removeThemeTitle": "Organisationsdesign entfernen?",
     "calls": "Anrufe",
@@ -545,6 +567,7 @@
     "revokeSessionBody": "„{{name}}“ wird sofort abgemeldet.",
     "signOutDeviceTitle": "Dieses Gerät abmelden?",
     "reenterNewPassword": "Gib dein neues Passwort noch einmal ein",
+    "passwordRequired": "Geben Sie Ihr aktuelles Passwort ein.",
     "yourSettings": "Deine Einstellungen",
     "sections": "Sicherheitsbereiche",
     "programs": "Als Personen angemeldete Programme"
@@ -556,8 +579,12 @@
     "keyHelp": "Großbuchstaben, Zahlen und Unterstriche. Integrationen verwenden den Schlüssel zum Abrufen des Werts.",
     "keyPlaceholder": "API_KEY",
     "secretKey": "Geheimnisschlüssel",
+    "keyRequired": "Geben Sie einen Schlüsselnamen ein.",
+    "keyInvalid": "Verwenden Sie Großbuchstaben, Zahlen und Unterstriche; der Name muss mit einem Buchstaben beginnen.",
     "value": "Wert",
+    "valueRequired": "Geben Sie einen Wert ein.",
     "chooseProject": "Projekt auswählen…",
+    "projectRequired": "Wählen Sie ein Projekt aus.",
     "lockLabel": "Überschreiben verhindern",
     "lockCopy": "Wenn aktiviert, können gleichnamige Schlüssel auf spezifischeren Ebenen diesen Schlüssel nicht überschreiben.",
     "scopes": {
@@ -657,7 +684,11 @@
       "boardsWrite": "Boards lesen und ändern",
       "documentsRead": "Dokumente lesen",
       "documentsWrite": "Dokumententwürfe erstellen",
-      "separator": ", "
+      "clientsRead": "Klienten lesen",
+      "clientsWrite": "In Klienten arbeiten",
+      "clientsSend": "Kunden schreiben",
+      "separator": ", ",
+      "websiteTools": "Website-Werkzeuge"
     },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
@@ -690,6 +721,13 @@
     "wantsToWorkUntil": " möchte bis {{date}} für Sie arbeiten.",
     "ableTo": "Folgendes kann er",
     "verifyClient": "Erlauben Sie dies nur, wenn Sie gerade ein Tool ausgeführt haben, das diesen Code ausgegeben hat. Der Name oben stammt vom Tool und wird nicht überprüft.",
+    "authorizeTitle": "Programm verbinden",
+    "authorizeDescription": "Ein Programm möchte in Nessie in Ihrem Namen arbeiten. Es erreicht nur, was Sie erreichen, und Sie können es hier jederzeit trennen.",
+    "verifyRedirect": "Erlauben Sie dies nur, wenn Sie Nessie gerade auf {{host}} verbunden haben. Danach kehren Sie dorthin zurück.",
+    "worksInTeam": "Konto: {{name}} · Team: {{team}}",
+    "invalidAuthorization": "Diese Verbindungsanfrage ist abgelaufen oder wurde bereits beantwortet. Kehren Sie zum Programm zurück und verbinden Sie Nessie erneut.",
+    "returning": "Sie werden zu {{host}} zurückgeleitet…",
+    "connecting": "Wird verbunden…",
     "done": "Fertig",
     "dontAllow": "Nicht erlauben",
     "pairing": "Wird gekoppelt…",
@@ -717,6 +755,22 @@
       "documents_write": {
         "label": "Dokumententwürfe erstellen",
         "detail": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist weiterhin Ihre Freigabe erforderlich. Der Agent kann sie anfragen, aber nicht selbst veröffentlichen."
+      },
+      "clients_read": {
+        "label": "Klienten lesen",
+        "detail": "Die Kundengespräche, Kontakte, Kontaktlisten, Newsletter und Formulareinsendungen sehen, die Sie sehen."
+      },
+      "clients_write": {
+        "label": "In Klienten arbeiten",
+        "detail": "Notizen hinzufügen, Gespräche übernehmen, zuweisen und abschließen, Kontaktlisten pflegen und Newsletter vorbereiten. Jeden Newsletter versendet weiterhin ein Mensch."
+      },
+      "clients_send": {
+        "label": "Kunden schreiben",
+        "detail": "Kunden in Ihrem Namen antworten und Gespräche per E-Mail oder SMS beginnen. Kunden erhalten diese Nachrichten. Aus, bis Sie es einschalten."
+      },
+      "website_tools": {
+        "label": "Website-Werkzeuge verwenden",
+        "detail": "Registrierte Websites über gehostete Browser lesen und bedienen, die Sie steuern dürfen. Seitenaktionen können Website-Daten ändern oder löschen. Dies gewährt weder einen Browser noch eine Anmeldung."
       }
     },
     "revokedAt": "widerrufen {{date}}",
@@ -728,7 +782,17 @@
     "orgListTitle": "Für die Organisation gekoppelte Agenten",
     "userListTitle": "Deine gekoppelten Agenten",
     "emptyOrganization": "In dieser Organisation sind keine Agenten gekoppelt.",
-    "program": "Gekoppelter Agent"
+    "program": "Gekoppelter Agent",
+    "teamsTitle": "Teams",
+    "currentTeam": "Das Team, in dem Sie gerade sind",
+    "teamsDetail": "Es arbeitet jeweils in einem Team und überträgt nie etwas zwischen ihnen. Beim Hinzufügen eines Teams wechseln Sie kurz hinein.",
+    "addingTeams": "{{client}} wird zu Ihren weiteren Teams hinzugefügt",
+    "teamAdded": "hinzugefügt",
+    "teamWaiting": "ausstehend",
+    "openingTeam": "{{team}} wird geöffnet…",
+    "teamBlocked": "{{team}} ließ sich nicht öffnen, ohne sich dort erneut anzumelden.",
+    "continueWithout": "Ohne {{team}} fortfahren",
+    "cancelConnecting": "Abbrechen"
   },
   "settingsGate": {
     "lockedAt": "Diese Einstellung wurde auf der Ebene {{scope}} festgelegt und kann hier nicht geändert werden.",
@@ -758,16 +822,19 @@
     "clientEmail": "Client-E-Mail",
     "updated": "Aktualisiert",
     "serviceAccount": "Dienstkonto-JSON",
+    "fileRequired": "Wählen Sie die Datei mit den Anmeldedaten aus.",
     "save": "Speichern",
     "validate": "Konto prüfen",
     "removeFcmBody": "Push-Benachrichtigungen über Google werden bis zum Upload eines neuen Dienstkontos angehalten.",
     "removeFcmTitle": "FCM-Anmeldedaten entfernen?",
     "keyId": "Key-ID",
     "teamId": "Team-ID",
+    "teamIdRequired": "Geben Sie die Team-ID ein.",
     "topic": "Topic",
     "environment": "Umgebung",
     "signingKey": "Signaturschlüssel (.p8)",
     "bundleId": "Bundle-ID (Topic)",
+    "bundleIdRequired": "Geben Sie die Bundle-ID ein.",
     "environments": {
       "production": "Produktion",
       "sandbox": "Sandbox"
@@ -828,10 +895,9 @@
       }
     },
     "invite": {
-      "chooseTeam": "Wählen Sie mindestens ein Team aus.",
-      "partialFailure": "Eingeladen zu {{invited}}, aber nicht zu {{failed}}. Senden Sie erneut, um es nochmals zu versuchen.",
       "teamDescription": "Fügen Sie jemanden aus Ihrer Organisation hinzu oder laden Sie eine neue Person per E-Mail ein.",
-      "organizationDescription": "Laden Sie jemanden per E-Mail ein und wählen Sie die Teams aus, denen die Person beitritt.",
+      "organizationDescription": "Lade jemanden per E-Mail in das Team {{team}} ein.",
+      "teamFailure": "Die Einladung in dieses Team konnte nicht gesendet werden. Versuche es erneut.",
       "title": "Personen einladen",
       "manyPeople": "Sie möchten viele Personen aus einem Unternehmen hinzufügen?",
       "setupAutomatic": "Automatischen Teamzugriff einrichten",
@@ -847,14 +913,9 @@
       "searchFailed": "Mitglieder konnten nicht gesucht werden.",
       "searching": "Mitglieder werden gesucht…",
       "newMember": "Das neue Mitglied",
-      "teams": "Teams",
-      "selected": "{{count}} ausgewählt",
-      "deselectAll": "Alle abwählen",
-      "selectAll": "Alle auswählen",
-      "noTeams": "Es gibt keine Teams, zu denen Sie Personen einladen können.",
-      "teamsLoadFailed": "Teams konnten nicht geladen werden.",
-      "loadingTeams": "Teams werden geladen…",
       "email": "E-Mail",
+      "emailRequired": "Geben Sie eine E-Mail-Adresse ein.",
+      "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
       "nameOptional": "Name (optional)",
       "sending": "Wird gesendet…",
       "send": "Einladung senden"
@@ -899,10 +960,10 @@
       "localOllamaHint": "Die Local-Ollama-Richtlinie kann erst nach der ersten Nessie-Anmeldung festgelegt werden. Bis dahin gilt die Richtlinie des Teams.",
       "reactivateInOrganization": "In der Organisation reaktivieren",
       "deactivateInOrganization": "In der Organisation deaktivieren",
-      "saveChanges": "Änderungen speichern",
       "removeBody": "Die Person verliert den Zugriff auf dieses Team. Andere Teams sind nicht betroffen.",
       "deactivateBody": "Die Person kann kein Team Ihrer Organisation nutzen, bis Sie sie reaktivieren.",
-      "reactivateBody": "Die Person kann Ihre Organisation wieder nutzen."
+      "reactivateBody": "Die Person kann Ihre Organisation wieder nutzen.",
+      "close": "Schließen"
     },
     "roles": {
       "admin": "Admin",
@@ -1035,6 +1096,7 @@
     "domainHelp": "Nur eine Domain, die Ihre Organisation kontrolliert. Private E-Mail-Anbieter sind nicht zulässig, und jede Subdomain wird einzeln bestätigt.",
     "addDomainTitle": "Domain hinzufügen",
     "emailDomain": "E-Mail-Domain",
+    "domainRequired": "Geben Sie eine E-Mail-Domain ein.",
     "adding": "Wird hinzugefügt…",
     "domains": "Domains",
     "noDomains": "Noch keine Domains",
@@ -1055,6 +1117,8 @@
     "addMember": "Mitglied hinzufügen",
     "displayName": "Anzeigename",
     "email": "E-Mail",
+    "emailRequired": "Geben Sie eine E-Mail-Adresse ein.",
+    "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
     "password": "Passwort",
     "role": "Rolle",
     "cancel": "Abbrechen",
@@ -1107,5 +1171,49 @@
     "body": "{{name}} wird Eigentümer der Organisation. Sie werden Administrator und behalten dieselben Verwaltungsrechte.",
     "confirm": "Eigentum übertragen",
     "failed": "Das Eigentum konnte nicht übertragen werden. Laden Sie die Seite neu und versuchen Sie es erneut."
+  },
+  "sso": {
+    "title": "Einmalanmeldung",
+    "organization": "Für {{name}}",
+    "loading": "Einmalanmeldung wird geprüft…",
+    "unavailable": "Der Status der Einmalanmeldung ist nicht verfügbar. Versuche es gleich erneut.",
+    "local": "Diese Installation verwendet UnlikeOtherAI nicht. Die Einmalanmeldung für Organisationen ist hier nicht verfügbar.",
+    "connectionTitle": "Identitätsanbieter",
+    "uoaHome": "UnlikeOtherAI verwaltet Anmeldeverbindungen und legt fest, wer sie verwenden muss.",
+    "manage": "In UnlikeOtherAI verwalten",
+    "opening": "UnlikeOtherAI wird geöffnet…",
+    "ownerManages": "Nur der Eigentümer deiner Organisation in UnlikeOtherAI kann die Einmalanmeldung ändern.",
+    "empty": "Deine Organisation hat noch keinen Identitätsanbieter verbunden.",
+    "requiredTitle": "Erforderliche Anmeldung",
+    "doorway": "Sieh den Anmeldestatus deiner Organisation und öffne ihre Einstellungen in UnlikeOtherAI.",
+    "openFailed": "Die Einstellungen in UnlikeOtherAI konnten nicht geöffnet werden. Deine Zugriffseinstellungen wurden nicht geändert. Versuche es erneut.",
+    "states": {
+      "draft": "Die Einrichtung ist noch nicht abgeschlossen.",
+      "testing": "Ein Anmeldetest läuft.",
+      "active": "Personen können sich über diese Verbindung anmelden.",
+      "disabled": "Diese Verbindung ist ausgeschaltet.",
+      "suspended": "Diese Verbindung ist ausgesetzt. Prüfe ihre Einstellungen in UnlikeOtherAI."
+    },
+    "enforcement": {
+      "off": "Andere erlaubte Anmeldemethoden können weiterhin verwendet werden.",
+      "required_for_verified_domains": "Personen mit einer bestätigten E-Mail-Domain der Organisation müssen die Einmalanmeldung verwenden.",
+      "required_for_all_members": "Alle Personen in dieser Organisation müssen die Einmalanmeldung verwenden."
+    },
+    "reauthRequired": "UnlikeOtherAI benötigt eine neue Anmeldung mit Ihrer unabhängigen Authentifizierungsmethode. Dieser Prüfschritt ist hier noch nicht verfügbar."
+  },
+  "productUsage": {
+    "title": "Nessie verbessern helfen",
+    "intro": "Standardmäßig aktiviert. Diese Zählwerte zeigen, welche Funktionen gut funktionieren und wo Aktionen fehlschlagen. Sie können sie hier ausschalten.",
+    "choice": "Nutzungszahlen teilen",
+    "on": "Für diesen Browser oder diese App aktiviert. Änderungen werden sofort gespeichert.",
+    "off": "Aus. Erst nach dem Einschalten wird etwas gesendet.",
+    "saveError": "Die Auswahl konnte nicht gespeichert werden. Die Zählung ist jetzt aus, nach einem Neustart kann jedoch die vorherige Auswahl gelten. Speichern Sie Aus vor dem Schließen.",
+    "saveOff": "Aus erneut speichern",
+    "detailsTitle": "Was gezählt wird",
+    "details": "Geöffnete Bereiche, aktive Zeit, erfolgreiche oder fehlgeschlagene Nachrichten, Aufgaben- und Dokumenterstellung, Plattform und ungefähres Land. Ein nur hier gespeichertes Datum ermöglicht grobe Rückkehrzahlen.",
+    "privacyTitle": "Was privat bleibt",
+    "privacy": "Keine Namen, Konto- oder Gerätekennungen, Nachrichtentexte, Dokumenttitel, URLs oder genauen Standorte. UnlikeOtherAI nutzt die Verbindungs-IP kurz zur Länderbestimmung und verwirft sie dann. Google erhält nur Tagessummen.",
+    "retentionTitle": "Speicherung und Ausschalten",
+    "retention": "Ungesendete Zählwerte bleiben höchstens zehn Minuten im Arbeitsspeicher. Ausschalten löscht sie und das lokale Datum. UnlikeOtherAI speichert Tagessummen 395 Tage, Google Ereignisdaten zwei Monate. Zusammengefasste Google-Berichte können länger bestehen bleiben. Bereits zusammengefasste Summen lassen sich nicht für einzelne Personen entfernen."
   }
 }

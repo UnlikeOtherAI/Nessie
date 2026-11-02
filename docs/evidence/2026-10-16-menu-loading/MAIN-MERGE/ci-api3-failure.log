@@ -1,0 +1,36 @@
+Source: https://github.com/UnlikeOtherAI/Nessie/actions/runs/38966975014/job/117196256106
+
+2026-10-16T21:31:19.9373396Z   ...
+2026-10-16T21:31:20.3583234Z # Subtest: a UOA-bound organisation refuses a deactivated membership
+2026-10-16T21:31:20.3602386Z not ok 1053 - a UOA-bound organisation refuses a deactivated membership
+2026-10-16T21:31:20.3602987Z   ---
+2026-10-16T21:31:20.3603314Z   duration_ms: 425.061001
+2026-10-16T21:31:20.3603700Z   type: 'test'
+2026-10-16T21:31:20.3604540Z   location: '/home/runner/work/Nessie/Nessie/api/test/uoa-membership-authentication-postgres.test.ts:1:3288'
+2026-10-16T21:31:20.3605443Z   failureType: 'testCodeFailure'
+2026-10-16T21:31:20.3606048Z   error: "Cannot read properties of undefined (reading 'config')"
+2026-10-16T21:31:20.3606606Z   code: 'ERR_TEST_FAILURE'
+2026-10-16T21:31:20.3606990Z   name: 'TypeError'
+2026-10-16T21:31:20.3607331Z   stack: |-
+2026-10-16T21:31:20.3608126Z     Object.authenticateRequest (/home/runner/work/Nessie/Nessie/api/src/services/request-admission.ts:128:31)
+2026-10-16T21:31:20.3609492Z     async authenticate (/home/runner/work/Nessie/Nessie/api/test/uoa-membership-authentication-postgres.test.ts:134:17)
+2026-10-16T21:31:20.3612328Z     async <anonymous> (/home/runner/work/Nessie/Nessie/api/test/uoa-membership-authentication-postgres.test.ts:177:23)
+2026-10-16T21:31:20.3613738Z     async withContext (/home/runner/work/Nessie/Nessie/api/test/uoa-membership-authentication-postgres.test.ts:150:5)
+2026-10-16T21:31:20.3615185Z     async TestContext.<anonymous> (/home/runner/work/Nessie/Nessie/api/test/uoa-membership-authentication-postgres.test.ts:174:3)
+2026-10-16T21:31:20.3616230Z     async Test.run (node:internal/test_runner/test:1054:7)
+2026-10-16T21:31:20.3616991Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-10-16T21:31:20.3617598Z   ...
+2026-10-16T21:31:20.7443571Z # Subtest: an unbound organisation still passes an absent membership through
+2026-10-16T21:31:20.7462729Z ok 1054 - an unbound organisation still passes an absent membership through
+2026-10-16T21:31:20.7463637Z   ---
+2026-10-16T21:31:20.7464068Z   duration_ms: 518.858547
+2026-10-16T21:31:20.7464518Z   type: 'test'
+2026-10-16T21:31:20.7464983Z   ...
+2026-10-16T21:31:24.4450795Z # Subtest: GET /api/organization/members returns the org-wide roster with org roles
+2026-10-16T21:31:24.4454247Z ok 1055 - GET /api/organization/members returns the org-wide roster with org roles
+2026-10-16T21:31:24.4456270Z   ---
+2026-10-16T21:31:24.4456748Z   duration_ms: 75.762164
+2026-10-16T21:31:24.4457258Z   type: 'test'
+2026-10-16T21:31:24.4457698Z   ...
+2026-10-16T21:31:24.4554245Z # Subtest: GET /api/organization/member-invitations maps UOA invite authority to the shared roster capability
+2026-10-16T21:31:24.4555831Z ok 1056 - GET /api/organization/member-invitations maps UOA invite authority to the shared roster capability

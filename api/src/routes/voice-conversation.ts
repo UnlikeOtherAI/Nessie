@@ -1,3 +1,4 @@
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -7,6 +8,8 @@ import {
   VoiceAssistantRepliesResponseSchema,
   VoiceSendToAssistantRequestSchema,
   VoiceSendToAssistantResponseSchema,
+  type AuthorizedActionContext,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -86,6 +89,9 @@ export const registerVoiceConversationRoutes = (
         actorContext.actor.actorId,
         actorContext.tenant.organizationId,
         selectedTeamIdOf(actorContext.tenant),
+        actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
       )
       if (!thread) {
         return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -115,6 +121,7 @@ export const registerVoiceConversationRoutes = (
       let result
       try {
         result = await createThreadMessage(prisma, {
+        identityDirectory:deps.uoaIdentityDirectory,
         content: body.text,
         threadId: thread.id,
         userId: actorContext.actor.actorId,
@@ -201,6 +208,9 @@ export const registerVoiceConversationRoutes = (
         organizationId: actorContext.tenant.organizationId,
         threadId: session.threadId,
         viewerUserId: actorContext.actor.actorId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        sourceActor: actorContext, personDisplays: deps.personDisplays,
       })
 
       return createApiResponse(VoiceAssistantRepliesResponseSchema.parse({ replies }))
@@ -232,25 +242,34 @@ const handoffResponse = (
  * one lane would silently lose the other half of the time, and a lost answer
  * is an answer the call never speaks.
  */
-const readAssistantReplies = async (
+export const readAssistantReplies = async (
   prisma: Parameters<typeof listThreadMessages>[0],
   input: {
     anchor: { createdAt: Date; id: string; rootMessageId: string | null }
     organizationId: string
     threadId: string
     viewerUserId: string
+    teamId: string
+    uoaIdentity?: UoaSessionIdentity
+    sourceActor?: AuthorizedActionContext
+    personDisplays?: LivePersonDisplayResolver
   },
+  readMessages = listThreadMessages,
 ): Promise<{ createdAt: string; messageId: string; text: string }[]> => {
   const shared = {
     after: input.anchor.createdAt.toISOString(),
     limit: REPLY_PAGE_SIZE,
     organizationId: input.organizationId,
     viewerUserId: input.viewerUserId,
+    teamId: input.teamId,
+    uoaIdentity: input.uoaIdentity,
+    ...(input.sourceActor ? { sourceActor: input.sourceActor } : {}),
+    ...(input.personDisplays ? { personDisplays: input.personDisplays } : {}),
   }
   const replyRoot = input.anchor.rootMessageId ?? input.anchor.id
   const [topLevel, inReplyThread] = await Promise.all([
-    listThreadMessages(prisma, input.threadId, shared),
-    listThreadMessages(prisma, input.threadId, { ...shared, rootMessageId: replyRoot }),
+    readMessages(prisma, input.threadId, shared),
+    readMessages(prisma, input.threadId, { ...shared, rootMessageId: replyRoot }),
   ])
 
   return [...topLevel.data, ...inReplyThread.data]

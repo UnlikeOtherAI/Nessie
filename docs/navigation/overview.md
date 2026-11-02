@@ -13,6 +13,13 @@ a screen, slide a layer, open an overlay, decide Back, or classify a route is
 the defect Rule zero names. If what you need is not here, extend the
 framework; do not go around it.
 
+The admin's declared routes compose `router.tsx` and the owning Clients route
+module `router-clients-routes.tsx`. The navigation totality and route code-splitting gates
+share the explicit module list in `scripts/lint-navigation-surfaces.mjs`; both
+check those declarations against the same surface and lazy-page registries. The gate follows actual composition, rejects omitted/stale modules and unsupported
+path/composition syntax, and keeps the manifest explicit. Splitting a route family
+must update it; unrelated page files are never scanned for routes.
+
 ## Table of Contents
 
 The [mobile navigation review](mobile-navigation-review.md) records the Ionic
@@ -54,6 +61,7 @@ where it belongs and listed here so nothing hides:
 
 - The centred-panel rendering of a Flow on `split` (§7).
 - Per-layer `useScrollMemory` on `split` and the second-scroller lint (§11).
+- Further navigation changes remain subject to the route-action gate (§11).
 - The remaining `NAVIGATION_KEYFRAME_ALLOWLIST` / `BESPOKE_DIALOG_ALLOWLIST`
   entries in `admin/test/navigation-gates.test.ts`: each is one conversion
   away from deletion, and the gate refuses new entries.
@@ -73,8 +81,11 @@ Security, Access keys, Apps and connections, Preferences, Appearance, People,
 AI models, Client tools, Phone numbers and Email addresses (owners and admins) and Advanced. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
-route-tab strip. Agents keeps the agent list as its primary surface and places
-Agent Store and Automations below it. Security and key scope choices retain a
+route-tab strip. Agents keeps Mine, Shared and Built-in as separate URL-backed list tabs.
+Every agent row opens its Settings tab; the list has no Message action.
+Ordinary agent profiles have a Memories tab (`?tab=memories`); Documents keeps
+its own workspace without a Documents/Memories switch. Agent Store
+and Automations are header links beside New agent. Security and key scope choices retain a
 labelled Personal/Organisation selector beside the page's own data tabs.
 Usage, customer billing and operational telemetry keep their existing
 separate routes, data and entitlement gates under the combined home.
@@ -97,3 +108,12 @@ retains existing routes and entitlement gates, so reorganization does not
 grant access or change what a page displays.
 
 Modal-owned phone action sheets read the enclosing overlay owner just as popovers do. They keep sheet motion and a focus trap, and use the modal-owned menu layer and Back precedence so the dialog underneath cannot intercept a menu choice.
+
+Person-requested route changes use `navigation/useOpenRoute`; the shared
+controller preserves state, replacement, relative paths and ledger origins.
+Queued actions wait for transitions and expire when their location/team changes.
+The consumer contract is `navigation/PhoneNavigationContext`, independent of
+shell composition. Automatic redirects use the existing `useRedirect` owner.
+Navigation browser runs exit 0 only after selected cases execute successfully,
+1 for a failed case, and 2 for blocked prerequisites or an empty selection.
+A blocked result must never be recorded as a passing journey.

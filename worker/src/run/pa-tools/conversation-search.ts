@@ -1,4 +1,6 @@
+import { toolPersonReader } from '../person-displays.js'
 import { Prisma } from '@prisma/client'
+import { channelReferenceProjectSelect } from '../channel-reference.js'
 import { buildPrefixTsQuery } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
@@ -121,12 +123,8 @@ export const runTeamSearchTool = async (
         label: true,
         type: true,
         visibility: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        ...channelReferenceProjectSelect,
+        team: { select: { name: true } },
         threads: {
           orderBy: { createdAt: 'asc' },
           take: 1,
@@ -149,12 +147,8 @@ export const runTeamSearchTool = async (
             id: true,
             label: true,
             visibility: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
-              },
-            },
+            ...channelReferenceProjectSelect,
+            team: { select: { name: true } },
           },
         },
       },
@@ -182,19 +176,14 @@ export const runTeamSearchTool = async (
                 id: true,
                 label: true,
                 visibility: true,
-                team: {
-                  select: {
-                    name: true,
-                    project: { select: { name: true } },
-                  },
-                },
+                ...channelReferenceProjectSelect,
+                team: { select: { name: true } },
               },
             },
           },
         },
         user: {
           select: {
-            displayName: true,
             id: true,
           },
         },
@@ -253,10 +242,13 @@ export const runTeamSearchTool = async (
       `   link=${buildChannelLink(thread.channel.id)}`,
     ].join('\n'),
   )
+  const personNames = await toolPersonReader(context)(
+    messages.flatMap(message => message.user ? [message.user.id] : []),
+  )
   const messageLines = messages.map((message, index) =>
     formatMessageLine({
       author:
-        message.user?.displayName ??
+        (message.user ? personNames.get(message.user.id) : null) ??
         message.agent?.name ??
         'Unknown',
       channelId: message.thread.channel.id,
@@ -344,12 +336,8 @@ export const runAuthoredMessageSearchTool = async (
             id: true,
             label: true,
             visibility: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
-              },
-            },
+            ...channelReferenceProjectSelect,
+            team: { select: { name: true } },
           },
         },
         },

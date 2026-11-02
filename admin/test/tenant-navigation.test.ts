@@ -14,7 +14,7 @@ const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
 const teamUrl = 'https://general.nessie-works.nessie.works'
-const canonicalOrigin = 'https://app.nessie.works'
+const canonicalOrigin = 'https://nessie.works'
 const portalHost = 'nessie-works.nessie.works'
 
 test('a browser follows the switch to the team host', () => {
@@ -177,7 +177,7 @@ test('a native shell on a tenant host goes back to the canonical origin', () => 
   assert.equal(
     nativeShellRecoveryHref({
       ...shell,
-      currentUrl: `https://${portalHost}/channels/abc?x=1#m`,
+      currentUrl: `https://${portalHost}/design/channels/abc?x=1#m`,
       hostKind: 'organisation',
     }),
     `${canonicalOrigin}/channels/abc?x=1#m`,
@@ -200,7 +200,8 @@ test('TenantHostGate sends a native shell off a tenant host through the shared p
   assert.match(gate, /nativeShellRecoveryHref\(\{/)
   assert.match(gate, /inNativeShell: isNativeShell\(\)/)
   assert.match(gate, /if \(recoveryHref\) window\.location\.replace\(recoveryHref\)/)
-  assert.match(gate, /if \(recoveryHref \|\| !token/)
+  assert.match(gate, /if \(!token \|\| !me\) \{ switched\.current = null; return \}/)
+  assert.match(gate, /if \(recoveryHref \|\| !team\) return/)
 })
 
 // The components must route through the shared decision. Each test below fails
@@ -208,13 +209,15 @@ test('TenantHostGate sends a native shell off a tenant host through the shared p
 const assertUsesTeamSwitchDestination = (source: string) => {
   assert.match(source, /resolveTeamSwitchDestination\(\{/)
   assert.match(source, /inNativeShell: isNativeShell\(\)/)
-  assert.match(source, /window\.location\.assign\(destination\.href\)/)
+  assert.match(source,
+    /prepareTenantDocumentNavigation\(destination\.href, readCurrentToken\(\)\)/)
+  assert.match(source, /window\.location\.assign\((?:await prepareTenantDocumentNavigation|href)/)
   // The guarded navigation is the only document navigation.
   assert.equal(source.match(/window\.location\.assign\(/g)?.length, 1)
 }
 
 test('every in-app switch lands through the one hook', () => {
-  const hook = readSource('../src/facades/team/navigation.ts')
+  const hook = readSource('../src/providers/useTeamSwitchNavigation.ts')
   assertUsesTeamSwitchDestination(hook)
   assert.match(hook, /currentHostServesApp: true/)
   assert.match(hook, /currentHostIsTenant: Boolean\(tenantHost\?\.kind\)/)
@@ -238,8 +241,10 @@ test('every in-app switch lands through the one hook', () => {
   // is already on the team — goes through its one `land`, and `land` is the hook.
   const select = readSource('../src/layouts/admin-shell/useTeamSelect.ts')
   assert.match(select, /useTeamSwitchNavigation\(\)/)
-  assert.equal(select.match(/await landInTeam\(team\.teamId\)/g)?.length, 1)
-  assert.equal(select.match(/await land\(team\)/g)?.length, 3)
+  assert.equal(select.match(/\blandInTeam\s*\(\s*team\.teamId\b/g)?.length, 1)
+  // Awaiting a disposition assignment and returning the helper's promise
+  // are the same owning path; argument lists may also carry a lifetime guard.
+  assert.equal(select.match(/\bland\s*\(\s*team\b/g)?.length, 3)
 })
 
 test('OrgPortal leaves the portal host through the shared policy', () => {
@@ -260,7 +265,8 @@ test('OrgPortal leaves the portal host through the shared policy', () => {
 test('TenantReturnHandoff never follows a tenant return in a native shell', () => {
   const handoff = readSource('../src/layouts/tenant/TenantReturnHandoff.tsx')
   assert.match(handoff, /tenantReturnDestination\(\{\s*inNativeShell: isNativeShell\(\)/)
-  assert.match(handoff, /if \(target\) window\.location\.assign\(target\)/)
+  assert.match(handoff, /if \(!target\) \{ forgetTenantReturn\(\); return \}/)
+  assert.match(handoff, /prepareTenantDocumentNavigation\(target, readCurrentToken\(\)\)/)
   assert.equal(handoff.match(/window\.location\.assign\(/g)?.length, 1)
 })
 
@@ -288,7 +294,7 @@ test('a team host never keeps a team that is not its own', () => {
   // which serves every team — including the ones with no address of their own.
   assert.deepEqual(
     teamSwitchDestination({ ...onTeamHost, teamUrl: null }),
-    { kind: 'document', href: `${canonicalOrigin}/channels` },
+    { kind: 'document', href: `${canonicalOrigin}/` },
   )
   // Another team's address: follow it, unchanged.
   assert.deepEqual(
@@ -300,10 +306,10 @@ test('a team host never keeps a team that is not its own', () => {
     teamSwitchDestination({ ...onTeamHost, teamUrl: 'https://general.kilomayo.nessie.works' }),
     { kind: 'in-app', path: '/channels' },
   )
-  // Nowhere to go: the app still opens rather than blanking the screen.
+  // No verified destination: never render another team under this address.
   assert.deepEqual(
     teamSwitchDestination({ ...onTeamHost, canonicalOrigin: null, teamUrl: null }),
-    { kind: 'in-app', path: '/channels' },
+    { kind: 'none' },
   )
 })
 
@@ -331,7 +337,7 @@ test('an organisation address that is its own team keeps it, and gives up any ot
   })
   assert.deepEqual(teamSwitchDestination({ ...onOrgAsTeam, teamUrl: null }), {
     kind: 'document',
-    href: `${canonicalOrigin}/channels`,
+    href: `${canonicalOrigin}/`,
   })
 })
 
@@ -345,7 +351,7 @@ test('the host gate asks which team an organisation address opens, as it does fo
   assert.match(gate, /if \(data\?\.kind\) \{/)
 })
 
-test('the canonical origin stays put when a team has no address', () => {
+test('shared browser entry returns to the homepage when a team has no address', () => {
   assert.deepEqual(
     teamSwitchDestination({
       canonicalOrigin,
@@ -355,7 +361,7 @@ test('the canonical origin stays put when a team has no address', () => {
       inNativeShell: false,
       teamUrl: null,
     }),
-    { kind: 'in-app', path: '/channels' },
+    { kind: 'document', href: `${canonicalOrigin}/` },
   )
 })
 

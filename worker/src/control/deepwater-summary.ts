@@ -1,3 +1,4 @@
+import { prepareDeepWaterSource } from './deepwater-source-authority.js'
 import { Readable } from 'node:stream'
 
 import {
@@ -38,6 +39,9 @@ export const saveDeepWaterSummary = async (
   deps: DeepWaterDeliveryDeps,
   run: DeepWaterBriefRun,
 ): Promise<'ready' | 'identity' | 'retry' | 'blocked' | 'refused'> => {
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped) return 'retry'
+  deps = scoped
   if (run.scopeState?.summary?.pageId) return 'ready'
   if (!run.externalRunId || !run.connectorId || !run.uoaIdentity) return 'retry'
   if (!run.scopeState?.stages?.some((stage) => stage.id === 'summary' && stage.state === 'completed')) return 'retry'
@@ -62,7 +66,7 @@ export const saveDeepWaterSummary = async (
   const parsed = LedgerResearchReportSchema.safeParse(read.structured)
   if (!parsed.success || parsed.data.reportKind !== 'summary') return captureRefusal(deps, run, 'report_malformed')
   const report = parsed.data
-  const destination = await resolveDeepWaterReportDestination(deps.prisma, run)
+  const destination = await resolveDeepWaterReportDestination(deps.prisma, run, deps)
   if (!destination) {
     await blockDeepWaterDeliveryAttempt(deps, run, 'knowledge_destination_unavailable')
     return 'blocked'

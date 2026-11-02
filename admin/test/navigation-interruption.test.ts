@@ -1,10 +1,35 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mountPhoneNavigationViewport } from './support/phone-navigation-viewport-harness'
+import { isStackTransitioning, whenStackSettled } from '../src/navigation/transition-state'
 
 // Interruption and visibility (docs/navigation/overview.md §13): a navigation that
 // lands mid-slide settles the running slide first; a hidden document never
 // holds a half-finished pose.
+
+test('settlement waits through preparing, motion and the incoming stage becoming interactive', async () => {
+  const harness = await mountPhoneNavigationViewport('/channels/channel_a')
+  try {
+    await harness.setStage(true)
+    const viewport = harness.container.querySelector('[data-phone-navigation-viewport]')
+    assert.equal(viewport?.getAttribute('data-phone-navigation-phase'), 'preparing')
+    assert.equal(harness.layer('incoming')?.hasAttribute('inert'), true)
+    assert.equal(isStackTransitioning(), true, 'preparing is already in flight')
+    let settled = false
+    const wait = whenStackSettled().then(() => { settled = true })
+    await harness.flush()
+    assert.equal(settled, false)
+    await harness.paintFrame()
+    await harness.paintFrame()
+    assert.equal(viewport?.getAttribute('data-phone-navigation-phase'), 'running')
+    assert.equal(settled, false, 'changing phase never releases a waiter')
+    await harness.flush(450)
+    await wait
+    assert.equal(harness.layer('current')?.getAttribute('data-phone-navigation-route'), 'stage:inspector')
+    assert.equal(harness.layer('current')?.hasAttribute('inert'), false)
+    assert.equal(isStackTransitioning(), false)
+  } finally { await harness.unmount() }
+})
 
 test('a navigation arriving mid-slide settles the running slide before starting its own', async () => {
   const harness = await mountPhoneNavigationViewport('/channels')

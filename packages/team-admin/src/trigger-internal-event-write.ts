@@ -81,8 +81,8 @@ export const commitInternalEventTrigger = async <T>(
   }
 }
 
-/** The columns an internal-event trigger's resolution writes. */
-const resolvedColumns = (resolution: InternalEventResolution) => ({
+/** The columns an internal-event trigger's resolution writes: every writer of such a row spreads these. */
+export const internalEventTriggerColumns = (resolution: InternalEventResolution) => ({
   eventName: resolution.eventName,
   scopeKind: resolution.scopeKind,
   scopeRef: resolution.scopeRef,
@@ -137,7 +137,7 @@ export const createInternalEventTrigger = async (
           ...input.authorship,
           ...(input.author ? { installedByUserId: input.author.userId } : {}),
         } as Prisma.InputJsonValue,
-        ...resolvedColumns(resolution),
+        ...internalEventTriggerColumns(resolution),
       },
     }),
   })
@@ -218,7 +218,7 @@ export const updateInternalEventTrigger = async (
           ...mergeTriggerConfigPreservingIdentity(existing.config, resolution.config),
           ...(editor ? { installedByUserId: editor.userId } : {}),
         } as Prisma.InputJsonValue,
-        ...resolvedColumns(resolution),
+        ...internalEventTriggerColumns(resolution),
       },
     }),
   })

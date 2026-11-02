@@ -7,7 +7,7 @@ import { resolveFinderDefaultView } from '../src/components/features/knowledge/f
  * The view the Documents Finder opens in when the address names none, on the
  * Documents section and on a project's Docs tab alike: the reader's navigation
  * style presets it, and the classic view they last used on this device fills in
- * the rest (docs/plans/2026-09-29-navigation-style-preference.md).
+ * the rest (docs/done/2026-09-29-navigation-style-preference.md).
  */
 
 test('Tree opens the Tree view, whatever this device last used', () => {

@@ -202,6 +202,9 @@ Owners retain their detailed work view; shared agents retain their normal view.
 REST, MCP and worker ticket adapters use the same projection. The selected-team
 boundary also applies to historical private agent references. No attribution or signature
 is inserted into a provider comment body.
+Ticket read gates, including comment, file, grouping, reminder and MCP gates,
+pass the application's live person-display reader into `getTask`; projecting a
+private worker may need its owner's current name even during an access check.
 
 The canonical UOA directory resolves names without profile persistence or stale
 fallback. The existing legacy identity migration boundary and the focused privacy
@@ -238,3 +241,11 @@ Ticket-work runs have no automatic cumulative token/call/tool/time/cost ceiling
 by default. Explicit agent, deployment and Goal limits remain enforced on the
 same captured root. Finite individual tool/helper deadlines and all ticket-work
 standing authority, lifecycle and cancellation checks are unchanged.
+
+Configured ticket work keeps its original editor in `ownerOrigin` in both local
+and UOA-bound installations. Preparation uses the application admission factory
+before locks; effects compare the saved source and consume its same receipt
+inside the transaction. Local mode checks its own active selected-team member
+and project editing rights. Missing originals remain held; a current login or
+a configured user id alone cannot supply them. The agent retains its machine
+identity and never receives the editor as its effective user.

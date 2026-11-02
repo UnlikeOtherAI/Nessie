@@ -1,8 +1,13 @@
+import { personalInferenceAuthorityIsUnavailable, PersonalInferenceAuthorityUnavailableError }
+  from './personal-inference-authority-error.js'
+import { prepareLocalInferenceBindingActivation, lockLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
+import type { PersonalInferenceAuthorityDeps } from './executor-personal-principal.js'
+import type { NessieConfig } from '@nessie/config'
 import type { AgentContextStrategy } from '@nessie/schemas'
 
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentWorkingInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf } from '@nessie/db'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import type {
   AgentAvatarBackgroundColor,
@@ -20,6 +25,7 @@ import {
   assertAgentOwnerIsActiveMember,
   runLimitsWriteValue,
   speakingStyleWriteValue,
+  rejectAgentNameConflict,
 } from './agent-create.js'
 import {
   AGENT_EDIT_AUTHORITY_ERROR_CODES,
@@ -28,13 +34,15 @@ import {
   assertAgentFieldAuthority,
   type AgentEditActor,
 } from './agent-edit-authority.js'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveAgentActorEntitlements, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
+import { prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
 import {
   acquireAgentToolPolicyLock,
   mergeGenericAgentToolPolicy,
 } from './agent-tool-policy-core.js'
-import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
+import { agentOwnerPrincipalSelect, mapAgentRecord } from './agent-record.js'
 import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
+export { activateLocalInferenceBinding }
 
 /**
  * Rewriting an agent, under the acting person's live authority.
@@ -98,18 +106,40 @@ export const updateAgentRecord = async (
   agentId: string,
   actor: AgentEditActor,
   input: UpdateAgentRecordInput,
+  personalInferenceConfig?: NessieConfig,
+  personalAuthority: PersonalInferenceAuthorityDeps = {},
 ): Promise<AgentRecord | null> => {
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId: actor.organizationId,
-    uoaIdentity: actor.uoaIdentity,
-    userId: actor.userId,
-  })
+  if (actor.sourceActor) {
+    const prepared = await prepareDerivedActorHumanAuthority(actor.sourceActor, actor.sourceActor)
+    if (prepared.decision.status !== 'allowed' || !prepared.actorContext) {
+      throw new AgentEditAuthorityError(AGENT_EDIT_AUTHORITY_ERROR_CODES.MEMBERSHIP_INACTIVE,
+        'The original authority for this change is unavailable.')
+    }
+    actor = { ...actor, sourceActor: prepared.actorContext }
+  }
+  const entitlements = await resolveAgentActorEntitlements(prisma, actor)
+  const ownerMembershipSnapshot = entitlements.kind === 'uoa' && input.ownerUserId
+    && input.ownerUserId !== actor.userId && actor.sourceActor
+    ? await prepareTeamMembershipSnapshot(prisma, actor.sourceActor, actor.assuranceResolver) : undefined
+  const bindingAgent = input.localInferenceBindingId ? await prisma.agent.findFirst({ where: { id: agentId,
+    organizationId: input.organizationId }, select: { teamId: true } }) : null
+  const bindingAuthority = input.localInferenceBindingId ? await prepareLocalInferenceBindingActivation(prisma, {
+    bindingId: input.localInferenceBindingId, organizationId: input.organizationId, editorUserId: actor.userId,
+    teamId: bindingAgent?.teamId, config: personalInferenceConfig }, personalAuthority).catch(error => {
+      if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
+      throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+        'The local computer, model, or policy changed before this form was saved.')
+    }) : undefined
   return prisma.$transaction(async (tx) => {
+    if (bindingAuthority) await lockLocalInferenceSelectionAuthority(tx, bindingAuthority)
     await acquireAgentToolPolicyLock(tx, agentId)
     const existing = await tx.agent.findFirst({
       where: {
         id: agentId,
         organizationId: input.organizationId,
+        // Website-only installations are managed in site setup. Opted-in agents
+        // use the same private instructions and settings as ordinary agents.
+        siteAgentInstallation: conversableSiteAgentFilter(),
       },
     })
     if (!existing) return null
@@ -214,7 +244,7 @@ export const updateAgentRecord = async (
           input.toolPolicy,
         )
 
-    let localBinding: { id: string; modelName: string } | null = null
+    let localBinding: { id: string; modelName: string; provider: 'local/ollama' | 'executor/chatgpt' } | null = null
     if (transfersLocalInferenceOwnership && input.localInferenceBindingId !== undefined) {
       throw new AgentManagementError(
         AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
@@ -229,11 +259,11 @@ export const updateAgentRecord = async (
         )
       }
       localBinding = await activateLocalInferenceBinding(tx, {
-        actor,
+        actor, authority: bindingAuthority,
         agent: existing,
         bindingId: input.localInferenceBindingId,
         organizationId: input.organizationId,
-        scopeUserId: '',
+        scopeUserId: '', teamId: existing.teamId, config: personalInferenceConfig,
       })
     }
 
@@ -257,6 +287,8 @@ export const updateAgentRecord = async (
         tx,
         input.organizationId,
         input.ownerUserId ?? undefined,
+        { sourceActor: actor.sourceActor, teamId: actor.teamId ?? actor.sourceActor?.tenant.teamId,
+          ownerMembershipSnapshot },
       )
     }
     // `undefined` carries the stored style forward; `null` (an emptied field)
@@ -303,7 +335,8 @@ export const updateAgentRecord = async (
           : input.ownerUserId === undefined
             ? existing.ownerUserId
             : input.ownerUserId,
-        provider: localBinding ? 'local/ollama' : (transfersOwnership ? null : input.provider ?? existing.provider),
+        provider: localBinding ? localBinding.provider
+          : (transfersOwnership ? null : input.provider ?? existing.provider),
         role: input.role ?? existing.role,
         contextStrategy: existing.systemManaged ? 'standard' : input.contextStrategy ?? existing.contextStrategy,
         runLimits: runLimitsWriteValue(input.runLimits),
@@ -321,7 +354,7 @@ export const updateAgentRecord = async (
         toolPolicy: toolPolicy ?? undefined,
       },
       include: {
-        ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
+        ownerPrincipal: agentOwnerPrincipalSelect(actor.organizationId),
         bindings: {
           orderBy: { createdAt: 'asc' },
           select: { channelId: true },
@@ -348,12 +381,20 @@ export const updateAgentRecord = async (
         },
       },
     })
+    if (agent.name !== existing.name) {
+      // The existing space trigger publishes the same id-only directory hint
+      // as any folder rename, repairing mounted Finder/Latest/Recent readers.
+      await tx.knowledgeSpace.updateMany({
+        where: { ownerAgentId: agentId, organizationId: input.organizationId, deletedAt: null },
+        data: { name: `${agent.name} — Documents` },
+      })
+    }
     // The agent's definition is part of what a standing policy's author
     // agreed to: an edit of it pauses their machine access, whoever saved it.
     await suspendStandingPoliciesForAgentChangeInTransaction(tx, { actor: { userId: actor.userId }, agentId })
 
     return mapAgentRecord(agent)
-  })
+  }).catch(rejectAgentNameConflict)
 }
 
 /**
@@ -377,6 +418,7 @@ export const updateAgentAvatar = async (
       organizationId: actor.organizationId,
       deletedAt: null,
       AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+      siteAgentInstallation: conversableSiteAgentFilter(),
     },
     select: {
       id: true,
@@ -403,13 +445,14 @@ export const updateAgentAvatar = async (
     where: {
       id: agentId, organizationId: actor.organizationId, deletedAt: null,
       AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+      siteAgentInstallation: conversableSiteAgentFilter(),
     },
     data: {
       avatarAttachmentId,
       ...(avatarBackgroundColor !== undefined ? { avatarBackgroundColor } : {}),
     },
     include: {
-      ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
+      ownerPrincipal: agentOwnerPrincipalSelect(actor.organizationId),
       bindings: {
         orderBy: { createdAt: 'asc' },
         select: { channelId: true },

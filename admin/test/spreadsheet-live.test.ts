@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { initializeTestLocalization } from './support/localization-assertions'
 
 import type {
   SpreadsheetActor,
@@ -31,6 +32,8 @@ import {
   type SyncDeps,
   type SyncState,
 } from '../src/components/features/knowledge/spreadsheet/live/sync-engine'
+
+await initializeTestLocalization()
 
 // The client's ordering rules, presence expiry and draft throttling, with no
 // DOM, no engine and no server — which is the whole reason they were built as

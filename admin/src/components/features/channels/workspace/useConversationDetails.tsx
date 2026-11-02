@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { channelRoomControls } from '../channel-room-controls'
 import { ConversationDetails } from '../details/ConversationDetails'
 import { detailsPath } from '../details/details-sections'
@@ -58,7 +59,7 @@ export const useConversationDetails = ({
   threadId,
 }: ConversationDetailsInput): ConversationDetailsHost => {
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const phoneLayout = usePhoneLayout()
   const canOpen = channelRoomControls({ activeChannel, isPersonalAssistantConversation }).canOpenDetails
 

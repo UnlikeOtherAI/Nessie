@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import type { AppDetailRecord } from '@nessie/schemas'
 import { useProjects } from '../../../facades/projects/hooks'
 import { Popover } from '../../overlays/Popover'
@@ -19,7 +20,7 @@ type AppBoardSourceActionProps = {
  * administering the project rather than installing the app.
  */
 export const AppBoardSourceAction = ({ setupSurface }: AppBoardSourceActionProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { data: projects = [] } = useProjects()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)

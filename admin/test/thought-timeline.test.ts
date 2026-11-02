@@ -52,15 +52,7 @@ test('an agent context row carries its own identity, including when it acts for 
   assert.equal(row.authorUserId, ME)
 })
 
-test('a dropped steer retains its durable chat receipt when the dialog has no local send state', () => {
-  const [row] = toThoughtTimeline({ blocks: [], local: [], logEntries: [], inputs: [
-    input('steer-1', 'dropped', { sentToChatAt: at(9), sentMessageId: 'message-sent' }),
-  ] })
-  assert.ok(row?.kind === 'steer')
-  assert.equal(row.sentToChatAt, at(9))
-})
-
-test('unread steers sit at the foot, oldest first, with where they stand', () => {
+test('unread steers sit at the foot, oldest first: waiting, or not read whatever ended the run', () => {
   const items = toThoughtTimeline({
     blocks: toThinkingBlocks(live),
     inputs: [
@@ -74,20 +66,20 @@ test('unread steers sit at the foot, oldest first, with where they stand', () =>
   })
   const steers = items.flatMap((item) => (item.kind === 'steer' ? [item] : []))
   assert.deepEqual(steers.map((item) => [item.id, item.outcome]), [
-    ['steer-2', 'waiting'], ['steer-4', 'finished'], ['steer-5', 'paused'],
+    ['steer-2', 'waiting'], ['steer-4', 'not_read'], ['steer-5', 'not_read'],
   ])
   assert.equal(items.at(-1)?.kind, 'steer', 'after every thought')
   assert.ok(!steers.some((item) => item.id === 'steer-3'), 'a taken steer is its read row, once')
 })
 
-test('a steer this dialog sent stands until the server lists it; a refused one offers the chat', () => {
+test('a steer this dialog sent stands until the server lists it; a refused one was not read', () => {
   const local = [
     { content: 'sending', createdAt: at(8), id: 'local-1', refused: false },
     { content: 'too late', createdAt: at(9), id: 'local-2', refused: true },
   ]
   const before = toThoughtTimeline({ blocks: [], inputs: [], local, logEntries: [] })
   assert.deepEqual(before.map((item) => item.kind === 'steer' && [item.id, item.outcome]), [
-    ['local-1', 'waiting'], ['local-2', 'not_steerable'],
+    ['local-1', 'waiting'], ['local-2', 'not_read'],
   ])
   const listed = toThoughtTimeline({ blocks: [], inputs: [input('local-1', 'taken')], local, logEntries: [] })
   assert.deepEqual(listed.map((item) => item.kind === 'steer' && item.id), ['local-2'])

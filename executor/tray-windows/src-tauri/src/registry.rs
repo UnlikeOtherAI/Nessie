@@ -4,9 +4,8 @@
 //! so the buffer handling and the "missing is not an error" rule are stated
 //! once.
 
-use windows_sys::Win32::System::Registry::{
-    RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY, REG_SZ, RRF_RT_REG_SZ,
-};
+use windows_sys::Win32::System::Registry::{RegDeleteKeyValueW, RegSetKeyValueW, HKEY, REG_SZ};
+pub use nessie_windows_common::registry::read_string;
 
 const ERROR_FILE_NOT_FOUND: u32 = 2;
 
@@ -17,30 +16,6 @@ fn wide(value: &str) -> Vec<u16> {
 /// A null name addresses the key's default value.
 fn name_pointer(name: Option<&[u16]>) -> *const u16 {
     name.map_or(std::ptr::null(), <[u16]>::as_ptr)
-}
-
-/// A `REG_SZ` value, or `None` when the key or the value does not exist. Any
-/// other failure — including a value of another type — is an error, never an
-/// absence.
-pub fn read_string(root: HKEY, key: &str, name: Option<&str>) -> Result<Option<String>, u32> {
-    let key = wide(key);
-    let name = name.map(wide);
-    let mut size = 0_u32;
-    let status = unsafe {
-        RegGetValueW(root, key.as_ptr(), name_pointer(name.as_deref()), RRF_RT_REG_SZ,
-            std::ptr::null_mut(), std::ptr::null_mut(), &mut size)
-    };
-    if status == ERROR_FILE_NOT_FOUND { return Ok(None); }
-    if status != 0 { return Err(status); }
-    let mut buffer = vec![0_u16; (size as usize / 2) + 1];
-    let status = unsafe {
-        RegGetValueW(root, key.as_ptr(), name_pointer(name.as_deref()), RRF_RT_REG_SZ,
-            std::ptr::null_mut(), buffer.as_mut_ptr().cast(), &mut size)
-    };
-    if status == ERROR_FILE_NOT_FOUND { return Ok(None); }
-    if status != 0 { return Err(status); }
-    buffer.truncate(size as usize / 2);
-    Ok(Some(String::from_utf16_lossy(&buffer).trim_end_matches('\0').to_owned()))
 }
 
 /// Writes one `REG_SZ` value, creating the key when it is missing.

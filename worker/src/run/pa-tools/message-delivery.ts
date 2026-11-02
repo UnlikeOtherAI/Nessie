@@ -278,11 +278,13 @@ const deliverToolMessage = async (
   // which would hand a non-entitled recipient its existence and a way in.
   if (delegatedUser && destinationBasis.length === 0) {
     await createMessageMentionAlerts(
-      { prisma: context.prisma, realtimeTransport: context.realtimeTransport },
+      { prisma: context.prisma, realtimeTransport: context.realtimeTransport,
+        personDisplays: context.personDisplays, uoaAssuranceResolver: context.uoaAssuranceResolver },
       {
         organizationId: context.channel.organizationId,
         channelId: destination.channelId,
         threadId: destination.threadId,
+        actorContext: context.actorContext,
         messageId: message.id,
         messageCreatedAt: message.createdAt,
         content,

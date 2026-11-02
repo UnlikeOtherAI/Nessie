@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { makeScopeChannel, matchesVisibilityWhere, type ScopeChannel } from './visibility-scope.fixture.js'
 
 import {
   approvalVisibilityWhere,
@@ -16,16 +17,22 @@ const memberId = '00000000-0000-4000-8000-000000000002'
 const ownerId = '00000000-0000-4000-8000-000000000003'
 const requesterId = '00000000-0000-4000-8000-000000000004'
 const privateChannelId = '00000000-0000-4000-8000-000000000005'
+const teamId = '00000000-0000-4000-8000-000000000006'
+const siblingTeamId = '00000000-0000-4000-8000-000000000007'
+const makeChannel = (overrides: Partial<ScopeChannel> = {}): ScopeChannel =>
+  makeScopeChannel({ organizationId, teamId }, { id: privateChannelId, ...overrides })
 
-const actorCtx = (actorId: string, roles: string[] = []): AuthorizedActionContext =>
+const actorCtx = (
+  actorId: string, roles: string[] = [], selectedTeamId: string | null = teamId,
+): AuthorizedActionContext =>
   ({
     actor: { actorType: 'user', actorId, roles },
-    tenant: { organizationId },
+    tenant: { organizationId, ...(selectedTeamId ? { teamId: selectedTeamId } : {}) },
   }) as unknown as AuthorizedActionContext
 
 /**
- * An approval row plus the channel facts the gate needs. `visibleTo` stands in
- * for the channel-membership subquery Postgres would run.
+ * An approval with the actual channel/project/member relations Postgres filters.
+ * No precomputed in-team flag may replace the selected-team predicate.
  */
 type Row = {
   id: string
@@ -36,10 +43,7 @@ type Row = {
   reason: string
   taskId: string | null
   agentId: string
-  visibleTo: string[]
-  channelIsPublic: boolean
-  /** Whether the row's channel is in the selected team (`channelInTeamWhere`). */
-  channelInTeam: boolean
+  channel: ScopeChannel | null
   createdAt: Date
   expiresAt: Date
   resolverId: string | null
@@ -60,15 +64,13 @@ type Row = {
 const makeRow = (overrides: Partial<Row> = {}): Row => ({
   id: overrides.id ?? 'approval-1',
   organizationId: overrides.organizationId ?? organizationId,
-  channelId: overrides.channelId ?? null,
+  channelId: overrides.channel?.id ?? null,
   requesterId: overrides.requesterId ?? requesterId,
   status: overrides.status ?? 'pending',
   reason: overrides.reason ?? 'Agent wants to send an email',
   taskId: overrides.taskId ?? null,
   agentId: overrides.agentId ?? '00000000-0000-4000-8000-0000000000a0',
-  visibleTo: overrides.visibleTo ?? [],
-  channelIsPublic: overrides.channelIsPublic ?? false,
-  channelInTeam: overrides.channelInTeam ?? true,
+  channel: overrides.channel ?? null,
   createdAt: overrides.createdAt ?? new Date('2026-01-01T00:00:00Z'),
   expiresAt: overrides.expiresAt ?? new Date('2036-01-01T00:00:00Z'),
   resolverId: null,
@@ -84,79 +86,38 @@ const makeRow = (overrides: Partial<Row> = {}): Row => ({
   teamId: null,
   runId: null,
   updatedAt: overrides.updatedAt ?? new Date('2026-01-01T00:00:00Z'),
+  ...overrides,
 })
 
-// Evaluate the `where` the service builds against an in-memory row, mirroring
-// how Postgres would resolve the channel-membership subquery.
-const matches = (row: Row, where: Record<string, unknown>): boolean => {
-  for (const [key, value] of Object.entries(where)) {
-    if (key === 'AND') {
-      const clauses = value as Array<Record<string, unknown>>
-      if (!clauses.every((clause) => matches(row, clause))) return false
-      continue
-    }
-    if (key === 'OR') {
-      const clauses = value as Array<Record<string, unknown>>
-      if (!clauses.some((clause) => matches(row, clause))) return false
-      continue
-    }
-    if (key === 'channel' && 'project' in (value as object)) {
-      // The team boundary: the channel's project is in the selected team.
-      if (row.channelId === null || !row.channelInTeam) return false
-      continue
-    }
-    if (key === 'channel') {
-      const clause = value as { OR?: Array<Record<string, unknown>> }
-      const alternatives = clause.OR ?? []
-      const ok = alternatives.some((alternative) => {
-        if ('visibility' in alternative) {
-          return row.channelId !== null && row.channelIsPublic
-        }
-        const membership = alternative.members as
-          | { some?: { userId?: string } }
-          | undefined
-        const wantedUser = membership?.some?.userId
-        return (
-          row.channelId !== null
-          && wantedUser !== undefined
-          && row.visibleTo.includes(wantedUser)
-        )
-      })
-      if (!ok) return false
-      continue
-    }
-    if ((row as unknown as Record<string, unknown>)[key] !== value) return false
-  }
-  return true
-}
 
 const makePrisma = (rows: Row[]): PrismaClient =>
   ({
     approvalRequest: {
       findMany: async ({ where }: { where: Prisma.ApprovalRequestWhereInput }) =>
-        rows.filter((row) => matches(row, where as Record<string, unknown>)),
+        rows.filter((row) => matchesVisibilityWhere(row, where)),
       findFirst: async ({ where }: { where: Prisma.ApprovalRequestWhereInput }) =>
-        rows.find((row) => matches(row, where as Record<string, unknown>)) ?? null,
+        rows.find((row) => matchesVisibilityWhere(row, where)) ?? null,
       count: async ({ where }: { where: Prisma.ApprovalRequestWhereInput }) =>
-        rows.filter((row) => matches(row, where as Record<string, unknown>)).length,
+        rows.filter((row) => matchesVisibilityWhere(row, where)).length,
     },
   }) as unknown as PrismaClient
 
 test('an owner has ordinary visibility over unpinned approvals', () => {
   const where = approvalVisibilityWhere(actorCtx(ownerId, ['owner']))
-  assert.equal(matches(makeRow(), where as Record<string, unknown>), true)
+  assert.equal(matchesVisibilityWhere(makeRow(), where), true)
 })
 
 test('a request raised in another team’s channel is invisible, to an owner and its named approver too', () => {
-  const sibling = makeRow({ channelId: privateChannelId, channelInTeam: false, requiredApproverUserId: ownerId })
+  const sibling = makeRow({ channel: makeScopeChannel({ organizationId, teamId: siblingTeamId }),
+    requiredApproverUserId: ownerId })
   const where = approvalVisibilityWhere(actorCtx(ownerId, ['owner']))
-  assert.equal(matches(sibling, where as Record<string, unknown>), false)
-  assert.equal(matches({ ...sibling, channelInTeam: true }, where as Record<string, unknown>), true)
+  assert.equal(matchesVisibilityWhere(sibling, where), false)
+  assert.equal(matchesVisibilityWhere({ ...sibling, channel: makeChannel() }, where), true)
 })
 
 test('a member does not see a private-channel approval they are not part of', async () => {
   const prisma = makePrisma([
-    makeRow({ id: 'private', channelId: privateChannelId, visibleTo: [requesterId] }),
+    makeRow({ id: 'private', channel: makeChannel({ members: [{ userId: requesterId }] }) }),
   ])
   const result = await listApprovalRequests(prisma, actorCtx(memberId))
   assert.deepEqual(result.data, [])
@@ -164,7 +125,7 @@ test('a member does not see a private-channel approval they are not part of', as
 
 test('a member sees an approval in a private channel they belong to', async () => {
   const prisma = makePrisma([
-    makeRow({ id: 'private', channelId: privateChannelId, visibleTo: [memberId] }),
+    makeRow({ id: 'private', channel: makeChannel({ members: [{ userId: memberId }] }) }),
   ])
   const result = await listApprovalRequests(prisma, actorCtx(memberId))
   assert.deepEqual(result.data.map((entry) => entry.id), ['private'])
@@ -172,7 +133,7 @@ test('a member sees an approval in a private channel they belong to', async () =
 
 test('a member sees an approval in a public channel', async () => {
   const prisma = makePrisma([
-    makeRow({ id: 'public', channelId: privateChannelId, channelIsPublic: true }),
+    makeRow({ id: 'public', channel: makeChannel({ visibility: 'public' }) }),
   ])
   const result = await listApprovalRequests(prisma, actorCtx(memberId))
   assert.deepEqual(result.data.map((entry) => entry.id), ['public'])
@@ -194,7 +155,7 @@ test('a channel-less approval requested by someone else stays hidden', async () 
 
 test('an owner sees a private-channel approval they are not a member of', async () => {
   const prisma = makePrisma([
-    makeRow({ id: 'private', channelId: privateChannelId, visibleTo: [requesterId] }),
+    makeRow({ id: 'private', channel: makeChannel({ members: [{ userId: requesterId }] }) }),
   ])
   const result = await listApprovalRequests(prisma, actorCtx(ownerId, ['owner']))
   assert.deepEqual(result.data.map((entry) => entry.id), ['private'])
@@ -202,7 +163,7 @@ test('an owner sees a private-channel approval they are not a member of', async 
 
 test('fetching an inaccessible approval by id returns null, not its reason', async () => {
   const prisma = makePrisma([
-    makeRow({ id: 'private', channelId: privateChannelId, visibleTo: [requesterId] }),
+    makeRow({ id: 'private', channel: makeChannel({ members: [{ userId: requesterId }] }) }),
   ])
   assert.equal(await getApprovalRequest(prisma, 'private', actorCtx(memberId)), null)
   assert.equal(
@@ -215,8 +176,7 @@ test('a pinned approval is hidden from channel members and owners other than its
   const prisma = makePrisma([
     makeRow({
       id: 'pinned',
-      channelId: privateChannelId,
-      channelIsPublic: true,
+      channel: makeChannel({ visibility: 'public' }),
       context: { inputSummary: 'bcc: private@example.test; body: not for the channel' },
       requiredApproverUserId: requesterId,
     }),
@@ -234,9 +194,42 @@ test('a pinned approval is hidden from channel members and owners other than its
 
 test('the pending count excludes approvals the actor cannot see', async () => {
   const prisma = makePrisma([
-    makeRow({ id: 'hidden', channelId: privateChannelId, visibleTo: [requesterId] }),
+    makeRow({ id: 'hidden', channel: makeChannel({ members: [{ userId: requesterId }] }) }),
     makeRow({ id: 'mine', channelId: null, requesterId: memberId }),
   ])
   assert.equal(await getPendingApprovalCount(prisma, actorCtx(memberId)), 1)
   assert.equal(await getPendingApprovalCount(prisma, actorCtx(ownerId, ['owner'])), 2)
+})
+
+
+test('approval scope follows legacy project anchors and project-free Clients teams', async () => {
+  const legacy = makeChannel()
+  legacy.project!.teamId = null
+  legacy.project!.teams = [{ id: teamId }]
+  legacy.teamId = siblingTeamId // A channel's ambient team cannot replace its project's owning/anchor team.
+  const clients = makeChannel({ projectId: null, project: null, systemChannelType: 'client_channel' })
+  const prisma = makePrisma([
+    makeRow({ id: 'legacy', channel: legacy, requiredApproverUserId: memberId }),
+    makeRow({ id: 'clients', channel: clients, requiredApproverUserId: memberId }),
+    makeRow({ id: 'sibling-clients', channel: { ...clients, teamId: siblingTeamId },
+      requiredApproverUserId: memberId }),
+  ])
+  const visible = await listApprovalRequests(prisma, actorCtx(memberId))
+  assert.deepEqual(visible.data.map(row => row.id), ['legacy', 'clients'])
+  assert.equal(await getApprovalRequest(prisma, 'sibling-clients', actorCtx(memberId)), null)
+  assert.equal(await getPendingApprovalCount(prisma, actorCtx(memberId)), 2)
+  assert.equal(await getApprovalRequest(prisma, 'clients', actorCtx(ownerId, ['owner'])), null,
+    'ordinary owner authority cannot disclose another person’s pinned Clients proposal')
+})
+
+test('approval reads deny absent selected teams and foreign organizations before the pinned audience', async () => {
+  const prisma = makePrisma([
+    makeRow({ id: 'team-channel', channel: makeChannel(), requiredApproverUserId: ownerId }),
+    makeRow({ id: 'foreign', organizationId: 'foreign-org',
+      channel: makeScopeChannel({ organizationId: 'foreign-org', teamId }), requiredApproverUserId: ownerId }),
+  ])
+  assert.equal(await getApprovalRequest(prisma, 'team-channel', actorCtx(ownerId, ['owner'], null)), null)
+  assert.deepEqual((await listApprovalRequests(prisma, actorCtx(ownerId, ['owner'], null))).data, [])
+  assert.equal(await getApprovalRequest(prisma, 'foreign', actorCtx(ownerId, ['owner'])), null)
+  assert.equal(await getPendingApprovalCount(prisma, actorCtx(ownerId, ['owner'])), 1)
 })

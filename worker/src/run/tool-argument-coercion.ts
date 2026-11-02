@@ -1,4 +1,15 @@
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import type { AgenticToolResult } from './tool-types.js'
+
+export class ToolArgumentShapeError extends Error {
+  constructor() { super('Tool arguments must be a complete JSON object.') }
+}
+
+/** An invalid envelope is correctable input, never a no-argument invocation. */
+export const toolArgumentShapeFailure = (error: unknown): AgenticToolResult | null =>
+  error instanceof ToolArgumentShapeError ? {
+    correctable: true, failureKind: 'invalid_arguments', inputSummary: '{}', output: error.message, success: false,
+  } : null
 
 /**
  * Undo a model's double-encoded tool arguments.
@@ -124,13 +135,11 @@ export const coerceToolArgumentsToSchema = (
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
           args = parsed as Record<string, unknown>
         }
-      } catch {
-        return {} as Record<string, unknown>
-      }
+      } catch { throw new ToolArgumentShapeError() }
     }
   }
   if (!args || typeof args !== 'object' || Array.isArray(args)) {
-    return {} as Record<string, unknown>
+    throw new ToolArgumentShapeError()
   }
   const properties = declaredProperties(inputSchema)
   if (!properties) return args

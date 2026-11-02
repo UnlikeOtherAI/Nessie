@@ -61,3 +61,30 @@ test('generic, design and unbound lead parents cannot acquire helper continuatio
     await assert.rejects(assertGenericWorkerParent(prisma, parent.id), /Nested generic/)
   }
 })
+
+
+for (const builtin of ['personal_assistant', 'agent-designer']) {
+  test(`same-principal ${builtin} child resolves its owner overlay before consent comparison`, async () => {
+    const f = fixture('local')
+    const owner = randomUUID(), organizationId = randomUUID()
+    f.context.agent.systemManaged = true
+    f.context.agent.agentKind = builtin === 'personal_assistant' ? 'personal_assistant' : 'shared'
+    f.context.agent.systemSlug = builtin === 'agent-designer' ? builtin : null
+    f.context.agent.localInferenceBindingId = null
+    f.context.soleReaderUserId = owner
+    f.context.channel = { organizationId } as RunContext['channel']
+    let reads = 0
+    Object.assign(f.prisma, { modelSubscriptionAgentGrant: { findUnique: async (query: {
+      where: { organizationId_agentId_scopeUserId: { scopeUserId: string; agentId: string } }
+    }) => {
+      reads++
+      assert.equal(query.where.organizationId_agentId_scopeUserId.scopeUserId, owner)
+      assert.equal(query.where.organizationId_agentId_scopeUserId.agentId, f.context.agent.id)
+      return { localInferenceBindingId: f.assignment.model.localBindingId,
+        subscriptionId: null, provider: 'local/ollama', model: f.assignment.model.model }
+    } } })
+    await admitGenericWorkerContext(f.prisma, f.context)
+    assert.equal(reads, 1)
+    assert.equal(f.context.agent.localInferenceBindingId, f.assignment.model.localBindingId)
+  })
+}

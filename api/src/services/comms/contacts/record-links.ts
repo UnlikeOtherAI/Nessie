@@ -6,14 +6,16 @@ import type {
   CommsCustomerSummary,
 } from '@nessie/schemas'
 
+import {
+  contactRecordLinkStanding, createContactRecordLink, evaluateSuggestionsForRecord, withCustomerAuthorityLock,
+} from '@nessie/team-admin'
+
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
-import { withCustomerAuthorityLock } from '../customer-authority-lock.js'
 import { contactMerged, ContactActionError, contactNotFound, suggestionNotFound } from './errors.js'
 import type { ContactServiceDeps } from './deps.js'
 import { contactCrmProvider, contactViewer } from './record-reader.js'
 import { contactRecordLinkView } from './read.js'
 import { pruneEvidenceForRevokedLink } from './suggestion-rekey.js'
-import { evaluateSuggestionsForRecord } from './suggestions.js'
 
 /**
  * A contact's link to its CRM record (contact-identities/identity-model.md §4):
@@ -52,11 +54,6 @@ export const revokeContactLink = async (
     authorityId: input.link.authorityId,
     providerRecordId: input.link.providerRecordId,
   })
-}
-
-const authorityUnchanged = async (tx: Prisma.TransactionClient, authority: CommsCrmAuthority) => {
-  const current = await tx.commsCrmAuthority.findUnique({ where: { id: authority.id } })
-  return current?.provider === authority.provider && current.connectionRef === authority.connectionRef
 }
 
 /** The team authority that owns this key, among those the caller may see. */
@@ -100,13 +97,11 @@ export const linkContactRecord = async (
   const link = await withCustomerAuthorityLock(deps.prisma, {
     organizationId: contact.organizationId, teamId: contact.teamId,
   }, async (tx) => {
-    if (!await authorityUnchanged(tx, authority)) throw authorityChanged()
-    const live = await tx.commsContact.findUnique({ where: { id: contact.id }, select: { mergedIntoId: true } })
-    if (!live) throw contactNotFound()
-    if (live.mergedIntoId) throw contactMerged(live.mergedIntoId)
-    const active = await tx.commsContactRecordLink.findFirst({
-      where: { contactId: contact.id, authorityId: authority.id, revokedAt: null },
-    })
+    const standing = await contactRecordLinkStanding(tx, { contactId: contact.id, authority })
+    if (standing.state === 'authority_changed') throw authorityChanged()
+    if (standing.state === 'contact_missing') throw contactNotFound()
+    if (standing.state === 'contact_merged') throw contactMerged(standing.survivorId)
+    const { active } = standing
     if (active?.providerRecordId === providerRecordId) return active
     if (active) {
       await revokeContactLink(tx, {
@@ -114,33 +109,10 @@ export const linkContactRecord = async (
         actorUserId: actor.actor.actorId, reason: 'replaced',
       })
     }
-    const created = await tx.commsContactRecordLink.create({ data: {
-      contactId: contact.id,
-      authorityId: authority.id,
-      recordType: authority.objectType ?? 'contacts',
-      providerRecordId,
-      source: input.suggestionId ? 'suggestion' : 'manual',
-      linkedByUserId: actor.actor.actorId,
-    } })
-    await tx.commsActivity.create({ data: {
-      organizationId: contact.organizationId,
-      contactId: contact.id,
-      actorUserId: actor.actor.actorId,
-      kind: 'contact_record_linked',
-      detail: { linkId: created.id, providerRecordId, via: input.suggestionId ? 'suggestion' : 'manual' },
-    } })
-    // The link this claim proposed now exists, suggested or chosen by hand.
-    await tx.commsContactSuggestion.updateMany({
-      where: {
-        kind: 'link', status: 'open', contactId: contact.id,
-        authorityId: authority.id, providerRecordId,
-      },
-      data: {
-        status: 'applied', resolution: 'linked', resolvedAt: new Date(),
-        resolvedByUserId: actor.actor.actorId,
-      },
+    return createContactRecordLink(tx, {
+      contact, authority, providerRecordId, actorUserId: actor.actor.actorId,
+      via: input.suggestionId ? 'suggestion' : 'manual',
     })
-    return created
   })
   await evaluateSuggestionsForRecord(deps.prisma, { authority, record, contact })
   const user = await deps.prisma.user.findUnique({

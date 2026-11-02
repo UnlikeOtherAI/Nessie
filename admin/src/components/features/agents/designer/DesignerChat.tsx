@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useAppendOnlyTranscriptKeys } from '../../../../hooks/useAppendOnlyTranscriptKeys'
+import { VirtualTranscript } from '../../../primitives/VirtualTranscript'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatMessage, DesignerChatError } from '../../../../facades/designer/hooks'
 import { useAgentDesignerAgent } from '../../../../facades/designer/agent-designer-identity'
@@ -10,13 +12,26 @@ import { VoiceDictationControl } from '../../channels/VoiceDictationControl'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from '../../channels/voice-dictation-state'
 import { formatDictationInsertion } from '../../../../lib/dictation-text'
 import { agentDisplayName } from '../agent-display-name'
-import { MessageMarkdown } from '../../channels/MessageMarkdown'
+import type { AgentIdentity } from '../../../shared/agent-identity'
+import { MessageMarkdown } from '../../../shared/MessageMarkdown'
 import { BillingRecoveryNotice } from '../../billing/BillingRecoveryNotice'
 
 type DesignerChatProps = {
   error: DesignerChatError | null
   /** The chat-first half of the new-agent Create / Configure choice. */
   guidedCreation?: boolean
+  /**
+   * Which designer this is. Absent, the Agent Designer; the newsletter builder
+   * names its own, so the one panel serves every designer rather than a copy per screen.
+   */
+  identity?: {
+    agent: AgentIdentity | null
+    /** What a failed turn says, in this designer's own name; the Agent Designer's words otherwise. */
+    errors?: { budgetExceeded: string; failed: string }
+    name: string
+    placeholder: string
+    send: string
+  }
   messages: ChatMessage[]
   /**
    * Moves this conversation into the person's own Agent Designer DM, carrying
@@ -36,9 +51,9 @@ type DesignerChatProps = {
   pageContext?: DesignerPageContext
 }
 
-/** "a, b and c": the page's actions as the end of one sentence. */
-const joinActions = (actions: readonly string[]): string =>
-  actions.length <= 1 ? actions.join('') : `${actions.slice(0, -1).join(', ')} and ${actions.at(-1) ?? ''}`
+/** "a, b and c": the page's actions as the end of one sentence, joined as the reader's language joins a list. */
+const joinActions = (actions: readonly string[], language: string): string =>
+  new Intl.ListFormat(language, { style: 'long', type: 'conjunction' }).format(actions)
 
 const ThinkingIndicator = ({ status }: { status: string | null }) => (
   <div
@@ -64,6 +79,7 @@ export const DesignerChat = ({
   continuingInChat,
   error,
   guidedCreation = false,
+  identity,
   messages,
   onContinueInChat,
   onSend,
@@ -77,19 +93,19 @@ export const DesignerChat = ({
   thinking,
   pageContext,
 }: DesignerChatProps) => {
-  const { t } = useTranslation('agents')
+  const { i18n, t } = useTranslation('agents')
   const { token } = useAuthSession()
-  const designer = useAgentDesignerAgent()
-  const designerName = designer ? agentDisplayName(designer, t) : t('designer.chat.name')
+  const agentDesigner = useAgentDesignerAgent()
+  const designer = identity ? identity.agent : agentDesigner
+  const designerName = identity ? identity.name : agentDesigner ? agentDisplayName(agentDesigner, t) : t('designer.chat.name')
+  const transcript = useAppendOnlyTranscriptKeys(messages)
+  const visibleMessages = useMemo(() => messages.map((message, index) => ({
+    message, index, key: transcript.keys[index]!,
+  }))
+    .filter(({ message }) => message.content.trim() !== ''), [messages, transcript.keys])
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-    }
-  }, [messages, thinking])
 
   useEffect(() => {
     if (!streaming) {
@@ -129,7 +145,7 @@ export const DesignerChat = ({
     <div className="flex h-full flex-col">
       {/* Header — the agent's own name and picture, resolved from the identity
           directory: this panel and the Agent Designer DM are one specialist. */}
-      <div className="flex items-center gap-2 border-b border-[color:var(--sep)] px-4 py-3">
+      <div className="designer-chat-gutter flex items-center gap-2 border-b border-[color:var(--sep)] py-3">
         <AgentAvatar
           agent={designer}
           agentId={designer?.id ?? null}
@@ -164,7 +180,7 @@ export const DesignerChat = ({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-3" ref={scrollRef}>
+      <div className="designer-chat-gutter flex-1 overflow-y-auto py-3" ref={scrollRef}>
         <div className="grid gap-3">
           <div
             className={[
@@ -183,7 +199,7 @@ export const DesignerChat = ({
                 ? [
                     t('designer.chat.pageIntro', pageContext),
                     pageContext.actions.length > 0
-                      ? t('designer.chat.pageAction', { action: joinActions(pageContext.actions) })
+                      ? t('designer.chat.pageAction', { action: joinActions(pageContext.actions, i18n.language) })
                       : t('designer.chat.pageExplain'),
                   ].join('\n\n')
                 : guidedCreation
@@ -197,9 +213,9 @@ export const DesignerChat = ({
                     ].join('\n\n')}
             </div>
           </div>
-          {messages
-            .filter((msg) => msg.content.trim() !== '')
-            .map((msg, i, arr) => (
+          <VirtualTranscript items={visibleMessages} scopeKey={`${designer?.id ?? designerName}:${transcript.scope}`} gap={12}
+            itemKey={(entry) => entry.key}
+            renderItem={({ message: msg, index: i }) => (
               <div
                 className={[
                   'max-w-[90%] rounded-xl px-3 py-2 text-sm',
@@ -210,20 +226,19 @@ export const DesignerChat = ({
                         'bg-[color:var(--panel)] text-[color:var(--tx)]',
                       ].join(' '),
                 ].join(' ')}
-                key={i}
               >
                 <div>
                   <MessageMarkdown allowRemoteImages={false} renderInlineText={(text) => text}
-                    streaming={streaming && i === arr.length - 1 && msg.role === 'assistant'}>
+                    streaming={streaming && i === messages.length - 1 && msg.role === 'assistant'}>
                     {msg.content}
                   </MessageMarkdown>
                   {streaming &&
-                    i === arr.length - 1 &&
+                    i === messages.length - 1 &&
                     msg.role === 'assistant' && <span className="streaming-dot" />}
                 </div>
               </div>
-            ))}
-          {thinking && <ThinkingIndicator status={status} />}
+            )}
+            footer={thinking ? <ThinkingIndicator status={status} /> : undefined} />
         </div>
 
         {error?.code === 'CREDITS_EXHAUSTED' ? (
@@ -242,8 +257,8 @@ export const DesignerChat = ({
         ) : error ? (
           <Notice className="mt-2" radius="lg" size="sm" tone="danger">
             {error.code === 'BUDGET_EXCEEDED'
-              ? t('designer.errors.budgetExceeded')
-              : t('designer.chatFailed')}
+              ? identity?.errors?.budgetExceeded ?? t('designer.errors.budgetExceeded')
+              : identity?.errors?.failed ?? t('designer.chatFailed')}
             {guidedCreation && onConfigure ? (
               <button
                 className="admin-button admin-button-secondary admin-button-compact ml-2"
@@ -258,7 +273,7 @@ export const DesignerChat = ({
       </div>
 
       {/* Input */}
-      <div className="border-t border-[color:var(--sep)] p-3">
+      <div className="designer-chat-gutter border-t border-[color:var(--sep)] py-3">
         <form className="flex gap-2" onSubmit={handleSubmit}>
           <textarea
             ref={inputRef}
@@ -267,7 +282,7 @@ export const DesignerChat = ({
             disabled={streaming}
             onKeyDown={handleKeyDown}
             onChange={(e) => onInputChange(e.target.value)}
-            placeholder={t('designer.chat.placeholder')}
+            placeholder={identity?.placeholder ?? t('designer.chat.placeholder')}
             rows={1}
             value={input}
           />
@@ -290,7 +305,7 @@ export const DesignerChat = ({
                 disabled={!input.trim() || voiceDictationBlocksSubmit(voiceState)}
                 type="submit"
               >
-                {t('designer.chat.send')}
+                {identity?.send ?? t('designer.chat.send')}
               </button>
             </>
           )}

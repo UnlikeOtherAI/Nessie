@@ -14,7 +14,9 @@ import { LocalInferenceHostStatus } from '../src/components/features/local-infer
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import type { LocalInferenceHost } from '../src/facades/local-inference/hooks.js'
 import { localInferenceKeys } from '../src/facades/local-inference/keys.js'
+import { executorKeys } from '../src/facades/executors/keys.js'
 import { openOverlayIn } from './support/overlay-host.js'
+import { activateTeamContent, readTeamContentContext } from '../src/lib/team-content-context.js'
 
 /**
  * Connections and Executor detail must be two doorways to one status surface.
@@ -35,6 +37,7 @@ const apiClient = {
 } as ApiClient
 
 const host = (overrides: Partial<LocalInferenceHost>): LocalInferenceHost => ({
+  role: 'local_weights', displayLabel: 'Fixture computer', personalProfileId: null, personalTeamId: null,
   availability: 'online',
   executorId: 'executor-a',
   id: 'host-a',
@@ -47,10 +50,13 @@ const host = (overrides: Partial<LocalInferenceHost>): LocalInferenceHost => ({
 })
 
 const render = (executorId?: string): string => {
+  activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'fixture-owner',
+    organizationId: 'fixture-org', teamId: 'fixture-team' })
   const queryClient = new QueryClient()
-  queryClient.setQueryData(localInferenceKeys.hosts, {
+  queryClient.setQueryData(localInferenceKeys.hostsInContext(readTeamContentContext().generation), {
     hosts: [
-      host({}),
+      host({ resource: { resourceId: 'resource-a', capacity: 4, controlRevision: 1, paused: false,
+        healthReason: null } }),
       host({
         availability: 'offline',
         executorId: 'executor-b',
@@ -60,6 +66,8 @@ const render = (executorId?: string): string => {
     ],
     meta: { total: 2 },
   })
+  // The computers the reader can see, as the Computers list reads them: only their names matter here.
+  queryClient.setQueryData(executorKeys.all, [{ id: 'executor-a', label: 'Studio Mac' }])
 
   return renderToStaticMarkup(
     createElement(
@@ -94,8 +102,19 @@ test('an executor detail gets its own host status and real repairs', () => {
 test('Connections keeps the doorway into the same scoped executor surface', () => {
   const html = render()
 
-  assert.match(html, /Open executor/)
+  assert.match(html, /Open computer/)
+  assert.doesNotMatch(html, /Open executor/)
   assert.match(html, /href="\/admin\/computers\/executor-a"/)
+})
+
+test('a host is named for its computer, and how many requests it takes at once is folded away', () => {
+  const html = render()
+
+  assert.match(html, /Studio Mac · Online/)
+  // A host the reader's computers list does not name keeps the label it was enrolled with.
+  assert.match(html, /Fixture computer · Offline/)
+  assert.doesNotMatch(html, /Paired executor/)
+  assert.match(html, /<details class="settings-disclosure">.*Advanced.*Requests at once.*<\/details>/s)
 })
 
 test('host status and controls follow the selected language', async () => {
@@ -148,7 +167,11 @@ const mountHostStatus = async () => {
     put: unavailable,
   } as ApiClient
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  queryClient.setQueryData(localInferenceKeys.hosts, { hosts: [host({})], meta: { total: 1 } })
+  activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'fixture-owner',
+    organizationId: 'fixture-org', teamId: 'fixture-team' })
+  queryClient.setQueryData(localInferenceKeys.hostsInContext(readTeamContentContext().generation), {
+    hosts: [host({})], meta: { total: 1 },
+  })
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
@@ -231,7 +254,7 @@ test('revocation remains a shared repair but only reaches the server after expli
 
 test('the native discovery control says it will look for Ollama, not prepare a vague computer state', () => {
   const source = readFileSync(
-    new URL('../src/pages/settings/connections/LocalOllamaSection.tsx', import.meta.url),
+    new URL('../src/components/features/local-inference/LocalOllamaSection.tsx', import.meta.url),
     'utf8',
   )
   assert.match(source, /t\('localOllama\.find'\)/)

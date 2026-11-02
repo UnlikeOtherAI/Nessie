@@ -39,9 +39,10 @@ interface ChannelHeaderProps {
   conversation: { eyebrow: string; title: string } | null
   /**
    * Renaming the conversation whose title this header is showing: the record,
-   * who is looking, and what opening the dialog does. Null where there is
-   * nothing to rename; the rule that turns it into an action (or into nothing)
-   * is `rename-conversation.ts`, never spelt out here.
+   * who is looking, what pressing Rename does, and — while it is being renamed
+   * — the title as a field. Null where there is nothing to rename; the rule
+   * that turns it into an action (or into nothing) is `rename-conversation.ts`,
+   * never spelt out here.
    */
   conversationRename: ConversationRenameDoorway | null
   /** Pending check-backs in the current conversation, behind its Details doorway. */
@@ -62,12 +63,11 @@ interface ChannelHeaderProps {
   onToggleSearch: () => void
   searchOpen: boolean
   titleFavorite: ChannelTitleFavorite | null
-  /** A Gemini voice call is up in this conversation. */
+  /** A live voice call is up in this conversation. */
   voiceCallActive: boolean
   /**
-   * This conversation takes voice calls rather than provider-linked ones.
-   * Structural — it follows from the channel being the Personal Assistant DM,
-   * never from anything said in it.
+   * This agent conversation takes voice calls rather than provider-linked ones.
+   * The selected agent and thread determine the target structurally.
    */
   voiceCallSupported: boolean
 }
@@ -119,9 +119,8 @@ export const ChannelHeader = ({
     isPersonalAssistantConversation,
   })
   // One call button for every conversation; what it starts is decided by the
-  // kind of conversation, not by a second control. In the Personal Assistant
-  // DM it opens a live voice call with the assistant; everywhere else it mints
-  // a provider-linked meeting and rings people.
+  // kind of conversation, not by a second control. An agent conversation opens
+  // a live voice call; a shared room starts a provider-linked meeting.
   const callLabel = voiceCallSupported
     ? voiceCallActive
       ? t('header.callInProgress')
@@ -148,7 +147,7 @@ export const ChannelHeader = ({
     } satisfies PageHeaderAction] : []),
     // Directly under the star, and above the room's own controls: it acts on
     // the thing the title names, which is what this header is showing.
-    ...renameConversationHeaderActions(conversationRename),
+    ...renameConversationHeaderActions(conversationRename, t),
     ...(hasPendingReminders && canOpenDetails ? [{
       compact: true,
       icon: 'notifications',
@@ -249,11 +248,15 @@ export const ChannelHeader = ({
               ? externalAgentIdentity?.description ?? undefined
               : undefined
       }
+      below={conversationRename?.editing?.error ? (
+        <p className="text-sm text-[color:var(--danger-text)]" role="alert">{conversationRename.editing.error}</p>
+      ) : undefined}
       title={title}
-      titleAside={conversationAgent && (conversationAgent.provider === 'local/ollama'
-        || conversationAgent.localInferenceBindingId) ? <AgentAvailability
+      titleInput={conversationRename?.editing ?? undefined}
+      titleAside={conversationAgent ? <AgentAvailability
         agentId={conversationAgent.id} canRepair={false} compact
         localBindingId={conversationAgent.localInferenceBindingId} provider={conversationAgent.provider}
+        systemManaged={conversationAgent.systemManaged && activeChannel?.type === 'dm' && !activeChannel.isGroupDm}
       /> : undefined}
     />
   )

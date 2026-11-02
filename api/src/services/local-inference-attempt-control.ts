@@ -1,8 +1,11 @@
 import type { Prisma } from '@prisma/client'
+import { ExecutorInferenceSourceSchema } from '@nessie/schemas'
 import { inspectLocalInferenceAttemptLifecycle } from '@nessie/runtime'
 
 export const controlLocalInferenceAttempt = async (input: {
   attemptId: string
+  authorizePersonalAttempt?: () => Promise<boolean>
+  requiresPersonalAuthority?: boolean
   dispatchFence: number
   hostId: string
   now?: Date
@@ -10,9 +13,17 @@ export const controlLocalInferenceAttempt = async (input: {
   tx: Prisma.TransactionClient
 }): Promise<'active' | 'cancelled' | 'expired' | 'fenced'> => {
   if (!await input.stillAuthorized()) return 'fenced'
+  const route = await input.tx.localInferenceAttempt.findFirst({ where: { id: input.attemptId, hostId: input.hostId },
+    select: { inferenceSource: true, personalAuthority: true } })
+  if (!route) return 'fenced'
+  const source = ExecutorInferenceSourceSchema.safeParse(route.inferenceSource ?? { kind: 'local_weights' })
+  if (!source.success) return 'fenced'
+  if ((input.requiresPersonalAuthority || source.data.kind === 'chatgpt' || route.personalAuthority != null)
+    && !await input.authorizePersonalAttempt?.()) return 'fenced'
   const { attempt, state } = await inspectLocalInferenceAttemptLifecycle(input.tx, input)
   if (!attempt || attempt.dispatchFence !== input.dispatchFence) return 'fenced'
   if (state !== 'active') return state === 'completed' ? 'fenced' : state
+  if (!await input.stillAuthorized()) return 'fenced'
   const now = input.now ?? new Date()
   const renewed = await input.tx.localInferenceAttempt.updateMany({
     where: {

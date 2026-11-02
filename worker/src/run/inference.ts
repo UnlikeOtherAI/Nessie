@@ -1,3 +1,4 @@
+import { PersonalInferenceRunSnapshotSchema, type ExecutorInferenceSource } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import {
@@ -40,14 +41,14 @@ type RunInferenceGraphInput = {
   modelConfig: ModelConfig
   maxOutputTokensOverride?: number
   admittedOutputCapacity?: InferenceOutputCapacity
-  onInferenceAttempt?: (attempt: { invocationId: string }) => void
+  onInferenceAttempt?: (attempt: { invocationId: string }) => void | Promise<void>
   onToolCallDelta?: (event: {
     id: string
     index: number
     invocationId: string
     text: string
     toolName: string
-  }) => void
+  }) => void | Promise<void>
   onVisibleReasoningDelta?: (delta: string) => Promise<void>
   onVisibleTextDelta?: (delta: string) => Promise<void>
   signal?: AbortSignal
@@ -135,14 +136,14 @@ const executeSingleMode = async (
     modelConfig: ModelConfig
     maxOutputTokensOverride?: number
     admittedOutputCapacity?: InferenceOutputCapacity
-    onInferenceAttempt?: (attempt: { invocationId: string }) => void
+    onInferenceAttempt?: (attempt: { invocationId: string }) => void | Promise<void>
     onToolCallDelta?: (event: {
       id: string
       index: number
       invocationId: string
       text: string
       toolName: string
-    }) => void
+    }) => void | Promise<void>
     onVisibleReasoningDelta?: (delta: string) => Promise<void>
     onVisibleTextDelta?: (delta: string) => Promise<void>
     signal?: AbortSignal
@@ -288,6 +289,8 @@ export const runInferenceGraph = async (
  * organization spend, so the obligation sits on the single writer instead.
  */
 type RunBillingSource =
+  | { bindingId: string; hostId: string; ownerUserId: string; kind: 'personal_plan';
+    inferenceSource: Extract<ExecutorInferenceSource, { kind: 'chatgpt' }> }
   | { bindingId: string; hostId: string; kind: 'local_device' }
   | { ownerUserId: string; kind: 'personal_subscription'; subscriptionId: string }
   | null
@@ -299,12 +302,18 @@ const loadRunBillingSource = async (
   if (!runId) return null
   const run = await prisma.run.findUnique({
     select: {
+      personalInferenceSnapshot: true,
       localInferenceBindingId: true,
       localInferenceHostId: true,
       modelSubscription: { select: { id: true, userId: true } },
     },
     where: { id: runId },
   })
+  if (run?.personalInferenceSnapshot) {
+    const pin = PersonalInferenceRunSnapshotSchema.parse(run.personalInferenceSnapshot)
+    return { bindingId: pin.bindingId, hostId: pin.hostId, kind: 'personal_plan',
+      ownerUserId: pin.personalAuthority.principal.ownerUserId, inferenceSource: pin.inferenceSource }
+  }
   if (run?.localInferenceBindingId && run.localInferenceHostId) {
     return {
       bindingId: run.localInferenceBindingId,
@@ -329,6 +338,7 @@ export const persistInvocationLedgerEvents = async (
         agentId: input.agentId,
         runId: input.runId ?? null,
       }),
+      personalPlan: billingSource?.kind === 'personal_plan' ? billingSource : null,
       personalSubscription: billingSource?.kind === 'personal_subscription' ? billingSource : null,
       localDevice: billingSource?.kind === 'local_device' ? billingSource : null,
     },

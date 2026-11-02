@@ -31,8 +31,7 @@
     "photo": "Photo",
     "uploadPhoto": "Upload photo",
     "uploadFailed": "Failed to upload project photo",
-    "saveFailed": "Failed to update project",
-    "saveChanges": "Save changes"
+    "saveFailed": "Failed to update project"
   },
   "membersDialog": {
     "changeFailed": "That change could not be made.",
@@ -104,6 +103,7 @@
     "archiveCompleted": "Archive completed tasks",
     "archiveAllDone": "Archive all done",
     "archiveOlderThanWeek": "Archive older than a week",
+    "archiveDoneHelp": "Moves finished tickets out of Done; they stay done and come back with Show archived",
     "noCancelledOrFailedWork": "No canceled or failed work.",
     "openExternal": "Open {{key}} in {{provider}}",
     "reorderNamed": "Reorder {{name}}",
@@ -300,7 +300,6 @@
     "unarchive": "Unarchive",
     "restoreStatus": "Restore ({{status}})",
     "close": "Close",
-    "saveChanges": "Save changes",
     "createTask": "Create task",
     "priority": {
       "label": "Priority",
@@ -344,7 +343,8 @@
     "typeLeavesEpic": "It will leave “{{title}}”",
     "typeLeavesEpicAndSprint": "It will leave “{{title}}” and its sprint",
     "typeLeavesSprint": "It will leave its sprint",
-    "assigneeNotLinked": "The assignment could not be confirmed: this account is not linked to the source. Check the current assignee, then choose a linked person or ask the source connection owner to check Settings → Sources → People."
+    "assigneeNotLinked": "The assignment could not be confirmed: this account is not linked to the source. Check the current assignee, then choose a linked person or ask the source connection owner to check Settings → Sources → People.",
+    "titleRequired": "A ticket needs a title. Until it has one, it keeps the old title."
   },
   "comments": {
     "connectionOwner": "the connection owner",
@@ -400,27 +400,24 @@
     "loading": "Loading checklist…",
     "loadError": "The checklist could not be loaded.",
     "empty": "This task has no checklist yet.",
-    "saved": "Saved.",
     "saveError": "The checklist could not be saved.",
     "completeStep": "Complete {{title}}",
     "resultFor": "Result for {{title}}",
     "resultPlaceholder": "What did you find?",
-    "saving": "Saving…",
-    "saveResult": "Save result",
     "title": "Checklist title",
     "create": "Create checklist",
-    "saveTitle": "Save title",
     "newStep": "New step",
     "addStep": "Add step",
     "editStep": "Edit step",
     "stepTitle": "Step title",
     "instructions": "Instructions",
-    "saveStep": "Save step",
     "moveUp": "Move {{title}} up",
     "moveDown": "Move {{title}} down",
     "removeStep": "Remove {{title}}",
     "remove": "Remove",
-    "removeChecklist": "Remove empty checklist"
+    "removeChecklist": "Remove empty checklist",
+    "titleRequired": "A checklist needs a title. Until it has one, it keeps the old title.",
+    "stepTitleRequired": "A step needs a title. Until it has one, it keeps the old title."
   },
   "taskDescription": {
     "title": "Description",
@@ -604,8 +601,6 @@
     "watchersTell": "Tell",
     "watchersPlaceholder": "Type a name",
     "watchersAgentHint": "Agents start work from the column menu: “Start work with an agent…” on a board column.",
-    "watchersSaving": "Saving…",
-    "watchersSave": "Save watchers",
     "openBoard": "Open board",
     "backToBoards": "Back to boards",
     "projectManager": "Project Manager",
@@ -680,7 +675,8 @@
       "teamNameManaged": "The team name is managed by your sign-in provider.",
       "membershipManaged": "Project membership is managed by your sign-in provider.",
       "generic": "Could not save the project changes. Try again."
-    }
+    },
+    "nameRequired": "A project needs a name. Until it has one, it keeps the old name."
   },
   "sourceSettings": {
     "signInError": "Could not start sign-in",
@@ -761,6 +757,46 @@
     "readOnly": "Read only",
     "makeOneAt": "Make one at",
     "remotePersonTooltip": "{{displayName}} is a {{provider}} user without a Nessie account. Link them in Settings → Sources → People."
+  },
+  "linearBoards": {
+    "title": "Linear boards",
+    "description": "Choose where Linear work appears. This uses the connection already saved for this source.",
+    "ownerOnly": "Only the person who connected this Linear account can configure its boards.",
+    "loading": "Loading Linear projects…",
+    "loadError": "Could not load Linear setup.",
+    "projectsError": "Could not load destination projects.",
+    "importScope": "What to import",
+    "wholeTeam": "Whole Linear team",
+    "selectedProjects": "Selected Linear projects",
+    "automaticStates": "Linear manages every workflow column, including new states, names and order. Moves use the exact Linear state.",
+    "noActiveProjects": "No Linear projects are In Progress. Whole-team work can still use General.",
+    "retained": "This project is no longer In Progress. Its historical board and route are retained.",
+    "destinationProject": "Nessie project for {{name}}",
+    "destinationBoard": "Board for {{name}}",
+    "boardName": "Board name for {{name}}",
+    "newBoard": "Create a separate board",
+    "boardsError": "Could not load boards. Refresh and try again.",
+    "projectPermission": "Choose a project you can manage.",
+    "all": "All",
+    "general": "General",
+    "generalHelp": "The home for whole-team issues without an active project route. Selected-project import excludes issues outside your selection.",
+    "allHelp": "Shows the same tickets across these boards. Each reader sees only tickets they can access.",
+    "saveError": "Could not save Linear boards.",
+    "invalidMove": "This ticket cannot use this Linear state.",
+    "moveHelp": "Only current states in this ticket’s Linear workflow can be chosen.",
+    "errors": {
+      "nativeDefault": "Keep the default board for native tickets. Choose a separate board.",
+      "nativeTickets": "That board contains native tickets. Choose an empty board or create a separate one.",
+      "changed": "A destination changed. Refresh this setup and choose it again.",
+      "inactive": "A Linear project is no longer In Progress. Refresh the project list.",
+      "publicationPending": "Finish or discard pending screenshot publications before changing routes.",
+      "permission": "You need access to manage every destination project in this team."
+    },
+    "create": "Create Linear boards",
+    "creating": "Creating…",
+    "createHelp": "Creating the boards starts importing Linear work into them. You can change every route afterwards.",
+    "changeHelp": "Each change applies at once: existing mirrored tickets move to the new routes, and work whose project authority changes ends. Historical mirrors are kept.",
+    "held": "Not saved yet: choose at least one Linear project, give every board a name and a project, and use each board only once."
   },
   "fieldSettings": {
     "duplicateOption": "“{{label}}” is already an option of {{name}}.",
@@ -846,12 +882,8 @@
     "loading": "Loading…",
     "history": "History",
     "addWidget": "Add widget",
-    "saving": "Saving…",
     "done": "Done",
     "edit": "Edit",
-    "conflict": "Somebody else rearranged this dashboard while you were editing. Your arrangement is kept.",
-    "keepMine": "Keep mine",
-    "takeTheirs": "Take theirs",
     "noWidgets": "No widgets yet",
     "emptyBody": "Ask your assistant to add one, or connect a data source to get started.",
     "addWidgetYourself": "Add a widget yourself",

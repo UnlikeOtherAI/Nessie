@@ -1,4 +1,5 @@
 import type { ExpectedTeamTarget } from './auth-session.js'
+import { SsoIntentSchema } from '@nessie/schemas'
 
 const PENDING_EXTERNAL_AUTH_KEY = 'nessie.pendingExternalAuth'
 const COMPLETED_EXTERNAL_AUTH_CALLBACKS_KEY = 'nessie.completedExternalAuthCallbacks'
@@ -81,6 +82,7 @@ export type PendingExternalAuth = {
   // App route to land on after the exchange completes (defaults to /channels).
   returnPath?: string
   state: string
+  ssoIntent?: string
   /**
    * Where a *completed* flow lands, overriding the default arrival. Held to
    * the same in-app-path rules as `returnPath`, and carried for the one caller
@@ -89,6 +91,9 @@ export type PendingExternalAuth = {
    */
   successPath?: string
   targetTeam?: PendingExternalAuthTarget
+  /** Existing account reference at launch; never a credential or profile copy. */
+  sourceUserId?: string
+  organizationId?: string
   teamHint?: string
   theme?: string
 }
@@ -110,6 +115,8 @@ export type BeginExternalAuthInput = {
    * Never combined with `targetTeam`, which reauthorizes the current account.
    */
   addAccount?: boolean
+  /** Ask for account selection without turning exact-team recovery into a new login. */
+  selectAccount?: boolean
   // Absolute API base URL (already resolved by the host app).
   baseUrl: string
   // Optional base used to resolve a relative `baseUrl` (web passes
@@ -127,9 +134,12 @@ export type BeginExternalAuthInput = {
    */
   replacePendingState?: string
   storage: PkceStorage
+  ssoIntent?: string
   // Where a completed flow lands, when the default arrival is not the right one.
   successPath?: string
   targetTeam?: PendingExternalAuthTarget
+  sourceUserId?: string
+  organizationId?: string
   teamHint?: string
   theme?: string
 }
@@ -156,6 +166,7 @@ const createCodeChallenge = async (codeVerifier: string): Promise<string> => {
 
 export const beginExternalAuth = async ({
   addAccount,
+  selectAccount,
   baseUrl,
   origin,
   providerId,
@@ -163,8 +174,11 @@ export const beginExternalAuth = async ({
   returnPath,
   replacePendingState,
   storage,
+  ssoIntent,
   successPath,
   targetTeam,
+  sourceUserId,
+  organizationId,
   teamHint,
   theme,
 }: BeginExternalAuthInput): Promise<BeginExternalAuthResult> => {
@@ -173,9 +187,15 @@ export const beginExternalAuth = async ({
   if (!isBoundedId(providerId)) {
     throw new Error('The external auth provider id must be a bounded identifier.')
   }
-  const sanitizedTheme = theme !== undefined && isBoundedId(theme) ? theme : undefined
+  if (ssoIntent !== undefined && !SsoIntentSchema.safeParse(ssoIntent).success) {
+    throw new Error('The organisation sign-in intent must be a bounded opaque value.')
+  }
+  const sanitizedTheme = !ssoIntent && theme !== undefined && isBoundedId(theme) ? theme : undefined
   const sanitizedReturnPath = sanitizeReturnPath(returnPath)
   const sanitizedSuccessPath = sanitizeReturnPath(successPath)
+  if (organizationId !== undefined && !/^[A-Za-z0-9_-]{1,256}$/.test(organizationId)) {
+    throw new Error('The sign-in organization must be a bounded identifier.')
+  }
   const sanitizedTeamHint = isBoundedId(teamHint) ? teamHint : undefined
   if (
     targetTeam
@@ -188,6 +208,9 @@ export const beginExternalAuth = async ({
   }
   if (addAccount && targetTeam) {
     throw new Error('Adding an account cannot also reauthorize a team switch.')
+  }
+  if (sourceUserId !== undefined && (!targetTeam || !isBoundedId(sourceUserId))) {
+    throw new Error('The team-switch source must be a bounded account reference.')
   }
 
   const existing = readPendingExternalAuth(storage)
@@ -212,8 +235,11 @@ export const beginExternalAuth = async ({
       providerId,
       ...(sanitizedReturnPath ? { returnPath: sanitizedReturnPath } : {}),
       state,
+      ...(ssoIntent ? { ssoIntent } : {}),
       ...(sanitizedSuccessPath ? { successPath: sanitizedSuccessPath } : {}),
       ...(targetTeam ? { targetTeam } : {}),
+      ...(sourceUserId ? { sourceUserId } : {}),
+      ...(organizationId ? { organizationId } : {}),
       ...(sanitizedTeamHint ? { teamHint: sanitizedTeamHint } : {}),
       ...(sanitizedTheme ? { theme } : {}),
     } satisfies PendingExternalAuth),
@@ -230,9 +256,11 @@ export const beginExternalAuth = async ({
     authorizeUrl.searchParams.set('codeChallenge', codeChallenge)
     authorizeUrl.searchParams.set('redirectUri', redirectUri)
     authorizeUrl.searchParams.set('state', state)
+    if (ssoIntent) authorizeUrl.searchParams.set('ssoIntent', ssoIntent)
     if (sanitizedTheme) authorizeUrl.searchParams.set('theme', sanitizedTheme)
     if (sanitizedTeamHint) authorizeUrl.searchParams.set('teamHint', sanitizedTeamHint)
-    if (addAccount) authorizeUrl.searchParams.set('prompt', 'select_account')
+    if (organizationId) authorizeUrl.searchParams.set('organizationId', organizationId)
+    if (addAccount || selectAccount) authorizeUrl.searchParams.set('prompt', 'select_account')
 
     const response = await fetch(authorizeUrl.toString())
     if (!response.ok) {
@@ -361,7 +389,14 @@ const isUsablePending = (value: unknown): value is PendingExternalAuth => {
   if (pending.returnPath !== undefined && sanitizeReturnPath(pending.returnPath) === undefined) {
     return false
   }
+  if (pending.organizationId !== undefined
+    && (typeof pending.organizationId !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(pending.organizationId))) {
+    return false
+  }
   if (pending.teamHint !== undefined && !isBoundedId(pending.teamHint)) {
+    return false
+  }
+  if (pending.ssoIntent !== undefined && !SsoIntentSchema.safeParse(pending.ssoIntent).success) {
     return false
   }
   if (pending.theme !== undefined && !isBoundedId(pending.theme)) {
@@ -383,6 +418,9 @@ const isUsablePending = (value: unknown): value is PendingExternalAuth => {
     ) {
       return false
     }
+  }
+  if (pending.sourceUserId !== undefined && (!pending.targetTeam || !isBoundedId(pending.sourceUserId))) {
+    return false
   }
   return true
 }

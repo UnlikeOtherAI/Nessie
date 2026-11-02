@@ -44,3 +44,20 @@ test('event triggers match only rooms and installations in the event’s team', 
     workflowInstallation: { organizationId, ...workflowInstallationInTeamWhere(teamId) },
   })
 })
+
+
+test('ordinary events still enter workflow-only trigger admission without a mail route', async () => {
+  const organizationId = randomUUID()
+  const teamId = randomUUID()
+  let workflowAdmissions = 0
+  const installation = { id: randomUUID(), organizationId, teamId, projectId: null, channelId: null,
+    status: 'active', get active() { workflowAdmissions += 1; return false } }
+  const prisma = { agentTrigger: { findMany: async () => [{ id: randomUUID(), type: 'event', agentId: null,
+    agent: null, targetChannelId: null, targetThreadId: null,
+    config: { events: ['deal.won'] }, workflowInstallation: installation }] } } as unknown as PrismaClient
+  await dispatchEventTriggers(prisma, { actorContext: {
+    actionContext: { requestId: randomUUID() }, actor: { actorId: randomUUID(), actorType: 'user' },
+    tenant: { organizationId, teamId },
+  }, dedupeKey: null, eventType: 'deal.won', payload: {}, source: 'test' } as TriggerEventDispatchJobPayload)
+  assert.equal(workflowAdmissions, 1, 'ordinary workflow triggers retain their normal installation admission')
+})

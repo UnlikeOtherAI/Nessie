@@ -14,6 +14,7 @@ import { selectPendingForRoot } from '../../../../facades/threads/thinking'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { useStickToBottom } from '../../../../hooks/useStickToBottom'
 import { readFocusComposerIntent } from '../../agents/conversations/conversation-intent'
+import { readMenuRootHold } from '../../../../navigation/menu-return'
 import {
   type ChannelAgentParticipant,
   type MessageUserIdentity,
@@ -54,7 +55,8 @@ type ChannelMessageSurfaceInput = {
   redirect: (to: string) => void
   routeTool: 'browser' | 'conversations' | null
   searchParams: URLSearchParams
-  setRenameConversationOpen: Dispatch<SetStateAction<boolean>>
+  /** Ends a rename of the conversation's title that was not finished. */
+  cancelConversationRename: () => void
   setSelectedMessageAgent: Dispatch<SetStateAction<ChannelAgentParticipant | null>>
   setSelectedMessageUser: Dispatch<SetStateAction<MessageUserIdentity | null>>
   threadId: string | undefined
@@ -85,7 +87,7 @@ export const useChannelMessageSurface = ({
   redirect,
   routeTool,
   searchParams,
-  setRenameConversationOpen,
+  cancelConversationRename,
   setSelectedMessageAgent,
   setSelectedMessageUser,
   threadId,
@@ -109,7 +111,7 @@ export const useChannelMessageSurface = ({
     mentionUsers,
     personalAssistantPresences: activeChannel?.personalAssistantPresences,
   })
-  const replyThread = useReplyThread({ activeChannel, agents, channelUsers })
+  const replyThread = useReplyThread({ activeChannel, agents, channelUsers, scopedThreadId: activeThreadId })
   const browserThreadId = (routeTool === 'browser' ? searchParams.get('threadId') : null)
     ?? replyThread.activeThreadId
     ?? activeThreadId
@@ -190,7 +192,7 @@ export const useChannelMessageSurface = ({
   useEffect(() => {
     cancelEdit()
     closeSearch()
-    setRenameConversationOpen(false)
+    cancelConversationRename()
     setSelectedMessageUser(null)
     setSelectedMessageAgent(null)
   }, [
@@ -198,7 +200,7 @@ export const useChannelMessageSurface = ({
     activeThreadId,
     cancelEdit,
     closeSearch,
-    setRenameConversationOpen,
+    cancelConversationRename,
     setSelectedMessageAgent,
     setSelectedMessageUser,
   ])
@@ -221,10 +223,11 @@ export const useChannelMessageSurface = ({
   }, [activeChannelId, activeChannelThreadId, isExternalAgentActiveChannel, syncExternalAgentMutate])
 
   useEffect(() => {
-    if (!phoneLayout && !isComposeRoute && !channelId && activeChannel) {
+    if (!phoneLayout && !isComposeRoute && !channelId && activeChannel
+      && !readMenuRootHold(location.state)) {
       redirect(`/channels/${activeChannel.id}`)
     }
-  }, [activeChannel, channelId, isComposeRoute, phoneLayout, redirect])
+  }, [activeChannel, channelId, isComposeRoute, location.state, phoneLayout, redirect])
 
   const hasRespondingAgent = boundAgents.length > 0
     || (activeChannel?.personalAssistantPresences?.length ?? 0) > 0
@@ -246,7 +249,7 @@ export const useChannelMessageSurface = ({
       feedScroll.pinToBottom()
       channelLiveness.markSent()
     },
-    projectId: activeChannel?.projectId,
+    projectId: activeChannel?.projectId ?? undefined,
     threadId: activeThreadId,
   })
 

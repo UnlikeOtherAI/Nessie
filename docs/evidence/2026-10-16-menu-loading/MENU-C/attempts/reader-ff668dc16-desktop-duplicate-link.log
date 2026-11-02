@@ -1,0 +1,90 @@
+Document reader 390px passed: hierarchy, folder/document reload, Back/Forward, close then Back, Markdown, citations, legacy links.
+[
+  { name: 'Back', action: null },
+  { name: 'Forward', action: null },
+  { name: 'Recent channels', action: null },
+  { name: 'Alerts', action: null },
+  { name: 'Turn on focus mode', action: null },
+  { name: 'Create new', action: null },
+  { name: 'Account menu', action: null },
+  { name: 'Latest', action: null },
+  { name: 'Shared with me', action: null },
+  { name: 'My Documents', action: null },
+  { name: 'Collapse My Documents', action: null },
+  { name: 'Hotel operations', action: null },
+  { name: 'Collapse Hotel operations', action: null },
+  { name: 'Laundry', action: null },
+  { name: 'Collapse Laundry', action: null },
+  { name: 'In-…el laundryDraft', action: null },
+  { name: '…down notesDraft', action: null },
+  { name: 'Ric…text notesDraft', action: null },
+  { name: 'Projects', action: null },
+  { name: 'Agents', action: null },
+  { name: 'Expand Agents', action: null },
+  { name: 'Spaces', action: null },
+  { name: 'New space…', action: null },
+  { name: 'Shared Documents', action: null },
+  { name: 'Expand Shared Documents', action: null },
+  { name: 'New', action: 'new' },
+  { name: 'Choose how this folder is ordered', action: 'sort' },
+  { name: 'View: Tree', action: 'view' },
+  { name: 'Sharing & settings', action: 'sharing-settings' },
+  { name: 'My Documents', action: null },
+  { name: 'Hotel operations', action: null },
+  { name: 'Laundry', action: null },
+  { name: 'Source 12', action: null },
+  { name: 'Source 18', action: null },
+  { name: 'Source 18', action: null },
+  { name: 'Source 12', action: null },
+  { name: 'Expand Report table', action: null },
+  { name: 'Source 12', action: null },
+  { name: 'Source 18', action: null },
+  { name: 'Unpin sources', action: null },
+  { name: 'Comment', action: null },
+  { name: 'Edit document', action: 'edit' },
+  { name: 'Add attachment', action: 'add-attachment' },
+  { name: 'Version history', action: 'history' },
+  { name: 'More document actions', action: 'document-actions' },
+  { name: 'Publish', action: 'publish' }
+]
+[
+  {
+    route: 'knowledge:space',
+    path: '/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/items/00000000-0000-4000-8000-000000000092/00000000-0000-4000-8000-000000000093/00000000-0000-4000-8000-000000000094',
+    state: 'current',
+    headings: [
+      'Laundry',
+      'In-house vs outsourced hotel laundry',
+      'In-house vs outsourced hotel laundry',
+      'Laundry options',
+      'Key takeaways',
+      'References',
+      'Sources',
+      'Comments'
+    ]
+  }
+]
+{
+  errors: [],
+  consoleErrors: [],
+  unhandled: [],
+  url: 'http://127.0.0.1:5905/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/items/00000000-0000-4000-8000-000000000092/00000000-0000-4000-8000-000000000093/00000000-0000-4000-8000-000000000094?view=tree'
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.scrollIntoViewIfNeeded: Error: strict mode violation: locator('[data-phone-navigation-layer="current"]').getByTestId('research-report-reader').getByRole('link', { name: 'https://example.org/hotel', exact: true }) resolved to 2 elements:
+    1) <a target="_blank" rel="noopener noreferrer" href="https://example.org/hotel">https://example.org/hotel</a> aka getByRole('link', { name: 'https://example.org/hotel' }).first()
+    2) <a target="_blank" rel="noopener noreferrer" href="https://example.org/hotel" class="mt-2 block break-all text-sm text-[color:var(--accent)] underline">https://example.org/hotel</a> aka getByTestId('report-sources').getByRole('link', { name: 'https://example.org/hotel' })
+
+Call log:
+  - waiting for locator('[data-phone-navigation-layer="current"]').getByTestId('research-report-reader').getByRole('link', { name: 'https://example.org/hotel', exact: true })
+
+    at C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin\e2e\document-reader\run.mjs:58:28 {
+  log: [
+    `  - waiting for locator('[data-phone-navigation-layer="current"]').getByTestId('research-report-reader').getByRole('link', { name: 'https://example.org/hotel', exact: true })`
+  ]
+}
+
+Node.js v24.17.0

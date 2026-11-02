@@ -131,12 +131,14 @@ export const withSocial = (run: (fixture: SocialFixture) => Promise<void>): Prom
       where: { id: base.connectionId }, data: { grantedScopes: COMMENT_SCOPES },
     })
     const agent = await prisma.agent.create({
-      data: { name: 'Juno', organizationId: base.organizationId, ownerUserId: base.memberId, visibility: 'team' },
+      data: { name: 'Juno', organizationId: base.organizationId, teamId: base.teamId,
+        ownerUserId: base.memberId, visibility: 'team' },
       select: { id: true },
     })
     const meta = fakeWorkerMetaClient()
     const deps = {
       prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client, fileService: NO_PICTURE_FILES,
+      realtimeTransport: { publishWs: async () => undefined },
     }
     const receivedAt = () => new Date().toISOString()
     const actorContext: SocialFixture['actorContext'] = (input) => ({
@@ -145,12 +147,13 @@ export const withSocial = (run: (fixture: SocialFixture) => Promise<void>): Prom
         : { actorId: agent.id, actorType: 'agent', roles: ['system'] },
       actionContext: {
         requestId: randomUUID(),
+        teamId: base.teamId,
         ...(input.deliveryId
           ? { purpose: SOCIAL_COMMENT_REPLY_PURPOSE, internalEventDeliveryId: input.deliveryId }
           : {}),
         ...(input.personUserId ? { effectiveUserId: input.personUserId } : {}),
       },
-      tenant: { organizationId: base.organizationId },
+      tenant: { organizationId: base.organizationId, teamId: base.teamId },
     }) as unknown as AuthorizedActionContext
     const fixture: SocialFixture = {
       ...base,
@@ -188,7 +191,7 @@ export const withSocial = (run: (fixture: SocialFixture) => Promise<void>): Prom
         agentId: agent.id,
         agentKind: 'shared',
         atRestEncryptionKeyRing: META_WORKER_ENCRYPTION,
-        channel: { id: randomUUID(), organizationId: base.organizationId },
+        channel: { id: randomUUID(), organizationId: base.organizationId, owningTeamId: base.teamId },
         commsMetaClient: input.client === undefined ? meta.client : input.client,
         consumedSources: createConsumedSourceSink(),
         ledgerIdentity: null,

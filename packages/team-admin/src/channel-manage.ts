@@ -74,7 +74,7 @@ export const updateChannel = async (
   const channel = manage?.channel ?? (changingAnnouncements
     ? await prisma.channel.findFirst({ where: { id: input.channelId, ...channelInTeamWhere(input.teamId) } })
     : null)
-  if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt
+  if (!channel || !channel.projectId || channel.organizationId !== input.organizationId || channel.deletedAt
     || (changingOrdinaryFields && !manage)) {
     return null
   }
@@ -250,7 +250,7 @@ export const setChannelArchived = async (
   },
 ): Promise<ChannelRecord | null> => {
   const manage = await canModifyChannel(prisma, input)
-  if (!manage) {
+  if (!manage || !manage.channel.projectId) {
     return null
   }
 

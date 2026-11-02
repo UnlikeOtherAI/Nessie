@@ -1,6 +1,7 @@
 import type { ApiClient } from '@nessie/client-core'
 import type { AgentModelFundingSchema } from '@nessie/schemas'
 import type { z } from 'zod'
+import { personalHost, personalModel } from './personal-model'
 
 import {
   AGENT_ID,
@@ -39,12 +40,21 @@ type Recorded = { body: unknown; method: string; path: string }
 const state = {
   agent: { ...agent(params.get('current') ?? 'level'), ...(builtin ? {
     model: undefined, provider: undefined, systemManaged: true,
+  } : {}), ...(params.get('current') === 'personal' ? {
+    model: personalModel.model, provider: personalModel.provider, visibility: 'private' as const,
+    localInferenceBindingId: '71000000-0000-4000-8000-000000000007',
+    channelIds: ['71000000-0000-4000-8000-000000000006'],
+    homeChannelId: '71000000-0000-4000-8000-000000000006',
+    ...(params.get('effort') === 'none' ? { effort: 'none' as const } : {}),
   } : {}) },
   funding: { current: builtin && params.get('grant') === 'stale' ? staleGrant : null,
     sharedDefault: builtin ? sharedDefault : null,
     version: builtin && params.get('grant') === 'stale' ? '88888888-1111-4111-8111-888888888888' : null,
     canRevoke: builtin && params.get('grant') === 'stale', options: [],
   } as z.infer<typeof AgentModelFundingSchema>,
+  telephoneVoice: { enabled: false, provider: null as string | null,
+    model: null as string | null, voice: null as string | null },
+  listReads: [] as string[],
   designerRequests: [] as unknown[],
   installation: installationSettings(params.get('installation') === 'empty'),
   organisation: organisationSettings(
@@ -58,6 +68,7 @@ const state = {
 }
 Object.assign(window, { __agentSetupFixture: state })
 
+const navigationReader = params.get('navigation') === '1' && params.get('readonly') === '1'
 const me = () => ({
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
   context: { bootstrapMode: false, organizationId: ORG, projectId: PROJECT, teamId: TEAM },
@@ -65,18 +76,34 @@ const me = () => ({
   user: {
     displayName: 'Ondrej Rafaj',
     email: 'ondrej@example.test',
-    id: USER,
+    id: navigationReader ? '71000000-0000-4000-8000-000000000099' : USER,
     preferences: state.preferences,
-    roleIds: ['owner'],
-    superAdmin,
+    roleIds: navigationReader ? ['member'] : ['owner'],
+    superAdmin: navigationReader ? false : superAdmin,
   },
 })
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   switch (url.pathname) {
-    case '/api/agents/models': return [...modelOptions(levels), ...(state.funding.current ? [state.funding.current] : [])]
+    case '/api/agents/models':
+      if (url.searchParams.get('scope') === 'private_create') return params.get('personal') ? [personalModel] : []
+      if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
+      if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')
+      return [...modelOptions(levels), ...(state.funding.current ? [state.funding.current] : [])]
+    case '/api/local-inference/hosts': return { hosts: params.get('personal') ? [personalHost] : [], meta: { total: 1 } }
+    case '/api/inference/routing-profiles/offered': return []
     case `/api/agents/${AGENT_ID}/model-funding`: return state.funding
+    case '/api/voice/telephone/models': return {
+      protocolVersion: '2',
+      models: [{ provider: 'openai', model: 'gpt-realtime',
+        voices: ['marin', 'alloy'].map(voice => ({ provider: 'openai', voice })),
+        transport: '/v1/voice/openai/session', protocolVersion: '2', format: 'audio/pcmu',
+        limits: { maxResponses: 32, maxOutputTokens: 4096, maxDurationSeconds: 900 } }],
+      unavailable: [{ provider: 'gemini', reason: 'final_usage_evidence_unverified' },
+        { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
+    }
+    case `/api/agents/${AGENT_ID}/telephone-voice`: return state.telephoneVoice
     case '/api/inference/model-tiers': return effectiveTiers(levels)
     case '/api/inference/model-tiers/installation': return state.installation
     case '/api/inference/model-tiers/settings': return state.organisation
@@ -93,6 +120,13 @@ const get = async (path: string): Promise<unknown> => {
       stripImageMetadata: false,
     }
     case `/api/agents/${AGENT_ID}`: return state.agent
+    case `/api/agents/${AGENT_ID}/status`: return null
+    case `/api/agents/${AGENT_ID}/mailbox`: return null
+    case `/api/agents/${AGENT_ID}/triggers`: return []
+    case `/api/agents/${AGENT_ID}/availability`: return null
+    case `/api/agents/${AGENT_ID}/store`: return null
+    case '/api/channels': return []
+    case '/api/projects': return []
     // The credit refusal's way to billing: this person manages it.
     case '/api/billing/capability': return {
       canManageBilling: true,
@@ -100,7 +134,18 @@ const get = async (path: string): Promise<unknown> => {
       scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: USER },
     }
     // The shell's own reads, which these screens do not draw from.
-    case '/api/agents': return []
+    case '/api/agents': {
+      if (params.get('scenario') !== 'list') return []
+      const tab = url.searchParams.get('listTab') ?? 'shared'
+      state.listReads.push(path)
+      if (params.get('empty') === tab) return []
+      const listedAgent = { ...state.agent,
+        name: tab === 'built-in' ? 'Built-in Helper' : tab === 'mine' ? 'My Helper' : 'Shared Helper',
+        systemManaged: tab === 'built-in', visibility: tab === 'mine' ? 'private' : 'team',
+      }
+      return [listedAgent]
+    }
+    case '/api/site-agents': return []
     case '/api/personal-assistant': return null
     default:
       if (url.pathname.includes('/deep-crm/')) return { teams: [] }
@@ -118,6 +163,10 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
     }
     state.funding = { ...state.funding, current: null, version: null, canRevoke: false }
     return state.funding
+  }
+  if (path === `/api/agents/${AGENT_ID}/telephone-voice`) {
+    state.telephoneVoice = body as typeof state.telephoneVoice
+    return state.telephoneVoice
   }
   if (path === '/api/auth/me/preferences') {
     state.preferences = { ...state.preferences, ...(body as Record<string, unknown>) }
@@ -221,9 +270,9 @@ const designerStream = (signal: AbortSignal | null | undefined): ReadableStream<
 })
 
 /** The session read and the Designer's stream, which the app fetches without the API client. */
-export const installSession = () => {
+export const installSession = ({ preserveStorage = false }: { preserveStorage?: boolean } = {}) => {
   try {
-    window.localStorage.clear()
+    if (!preserveStorage) window.localStorage.clear()
     window.localStorage.setItem('nessie.admin.token', 'agent-setup-e2e')
   } catch {
     // A fixture without storage still renders.
@@ -239,7 +288,11 @@ export const installSession = () => {
       state.preferences = { ...state.preferences, ...body }
       return Response.json({ data: me() })
     }
-    if (path === '/api/events/stream') {
+    if (params.get('navigation') === '1' && path.startsWith('/api/threads/') && path.endsWith('/thinking')) {
+      return Response.json({ data: { runs: [] } })
+    }
+    if (path === '/api/events/stream' || (params.get('navigation') === '1'
+      && path.startsWith('/api/threads/') && path.endsWith('/stream'))) {
       return new Response(new ReadableStream<Uint8Array>(), { headers: { 'content-type': 'text/event-stream' } })
     }
     if (path === '/api/designer/chat') {

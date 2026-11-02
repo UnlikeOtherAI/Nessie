@@ -1,3 +1,4 @@
+import { consumeBoardSourceResultAuthority, type BoardSourceResultAuthority } from './board-source-result-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseLinearBoardConfig } from '@nessie/schemas'
 
@@ -12,10 +13,15 @@ class SourceRemovalChanged extends Error {}
 /** Only the verified webhook processor calls this for explicit removals. */
 export const removeInboundItems = async (
   prisma: PrismaClient,
-  source: { id: string; organizationId: string; projectId: string; connectionId: string },
+  source: { id: string; organizationId: string; projectId: string; connectionId: string;
+    sourceAuthority?: BoardSourceResultAuthority },
   externalIds: readonly string[],
 ): Promise<Set<string>> => {
   if (externalIds.length === 0) return new Set()
+  const configured = await prisma.boardSource.findUnique({ where: { id: source.id },
+    select: { linearBoardConfig: true } })
+  const prepared = parseLinearBoardConfig(configured?.linearBoardConfig)
+    ? await readLinearSourceAuthority(prisma, source.id, { originalAuthority: source.sourceAuthority }) : null
   const ids = [...new Set(externalIds)].sort()
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
@@ -40,13 +46,16 @@ export const removeInboundItems = async (
         await tx.$queryRaw(Prisma.sql`
           SELECT id FROM projects WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE
         `)
+        await consumeBoardSourceResultAuthority(tx, source)
         const current = await tx.boardSource.findFirst({ where: { id: source.id,
           organizationId: source.organizationId, projectId: source.projectId, connectionId: source.connectionId },
         select: { healthState: true, linearBoardConfig: true, board: { select: { archivedAt: true } } } })
         const touched = new Set<string>()
         if (!current || current.healthState === 'paused' || current.board?.archivedAt) return touched
         if (parseLinearBoardConfig(current.linearBoardConfig)) {
-          const authority = await readLinearSourceAuthority(prisma, source.id)
+          if (!prepared) throw new SourceRemovalChanged()
+          const authority = await readLinearSourceAuthority(tx, source.id,
+            { originalAuthority: prepared.originalAuthority, liveUserIds: new Set(prepared.liveUserIds) })
           for (const projectId of projects) {
             if (!await canModifyProject(tx, authority.viewer, projectId)) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
           }

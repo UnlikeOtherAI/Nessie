@@ -53,6 +53,15 @@ lives in `mobile/src/config.ts`:
 Update the dev branch of `ADMIN_URL` to your Mac's LAN IP before building. The
 old native app (login/channels screens) is archived at `archive/mobile-native`.
 
+**Attachment downloads.** The hosted viewer's download action uses the native
+file-export capability described in the [shell contract](../navigation/native-shell.md#file-export).
+Android saves through the system folder picker; iOS offers the system share
+sheet and Save to Files. This requires rebuilding the app with SDK 55
+`expo-file-system` and `expo-sharing`. Older installed versions show an update
+or browser instruction when Download is pressed; the shared file viewer remains
+available through the hosted admin without an app update. Native transfers are
+capped at 64 MiB; larger files can be downloaded in a regular browser.
+
 **External call links.** The mobile shell keeps its WebView on the configured
 admin origin. Top-level links to Google Meet and Microsoft Teams open in the
 system browser, as do Jitsi links for the shell's own
@@ -254,7 +263,7 @@ xcodebuild -workspace Nessie.xcworkspace -scheme Nessie -configuration Debug \
   -destination "id=<DEVICE-UDID>" -allowProvisioningUpdates build
 # then locate Nessie.app from the build log and:
 xcrun devicectl device install app --device <DEVICE-UDID> <path/to/Nessie.app>
-xcrun devicectl device process launch --device <DEVICE-UDID> com.km.nessie
+xcrun devicectl device process launch --device <DEVICE-UDID> com.unlikeotherai.nessie
 ```
 
 ### Direct device deployment requests
@@ -266,7 +275,7 @@ completed deployment.
 
 For a connected iPhone or iPad, build the `device` profile, retrieve
 the resulting archive, install its `.app` through `xcrun devicectl`, and launch
-`com.km.nessie`. For Android, use the locally signed APK and launch
+`com.unlikeotherai.nessie`. For Android, use the locally signed APK and launch
 `com.unlikeotherai.nessie`. Confirm that the exact device is connected and
 provisioned before the build; if it is unavailable or cannot accept the
 signature, report that concrete blocker instead of treating an artifact URL as
@@ -429,7 +438,7 @@ shape and native notification-response bridge as production:
 ```sh
 pnpm --filter @nessie/mobile test:deeplink-simulator
 EXPO_PUBLIC_ADMIN_URL=http://YOUR_MAC_LAN_IP:5462 pnpm --filter @nessie/mobile start -- --dev-client
-xcrun simctl push <simulator-udid> com.km.nessie mobile/test/fixtures/cold-deeplink.apns
+xcrun simctl push <simulator-udid> com.unlikeotherai.nessie mobile/test/fixtures/cold-deeplink.apns
 ```
 
 For the cold case, terminate Nessie before sending and tap the system banner.
@@ -439,13 +448,13 @@ Personal Assistant route or an in-app banner destination is a failure.
 
 Before a real-device build can receive pushes, an Apple Developer Account
 Holder or Admin must do the one-time Apple portal setup for
-`com.km.nessie`:
+`com.unlikeotherai.nessie`:
 
 - Enable the **Push Notifications** capability on the App ID.
 - Create an APNs **Authentication Key** (`.p8`) with its Key ID. Download it
   once and put it in the platform secret-management process; Apple does not
   allow it to be downloaded again.
-- Record the Apple Team ID and use `com.km.nessie` as the APNs
+- Record the Apple Team ID and use `com.unlikeotherai.nessie` as the APNs
   topic. The `.p8` key replaces APNs certificate files; it is valid for both
   sandbox and production hosts.
 
@@ -480,8 +489,8 @@ a Blaze free trial ending 21 December 2026. Firebase lists FCM and Crashlytics
 as no-cost products on both Spark and Blaze, including production use. The
 project needs no paid Firebase features for this flow. Other Google Cloud
 services on Blaze can incur charges; avoid enabling them for push or crash
-reporting. The Android and iOS apps were registered on 27 September 2026;
-their local client files remain outside Git.
+reporting. The current iOS bundle was registered on 23 October 2026;
+its local client file remains outside Git.
 
 1. In Firebase Console, add Firebase to `nessie-509313`, add its Android
    app, and download `google-services.json` to `mobile/google-services.json`.
@@ -524,7 +533,7 @@ standard error class and same-origin build asset coordinates only; error text,
 stack contents, page URLs and Nessie user or organisation identifiers are not
 included. Crashlytics remains responsible for native mobile crashes.
 
-- Register the iOS app as `com.km.nessie` in the same Firebase project as the
+- Register the iOS app as `com.unlikeotherai.nessie` in the same Firebase project as the
   Android app. Keep its `GoogleService-Info.plist` at
   `mobile/GoogleService-Info.plist` for local builds; it is ignored by Git.
 - Create an EAS **file** environment variable named
@@ -580,7 +589,7 @@ The iOS `preview` profile extends `device`; Android distribution uses Gradle.
    reason. A simulator cannot prove APNs delivery.
 2. Sign in as a platform super-admin, open **Admin › Advanced › Mobile push setup**, and
    upload the `.p8` key with its Key ID, Team ID, topic
-   `com.km.nessie`, and either environment. The secret is encrypted
+   `com.unlikeotherai.nessie`, and either environment. The secret is encrypted
    in Nessie's server-side secret store and is never returned to a client.
 3. Select **Send test to this iPhone**. Nessie looks up only the operator's
    newest iOS token in the current organization, selects that token's APNs host
@@ -721,3 +730,48 @@ clearances. `App.tsx` keeps the WebView transport, push/auth queues and bridge
 authority. The display lifecycle lives in `useNativeShellDisplay`; the locale
 cache/page precedence and direct Android update prompt each have their own
 focused hooks. Orientation changes continue to preserve the mounted WebView.
+
+## Connection recovery
+
+If the hosted page fails to load because the device is offline, DNS fails, a
+request times out or the main document returns an HTTP error, iOS and Android
+show a native, centered **Unable to connect** screen with **Retry**. It works
+before sign-in and does not require downloading the admin. Native navigation
+controls are hidden while recovery is visible. Copy follows the cached native
+language; the screen uses the last received theme, with a readable cold-start
+palette. Subresource HTTP errors and cancelled WebKit navigation do not replace
+the app.
+
+Retry remounts the WebView with a fresh document request at the last acknowledged
+route, preserving its query and fragment and replaying pending notification
+links through the existing bridge. **Connecting…** stays visible until the admin
+acknowledges its route. A hung load releases Retry after 30 seconds. Returning
+to the app from network settings also retries a failed document. No messages or
+other writes are queued or replayed by recovery; offline reading/editing is
+outside this feature.
+
+The existing stale/blank-document watchdog remains bounded to four automatic
+retries. Transport failures stop that loop and immediately expose Retry; after
+blank-load retries are exhausted, the same screen appears. A manual retry
+resets that allowance and remains available after repeated failures.
+
+The local-only headless `test:e2e:connection-recovery` journey renders the actual
+native screen and recovery hook through React Native Web at phone and tablet
+sizes. It checks failed load-end ordering, repeated retries, exact route
+retention, hung loads, successful boot, dark/light palettes and German copy.
+Create an ignored preview runtime inside this task's worktree (do not change
+production dependencies):
+
+```sh
+mkdir -p tmp/recovery-web
+printf '{"private":true}\n' > tmp/recovery-web/package.json
+pnpm --dir tmp/recovery-web add --ignore-scripts react@19.2.4 react-dom@19.2.4 react-native-web@0.21.2 esbuild@0.27.7
+NESSIE_RECOVERY_WEB_NODE_MODULES="$PWD/tmp/recovery-web/node_modules" \
+  pnpm --filter @nessie/mobile test:e2e:connection-recovery
+```
+
+Screenshots are saved outside the worktree under `/tmp/nessie-connection-recovery`
+(`NESSIE_RECOVERY_ARTIFACTS` overrides it). Browser proof covers the screen and
+JavaScript lifecycle; a new mobile binary is needed for installed apps, and a
+physical-device offline/reconnect check remains distinct from this preview.
+Set `CHROMIUM_PATH` if Chromium is installed outside Playwright's browser cache.

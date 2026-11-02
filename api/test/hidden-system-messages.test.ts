@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerThreadReplyRoutes } from '../src/routes/thread-replies.js'
 import { loadAgentMessages } from '../src/services/agent-message-history.js'
@@ -79,7 +80,7 @@ databaseTest('internal system messages stay out of search, paginated agent histo
     actionContext: { requestId: randomUUID() },
   })
   registerThreadReplyRoutes(app, {
-    prisma, requireActorContext: () => actorContext,
+    prisma, requireActorContext: () => actorContext, personDisplays: createLivePersonDisplayResolver(),
   } as unknown as Parameters<typeof registerThreadReplyRoutes>[1])
 
   await t.test('direct reads and follows refuse system rows even to a channel member', async () => {
@@ -131,12 +132,17 @@ databaseTest('internal system messages stay out of search, paginated agent histo
       const response = await app.inject({ method: 'GET', url })
       assert.equal(response.statusCode, shape.browsable ? 200 : 404)
       if (!shape.browsable) assert.ok(!response.body.includes(message.content))
-      assert.equal(Boolean(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id, s.teamId)), shape.browsable)
+      assert.equal(Boolean(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id, s.teamId)),
+        shape.browsable)
       assert.equal(await findThreadForUser(prisma, thread.id, s.outsiderId, randomUUID(), s.teamId), null)
 
       await prisma.channelMember.create({ data: { channelId: channel.id, userId: s.outsiderId } })
-      assert.equal((await app.inject({ method: 'GET', url })).statusCode, 200, 'participants retain access')
-      assert.ok(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id, s.teamId))
+      // This synthetic mail room has no mailbox. Participation cannot replace
+      // an exact mailbox audience; ordinary room participants retain access.
+      const participantAccess = shape.systemChannelType !== 'agent_email'
+      assert.equal((await app.inject({ method: 'GET', url })).statusCode, participantAccess ? 200 : 404)
+      assert.equal(Boolean(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id, s.teamId)),
+        participantAccess)
       await prisma.channel.update({ where: { id: channel.id }, data: { deletedAt: new Date() } })
       assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404, 'deleted rooms are unreadable')
       assert.equal(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id, s.teamId), null)

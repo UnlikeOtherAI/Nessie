@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useScreenBarLayer } from '../../navigation/ScreenBarLayer'
 import { useScreenBar } from '../../navigation/useScreenBar'
 import { toPublishedBar, pageHeaderPresentation } from './screen-bar-actions'
@@ -19,7 +20,11 @@ import {
   type PageHeaderAction,
   type PageHeaderCustomAction,
 } from './ResponsivePageHeader'
+import { titleInputFrame, titleInputHandlers, type PageHeaderTitleInput } from './page-header-title-input'
 import { useAdminContentFrame } from './AdminContentFrame'
+import { RenameableTitle, type TitleRename } from './RenameableTitle'
+import { useHelpRailHeader } from './HelpRailHeaderContext'
+import { useSiteAgentDrawer, useSiteAgentHelp } from '../../providers/site-agent-context'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
 //
@@ -71,22 +76,21 @@ export type ScreenHeaderProps = {
   // and the native shell name it either way — but the bar paints only where
   // it is the screen's own chrome.
   singleLayoutOnly?: boolean
+  /** A standalone window owns no section menu or route Back doorway. */
+  hideNavigation?: boolean
   subtitle?: string
   subtitleContent?: ReactNode
   tabs?: ReactNode
   title: string
   titleId?: string
+  /** The title is the thing's own name, renamed where it stands: press, type, Enter. */
+  rename?: TitleRename
   wrapTitle?: boolean
-  titleInput?: {
-    ariaLabel: string
-    onChange: (value: string) => void
-    placeholder: string
-    value: string
-  }
+  titleInput?: PageHeaderTitleInput
 }
 
 export const ScreenHeader = ({
-  actions,
+  actions: suppliedActions,
   active = true,
   role = 'screen',
   below: pageBelow,
@@ -94,8 +98,10 @@ export const ScreenHeader = ({
   backLabel,
   eyebrow,
   flowOwnsBack = false,
+  hideNavigation = false,
   leading,
   onBack,
+  rename,
   singleLayoutOnly = false,
   subtitle,
   subtitleContent,
@@ -106,8 +112,18 @@ export const ScreenHeader = ({
   wrapTitle = false,
 }: ScreenHeaderProps) => {
   const { t } = useTranslation('common')
+  const siteAgent = useSiteAgentDrawer()
+  const openHelpRail = useHelpRailHeader()
   const location = useLocation()
-  const navigate = useNavigate()
+  const hasHelp = useSiteAgentHelp(location.pathname) || Boolean(openHelpRail)
+  const showHelp = siteAgent?.enabled ? () => siteAgent.show(hasHelp ? siteAgent.mode : 'chat') : openHelpRail
+  const actions: PageHeaderAction[] | undefined = showHelp && role === 'screen'
+    ? [...suppliedActions ?? [], { id: 'site-agent-help',
+      label: t(siteAgent?.enabled ? 'siteAgent.chat' : 'helpRail.show'),
+      icon: siteAgent?.enabled && !hasHelp ? 'message' : 'circleHelp',
+      compact: true, trailing: true, priority: 0, onSelect: showHelp }]
+    : suppliedActions
+  const navigate = useOpenRoute()
   const shell = useShellState()
   const Heading = role === 'panel' ? 'h2' : 'h1'
   const layout = useNavigationLayout()
@@ -142,7 +158,7 @@ export const ScreenHeader = ({
   // a designer's edit origin); running the resolver there pops to the section
   // root instead of where the reader came from.
   const resolvedBack = navigation?.resolveBackAction(pathname) ?? null
-  const effectiveBack = flowOwnsBack && onBack
+  const effectiveBack = hideNavigation ? stageBack : flowOwnsBack && onBack
     ? { label: backLabel ?? t('header.backFrom', { title }), onBack }
     : stageBack ?? (resolvedBack
       ? { label: resolvedBack.label, onBack: () => navigation?.performBack() }
@@ -169,8 +185,11 @@ export const ScreenHeader = ({
     (action): action is PageHeaderCustomAction => action.kind === 'custom',
   )
 
-  const pageBack = onBack && (flowOwnsBack || surfaceParent(pathname) !== null)
-    ? (
+  const pageBack = hideNavigation
+    ? stageBack ? (
+      <PhoneBackButton label={stageBack.label} onBack={stageBack.onBack} />
+    ) : null
+    : onBack && (flowOwnsBack || surfaceParent(pathname) !== null) ? (
       <PhoneBackButton
         label={role === 'panel' || flowOwnsBack
           ? backLabel ?? t('header.backFrom', { title })
@@ -183,7 +202,7 @@ export const ScreenHeader = ({
   // A page reached from its home's link rows goes back to that home. On a
   // phone the shell's own Back already leads out; beside the sidebar there is
   // no other way back, because these pages are not in it.
-  const homeBack = !pageBack && !single && role === 'screen' && adminHome
+  const homeBack = !hideNavigation && !pageBack && !single && role === 'screen' && adminHome
     ? <PhoneBackButton label={t('header.backFrom', { title })} onBack={() => navigate(adminHome.path)} />
     : null
 
@@ -204,7 +223,7 @@ export const ScreenHeader = ({
     // board's assignee filter are content, not chrome — and dropping the field
     // would leave no way to rename at all.
     const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabsContent || titleInput
-      || customActions.length > 0
+      || rename || customActions.length > 0
     return (
       <>
         <Heading className="sr-only" id={titleId}>{barTitle}</Heading>
@@ -213,14 +232,20 @@ export const ScreenHeader = ({
             {titleInput ? (
               <input
                 aria-label={titleInput.ariaLabel}
+                {...titleInputHandlers(titleInput)}
                 className={[
-                  'w-full min-w-0 truncate border-0 bg-transparent p-0 text-[17px] font-bold',
+                  'w-full min-w-0 truncate bg-transparent text-[17px] font-bold',
+                  titleInput.onCommit ? titleInputFrame(titleInput) : 'border-0 p-0',
                   'text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]',
                 ].join(' ')}
                 onChange={(event) => titleInput.onChange(event.target.value)}
                 placeholder={titleInput.placeholder}
                 value={titleInput.value}
               />
+            ) : null}
+            {rename && !titleInput ? (
+              <RenameableTitle as="div" className="min-w-0 text-[17px] font-bold text-[color:var(--tx)]"
+                inputClassName="text-[17px] font-bold" name={title} rename={rename} />
             ) : null}
             {eyebrow || leading ? (
               <div className="flex min-w-0 items-center gap-2">
@@ -266,17 +291,20 @@ export const ScreenHeader = ({
       ) : null}
       eyebrow={eyebrow}
       heading={Heading}
-      leading={root ? shell?.controls.team : role === 'panel' ? <>{pageBack}{leading}</> : (
-        <>
-          {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
-          {!single && pageBack ? pageBack : homeBack}
-          {leading}
-        </>
-      )}
+      leading={root ? shell?.controls.team : role === 'panel' || hideNavigation
+        ? <>{pageBack}{leading}</>
+        : (
+          <>
+            {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
+            {!single && pageBack ? pageBack : homeBack}
+            {leading}
+          </>
+        )}
       title={title}
       titleAside={titleAside}
       titleId={titleId}
       titleInput={titleInput}
+      titleRename={rename}
       wrapTitle={wrapTitle}
       titleTone={role === 'panel' ? 'section' : 'page'}
     />

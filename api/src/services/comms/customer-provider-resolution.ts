@@ -1,24 +1,9 @@
 import type { SecretResolver } from '@nessie/mcp-manage'
 import type { DeepCrmMcpIdentityService } from '@nessie/runtime'
-import { createDeepCrmHumanCall } from './deepcrm-human-call.js'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { customerProviderForAuthority, type CustomerAuthority, type CustomerProvider } from '@nessie/team-admin'
 
-import { CustomerProviderError, type CustomerProvider } from './customer-provider.js'
-import { createDeepCrmCustomerProvider } from './deepcrm-customer.js'
-import { createHubSpotCustomerProvider } from './hubspot-customer.js'
-
-export type CustomerAuthority = {
-  provider: 'deepcrm' | 'hubspot'
-  organizationId: string
-  teamId: string
-  externalOrgId: string | null
-  externalTeamId: string | null
-  connectionRef: string
-  objectType: string | null
-  displayNameAttribute: string | null
-  emailAttribute: string | null
-  phoneAttribute: string | null
-}
+import { createDeepCrmHumanCall } from './deepcrm-human-call.js'
 
 /** Who is reading: the signed-in person and the request they made. */
 export type CustomerViewer = {
@@ -51,40 +36,13 @@ export type DeepCrmConnection = {
  * `deepcrm-mcp-identity`). DeepCRM applies that person's own role, record
  * visibility and redaction to every result.
  */
-export const resolveCustomerProvider = async (input: {
+export const resolveCustomerProvider = (input: {
   authority: CustomerAuthority
   viewer: CustomerViewer
   secretResolver: SecretResolver
   deepCrm: DeepCrmConnection
-}): Promise<CustomerProvider> => {
-  const { authority } = input
-  if (authority.provider === 'deepcrm' && (!authority.externalOrgId || !authority.externalTeamId)) {
-    throw new CustomerProviderError('UNAVAILABLE', 'This CRM scope needs a linked UOA organisation and team.')
-  }
-  const scope = {
-    orgId: authority.externalOrgId ?? authority.organizationId,
-    teamId: authority.externalTeamId ?? authority.teamId,
-  }
-  if (authority.provider === 'hubspot') {
-    const accessToken = await input.secretResolver.resolve(authority.connectionRef)
-    if (!accessToken) {
-      throw new CustomerProviderError('UNAVAILABLE', 'HubSpot needs a working connection.')
-    }
-    return createHubSpotCustomerProvider({ ...scope, accessToken })
-  }
-  if (!authority.objectType || !authority.displayNameAttribute) {
-    throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM needs its customer schema mapping.')
-  }
-  return createDeepCrmCustomerProvider({
-    ...scope,
-    objectType: authority.objectType,
-    displayNameAttribute: authority.displayNameAttribute,
-    ...(authority.emailAttribute ? { emailAttribute: authority.emailAttribute } : {}),
-    ...(authority.phoneAttribute ? { phoneAttribute: authority.phoneAttribute } : {}),
-    call: createDeepCrmHumanCall({
-      viewer: input.viewer,
-      team: { externalOrgId: scope.orgId, externalTeamId: scope.teamId },
-      connection: input.deepCrm,
-    }),
-  })
-}
+}): Promise<CustomerProvider> => customerProviderForAuthority({
+  authority: input.authority,
+  secretResolver: input.secretResolver,
+  deepCrmCall: (team) => createDeepCrmHumanCall({ viewer: input.viewer, team, connection: input.deepCrm }),
+})

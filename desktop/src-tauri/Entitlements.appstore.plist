@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
   <key>com.apple.application-identifier</key>
-  <string>59S95D279D.com.km.nessie</string>
+  <string>23B7GTLBN7.com.unlikeotherai.nessie</string>
   <key>com.apple.developer.team-identifier</key>
-  <string>59S95D279D</string>
+  <string>23B7GTLBN7</string>
   <key>com.apple.security.app-sandbox</key>
   <true/>
   <key>com.apple.security.network.client</key>
@@ -13,6 +13,13 @@
   <!-- A sandboxed build cannot reach the microphone without this, so voice
        calling is dead in the App Store variant without it. -->
   <key>com.apple.security.device.audio-input</key>
+  <true/>
+  <!-- A sandboxed app cannot show an Open or Save panel without this, so the
+       web view's file picker could not attach anything to a message. -->
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+  <!-- The web view saves a downloaded file into ~/Downloads. -->
+  <key>com.apple.security.files.downloads.read-write</key>
   <true/>
 </dict>
 </plist>

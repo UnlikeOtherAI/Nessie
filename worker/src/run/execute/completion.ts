@@ -1,5 +1,7 @@
+import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { Prisma } from '@prisma/client'
-import { claimMessageEmbeddingInTransaction, enqueueQueueJob } from '@nessie/db'
+import { admitMessageEmbeddingSourceInTransaction, claimMessageEmbeddingInTransaction,
+  enqueueQueueJob } from '@nessie/db'
 import {
   RUN_COMPLETION_FOLLOWUP_TOPIC,
   hasPersonalAgentTodoScope,
@@ -37,8 +39,9 @@ export const completeRunExecution = async (
     reactionWasTheAnswer?: boolean
     /** One-on-one work finished with nothing worth reading: mark the message done. */
     markedDone?: boolean
-    /** Configured policy work answered with a bare mark: nothing to report. */
+    /** Configured background work answered with a bare mark: nothing to report. */
     concludedQuietly?: boolean
+    mailOutcome?: import("./mail-automation-outcome.js").MailAutomationOutcome
     toolCallsUsed: number
   },
 ): Promise<void> => {
@@ -64,8 +67,14 @@ export const completeRunExecution = async (
       taskId: context.task.id,
     },
     async (tx) => {
+      if (input.mailOutcome) await tx.taskEvent.create({ data: {
+        taskId: context.task.id, eventType: 'run.mail_outcome',
+        payload: { outcome: input.mailOutcome, runId: context.run.id },
+      } })
       let delivery: RunCompletionFollowupJobPayload['delivery']
       if (await recordDelegationCompletion(tx, context, input.responseText)) {
+        delivery = { kind: 'silent' }
+      } else if (input.concludedQuietly) {
         delivery = { kind: 'silent' }
       } else if (input.reactionWasTheAnswer) {
         delivery = { kind: 'reaction', sourceMessageId: payload.messageId }
@@ -102,7 +111,7 @@ export const completeRunExecution = async (
         // bubble behind it is the second message this exists to remove. The
         // test is emptiness and nothing else — a bare "👍" is a real message
         // and is only ever suppressed by the reaction branch above, which knows
-        // the run actually reacted — except for configured policy work, which
+        // the run actually reacted — except for configured background work, which
         // is told to answer with a bare mark when it has nothing to report
         // (`concludesQuietly`).
         delivery = { kind: 'silent' }
@@ -176,7 +185,9 @@ export const completeRunExecution = async (
             ? payload.actorContext.actor.actorId
             : null)
         const requesterIdentity = payload.actorContext.actionContext.uoaIdentity
-        if (requesterId && requesterIdentity) {
+        await admitMessageEmbeddingSourceInTransaction(tx, { id: assistantMessage.id,
+          organizationId: context.channel.organizationId })
+        if (requesterId && requesterIdentity && context.run.personalInferenceSnapshot == null) {
           await claimMessageEmbeddingInTransaction(tx, {
             content: assistantMessage.content,
             embeddingModel: deps.modelClient.embeddingModel,
@@ -232,4 +243,7 @@ export const completeRunExecution = async (
       })
     },
   )
+  if (context.commsConversationId) await publishClientsQuestionDelivery(
+    deps.prisma, deps.realtimeTransport, context.run.id)
+    .catch(() => console.warn('[worker] question delivery notice could not be published'))
 }

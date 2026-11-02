@@ -7,7 +7,7 @@ import {
   createSessionMutationCoordinator,
   type SessionPayload,
 } from '@nessie/client-core'
-import { recoverTeamSwitchFailure } from '../src/layouts/admin-shell/team-switch-recovery.js'
+import { recoverTeamSwitchFailure } from '../src/lib/team-switch-recovery.js'
 import type { Team } from '../src/lib/teams.js'
 import { createSessionQueryBoundary } from '../src/providers/auth-session-query-reset.js'
 
@@ -116,6 +116,8 @@ test('all proof-gap codes reauthorize before reconciliation', async () => {
     'INVALID_REFRESH_TOKEN',
     'NO_REFRESH_TOKEN',
     'TEAM_SWITCH_REAUTH_REQUIRED',
+    'UOA_SESSION_REQUIRED',
+    'SSO_TEAM_REAUTH_REQUIRED',
   ]) {
     let calls = 0
     const result = await recoverTeamSwitchFailure({

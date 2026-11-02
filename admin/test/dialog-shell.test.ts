@@ -124,7 +124,7 @@ const domGlobals = {
   window: dom.window,
 }
 
-const mount = async (dismissDisabled: boolean) => {
+const mount = async (dismissDisabled: boolean, initialFooter?: ReactNamespace.ReactNode) => {
   const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(domGlobals)) {
     previousGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
@@ -135,12 +135,13 @@ const mount = async (dismissDisabled: boolean) => {
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
-  await act(async () => {
+  const draw = (footer?: ReactNamespace.ReactNode) => act(async () => {
     root.render(
       h(I18nextProvider, { i18n }, h(
         Dialog,
         {
           dismissDisabled,
+          footer,
           onClose: () => {
             closes += 1
           },
@@ -151,6 +152,7 @@ const mount = async (dismissDisabled: boolean) => {
       )),
     )
   })
+  await draw(initialFooter)
 
   // Not `container`: the overlay portals out of the tree it was rendered in.
   const scrim = openOverlayIn(dom.window.document)
@@ -164,6 +166,9 @@ const mount = async (dismissDisabled: boolean) => {
   }
 
   return {
+    /** The same dialog drawn again, with this footer or none. */
+    draw,
+    panel,
     clickClose: () =>
       fire(closeButton, new dom.window.MouseEvent('click', { bubbles: true, cancelable: true })),
     closes: () => closes,
@@ -212,6 +217,21 @@ test('dismissDisabled refuses every one of them', async () => {
     await view.pressEscape()
     await view.scrimClick()
     assert.equal(view.closes(), 0)
+  } finally {
+    await view.unmount()
+  }
+})
+
+// A step with a footer scrolls its body; a step without one scrolls the panel.
+// React used to clear the footer's `overflow` shorthand on the way back and
+// take the panel's own `overflow-y: auto` with it, so a footer-less step taller
+// than a phone left its buttons below the screen with nothing to scroll.
+test('a panel whose footer goes away scrolls again', async () => {
+  const view = await mount(false, h('button', { type: 'button' }, 'Add'))
+  try {
+    assert.equal(view.panel.style.overflowY, 'hidden', 'with a footer the body scrolls, not the panel')
+    await view.draw()
+    assert.equal(view.panel.style.overflowY, 'auto', 'without a footer the panel no longer scrolls')
   } finally {
     await view.unmount()
   }

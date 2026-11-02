@@ -1,3 +1,4 @@
+import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -15,12 +16,14 @@ import type {
   CatalogueRow, ChoicesSummary, ModelsHomeData, ModelsScope, OwnComputersPolicy, ProfilesSummary,
 } from '../../src/components/features/inference-models/home/models-home-model'
 import { rowId } from '../../src/components/features/inference-models/home/models-home-model'
+import { pricedRow } from './pricing-data'
 import type { LevelDraft } from '../../src/components/features/model-tiers/model-tiers-draft'
 import { hostingRegionOf, MODEL_HOSTING_REGIONS, type ModelHostingRegion } from '@nessie/schemas'
 import { TabBar } from '../../src/components/primitives/TabBar'
 import type { ModelTierChoice } from '../../src/facades/inference-models/model-tiers'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
+import { SiteAgentDrawerContext, type SiteAgentDrawerContextValue } from '../../src/providers/site-agent-context'
 import '../../src/styles.css'
 
 /**
@@ -37,6 +40,7 @@ import '../../src/styles.css'
  *   standing=allowed|forbidden|checking|unavailable   who may set AI on people's own computers
  *   regions=eu,us             the hosting regions that are on; absent, all three
  *   theme=<id>                a built-in theme; the product default, nessie, when absent
+ *   globalRail=1              installed site agent with Help in the shared shell rail
  */
 
 const TEAM: ModelsScope = { kind: 'team', teamId: '70000000-0000-4000-8000-000000000001', teamName: 'Product' }
@@ -230,9 +234,11 @@ const Fixture = () => {
   const allChoices = choicesOf(rowsFor(ORGANISATION, first, regions))
 
   const data: ModelsHomeData = {
+    ...(params.get('prices') === 'no_collection' ? { paymentCollectionEnabled: false } : {}),
     catalogue: {
       canNext: false, canPrevious: false, label: `Showing 1–${visible.length} of ${visible.length}`, loading: false,
-      page: 0, pageCount: 1, pageSize: 25, rows: visible, total: visible.length,
+      page: 0, pageCount: 1, pageSize: 25,
+      rows: visible.map((row) => pricedRow(row, params.get('prices'))), total: visible.length,
     },
     choices: choicesSummary(first),
     filters,
@@ -256,7 +262,7 @@ const Fixture = () => {
     <ModelChoicesScreen
       {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })}
       onBack={() => go({ page: null, source: null })}
-      onSave={() => undefined}
+      onSave={() => Promise.resolve()}
       scope={scope}
       settings={choicesSettings(scope, first, params.get('source'), allChoices)}
     />
@@ -300,13 +306,33 @@ const Fixture = () => {
     />
   )
 
+  // The installed site agent moves Help into the shell's shared rail. Exercise
+  // that layout inside a bounded phone viewport, as in the native shell.
+  const globalRail = params.get('globalRail') === '1'
+  const drawer: SiteAgentDrawerContextValue = {
+    enabled: true,
+    mode: 'help',
+    setMode: () => undefined,
+    show: () => undefined,
+    fallbackOpen: false,
+    closeFallback: () => undefined,
+    registerRail: () => () => undefined,
+    globalRail: true,
+  }
+
   return (
-    <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
+    <div className={`flex flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row ${globalRail ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
       <div className="hidden w-64 shrink-0 md:block md:min-h-screen md:self-stretch">
         <AdminSidebarNav canManageOrganization isAdmin isOwner={false} isSuperAdmin={false} isUoaSession
           pathname="/admin/models" />
       </div>
-      <main className="flex min-h-screen min-w-0 flex-1 flex-col">{main}</main>
+      {globalRail ? (
+        <div className="phone-navigation-page phone-navigation-page--fill">
+          <main className="min-w-0 flex-1 overflow-clip">
+            <SiteAgentDrawerContext.Provider value={drawer}>{main}</SiteAgentDrawerContext.Provider>
+          </main>
+        </div>
+      ) : <main className="flex min-h-screen min-w-0 flex-1 flex-col">{main}</main>}
     </div>
   )
 }
@@ -320,7 +346,7 @@ void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>
       <ApiClientProvider client={client}>
-        <BrowserRouter><Fixture /></BrowserRouter>
+        <BrowserRouter><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></BrowserRouter>
       </ApiClientProvider>
     </QueryClientProvider>,
   )

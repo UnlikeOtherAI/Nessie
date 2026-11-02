@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Section } from '../../../components/shared/PageBody'
 import { Notice } from '../../../components/primitives/Notice'
@@ -27,7 +28,7 @@ type ProjectDeleteSectionProps = {
  */
 export const ProjectDeleteSection = ({ canModify, project }: ProjectDeleteSectionProps) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const deleteProject = useDeleteProject()
   const [confirming, setConfirming] = useState(false)
   const [refusal, setRefusal] = useState<DeleteBlock[]>([])

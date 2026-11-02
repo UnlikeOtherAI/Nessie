@@ -23,29 +23,29 @@ const identity = {
   tokenVersion: 7,
 } as const
 
-test('round-trips the exact immutable UOA login proof in a Nessie session', () => {
-  const issued = issueSessionToken(
+test('round-trips the exact immutable UOA login proof in a Nessie session', async () => {
+  const issued = (await issueSessionToken(
     { ...base, uoaIdentity: identity },
     secret,
     300,
-  )
-  const verified = verifySessionToken(issued.token, secret)
+  ))
+  const verified = (await verifySessionToken(issued.token, secret))
 
   assert.equal(verified.ok, true)
   if (!verified.ok) return
   assert.deepEqual(verified.claims.uoaIdentity, identity)
 })
 
-test('rejects malformed or non-UOA session proof claims', () => {
-  const malformed = issueSessionToken(
+test('rejects malformed or non-UOA session proof claims', async () => {
+  const malformed = (await issueSessionToken(
     {
       ...base,
       uoaIdentity: { ...identity, tokenVersion: -1 },
     } as never,
     secret,
     300,
-  )
-  const wrongProvider = issueSessionToken(
+  ))
+  const wrongProvider = (await issueSessionToken(
     {
       ...base,
       providerId: 'local',
@@ -54,14 +54,14 @@ test('rejects malformed or non-UOA session proof claims', () => {
     } as never,
     secret,
     300,
-  )
+  ))
 
-  assert.deepEqual(verifySessionToken(malformed.token, secret), {
+  assert.deepEqual((await verifySessionToken(malformed.token, secret)), {
     code: 'TOKEN_INVALID',
     message: 'Invalid session token',
     ok: false,
   })
-  assert.deepEqual(verifySessionToken(wrongProvider.token, secret), {
+  assert.deepEqual((await verifySessionToken(wrongProvider.token, secret)), {
     code: 'TOKEN_INVALID',
     message: 'Invalid session token',
     ok: false,

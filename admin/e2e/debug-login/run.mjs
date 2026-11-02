@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 const origin = process.env.DEBUG_LOGIN_ADMIN_URL || 'http://localhost:5575'
+const canonicalOrigin = process.env.DEBUG_LOGIN_CANONICAL_ORIGIN || origin
+const expectCanonicalRejection = process.env.DEBUG_LOGIN_EXPECT_CANONICAL_REJECTION === '1'
 const shots = process.env.DEBUG_LOGIN_SCREENSHOTS || 'admin/e2e/screenshots/debug-login'
 const ids = { user: '88888888-8888-4888-8888-888888888888', org: '55555555-5555-4555-8555-555555555555',
   project: '66666666-6666-4666-8666-666666666666', team: '99999999-9999-4999-8999-999999999999' }
@@ -23,7 +25,11 @@ const grants = new Map()
 const slots = []
 const pageErrors = []
 const consoleErrors = []
-const setup = async (authenticated, signedOutEarlier = false) => {
+const setup = async (authenticated, signedOutEarlier = false, holdRedemption = false) => {
+  let releaseRedemption, startedRedemption
+  const redemptionGate = new Promise(resolve => { releaseRedemption = resolve })
+  const redemptionStarted = new Promise(resolve => { startedRedemption = resolve })
+  if (!holdRedemption) releaseRedemption()
   const context = await browser.newContext({ viewport: { width: 1280, height: 844 },
     permissions: ['clipboard-read', 'clipboard-write'] })
   // The fence an earlier sign-out on this device left, set on the first document only.
@@ -37,6 +43,7 @@ const setup = async (authenticated, signedOutEarlier = false) => {
   await context.route('**/api/**', async route => {
     const req = route.request(), path = new URL(req.url()).pathname
     const reply = (data, status=200) => route.fulfill({ status, json: { data } })
+    if (path === '/api/hosts/resolve') return reply({ kind: null, signInOrigin: canonicalOrigin })
     if (path === '/api/auth/providers') return reply([{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true, autoRedirect: false }])
     if (path === '/api/auth/me/preferences') {
       currentMe = { ...currentMe, user: { ...currentMe.user,
@@ -57,11 +64,13 @@ const setup = async (authenticated, signedOutEarlier = false) => {
       if (body.previousToken) grants.delete(body.previousToken)
       const token = Buffer.alloc(32, ++serial).toString('base64url')
       grants.set(token,true)
-      return reply({ url: origin, token, expiresIn: 1800 })
+      return reply({ url: canonicalOrigin, token, expiresIn: 1800 })
     }
     if (path === '/api/auth/debug-login/redeem') {
       const { token } = req.postDataJSON()
       if (!grants.has(token)) return route.fulfill({ status: 401, json: { error: { code: 'LOGIN_CODE_INVALID', message: 'Invalid code' } } })
+      startedRedemption()
+      await redemptionGate
       grants.delete(token)
       slots.push(req.headers()['x-nessie-account-slot'])
       currentMe = { ...me, session: { ...me.session, sessionId: `recipient-${serial}` } }
@@ -84,7 +93,7 @@ const setup = async (authenticated, signedOutEarlier = false) => {
   await page.routeWebSocket('**/api/activity*', socket => socket.onMessage(() => {}))
   page.on('pageerror', e => pageErrors.push(e.message))
   page.on('console', e => { if (e.type() === 'error') consoleErrors.push(e.text()) })
-  return { context, page }
+  return { context, page, releaseRedemption, redemptionStarted }
 }
 const openIssuer = async page => {
   await page.getByRole('button', { name: 'Account menu', exact: true }).waitFor()
@@ -120,7 +129,7 @@ try {
   await openIssuer(source.page)
   assert.equal(await source.page.getByRole('dialog').getByRole('textbox').inputValue(), '')
   await source.context.close()
-  for (const raw of [json, Buffer.alloc(32, ++serial).toString('base64url')]) {
+  for (const raw of [expectCanonicalRejection ? grant.token : json, Buffer.alloc(32, ++serial).toString('base64url')]) {
     if (!raw.startsWith('{')) grants.set(raw,true)
     const recipient = await setup(false, true)
     await recipient.page.goto(`${origin}/e2e/debug-login/fixture.html`, { waitUntil: 'domcontentloaded' })
@@ -152,6 +161,45 @@ try {
   await dialog.getByRole('alert').waitFor()
   await replay.page.screenshot({path:`${shots}/replay.png`})
   await replay.context.close()
+  for (const width of [390, 1280]) {
+    const recipient = await setup(false, true, true)
+    await recipient.page.setViewportSize({ width, height: 844 })
+    await recipient.page.goto(`${origin}/login`, { waitUntil: 'domcontentloaded' })
+    const open = recipient.page.getByRole('button', { name: 'One-off login code', exact: true })
+    await open.waitFor()
+    await recipient.page.screenshot({ path: `${shots}/canonical-entry-${width}.png` })
+    await open.click()
+    const form = recipient.page.getByRole('dialog')
+    await form.waitFor()
+    await recipient.page.screenshot({ path: `${shots}/canonical-empty-${width}.png` })
+    const token = Buffer.alloc(32, ++serial).toString('base64url')
+    grants.set(token, true)
+    await form.getByRole('textbox').fill(JSON.stringify({ url: 'https://foreign.example', token }, null, 2))
+    await form.getByRole('button', { name: 'Sign in', exact: true }).click()
+    await form.getByRole('alert').waitFor()
+    await recipient.page.screenshot({ path: `${shots}/canonical-wrong-server-${width}.png` })
+    assert.equal(grants.has(token), true)
+    await form.getByRole('textbox').fill(JSON.stringify({ url: canonicalOrigin, token }, null, 2))
+    await recipient.page.screenshot({ path: `${shots}/canonical-pasted-${width}.png` })
+    await form.getByRole('button', { name: 'Sign in', exact: true }).click()
+    if (expectCanonicalRejection) {
+      await form.getByRole('alert').waitFor()
+      await recipient.page.screenshot({ path: `${shots}/canonical-result-${width}.png` })
+      assert.equal(grants.has(token), true)
+      await form.getByRole('textbox').fill(token)
+      await form.getByRole('button', { name: 'Sign in', exact: true }).click()
+    }
+    await recipient.redemptionStarted
+    await recipient.page.screenshot({ path: `${shots}/canonical-pending-${width}.png` })
+    recipient.releaseRedemption()
+    await recipient.page.waitForURL('**/channels')
+    await recipient.page.getByRole('button', { name: 'Account menu', exact: true }).waitFor()
+    await recipient.page.screenshot({ path: `${shots}/canonical-signed-in-${width}.png` })
+    if (!expectCanonicalRejection) {
+      await recipient.page.screenshot({ path: `${shots}/canonical-result-${width}.png` })
+    }
+    await recipient.context.close()
+  }
   for (const width of [390,1280]) {
     const shell = await setup(true)
     await shell.page.setViewportSize({ width, height:844 })
@@ -185,6 +233,7 @@ try {
     signedOutLoginImportPreserved: true, jsonAndBareCodeImport: true,
     renewalInvalidatesPreviousCode: true, copiedJsonHasOnlyUrlAndToken: true,
     recipientSlotsIndependent: true, replayRefused: true, accountSwitchClearsCode: true,
+    canonicalOrigin, canonicalOriginAccepted: !expectCanonicalRejection,
     pageErrors, consoleErrors,
   }, null, 2))
   console.log('Debug menu browser flow passed at 390 px and 1280 px')

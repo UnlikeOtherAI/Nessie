@@ -5,6 +5,67 @@ import {
   GmailDraftError, fingerprintDraft, sendDraftForUser, updateDraftForUser,
 } from '../src/gmail-drafts.js'
 import { ACTION, ENCRYPTION_SECRET, ORG, USER, deps, liveDraft, makePrisma, row, routes } from './gmail-draft-test-support.js'
+import { getGmailDraft } from '@nessie/comms-google'
+import { parseInboundEmail } from '@nessie/agent-mail'
+import { fingerprintOf } from '../src/gmail-draft-fingerprint.js'
+
+test('Gmail sends the approved binary file and rejects a same-size replacement', async () => {
+  const original = Buffer.from([0, 255, 1, 254])
+  let bytes = original
+  let sentRaw: string | undefined
+  const payload = () => liveDraft({ message: { id: 'msg-1', threadId: 'thread-1', payload: {
+    mimeType: 'multipart/mixed', headers: [
+      { name: 'To', value: 'jana@example.com' }, { name: 'Subject', value: 'File export' },
+    ], parts: [
+      { mimeType: 'text/plain', body: { data: Buffer.from('Here it is.').toString('base64url') } },
+      { filename: 'žluťoučký.pdf', mimeType: 'application/pdf', body: { size: bytes.length, data: bytes.toString('base64url') } },
+    ],
+  } } })
+  const fetchImpl = async (url: string, init?: { body?: string; method?: string }) => {
+    if (url.includes('/messages/send')) sentRaw = JSON.parse(init?.body ?? '{}').raw
+    const body = url.includes('/messages/send') ? { id: 'sent-1' } : payload()
+    return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) }
+  }
+  const approved = await getGmailDraft(fetchImpl, 'token', 'draft-1')
+  const seed = row({ contentFingerprint: fingerprintOf(approved) })
+  const changed = makePrisma(seed)
+  bytes = Buffer.from([1, 254, 0, 255])
+  await assert.rejects(sendDraftForUser(changed.prisma, { organizationId: ORG, userId: USER, draftActionId: ACTION },
+    { encryptionSecret: ENCRYPTION_SECRET, fetchImpl }), (error: unknown) =>
+    error instanceof GmailDraftError && error.code === 'DRAFT_CHANGED')
+  assert.equal(sentRaw, undefined)
+  bytes = original
+  const ready = makePrisma(seed)
+  await sendDraftForUser(ready.prisma, { organizationId: ORG, userId: USER, draftActionId: ACTION },
+    { encryptionSecret: ENCRYPTION_SECRET, fetchImpl })
+  const sent = await parseInboundEmail(Buffer.from(sentRaw!, 'base64url'))
+  assert.deepEqual(sent.attachments[0]!.content, original)
+  assert.equal(sent.attachments[0]!.filename, 'žluťoučký.pdf')
+})
+
+test('Gmail text edits preserve existing files and append staged files once', async () => {
+  let body: unknown
+  const binary = Buffer.from('stored')
+  const draft = liveDraft({ message: { id: 'msg-1', threadId: 'thread-1', payload: {
+    mimeType: 'multipart/mixed', parts: [
+      { mimeType: 'text/plain', body: { data: Buffer.from('Here it is.').toString('base64url') } },
+      { filename: 'original.txt', mimeType: 'text/plain', body: { size: binary.length, data: binary.toString('base64url') } },
+    ],
+  } } })
+  const { prisma } = makePrisma(row())
+  const fetchImpl = async (_url: string, init?: { body?: string; method?: string }) => {
+    if (init?.method === 'PUT') body = JSON.parse(init.body ?? '{}')
+    return { ok: true, status: 200, json: async () => draft, text: async () => JSON.stringify(draft) }
+  }
+  await updateDraftForUser(prisma, { organizationId: ORG, userId: USER, draftActionId: ACTION, message: {
+    to: ['jana@example.com'], subject: 'Edited', body: 'Updated text.', attachments: [
+      { filename: 'original.txt', mimeType: 'text/plain', content: binary },
+      { filename: 'new.csv', mimeType: 'text/csv', content: Buffer.from('a,b') },
+    ],
+  } }, { encryptionSecret: ENCRYPTION_SECRET, fetchImpl })
+  const sent = await parseInboundEmail(Buffer.from((body as { message: { raw: string } }).message.raw, 'base64url'))
+  assert.deepEqual(sent.attachments.map((file) => file.filename), ['original.txt', 'new.csv'])
+})
 
 test('a held send starts its undo window after provider validation', async () => {
   const { prisma } = makePrisma(row())
@@ -133,14 +194,8 @@ test('invalid local MIME leaves a Gmail draft editable without any provider requ
   assert.equal(state.row.contentFingerprint, before.contentFingerprint)
 })
 
-test('attachments and rich alternatives are refused before Gmail update or send', async () => {
+test('rich alternatives are refused before Gmail update or send', async () => {
   for (const payload of [
-    {
-      mimeType: 'multipart/mixed', parts: [
-        { mimeType: 'text/plain', body: { data: Buffer.from('Here it is.').toString('base64url') } },
-        { filename: 'report.pdf', mimeType: 'application/pdf', body: { attachmentId: 'file-1', size: 5 } },
-      ],
-    },
     {
       mimeType: 'multipart/alternative', parts: [
         { mimeType: 'text/plain', body: { data: Buffer.from('Here it is.').toString('base64url') } },
@@ -213,4 +268,23 @@ test('a reply update preserves its provider reply chain through final send', asy
     assert.match(message, /References: <root@example\.com> <parent@example\.com>/)
   }
   assert.deepEqual(threadIds, ['thread-1', 'thread-1'])
+})
+test('an explicit composer selection removes a provider file before retrying', async () => {
+  const draft = liveDraft({ message: { id: 'msg-1', threadId: 'thread-1', payload: {
+    mimeType: 'multipart/mixed', parts: [
+      { mimeType: 'text/plain', body: { data: Buffer.from('Here it is.').toString('base64url') } },
+      { filename: 'removed.txt', mimeType: 'text/plain', body: { size: 3, data: Buffer.from('old').toString('base64url') } },
+    ],
+  } } })
+  let raw = ''
+  const fetchImpl = async (_url: string, init?: { body?: string; method?: string }) => {
+    if (init?.method === 'PUT') raw = JSON.parse(init.body ?? '{}').message.raw
+    return { ok: true, status: 200, json: async () => draft, text: async () => JSON.stringify(draft) }
+  }
+  const captured = await getGmailDraft(fetchImpl, 'token', 'draft-1')
+  const { prisma } = makePrisma(row({ contentFingerprint: fingerprintOf(captured) }))
+  await updateDraftForUser(prisma, { organizationId: ORG, userId: USER, draftActionId: ACTION,
+    retainedAttachmentFingerprints: [], message: { to: ['jana@example.com'], subject: 'Updated', body: 'Edited text.' },
+  }, { encryptionSecret: ENCRYPTION_SECRET, fetchImpl })
+  assert.equal((await parseInboundEmail(Buffer.from(raw, 'base64url'))).attachments.length, 0)
 })

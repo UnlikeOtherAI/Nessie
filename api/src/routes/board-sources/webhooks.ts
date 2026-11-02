@@ -6,6 +6,8 @@ import { BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC, BoardSourceProviderSchema } from '@
 import { type BoardSourceProvider, resolveBoardSourceAdapter } from '@nessie/board-sources'
 import { enqueueQueueJob } from '@nessie/db'
 
+import type { RequestWithRawBody } from '../../lib/server-context.js'
+
 import type { RouteDeps } from '../types.js'
 
 /**
@@ -63,10 +65,10 @@ export const registerBoardSourceWebhookRoutes = (
   const { prisma } = deps
 
   // Trello sends a HEAD to prove the callback exists before it will register.
-  app.head('/api/board-sources/webhooks/:provider/:token', async (_request, reply) =>
+  app.head('/api/board-sources/webhooks/:provider/:token', { config: { public: true } }, async (_request, reply) =>
     reply.code(200).send(),
   )
-  app.head('/api/board-sources/webhooks/:provider', async (_request, reply) =>
+  app.head('/api/board-sources/webhooks/:provider', { config: { public: true } }, async (_request, reply) =>
     reply.code(200).send(),
   )
 
@@ -84,13 +86,23 @@ export const registerBoardSourceWebhookRoutes = (
 
     // The raw body, byte for byte: every provider signs bytes, and a
     // re-serialised object would not verify.
-    const rawBody =
-      typeof request.body === 'string' ? request.body : JSON.stringify(request.body ?? {})
+    const bytes = (request as RequestWithRawBody).rawBody
+    if (!bytes) throw new Error('Board webhook requires the raw-body JSON parser')
+    const rawBody = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
 
+    let containerKey: string | null = null
+    try { containerKey = resolveBoardSourceAdapter(parsed.data).parseWebhook({ provider: parsed.data,
+      headers, rawBody,
+        ...(params.token ? { token: params.token } : {}) }).containerKey } catch { /* Worker verifies. */ }
+    const sources = await prisma.boardSource.findMany({ where: { provider: parsed.data,
+      healthState: { not: 'paused' }, ...(containerKey ? { containerKey } : {}) }, take: 20,
+      select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
+    const sourceEpochs = Object.fromEntries(sources.flatMap(source => source.connection.currentAuthorityEpochId
+      ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
     await enqueueQueueJob(prisma, {
       idempotencyKey: deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody),
       payload: {
-        provider: parsed.data,
+        provider: parsed.data, sourceEpochs,
         headers,
         rawBody,
         ...(params.token ? { token: params.token } : {}),
@@ -100,6 +112,6 @@ export const registerBoardSourceWebhookRoutes = (
     return reply.code(202).send()
   }
 
-  app.post('/api/board-sources/webhooks/:provider/:token', handle)
-  app.post('/api/board-sources/webhooks/:provider', handle)
+  app.post('/api/board-sources/webhooks/:provider/:token', { config: { public: true } }, handle)
+  app.post('/api/board-sources/webhooks/:provider', { config: { public: true } }, handle)
 }

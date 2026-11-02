@@ -23,6 +23,15 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
   const { t, i18n } = useTranslation('sms')
   const fields = draft.fields, documents = draft.documentIds
   const action = useSmsAction()
+  const feedback = useSmsAction()
+  const feedbackChecked = useRef(false)
+  useEffect(() => {
+    if (feedbackChecked.current || application.status !== 'draft' || !application.issues.length) return
+    feedbackChecked.current = true
+    // Read the saved provider evaluation once on opening, so existing drafts recover its document scope.
+    void draft.run(async (row) => feedback.mutateAsync({ path: 'applications/' + row.id + '/refresh' }))
+      .catch(() => undefined)
+  }, [application.id, application.status, application.issues.length, feedback, draft])
   const directory = useSmsDirectory()
   const formId = useId()
   const registeredCountry = draft.registeredCountry ?? business.country
@@ -68,7 +77,7 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [directory.data])
   return <Section title={t('applicationDetails')}>
-    <form id={formId} className="grid gap-5" onSubmit={(event) => {
+    <form id={formId} className="grid gap-5" noValidate onSubmit={(event) => {
       event.preventDefault()
       void draft.run(async (row) => {
         await action.mutateAsync({ path: 'applications/' + row.id + '/save', body: {

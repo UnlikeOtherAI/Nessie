@@ -3,13 +3,14 @@ import {
   agentBrowserScope,
   browserTeamForChannel,
   chooseBrowserSession,
+  hasBrowserTeamMembership,
   hasActiveSessionControlClaim,
   selfConversationTeam,
   loadAgentBrowserLoginStatus,
   userMayClaimCloudBrowserSessionControl,
   viewerMaySeeAgentBrowser,
 } from '@nessie/browser-cloud'
-import { browserViewportOrDefault, type BrowserViewport } from '@nessie/schemas'
+import { browserViewportOrDefault, type BrowserViewport, type UoaSessionIdentity, type AuthorizedActionContext } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
@@ -297,6 +298,9 @@ export const loadViewableSession = async (
     viewerId,
     input.actorContext.tenant.organizationId,
     selectedTeamIdOf(input.actorContext.tenant),
+    input.actorContext.actionContext.uoaIdentity,
+      input.actorContext.actionContext.uoaTeamRoles,
+      input.actorContext,
   )
   if (!thread) return null
   if (session.agentId === null || session.agent === null) {
@@ -312,10 +316,13 @@ export const loadViewableSession = async (
       : null
     if (team === null || team !== selectedTeamId) return null
     if (session.agentBrowser !== null && session.agentBrowser.teamId !== team) return null
+    if (!(await hasBrowserTeamMembership(prisma, { organizationId: input.actorContext.tenant.organizationId,
+      teamId: team, userId: viewerId, sourceActor: input.actorContext }))) return null
     return viewableOf(session, {
       agentName: null,
       canControl: await userMayClaimCloudBrowserSessionControl(prisma, {
         sessionId: session.id, teamId: selectedTeamId, userId: viewerId,
+        sourceActor: input.actorContext,
       }),
       viewerId,
     })
@@ -332,6 +339,7 @@ export const loadViewableSession = async (
     threadId: session.threadId,
     agentId: session.agentId,
     userId: viewerId,
+    uoaIdentity: input.actorContext.actionContext.uoaIdentity, sourceActor: input.actorContext,
   }))) return null
   const durableBrowserAllowed = session.agentBrowserId && session.authenticated
     ? await viewerMaySeeAgentBrowser(prisma, {
@@ -353,7 +361,8 @@ export const loadViewableSession = async (
 
   return viewableOf(session, {
     agentName: agent.name,
-    canControl: await userMayClaimCloudBrowserSessionControl(prisma, { sessionId: session.id, userId: viewerId }),
+    canControl: await userMayClaimCloudBrowserSessionControl(prisma, { sessionId: session.id, userId: viewerId,
+      teamId: input.actorContext.tenant.teamId, sourceActor: input.actorContext }),
     shared: browserSessionIsShared({
       agentVisibility: agent.visibility,
       principalUserId: session.agentBrowser?.principalUserId,
@@ -364,11 +373,15 @@ export const loadViewableSession = async (
 
 export const agentInThread = async (
   prisma: RouteDeps['prisma'],
-  input: { organizationId: string; teamId: string; threadId: string; agentId: string; userId: string },
+  input: { organizationId: string; teamId: string; threadId: string; agentId: string; userId: string;
+    uoaIdentity?: UoaSessionIdentity; sourceActor?: AuthorizedActionContext },
 ): Promise<{ channelId: string; teamId: string | null } | null> => {
   if (!z.string().uuid().safeParse(input.threadId).success
     || !z.string().uuid().safeParse(input.agentId).success) return null
-  const thread = await findThreadForUser(prisma, input.threadId, input.userId, input.organizationId, input.teamId)
+  const thread = await findThreadForUser(
+    prisma, input.threadId, input.userId, input.organizationId, input.teamId, input.uoaIdentity,
+    undefined, input.sourceActor,
+  )
   if (!thread) return null
   const bound = await prisma.agentBinding.count({
     where: {

@@ -73,6 +73,7 @@ export const linuxPackage = (version, payload, format, signingKey) => {
       ? ['libc6 (>= 2.31)', 'libgcc-s1', 'libstdc++6', 'systemd', 'git', 'tmux', 'ca-certificates']
       : ['glibc >= 2.31', 'libgcc', 'libstdc++', 'systemd', 'git', 'tmux', 'ca-certificates'],
     contents: [{ src: `${payload}/usr/`, dst: '/usr', type: 'tree' }],
+    scripts: { postinstall: `${payload}/install-custody-barrier.sh` },
     rpm: { compression: 'gzip', ...(signingKey ? { signature: { key_file: signingKey } } : {}) },
   }
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { runKbDraftWriteTool, runKbFileTool, runKbPublishRequestTool } from './knowledge-write.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 
 const now = new Date('2026-01-01T00:00:00Z')
 
@@ -253,7 +254,11 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
         movePageCalls.push(args)
         return { count: 1 }
       },
-      count: async () => 0,
+      aggregate: async (args: unknown) => {
+        assert.deepEqual(args, { where: { spaceId: options.space?.id ?? 'space-1',
+          parentPageId: null, deletedAt: null }, _max: { position: true } })
+        return { _max: { position: 7 } }
+      },
       create: async (args: { data: Record<string, unknown> }) => {
         createPageCalls.push(args.data)
         return { id: options.page?.id ?? 'page-new', title: args.data['title'] }
@@ -287,6 +292,8 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // entitlement: an unbound local organisation with an active membership.
     channelMember: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
     projectMember: {
@@ -328,7 +335,8 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // Wikilink title-resolution (resolveLinksToPage) issues a raw UPDATE on
     // title changes; these fixtures carry no pending links.
     $executeRaw: async () => 0,
-    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>): Promise<unknown> =>
+      fn(Object.fromEntries(Object.entries(prisma).filter(([key]) => key !== '$transaction'))),
   }
   return {
     prisma: prisma as unknown as BuiltinToolRuntimeContext['prisma'],
@@ -417,6 +425,7 @@ test('kb_file preserves its authorship limit when a PA is delegated to a user', 
       tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
 
   await assert.rejects(
     () => runKbFileTool(context, { pageId: 'page-1', parentPageId: 'folder-1', title: 'Takeover' }),
@@ -514,6 +523,7 @@ test('kb_draft_write binds a newly created page to its ticket via taskId', async
   assert.equal(result.toolName, 'kb_draft_write')
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['taskId'], 'task-1')
+  assert.equal(createPageCalls[0]?.['position'], 8, 'append after the highest live sibling position')
   assert.match(result.outputPreview, /Created draft page "Design notes"/)
 })
 
@@ -546,6 +556,7 @@ test('kb_draft_write defaults taskId to null on a new page when not supplied', a
 
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['taskId'], null)
+  assert.equal(createPageCalls[0]?.['position'], 8)
 })
 
 test('a delegating personal assistant writes with user access but agent authorship', async () => {
@@ -563,6 +574,7 @@ test('a delegating personal assistant writes with user access but agent authorsh
       tenant: { organizationId: 'org-1', teamId: 'team-1' },
     } as unknown as BuiltinToolRuntimeContext['actorContext'],
   })
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
 
   await runKbDraftWriteTool(context, {
     spaceId: 'space-1',
@@ -572,6 +584,7 @@ test('a delegating personal assistant writes with user access but agent authorsh
 
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['createdBy'], 'agent-1')
+  assert.equal(createPageCalls[0]?.['position'], 8)
   assert.equal(createVersionCalls.length, 1)
   assert.equal(createVersionCalls[0]?.['authorType'], 'agent')
   assert.equal(createVersionCalls[0]?.['authorId'], 'agent-1')

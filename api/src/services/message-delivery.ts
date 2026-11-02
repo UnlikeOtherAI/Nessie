@@ -180,7 +180,7 @@ export const deliverCreatedMessage = async (
   input: DeliverCreatedMessageInput,
 ): Promise<void> => {
   const { actorContext, log, result, thread } = input
-  const { buildChannelRealtimeScopes, messageMemoryCaptureConfig, realtimeHub } = deps
+  const { buildChannelRealtimeScopes, realtimeHub } = deps
   const sourceAuthorUserId = thread.channel.visibility && thread.channel.visibility !== 'public'
     ? originalHumanAuthorId(result.message)
     : null
@@ -188,6 +188,10 @@ export const deliverCreatedMessage = async (
   // A memory is filed in the team it was written from; with no selected team
   // there is nothing to file it under.
   const memoryTeamId = actorContext.tenant.teamId
+  // Automatic capture has deployment-only extraction and embedding clients.
+  // Use the send's immutable source decision before reading those dependencies.
+  const messageMemoryCaptureConfig = result.message.embeddingSource === 'deployment' && memoryTeamId
+    ? deps.messageMemoryCaptureConfig : null
   if (messageMemoryCaptureConfig && memoryTeamId) {
     // Fire-and-forget: memory capture must never delay message posting.
     void captureUserMessageMemory(

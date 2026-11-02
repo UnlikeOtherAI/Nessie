@@ -684,6 +684,15 @@ any more — the root read made the on-the-way-in call unnecessary — but it
 stays as the explicit door for a caller that needs the space id before
 opening anything.
 
+The Finder's tree now uses the distinct `GET /spaces/:spaceId/page-summaries`
+contract. Its native reader batches all historical source proofs and returns
+metadata without version bodies. Published-only captions still derive from a
+selective read of exact published text; hidden draft metadata remains excluded.
+Latest shares the authority projection. Root reads batch existing project
+folders and enter locked provisioning only for missing ones. See
+[Documents menu loading](../../testing/document-menu-loading.md) for the read
+contract, first-use agent-document recovery and focused verification.
+
 ## 8. Rename — reuse, not new
 
 Rename in place is `PATCH /api/knowledge-base/pages/:pageId` with
@@ -732,3 +741,11 @@ Cross-root move and copy — `POST /api/knowledge-base/transfers`,
 operations and the `knowledge.transfer` job — are specified in full in
 [transfer.md](transfer.md); their schemas live in the same
 `knowledge-finder.ts` file as the rest of this contract.
+
+## Live directory metadata
+
+Committed native space/page metadata writes notify the owning team through the
+existing activity WebSocket. The exact directory presenters and shared Finder
+cache adapter update all mounted Documents and project Docs doorways. The
+producer, entitlement and reconnect contract lives in
+[the live directory standard](../../standards/live-directory.md#documents-records).

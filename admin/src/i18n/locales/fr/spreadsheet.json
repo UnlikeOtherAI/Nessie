@@ -73,9 +73,6 @@
   "csvOption": "CSV (.csv) — une feuille, valeurs affichées",
   "filteredExportWarning": "Les lignes masquées par ce filtre le resteront dans le fichier, mais le filtre ne sera pas enregistré. Les personnes qui l’ouvriront ne sauront pas pourquoi.",
   "download": "Télécharger",
-  "versionCommentHelp": "Ce que contient cette version, pour que la liste reste claire dans un mois.",
-  "comment": "Commentaire",
-  "versionNameExample": "Avant la nouvelle prévision du T4",
   "versionName": "Nom",
   "importSpreadsheet": "Importer un tableur",
   "importDescription": "Un fichier .xlsx, .csv ou .tsv devient ici un document tableur.",
@@ -161,5 +158,6 @@
   "filterValuesSummary": "{{column}} : {{values}}{{rest}}{{blanks}}",
   "columnNamed": "Colonne {{column}}",
   "liveStructuralConflictUnparseable": "Le tableur a changé d’une manière que cette page ne peut pas suivre.",
-  "liveBatchRefused": "Cette modification du tableur n’a pas pu être appliquée."
+  "liveBatchRefused": "Cette modification du tableur n’a pas pu être appliquée.",
+  "importedSpreadsheet": "Tableau importé"
 }

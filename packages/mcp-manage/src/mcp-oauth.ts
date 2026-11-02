@@ -1,3 +1,4 @@
+import { captureOAuthAuthority } from './mcp-oauth-authority.js'
 import { resolveFixedOAuthClient } from './fixed-oauth-client.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
@@ -79,18 +80,14 @@ export * from './mcp-oauth-request-binding.js'
  * bundle so the resolver can renew expired access tokens without any extra
  * lookups. Production deployments MUST inject the encrypted Postgres store.
  */
+export type OAuthSecretInput = {
+  accessToken: string; refreshToken?: string; expiresIn?: number; tokenType?: string
+  tokenEndpoint?: string; clientId?: string; clientSecret?: string; resource?: string
+}
 export type SecretStore = {
-  put: (input: {
-    accessToken: string
-    refreshToken?: string
-    expiresIn?: number
-    tokenType?: string
-    /** Refresh metadata (dynamic OAuth). */
-    tokenEndpoint?: string
-    clientId?: string
-    clientSecret?: string
-    resource?: string
-  }) => Promise<string>
+  put: (input: OAuthSecretInput) => Promise<string>
+  /** Explicit adapter capability: the new secret and its placement join this exact transaction. */
+  putInTransaction?: (tx: Prisma.TransactionClient, input: OAuthSecretInput) => Promise<string>
 }
 
 /** Test-only stub: mints refs, drops the material. */
@@ -361,6 +358,7 @@ export const startOAuth = async (
     catalogEntry.authConfig,
   ) as McpOAuth2AuthConfig
 
+  const authority = await captureOAuthAuthority(prisma, actorContext, instance)
   const token = generateState()
 
   if (parsed.authorizationUrl && parsed.tokenUrl
@@ -386,9 +384,10 @@ export const startOAuth = async (
       instanceId,
       organizationId,
       actorId: actorContext.actor.actorId,
+      ...authority,
       expiresAt: Date.now() + STATE_TTL_MS,
       mode: 'static',
-      ...(!parsed.clientId || clientSecretRef ? { clientId, clientSecretRef, tokenEndpoint: parsed.tokenUrl } : {}),
+      clientId, clientSecretRef, tokenEndpoint: parsed.tokenUrl,
       redirectUri: callbackUrl,
       codeVerifier: pkce.verifier,
       ...(resource ? { resource } : {}),
@@ -461,6 +460,7 @@ export const startOAuth = async (
     instanceId,
     organizationId,
     actorId: actorContext.actor.actorId,
+    ...authority,
     expiresAt: Date.now() + STATE_TTL_MS,
     mode: 'dynamic',
     redirectUri: callbackUrl,

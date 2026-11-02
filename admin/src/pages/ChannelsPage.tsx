@@ -1,5 +1,5 @@
 import { ChannelWorkspace } from '../components/features/channels/workspace/ChannelWorkspace'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 
 export const ChannelsPage = () => {
   const navigation = usePhoneNavigation()

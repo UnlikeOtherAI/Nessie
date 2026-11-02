@@ -32,7 +32,16 @@ export const pollExecutorCodePairing = async (
   const pairing = await prisma.executorPairingCode.findUnique({
     where: { id: input.pairingId }, include: { executor: true },
   })
-  if (!pairing) pairingUnavailable()
+  if (!pairing) return recoverPairingOutcome(prisma, input, names, now)
+  return retainedPairingOutcome(pairing, input, names, now)
+}
+
+type RetainedPairing = Prisma.ExecutorPairingCodeGetPayload<{ include: { executor: true } }>
+
+const retainedPairingOutcome = async (
+  pairing: RetainedPairing, input: ExecutorPairingPollRequest, names: PairingNames, now: Date,
+): Promise<ExecutorPairingPollResponse> => {
+  if (input.machinePublicKey && input.machinePublicKey !== pairing.machinePublicKey) pairingUnavailable()
   const { signature, ...payload } = input
   assertPairingProof(pairing.machinePublicKey, 'nessie.executor.pairing.poll.v1', payload, signature)
   // A claim activates the executor, so a claimed code reads `confirmed` and
@@ -45,6 +54,50 @@ export const pollExecutorCodePairing = async (
     ...(pairing.executor && pairing.claimDigest && status === 'confirmed'
       ? { claim: await claimFor(pairing.executor, pairing.claimDigest, names) } : {}),
   }
+}
+
+const connectionClaimDigest = (executor: Executor): string => pairingDigest(canonicalExecutorJson({
+  executorId: executor.id, organizationId: executor.organizationId, teamId: executor.pairingTeamId,
+}))
+
+/** A swept code loses its receipt, never the canonical executor bound to its machine key. */
+const recoverPairingOutcome = async (
+  prisma: PrismaClient, input: ExecutorPairingPollRequest, names: PairingNames, now: Date,
+): Promise<ExecutorPairingPollResponse> => {
+  const machinePublicKey = input.machinePublicKey
+  if (!machinePublicKey) pairingUnavailable()
+  const { signature, ...payload } = input
+  assertPairingProof(machinePublicKey, 'nessie.executor.pairing.poll.v1', payload, signature)
+  const fingerprint = pairingDigest(machinePublicKey)
+  const outcome = await prisma.$transaction(async tx => {
+    // Match start/claim ordering, then recheck whether a concurrent mint won.
+    await lockPairing(tx, input.pairingId)
+    const pairing = await tx.executorPairingCode.findUnique({
+      where: { id: input.pairingId }, include: { executor: true },
+    })
+    if (pairing) return { pairing, executor: null }
+    await tx.$executeRaw(Prisma.sql`
+      SELECT pg_advisory_xact_lock(hashtextextended(${`executor-key:${fingerprint}`}, 0))
+    `)
+    const executor = await tx.executor.findUnique({ where: { machineKeyFingerprint: fingerprint } })
+    if (executor) {
+      if (executor.machinePublicKey !== machinePublicKey) pairingUnavailable()
+      return { pairing: null, executor }
+    }
+    // A different live attempt with this key cannot be mistaken for expiry.
+    if (await tx.executorPairingCode.findFirst({ where: {
+      fingerprint, expiresAt: { gt: now }, rejectedAt: null,
+    }, select: { id: true } })) pairingUnavailable()
+    return { pairing: null, executor: null }
+  })
+  if (outcome.pairing) return retainedPairingOutcome(outcome.pairing, input, names, now)
+  const executor = outcome.executor
+  const response = { pairingId: input.pairingId, fingerprint, expiresAt: now.toISOString() }
+  if (!executor) return { ...response, status: 'expired' }
+  if (executor.status === 'revoked' || executor.status === 'pending_pairing') {
+    return { ...response, status: 'rejected' }
+  }
+  return { ...response, status: 'confirmed', claim: await claimFor(executor, connectionClaimDigest(executor), names) }
 }
 
 /** A machine's answer, and the executor whose status it changed, for the caller to announce. */
@@ -123,9 +176,7 @@ export const readExecutorPairingConnection = async (
   if (!executor?.machinePublicKey || executor.status === 'revoked') pairingUnavailable()
   const { signature, ...payload } = input
   assertPairingProof(executor.machinePublicKey, 'nessie.executor.pairing.connection.v1', payload, signature)
-  return claimFor(executor, pairingDigest(canonicalExecutorJson({
-    executorId: executor.id, organizationId: executor.organizationId, teamId: executor.pairingTeamId,
-  })), names)
+  return claimFor(executor, connectionClaimDigest(executor), names)
 }
 
 /** What a removed connection's row says, so Nessie reads "Disconnected" with the reason. */

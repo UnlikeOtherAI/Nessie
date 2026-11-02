@@ -26,7 +26,7 @@ export type GmailDraftView = {
   bcc: string[]
   subject: string
   body: string
-  attachments: { filename: string; mimeType: string; sizeBytes: number }[]
+  attachments: { filename: string; mimeType: string; sizeBytes: number; fingerprint?: string }[]
   editable: boolean
   unsupportedReason: 'attachments' | 'non_plain_content' | null
 }

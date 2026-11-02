@@ -26,7 +26,9 @@ export const EmojiField = ({ disabled, fallback, label, onChange, removeLabel, v
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={label}
-        className="admin-button admin-button-secondary admin-button-compact min-h-11 min-w-11 px-2"
+        // A square swatch wherever it sits: a `FormField` is a grid, and a grid
+        // item stretches across the row unless it says otherwise.
+        className="admin-button admin-button-secondary admin-button-compact min-h-11 min-w-11 justify-self-start px-2"
         disabled={disabled}
         onClick={() => setOpen((current) => !current)}
         ref={anchorRef}

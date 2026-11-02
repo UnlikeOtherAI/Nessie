@@ -6,6 +6,13 @@ let pushOwnerGeneration = 0
 let pushOwnerWrite = Promise.resolve()
 const PUSH_OWNER_CACHE = 'nessie-web-push-owner-v1'
 const PUSH_OWNER_KEY = '/.well-known/nessie-web-push-owner'
+const TEAM_PATH = new URL(self.location.href).searchParams.get('teamPath') || ''
+const documentUrl = (relative) => {
+  const target = new URL(relative, self.location.origin)
+  if (target.origin !== self.location.origin) return new URL(`${TEAM_PATH}/`, self.location.origin).href
+  target.pathname = `${TEAM_PATH}${target.pathname}`
+  return target.href
+}
 
 self.addEventListener('install', () => {
   self.skipWaiting()
@@ -147,7 +154,7 @@ const callChannelUrl = (data, queryKey) => {
 }
 
 const focusOrOpen = (relative) => {
-  const targetUrl = new URL(relative, self.location.origin).href
+  const targetUrl = documentUrl(relative)
   return self.clients
     .matchAll({ type: 'window', includeUncontrolled: true })
     .then((clientList) => {
@@ -184,15 +191,9 @@ const postCallResponse = (data, action) => {
   }).catch(() => undefined)
 }
 
-const openMeetingOrFallback = async (openedMeeting, fallbackUrl) => {
-  const client = await Promise.resolve(openedMeeting).catch(() => null)
-  if (client || !self.clients.openWindow) return
-  await self.clients.openWindow(new URL(fallbackUrl, self.location.origin).href).catch(() => undefined)
-}
-
 const openAuthenticatedCallDoorway = (data) => {
   if (!self.clients.openWindow) return Promise.resolve(undefined)
-  const fallbackUrl = new URL(callChannelUrl(data, 'incomingCall'), self.location.origin).href
+  const fallbackUrl = documentUrl(callChannelUrl(data, 'incomingCall'))
   return self.clients.openWindow(fallbackUrl).catch(() => undefined)
 }
 
@@ -273,12 +274,10 @@ self.addEventListener('notificationclick', (event) => {
       return
     }
 
-    const openedMeeting = self.clients.openWindow(data.meetingUri)
+    const openedDoorway = self.clients.openWindow(
+      documentUrl(callChannelUrl(data, 'acceptCall')))
     event.notification.close()
-    event.waitUntil(Promise.all([
-      openMeetingOrFallback(openedMeeting, callChannelUrl(data, 'acceptCall')),
-      postCallResponse(data, 'accept'),
-    ]))
+    event.waitUntil(Promise.all([openedDoorway, postCallResponse(data, 'accept')]))
     return
   }
 

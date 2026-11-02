@@ -137,11 +137,10 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
     started.resolve(); await release.promise
     await route.fulfill({ response: await route.fetch() })
   }, { times: 1 })
-  await dialog.getByRole('button', { name: 'Next', exact: true }).click()
-  await dialog.getByLabel('+44 7700 900789', { exact: true }).fill('Submitted number name')
-  await dialog.getByRole('button', { name: 'Add 1 number · EUR 5.50/month', exact: true }).click()
+  await dialog.getByLabel('Name for +44 7700 900789 (optional)', { exact: true }).fill('Submitted number name')
+  await dialog.getByRole('button', { name: 'Add 1 number · €5.50/month', exact: true }).click()
   await started.promise
-  await dialog.getByLabel('+44 7700 900789', { exact: true }).fill('Newer unsent number name')
+  await dialog.getByLabel('Name for +44 7700 900789 (optional)', { exact: true }).fill('Newer unsent number name')
   release.resolve()
   await page.waitForURL((url) => !url.pathname.endsWith('/new'))
   const purchase = await page.evaluate((id) => Object.entries(localStorage)

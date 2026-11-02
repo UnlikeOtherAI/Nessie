@@ -8,6 +8,7 @@ import { Popover } from '../../../overlays/Popover'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import type { AssigneeFilter, RemoteAssigneeOption } from './board-assignee-filter'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 
 type BoardAssigneeFilterProps = {
   value: AssigneeFilter
@@ -96,7 +97,8 @@ export const BoardAssigneeFilter = ({
     [staticChoices, term, t],
   )
   const matchingPeople = useMemo(
-    () => term ? people.filter((person) => person.displayName.toLocaleLowerCase().includes(term)) : people,
+    () => term ? people.filter((person) =>
+      userDisplayLabel(person.displayName).toLocaleLowerCase().includes(term)) : people,
     [people, term],
   )
   const matchingRemote = useMemo(
@@ -183,7 +185,7 @@ export const BoardAssigneeFilter = ({
   const selectedContent = selectedPerson ? (
     <>
       <UserAvatar displayName={selectedPerson.displayName} size={24} token={token} userId={selectedPerson.id} />
-      <span className="truncate">{selectedPerson.displayName}</span>
+      <span className="truncate">{userDisplayLabel(selectedPerson.displayName)}</span>
     </>
   ) : selectedRemote ? (
     <>
@@ -207,8 +209,7 @@ export const BoardAssigneeFilter = ({
     <FilterIcon icon={selectedStatic?.icon ?? UsersRound} />
   )
 
-  const selectedLabel = selectedPerson?.displayName
-    ?? selectedRemote?.label
+  const selectedLabel = (selectedPerson ? userDisplayLabel(selectedPerson.displayName) : selectedRemote?.label)
     ?? (selectedStatic ? t(`board.assigneeFilter.${selectedStatic.key}`) : t('board.assigneeFilter.allAssignees'))
 
   const selectedTextId = `${listboxId}-selected`
@@ -343,7 +344,7 @@ export const BoardAssigneeFilter = ({
                     value={optionValue}
                   >
                     <UserAvatar displayName={person.displayName} size={28} token={token} userId={person.id} />
-                    <span className="truncate">{person.displayName}</span>
+                    <span className="truncate">{userDisplayLabel(person.displayName)}</span>
                   </button>
                 )
               })}

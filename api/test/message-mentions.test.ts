@@ -19,8 +19,16 @@ const makePrisma = () => {
   // mentions omitted every agent mention the client had already been shown.
   const calls = { agentFindManyWhere: [] as unknown[], messageCreates: [] as unknown[] }
   const candidates = [
-    { id: 'agent-scout', name: 'Scout', ownerUserId: null, visibility: 'team' },
-    { id: 'agent-secret', name: 'Secret', ownerUserId: 'user-2', visibility: 'private' },
+    { id: 'agent-scout', name: 'Scout', organizationId: 'org-1', ownerUserId: null, teamId: 'team-1',
+      systemManaged: false, visibility: 'team', agentKind: 'shared', executionMode: 'inference' },
+    { id: '00000000-0000-4000-8000-000000000010', name: 'Project Manager', organizationId: 'org-1', ownerUserId: null, teamId: null,
+      systemManaged: true, visibility: 'team', agentKind: 'shared', executionMode: 'inference' },
+    { id: 'agent-secret', name: 'Secret', organizationId: 'org-1', ownerUserId: 'user-2', teamId: 'team-1',
+      systemManaged: false, visibility: 'private', agentKind: 'shared', executionMode: 'inference' },
+    { id: 'agent-external', name: 'External', organizationId: 'org-1', ownerUserId: null, teamId: null,
+      systemManaged: true, visibility: 'team', agentKind: 'shared', executionMode: 'external_mcp' },
+    { id: 'agent-pa', name: 'Personal Assistant', organizationId: 'org-1', ownerUserId: null, teamId: null,
+      systemManaged: true, visibility: 'team', agentKind: 'personal_assistant', executionMode: 'inference' },
   ]
   const prisma = {
     teamMember: MESSAGE_TEAM_MEMBER,
@@ -71,22 +79,38 @@ const makePrisma = () => {
     agent: {
       findMany: async (args: {
         where: {
-          AND?: Array<{
-            OR?: Array<{ ownerUserId?: string; visibility?: string }>
-          }>
+          AND?: Array<{ OR?: Array<{ ownerUserId?: string; visibility?: string;
+            systemManaged?: boolean; teamId?: string }> }>
+          agentKind?: string
+          deletedAt?: null
+          executionMode?: { not: string }
+          organizationId?: string
+          visibility?: string
+          id?: { in?: string[]; notIn?: string[] }
         }
       }) => {
         calls.agentFindManyWhere.push(args.where)
-        // Honour the shared visibility fragment: a cast Prisma fake is part of
-        // the query contract, so it must not return a private row that the real
-        // where-clause would exclude.
-        const privateArm = args.where.AND?.[0]?.OR?.find(
+        // Model both arms of the team-working predicate, then the visibility
+        // and eligibility filters. The system-managed candidate represents a
+        // global agent with no teamId.
+        const teamArms = args.where.AND?.[0]?.OR ?? []
+        const privateArm = args.where.AND?.[1]?.OR?.find(
           (arm) => arm.visibility === 'private',
         )
         return candidates
           .filter((candidate) =>
-            candidate.visibility === 'team'
-            || candidate.ownerUserId === privateArm?.ownerUserId)
+            args.where.organizationId === 'org-1'
+            && candidate.organizationId === args.where.organizationId
+            && candidate.agentKind === args.where.agentKind
+            && candidate.executionMode !== args.where.executionMode?.not
+            && candidate.visibility === args.where.visibility
+            && args.where.deletedAt === null
+            && (!args.where.id?.in || args.where.id.in.includes(candidate.id))
+            && !args.where.id?.notIn?.includes(candidate.id)
+            && (teamArms.some((arm) => arm.systemManaged === true) && candidate.systemManaged
+              || teamArms.some((arm) => arm.teamId === 'team-1') && candidate.teamId === 'team-1')
+            && (candidate.visibility === 'team'
+              || candidate.ownerUserId === privateArm?.ownerUserId))
           .map(({ id, name }) => ({ id, name }))
       },
     },
@@ -127,6 +151,68 @@ test('createThreadMessage dispatches only bound agents and lists non-members as 
   // The @mentioned non-member agent is surfaced for invitation, not dispatched.
   assert.deepEqual(result.pendingAgentInvites, [{ id: 'agent-scout', name: 'Scout' }])
   assert.ok(!result.channelAgents.some((a) => a.id === 'agent-scout'))
+})
+
+test('an organization global agent can be mentioned for an explicit channel invitation', async () => {
+  const { prisma, calls } = makePrisma()
+  const agentId = '00000000-0000-4000-8000-000000000010'
+  const mention = { agentId, type: 'agent' as const }
+
+  const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
+    agentMentions: [mention],
+    content: '@Project Manager, review this plan',
+    threadId: MESSAGE_THREAD_ID,
+    userId: 'user-1',
+  })
+
+  assert.equal(result.kind, 'created')
+  if (result.kind !== 'created') return
+
+  // A human post lands, but the global agent is neither dispatched nor bound.
+  assert.deepEqual(result.channelAgents.map((agent) => agent.id), ['agent-bound'])
+  assert.deepEqual(result.pendingAgentInvites, [{ id: agentId, name: 'Project Manager' }])
+  assert.ok(!result.channelAgents.some((agent) => agent.id === agentId))
+  const created = calls.messageCreates[0] as {
+    data: { metadata: { mentions: unknown } }
+  }
+  assert.deepEqual(created.data.metadata.mentions, {
+    agentIds: [agentId],
+    agentMentions: [mention],
+    broadcast: null,
+    userIds: [],
+  })
+  assert.ok(calls.agentFindManyWhere.every((where) => {
+    const query = where as {
+      AND?: Array<{ OR?: Array<{ systemManaged?: boolean; teamId?: string }> }>
+      agentKind?: string
+      deletedAt?: null
+      executionMode?: { not: string }
+      organizationId?: string
+      visibility?: string
+    }
+    return query.organizationId === 'org-1'
+      && query.AND?.[0]?.OR?.some((arm) => arm.systemManaged === true)
+      && query.agentKind === 'shared'
+      && query.executionMode?.not === 'external_mcp'
+      && query.deletedAt === null
+      && query.visibility === 'team'
+  }))
+})
+
+test('generic binding mentions still reject Personal Assistant and external agents', async () => {
+  const { prisma, calls } = makePrisma()
+  for (const agentId of ['agent-pa', 'agent-external']) {
+    const result = await createThreadMessage(prisma, {
+      actorContext: MESSAGE_SENDER_CONTEXT,
+      agentMentions: [{ agentId, type: 'agent' }],
+      content: '@unavailable agent',
+      threadId: MESSAGE_THREAD_ID,
+      userId: 'user-1',
+    })
+    assert.deepEqual(result, { kind: 'invalid_agent_mention' }, agentId)
+  }
+  assert.deepEqual(calls.messageCreates, [], 'ineligible agents must be refused before message side effects')
 })
 
 test('createThreadMessage returns no pending invites when no unbound agent is mentioned', async () => {

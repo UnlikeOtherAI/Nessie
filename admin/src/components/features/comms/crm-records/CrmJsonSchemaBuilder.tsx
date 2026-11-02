@@ -17,12 +17,18 @@ export const CrmJsonSchemaBuilder = ({
   value,
   onChange,
   disabled,
+  errors = {},
+  onErrorClear,
   depth = 0,
+  path = '',
 }: {
   value: Definition
   onChange: (value: Definition) => void
   disabled: boolean
+  errors?: Record<string, string | undefined>
+  onErrorClear?: (name: string) => void
   depth?: number
+  path?: string
 }) => {
   const { t } = useTranslation('commsCrm')
   const properties = Object.entries(value.properties ?? {})
@@ -63,21 +69,29 @@ export const CrmJsonSchemaBuilder = ({
           {properties.map(([key, definition], index) => (
             <div className="grid gap-3" key={index}>
               <div className="grid gap-2 sm:grid-cols-2">
-                <FormField label={t('profiles.json.key')}>
+                <FormField error={errors[`json:${path}${index}:key`]} label={t('profiles.json.key')}>
                   <Input
+                    name={`json:${path}${index}:key`}
                     required
                     pattern="[a-z][a-z0-9_]*"
                     maxLength={63}
                     value={key}
-                    onChange={(event) => replace(index, event.target.value, definition)}
+                    onChange={(event) => {
+                      onErrorClear?.(`json:${path}${index}:key`)
+                      replace(index, event.target.value, definition)
+                    }}
                   />
                 </FormField>
-                <FormField label={t('profiles.json.label')}>
+                <FormField error={errors[`json:${path}${index}:title`]} label={t('profiles.json.label')}>
                   <Input
+                    name={`json:${path}${index}:title`}
                     required
                     maxLength={200}
                     value={definition.title ?? key}
-                    onChange={(event) => replace(index, key, { ...definition, title: event.target.value })}
+                    onChange={(event) => {
+                      onErrorClear?.(`json:${path}${index}:title`)
+                      replace(index, key, { ...definition, title: event.target.value })
+                    }}
                   />
                 </FormField>
                 <FormField label={t('import.required')}>
@@ -114,6 +128,9 @@ export const CrmJsonSchemaBuilder = ({
               <CrmJsonSchemaBuilder
                 disabled={disabled}
                 depth={depth + 1}
+                errors={errors}
+                onErrorClear={onErrorClear}
+                path={`${path}${index}.`}
                 value={definition}
                 onChange={(next) => replace(index, key, { ...next, title: definition.title })}
               />
@@ -140,6 +157,9 @@ export const CrmJsonSchemaBuilder = ({
         <CrmJsonSchemaBuilder
           disabled={disabled}
           depth={depth + 1}
+          errors={errors}
+          onErrorClear={onErrorClear}
+          path={`${path}items.`}
           value={value.items ?? { type: 'string' }}
           onChange={(items) => onChange({ ...value, items })}
         />

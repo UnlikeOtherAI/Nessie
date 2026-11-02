@@ -19,6 +19,7 @@ import { useIsOrganizationAdmin, useNavigationStyle } from '../../../../facades/
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../channel-participants'
 import { areConversationParticipantsSettled } from '../channel-tabs'
 import type { ConversationRenameDoorway } from '../rename-conversation'
+import { useConversationTitleEdit } from '../useConversationTitleEdit'
 import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
 import { ResearchBriefHost } from '../../deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../../agents/conversations/conversation-presentation'
@@ -82,7 +83,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     usePersonalAssistant(isPersonalAssistantActiveChannel)
   // The conversation's own record — its title and the room it lives in — read
   // only when one is open. A General thread is the room and needs no read.
-  const conversationQuery = useConversation(inConversation ? threadId : undefined)
+  const conversationQuery = useConversation(inConversation && !scope?.activityOnly ? threadId : undefined)
   const conversationRecord = conversationQuery.data ?? null
   // The agent this conversation is *with*, resolved from the record's id. The
   // placeable-agent list answers for every ordinary and global agent; the
@@ -112,10 +113,9 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
         title: conversationDisplayTitle(conversationRecord),
       }
     : null
-  // Renaming the open conversation. The doorway is a header action and the
-  // dialog is a modal over this page, exactly like channel settings — a
-  // rename is an edit of the thing on screen, not a place you navigate to.
-  const [renameConversationOpen, setRenameConversationOpen] = useState(false)
+  // Renaming the open conversation, in its own title: the doorway is a header
+  // action, and a rename is an edit of the thing on screen, not a place.
+  const titleEdit = useConversationTitleEdit(inConversation ? conversationRecord : null)
   // Who may rename, and what pressing it does. The rule itself lives in
   // `rename-conversation.ts` so the header and this page cannot come to
   // disagree about it, and so it can be pinned without a DOM.
@@ -123,7 +123,8 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     inConversation && conversationRecord && activeChannel
       ? {
           conversation: conversationRecord,
-          onRename: () => setRenameConversationOpen(true),
+          editing: titleEdit.editing,
+          onRename: titleEdit.start,
           viewerCanManageChannel: activeChannel.viewerCanManage,
           viewerUserId: me?.user.id ?? null,
         }
@@ -226,15 +227,18 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     callEligible,
   })
 
-  // The Personal Assistant DM answers the same call button with a live voice
-  // call instead of a provider-linked meeting. The branch is structural — it
-  // follows from the channel being that DM — never a reading of its content.
+  // An agent conversation answers the existing call control with a live voice
+  // call. A shared room's General thread retains its provider-linked meeting.
   const voiceCall = usePersonalAssistantCall()
   const voiceCapability = useVoiceCapability()
-  // Both must hold: the conversation takes voice calls (structural — it is
-  // the assistant's DM) and this deployment is wired to place them.
-  const voiceCallSupported =
-    isPersonalAssistantConversation && voiceCapability.data?.available === true
+  const voiceTarget = isPersonalAssistantConversation || !activeThreadId
+    ? null : (inConversation && conversationThreadAgent
+      ? { agentId: conversationThreadAgent.id, threadId: activeThreadId }
+      : activeChannel?.type === 'dm' && conversationAgent
+        ? { agentId: conversationAgent.id, threadId: activeThreadId }
+        : null)
+  const voiceCallSupported = Boolean(isPersonalAssistantConversation || voiceTarget)
+    && voiceCapability.data?.available === true
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false)
   const onCallButton = () => {
     if (!voiceCallSupported) {
@@ -242,7 +246,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
       return
     }
     setVoiceDialogOpen(true)
-    if (!voiceCall.isActive) void voiceCall.start()
+    if (!voiceCall.isActive) void voiceCall.start(voiceTarget ?? undefined)
   }
 
   const messageSurface = useChannelMessageSurface({
@@ -265,7 +269,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     redirect,
     routeTool,
     searchParams,
-    setRenameConversationOpen,
+    cancelConversationRename: titleEdit.cancel,
     setSelectedMessageAgent,
     setSelectedMessageUser,
     threadId,
@@ -326,6 +330,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             header={scope?.header(chatToolHeaderActions({
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
             }))}
+            emptyState={scope?.emptyState}
             sessionHome={sessionHome}
             conversationsColumn={conversationsColumnShown && dmConversations ? dmConversations : null}
             conversationsTab={conversationsTabAvailable && dmConversations ? dmConversations : null}
@@ -429,7 +434,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
               void voiceCall.end().then(() => setVoiceDialogOpen(false))
             },
             onRetry: () => {
-              void voiceCall.start()
+              void voiceCall.start(voiceTarget ?? undefined)
             },
             onToggleMute: () => voiceCall.setMuted(!voiceCall.state.muted),
             open: voiceDialogOpen,
@@ -443,11 +448,6 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
           mentionEntities={messageSurface.mentionEntities}
           oversizePaste={messageSurface.oversizePaste}
           pendingMessages={messageSurface.pendingMessages}
-          renameConversation={{
-            conversation: conversationRecord,
-            onClose: () => setRenameConversationOpen(false),
-            open: renameConversationOpen,
-          }}
           renderContent={messageSurface.renderContent}
           replyThread={messageSurface.replyThread}
           selectedMessageAgent={selectedMessageAgent}

@@ -5,8 +5,6 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
 import { ChannelMessageRow } from '../../src/components/features/channels/ChannelMessageRow'
-import { useWatchedArrivals } from '../../src/components/features/channels/useWatchedArrivals'
-import type { FeedItem } from '../../src/components/features/channels/channel-feed'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
@@ -14,11 +12,13 @@ import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/styles.css'
 
 /**
- * A conversation that loads with a long story already in it, then a second
- * story that arrives while the viewer watches, then a reply. The real row and
- * the real `useWatchedArrivals` decide the fold exactly as ChannelMessageFeed
- * does. `window.__collapsibleFixture` lets the runner deliver the new story
- * (as the stream would) and post the reply (as the composer would).
+ * A conversation that loads with a long story as its newest message, then a
+ * second story that arrives while the viewer watches, then a reply, then the
+ * conversation opened again. The real row decides the fold from the rule
+ * ChannelMessageFeed passes it — only an older message folds.
+ * `window.__collapsibleFixture` lets the runner deliver the new story (as the
+ * stream would), post the reply (as the composer would) and reopen the
+ * conversation (every row drawn afresh).
  */
 
 const paragraph = 'Maren had spent her career mapping liminal zones. Not coastlines, exactly. Moments. '
@@ -44,23 +44,20 @@ const initial = [
 ]
 
 declare global {
-  interface Window { __collapsibleFixture?: { arrive: () => void; reply: () => void } }
+  interface Window { __collapsibleFixture?: { arrive: () => void; reopen: () => void; reply: () => void } }
 }
 
 const Feed = () => {
   const [messages, setMessages] = useState(initial)
+  const [opened, setOpened] = useState(0)
   const [active, setActive] = useState<string | null>(null)
-  const watchedArrival = useWatchedArrivals(
-    messages.map((entry): FeedItem => ({ kind: 'message', message: entry })),
-    true,
-    'collapsible-fixture',
-  )
   window.__collapsibleFixture = {
     arrive: () => setMessages((current) => [...current, message('story', 'assistant', story, 14)]),
+    reopen: () => setOpened((current) => current + 1),
     reply: () => setMessages((current) => [...current, message('reply', 'user', 'Lovely, thanks!', 15)]),
   }
   return (
-    <section aria-label="Feed" className="admin-chat-surface" style={{ maxWidth: 900 }}>
+    <section aria-label="Feed" className="admin-chat-surface" key={opened} style={{ maxWidth: 900 }}>
       {messages.map((entry, index) => (
         <ChannelMessageRow
           key={entry.id}
@@ -76,7 +73,7 @@ const Feed = () => {
           meDisplayName="Viewer"
           meUserId="viewer"
           message={entry}
-          folded={!watchedArrival(entry.id) || index < messages.length - 1}
+          folded={index < messages.length - 1}
           onAddReaction={() => undefined}
           onCancelEdit={() => undefined}
           onChangeEditingContent={() => undefined}

@@ -32,6 +32,7 @@ import {
   type ProjectTaskVisibility,
   type TicketReadable,
   type TicketSearchFilters,
+  type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 
 import { canUserReadRunDerivedRecord, runIsSearchSafe } from './run-derived-read.js'
@@ -39,10 +40,12 @@ import { organizationPersonNames } from './organization-person-names.js'
 
 // These route-facing names keep their established API while the work itself is
 // shared with the personal assistant in @nessie/team-admin.
-export type TaskVisibility = ProjectTaskVisibility
+export type TaskVisibility = ProjectTaskVisibility & { sourceActor?: AuthorizedActionContext }
 export type TaskUpdateFields = ProjectTaskUpdateFields
 
 type TaskViewer = {
+  sourceActor?: AuthorizedActionContext
+  personDisplays?: LivePersonDisplayResolver
   organizationId: string
   /** The reader's selected team. */
   teamId: string
@@ -52,7 +55,10 @@ type TaskViewer = {
 }
 
 /** The person a request reads tickets as. */
-export const taskViewerOf = (actorContext: AuthorizedActionContext): TaskViewer => ({
+export const taskViewerOf = (
+  actorContext: AuthorizedActionContext, personDisplays?: LivePersonDisplayResolver,
+): TaskViewer => ({
+  personDisplays, sourceActor: actorContext,
   organizationId: actorContext.tenant.organizationId,
   teamId: selectedTeamIdOf(actorContext.tenant),
   userId: actorContext.actor.actorId,
@@ -67,7 +73,7 @@ export const taskViewerOf = (actorContext: AuthorizedActionContext): TaskViewer 
  */
 export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): TicketReadable =>
   (ticket) => canUserReadRunDerivedRecord(prisma, {
-    organizationId: viewer.organizationId,
+    organizationId: viewer.organizationId, sourceActor: viewer.sourceActor,
     runId: ticket.runId,
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
@@ -87,7 +93,7 @@ export const projectTaskForViewer = async <T extends ProjectTaskRecord>(
   const readable = projected[0] ?? task
   return (await projectTicketActors(prisma, [readable], {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-    personNames: organizationPersonNames(prisma, viewer),
+    personNames: organizationPersonNames(prisma, viewer, viewer.personDisplays),
   }))[0]!
 }
 
@@ -96,19 +102,22 @@ export const listTasks = async (
   prisma: PrismaClient,
   organizationId: string,
   filters: Parameters<typeof listProjectTasks>[2],
-  visibility: ProjectTaskVisibility | undefined,
+  visibility: TaskVisibility | undefined,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
+  personDisplays?: LivePersonDisplayResolver,
 ) => {
   const tasks = await listProjectTasks(prisma, organizationId, filters, visibility)
   const isReadable = taskReadableBy(prisma, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
+    sourceActor: visibility?.sourceActor,
   })
   const readable = await Promise.all(tasks.map(isReadable))
   const visible = await projectReadableParents(prisma, tasks.filter((_, index) => readable[index]), { isReadable })
   return projectTicketActors(prisma, visible, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, viewerUserId: userId,
-    personNames: organizationPersonNames(prisma, { organizationId, uoaIdentity }) })
+    personNames: organizationPersonNames(prisma, { organizationId,
+      teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity }, personDisplays) })
 }
 
 /**
@@ -154,7 +163,7 @@ export const listBoardTasksForUser = async (
   const epics = groups.flatMap(group => group.epics)
   return { tasks: await projectTicketActors(prisma, cards, {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-    personNames: organizationPersonNames(prisma, viewer),
+    personNames: organizationPersonNames(prisma, viewer, viewer.personDisplays),
   }), truncated, epics }
 }
 
@@ -162,12 +171,14 @@ export const getTask = async (
   prisma: PrismaClient,
   taskId: string,
   organizationId: string,
-  visibility: ProjectTaskVisibility | undefined,
+  visibility: TaskVisibility | undefined,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
+  personDisplays: LivePersonDisplayResolver,
 ) => {
   const task = await getProjectTask(prisma, taskId, organizationId, visibility)
-  const viewer = { organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
+  const viewer = { personDisplays, organizationId, sourceActor: visibility?.sourceActor,
+    teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
   if (!task || !(await taskReadableBy(prisma, viewer)(task))) return null
   return projectTaskForViewer(prisma, task, viewer)
 }
@@ -204,16 +215,18 @@ export const getTaskDetail = async (
   prisma: PrismaClient,
   taskId: string,
   organizationId: string,
-  visibility: ProjectTaskVisibility | undefined,
+  visibility: TaskVisibility | undefined,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
+  personDisplays: LivePersonDisplayResolver,
 ) => {
-  const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity)
+  const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity, personDisplays)
   if (!task) return null
   return {
     ...task,
     ...(await describeTaskPlacement(prisma, task, {
       organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
+    sourceActor: visibility?.sourceActor,
     })),
   }
 }
@@ -234,6 +247,7 @@ export const searchTasksForUser = async (
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
   teamId: string,
+  personDisplays: LivePersonDisplayResolver | undefined,
   searchMode: {
     embeddingModel: string | null
     mode: 'fulltext' | 'semantic'
@@ -279,7 +293,7 @@ export const searchTasksForUser = async (
       && taskReadableBy(prisma, { organizationId, teamId: NO_SELECTED_TEAM_ID, uoaIdentity, userId })(ticket),
   })
   return { ...page, data: await projectTicketActors(prisma, data, { organizationId, teamId, viewerUserId: userId,
-    personNames: organizationPersonNames(prisma, { organizationId, uoaIdentity }) }) }
+    personNames: organizationPersonNames(prisma, { organizationId, teamId, uoaIdentity }, personDisplays) }) }
 }
 export const listAssignableUsers = listAssignableProjectTaskUsers
 export const isValidTransition = isProjectTaskTransitionValid
@@ -296,19 +310,21 @@ export const moveTaskToColumn = (
   prisma: PrismaClient,
   input: Parameters<typeof moveProjectTaskToColumn>[1],
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
 ) =>
   moveProjectTaskToColumn(
     prisma,
     input,
-    createBoardSourceWriteBack({ prisma, encryptionSecret }),
+    createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }),
   )
 
 export const updateTask = (
   prisma: PrismaClient,
   input: Parameters<typeof updateProjectTask>[1],
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
 ) =>
-  updateProjectTask(prisma, input, createBoardSourceWriteBack({ prisma, encryptionSecret }))
+  updateProjectTask(prisma, input, createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }))
 
 export const createHumanTask = async (
   prisma: PrismaClient,
@@ -319,11 +335,12 @@ export const assignTask = async (
   prisma: PrismaClient,
   input: Parameters<typeof assignProjectTask>[1],
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
 ) =>
   assignProjectTask(
     prisma,
     { ...input, assignmentAttention: createProjectTaskAssignmentAttention },
-    createBoardSourceWriteBack({ prisma, encryptionSecret }),
+    createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }),
   )
 
 export const archiveDoneTasks = async (

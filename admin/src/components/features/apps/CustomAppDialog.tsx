@@ -75,7 +75,7 @@ export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps
       open={open}
       title={appText('custom.addApp')}
     >
-      <form className="grid gap-4" onSubmit={submit}>
+      <form className="grid gap-4" noValidate onSubmit={submit}>
         <FormField error={errors.fieldErrors.url} label={appText('custom.address')}>
           <Input
             autoComplete="url"

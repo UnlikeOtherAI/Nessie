@@ -13,7 +13,7 @@ import { sweepStaleMailboxSendActions } from './mailbox-send-sweep.js'
  * Dispatch email whose undo window has elapsed.
  *
  * The undo affordance only exists because the send is *held*, so this sweep is
- * what makes a held send eventually real. Without it a consented send would sit
+ * what makes a held send eventually real. Without it a human-confirmed send would sit
  * in `sending` forever, which is worse than not offering undo at all.
  *
  * The claim lives inside `dispatchClaimedDraft`: it flips `sending` to
@@ -29,7 +29,8 @@ import { sweepStaleMailboxSendActions } from './mailbox-send-sweep.js'
  */
 export const writeGmailDraftDispatchAudit = async (
   prisma: PrismaClient,
-  input: { action: 'gmail.draft.sent' | 'gmail.draft.delivery_unknown'; id: string; organizationId: string },
+  input: { action: 'gmail.draft.sent' | 'gmail.draft.delivery_unknown' | 'gmail.draft.review_required'
+    id: string; organizationId: string },
   writer: typeof writeAuditEntry = writeAuditEntry,
 ): Promise<void> => {
   try {
@@ -37,7 +38,8 @@ export const writeGmailDraftDispatchAudit = async (
       action: input.action,
       actorId: 'gmail-draft-dispatch',
       actorType: 'system',
-      metadata: { status: input.action === 'gmail.draft.sent' ? 'sent' : 'delivery_unknown' },
+      metadata: { status: input.action === 'gmail.draft.sent' ? 'sent'
+        : input.action === 'gmail.draft.review_required' ? 'draft' : 'delivery_unknown' },
       organizationId: input.organizationId,
       outcome: input.action === 'gmail.draft.sent' ? 'success' : 'error',
       requestId: `gmail-draft-dispatch:${input.id}`,
@@ -91,6 +93,11 @@ export const sweepDueGmailSends = async (
       if (action?.state === 'delivery_unknown') {
         await writeGmailDraftDispatchAudit(prisma, {
           action: 'gmail.draft.delivery_unknown', id: row.id, organizationId: row.organizationId,
+        })
+      }
+      if (action?.state === 'draft') {
+        await writeGmailDraftDispatchAudit(prisma, {
+          action: 'gmail.draft.review_required', id: row.id, organizationId: row.organizationId,
         })
       }
       // The dispatcher either returned this row to draft before any provider

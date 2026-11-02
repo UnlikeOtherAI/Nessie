@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import { useLocation } from 'react-router-dom'
 import { Notice } from '../../../primitives/Notice'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -9,17 +10,16 @@ import { Input, Textarea } from '../../../shared/FormControls'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useTicketDestination } from '../../../../facades/boards/ticket-destination-hooks'
+import { useProjectBoards } from '../../../../facades/boards/hooks'
 import {
   type CreateTaskInput,
   type TaskRecord,
-  type UpdateTaskInput,
-  useAssignTask,
   useCreateTask,
-  useMoveTask,
   useTransitionTask,
   useUpdateTask,
 } from '../../../../facades/tasks/hooks'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { SaveStatus } from '../../../shared/SaveStatus'
 import { isArchivedStatus } from './kanban-config'
 import { TaskDialogActions } from './TaskDialogActions'
 import { TaskDialogMeta } from './TaskDialogMeta'
@@ -32,9 +32,9 @@ import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import { taskHierarchyRefusal, type TaskHierarchyRefusal } from './task-hierarchy-errors'
 import { taskAssignmentError } from './task-assignment-errors'
-import { displayedTaskAssignee, taskAssignmentWasEdited, type TaskDraft } from './task-dialog-draft'
+import { displayedTaskAssignee, type TaskDraft } from './task-dialog-draft'
 import { fromDateInputValue, toDateInputValue } from './task-meta'
-import { changedFieldValues, fieldValuesPatch, sameIds } from './task-edit-patch'
+import { useTaskDialogAutosave } from './useTaskDialogAutosave'
 import { TabBar } from '../../../primitives/TabBar'
 
 type TaskDialogTab = 'details' | 'checklist'
@@ -61,7 +61,10 @@ type TaskDialogProps = {
   onCreated?: (task: TaskRecord) => void
 }
 
-export const TaskDialog = ({
+export const TaskDialog = (props: TaskDialogProps) =>
+  <TaskDialogEditor key={props.task?.id ?? 'new'} {...props} />
+
+const TaskDialogEditor = ({
   open,
   onClose,
   task,
@@ -78,9 +81,8 @@ export const TaskDialog = ({
   const pickDestination = !task && !projectId
   const destination = useTicketDestination(open && pickDestination)
   const createTask = useCreateTask()
-  const moveTask = useMoveTask()
+  // Unarchive only: an open ticket's fields save through `useTaskDialogAutosave`.
   const updateTask = useUpdateTask()
-  const assignTask = useAssignTask()
   const transition = useTransitionTask()
 
   // Custom fields belong to the project, which for an existing task is the
@@ -91,6 +93,8 @@ export const TaskDialog = ({
   // ticket's own (null is the default board, as on the server), else the board
   // the dialog was opened on or told to use.
   const homeBoardId = task ? task.boardId : pickDestination ? destination.boardId : boardId ?? null
+  const { data: homeBoards = [] } = useProjectBoards(fieldsProjectId ?? undefined)
+  const sourceManaged = homeBoards.some(board => board.id === homeBoardId && board.managedSourceId)
 
   const titleRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
@@ -100,6 +104,7 @@ export const TaskDialog = ({
   const [addingToEpic, setAddingToEpic] = useState(false)
   // An epic rule's refusal, worded beside the field it is about (Type, Epic).
   const [fieldRefusal, setFieldRefusal] = useState<TaskHierarchyRefusal | null>(null)
+  const [attemptedCreate, setAttemptedCreate] = useState(false)
   const [dialogTab, setDialogTab] = useTabParam(
     'taskTab',
     TASK_DIALOG_TABS,
@@ -135,15 +140,16 @@ export const TaskDialog = ({
     [parentTaskId, task, taskColumnId],
   )
 
-  // Drafts (docs/navigation/overview.md → "Drafts"): a task draft is keyed by the task,
-  // so dismissing this dialog — by Escape, the scrim or the close cross — keeps
-  // the words instead of asking whether to discard them. A ticket whose
+  // Drafts (docs/navigation/overview.md → "Drafts"): a new ticket's draft is
+  // kept, so dismissing this dialog — by Escape, the scrim or the close cross —
+  // keeps the words instead of asking whether to discard them. A ticket whose
   // destination is chosen here keeps a draft of its own: one begun on a board
   // carries that board's labels, which mean nothing on another board. So does
-  // a new ticket of an epic, which a plain *New task* must never reopen.
+  // a new ticket of an epic, which a plain *New task* must never reopen. An
+  // open ticket keeps none: each field saves as it is finished.
   const taskDraft = useDraft<TaskDraft>(
-    open
-      ? draftKey('task', task?.id ?? (pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new'))
+    open && !task
+      ? draftKey('task', pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')
       : null,
     { initial: baseline },
   )
@@ -173,6 +179,16 @@ export const TaskDialog = ({
     (patch: Partial<TaskDraft>) => setDraft((current) => ({ ...current, ...patch })),
     [setDraft],
   )
+  const autosave = useTaskDialogAutosave({ draft: taskDraft.draft, patchDraft, task, taskColumnId })
+  // An open ticket starts from what it holds each time it is opened.
+  const { reset: resetAutosave } = autosave
+  const openedRef = useRef({ baseline, taskColumnId })
+  openedRef.current = { baseline, taskColumnId }
+  useEffect(() => {
+    if (!open || !task?.id) return
+    setDraft(openedRef.current.baseline)
+    resetAutosave(openedRef.current.baseline, openedRef.current.taskColumnId ?? null)
+  }, [open, resetAutosave, setDraft, task?.id])
   const hierarchy = useTaskDialogHierarchy({
     projectId: fieldsProjectId,
     homeBoardId,
@@ -187,23 +203,21 @@ export const TaskDialog = ({
     if (!open) return
     setError(null)
     setFieldRefusal(null)
+    setAttemptedCreate(false)
     setAddingToEpic(false)
     // `taskTab=checklist` belongs to an existing task. A creation dialog has
     // no checklist yet, so a retained edit URL must not select its empty pane.
     if (!isEdit || !hasExplicitTaskTab) resetDialogTabRef.current('details')
   }, [hasExplicitTaskTab, isEdit, open, task?.id])
 
-  const pending =
-    createTask.isPending
-    || updateTask.isPending
-    || assignTask.isPending
-    || moveTask.isPending
-    || transition.isPending
+  // A field's own save never holds the dialog: it carries on after Close.
+  const pending = createTask.isPending || updateTask.isPending || transition.isPending
 
   // Still gates the footer's own Close button; the shell's close paths are
-  // gated by `dismissDisabled`.
+  // gated by `dismissDisabled`. What was typed and not yet sent goes first.
   const handleClose = () => {
     if (pending) return
+    autosave.finish()
     onClose()
   }
 
@@ -225,9 +239,11 @@ export const TaskDialog = ({
   const canEdit = task ? task.viewerCanEdit : true
   // A chosen destination must be known in full, or the ticket would land on
   // the default board rather than the one the dialog shows.
-  const canSubmit = title.trim().length > 0 && !pending && (!pickDestination || destination.ready)
+  const canSubmit = !pending && (!pickDestination || destination.ready)
 
+  /** Creates the ticket. An open ticket has nothing to submit: Enter in its title saves the title. */
   const handleSubmit = async () => {
+    setAttemptedCreate(true)
     setError(null)
     setFieldRefusal(null)
     const trimmedTitle = title.trim()
@@ -237,58 +253,30 @@ export const TaskDialog = ({
     try {
       const assigneeUserId = assignee?.kind === 'user' ? assignee.id : null
       const assigneeAgentId = assignee?.kind === 'agent' ? assignee.id : null
-      if (isEdit && task) {
-        // `labelIds` rides only when it changed: it is a replace-set, and
-        // sending an untouched one would undo a label a colleague just added.
-        const update: UpdateTaskInput = {
-          id: task.id,
-          title: trimmedTitle,
-          purpose: trimmedPurpose || null,
-          detail: trimmedDetail || null,
-          priority,
-          dueDate: fromDateInputValue(due),
-          ...(changedFieldValues(task.fieldValues ?? {}, fieldValues)
-            ? { fieldValues: fieldValuesPatch(task.fieldValues ?? {}, fieldValues) }
-            : {}),
-          ...(sameIds(baseline.labelIds, labelIds) ? {} : { labelIds }),
-          ...(typeId === baseline.typeId ? {} : { typeId }),
-          ...(draftParentId === baseline.parentTaskId ? {} : { parentTaskId: draftParentId }),
-        }
-        await updateTask.mutateAsync(update)
-        if (taskAssignmentWasEdited(task, assigneeTouched, { assigneeUserId, assigneeAgentId })) {
-          await assignTask.mutateAsync({ id: task.id, assigneeUserId, assigneeAgentId })
-        }
-        if (columnId && columnId !== taskColumnId) {
-          // A column is part of this edit draft, so an external/source-owned
-          // rejection leaves every unsaved field in place for correction.
-          await moveTask.mutateAsync({ id: task.id, columnId })
-        }
-      } else {
-        const create: CreateTaskInput = {
-          title: trimmedTitle,
-          purpose: trimmedPurpose || undefined,
-          detail: trimmedDetail || undefined,
-          projectId: fieldsProjectId ?? undefined,
-          // Only meaningful together with the project it belongs to.
-          ...(fieldsProjectId && homeBoardId ? { boardId: homeBoardId } : {}),
-          // An epic is created into no sprint (H8): the board's active one stays behind.
-          iterationId: hierarchy.draftIsEpic ? undefined : iterationId || undefined,
-          priority,
-          dueDate: fromDateInputValue(due),
-          assigneeUserId: assigneeUserId ?? undefined,
-          assigneeAgentId: assigneeAgentId ?? undefined,
-          ...(labelIds.length > 0 ? { labelIds } : {}),
-          ...(typeId ? { typeId } : {}),
-          ...(draftParentId ? { parentTaskId: draftParentId } : {}),
-          ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
-        }
-        // Created first, then announced: an optional call short-circuits its
-        // arguments, so awaiting the create inside `onCreated?.(…)` never
-        // created anything for a caller with no `onCreated` — the board's New
-        // task and Add ticket.
-        const created = await createTask.mutateAsync(create)
-        onCreated?.(created)
+      const create: CreateTaskInput = {
+        title: trimmedTitle,
+        purpose: trimmedPurpose || undefined,
+        detail: trimmedDetail || undefined,
+        projectId: fieldsProjectId ?? undefined,
+        // Only meaningful together with the project it belongs to.
+        ...(fieldsProjectId && homeBoardId ? { boardId: homeBoardId } : {}),
+        // An epic is created into no sprint (H8): the board's active one stays behind.
+        iterationId: hierarchy.draftIsEpic ? undefined : iterationId || undefined,
+        priority,
+        dueDate: fromDateInputValue(due),
+        assigneeUserId: assigneeUserId ?? undefined,
+        assigneeAgentId: assigneeAgentId ?? undefined,
+        ...(labelIds.length > 0 ? { labelIds } : {}),
+        ...(typeId ? { typeId } : {}),
+        ...(draftParentId ? { parentTaskId: draftParentId } : {}),
+        ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
       }
+      // Created first, then announced: an optional call short-circuits its
+      // arguments, so awaiting the create inside `onCreated?.(…)` never
+      // created anything for a caller with no `onCreated` — the board's New
+      // task and Add ticket.
+      const created = await createTask.mutateAsync(create)
+      onCreated?.(created)
       taskDraft.clear()
       onClose()
     } catch (cause) {
@@ -306,7 +294,8 @@ export const TaskDialog = ({
       await transition.mutateAsync({ id: task.id, status })
       onClose()
     } catch (cause) {
-      setError(formErrorMessage(cause, t('taskDialog.updateStatusError')))
+      setError(cause instanceof ApiClientError && cause.code === 'SOURCE_MANAGED_COLUMN_REQUIRED'
+        ? t('linearBoards.moveHelp') : formErrorMessage(cause, t('taskDialog.updateStatusError')))
     }
   }
 
@@ -327,7 +316,7 @@ export const TaskDialog = ({
     <Dialog
       dismissDisabled={pending}
       initialFocusRef={titleRef}
-      onClose={onClose}
+      onClose={handleClose}
       open={open}
       size="xl"
       title={isEdit ? t('taskDialog.details') : t('taskDialog.newTask')}
@@ -347,18 +336,30 @@ export const TaskDialog = ({
 
       <form
         className={dialogTab === 'checklist' ? 'hidden' : 'task-dialog-form'}
+        noValidate
         onSubmit={(event) => {
           event.preventDefault()
-          if (canSubmit) void handleSubmit()
+          if (!isEdit && canSubmit) void handleSubmit()
         }}
       >
         {/* Three groups: DOM order is the phone order (short controls, then
             long content), grid placement is the desktop layout — ui.md §5.2. */}
         <div className="task-dialog-head">
-          <FormField label={t('taskDialog.title')} required>
+          <FormField
+            error={isEdit && autosave.titleHeld ? t('taskDialog.titleRequired')
+              : !isEdit && attemptedCreate && !title.trim() ? t('taskDialog.titleRequired') : undefined}
+            label={t('taskDialog.title')}
+            required
+          >
             <Input
               autoComplete="off"
+              onBlur={isEdit ? autosave.commitTitle : undefined}
               onChange={(event) => patchDraft({ title: event.target.value })}
+              onKeyDown={(event) => {
+                if (!isEdit || event.key !== 'Enter') return
+                event.preventDefault()
+                autosave.commitTitle()
+              }}
               placeholder={t('taskDialog.titlePlaceholder')}
               ref={titleRef}
               value={title}
@@ -367,7 +368,8 @@ export const TaskDialog = ({
 
           <FormField label={t('taskDialog.excerpt')}>
             <Textarea
-              onChange={(event) => patchDraft({ purpose: event.target.value })}
+              onBlur={isEdit ? autosave.flush : undefined}
+              onChange={(event) => (isEdit ? autosave.type : patchDraft)({ purpose: event.target.value })}
               placeholder={t('taskDialog.excerptPlaceholder')}
               rows={2}
               value={purpose}
@@ -383,12 +385,12 @@ export const TaskDialog = ({
           destination={destination}
           draft={{ assignee, due, fieldValues, labelIds, parentTaskId: draftParentId, priority, typeId }}
           fieldsProjectId={fieldsProjectId}
-          fieldRefusal={fieldRefusal}
+          fieldRefusal={isEdit ? autosave.fieldRefusal : fieldRefusal}
           hierarchy={hierarchy}
           homeBoardId={homeBoardId}
           isEdit={isEdit}
-          onLeave={onClose}
-          patchDraft={patchDraft}
+          onLeave={handleClose}
+          patchDraft={isEdit ? autosave.change : patchDraft}
           pending={pending}
           pickDestination={pickDestination}
           task={task}
@@ -400,7 +402,8 @@ export const TaskDialog = ({
             canEdit={canEdit}
             createMode={!isEdit}
             key={task?.id ?? 'new'}
-            onChange={(markdown) => patchDraft({ detail: markdown })}
+            onChange={(markdown) => (isEdit ? autosave.type : patchDraft)({ detail: markdown })}
+            onDone={isEdit ? autosave.flush : undefined}
             onPendingAttachment={(attachmentId) =>
               setDraft((current) => ({
                 ...current,
@@ -450,11 +453,15 @@ export const TaskDialog = ({
 
         <TaskDialogActions
           archived={archived}
+          canChangeStatus={!sourceManaged}
           canSubmit={canSubmit}
           onCancel={() => setCancelConfirmOpen(true)}
           onClose={handleClose}
           onRestore={() => void handleStatus('inbox')}
           onUnarchive={() => void handleUnarchive()}
+          saveStatus={isEdit ? (
+            <SaveStatus error={autosave.status.error} onRetry={autosave.status.onRetry} state={autosave.status.state} />
+          ) : null}
           task={isEdit ? task : null}
         />
       </form>

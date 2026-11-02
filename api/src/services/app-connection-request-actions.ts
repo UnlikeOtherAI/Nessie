@@ -15,7 +15,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { getAppConnectionRequestPresenter } from './app-connection-request-presenter.js'
+import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 
 export const APP_CONNECTION_REQUEST_ACTION_ERROR_CODES = {
   NOT_READY: 'APP_CONNECTION_REQUEST_NOT_READY',
@@ -72,6 +72,7 @@ export const beginAppConnectionRequest = async (
     )
   }
 
+  const presenterRead = await prepareAppConnectionPresenterRead(prisma, actorContext, requestId)
   const claimed = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
@@ -84,6 +85,7 @@ export const beginAppConnectionRequest = async (
       tx as unknown as PrismaClient,
       actorContext,
       requestId,
+      presenterRead,
     )
     if (
       !current
@@ -177,7 +179,7 @@ export const beginAppConnectionRequest = async (
         status,
       },
     })
-    if (outcome.status === 'connected') await settleAppConnectionRequest(prisma, requestId)
+    if (outcome.status === 'connected') await settleAppConnectionRequest(prisma, requestId, undefined, undefined, actorContext)
     return BeginAppConnectionRequestResponseSchema.parse(
       outcome.status === 'authorize'
         ? { authorizationUrl: outcome.authorizationUrl, status: outcome.status }

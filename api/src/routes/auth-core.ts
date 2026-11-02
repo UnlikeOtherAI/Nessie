@@ -1,3 +1,4 @@
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
 import { readThemeSettings } from '../services/custom-themes.js'
 import { existsSync, readFileSync } from 'node:fs'
@@ -20,7 +21,6 @@ import { hashPassword } from '../auth/password.js'
 import {
   AuthProviderAuthorizeQuerySchema,
   AuthProviderDescriptorSchema,
-  BootstrapModeResponseSchema,
   BootstrapRequestSchema,
   SsoConfigQuerySchema,
 } from '../contracts/auth.js'
@@ -38,7 +38,6 @@ import {
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { buildExternalAuthAuthorizeUrl } from '../services/external-auth.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
-import { visitorCountry } from '../services/visitor-country.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import {
   buildConfigJwt,
@@ -48,6 +47,7 @@ import {
 } from '../services/uoa-auth.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { registerAuthLogoutRoute } from './auth-logout.js'
+import { registerAuthMeRoute } from './auth-me.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -91,7 +91,7 @@ export const registerAuthCoreRoutes = (
     }
     return reply
       .header('content-type', 'application/jwt')
-      .send(buildConfigJwt(loadUoaSettings(), query.theme))
+      .send(buildConfigJwt(loadUoaSettings(), query.theme, query.organizationId))
   })
 
   app.get('/.well-known/jwks.json', { config: { public: true } }, async (_request, reply) => {
@@ -159,30 +159,11 @@ export const registerAuthCoreRoutes = (
     },
   )
 
-  app.get('/api/auth/me', { config: { public: true } }, async (request, reply) => {
-    const token = getAuthorizationToken(request)
-    if (!token) {
-      const state = await resolveBootstrapState()
-      if (state) {
-        return createApiResponse(BootstrapModeResponseSchema.parse({
-          bootstrapMode: true,
-          bootstrapUrl: '/bootstrap',
-        }))
-      }
-      sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
-      return reply
-    }
-    const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
-    // Where this read comes from, for prefilling a choice such as a new organisation's billing region. Read
-    // afresh on every call and never stored.
-    const detectedCountry = await visitorCountry(request.ip)
-    return createApiResponse(MeResponseSchema.parse({ ...authenticatedState.me, detectedCountry }))
-  })
+  registerAuthMeRoute(app, deps)
 
   app.patch('/api/auth/me/preferences', async (request, reply) => {
     const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
+    if (!authenticatedState || !authenticatedState.me) return reply
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)
     if (!body) return reply
     const existing = (authenticatedState.me.user.preferences ?? {}) as Record<string, unknown>
@@ -209,13 +190,16 @@ export const registerAuthCoreRoutes = (
       data: { preferences: nextPreferences as Prisma.InputJsonValue },
     })
     return createApiResponse(MeResponseSchema.parse(
-      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config),
+      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config, {
+        assuranceResolver: deps.uoaAssuranceResolver,
+        uoaReadScope: requestUoaReadOf(authenticatedState.actorContext),
+      }),
     ))
   })
 
   app.patch('/api/auth/me/avatar', async (request, reply) => {
     const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
+    if (!authenticatedState || !authenticatedState.me) return reply
     // UnlikeOtherAI owns the profile of everyone who signs in through it, so a
     // UOA session cannot keep a local picture that would override the one UOA
     // holds. Those sessions change it at the source through the relay
@@ -241,6 +225,7 @@ export const registerAuthCoreRoutes = (
         !attachment
         || !(await isRelinkableAttachment(prisma, attachment))
         || !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: authenticatedState.actorContext,
           organizationId,
           teamId: selectedTeamIdOf(authenticatedState.actorContext.tenant),
           userId: authenticatedState.actorContext.actor.actorId,
@@ -259,7 +244,10 @@ export const registerAuthCoreRoutes = (
       data: { avatarAttachmentId: body.avatarAttachmentId },
     })
     return createApiResponse(MeResponseSchema.parse(
-      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config),
+      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config, {
+        assuranceResolver: deps.uoaAssuranceResolver,
+        uoaReadScope: requestUoaReadOf(authenticatedState.actorContext),
+      }),
     ))
   })
 
@@ -344,7 +332,8 @@ export const registerAuthCoreRoutes = (
     return reply.code(201).send(createApiResponse({
       token: session.token,
       me: MeResponseSchema.parse(
-        await buildMeResponse(prisma, result.user, session.claims, config),
+        await buildMeResponse(prisma, result.user, session.claims, config,
+          { assuranceResolver: deps.uoaAssuranceResolver }),
       ),
     }))
   })
@@ -367,7 +356,7 @@ export const registerAuthCoreRoutes = (
       return reply
     }
     const organizationMember = user.organizationMembers[0]
-    if (!organizationMember) {
+    if (!organizationMember?.role) {
       sendApiError(reply, 500, 'NO_MEMBERSHIP', 'User has no organization membership')
       return reply
     }
@@ -387,7 +376,7 @@ export const registerAuthCoreRoutes = (
     return createApiResponse({
       token: session.token,
       me: MeResponseSchema.parse(
-        await buildMeResponse(prisma, user, session.claims, config),
+        await buildMeResponse(prisma, user, session.claims, config, { assuranceResolver: deps.uoaAssuranceResolver }),
       ),
     })
   })

@@ -16,12 +16,12 @@ export const CLIENTS_TEXT_GATE_REASON = 'An agent is texting a customer who has 
 export const buildClientsTextApprovalHook = (
   prisma: PrismaClient,
   context: RunContext,
-  run: { requesterUserId: string | null },
+  run: { requesterUserId: string | null; teamId: string },
 ) =>
   async (input: { toolName: string; args: Record<string, unknown> }) => {
     if (input.toolName !== CLIENTS_TEXT_TOOL_ID) return null
     const channels = (await listAgentClientChannels(prisma, {
-      organizationId: context.channel.organizationId, agentId: context.agent.id,
+      organizationId: context.channel.organizationId, agentId: context.agent.id, teamId: run.teamId,
     })).filter((channel) => channel.provider === 'sms')
     const named = typeof input.args.endpointId === 'string' ? input.args.endpointId : null
     const channel = named ? channels.find((row) => row.endpointId === named)

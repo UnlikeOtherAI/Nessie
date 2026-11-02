@@ -31,6 +31,7 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
       externalAccountId: `${number.accountSid}:${number.providerSid}:${number.revision + 1}`,
       address: number.number, label: input.name,
       status: 'read_only',
+      grants: { create: { userId: actor.userId, role: 'manager', grantedByUserId: actor.userId } },
     } })
     await tx.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id } })
   } else if (allocation && !changedTeam) {

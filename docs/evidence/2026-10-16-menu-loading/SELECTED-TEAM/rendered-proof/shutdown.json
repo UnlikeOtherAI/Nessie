@@ -1,0 +1,12 @@
+{
+  "compilerStartedByThisEvaluation": false,
+  "ports": [
+    5924,
+    5925
+  ],
+  "runnerExitCode": 0,
+  "viteFinallyStopped": true,
+  "timestamp": "2026-10-16T21:26:23.4126092+01:00",
+  "listeners": [],
+  "browserFinallyClosed": true
+}

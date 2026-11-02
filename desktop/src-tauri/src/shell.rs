@@ -43,8 +43,9 @@ pub fn desktop_init_script(platform: &str) -> String {
     let literal = serde_json::to_string(platform)
         .expect("a platform literal must serialize as a JSON string");
     format!(
-        "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieDirectUpdater = {};\n{DESKTOP_INIT_SCRIPT}",
+        "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
         cfg!(feature = "direct-updater"),
+        cfg!(feature = "app-store"),
     )
 }
 
@@ -209,6 +210,15 @@ mod tests {
         assert!(script.contains(&format!(
             "window.__nessieDirectUpdater = {};",
             cfg!(feature = "direct-updater")
+        )));
+    }
+
+    #[test]
+    fn publishes_whether_this_is_the_app_store_build_before_the_admin_loads() {
+        let script = desktop_init_script("macos");
+        assert!(script.contains(&format!(
+            "window.__nessieAppStore = {};",
+            cfg!(feature = "app-store")
         )));
     }
 

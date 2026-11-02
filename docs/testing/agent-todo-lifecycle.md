@@ -5,6 +5,12 @@ progress card is the in-context doorway; normal completion stores its id-only
 `todoRef` on the reply, and the client resolves that instance through its normal
 access route.
 
+Every agent receives one shared instruction to use available To-dos for repeatable
+multi-step work, reuse or propose a template, and record progress against completed
+deliverables. This stable prompt line does not depend on an existing template or
+open instance and grants no tools or permissions. The separate, capability-gated
+facts block still supplies the entitled inventory and tool-catalog doorway.
+
 An executing step is running. A missing input leaves it pending, with the
 blocker in a note when its provenance permits one. Failed means an attempted
 operation failed; completed means its work is done. Progress counts measure
@@ -12,6 +18,20 @@ work within that step, never the checklist-wide completion fraction. The loaded
 step-update schema states this distinction; it adds nothing to the always-present
 system prompt. Live verification must check the persisted state as well as the
 agent's prose description.
+
+The loaded `todo_start` contract has three exclusive modes: `title` with
+ordered `{ title, instructions }` step objects creates new work without an
+existing id; `templateId` with an optional title copies a selected active
+template; `todoId` alone adopts selected open work. An exact requested title
+and step order survive persistence. Existing inventory does not force a new
+checklist to adopt an unrelated id or template. Template proposals save
+reusable instructions and do not create a pending instance.
+
+When the request is to save pending work, its prerequisites remain unexecuted
+and unread. Missing attachments or decisions belong in pending deliverables;
+the checklist contract has no file or workbook association argument. Models
+judge those instructions from the request. The handler cannot infer whether
+a different but valid title, template choice or later read was intended.
 
 Run the focused worker gate through Turbo with an exported, migrated disposable
 `DATABASE_URL`:
@@ -24,6 +44,14 @@ The gate includes real PostgreSQL start, step-update and successful-completion
 services, existing private tool provenance tests, and reply-delivery regressions.
 It covers:
 
+- Malformed string steps, absent instructions, empty/oversized lists, mixed
+  start modes, invalid ids and invented top-level file/workbook associations
+  fail before the handler reads its context. The focused start-contract test
+  persists exactly two ordered pending steps with exact English, Czech,
+  Spanish and misspelled German titles, retains a missing-input note, and
+  leaves unrelated inventory unchanged. These supplied-argument fixtures do
+  not prove natural-language understanding. The frozen bank's two-step case
+  remains separate from the three-step native conversation acceptance.
 - A run cannot start a second open checklist, but can finish one and start the
   next. Shared and requester-private replies reference the current checklist,
   even if someone subsequently edits the older finished one.
@@ -56,6 +84,10 @@ Step updates distinguish measured progress from checklist completion. Omitting
 without changing the step's status or note beyond the other supplied fields.
 API and worker share the same bounded count validation. Clearing retains the
 selected-team/private-home, live-run ownership and human terminal-status fences.
+After consuming a source outside the saved checklist's allowed scope, only
+status updates without notes or measurements remain writable; `progress: null`
+may clear an old count. The loaded tool description reflects that numeric
+measurements also carry provenance restrictions, even without a unit.
 The worker lifecycle gate includes count preservation and explicit clearing;
 the API `test:todo-lifecycle` gate covers the authorized write/read round-trip.
 No renderer infers whether a measurement was erroneous or silently removes it.

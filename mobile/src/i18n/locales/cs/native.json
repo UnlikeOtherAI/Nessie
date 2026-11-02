@@ -50,5 +50,11 @@
     "skip": "Přeskočit tuto verzi",
     "remindTomorrow": "Připomenout zítra",
     "update": "Aktualizovat"
+  },
+  "connection": {
+    "title": "Nessie není dostupná",
+    "description": "Zkontrolujte připojení, nebo to zkuste znovu za minutu.",
+    "retry": "Zkusit znovu",
+    "retrying": "Připojování…"
   }
 }

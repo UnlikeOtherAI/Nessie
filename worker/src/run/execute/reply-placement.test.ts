@@ -1,175 +1,19 @@
+import {
+  AGENT_ID, ORGANIZATION_ID, RUN_ID, THREAD_ID, TRIGGER_MESSAGE_ID,
+  ROOT_MESSAGE_ID, REPLY_MESSAGE_ID, USER_ID, TEAM_ID, LAST_REPLY_AT,
+  complete, makeContext, makeDeps, makePayload, type WsCall,
+} from './completion-delivery.fixture.js'
 import { postSuspensionNotice } from './run-suspend.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { terminalizeBudgetBlockedRun } from './budget-gate.js'
 import { finalizeCancelledRun } from './cancel-stop.js'
-import { completeRunExecution } from './completion.js'
 import { handleRunExecutionFailure } from './failure.js'
 import { loadConversation } from './prompt.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-placement.js'
 import { fakeWindowPrisma, mainChatTurns, windowTurn } from './conversation-window.fixture.js'
-import type { ExecutionDependencies, RunContext } from './types.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
-import { registerExecutorFence, withRunExecutorFence } from './lifecycle.js'
-
-const AGENT_ID = '00000000-0000-0000-0000-0000000000a1'
-const CHANNEL_ID = '00000000-0000-0000-0000-0000000000b1'
-const ORGANIZATION_ID = '00000000-0000-0000-0000-0000000000c1'
-const RUN_ID = '00000000-0000-0000-0000-0000000000d1'
-const THREAD_ID = '00000000-0000-0000-0000-0000000000e1'
-const TASK_ID = '00000000-0000-0000-0000-0000000000f1'
-const TRIGGER_MESSAGE_ID = '00000000-0000-0000-0000-000000000011'
-const ROOT_MESSAGE_ID = '00000000-0000-0000-0000-000000000022'
-const REPLY_MESSAGE_ID = '00000000-0000-0000-0000-000000000033'
-const USER_ID = '00000000-0000-0000-0000-000000000044'
-const TEAM_ID = '00000000-0000-0000-0000-000000000055'
-const PLAN_ID = '00000000-0000-0000-0000-000000000066'
-const PLAN_STEP_ID = '00000000-0000-0000-0000-000000000077'
-
-const REPLY_CREATED_AT = new Date('2026-07-24T10:00:00.000Z')
-const LAST_REPLY_AT = new Date('2026-07-24T10:00:01.000Z')
-
-const makeContext = (replyRootMessageId?: string): RunContext => ({
-  agent: {
-    agentKind: 'shared',
-    effort: 'medium',
-    executionMode: 'inference',
-    id: AGENT_ID,
-    model: null,
-    name: 'Aria',
-    parentAgentId: null,
-    provider: null,
-    systemPrompt: null,
-  },
-  boundAgentIds: [],
-  channel: {
-    id: CHANNEL_ID,
-    organizationId: ORGANIZATION_ID,
-    projectId: '00000000-0000-0000-0000-000000000066',
-    teamId: TEAM_ID,
-    systemChannelType: null,
-    visibility: 'public',
-  },
-  consumedSources: createConsumedSourceSink(),
-  run: {
-    id: RUN_ID,
-    threadId: THREAD_ID,
-    createdAt: new Date('2026-07-24T09:00:00Z'),
-    replyPlacement: null,
-  },
-  task: { id: TASK_ID },
-  ...(replyRootMessageId ? { replyRootMessageId } : {}),
-})
-
-const makePayload = (): RunExecuteJobPayload =>
-  ({
-    actorContext: {
-      actor: { actorId: USER_ID, actorType: 'user' },
-      actionContext: { channelId: CHANNEL_ID, taskId: TASK_ID, teamId: TEAM_ID, threadId: THREAD_ID },
-      tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
-    },
-    agentId: AGENT_ID,
-    messageId: TRIGGER_MESSAGE_ID,
-    runId: RUN_ID,
-    taskId: TASK_ID,
-    threadId: THREAD_ID,
-  }) as unknown as RunExecuteJobPayload
-
-type MessageCreateArgs = { data: Record<string, unknown> }
-type WsCall = { data: Record<string, unknown>; event: string }
-type SseCall = { data: Record<string, unknown>; event: string }
-
-// Stubbed ExecutionDependencies for the run-message creation sites: records
-// message.create args, raw bookkeeping calls, and realtime events.
-const makeDeps = () => {
-  const messageCreates: MessageCreateArgs[] = []
-  const queryRawCalls: unknown[] = []
-  const ws: WsCall[] = []
-  const sse: SseCall[] = []
-  const queuedPayloads: Record<string, unknown>[] = []
-  const prisma = {
-    $executeRaw: async (query?: { values?: unknown[] }) => {
-      const values = Array.isArray(query?.values) ? query.values : []
-      for (const value of values) {
-        if (typeof value === 'string' && value.includes('"delivery"')) {
-          queuedPayloads.push(JSON.parse(value) as Record<string, unknown>)
-        }
-      }
-      return 1
-    },
-    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
-    $queryRaw: async (...args: unknown[]) => {
-      queryRawCalls.push(args)
-      return [
-        {
-          reply_count: 3,
-          last_reply_at: LAST_REPLY_AT,
-          reply_participant_ids: [AGENT_ID],
-        },
-      ]
-    },
-    agent: { update: async () => ({}) },
-    agentTodo: { findFirst: async () => null },
-    message: {
-      create: async (args: MessageCreateArgs) => {
-        messageCreates.push(args)
-        return {
-          content: args.data.content,
-          createdAt: REPLY_CREATED_AT,
-          id: REPLY_MESSAGE_ID,
-          role: args.data.role,
-        }
-      },
-    },
-    messageBasisScope: { createMany: async () => ({ count: 1 }) },
-    messageDisclosureSource: { createMany: async () => ({ count: 0 }) },
-    plan: { update: async () => ({}) },
-    planStep: { count: async () => 0, update: async () => ({}) },
-    run: {
-      // The ledger writer reads the run's own subscription pin to decide which
-      // purse an invocation spent, so the fake has to model that read.
-      findUnique: async () => ({ modelSubscription: null }),
-      update: async () => ({}),
-      updateMany: async () => ({ count: 1 }),
-    },
-    runBasisScope: { createMany: async () => ({ count: 1 }) },
-    runToolEffect: { deleteMany: async () => ({ count: 0 }) },
-    task: { update: async () => ({}) },
-    taskEvent: { create: async () => ({}) },
-  }
-  const realtimeTransport = {
-    publishSse: async (_threadId: string, event: string, data: Record<string, unknown>) => {
-      sse.push({ data, event })
-    },
-    publishWs: async (_scopes: unknown, input: WsCall) => {
-      ws.push(input)
-    },
-  }
-  const deps = { prisma, realtimeTransport } as unknown as ExecutionDependencies
-  return { deps, messageCreates, queryRawCalls, queuedPayloads, sse, ws }
-}
-
-const complete = async (
-  deps: ExecutionDependencies,
-  context: RunContext,
-  responseText: string,
-  outcome: Partial<Parameters<typeof completeRunExecution>[4]> = {},
-): Promise<void> => withRunExecutorFence(context.run.id, async () => {
-  registerExecutorFence(context.run.id, RUN_ID)
-  await completeRunExecution(deps, makePayload(), context, {
-    planId: PLAN_ID,
-    rootStepId: PLAN_STEP_ID,
-  }, {
-    invocations: [],
-    iterations: 1,
-    memories: [],
-    responseText,
-    toolCallsUsed: 0,
-    ...outcome,
-  })
-})
 
 const wsEvents = (ws: WsCall[], event: string): WsCall[] =>
   ws.filter((call) => call.event === event)

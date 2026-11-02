@@ -1,0 +1,26 @@
+# Calls authority and presentation
+
+The owning surfaces remain the channel call banner, caller dialog and recipient
+incoming-call dialog. The channel call action and PA call tools reach the same
+shared creation path; notification clicks reach the authenticated channel doorway.
+
+Run `test:calls` through Turbo on `@nessie/team-admin`, `@nessie/api`,
+`@nessie/worker` and `@nessie/admin`, with `DATABASE_URL` set to an isolated
+PostgreSQL database. The API gate exercises real call transitions, opaque original
+UOA custody, canonical selected-team membership without local mirrors, endpoint
+renewal, invite single use and foreign-scope refusal. Shared tests cover provider
+links, local mode and content-free realtime. Worker tests cover delayed timeout,
+ring delivery and PA selected-team continuity. Admin unit tests validate recipient
+read responses and service-worker actions; component rendering is not in this gate.
+
+Run `pnpm --filter @nessie/admin test:e2e:calls` locally with the worktree’s fixed
+API/admin ports. This headless journey uses the real application over controlled
+HTTP/SSE, plus the existing caller dialog in a presentation fixture. At 390 and
+1280 pixels it verifies nullable caller/invitee names, recipient fetch before a
+ring, unavailable reads, a terminal event racing a delayed fetch, decline, and
+caller cancellation. Screenshots are saved under `e2e/screenshots/call-identity`
+or `NESSIE_IDENTITY_READER_ARTIFACTS_DIR`. This browser suite never runs in CI.
+
+These fixtures do not certify a live Google Meet account or push provider. The
+reviewed UOA cutover must also account for historical call realtime profile fields
+and copied missed-call notices; changing the producer does not erase old records.

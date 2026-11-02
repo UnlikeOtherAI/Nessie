@@ -1,5 +1,5 @@
 import type { Dispatch } from 'react'
-import type { AgentContextStrategy } from '@nessie/schemas'
+import type { AgentContextStrategy, AgentEffort } from '@nessie/schemas'
 import type { AgentModelOption } from '../../lib/api-client'
 
 /**
@@ -11,7 +11,7 @@ import type { AgentModelOption } from '../../lib/api-client'
  * `facades/designer/*` from importing the hook that happens to produce them.
  */
 
-export type AgentEffortValue = 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+export type AgentEffortValue = AgentEffort
 export type AgentVisibilityValue = 'private' | 'team'
 
 export type AgentFormState = {
@@ -69,6 +69,8 @@ export type AgentDesignerAction =
   // A stored draft coming back on mount. The reducer owns the state, so a
   // restore is an action rather than a second writer.
   | { state: AgentFormState; type: 'restore' }
+  // A refused save drawing its fields back to what the server holds.
+  | { fields: Partial<AgentFormState>; type: 'restore_fields' }
 
 export type AgentDesignerActions = {
   applyToolCall: (name: string, args: Record<string, unknown>) => void

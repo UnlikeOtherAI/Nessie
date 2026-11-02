@@ -7,6 +7,8 @@ import { createApiClient } from '../../lib/api-client'
 import { isNativeShell, resolveTeamSwitchDestination } from '../../lib/tenant-navigation'
 import { teamsFromMe, type Team } from '../../lib/teams'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
+import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { TenantBrandFrame, TenantSignInButton, initialsOf } from './tenant-brand'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 
@@ -88,18 +90,18 @@ export const OrgPortal = ({
         inNativeShell: isNativeShell(),
       })
       if (destination.kind === 'document') {
-        window.location.assign(destination.href)
+        window.location.assign(await prepareTenantDocumentNavigation(destination.href, readCurrentToken()))
         return
       }
       if (destination.kind === 'none') {
-        setNeedsCanonicalSignIn(Boolean(signInOrigin))
-        setError(t('tenantPortal.signInToOpen'))
+        setError(t('tenantPortal.addressUnavailable'))
       } else {
         setError(t('tenantPortal.openFailed'))
       }
     } catch (cause) {
       // Leave the portal up rather than a blank screen; the person can retry
       // or pick another team.
+      setNeedsCanonicalSignIn(classifyTeamSwitchFailure(cause) === 'reauthorize' && Boolean(signInOrigin))
       setError(formErrorMessage(cause, t('tenantPortal.openFailed')))
     } finally {
       setBusyTeamId(null)

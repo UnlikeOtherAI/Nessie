@@ -1,6 +1,7 @@
 import type {
   DragEventHandler,
   FocusEventHandler,
+  HTMLAttributes,
   KeyboardEventHandler,
   MouseEventHandler,
   PointerEventHandler,
@@ -91,6 +92,7 @@ export type RowProps = {
    * ("Open folder Designs" against a row reading "Designs").
    */
   ariaLabel?: string
+  ariaExpanded?: boolean
   /** `role="option"`'s state. Paints the selection with `selectionStyle`. */
   ariaSelected?: boolean
   /**
@@ -112,6 +114,12 @@ export type RowProps = {
   dropTarget?: boolean
   /** The rendered control, for roving focus and for anchoring a menu. */
   elementRef?: Ref<HTMLButtonElement>
+  /**
+   * A context menu's gesture set (`useContextMenu().triggerProps`) — the
+   * right-click, keyboard and long-press handlers, spread as one. The row's
+   * own `onContextMenu`/`onKeyDown`, when given, take precedence.
+   */
+  gestures?: HTMLAttributes<HTMLElement>
   onContextMenu?: MouseEventHandler<HTMLElement>
   onDoubleClick?: MouseEventHandler<HTMLElement>
   onKeyDown?: KeyboardEventHandler<HTMLElement>
@@ -157,6 +165,9 @@ export type RowProps = {
   /** A tree depth, indented 18px per level — the knowledge browser's step. */
   depth?: number
   href?: string
+  /** Gesture handlers from the shared context-menu trigger. */
+  interaction?: Pick<HTMLAttributes<HTMLElement>, 'onClickCapture' | 'onPointerDown'
+    | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel'>
   onClick?: MouseEventHandler<HTMLButtonElement>
   /**
    * The accent-marked current row of a browsable list. It is a left border
@@ -197,6 +208,7 @@ const selectedClass = 'bg-[color:var(--accent-soft)]'
  */
 export const Row = ({
   ariaLabel,
+  ariaExpanded,
   ariaSelected,
   children,
   className,
@@ -209,9 +221,11 @@ export const Row = ({
   dragging,
   dropTarget,
   elementRef,
+  gestures,
   gridCells,
   gridTemplate,
   href,
+  interaction,
   leading,
   onClick,
   onContextMenu,
@@ -295,16 +309,21 @@ export const Row = ({
   const shared = {
     'aria-disabled': disabled || undefined,
     'aria-label': ariaLabel,
+    'aria-expanded': ariaExpanded,
     'aria-selected': ariaSelected,
     'data-dragging': dragging ? 'true' : undefined,
     'data-drop-target': dropTarget ? 'true' : undefined,
     'data-column-active': finder ? String(columnActive) : undefined,
-    onContextMenu,
+    'data-nessie-site-agent-gestures': [onDoubleClick ? 'double' : '', onContextMenu || gestures ? 'context' : '']
+      .filter(Boolean).join(' ') || undefined,
+    ...gestures,
+    ...(onContextMenu ? { onContextMenu } : {}),
     onDoubleClick,
-    onKeyDown,
+    ...(onKeyDown ? { onKeyDown } : {}),
     onMouseDown,
     role,
     ...prewarm,
+    ...interaction,
     ...data,
     ...(draggable ? { draggable: true, ...dragHandlers } : dragHandlers ?? {}),
   }

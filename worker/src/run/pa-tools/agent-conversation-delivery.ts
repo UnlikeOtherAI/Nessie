@@ -43,7 +43,7 @@ export const nextConversationDeliveryHop = async (
 export type DeliveryDestination = {
   id: string
   organizationId: string
-  projectId: string
+  projectId: string | null
   teamId: string
   systemChannelType: ChannelSystemType | null
   type: string
@@ -69,7 +69,7 @@ export const wakeConversationAgent = async (
     actor: member.actorContext.actor,
     tenant: {
       organizationId: member.organizationId,
-      projectId: destination.projectId,
+      ...(destination.projectId ? { projectId: destination.projectId } : {}),
       teamId: member.teamId,
       channelId: destination.id,
     },

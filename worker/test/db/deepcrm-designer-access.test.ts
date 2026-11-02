@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import {
   runAgentToolAccessInspectTool,
@@ -19,20 +20,25 @@ import { runDatabaseTest } from './support.js'
  * and the inspect and catalogue verbs read DeepCRM by team and group.
  */
 
-const contextFor = (prisma: PrismaClient, seed: DeepCrmSeed, userId: string): BuiltinToolRuntimeContext => ({
-  actorContext: {
-    actionContext: { requestId: randomUUID() },
+const contextFor = async (prisma: PrismaClient, seed: DeepCrmSeed, userId: string): Promise<BuiltinToolRuntimeContext> => {
+  const known = [seed.personId, seed.adminId, seed.ownerId].includes(userId)
+  const actorContext = AuthorizedActionContextSchema.parse({
+    actionContext: { requestId: randomUUID(), ...(known ? { uoaIdentity: seed.authority.identity(userId) } : {}) },
     actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
     tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
-  },
-  agentId: seed.agentId,
-  agentKind: 'personal_assistant',
-  channel: { id: seed.channelId, organizationId: seed.organizationId },
-  prisma,
-  realtimeTransport: { publishWs: async () => undefined },
-  run: { id: seed.runId, interactive: true, messageId: randomUUID(), threadId: seed.threadId },
-  toolCallId: randomUUID(),
-} as unknown as BuiltinToolRuntimeContext)
+  })
+  const admitted = known ? await seed.authority.prepare(actorContext) : null
+  return {
+    actorContext: admitted ?? actorContext,
+    agentId: seed.agentId,
+    agentKind: 'personal_assistant',
+    channel: { id: seed.channelId, organizationId: seed.organizationId },
+    prisma,
+    realtimeTransport: { publishWs: async () => undefined },
+    run: { id: seed.runId, interactive: true, messageId: randomUUID(), threadId: seed.threadId },
+    toolCallId: randomUUID(),
+  } as unknown as BuiltinToolRuntimeContext
+}
 
 const refusal = async (promise: Promise<unknown>): Promise<string> => {
   try {
@@ -45,9 +51,11 @@ const refusal = async (promise: Promise<unknown>): Promise<string> => {
 
 runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepCRM by team and group', async () => {
   const seed = await seedDeepCrmTeam()
+  let passed = false
+  let outsiderId: string | null = null
   try {
     const { prisma } = seed
-    const owner = contextFor(prisma, seed, seed.ownerId)
+    const owner = await contextFor(prisma, seed, seed.ownerId)
     const rows = await prisma.toolRegistryEntry.findMany({
       where: { mcpInstanceId: seed.instanceId }, select: { id: true, label: true },
     })
@@ -76,28 +84,40 @@ runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepC
     })), /exactly one of toolRegistryEntryId or toolRegistryEntryIds/)
 
     const inspected = (await runAgentToolAccessInspectTool(owner, { agentId: seed.agentId })).outputPreview
-    assert.match(inspected, /DeepCRM · Sales · Schema\n- crm_attribute_archive \| registryId=[0-9a-f-]+ \| explicit \| not granted/)
-    assert.match(inspected, /DeepCRM · Sales · Records\n- crm_record_delete \| registryId=[0-9a-f-]+ \| explicit \| granted\n- crm_record_get \| registryId=[0-9a-f-]+ \| standard \| on/)
-    assert.ok(inspected.indexOf('DeepCRM · Sales · Schema') < inspected.indexOf('DeepCRM · Sales · Records'),
+    assert.match(inspected, /DeepCRM · a team · Schema\n- crm_attribute_archive \| registryId=[0-9a-f-]+ \| explicit \| not granted/)
+    assert.match(inspected, /DeepCRM · a team · Records\n- crm_record_delete \| registryId=[0-9a-f-]+ \| explicit \| granted\n- crm_record_get \| registryId=[0-9a-f-]+ \| standard \| on/)
+    assert.ok(inspected.indexOf('DeepCRM · a team · Schema') < inspected.indexOf('DeepCRM · a team · Records'),
       'groups in DeepCRM\'s order')
 
-    const catalogue = (await runAgentToolCatalogTool(owner, {})).outputPreview
-    assert.match(catalogue, /DeepCRM · Sales · Records \(2 tools\) \| 1 standard: on by default, set false by registry id to disable \| 1 explicit: off until an organisation owner grants them/)
+    const catalogue = (await runAgentToolCatalogTool(owner, { query: 'crm_' })).outputPreview
+    assert.match(catalogue, /DeepCRM · a team · Records \(2 tools\) \| 1 standard: on by default, set false by registry id to disable \| 1 explicit: off until an organisation owner grants them/)
     assert.doesNotMatch(catalogue, /- crm_record_get \| key=/, 'DeepCRM rows are read by group, never one by one')
 
     // A member who cannot see the team's connector cannot grant it, as for any connector.
     const outsider = await prisma.user.create({ data: { displayName: 'Outsider', email: `outsider-${randomUUID()}@example.test` } })
+    outsiderId = outsider.id
     await prisma.organizationMember.create({ data: { organizationId: seed.organizationId, userId: outsider.id, role: 'owner' } })
     try {
-      const refused = await refusal(runAgentToolAccessSetTool(contextFor(prisma, seed, outsider.id), {
+      const refused = await refusal(runAgentToolAccessSetTool(await contextFor(prisma, seed, outsider.id), {
         agentId: seed.agentId, enabled: true, toolRegistryEntryIds: [id('crm_record_delete')],
       }))
-      assert.equal(refused, 'This connection is outside your accessible scope.')
+      assert.equal(refused, 'This work needs its original author to sign in and authorize it again.')
+      passed = true
     } finally {
-      await prisma.organizationMember.deleteMany({ where: { userId: outsider.id } })
-      await prisma.user.delete({ where: { id: outsider.id } })
+      if (passed) {
+        await prisma.organizationMember.deleteMany({ where: { userId: outsider.id } })
+        await prisma.user.delete({ where: { id: outsider.id } })
+      }
     }
   } finally {
-    await seed.cleanup()
+    if (passed) await seed.cleanup()
+    else {
+      console.error('Retained failing DeepCRM Designer fixture', {
+        organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId,
+        channelId: seed.channelId, threadId: seed.threadId, agentId: seed.agentId,
+        instanceId: seed.instanceId, runId: seed.runId, ownerId: seed.ownerId, outsiderId,
+      })
+      await seed.prisma.$disconnect()
+    }
   }
 })

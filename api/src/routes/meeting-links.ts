@@ -43,6 +43,7 @@ export const registerMeetingLinkRoutes = (
           // team id they name. The team is named in the body, so being in it is
           // the entitlement.
           entitlement: 'team_member',
+          sourceActor: actorContext,
           organizationId: actorContext.tenant.organizationId,
           teamId: body.teamId,
           userId: actorContext.actor.actorId,

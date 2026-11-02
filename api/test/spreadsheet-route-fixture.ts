@@ -5,7 +5,8 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import multipart from '@fastify/multipart'
 import { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import { runKnowledgeInferenceRequestContext } from '../src/services/knowledge-inference-origin.js'
 import { registerKnowledgeSpreadsheetRoutes } from '../src/routes/knowledge-spreadsheets.js'
@@ -29,6 +30,7 @@ export type SpreadsheetRouteFixture = {
   app: FastifyInstance
   prisma: PrismaClient
   organizationId: string
+  teamId: string
   projectId: string
   spaceId: string
   /** A space the reader may read but not write. */
@@ -42,6 +44,7 @@ export type SpreadsheetRouteFixture = {
   ids: Record<RouteActor, string>
   published: { event: string; pageId: string; data: unknown }[]
   enqueued: { topic: string; payload: unknown }[]
+  documentConnections: Array<{ teamId?: string; uoaIdentity?: UoaSessionIdentity }>
   request: (
     actor: RouteActor,
     input: Parameters<FastifyInstance['inject']>[0],
@@ -95,7 +98,7 @@ const memoryFileService = (prisma: PrismaClient): FileService => {
 
 export const seedSpreadsheetRoutes = async (
   label: string,
-  options: { corsOrigins?: string[]; teamHostBaseDomain?: string } = {},
+  options: { corsOrigins?: string[]; teamHostBaseDomain?: string; uoaIdentity?: UoaSessionIdentity } = {},
 ): Promise<SpreadsheetRouteFixture> => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
@@ -128,6 +131,9 @@ export const seedSpreadsheetRoutes = async (
   // fixture without one would quietly exercise half the path.
   const team = await prisma.team.create({
     data: { projectId: project.id, name: `${label} team` },
+  })
+  await prisma.teamMember.createMany({
+    data: Object.values(ids).map(userId => ({ teamId: team.id, userId, role: 'member' })),
   })
   await prisma.projectMember.createMany({
     data: [ids.owner, ids.member, ids.reader].map((userId) => ({
@@ -182,12 +188,13 @@ export const seedSpreadsheetRoutes = async (
 
   const published: SpreadsheetRouteFixture['published'] = []
   const enqueued: SpreadsheetRouteFixture['enqueued'] = []
+  const documentConnections: SpreadsheetRouteFixture['documentConnections'] = []
 
   const contexts: Record<RouteActor, AuthorizedActionContext> = Object.fromEntries(
     (Object.keys(ids) as RouteActor[]).map((actor) => [
       actor,
       {
-        actionContext: { requestId: `${label}-${actor}` },
+        actionContext: { requestId: `${label}-${actor}`, uoaIdentity: options.uoaIdentity },
         actor: { actorId: ids[actor], actorType: 'user', roles: [actor === 'owner' ? 'owner' : 'member'] },
         // `teamId` as a real request carries it: a version's inference origin is
         // built from the actor context first, and `completeLedgerAttribution`
@@ -211,6 +218,7 @@ export const seedSpreadsheetRoutes = async (
 
   const deps = {
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     fileService: memoryFileService(prisma),
     config: { mode: 'production' },
     // A Set, as `ServerContext` builds it: `isOriginAllowed` calls `.has`, and
@@ -228,7 +236,10 @@ export const seedSpreadsheetRoutes = async (
         published.push({ event, pageId, data })
         return { inlined: true }
       },
-      addDocumentConnection: () => ({}),
+      addDocumentConnection: (scope: SpreadsheetRouteFixture['documentConnections'][number]) => {
+        documentConnections.push(scope)
+        return {}
+      },
       removeDocumentConnection: () => undefined,
     },
     requireActorContext: (request: { headers: Record<string, unknown> }) => {
@@ -254,12 +265,14 @@ export const seedSpreadsheetRoutes = async (
     prisma,
     organizationId,
     projectId: project.id,
+    teamId: team.id,
     spaceId: space.id,
     readOnlySpaceId: readOnlySpace.id,
     personalSpaceId: personalSpace.id,
     ids,
     published,
     enqueued,
+    documentConnections,
     request: (actor, input) =>
       app.inject({
         ...input,

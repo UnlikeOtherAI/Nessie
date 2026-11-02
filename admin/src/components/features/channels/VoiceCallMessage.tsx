@@ -1,3 +1,4 @@
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { faDownload } from '@fortawesome/free-solid-svg-icons'
@@ -6,7 +7,7 @@ import { downloadAuthedPath, type AttachmentRecord } from '../../../lib/uploads'
 import { formatBytes } from '../../../lib/upload-xhr'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { HoverHint } from '../../primitives/HoverHint'
-import { MessageMarkdown } from './MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { VoiceTranscriptDialog } from './VoiceTranscriptDialog'
 
 /**
@@ -46,7 +47,7 @@ const splitTurn = (line: string): { speaker: string; text: string } | null => {
 /** The fallback record: spoken turns, folded. */
 const SpokenTurns = ({ body }: { body: string[] }) => {
   const { t } = useTranslation('channels')
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useTranscriptRowState('voice:turns-expanded', false)
   const hidden = Math.max(0, body.length - COLLAPSED_TURNS)
   const shown = expanded ? body : body.slice(0, COLLAPSED_TURNS)
   // Count only lines that read as a spoken turn: the body also carries the

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useOpenRoute } from '../navigation/useOpenRoute'
+import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { AgentListingHero } from '../components/features/agent-store/AgentListingHero'
+import { useInstallDialogRoute } from '../components/features/agent-store/useInstallDialogRoute'
 import { InstallListingDialog } from '../components/features/agent-store/InstallListingDialog'
 import { ListingAboutTab } from '../components/features/agent-store/ListingAboutTab'
 import { ListingChecksTab } from '../components/features/agent-store/ListingChecksTab'
@@ -20,7 +22,7 @@ import { Skeleton } from '../components/primitives/Skeleton'
 import { TabBar } from '../components/primitives/TabBar'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgentListing } from '../facades/agent-store/hooks'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useConsumedIntent } from '../navigation/intent'
 import { useTabParam } from '../navigation/useTabParam'
 
@@ -34,23 +36,26 @@ import { useTabParam } from '../navigation/useTabParam'
  */
 export const AgentListingPage = () => {
   const { t } = useTranslation('agentStore')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const phoneNavigation = usePhoneNavigation()
   const { slug } = useParams<{ slug?: string }>()
   const { data: listing, error, isPending } = useAgentListing(slug)
-  const [installOpen, setInstallOpen] = useState(false)
+  const [installOpen, setInstallOpen, openInstallFromIntent] = useInstallDialogRoute(slug)
   const [searchParams, setSearchParams] = useSearchParams()
   const tabs = useMemo<ListingTab[]>(() => (listing ? listingTabs(listing) : []), [listing])
   const [tab, selectTab] = useTabParam('tab', tabs, 'about')
   const groupParam = searchParams.get('group')
   const group: ListingGroup | null = isListingGroup(groupParam) ? groupParam : null
 
-  // A link an agent writes may land on the add dialog. It opens once and the
-  // param is consumed, so Back and a reload never reopen it.
+  // Consume the legacy instruction first, then retain the modal as route state
+  // so an account-setup detour can return to the same install form.
   const addIntent = useConsumedIntent('add')
+  const handledAdd = useRef(-1)
   useEffect(() => {
-    if (addIntent.value === 'true') setInstallOpen(true)
-  }, [addIntent])
+    if (addIntent.value !== 'true' || searchParams.has('add') || handledAdd.current === addIntent.serial) return
+    handledAdd.current = addIntent.serial
+    openInstallFromIntent()
+  }, [addIntent, openInstallFromIntent, searchParams])
 
   const openGroup = (next: ListingGroup) => {
     setSearchParams((current) => {

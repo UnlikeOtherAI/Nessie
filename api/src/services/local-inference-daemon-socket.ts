@@ -1,8 +1,10 @@
+import { personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
 import type { WebSocket } from '@fastify/websocket'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import { localInferenceSocketSignedBody, verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import {
   LOCAL_INFERENCE_SOCKET_PURPOSE, LOCAL_INFERENCE_SOCKET_REFUSED, LocalInferenceHostSocketMessageSchema,
@@ -29,6 +31,8 @@ type Session = {
 type Tracked = { deadlineAt: number; dispatchFence: number; stamped: boolean; stopped: boolean }
 
 export type LocalInferenceDaemonSocketDeps = {
+  humanAuthority?: HumanAuthorityAdmission
+  config?: NessieConfig
   encryptionKeyRing: EncryptionKeyRingInput
   hub: LocalInferenceRelayHub
   prisma: PrismaClient
@@ -102,7 +106,7 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
   }
 
   const connect = async (message: Extract<LocalInferenceHostSocketMessage, { type: 'connect' }>): Promise<void> => {
-    const authorization = await openLocalInferenceDaemonSocket(deps.prisma, message)
+    const authorization = await openLocalInferenceDaemonSocket(deps.prisma, message, deps.config, deps.humanAuthority)
     if (!authorization || closed) { close(LOCAL_INFERENCE_SOCKET_REFUSED, 'Local host unavailable.'); return }
     const host = await deps.prisma.localInferenceHost.findUnique({
       where: { id: authorization.host.id }, select: { inferenceResourceId: true },
@@ -161,6 +165,7 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
       try {
         const answer = await answerLocalInferenceDaemonRequest({
           authorization: current.authorization, encryptionKeyRing: deps.encryptionKeyRing, prisma: deps.prisma,
+          config: deps.config, envelope: message.envelope, humanAuthority: deps.humanAuthority,
           resourceId: () => current.resourceId,
           setResourceId: (resourceId) => { current.resourceId = resourceId },
           track: (attempt) => {
@@ -174,6 +179,9 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
           send({ type: 'error', id: message.id, code: answer.code, status: answer.status })
           if (answer.close) close(LOCAL_INFERENCE_SOCKET_REFUSED, 'Local host unavailable.')
         }
+      } catch (error) {
+        if (!personalInferenceAuthorityIsUnavailable(error)) throw error
+        send({ type: 'error', id: message.id, code: 'PERSONAL_INFERENCE_AUTHORITY_UNAVAILABLE', status: 503 })
       } finally { pending -= 1 }
     })
   }

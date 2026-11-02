@@ -103,13 +103,14 @@ test('a manager registers the immutable selected-team project before a finite ca
     'https://1.1.1.1/billing/v1/credit-budgets/scopes')
 })
 
-test('a manager registers the captured physical and root run before writing its cap', async () => {
+for (const projectId of ['project', null]) test(
+  `a manager registers physical and root run proof for project scope ${projectId ?? 'none'}`, async () => {
   const rootId = '00000000-0000-4000-8000-000000000010'
   const physicalId = '00000000-0000-4000-8000-000000000011'
   const rootAt = new Date('2026-10-04T18:00:00.123Z')
   const physicalAt = new Date('2026-10-04T19:00:00.123Z')
   const origin = { organizationId: actorContext.tenant.organizationId,
-    teamId: actorContext.tenant.teamId, projectId: 'project',
+    teamId: actorContext.tenant.teamId, projectId,
     uoaOrgId: 'uoa-org', uoaTeamId: 'uoa-team', ownerSubject: 'original-owner' }
   const rows = new Map([
     [rootId, { ...origin, runId: rootId, budgetRunId: rootId, admittedAt: rootAt }],
@@ -195,26 +196,29 @@ test('a member caps their physical continuation without registering another owne
   ])
 })
 
-test('a missing original root blocks a run cap before any UOA policy write', async () => {
+test('a missing or projectful root blocks a project-free run cap before any UOA policy write', async () => {
   const physicalId = '00000000-0000-4000-8000-000000000011'
-  const fakePrisma = { ...prisma(), runBillingOrigin: {
-    findUnique: async ({ where }: { where: { runId: string } }) =>
-      where.runId === physicalId ? {
-        organizationId: actorContext.tenant.organizationId,
-        teamId: actorContext.tenant.teamId, projectId: 'project',
-        uoaOrgId: 'uoa-org', uoaTeamId: 'uoa-team', ownerSubject: 'original-owner',
-        runId: physicalId, budgetRunId: '00000000-0000-4000-8000-000000000010',
-        admittedAt: new Date('2026-10-04T19:00:00.123Z'),
-      } : null,
-  } }
-  let sent = false
-  await assert.rejects(putUoaCreditBudget(fakePrisma as never, actorContext as never, {
-    scope_type: 'run', scope_id: physicalId, period: 'per_run', mode: 'enforce',
-    limit_credits: '12.5', warn_threshold_percent: 80,
-    degrade_model: null, degrade_provider: null,
-  }, managerCapability as never, { env, fetchImpl: (async () => { sent = true; throw new Error('unexpected request') }) as typeof fetch }),
-  { code: 'UOA_BILLING_CONTEXT_MISMATCH' })
-  assert.equal(sent, false)
+  const rootId = '00000000-0000-4000-8000-000000000010'
+  const origin = { organizationId: actorContext.tenant.organizationId,
+    teamId: actorContext.tenant.teamId, projectId: null,
+    uoaOrgId: 'uoa-org', uoaTeamId: 'uoa-team', ownerSubject: 'original-owner',
+    runId: physicalId, budgetRunId: rootId, admittedAt: new Date('2026-10-04T19:00:00.123Z') }
+  for (const projectfulRoot of [false, true]) {
+    const fakePrisma = { ...prisma(), runBillingOrigin: {
+      findUnique: async ({ where }: { where: { runId: string } }) => where.runId === physicalId
+        ? origin : projectfulRoot ? { ...origin, runId: rootId, budgetRunId: rootId, projectId: 'project' } : null,
+    } }
+    let sent = false
+    await assert.rejects(putUoaCreditBudget(fakePrisma as never, actorContext as never, {
+      scope_type: 'run', scope_id: physicalId, period: 'per_run', mode: 'enforce',
+      limit_credits: '12.5', warn_threshold_percent: 80,
+      degrade_model: null, degrade_provider: null,
+    }, managerCapability as never, { env, fetchImpl: (async () => {
+      sent = true
+      throw new Error('unexpected request')
+    }) as typeof fetch }), { code: 'UOA_BILLING_CONTEXT_MISMATCH' })
+    assert.equal(sent, false, 'a null project cannot authorize a projectful or missing root')
+  }
 })
 
 test('a member may enforce only their captured own run, never another owner or ancestor policy', async () => {

@@ -212,10 +212,12 @@ keeps a lock it cannot read for a moment, and refuses to serve rather than
 reset a state file it cannot read.
 
 The bridge writes `spawn.json` when it starts a host and starts no second one
-while that marker is under 15 s old, or, for a detached host, while the
-process it started is still running (up to two minutes) — a host loading the
-executor on a busy machine is slow, not failed, and starting another only adds
-load; the host deletes the marker once it has served
+while that marker is under 15 s old, or while the host's process is still
+running (up to two minutes): the detached child, or the main process systemd
+names for a host it started in a unit. A host loading the executor on a busy
+machine is slow, not failed. Starting another only adds load, and beside a
+unit still loading it would run detached, outside any unit, its agent behind
+the guard; the host deletes the marker once it has served
 its first requests. The marker counts the hosts started since one last
 served, so a host that dies before serving — a configuration it cannot load,
 a runtime that cannot start — is not started for ever: after three, the
@@ -813,8 +815,11 @@ exited (every line reaches the host).
 `coding-session-systemd.test.ts` restarts a stand-in executor unit with the
 real unit's `KillMode=control-group` while a turn is held and drives the same
 session afterwards — still working, the same agent, the turn finished and a
-follow-up served — whenever `systemctl --user is-system-running` answers
-`running` or `degraded`, and says why it skipped otherwise. The configuration
+follow-up served — and starts a host that is still loading in its unit, which
+must be named by the unit's main process, whenever `systemctl --user
+is-system-running` answers `running` or `degraded`; it says why it skipped
+otherwise. `coding-session-store.test.ts` waits past the grace for a host still
+loading, in its unit or detached, and starts another only once it has gone. The configuration
 round trip through a real state file is skipped on a development Node on
 Windows, where saving executor state needs the packaged helper; under a
 packaged runtime it runs, and proves the config file owner-only through the

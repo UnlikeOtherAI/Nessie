@@ -1,18 +1,21 @@
 import { Readable } from 'node:stream'
 
 import { classifyUpload } from '@nessie/knowledge'
-import { attributionFromActorContext, collectStream } from '@nessie/runtime'
-import { KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES } from '@nessie/schemas'
+import { attributionFromActorContext } from '@nessie/runtime'
+import { DIRECT_DOCUMENT_READ_MAX_BYTES, type DocumentReadInput } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildVisibleChannelWhere, resolveRunTeamId } from './access.js'
 import { readPdfContent } from './attachment-pdf.js'
+import { extractOfficeText } from '../../documents/office-text.js'
+import { readDocumentBytes } from '../../documents/source.js'
+import { toolDocumentOcr } from './document-ocr.js'
+import { parseAttachmentTextRange, readAttachmentText, type AttachmentTextRange } from './attachment-text.js'
 import { admitAttachmentRead } from './attachment-read-access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
-import { clampLimit, formatSection, truncate } from './tool-output.js'
-
-const ATTACHMENT_READ_MAX_TEXT_BYTES = 64 * 1024
+import { clampLimit, formatSection } from './tool-output.js'
+import { readPreparedDocument, requestsDocumentSections } from './document-sections.js'
 
 const isTextLikeMime = (mime: string): boolean =>
   mime.startsWith('text/') ||
@@ -160,17 +163,18 @@ export const runAttachmentListTool = async (
 
 /**
  * Read a stored file the run may read (`admitAttachmentRead`): its details,
- * and its text where it has any — a small text file inlined, a PDF page by
+ * and its text where it has any — a bounded text range, a PDF page by
  * page. Images and other files answer with their details, as they always did.
  */
 export const runAttachmentReadTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { id?: string },
+  input: { id?: string } & AttachmentTextRange & DocumentReadInput,
 ): Promise<ToolExecutionResult> => {
   const id = (input.id ?? '').trim()
   if (!id) {
     throw new Error('id is required.')
   }
+  const textRange = parseAttachmentTextRange(input)
 
   const attachment = await context.prisma.attachment.findUnique({ where: { id } })
   if (!attachment || attachment.organizationId !== context.channel.organizationId) {
@@ -209,16 +213,19 @@ export const runAttachmentReadTool = async (
   }
 
   // The same classification Knowledge extracts uploads by: a type or a name.
-  const isPdf = classifyUpload(attachment.filename, attachment.mime) === 'pdf'
-  if (isPdf && Number(attachment.sizeBytes) > KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES) {
-    return answer([
-      `content=(this PDF is too large to read here: PDFs are read up to ${KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES} `
-      + 'bytes. Ask the person for a smaller copy.)',
-    ])
+  const kind = classifyUpload(attachment.filename, attachment.mime)
+  const isPdf = kind === 'pdf'
+  const isDocument = isPdf || kind === 'docx' || kind === 'document'
+  if ((isDocument || kind === 'text') && (requestsDocumentSections(input)
+    || isDocument && Number(attachment.sizeBytes) > DIRECT_DOCUMENT_READ_MAX_BYTES)) {
+    return answer(await readPreparedDocument(context, attachment, {
+      kind: 'attachment', actorContext: context.actorContext, channelId: context.channel.id,
+      teamId: resolveRunTeamId(context), runId: context.run.id, agentId: context.agentId,
+      allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null,
+    }, input))
   }
-  if (!isPdf && (!isTextLikeMime(attachment.mime)
-    || Number(attachment.sizeBytes) > ATTACHMENT_READ_MAX_TEXT_BYTES)) {
-    return answer(['content=(binary or too large to inline; metadata only)'])
+  if (!isDocument && kind !== 'text' && !isTextLikeMime(attachment.mime)) {
+    return answer(['content=(binary file; metadata only)'])
   }
 
   const opened = await fileServiceFor(context.prisma).openStream(
@@ -228,9 +235,16 @@ export const runAttachmentReadTool = async (
   if (!opened) {
     return answer(['content=(stored bytes missing)'])
   }
-  const bytes = await collectStream(opened.stream)
   if (isPdf) {
-    return answer(await readPdfContent(bytes), bytes.byteLength)
+    const bytes = await readDocumentBytes(opened.stream)
+    return answer(await readPdfContent(bytes, toolDocumentOcr(context)), bytes.byteLength)
   }
-  return answer(['content:', truncate(bytes.toString('utf8'), 8000)], bytes.byteLength)
+  if (isDocument) {
+    const bytes = await readDocumentBytes(opened.stream)
+    const extracted = await extractOfficeText(bytes, attachment.filename, attachment.mime)
+    const text = await readAttachmentText(Readable.from([extracted]), textRange)
+    return answer(text.lines, bytes.byteLength)
+  }
+  const text = await readAttachmentText(opened.stream, textRange)
+  return answer(text.lines, text.downloadedBytes)
 }

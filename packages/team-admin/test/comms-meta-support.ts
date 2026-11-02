@@ -101,6 +101,12 @@ export const withMetaChannel = async (
       instagramEndpointId: instagram.id,
     })
   } finally {
+    const identities = await prisma.commsContactIdentity.findMany({
+      where: { organizationId: organization.id }, select: { id: true },
+    })
+    for (const { id } of identities) {
+      await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: `comms-name-embed:${id}:` } } })
+    }
     const endpoints = await prisma.commsEndpoint.findMany({
       where: { organizationId: organization.id }, select: { id: true },
     })

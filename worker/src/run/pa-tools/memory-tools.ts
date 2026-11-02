@@ -40,10 +40,14 @@ const sourceReference = (lineage: ThoughtDisclosureLineage | undefined): string 
 }
 
 const requireRun = (context: BuiltinToolRuntimeContext, tool: string) => {
+  if (context.runContext?.run.personalInferenceSnapshot != null) {
+    throw new Error(`${tool} requires source-aware memory inference that this ChatGPT route does not support. `
+      + 'Choose a supported source before requesting this memory capability.')
+  }
   // A customer's or an untrusted event's wake is never offered these
   // (`CONFINED_RUN_MEMORY_TOOL_IDS`); refused here too, whatever reached us.
   if (
-    !context.runContext || !context.memoryCaptureConfig
+    !context.runContext || context.runContext.emailTriggerReply || !context.memoryCaptureConfig
     || isClientsReplyRun(context.actorContext) || confinedInternalEventRun(context.actorContext)
   ) {
     throw new Error(`${tool} is not available here.`)
@@ -175,7 +179,7 @@ export const runMemorySaveTool = async (
       source_thread_id: run.run.threadId,
     },
     organizationId: run.channel.organizationId,
-    projectId: run.channel.projectId,
+    ...(run.channel.projectId ? { projectId: run.channel.projectId } : {}),
     runId: run.run.id,
     skipExtraction: true,
     teamId: resolveRunTeamId(context),

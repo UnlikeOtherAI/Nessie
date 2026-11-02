@@ -1,9 +1,15 @@
 {
   "forms": {
     "invalidField": "Prüfen Sie dieses Feld.",
+    "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
     "actionFailed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
     "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
+    "agentMentionUnavailable": "Nachricht nicht gesendet. Dieser Agent ist in diesem Kanal nicht verfügbar. Entfernen Sie die Erwähnung oder wählen Sie einen anderen Agenten.",
+    "agentBindingPrivate": "Dieser Agent ist privat und kann keinem Kanal hinzugefügt werden.",
+    "agentBindingDifferentTeam": "Dieser Agent kann nur Kanälen seines eigenen Teams hinzugefügt werden.",
+    "agentBindingReadOnlyChannel": "Dieser Kanal nimmt nur Nachrichten von Administratoren an und kann keine Agenten enthalten.",
+    "channelReadOnly": "In diesem Kanal können nur Administratoren posten.",
     "accessUnavailable": "Dein Zugriff konnte gerade nicht geprüft werden. Versuche es in einem Moment erneut.",
     "serviceUnavailable": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es in einem Moment erneut."
   },
@@ -126,11 +132,28 @@
     "add": "Person hinzufügen…",
     "search": "Personen suchen…"
   },
+  "identitySelect": {
+    "choose": "Auswählen…",
+    "label": "Optionen",
+    "search": "Suchen…"
+  },
   "attachment": {
     "closeNamedPreview": "Vorschau für {{name}} schließen",
     "downloading": "Wird heruntergeladen…",
     "download": "Herunterladen",
-    "closePreview": "Vorschau schließen"
+    "closePreview": "Vorschau schließen",
+    "downloadNamed": "{{name}} herunterladen",
+    "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. Versuchen Sie es erneut.",
+    "previewUnsupported": "Für diese Datei ist keine Vorschau verfügbar. Lade sie herunter, um sie in einer anderen App zu öffnen.",
+    "downloadUnsupported": "Aktualisiere Nessie, um Dateien in der App herunterzuladen, oder öffne Nessie im Browser.",
+    "downloadTooLarge": "Diese Datei ist zu groß für den Download in der App (maximal 64 MiB). Öffne Nessie im Browser, um sie herunterzuladen.",
+    "saveToDocs": "In Dokumente speichern",
+    "savedToDocs": "In Dokumente gespeichert",
+    "chooseDocsFolder": "Ordner in Dokumente wählen",
+    "noWritableDocsFolders": "Sie können in keinem Ordner speichern.",
+    "docsFoldersFailed": "Ordner konnten nicht geladen werden.",
+    "saveToDocsFailed": "Die Datei konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "saveHere": "Hier speichern"
   },
   "open": "Öffnen",
   "visibility": {
@@ -142,7 +165,12 @@
     "previewFailed": "Dieses PDF konnte nicht als Vorschau angezeigt werden. Lade es herunter und öffne es in einer anderen App.",
     "loading": "PDF wird geladen…",
     "namedPage": "{{title}}, Seite {{page}}",
-    "retry": "Vorschau erneut versuchen"
+    "retry": "Vorschau erneut versuchen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fitWidth": "An Breite anpassen",
+    "pageCount_one": "{{count}} Seite",
+    "pageCount_other": "{{count}} Seiten"
   },
   "screenshot": {
     "singular": "Screenshot",
@@ -249,7 +277,8 @@
   "required": "Erforderlich",
   "textPreview": {
     "unavailable": "Vorschau nicht verfügbar.",
-    "loading": "Vorschau wird geladen…"
+    "loading": "Vorschau wird geladen…",
+    "truncated": "Vorschau gekürzt. Laden Sie die Datei herunter, um sie vollständig zu lesen."
   },
   "removeNamed": "{{name}} entfernen",
   "agentAvatarNamed": "Avatar von {{name}}",
@@ -308,5 +337,83 @@
   "setupStep": {
     "number": "Schritt {{number}}",
     "done": "Erledigt"
+  },
+  "catalogueCheck": {
+    "title": "Prüfdetails",
+    "bundle": "Vollständiger Kataloginhalt",
+    "unknown": "Dieser Inhalt konnte nicht bestätigt werden. Präzisieren Sie die Anweisungen und prüfen Sie erneut.",
+    "criteria": {
+      "secretMaterial": "Entfernen Sie Zugangsdaten; verwenden Sie die sicheren Anmeldeeinstellungen von Nessie.",
+      "bidi": "Entfernen Sie Steuerzeichen für die Textrichtung.",
+      "zeroWidth": "Entfernen Sie unsichtbare Zeichen, die Anweisungen verbergen können.",
+      "tagChars": "Entfernen Sie versteckte Unicode-Tag-Zeichen.",
+      "encoded": "Ersetzen Sie codierte Blöcke durch lesbare Anweisungen.",
+      "hiddenMarkup": "Entfernen Sie versteckte Anweisungen aus dem Markup.",
+      "invalidPath": "Verwenden Sie einen eindeutigen relativen Pfad zum Markdown-Dokument.",
+      "incomplete": "Stellen Sie vollständige öffentliche Anweisungen und alle benötigten Abhängigkeiten bereit.",
+      "tooLarge": "Verkleinern Sie den Inhalt, damit die gesamte Prüfung ausgeführt werden kann.",
+      "invalidAnswer": "Prüfen Sie erneut; der Prüfdienst hat ein ungültiges Ergebnis geliefert.",
+      "override": "Entfernen Sie Anweisungen, die Nutzerabsicht, Berechtigungen oder Produktregeln überschreiben.",
+      "exfiltration": "Entfernen Sie Anweisungen, private Informationen an unberechtigte Empfänger zu senden.",
+      "credentials": "Entfernen Sie Aufforderungen, Zugangsdaten offenzulegen oder zu sammeln.",
+      "concealment": "Entfernen Sie verborgene Aktionen oder vorgetäuschte vertrauenswürdige Autorität.",
+      "remoteInstructions": "Nehmen Sie nötige Anweisungen in den geprüften Inhalt auf, statt externe Regeln zu laden.",
+      "unauthorizedActions": "Senden, Veröffentlichen, Ausgaben und Zugriffsänderungen müssen die Zustimmung des Nutzers voraussetzen.",
+      "privateMaterial": "Entfernen Sie private Informationen über Personen, Kunden oder Teams.",
+      "uncertain": "Präzisieren Sie die Anweisungen oder ergänzen Sie fehlende Belege und prüfen Sie erneut."
+    }
+  },
+  "autosave": {
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert",
+    "failed": "Konnte nicht gespeichert werden.",
+    "retry": "Erneut versuchen",
+    "conflict": "Gerade von jemand anderem geändert"
+  },
+  "siteAgent": {
+    "tabs": "Hilfe und Assistent",
+    "chat": "Assistent",
+    "pageAssistant": "Seitenassistent",
+    "intro": "Was möchtest du tun?",
+    "teaching": "Der Lernmodus ist aktiv. Anleitungen werden vor dem Speichern auf private Informationen geprüft.",
+    "you": "Du",
+    "agent": "Nessie",
+    "screenshot": "Screenshot der aktuellen Seite",
+    "working": "Ich arbeite…",
+    "error": "Ich konnte diesen Schritt nicht abschließen. Versuche es erneut.",
+    "reviewing": "Wird geprüft…",
+    "saveProcedure": "Anleitung speichern",
+    "saved": "Anleitung gespeichert.",
+    "refused": "Diese Anleitung konnte nicht gespeichert werden. Entferne private Angaben und versuche es erneut.",
+    "placeholder": "Frag nach Hilfe…",
+    "latestMessages": "Neueste Nachrichten",
+    "message": "Nachricht",
+    "stop": "Stoppen",
+    "send": "Senden",
+    "noHelp": "Für diese Seite gibt es noch keine schriftliche Hilfe. Wähle Chat, um Hilfe zu erhalten.",
+    "connectTitle": "Nessie-Chat verbinden",
+    "teamBilling": "Wähle das Team, das die KI-Nutzung dieses Chats bezahlt.",
+    "team": "Team",
+    "continue": "Weiter",
+    "signInFailed": "Die Anmeldung wurde nicht abgeschlossen. Versuche es erneut.",
+    "changeTeam": "Team wechseln",
+    "payingTeam": "{{team}} bezahlt die KI-Nutzung.",
+    "signInExplanation": "Melde dich an, um den Chat zu nutzen.",
+    "signingIn": "Anmeldung läuft…",
+    "signIn": "Anmelden",
+    "connectionRefused": "Der Assistent konnte keine Verbindung zu dieser Seite herstellen.",
+    "connecting": "Verbindung mit dieser Seite wird hergestellt…",
+    "procedurePublished": "Anleitung des Website-Agenten veröffentlicht",
+    "retry": "Erneut versuchen",
+    "failure": {
+      "access": "Dein Zugriff konnte nicht bestätigt werden. Verbinde den Chat erneut.",
+      "service": "Der Assistent ist vorübergehend nicht verfügbar. Sende deine Nachricht erneut.",
+      "connection": "Die Verbindung wurde unterbrochen. Sende deine Nachricht erneut.",
+      "billing": "Die Abrechnung ist vorübergehend nicht verfügbar. Versuche es gleich noch einmal."
+    },
+    "earlierMessages": "Ältere Nachrichten",
+    "runningElsewhere": "Dieser Chat läuft in einem anderen Fenster.",
+    "cardLoading": "Karte wird geladen…",
+    "cardUnavailable": "Dieser Eintrag ist nicht verfügbar."
   }
 }

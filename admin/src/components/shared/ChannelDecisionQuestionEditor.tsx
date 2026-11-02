@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../lib/api-client'
 import { agentSelectionLabel } from './AgentVisibilityPill'
 import { FormField } from './FormField'
+import { fieldErrorId, renderFieldError } from './FormFieldError'
 import { Input, Select, Textarea } from './FormControls'
 
 type Question = ChannelDecisionPolicy['questions'][number]
@@ -22,6 +23,8 @@ export const ChannelDecisionQuestionEditor = ({
 }: Props) => {
   const { t } = useTranslation('channels')
   const path = `questions.${index}`
+  const optionsError = errors[`${path}.options`]
+  const optionsErrorKey = `${path}.options`
   const [expanded, setExpanded] = useState(index === 0 || question.id === '')
   const [expandedOutcomes, setExpandedOutcomes] = useState<Set<number>>(() => new Set([0]))
   useEffect(() => {
@@ -73,12 +76,15 @@ export const ChannelDecisionQuestionEditor = ({
               value={question.instructions}
             />
           </FormField>
-          <p className="text-xs text-[color:var(--tx3)]">
-            {t('decisions.outcomeHelp')}
-          </p>
-          {errors[`${path}.options`] ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
-            {errors[`${path}.options`]}
-          </p> : null}
+          <div
+            aria-describedby={optionsError ? fieldErrorId(optionsErrorKey) : undefined}
+            aria-invalid={Boolean(optionsError)}
+            aria-label={t('decisions.outcomeHelp')}
+            className="grid gap-3"
+            role="group"
+          >
+            <p className="text-xs text-[color:var(--tx3)]">{t('decisions.outcomeHelp')}</p>
+            {renderFieldError(optionsErrorKey, optionsError)}
           {question.options.map((option, optionIndex) => (
             <details
               key={optionIndex}
@@ -185,6 +191,7 @@ export const ChannelDecisionQuestionEditor = ({
           >
             {t('decisions.addOutcome')}
           </button>
+          </div>
         </div>
       </details>
     </section>

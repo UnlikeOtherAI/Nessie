@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseTeamId,
@@ -65,6 +66,7 @@ const buildApp = async (prisma: PrismaClient) => {
   })
   const deps = {
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     MEMBERSHIP_ROLES,
     isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
     requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {

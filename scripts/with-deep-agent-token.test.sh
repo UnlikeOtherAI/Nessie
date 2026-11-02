@@ -12,7 +12,8 @@ DEEP_AGENT_READ_TOKEN=sentinel scripts/with-deep-agent-token.sh sh -c '
   cd /tmp
   printf %s "$GIT_ASKPASS" > "$1"
   printf "protocol=https\\nhost=github.com\\nusername=x-access-token\\n\\n" | git credential fill > "$2"
-  "$GIT_ASKPASS" "Username for '\''https://github.com'\'':" > "$3" 2>/dev/null && exit 1
+  test "$("$GIT_ASKPASS" "Username for '\''https://github.com'\'': ")" = x-access-token
+  "$GIT_ASKPASS" "Password for '\''https://x-access-token@github.com.evil.example'\'':" > "$3" 2>/dev/null && exit 1
   test ! -s "$3"
   "$GIT_ASKPASS" "Password for '\''https://x-access-token@evil.example'\'':" > "$3" 2>/dev/null && exit 1
   test ! -s "$3"

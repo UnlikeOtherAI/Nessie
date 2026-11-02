@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import type { PageHeaderMenuItem } from '../../components/shared/ResponsivePageHeader'
 import { isSourceSyncing, useProjectSources, useSourceAction } from '../../facades/board-sources/hooks'
 import { SOURCE_HEALTH, sourceStatusDetail } from '../../facades/board-sources/health'
@@ -19,7 +20,7 @@ export const useProjectBoardSourceMenu = ({
   active, boardId, canAdminister, projectId,
 }: BoardSourceMenuScope): PageHeaderMenuItem[] => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const { data: boardSources = [] } = useProjectSources(active ? projectId : undefined, boardId)
   const sourceAction = useSourceAction(projectId ?? '')
@@ -52,11 +53,11 @@ export const useProjectBoardSourceMenu = ({
         // A source whose health names a remedy cannot be fixed by syncing:
         // the row is the doorway to the remedy instead.
         if (remedy) {
-          void navigate(`${projectSettingsPath(projectId, 'sources')}&source=${source.id}`)
+          void navigate(`${projectSettingsPath(source.projectId, 'sources')}&source=${source.id}`)
           return
         }
         sourceAction.mutate(
-          { id: source.id, action: 'sync' },
+          { id: source.id, action: 'sync', sourceProjectId: source.projectId },
           {
             // A press that changed nothing has to say so: the freshness line
             // reads the same either way, so silence here is indistinguishable

@@ -3,6 +3,7 @@ import {
   claimDeepWaterTurnWake,
   recordDeepWaterAgentWake,
   type DeepWaterBriefRun,
+  type PreparedSavedActorAuthority,
 } from '@nessie/runtime'
 
 import type { DeepWaterAnnouncements } from './deepwater-announce.js'
@@ -21,6 +22,7 @@ export const handleDeepWaterTurnWake = async (
   tx: Prisma.TransactionClient,
   announce: DeepWaterAnnouncements,
   run: DeepWaterBriefRun,
+  authority?: PreparedSavedActorAuthority,
 ): Promise<void> => {
   const claimed = await claimDeepWaterTurnWake(tx, { organizationId: run.organizationId, runId: run.id })
   if (!claimed) return
@@ -37,7 +39,7 @@ export const handleDeepWaterTurnWake = async (
     kind: 'turn',
     turnId: decision.turn.id,
     content: turnKickoff({ topic, researchId: claimed.run.externalRunId, turn: decision.turn }),
-  })
+  }, authority)
   if (wake.kind === 'claimed' || wake.kind === 'pended') {
     await recordDeepWaterAgentWake(tx, { organizationId: run.organizationId, runId: run.id })
     return

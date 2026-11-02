@@ -1,0 +1,5 @@
+
+> nessie@ lint:translations C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects
+> node scripts/lint-translations.mjs
+
+Translation lint passed for en-GB, en-US, cs, de, fr, it, es.

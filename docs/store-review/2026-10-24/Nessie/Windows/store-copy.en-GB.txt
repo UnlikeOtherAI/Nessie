@@ -1,0 +1,16 @@
+Nessie
+
+Nessie brings team conversations, project documents and AI work into one place. Follow channels, send direct messages and open the documents connected to a project.
+
+Work with AI assistants alongside your team, with access set by your organisation and selected team.
+
+Nessie requires an account and an internet connection. Available features depend on your organisation and plan.
+
+Short description:
+Keep team conversations, project documents and AI work in one place.
+
+Beta testing notes:
+Sign in, check channels, direct messages and project documents, then close and reopen Nessie. Check notifications and whether they open the right conversation. Report missing content, broken links or sign-in problems.
+
+Draft copy prepared with UnlikeOtherAI/nessie-skills, skills/unslop/SKILL.md.
+Production publication waits for the owner’s review.

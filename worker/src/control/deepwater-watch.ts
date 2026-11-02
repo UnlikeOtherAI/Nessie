@@ -1,3 +1,4 @@
+import { prepareDeepWaterSource } from './deepwater-source-authority.js'
 import type { Prisma } from '@prisma/client'
 import {
   applyDeepWaterScopeResult,
@@ -143,7 +144,8 @@ const applyRead = (
 const followUp = async (deps: DeepWaterWatchDeps, run: DeepWaterBriefRun, applied: DeepWaterProjectionOutcome) => {
   if (!applied.applied) return
   const next = applied.run
-  await runDeepWaterTransaction(deps, (tx, announce) => handleDeepWaterTurnWake(tx, announce, next))
+  await runDeepWaterTransaction(deps, (tx, announce) =>
+    handleDeepWaterTurnWake(tx, announce, next, deps.sourceAuthority?.prepared))
   if (applied.launched || next.status === 'running') {
     await runDeepWaterTransaction(deps, (tx, announce) => ensureDeepWaterResearchCard(tx, announce, {
       organizationId: next.organizationId,
@@ -273,6 +275,9 @@ export const finishDeepWaterStatusProjection = async (
   applied: DeepWaterProjectionOutcome,
   summaryReady: boolean,
 ): Promise<void> => {
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped) return
+  deps = scoped
   if (applied.applied && summaryReady && needsDeepWaterSummary(applied.run)) {
     const summary = await saveDeepWaterSummary(deps, applied.run)
     if (summary === 'identity') return blockOnIdentity(deps, applied.run)
@@ -352,7 +357,7 @@ const replayAgentScopeStart = async (
         kind: 'failed',
         turnId: null,
         content: failedKickoff({ topic, failureCode }),
-      })
+      }, deps.sourceAuthority?.prepared)
       if (wake.kind === 'unreachable') {
         await postDeepWaterNotice(tx, announce, run, { kind: 'failed', content: failedNotice({ topic, failureCode }) })
       }
@@ -388,6 +393,9 @@ const replayAgentScopeStart = async (
  * alone.
  */
 export const watchDeepWaterRun = async (deps: DeepWaterWatchDeps, run: DeepWaterBriefRun): Promise<void> => {
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped) return
+  deps = scoped
   if (!run.uoaIdentity || run.deliveryBlockedReason) return
   if (!run.connectorId) {
     // A brief is bound to its connector at creation and a disable waits for

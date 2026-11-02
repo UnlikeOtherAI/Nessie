@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { relative, resolve } from 'node:path'
+import test from 'node:test'
+import ts from 'typescript'
+
+/**
+ * The API build reads every workspace package through its built declarations
+ * (docs/standards/build-and-release.md, "Lint gates and generation ordering").
+ * Workspace packages publish their sources as `types`, so a package — or a new
+ * subpath export — that `api/tsconfig.build.json`'s `paths` miss does not
+ * fail: the compiler quietly falls back to the source and type-checks that
+ * package's whole implementation inside the API program again. That re-check
+ * is what took the API compile past its heap allowance, so this resolves every
+ * export of every package the API depends on, directly or not, the way the
+ * build does, and requires a declaration file from the package's own `dist`.
+ *
+ * Needs the API's dependencies built, as `turbo run test` does first.
+ */
+const apiRoot = resolve(import.meta.dirname, '..')
+const repoRoot = resolve(apiRoot, '..')
+
+type Manifest = {
+  name: string
+  dependencies?: Record<string, string>
+  exports?: Record<string, unknown>
+}
+
+const readManifest = (directory: string): Manifest =>
+  JSON.parse(readFileSync(resolve(directory, 'package.json'), 'utf8')) as Manifest
+
+const workspaceDirectories = new Map<string, string>()
+for (const line of readFileSync(resolve(repoRoot, 'pnpm-workspace.yaml'), 'utf8').split('\n')) {
+  const entry = /^\s+-\s+"([^"]+)"/.exec(line)?.[1]
+  if (!entry) continue
+  const directories = entry.endsWith('/*')
+    ? ts.sys.getDirectories(resolve(repoRoot, entry.slice(0, -2))).map((name) => `${entry.slice(0, -2)}/${name}`)
+    : [entry]
+  for (const directory of directories) {
+    const absolute = resolve(repoRoot, directory)
+    if (ts.sys.fileExists(resolve(absolute, 'package.json'))) {
+      workspaceDirectories.set(readManifest(absolute).name, absolute)
+    }
+  }
+}
+
+const workspaceDependencies = (manifest: Manifest): string[] =>
+  Object.entries(manifest.dependencies ?? {})
+    .filter(([, version]) => version.startsWith('workspace:'))
+    .map(([name]) => name)
+
+const closure = new Set<string>()
+const pending = workspaceDependencies(readManifest(apiRoot))
+while (pending.length > 0) {
+  const name = pending.pop()!
+  if (closure.has(name)) continue
+  closure.add(name)
+  const directory = workspaceDirectories.get(name)
+  assert.ok(directory, `${name} is not a workspace package`)
+  pending.push(...workspaceDependencies(readManifest(directory)))
+}
+
+const config = ts.getParsedCommandLineOfConfigFile(
+  resolve(apiRoot, 'tsconfig.build.json'),
+  undefined,
+  { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (diagnostic) => assert.fail(String(diagnostic.messageText)) },
+)
+assert.ok(config, 'api/tsconfig.build.json parses')
+const importer = resolve(apiRoot, 'src/index.ts')
+const normalize = (path: string) => path.split('\\').join('/').toLowerCase()
+
+test('the API build depends on workspace packages', () => {
+  assert.ok(closure.has('@nessie/worker'))
+  assert.ok(closure.has('@nessie/db'))
+})
+
+for (const name of [...closure].sort()) {
+  const directory = workspaceDirectories.get(name)!
+  const exports = readManifest(directory).exports ?? {}
+  const typedSubpaths = Object.entries(exports)
+    .filter(([, target]) => typeof target === 'object' && target !== null && 'types' in target)
+    .map(([subpath]) => subpath)
+
+  for (const subpath of typedSubpaths) {
+    const specifier = subpath === '.' ? name : `${name}${subpath.slice(1)}`
+    test(`the API build reads ${specifier} from its declarations`, () => {
+      const resolved = ts.resolveModuleName(specifier, importer, config.options, ts.sys)
+        .resolvedModule?.resolvedFileName
+      assert.ok(resolved, `${specifier} does not resolve — build the API's dependencies first`)
+      const expectedDirectory = normalize(`${resolve(directory, 'dist')}/`)
+      assert.ok(
+        normalize(resolved).startsWith(expectedDirectory) && resolved.endsWith('.d.ts'),
+        `${specifier} resolves to ${relative(repoRoot, resolved)}, not a declaration file in `
+          + `${relative(repoRoot, directory)}/dist — `
+          + "add it to api/tsconfig.build.json's paths, or build it first",
+      )
+    })
+  }
+}

@@ -123,11 +123,13 @@ const resolveScopes = (provider: AuthProviderConfig): string =>
 export const buildExternalAuthAuthorizeUrl = async (
   provider: AuthProviderConfig,
   input: {
-    codeChallenge: string
+    ssoIntent?: string
+  codeChallenge: string
     prompt?: 'select_account'
     redirectUri: string
     state: string
     teamHint?: string
+    organizationId?: string
     theme?: SsoTheme
   },
   options?: SafeFetchOptions,
@@ -136,6 +138,7 @@ export const buildExternalAuthAuthorizeUrl = async (
     return buildUoaAuthorizeUrl(input)
   }
 
+  if (input.ssoIntent) throw new Error('Enterprise sign-in requires UnlikeOtherAI.')
   const discovery = await loadDiscoveryDocument(provider, options)
   if (!discovery.authorization_endpoint) {
     throw new Error(`Provider ${provider.providerId} does not expose an authorization endpoint`)
@@ -159,6 +162,7 @@ export const exchangeExternalAuthCode = async (
     code: string
     codeVerifier: string
     redirectUri: string
+    organizationId?: string
     theme?: SsoTheme
   },
   options?: SafeFetchOptions,

@@ -53,6 +53,7 @@ type SecretFormValues = {
   scopeType: SecretScopeType
   value: string
 }
+type SecretFieldErrors = Partial<Record<'name' | 'project' | 'value', string>>
 
 const secretNameIsValid = (name: string): boolean => /^[A-Z][A-Z0-9_]*$/.test(name)
 
@@ -120,6 +121,7 @@ export const CreateSecretDialog = ({
   const [projectId, setProjectId] = useState('')
   const [locked, setLocked] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<SecretFieldErrors>({})
 
   // A project secret names a project the person picks; every other non-personal
   // scope is the page's own level and is not a choice.
@@ -132,6 +134,7 @@ export const CreateSecretDialog = ({
     setProjectId('')
     setLocked(false)
     setFormError(null)
+    setFieldErrors({})
   }
 
   const handleClose = () => {
@@ -141,10 +144,19 @@ export const CreateSecretDialog = ({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const errors: SecretFieldErrors = {}
+    const normalizedName = name.trim().toUpperCase()
+    if (!normalizedName) errors.name = t('secrets.keyRequired')
+    else if (!secretNameIsValid(normalizedName)) errors.name = t('secrets.keyInvalid')
+    if (!value) errors.value = t('secrets.valueRequired')
+    if (scopeType === 'project' && !projectId) errors.project = t('secrets.projectRequired')
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) return
     const input = buildSecretCreateInput({ locked, name, scopeId, scopeType, value })
     if (!input) return
 
     setFormError(null)
+    setFieldErrors({})
     try {
       await onCreate(input)
       resetForm()
@@ -153,8 +165,6 @@ export const CreateSecretDialog = ({
       setFormError(formErrorMessage(caught, t('secrets.saveFailed')))
     }
   }
-
-  const canSave = Boolean(buildSecretCreateInput({ locked, name, scopeId, scopeType, value }))
 
   /**
    * Opens the dialog on the first field rather than on whatever the shell
@@ -174,21 +184,27 @@ export const CreateSecretDialog = ({
       open={open}
       title={t('secrets.addKey')}
     >
-      <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)}>
-        <FormField help={t('secrets.keyHelp')} label={t('secrets.secretKey')}>
+      <form className="grid gap-4" noValidate onSubmit={(event) => void handleSubmit(event)}>
+        <FormField error={fieldErrors.name} help={t('secrets.keyHelp')} label={t('secrets.secretKey')} required>
           <Input
             autoComplete="off"
-            onChange={(event) => setName(event.target.value.toUpperCase())}
+            onChange={(event) => {
+              setName(event.target.value.toUpperCase())
+              setFieldErrors((current) => ({ ...current, name: undefined }))
+            }}
             placeholder={t('secrets.keyPlaceholder')}
             ref={nameRef}
             value={name}
           />
         </FormField>
 
-        <FormField label={t('secrets.value')}>
+        <FormField error={fieldErrors.value} label={t('secrets.value')} required>
           <Input
             autoComplete="off"
-            onChange={(event) => setValue(event.target.value)}
+            onChange={(event) => {
+              setValue(event.target.value)
+              setFieldErrors((current) => ({ ...current, value: undefined }))
+            }}
             type="password"
             value={value}
           />
@@ -197,7 +213,10 @@ export const CreateSecretDialog = ({
         {scopes.length > 1 ? (
           <FormField label={t('secrets.scope')}>
             <Select
-              onChange={(event) => setScopeType(event.target.value as SecretScopeType)}
+              onChange={(event) => {
+                setScopeType(event.target.value as SecretScopeType)
+                setFieldErrors((current) => ({ ...current, project: undefined }))
+              }}
               value={scopeType}
             >
               {scopes.map((scope) => (
@@ -214,10 +233,12 @@ export const CreateSecretDialog = ({
         ) : null}
 
         {scopeType === 'project' ? (
-          <FormField label={t('secrets.project')} required>
+          <FormField error={fieldErrors.project} label={t('secrets.project')} required>
             <Select
-              onChange={(event) => setProjectId(event.target.value)}
-              required
+              onChange={(event) => {
+                setProjectId(event.target.value)
+                setFieldErrors((current) => ({ ...current, project: undefined }))
+              }}
               value={projectId}
             >
               <option value="">{t('secrets.chooseProject')}</option>
@@ -250,7 +271,7 @@ export const CreateSecretDialog = ({
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={pending || !canSave}
+            disabled={pending}
             type="submit"
           >
             {pending ? t('common.saving') : t('secrets.saveSecurely')}

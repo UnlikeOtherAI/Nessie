@@ -1,0 +1,79 @@
+﻿pnpm.cmd : ÔÇó turbo 2.9.5
+At line:5 char:1
++ pnpm.cmd exec turbo run typecheck --filter=@nessie/admin --concurrenc ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ÔÇó turbo 2.9.5:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+   ÔÇó Packages in scope: @nessie/admin
+   ÔÇó Running typecheck in 1 packages
+   ÔÇó Remote caching disabled, using shared worktree cache
+
+@nessie/screen-bar:typecheck: cache hit, replaying logs 5ce973ec4bdf6792
+@nessie/screen-bar:typecheck: 
+@nessie/screen-bar:typecheck: > @nessie/screen-bar@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-admin-20261014\packages\screen-bar
+@nessie/screen-bar:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit
+@nessie/screen-bar:typecheck: 
+@nessie/sign-in-surface:typecheck: cache hit, replaying logs c17d1624029f2af0
+@nessie/sign-in-surface:typecheck: 
+@nessie/sign-in-surface:typecheck: > @nessie/sign-in-surface@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-admin-20261014\packages\sign-in-surface
+@nessie/sign-in-surface:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/sign-in-surface:typecheck: 
+@unlikeotherai/billing-statement-protocol:typecheck: cache hit, replaying logs add419578493ae34
+@unlikeotherai/billing-statement-protocol:typecheck: 
+@unlikeotherai/billing-statement-protocol:typecheck: > @unlikeotherai/billing-statement-protocol@5.8.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-admin-20261014\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:typecheck: > tsc -p tsconfig.json
+@unlikeotherai/billing-statement-protocol:typecheck: 
+@nessie/config:typecheck: cache hit, replaying logs b568aea13bb1d2da
+@nessie/config:typecheck: 
+@nessie/config:typecheck: > @nessie/config@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-admin-20261014\packages\config
+@nessie/config:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/config:typecheck: 
+@nessie/schemas:typecheck: cache hit, replaying logs 213e8d5883b8b5f9
+@nessie/schemas:typecheck: 
+@nessie/schemas:typecheck: > @nessie/schemas@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\schemas
+@nessie/schemas:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/schemas:typecheck: 
+@nessie/db:typecheck: cache hit, replaying logs 7d009132a06b02de
+@nessie/db:typecheck: 
+@nessie/db:typecheck: > @nessie/db@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\db
+@nessie/db:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/db:typecheck: 
+@nessie/client-core:typecheck: cache miss, executing 5ced30efe513efb5
+@nessie/client-core:typecheck: 
+@nessie/client-core:typecheck: > @nessie/client-core@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\client-core
+@nessie/client-core:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/client-core:typecheck: 
+@nessie/spreadsheet:typecheck: cache hit, replaying logs f439d8a53727ec69
+@nessie/spreadsheet:typecheck: 
+@nessie/spreadsheet:typecheck: > @nessie/spreadsheet@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\spreadsheet
+@nessie/spreadsheet:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/spreadsheet:typecheck: 
+@nessie/runtime:typecheck: cache hit, replaying logs bb6393efdedd1626
+@nessie/runtime:typecheck: 
+@nessie/runtime:typecheck: > @nessie/runtime@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\runtime
+@nessie/runtime:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/runtime:typecheck: 
+@nessie/mock-llm:typecheck: cache hit, replaying logs 0f69be6e4ede27da
+@nessie/mock-llm:typecheck: 
+@nessie/mock-llm:typecheck: > @nessie/mock-llm@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\mock-llm
+@nessie/mock-llm:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/mock-llm:typecheck: 
+@nessie/admin:typecheck: cache miss, executing bc1c03bc1b7a64bb
+@nessie/admin:typecheck: 
+@nessie/admin:typecheck: > @nessie/admin@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin
+@nessie/admin:typecheck: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/admin:typecheck: 
+@nessie/admin:typecheck: e2e/platform-skills/fixture.tsx(99,39): error TS2739: Type 'KnowledgeNestedVersion' is missing the following properties from type 'KnowledgeVersionRecord': sourceRef, visibilityReason, policyChainTrace
+@nessie/admin:typecheck: ÔÇëELIFECYCLEÔÇë Command failed with exit code 2.
+ ERROR  @nessie/admin#typecheck: command 
+(C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin) 
+C:\Users\ondre\AppData\Local\pnpm\.tools\pnpm\10.22.0\bin\pnpm.CMD run typecheck exited (2)
+
+ Tasks:    10 successful, 11 total
+Cached:    9 cached, 11 total
+  Time:    37.431s 
+Failed:    @nessie/admin#typecheck
+
+ ERROR  run failed: command  exited (2)

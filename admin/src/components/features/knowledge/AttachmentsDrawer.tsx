@@ -2,7 +2,8 @@ import { useRef, useState, type RefObject } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph, knowledgeIconForMime } from './knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { attachmentThumbnailPath, downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { attachmentThumbnailPath, downloadAuthedPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { formatBytes, type UploadProgress } from '../../../lib/upload-xhr'
 import {
   kbAttachmentDownloadPath,

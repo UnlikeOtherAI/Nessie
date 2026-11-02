@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test, { mock } from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 import { registerOrganizationOwnershipRoutes } from '../src/routes/organization-ownership.js'
 import {
   actorContextFor, base, externalOrgId, json, rosterDeps, type StubCall, withUoaEnv,
@@ -14,7 +15,9 @@ const makeApp = (calls: StubCall[], role: string, status = 200) => {
     organization: { findUnique: async () => ({ externalOrgId }) },
     $transaction: async () => assert.fail('Bound ownership never writes local membership'),
   } as unknown as PrismaClient
-  registerOrganizationOwnershipRoutes(app, { prisma, requireActorContext: () => actorContext } as Parameters<typeof registerOrganizationOwnershipRoutes>[1],
+  registerOrganizationOwnershipRoutes(app, {
+    prisma, uoaIdentityDirectory: createUoaIdentityDirectory(), requireActorContext: () => actorContext,
+  } as Parameters<typeof registerOrganizationOwnershipRoutes>[1],
     rosterDeps(calls, () => json(status === 200 ? { id: externalOrgId, ownerId: 'usr_recipient' } : { error: { code: 'FORBIDDEN' } }, status), role))
   return app
 }

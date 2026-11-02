@@ -121,13 +121,18 @@ test('the Board section lists the project boards and creates one through a dialo
   assert.match(dialogs, /<BoardCreateDialog/)
 })
 
-test('sidebar creation opens the board list and lands on the new board settings', () => {
-  // The board directory owns management. A creation from the sidebar therefore
-  // opens that directory's selected board settings, rather than a hidden
-  // inline editor or a bare board with no management doorway.
+test('sidebar creation opens the board list and lands on the new board itself', () => {
+  // A person makes a board to put work on it, so creating one opens the board,
+  // not its settings; the Configure menu on that board is the management
+  // doorway. Settings › Boards does the same (`ProjectBoardsSection`).
   const created = sidebar.slice(sidebar.indexOf('const handleBoardCreated = (board: BoardRecord)'))
   assert.match(created, /expandBoards\(boardCreateProjectId\)/)
-  assert.match(created, /\/projects\/\$\{boardCreateProjectId\}\/boards\/\$\{board\.id\}\/settings/)
+  assert.match(created, /\/projects\/\$\{boardCreateProjectId\}\/board\$\{boardQuery\}/)
+  assert.doesNotMatch(created, /boards\/\$\{board\.id\}\/settings/)
+  assert.match(
+    source('pages/project/settings/ProjectBoardsSection.tsx'),
+    /onCreated=\{\(board\) => void navigate\(boardPath\(projectId, board\)\)\}/,
+  )
   assert.ok(
     created.indexOf('expandBoards(') < created.indexOf('navigate('),
     'the list is opened before the navigation that lands in it',

@@ -9,6 +9,8 @@ import {
   AgentCardResponseError,
   respondToAgentCard,
 } from "../services/agent-card-response.js";
+import { organizationPersonNames } from '../services/organization-person-names.js';
+import { requireMailMutationRequest } from './connected-mail.js';
 import type { RouteDeps } from "./types.js";
 
 /**
@@ -32,6 +34,7 @@ export const registerAgentCardRoutes = (
 
     const { cardId } = request.params as { cardId: string };
     const card = await loadReadableCard(prisma, {
+      sourceActor: actorContext,
       cardId,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -46,6 +49,10 @@ export const registerAgentCardRoutes = (
       prisma,
       card,
       actorContext.actor.actorId,
+      organizationPersonNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }, deps.personDisplays),
     );
     if (!presented) {
       sendApiError(reply, 404, "CARD_NOT_FOUND", "Card not found");
@@ -61,6 +68,7 @@ export const registerAgentCardRoutes = (
     if (!body) return reply;
     const { cardId } = request.params as { cardId: string };
     const card = await loadReadableCard(prisma, {
+      sourceActor: actorContext,
       cardId,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -69,6 +77,15 @@ export const registerAgentCardRoutes = (
     });
     if (!card) {
       sendApiError(reply, 404, "CARD_NOT_FOUND", "Card not found");
+      return reply;
+    }
+    if (card.mailCompose && body.actionKey === 'send' || card.clientsQuestionCard) {
+      if (!deps.requireUserActor(actorContext, reply)
+        || !requireMailMutationRequest(request, reply, deps)) return reply;
+    }
+    if (card.clientsQuestionCard
+      && (actorContext.actionContext.agentCredentialId || actorContext.actionContext.agentId)) {
+      sendApiError(reply, 403, 'CLIENTS_QUESTION_UNAVAILABLE', 'A colleague must share this answer themselves.');
       return reply;
     }
     try {

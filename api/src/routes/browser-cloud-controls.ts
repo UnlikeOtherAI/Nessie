@@ -92,6 +92,7 @@ app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
   try {
     claimed = await claimSessionControl(prisma, {
       sessionId,
+      sourceActor: actorContext,
       sharedWithTeamConfirmed: body.sharedWithTeamConfirmed === true,
       teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
@@ -235,6 +236,7 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
   if (!viewport) return reply
 
   const reach = await agentInThread(prisma, {
+    uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
     organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
     threadId,
@@ -417,6 +419,7 @@ app.post('/api/browser-sessions/:sessionId/home', async (request, reply) => {
   }
 
   const url = await operations.homepageFor({
+    uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
     organizationId: actorContext.tenant.organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
     threadId: session.threadId,

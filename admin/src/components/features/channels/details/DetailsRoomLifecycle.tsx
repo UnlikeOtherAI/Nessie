@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useArchiveChannel, useDeleteChannel } from '../../../../facades/channels/hooks'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -18,7 +19,7 @@ type Pending = 'archive' | 'delete' | null
  */
 export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolean; channel: ChannelRecord }) => {
   const { t } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const archiveChannel = useArchiveChannel()
   const deleteChannel = useDeleteChannel()
   const [pending, setPending] = useState<Pending>(null)

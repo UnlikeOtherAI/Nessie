@@ -38,8 +38,6 @@ type ThoughtProcessDialogProps = {
   onClose: () => void
   /** Opens a chat message the run read; the dialog closes first. */
   onJumpToMessage?: (messageId: string) => void
-  /** Somebody besides the viewer can open this room, and so this record. */
-  sharedRoom?: boolean
   // The run is still publishing; false once `stream.done` removed it and the
   // reply landed in the feed, and for a run reopened from a message it posted.
   streaming: boolean
@@ -58,7 +56,6 @@ export const ThoughtProcessDialog = ({
   entry,
   onClose,
   onJumpToMessage,
-  sharedRoom = false,
   streaming,
   threadId,
   token,
@@ -98,11 +95,7 @@ export const ThoughtProcessDialog = ({
   })
   // Opened from inside this modal, so the viewer takes the blocking layer.
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token, { blocking: true })
-  // "Send to the chat" posts into the run's own exchange, which the log names
-  // for a run that has no live entry.
-  const { chat, local, sendToChat, steers } = useThoughtSteers(
-    threadId, logQuery.data?.run.rootMessageId ?? entry.rootMessageId, entry.runId,
-  )
+  const { local, steers } = useThoughtSteers()
   const items = useMemo(() => toThoughtTimeline({
     blocks: toThinkingBlocks(mergeThinkingEntries(entry.thinking, toThinkingEntries(logQuery.data?.entries))),
     inputs: inputs ?? [],
@@ -210,7 +203,6 @@ export const ThoughtProcessDialog = ({
                   ) : null}
                   <ThoughtProcessTimeline
                     agentName={agentName}
-                    chat={chat}
                     emptyLabel={t(streaming ? 'child.thoughtProcess.noThought' : 'child.thoughtProcess.noThoughtEnded')}
                     items={items}
                     onJumpToMessage={onJumpToMessage ? (messageId) => {
@@ -218,7 +210,6 @@ export const ThoughtProcessDialog = ({
                       onJumpToMessage(messageId)
                     } : undefined}
                     onOpenScreenshot={openAttachment}
-                    onSendToChat={sendToChat}
                     token={token}
                     viewerUserId={me?.user.id ?? null}
                   />
@@ -249,8 +240,10 @@ export const ThoughtProcessDialog = ({
                 </span>
                 {/* Beside the composer for as long as it is there, never in a
                     placeholder the first keystroke would take away. */}
-                {steerComposer && sharedRoom ? (
-                  <span className="text-balance" data-testid="thought-process-audience">{t('steering.thought.audience', { agent: agentName })}</span>
+                {steerComposer ? (
+                  <span className="text-balance" data-testid="thought-process-composer-note">
+                    {t('steering.thought.note', { agent: agentName })}
+                  </span>
                 ) : null}
               </div>
               {steerComposer ? <div className="mt-3">{steerComposer}</div> : null}

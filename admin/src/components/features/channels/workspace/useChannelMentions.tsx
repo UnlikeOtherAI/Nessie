@@ -1,9 +1,10 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { MentionEntity } from '../../../shared/MentionInput'
 import { getAgentGlyph } from '../../../shared/AgentAvatar'
-import { useNavigateToAgentDm } from '../../../../facades/channels/dm-navigation'
+import { useNavigateToAgentDm } from '../../../../providers/useDirectConversationNavigation'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { personalAssistantDisplayName } from '../personal-assistant-presence'
 import { isUserDmChannel } from '../../../../facades/personal-assistant/hooks'
@@ -108,7 +109,7 @@ export const buildPersonalAssistantMentionEntities = (
 export const buildUserMentionEntities = (users: UserRecord[]): MentionEntity[] =>
   users.map((user) => ({
     id: user.id,
-    name: user.displayName,
+    name: userDisplayLabel(user.displayName),
     type: 'user' as const,
     trigger: '@' as const,
   }))

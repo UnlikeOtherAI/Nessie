@@ -98,7 +98,7 @@ const listMeta = (list: DeepWaterResearchRunList) => list.meta
  */
 export const useResearchRunList = () => {
   const scope = useDeepWaterViewerScope()
-  return usePagedList<DeepWaterResearchRunView, DeepWaterResearchRunList>({
+  return usePagedList<DeepWaterResearchRunView, DeepWaterResearchRunList>({ preferenceKey: 'research-runs',
     backward: 'trail',
     enabled: scope !== null,
     items: listItems,

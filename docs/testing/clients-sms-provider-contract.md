@@ -14,7 +14,10 @@ a live purchase, legal submission or SMS send.
 | German mobile business application | German address matching the accepted German business evidence is required. UK registration alone is insufficient. | [German guidelines, Mobile / Businesses](https://www.twilio.com/en-us/guidelines/de/regulatory) |
 | Dynamic form / document reuse | Regulations and document-type metadata determine required attributes and evidence. Supporting documents are metadata containers; an image is additionally required by some regulations. No documented generic file-required flag was found, so the form permits a file and provider evaluation determines acceptance. Supporting documents may be assigned to multiple bundles; that does not transfer country approval. | [Regulatory APIs](https://www.twilio.com/docs/phone-numbers/regulatory/api), [Supporting documents](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents) |
 | Submission / status | Bundle creation requires a contact email for status updates. The review step confirms a business-provided address, independent of SSO identity. Bundle evaluation and provider review are separate. Status callbacks and bundle reads report provider status; an application submit button cannot approve it. | [Bundles and statuses](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles) |
+| Evaluation feedback | A supporting-document result identifies its `requirement_name`; its invalid attributes belong to that document, even when a business input has the same key. Missing-document code `22216` shows the document's failure reason once; other invalid attributes retain their details. End-user results retain field-level feedback. Opening an affected draft reads the existing evaluation without evaluating or submitting again, and restores feedback only while the evidence still matches the failed submission. | [Evaluations](https://www.twilio.com/docs/phone-numbers/regulatory/api/evaluations) |
 | Number selection | Search the Mobile resource with SMS capability. Inventory, regulatory eligibility and purchase are separate. No substitution of local, toll-free or alphanumeric senders. Every unfiltered read is a new random sample of about 30 numbers, so a chosen number is confirmed by asking for exactly it (`Contains=<E.164>`, `smsFindAvailableNumber`), never by finding it in a fresh listing. | [Available mobile numbers](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource) |
+| Voice capability | The SMS inventory also preserves Twilio's independent voice flag as `true`, `false`, or unknown. An owned-number read checks the current capability again; an SMS-capable number is never presumed voice-capable. This flag alone does not enable calling or establish voice routing readiness. | [IncomingPhoneNumber resource](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource) |
+
 | Address at acquisition | Inventory may require an address of type `any`, `local` or `foreign`. An applicable bundle does not replace a separately required Address resource; bind the validated AddressSid when provisioning. | [Mobile address requirements](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource), [Provision with address and bundle](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource) |
 | Monthly number cost | Twilio exposes monthly phone-number prices; retaining a number incurs a recurring charge independently of messaging usage. Nessie's customer tariff is a separate commercial price, not an unmarked pass-through of the provider price. | [Phone-number Pricing API](https://www.twilio.com/docs/phone-numbers/pricing), [Managing unused resources](https://www.twilio.com/docs/usage/manage-unused-resources) |
 | Messaging settings | Smart Encoding and queue validity belong to a Messaging Service. Validity is 1–36,000 seconds. Inbound routing and delivery callbacks can be service- or sender-owned. Nessie owns these routing URLs. | [Service resource](https://www.twilio.com/docs/messaging/api/service-resource), [Messaging Services](https://www.twilio.com/docs/messaging/services) |
@@ -23,6 +26,13 @@ a live purchase, legal submission or SMS send.
 | Opt-out configuration | Standard opt-out handling is provider-enforced. Advanced keywords and language/country overrides are configured on a Messaging Service in Console. | [Advanced Opt-Out](https://www.twilio.com/docs/messaging/tutorials/advanced-opt-out) |
 | Foreign inbound | International and roaming delivery depends on carriers. An inbound message does not establish an outbound route or permission. | [SMS troubleshooting](https://www.twilio.com/docs/messaging/guides/debugging-common-issues) |
 | Release | Removing an IncomingPhoneNumber releases the number. The warning precedes the operation; Nessie's outbound pause is a different action. | [IncomingPhoneNumber resource](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource) |
+
+The selected team's number detail has separate SMS and voice agent choices.
+Voice assignment reads the owned number's current `Voice` capability and belongs
+to the current allocation; moving a number to another team never carries the
+choice across. Assignment does not configure a voice webhook or admit a paid
+call, so `voiceInboundEnabled` and `voiceOutboundEnabled` remain false until
+the telephone runtime and voice billing admission are connected.
 
 ## External verification and QR handoff
 
@@ -49,6 +59,8 @@ Other country applications do not assert an additional camera check. Production
 must only offer a handoff when the provider adapter returns that capability;
 otherwise explain the supported alternative. Submission, identity verification,
 bundle approval and messaging readiness remain distinct states.
+
+The [current number setup and support contract](sms-number-setup.md) removes customer provider-setting tabs, reuses the selected team and recovers temporary regional setup failures automatically.
 
 ## Product decisions, not Twilio claims
 
@@ -114,18 +126,19 @@ the provider's description as help, and the control the metadata implies.
 
 ## Settings disposition in this review
 
-Number details, team allocation, agent responsibility, outbound pause, release,
-country application/evidence and per-number destination restrictions are
-interactive. Smart Encoding and queue validity are interactive service settings
-with their affected numbers named. The selected number is an explicit sender;
-sender-selection features cannot silently replace it.
+Number details, incoming destination, outbound pause, release and country
+application/evidence are interactive. Acquisition uses the selected team;
+provider service settings and routing are automatic. The destination control
+offers Clients inbox and eligible agents with their shared icons. The selected
+number remains an explicit sender.
 
-Routing callbacks are Nessie-managed and their readiness is shown read-only.
-Geo permissions and Advanced Opt-Out identify the required Console operation.
-Messaging registration is a separate readiness state, not inferred from bundle
-approval. The backend establishes the selected number's service membership and
-resumable routing; arbitrary pool and account/subaccount administration remain
-outside this surface. No account balance is invented.
+International sending is enabled by support after verifying account-level geo
+permission and sender/destination requirements. The customer sees the support
+link, with no provider Console controls or registration form. Sender readiness
+remains separate from bundle approval. The backend establishes service membership,
+resumes propagation failures and catches up lost inbound callbacks as described
+in [automatic setup](sms-number-setup.md). Arbitrary pool and account/subaccount
+administration remain outside this surface. No account balance is invented.
 
 Budgets/rate limits, consent storage, message redaction, document retention,
 provider funding and account restrictions need their real backend contracts

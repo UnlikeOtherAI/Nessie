@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MemberRosterPermissions, TeamMemberRecord } from '@nessie/schemas'
 
@@ -10,6 +10,8 @@ import { QueryState } from '../../shared/QueryState'
 import { SwitchRow } from '../../shared/SwitchRow'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { Select } from '../../shared/FormControls'
+import { SaveStatus } from '../../shared/SaveStatus'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   useMemberTeamAccess,
@@ -34,12 +36,15 @@ type MemberDetailsDialogProps = {
   teamId?: string
 }
 
-const sameIds = (first: string[], second: string[]) =>
-  first.length === second.length && first.every((id) => second.includes(id))
-
 const EMPTY_WORKSPACES: never[] = []
 
-/** The one row-detail flow for team role and organisation team access. */
+/**
+ * The one row-detail flow for team role and organisation team access. Each
+ * change saves as it is made — the role when it is chosen, a team when its
+ * switch is pressed — and a refusal draws the control back to what the
+ * server holds; the dialog only closes. Removing, deactivating and handing
+ * over ownership keep their confirmations.
+ */
 export const MemberDetailsDialog = ({
   member,
   onClose,
@@ -66,6 +71,7 @@ export const MemberDetailsDialog = ({
   const [initialTeamIds, setInitialTeamIds] = useState<string[]>([])
   const initializedTeamAccessKey = useRef<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const teams = teamAccess.data?.data.items ?? EMPTY_WORKSPACES
   const loadedTeamIds = useMemo(
@@ -92,11 +98,12 @@ export const MemberDetailsDialog = ({
     && (scope === 'team' || member?.orgRole !== 'owner')
     && roleOptions.length > 0
   const canChangeTeams = !teamAccess.isError && teamAccess.data?.data.permissions.changeTeamAccess === true
-  const busy = roleMutation.isPending || organizationRoleMutation.isPending || teamMutation.isPending
-    || removeMutation.isPending || activationMutation.isPending
+  // A membership change waits for its answer; a setting being saved does not hold the dialog open.
+  const busy = removeMutation.isPending || activationMutation.isPending
 
   useEffect(() => {
     setError(null)
+    setSaveError(null)
     setAction(null)
     setHandoverOpen(false)
     setRole(scope === 'team' ? member?.teamRole ?? '' : member?.orgRole ?? '')
@@ -115,28 +122,34 @@ export const MemberDetailsDialog = ({
     setTeamIds(loadedTeamIds)
   }, [loadedTeamIds, teamAccess.isSuccess, teamAccessKey])
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  // One queue for the dialog: a role and a team list pressed together are sent in turn.
+  const autosave = useAutosave<{ role?: string; teamIds?: string[] }>(async (patch) => {
     if (!member) return
-    setError(null)
-    try {
-      if (role !== currentRole && canChangeRole) {
-        const mutation = scope === 'team' ? roleMutation : organizationRoleMutation
-        await mutation.mutateAsync({ role, uoaSub: member.uoaSub })
-      }
-      if (scope === 'organization' && !sameIds(teamIds, initialTeamIds)) {
-        await teamMutation.mutateAsync({ uoaSub: member.uoaSub, teamIds })
-      }
-      onClose()
-    } catch (caught) {
-      setError(formErrorMessage(caught, t('members.details.saveFailed')))
+    if (patch.role !== undefined) {
+      const mutation = scope === 'team' ? roleMutation : organizationRoleMutation
+      await mutation.mutateAsync({ role: patch.role, uoaSub: member.uoaSub })
     }
+    if (patch.teamIds !== undefined) {
+      await teamMutation.mutateAsync({ uoaSub: member.uoaSub, teamIds: patch.teamIds })
+      setInitialTeamIds(patch.teamIds)
+    }
+  }, (patch, caught) => {
+    setSaveError(formErrorMessage(caught, t('members.details.saveFailed')))
+    if (patch.role !== undefined) setRole(currentRole ?? '')
+    if (patch.teamIds !== undefined) setTeamIds(initialTeamIds)
+  })
+
+  const chooseRole = (next: string) => {
+    setRole(next)
+    setSaveError(null)
+    if (next !== (currentRole ?? '') && canChangeRole) autosave.save({ role: next })
   }
 
   const toggleTeam = (teamId: string, checked: boolean) => {
-    setTeamIds((current) => checked
-      ? [...current, teamId]
-      : current.filter((id) => id !== teamId))
+    const next = checked ? [...teamIds, teamId] : teamIds.filter((id) => id !== teamId)
+    setTeamIds(next)
+    setSaveError(null)
+    autosave.save({ teamIds: next })
   }
 
   const name = memberDisplayName(member?.displayName, member?.email) ?? t('members.member')
@@ -156,10 +169,6 @@ export const MemberDetailsDialog = ({
       setError(formErrorMessage(caught, t('members.details.actionFailed')))
     }
   }
-  const hasRoleChange = role !== (currentRole ?? '')
-  const hasChanges = scope === 'team'
-    ? hasRoleChange
-    : hasRoleChange || !sameIds(teamIds, initialTeamIds)
 
   return (
     <>
@@ -170,16 +179,16 @@ export const MemberDetailsDialog = ({
       open={open && member !== null}
       title={name}
     >
-      <form className="space-y-4" onSubmit={(event) => void submit(event)}>
+      <div className="space-y-4">
         {scope === 'team' || member?.orgRole !== 'owner' ? (
           <div className="space-y-2">
             <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="member-role">
               {t(scope === 'team' ? 'members.details.role' : 'members.details.organizationRole')}
             </label>
             <Select
-              disabled={!canChangeRole || busy}
+              disabled={!canChangeRole}
               id="member-role"
-              onChange={(event) => setRole(event.target.value)}
+              onChange={(event) => chooseRole(event.target.value)}
               value={role}
             >
               {roleOptions.map((option) => <option key={option} value={option}>{t(`members.roles.${option}`)}</option>)}
@@ -214,7 +223,7 @@ export const MemberDetailsDialog = ({
                 <div className="px-4 py-2.5" key={team.id}>
                   <SwitchRow
                     checked={teamIds.includes(team.id)}
-                    disabled={!canChangeTeams || busy}
+                    disabled={!canChangeTeams}
                     label={team.name}
                     onChange={(checked) => toggleTeam(team.id, checked)}
                   />
@@ -238,6 +247,7 @@ export const MemberDetailsDialog = ({
           )
         ) : null}
 
+        <SaveStatus error={saveError} onRetry={autosave.retry} state={autosave.state} />
         <FormError>{error}</FormError>
         {scope === 'team' ? (
           <div className="flex flex-wrap gap-2">
@@ -262,19 +272,11 @@ export const MemberDetailsDialog = ({
             onClick={() => setHandoverOpen(true)} type="button">{t('ownership.action')}</button>
         ) : null}
         <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={busy} onClick={onClose} type="button">
-            {t('common.cancel')}
-          </button>
-          <button
-            className="admin-button admin-button-primary"
-            disabled={busy || !hasChanges || (hasRoleChange && !canChangeRole)
-              || (scope === 'organization' && !sameIds(teamIds, initialTeamIds) && !canChangeTeams)}
-            type="submit"
-          >
-            {busy ? t('common.saving') : t('members.details.saveChanges')}
+          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
+            {t('members.details.close')}
           </button>
         </FormActions>
-      </form>
+      </div>
     </Dialog>
     <OwnershipTransferDialog blocking memberId={member?.uoaSub ?? ''} name={name}
       onClose={() => setHandoverOpen(false)} onTransferred={onClose} open={open && handoverOpen} />

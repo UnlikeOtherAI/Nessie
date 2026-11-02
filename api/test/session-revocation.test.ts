@@ -21,35 +21,35 @@ const BASE = {
   team: '00000000-0000-4000-8000-000000000004',
 }
 
-test('the revocation generation survives issue and verify', () => {
-  const { token } = issueSessionToken({ ...BASE, tv: 3 }, SECRET, 60)
-  const result = verifySessionToken(token, SECRET)
+test('the revocation generation survives issue and verify', async () => {
+  const { token } = (await issueSessionToken({ ...BASE, tv: 3 }, SECRET, 60))
+  const result = (await verifySessionToken(token, SECRET))
   assert.ok(result.ok)
   assert.equal(result.claims.tv, 3)
 })
 
-test('a token minted at the current generation is accepted', () => {
-  const { token } = issueSessionToken({ ...BASE, tv: 4 }, SECRET, 60)
-  const result = verifySessionToken(token, SECRET)
+test('a token minted at the current generation is accepted', async () => {
+  const { token } = (await issueSessionToken({ ...BASE, tv: 4 }, SECRET, 60))
+  const result = (await verifySessionToken(token, SECRET))
   assert.ok(result.ok)
   assert.equal(isSessionTokenRevoked(result.claims, 4), false)
 })
 
-test('a token minted before user-wide revocation is rejected before expiry', () => {
+test('a token minted before user-wide revocation is rejected before expiry', async () => {
   // User-wide revocation bumps User.tokenVersion 0 -> 1. The access token is still
   // cryptographically valid and unexpired, which is exactly the window that
   // revoking only the refresh family left open.
-  const { token } = issueSessionToken({ ...BASE, tv: 0 }, SECRET, 3600)
-  const result = verifySessionToken(token, SECRET)
+  const { token } = (await issueSessionToken({ ...BASE, tv: 0 }, SECRET, 3600))
+  const result = (await verifySessionToken(token, SECRET))
   assert.ok(result.ok)
   assert.equal(isSessionTokenRevoked(result.claims, 1), true)
 })
 
-test('a token predating the tv claim reads as generation zero', () => {
+test('a token predating the tv claim reads as generation zero', async () => {
   // Tokens issued before this change carry no `tv`, and the column defaults to
   // 0, so existing sessions keep working until something actually revokes them.
-  const { token } = issueSessionToken(BASE, SECRET, 60)
-  const result = verifySessionToken(token, SECRET)
+  const { token } = (await issueSessionToken(BASE, SECRET, 60))
+  const result = (await verifySessionToken(token, SECRET))
   assert.ok(result.ok)
   assert.equal(result.claims.tv, undefined)
   assert.equal(isSessionTokenRevoked(result.claims, 0), false)

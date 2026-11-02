@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { smsCountryName, smsNumberListed } from '../../facades/sms/display'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/shared/DataTable'
 import { TabBar } from '../../components/primitives/TabBar'
@@ -8,18 +9,20 @@ import { useSmsDirectory, useSmsStatus } from '../../facades/sms/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
+import { NumberScopePill } from '../../components/features/sms/NumberScopePill'
 import { ApplicationRowMenu } from '../../components/features/sms/ApplicationCancellation'
+import { TeamCallUsage } from '../../components/features/voice/TeamCallUsage'
 import { useEffect } from 'react'
 import { useConsumedIntents } from '../../navigation/intent'
 import { parseUoaRecurringAddonReturn, UOA_BILLING_CHECKOUT_RETURN_PARAMETER } from '../../facades/billing/checkout-return'
 import { smsHeldPaymentPath } from '../../facades/sms/payment-return'
 
-const tabs = ['numbers', 'applications'] as const
+const tabs = ['numbers', 'applications', 'calls'] as const
 const checkoutIntent = [UOA_BILLING_CHECKOUT_RETURN_PARAMETER] as const
 
 export const SmsNumbersPage = () => {
   const { t, i18n } = useTranslation('sms')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const directory = useSmsDirectory()
   const status = useSmsStatus()
   const [tab, setTab] = useTabParam('tab', tabs, 'numbers')
@@ -49,24 +52,25 @@ export const SmsNumbersPage = () => {
         rowActionLabel={(row) => row.name}
         onRowClick={(row) => void navigate('/admin/phone-numbers/' + row.id)} columns={[
           { key: 'number', header: t('number'), render: (row) => <div className="font-medium"><span>{row.name}</span>
-            <p className="font-normal text-xs text-[color:var(--tx2)]">{row.number} · {smsCountryName(row.country, i18n.resolvedLanguage)}</p>
+            <div className="mt-1"><NumberScopePill number={row} /></div>
+            <p className="font-normal text-xs text-[color:var(--tx2)]">{row.name !== row.number ? row.number + ' · ' : ''}
+              {smsCountryName(row.country, i18n.resolvedLanguage)}</p>
             <p className="font-normal text-xs">{row.businessName}</p>
             <div className="grid gap-2 sm:hidden"><p className="font-normal">{t('team')}: {row.teamName ?? t('unassigned')}</p>
               <div><SmsStatus status={row.status} /></div></div></div> },
           { key: 'team', header: t('team'), secondary: true, width: '9rem', render: (row) => <div className="grid gap-2">
             {row.teamName ?? t('unassigned')}<div><SmsStatus status={row.status} /></div></div> },
         ]} />
-      : <DataTable label={t('applications')} layout="fixed" expandable={false} rowKey={(row) => row.id}
+      : tab === 'applications' ? <DataTable label={t('applications')} layout="fixed" expandable={false} rowKey={(row) => row.id}
         rows={directory.data?.applications ?? []} empty={t('noApplications')}
         rowActionLabel={() => t('application')}
         onRowClick={(row) => void navigate('/admin/phone-numbers/applications/' + row.id)} columns={[
           { key: 'country', header: t('numberCountry'), render: (row) => <div>{smsCountryName(row.country, i18n.resolvedLanguage)}
-            <p className="text-xs text-[color:var(--tx2)]">{t('mobileSms')}</p>
             <p className="text-xs">{directory.data?.businesses.find((business) => business.id === row.businessId)?.name
               || t('businessDetailsNeeded')}</p></div> },
           { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
           { key: 'actions', header: t('applicationActions'), headerSrOnly: true, compact: true, width: '3rem',
             render: (row) => <ApplicationRowMenu application={row} /> },
-        ]} />}</SmsQuery>}</SmsAvailability>}
+        ]} /> : <TeamCallUsage />}</SmsQuery>}</SmsAvailability>}
   </SmsPage>
 }

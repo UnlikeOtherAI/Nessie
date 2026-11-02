@@ -157,8 +157,25 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   assert.equal(renamed.status, 200, JSON.stringify(renamed.body))
   assert.ok((await listIds('/api/triggers')).includes(manualId), 'the author finds it in Automations')
 
+  const deliveryIds = Array.from({ length: 13 }, () => randomUUID()).sort().reverse()
+  await prisma.agentTriggerDelivery.createMany({ data: deliveryIds.map((id) => ({
+    id, triggerId: manualId, payload: {}, source: 'manual', createdAt: new Date('2026-10-13T09:00:00Z'),
+  })) })
+  const deliveryPage = await app.inject({ method: 'GET', url: `/api/triggers/${manualId}/history?limit=10` })
+  assert.equal(deliveryPage.statusCode, 200)
+  const firstHistory = deliveryPage.json()
+  assert.equal(firstHistory.meta.total, 13)
+  assert.deepEqual(firstHistory.data.map((row: { id: string }) => row.id), deliveryIds.slice(0, 10))
+  const historyUrl = `/api/triggers/${manualId}/history?limit=10&cursor=${encodeURIComponent(firstHistory.meta.nextCursor)}`
+  const older = await app.inject({ method: 'GET', url: historyUrl })
+  assert.deepEqual(older.json().data.map((row: { id: string }) => row.id), deliveryIds.slice(10))
+  for (const limit of ['0', '101', '10junk', '1.5']) {
+    assert.equal((await app.inject({ method: 'GET', url: `/api/triggers/${manualId}/history?limit=${limit}` })).statusCode, 400)
+  }
+
   // Another owner: none of it is theirs to see or change.
   actorId = colleague!.id
+  assert.equal((await app.inject({ method: 'GET', url: historyUrl })).statusCode, 404, 'private older pages stay author-only')
   assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [], 'their own PA list is theirs alone')
   const automations = await listIds('/api/triggers')
   assert.ok(!automations.includes(manualId) && !automations.includes(webhookId), 'nor in Automations')
@@ -175,6 +192,7 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   // the first team's conversation is not a target from it.
   actorId = ondrej!.id
   teamId = otherTeam.id
+  assert.equal((await app.inject({ method: 'GET', url: historyUrl })).statusCode, 404, 'older pages cannot cross teams')
   assert.deepEqual(await listIds(`/api/agents/${paId}/triggers`), [], 'not listed in the other team')
   const otherAutomations = await listIds('/api/triggers')
   assert.ok(!otherAutomations.includes(manualId) && !otherAutomations.includes(webhookId), 'nor in its Automations')

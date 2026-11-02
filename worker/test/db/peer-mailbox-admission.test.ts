@@ -6,6 +6,7 @@ import {
   attributionFromActorContext,
   createLedgerIdentityService,
   LedgerIdentityError,
+  type UoaAssuranceResolver,
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
 
@@ -27,7 +28,7 @@ const ledgerPrivateKey = crypto.generateKeyPairSync('rsa', {
   modulusLength: 2048,
 }).privateKey.export({ format: 'pem', type: 'pkcs8' }).toString()
 
-const delegationToken = (tokenVersion = 7) =>
+const delegationToken = (tokenVersion = 3) =>
   `header.${Buffer.from(JSON.stringify({ exp: 2_000_000_300, tv: tokenVersion })).toString('base64url')}.signature`
 
 const ledgerService = (input: {
@@ -42,6 +43,9 @@ const ledgerService = (input: {
     }
   }) => void
   onTeamLookup?: (where: { id: string }) => void
+  externalOrganizationId: string
+  externalTeamId: string
+  assuranceResolver?: UoaAssuranceResolver
 }) => createLedgerIdentityService({
   prisma: {
     $queryRaw: input.prisma.$queryRaw.bind(input.prisma),
@@ -60,7 +64,7 @@ const ledgerService = (input: {
     team: {
       findFirst: async ({ where }: { where: { id: string } }) => {
         input.onTeamLookup?.(where)
-        return { externalOrgId: 'uoa-org', externalTeamId: 'uoa-team' }
+        return { externalOrgId: input.externalOrganizationId, externalTeamId: input.externalTeamId }
       },
     },
   } as never,
@@ -71,7 +75,8 @@ const ledgerService = (input: {
     kid: 'mailbox-test',
     ledgerAudience: 'https://ledger.unlikeotherai.com',
     privateKeyPem: ledgerPrivateKey,
-    sourceDomain: 'api.nessie.works',
+    sourceDomain: 'nessie.test',
+    assuranceResolver: input.assuranceResolver,
   },
   fetchImpl: (async () => {
     input.onExchange?.()
@@ -101,9 +106,9 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
     sourceBasis,
     disclosureSources,
     undefined,
-    peerIdentity('requester-one'),
+    peerIdentity(seed, 'requester-one'),
   )
-  await dispatchSeededMail(prisma, mail)
+  await dispatchSeededMail(prisma, mail, seed)
 
   const rows = await prisma.$queryRaw<{ payload: { actorContext: { actionContext: { correlationId?: string; effectiveUserId?: string; purpose?: string; uoaIdentity?: unknown }; tenant: { projectId?: string; teamId?: string } }; runId: string } }[]>`
     SELECT payload FROM queue_jobs WHERE idempotency_key = ${`mailbox:${mail.id}`}
@@ -112,7 +117,7 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
   assert.equal(rows[0]?.payload.actorContext.actionContext.purpose, 'agent.peer_delegation')
   assert.equal(rows[0]?.payload.actorContext.actionContext.correlationId, '2')
   assert.equal(rows[0]?.payload.actorContext.actionContext.effectiveUserId, seed.requesterId)
-  assert.deepEqual(rows[0]?.payload.actorContext.actionContext.uoaIdentity, peerIdentity('requester-one'))
+  assert.deepEqual(rows[0]?.payload.actorContext.actionContext.uoaIdentity, peerIdentity(seed, 'requester-one'))
   assert.equal(rows[0]?.payload.actorContext.tenant.projectId, seed.projectId)
   assert.equal(rows[0]?.payload.actorContext.tenant.teamId, seed.teamId)
 
@@ -129,7 +134,9 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
   let linkedTeamId: string | undefined
   const valid = ledgerService({
     prisma,
-    link: { status: 'linked', uoaSub: 'requester-one', uoaTokenVersion: 7 },
+    assuranceResolver: seed.authority.resolver,
+    link: { status: 'linked', uoaSub: peerIdentity(seed, 'requester-one').subject, uoaTokenVersion: 3 },
+    externalOrganizationId: seed.externalOrganizationId, externalTeamId: seed.externalTeamId,
     onExchange: () => { exchanges += 1 },
     onLinkLookup: (where) => { linkedUserId = where.organizationId_userId_productSlug.userId },
     onTeamLookup: (where) => { linkedTeamId = where.id },
@@ -149,10 +156,11 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
   )
   for (const link of [
     null,
-    { status: 'linked', uoaSub: 'requester-one', uoaTokenVersion: 8 },
-    { status: 'revoked', uoaSub: 'requester-one', uoaTokenVersion: 7 },
+    { status: 'linked', uoaSub: peerIdentity(seed, 'requester-one').subject, uoaTokenVersion: 4 },
+    { status: 'revoked', uoaSub: peerIdentity(seed, 'requester-one').subject, uoaTokenVersion: 3 },
   ]) {
-    const rejected = ledgerService({ prisma, link })
+    const rejected = ledgerService({ prisma, link,
+      externalOrganizationId: seed.externalOrganizationId, externalTeamId: seed.externalTeamId })
     await assert.rejects(
       rejected.requestHeaders(attribution, { requireUoaIdentity: true }),
       (error: unknown) => error instanceof LedgerIdentityError

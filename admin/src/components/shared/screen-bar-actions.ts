@@ -1,5 +1,6 @@
 import type { ScreenBar, ScreenBarItem, ScreenBarMenuEntry } from '@nessie/screen-bar'
 import { openExternalUrl } from '../../lib/open-external-url'
+import { appDocumentPath } from '../../lib/team-path'
 import type { PublishedBar } from '../../navigation/screen-bar'
 import type { PageHeaderAction, PageHeaderMenuItem } from './page-header-action-types'
 
@@ -26,7 +27,7 @@ type Navigate = (href: string) => void
 const followLink = (href: string, target: string | undefined, navigate: Navigate): void => {
   if (!externalHref(href, target)) { navigate(href); return }
   void openExternalUrl(href).then((dispatch) => {
-    if (dispatch === 'browser') window.open(href, target ?? '_self', 'noopener')
+    if (dispatch === 'browser') window.open(appDocumentPath(href), target ?? '_self', 'noopener')
   })
 }
 
@@ -82,7 +83,8 @@ export const toPublishedBar = (
   )
   return {
     bar: { title: props.title, subtitle: props.subtitle ?? null, leading: props.leading,
-      items: [...actions.map(toItem), ...shell.items] },
+      items: [...actions.filter((action) => !action.trailing).map(toItem),
+        ...shell.items, ...actions.filter((action) => action.trailing).map(toItem)] },
     onBack: props.onBack,
     handlers: Object.fromEntries([
       ...Object.entries(shell.handlers), ...actions.map((action) => [action.id, performFor(action, props.navigate)]),
@@ -94,7 +96,7 @@ export const toPublishedBar = (
 export const pageHeaderPresentation = (actions: PageHeaderAction[] = []) => ({
   customActions: actions.filter((action): action is Extract<PageHeaderAction, { kind: 'custom' }> => action.kind === 'custom'),
   presentation: Object.fromEntries(actions.map((action, order) => [action.id, {
-    compact: action.compact, fixedWidth: action.fixedWidth,
+    buttonRef: action.buttonRef, compact: action.compact, trailing: action.trailing, fixedWidth: action.fixedWidth,
     menuStyle: action.kind === 'menu' ? action.menuStyle : undefined, order,
   }])),
 })

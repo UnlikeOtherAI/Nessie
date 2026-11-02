@@ -1,6 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { appRoutePath } from '../../../lib/team-path'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useNews } from '../../../facades/announcements/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -12,7 +14,7 @@ export const NewsNotificationBridge = () => {
   const news = useNews().data
   const { me } = useAuthSession()
   const { pathname } = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const latestSeen = useRef<string | null>(null)
   const accountId = useRef<string | null>(null)
@@ -33,7 +35,7 @@ export const NewsNotificationBridge = () => {
         title: t('notificationTitle'),
         body: newest?.title ?? t('notificationFallback'),
         onOpen: () => navigate('/news', {
-          state: { returnTo: `${window.location.pathname}${window.location.search}${window.location.hash}` },
+          state: { returnTo: appRoutePath(`${window.location.pathname}${window.location.search}${window.location.hash}`) },
         }),
       })
     }

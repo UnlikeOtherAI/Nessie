@@ -76,7 +76,33 @@ signed-in account's teams in one list.
   it: the web push service worker renders pushes only for the active user, and
   the native shell re-registers its device for the account it switched to. A
   team host (`<team>.<org>.<base>`) switches teams within the current account;
-  opening another account's team host does not switch accounts yet.
+  opening a bare team host does not choose another account. Homepage team links
+  carry the exact account selection through the canonical entry before opening
+  the tenant, including when neither origin has stored account selection.
+  An explicit browser team switch and a canonical sign-in return carry the
+  chosen sign-in to a new origin through a 60-second server-issued fragment
+  proof. Redemption requires that exact sign-in's existing HttpOnly API cookie
+  and live refresh family; it never selects an account by directory order or
+  an unsigned URL slot. A failed proof leaves destination content signed out
+  and prevents restoration of an unrelated account previously stored there.
+  See [team hostnames](../standards/team-hosts.md#the-selected-sign-in-follows-a-browser-across-origins).
+- **Retrying a team authorization** after refusal or cancellation requires
+  another explicit action. The browser remembers only the provider and exact
+  organization/team in `sessionStorage`, separately from the pending PKCE
+  record. A later attempt for that same provider and target sends
+  `prompt=select_account`, allowing the person to leave a wrong provider account.
+  This changes provider presentation only: the original source bearer, cookie
+  slot, expected subject and exact team checks still govern admission. A
+  successful matching authorization clears the retry marker; an unrelated
+  target or provider does not inherit it. A stale or mismatched callback cannot
+  write it. Cancellation preserves the source session and does not relaunch
+  authorization, including after reload.
+- **Opening a selected team** uses the existing “Opening your team…” status
+  through canonical entry, targeted provider completion and the incoming tenant
+  handoff. The app stays unmounted until admission finishes. A known incoming
+  handoff hides Sign in while it is active; the existing 30-second timeout still
+  offers recovery. Ordinary sign-in without a team return retains its completion
+  screen.
 - **Another tab's session change invalidates this tab's content immediately.**
   The bearer in browser storage signals that a sign-in, account or team changed;
   it is not a team grant. The receiving tab stops old-team reads and hides its

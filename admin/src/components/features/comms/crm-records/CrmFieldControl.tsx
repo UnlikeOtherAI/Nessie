@@ -1,7 +1,10 @@
+import { LifecycleStageSelect } from './LifecycleStageSelect'
+import type { CrmObject } from '@nessie/schemas'
 import { useId, type ReactNode } from 'react'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import {
   clientJsonForm,
+  isLifecycleField,
   type ClientOpeningHours,
   ClientRecordReferenceSchema,
   type CrmField,
@@ -34,8 +37,15 @@ const StructuredField = ({
   children: ReactNode
 }) => {
   const id = useId()
+  const describedBy = [error ? `${id}-error` : null, help ? `${id}-help` : null]
+    .filter(Boolean)
+    .join(' ')
   return (
-    <fieldset className="grid min-w-0 gap-2">
+    <fieldset
+      aria-describedby={describedBy || undefined}
+      aria-invalid={Boolean(error)}
+      className="grid min-w-0 gap-2"
+    >
       <legend className="mb-2">
         <SectionLabel as="span" size="sm">
           {label}
@@ -43,7 +53,11 @@ const StructuredField = ({
         </SectionLabel>
       </legend>
       {children}
-      {help ? <p className="text-xs text-[color:var(--tx3)]">{help}</p> : null}
+      {help ? (
+        <p className="text-xs text-[color:var(--tx3)]" id={`${id}-help`}>
+          {help}
+        </p>
+      ) : null}
       {renderFieldError(id, error)}
     </fieldset>
   )
@@ -80,7 +94,7 @@ export const CrmFieldControl = ({
   disabled?: boolean
   error?: string
   redacted?: boolean
-  scope?: CrmScope
+  scope?: CrmScope & Partial<CrmObject>
   pickerId?: string
   openPicker?: string | null
   onOpenPicker?: (id: string | null) => void
@@ -89,7 +103,7 @@ export const CrmFieldControl = ({
   const readOnly = field.readOnly || redacted
   const json = field.type === 'json' ? clientJsonForm(field.config?.schema) : null
   const text = displayValue(value)
-  const label = usesTemplateLabel(field) ? t(`fieldNames.${field.key}`, { defaultValue: field.label }) : field.label
+  const label = isLifecycleField(field.key) ? t('lifecycle.label') : usesTemplateLabel(field) ? t(`fieldNames.${field.key}`, { defaultValue: field.label }) : field.label
   const help = readOnly
     ? (redacted ? undefined : t('fields.readOnly'))
     : field.description || (FIELD_HELP_KEYS.has(field.key) ? t(`fieldHelp.${field.key}`) : undefined)
@@ -235,6 +249,9 @@ export const CrmFieldControl = ({
       <option value="true">{t('fields.yes')}</option>
       <option value="false">{t('fields.no')}</option>
     </Select>
+  ) : field.type === 'select' && !field.multiple && isLifecycleField(field.key) ? (
+    <LifecycleStageSelect disabled={disabled} emptyLabel={t('fields.emptyValue')} onChange={(next) => onChange(next || null)}
+      options={field.options} schema={scope?.fields ? scope as CrmObject : undefined} value={text} />
   ) : field.type === 'select' ? (
     <Select
       disabled={disabled}

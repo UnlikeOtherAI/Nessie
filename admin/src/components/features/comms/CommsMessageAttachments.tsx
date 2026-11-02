@@ -1,12 +1,13 @@
-import { useState } from 'react'
-import { Download, File, FileArchive, FileAudio, FileImage, FileText, FileVideo, Play } from 'lucide-react'
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
+import { useEffect, useRef, useState } from 'react'
+import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointProvider, CommsMessage, CommsMessageAttachment } from '@nessie/schemas'
 
 import { Pill } from '../../primitives/Pill'
-import { canViewAttachment, type ViewableAttachment } from '../../shared/AttachmentViewer'
-import { downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
-import { formatBytes } from '../../../lib/upload-xhr'
+import type { ViewableAttachment } from '../../shared/AttachmentViewer'
+import { AttachmentFileButton } from '../../shared/AttachmentFileButton'
+import { useAuthedObjectUrlFromPath, useAuthedObjectUrlStateFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useCommsAttachmentActions } from './comms-attachment-actions'
 import { isMetaProvider, providerName } from './provider-names'
@@ -25,15 +26,6 @@ const isPicture = (file: StoredFile): boolean =>
 const viewable = (file: StoredFile): ViewableAttachment => ({
   id: file.id, filename: file.name, mime: file.contentType,
 })
-
-const FileGlyph = ({ contentType }: { contentType: string }) => {
-  const Glyph = contentType.startsWith('image/') ? FileImage
-    : contentType.startsWith('video/') ? FileVideo
-      : contentType.startsWith('audio/') ? FileAudio
-        : contentType === 'application/pdf' || contentType.startsWith('text/') ? FileText
-          : /zip|compressed|tar|rar|7z/.test(contentType) ? FileArchive : File
-  return <Glyph aria-hidden="true" className="h-5 w-5 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
-}
 
 /** One picture: the preview, never the original, opening the full-size viewer. */
 const Picture = ({ file, single }: { file: StoredFile; single: boolean }) => {
@@ -75,13 +67,29 @@ const Video = ({ file }: { file: StoredFile }) => {
   const { t } = useTranslation('comms')
   const { token } = useAuthSession()
   const [playing, setPlaying] = useState(false)
+  const [keepAlive, setKeepAlive] = useState(false)
+  const startRequested = useRef(false)
   const poster = useAuthedObjectUrlFromPath(file.thumbnailUrl, token)
-  const source = useAuthedObjectUrlFromPath(playing ? file.downloadUrl : null, token)
+  const sourceState = useAuthedObjectUrlStateFromPath(playing ? file.downloadUrl : null, token)
+  const source = sourceState.url
+  useTranscriptRowRetention(keepAlive)
+  useEffect(() => {
+    if (sourceState.error) { setKeepAlive(false); setPlaying(false) }
+  }, [sourceState.error])
   if (playing && source) {
     return (
       <video
         aria-label={file.name}
         autoPlay
+        onCanPlay={(event) => {
+          if (!startRequested.current) return
+          startRequested.current = false
+          void event.currentTarget.play().catch(() => setKeepAlive(false))
+        }}
+        onPlay={() => setKeepAlive(true)}
+        onPause={() => setKeepAlive(false)}
+        onEnded={() => setKeepAlive(false)}
+        onError={() => { setKeepAlive(false); setPlaying(false) }}
         className="block max-h-80 w-full max-w-[min(320px,100%)] rounded-xl bg-black"
         controls
         data-testid="comms-attachment-video"
@@ -96,7 +104,7 @@ const Video = ({ file }: { file: StoredFile }) => {
       className="relative flex h-40 w-full max-w-[min(320px,100%)] items-center justify-center overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--overlay-weak)]"
       data-testid="comms-attachment-video"
       disabled={playing}
-      onClick={() => setPlaying(true)}
+      onClick={() => { startRequested.current = true; setKeepAlive(true); setPlaying(true) }}
       type="button"
     >
       {poster ? <img alt="" className="absolute inset-0 h-full w-full object-cover" src={poster} /> : null}
@@ -117,47 +125,14 @@ const Audio = ({ file }: { file: StoredFile }) => {
   ) : <span className="block h-[54px] w-full max-w-[min(320px,100%)] rounded-full bg-[color:var(--overlay-weak)]" />
 }
 
-/** Any other file: what it is, its name and size, and Download; a PDF also opens in the viewer. */
+/** Other received files share the same tappable pill and viewer as chat and mail. */
 const FileCard = ({ file }: { file: StoredFile }) => {
-  const { t } = useTranslation('comms')
-  const { token } = useAuthSession()
   const actions = useCommsAttachmentActions()
-  const [downloading, setDownloading] = useState(false)
-  const openable = canViewAttachment(viewable(file))
-  const download = () => {
-    setDownloading(true)
-    void downloadAuthedPath(file.downloadUrl, file.name, token)
-      .catch(() => undefined)
-      .finally(() => setDownloading(false))
-  }
   return (
-    <div
-      className="flex w-full max-w-[min(320px,100%)] items-center gap-2.5 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] px-3 py-2"
-      data-testid="comms-attachment-file"
-    >
-      <FileGlyph contentType={file.contentType} />
-      {/* No width of its own, so a long name never widens the bubble it sits in; it truncates. */}
-      <div className="w-0 min-w-0 flex-1">
-        {openable ? (
-          <button className="block max-w-full truncate text-left text-sm font-medium text-[color:var(--tx)] hover:underline"
-            onClick={() => actions?.open(viewable(file))} title={file.name} type="button">
-            {file.name}
-          </button>
-        ) : <span className="block truncate text-sm font-medium text-[color:var(--tx)]" title={file.name}>{file.name}</span>}
-        <span className="block text-xs text-[color:var(--tx3)]">
-          {file.sizeBytes ? formatBytes(Number(file.sizeBytes)) : null}
-        </span>
-      </div>
-      <button
-        aria-label={t('attachments.downloadNamed', { name: file.name })}
-        className="comms-icon-button shrink-0"
-        disabled={downloading}
-        onClick={download}
-        title={t('attachments.download')}
-        type="button"
-      >
-        <Download aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-      </button>
+    <div className="w-full max-w-[min(320px,100%)]" data-testid="comms-attachment-file">
+      <AttachmentFileButton attachment={{ ...viewable(file), downloadPath: file.downloadUrl }}
+        onOpen={(attachment) => actions?.open(attachment)}
+        sizeBytes={file.sizeBytes ? Number(file.sizeBytes) : undefined} />
     </div>
   )
 }
@@ -166,28 +141,33 @@ const FileCard = ({ file }: { file: StoredFile }) => {
  * What a message carried, as the reader takes it in (docs/plans/2026-09-28-comms/
  * inbox.md §4): pictures as previews — several in a small grid — that open
  * full size, videos and voice messages that play in place, and any other file
- * as a card to download. Something Nessie holds no file for keeps its name; a
+ * as a card opening the shared viewer. Something Nessie holds no file for keeps its name; a
  * download still on its way says so, and one given up on offers Try again to
  * a person who manages the channel.
  */
 export const CommsMessageAttachments = ({ message, provider }: {
-  message: CommsMessage
-  provider: CommsEndpointProvider
+  message: CommsMessage; provider: CommsEndpointProvider
+}) => <CommsAttachments attachments={message.attachments} messageId={message.id}
+  provider={provider} spaced={Boolean(message.body)} />
+
+/** The same file renderer also presents an authorized frozen email selection. */
+export const CommsAttachments = ({ attachments, messageId, provider, spaced = false }: {
+  attachments: CommsMessageAttachment[]; messageId?: string; provider: CommsEndpointProvider; spaced?: boolean
 }) => {
   const { t } = useTranslation('comms')
   const actions = useCommsAttachmentActions()
-  if (message.attachments.length === 0) return null
-  const files = message.attachments.filter(isStored)
+  if (attachments.length === 0) return null
+  const files = attachments.filter(isStored)
   const pictures = files.filter(isPicture)
   const videos = files.filter((file) => !isPicture(file) && file.contentType.startsWith('video/'))
   const audio = files.filter((file) => !isPicture(file) && file.contentType.startsWith('audio/'))
   const others = files.filter((file) => !pictures.includes(file) && !videos.includes(file) && !audio.includes(file))
-  const labels = message.attachments.filter((attachment) => !isStored(attachment))
+  const labels = attachments.filter((attachment) => !isStored(attachment))
   const fetching = labels.some((label) => label.fetch === 'pending')
   const failed = labels.some((label) => label.fetch === 'failed')
   const nothingToFetch = labels.length > 0 && !fetching && !failed
   return (
-    <div className={`flex w-full min-w-0 flex-col gap-2 ${message.body ? 'mt-2' : ''}`} data-testid="comms-attachments">
+    <div className={`flex w-full min-w-0 flex-col gap-2 ${spaced ? 'mt-2' : ''}`} data-testid="comms-attachments">
       {pictures.length === 1 ? <Picture file={pictures[0]!} single /> : null}
       {pictures.length > 1 ? (
         // Fixed-width tracks, not fractions: a picture's own size never widens the bubble.
@@ -208,11 +188,11 @@ export const CommsMessageAttachments = ({ message, provider }: {
           ))}
           {fetching ? <span className="text-xs text-[color:var(--tx3)]">{t('attachments.fetching')}</span> : null}
           {failed ? <span className="text-xs text-[color:var(--tx3)]">{t('attachments.failed')}</span> : null}
-          {failed && actions?.retry ? (
+          {failed && actions?.retry && messageId ? (
             <button
               className="comms-text-button"
-              disabled={actions.retrying === message.id}
-              onClick={() => actions.retry?.(message.id)}
+              disabled={actions.retrying === messageId}
+              onClick={() => actions.retry?.(messageId)}
               type="button"
             >
               {t('attachments.retry')}

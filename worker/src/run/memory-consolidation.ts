@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   type AgentPreferenceWrite,
   consolidateRunMemories,
@@ -100,13 +100,22 @@ export const executeRunMemoryConsolidationJob = async (
   payload: unknown,
 ): Promise<void> => {
   const parsed = parseAndVerifyMemoryConsolidationJobPayload(payload)
+  const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: parsed.source.threadId,
+    thread: { channel: { organizationId: parsed.source.organizationId } },
+    personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
+  if (capturedPersonalHistory) return
+  const sourceRun = await deps.prisma.run.findFirst({ where: { id: parsed.runId,
+    thread: { channel: { organizationId: parsed.source.organizationId } } },
+    select: { personalInferenceSnapshot: true } })
+  // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
+  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) return
   // Jev first: a run whose conversation holds nothing durable skips the call.
   const extractCandidates = gateCandidateExtraction(
     deps.captureConfig.decisionClient,
     parsed.origin,
     deps.candidateExtractor ?? createMemoryCandidateExtractor(
       { ledgerIdentity: deps.ledgerIdentity, prisma: deps.prisma },
-      { origin: parsed.origin },
+      { origin: parsed.origin, sourceRunId: parsed.runId },
     ),
   )
   // Admission to the memory service: only for an agent whose memory is on

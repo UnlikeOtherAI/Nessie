@@ -1,0 +1,11 @@
+
+> @nessie/admin@0.0.0 test:e2e:channel-menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\channel-history-load\admin
+> node e2e/channel-menu-loading/run.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 1714 ms
+
+[admin]   ➜  Local:   http://localhost:5845/
+  ➜  Network: http://192.168.1.165:5845/
+  ➜  Network: http://192.168.56.1:5845/
+  ➜  Network: http://172.28.0.1:5845/

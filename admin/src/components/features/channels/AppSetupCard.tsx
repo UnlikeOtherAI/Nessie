@@ -1,3 +1,4 @@
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import { AppSetupCardSchema, isAppConnectionFailureCode, type AppSetupCardPresenter } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -13,6 +14,8 @@ import {
 import { createAppConnectAuthorizationLauncher } from '../../../facades/apps/connect-hooks'
 import { AppIcon } from '../apps/AppIcon'
 import { Pill, type PillTone } from '../../primitives/Pill'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 import {
   AppSetupFailureNote,
   AppSetupOwnAppForm,
@@ -135,7 +138,10 @@ export const AppSetupCardView = ({
   unavailable: boolean
 }) => {
   const { t } = useTranslation('channels')
+  const { t: commonT } = useTranslation('common')
   const [secret, setSecret] = useState('')
+  const [secretError, setSecretError] = useState('')
+  useTranscriptRowRetention(Boolean(secret) || Boolean(actionPending))
   if (!requestId) return null
   if (unavailable) {
     return (
@@ -242,15 +248,16 @@ export const AppSetupCardView = ({
         </button>
       ) : null}
       {card.status === 'needs_secret' && onSecret ? (
-        <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => {
-          event.preventDefault(); event.stopPropagation(); const value = secret; setSecret(''); onSecret(value)
+        <form className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]" noValidate onSubmit={(event) => {
+          event.preventDefault(); event.stopPropagation()
+          if (!secret.trim()) { setSecretError(commonT('required')); return }
+          setSecretError(''); const value = secret; setSecret(''); onSecret(value)
         }}>
-          <label className="min-w-0 flex-1 text-sm text-[color:var(--tx2)]">
-            {t('child.appSetup.apiKey')}
-            <input type="password" autoComplete="off" className="admin-input mt-1 w-full" value={secret}
-              onChange={(event) => setSecret(event.target.value)} disabled={actionPending} required />
-          </label>
-          <button type="submit" className="admin-button admin-button-primary self-end" disabled={actionPending || !secret.trim()}>
+          <FormField className="min-w-0" error={secretError} label={t('child.appSetup.apiKey')} required>
+            <Input type="password" autoComplete="off" value={secret}
+              onChange={(event) => { setSecretError(''); setSecret(event.target.value) }} disabled={actionPending} required />
+          </FormField>
+          <button type="submit" className="admin-button admin-button-primary self-end" disabled={actionPending}>
             {t('child.appSetup.saveKey')}
           </button>
         </form>

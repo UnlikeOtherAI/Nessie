@@ -20,7 +20,7 @@ const Notice = ({ children }: { children: ReactNode }) => (
 /**
  * The Lifecycle row: customers per stage from the team's CRM, in the CRM's
  * own order, or the one doorway that makes the row possible. Each stage tile
- * opens that stage's records in Contacts (contact-identities/surfaces.md §2).
+ * opens that stage's people in Contacts (docs/plans/2026-10-16-clients-people-list.md §1).
  */
 export const LifecycleSection = ({
   canConfigureCrm, lifecycle, onTeam, single, teams,
@@ -65,7 +65,7 @@ export const LifecycleSection = ({
                   <Link
                     className="admin-card min-w-[150px] p-3 hover:bg-[color:var(--overlay-weak)]"
                     key={stage.key}
-                    to={`/comms/customers?${new URLSearchParams({ view: 'all', stage: stage.key, team: data.teamId })}`}
+                    to={`/comms/customers?${new URLSearchParams({ view: 'people', stage: stage.key, team: data.teamId })}`}
                   >
                     <div className="truncate text-[13px] font-semibold text-[color:var(--tx)]" title={stage.label}>
                       {stage.label}

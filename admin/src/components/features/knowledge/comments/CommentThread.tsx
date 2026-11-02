@@ -49,16 +49,33 @@ const CommentRow = ({
       aria-label={t('commentByActions', { name: author.displayName })}
       className="admin-comment-row admin-msg-row relative"
       data-actions-open={open}
+      data-nessie-site-agent-context-only={editing ? undefined : ''}
+      data-nessie-site-agent-gestures={editing ? undefined : 'context'}
+      onContextMenu={(event) => {
+        if (editing) return
+        if ((event.target as Element).closest(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )) return
+        event.preventDefault()
+        event.stopPropagation()
+        setOpen(true)
+      }}
       onKeyDown={(event) => {
+        if (editing) return
         // Keyboard parity with the touch toggle makes the action bar reachable
         // without turning an ordinary fine-pointer click into sticky state.
         // Only respond when the row itself is focused, never a child control.
-        if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
+        const context = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+        if ((context || event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
           event.preventDefault()
-          setOpen((value) => !value)
+          setOpen((value) => context || !value)
         }
       }}
       onPointerDown={(event) => {
+        if (editing) return
+        if ((event.target as Element).closest(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )) return
         if (event.pointerType !== 'mouse') setOpen((value) => !value)
       }}
       role="group"
@@ -104,19 +121,19 @@ const CommentRow = ({
         ) : (
           <p className="whitespace-pre-wrap text-sm text-[color:var(--tx)]">{annotation.body}</p>
         )}
-        <CommentActions
+        {!editing ? <CommentActions
           canModify={isOwn}
           canResolve={canResolve}
           currentUserId={currentUserId}
           onDelete={() => actions.remove(annotation.id)}
-          onEdit={() => setEditing(true)}
+          onEdit={() => { setOpen(false); setEditing(true) }}
           onReply={onReply}
           onResolveToggle={() => actions.setState(annotation.id, resolved ? 'open' : 'resolved')}
           onToggleReaction={(emoji) => actions.toggleReaction(annotation.id, emoji)}
           reactions={annotation.reactions}
           resolved={resolved}
           topLevel={topLevel}
-        />
+        /> : null}
       </div>
     </div>
   )

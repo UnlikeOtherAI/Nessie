@@ -1,23 +1,23 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  attachmentPath,
-  downloadAuthedPath,
-  useAuthedObjectUrlFromPath,
-  type AttachmentRecord,
-} from '../../lib/uploads'
+import { attachmentPath, downloadAuthedPath, type AttachmentRecord } from '../../lib/uploads'
+import { useAuthedObjectUrlStateFromPath } from '../../hooks/useAuthedFile'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
 import { PdfPreview } from './PdfPreview'
+import { RetryableTextFilePreview } from './TextFilePreview'
+import { QueryState } from './QueryState'
+import { attachmentPreviewKind } from './attachment-preview-kind'
+import { AttachmentSaveToDocs } from './AttachmentSaveToDocs'
 
 /**
  * Full-size view of one attachment: the ORIGINAL bytes, not the feed's
  * thumbnail. Opened by tapping a preview.
  *
  * Rendered by the feed rather than by the message row, because a modal inside a
- * row would inherit its ancestors' stacking and overflow contexts (there is no
- * portal anywhere in the admin). `useAttachmentViewer` is the seam — same shape
- * as `useThoughtProcessDialog`, which is how the reply panel gets this for free.
+ * row would inherit its ancestors' stacking and overflow contexts.
+ * `useAttachmentViewer` is the seam — same shape as `useThoughtProcessDialog`,
+ * which is how the reply panel gets this for free.
  *
  * It takes only what it shows, so a tool call's screenshot — a ref, not an
  * `AttachmentRecord` — opens in the same viewer. Opened from inside a modal (a
@@ -28,20 +28,19 @@ import { PdfPreview } from './PdfPreview'
 
 /** What the viewer needs of an attachment: which bytes, their type, a name. */
 export type ViewableAttachment = Pick<AttachmentRecord, 'filename' | 'id' | 'mime'>
+  & Partial<Pick<AttachmentRecord, 'messageId' | 'knowledgePageId'>> & {
+  /** Authorized byte route for provider-owned files that have no stored id. */
+  downloadPath?: string
+}
 
 // A blob: URL inherits the admin origin, so an uploaded text/html named "x.pdf"
 // would execute in this session if its own content-type were trusted. The type
 // is pinned instead.
 const PDF_MIME = 'application/pdf'
 
-const isViewableImage = (attachment: ViewableAttachment): boolean =>
-  attachment.mime.startsWith('image/') && attachment.mime !== 'image/svg+xml'
-
-const isViewablePdf = (attachment: ViewableAttachment): boolean => attachment.mime === PDF_MIME
-
 /** True when opening this attachment full-size shows something meaningful. */
 export const canViewAttachment = (attachment: ViewableAttachment): boolean =>
-  isViewableImage(attachment) || isViewablePdf(attachment)
+  attachmentPreviewKind(attachment) !== 'unsupported'
 
 const AttachmentViewerDialog = ({
   attachment,
@@ -64,13 +63,12 @@ const AttachmentViewerDialog = ({
     open: true,
   })
   const [downloading, setDownloading] = useState(false)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
 
-  const pdf = isViewablePdf(attachment)
-  const url = useAuthedObjectUrlFromPath(
-    attachmentPath(attachment.id),
-    token,
-    pdf ? PDF_MIME : undefined,
-  )
+  const kind = attachmentPreviewKind(attachment)
+  const text = kind === 'text'
+  const path = attachment.downloadPath ?? attachmentPath(attachment.id)
+  const [previewAttempt, setPreviewAttempt] = useState(0)
 
   // Nothing in the admin locks scroll, so the viewer does it itself: without
   // this the page behind keeps scrolling under the backdrop.
@@ -83,9 +81,14 @@ const AttachmentViewerDialog = ({
   }, [])
 
   const handleDownload = () => {
+    setDownloadError(null)
     setDownloading(true)
-    void downloadAuthedPath(attachmentPath(attachment.id), attachment.filename, token)
-      .catch(() => undefined)
+    void downloadAuthedPath(path, attachment.filename, token)
+      .catch((error: unknown) => {
+        const code = error && typeof error === 'object' && 'code' in error ? error.code : null
+        setDownloadError(code === 'unsupported' ? 'attachment.downloadUnsupported'
+          : code === 'too-large' ? 'attachment.downloadTooLarge' : 'attachment.downloadFailed')
+      })
       .finally(() => setDownloading(false))
   }
 
@@ -122,16 +125,19 @@ const AttachmentViewerDialog = ({
           role="dialog"
           tabIndex={-1}
         >
-          <header className="flex flex-shrink-0 items-center justify-between gap-4 border-b border-[var(--sep)] px-5 py-3">
+          <header className="flex flex-shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--sep)] px-3 py-2 sm:px-5">
             <h2
-              className="min-w-0 truncate text-sm font-semibold text-[var(--tx)]"
+              className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--tx)] max-sm:basis-full"
               id="attachment-viewer-title"
             >
               {attachment.filename}
             </h2>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="attachment-viewer-controls ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1">
+              {attachment.messageId && !attachment.knowledgePageId && !attachment.downloadPath
+                ? <AttachmentSaveToDocs attachmentId={attachment.id} key={attachment.id} /> : null}
               <button
-                className="admin-button admin-button-secondary"
+                aria-label={t('attachment.downloadNamed', { name: attachment.filename })}
+                className="admin-button admin-button-secondary min-h-11 min-w-11"
                 disabled={downloading}
                 onClick={handleDownload}
                 type="button"
@@ -141,7 +147,7 @@ const AttachmentViewerDialog = ({
               <button
                 aria-label={t('attachment.closePreview')}
                 className={[
-                  'flex h-8 w-8 items-center justify-center rounded text-[var(--tx3)]',
+                  'flex h-11 w-11 items-center justify-center rounded text-[var(--tx3)]',
                   'hover:bg-[var(--overlay)] hover:text-[var(--tx)]',
                 ].join(' ')}
                 onClick={close}
@@ -152,27 +158,52 @@ const AttachmentViewerDialog = ({
             </div>
           </header>
 
+          {downloadError ? <p className="px-5 py-2 text-sm text-[color:var(--danger)]" role="alert">{t(downloadError)}</p> : null}
+
           <div
-            className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[var(--scrim)] p-2"
+            className="flex min-h-0 flex-1 items-start justify-center overflow-auto bg-[var(--scrim)] p-2"
             data-testid="attachment-viewer-body"
           >
-            {!url ? (
-              <p className="p-8 text-sm text-[color:var(--tx3)]">{t('loading')}</p>
-            ) : pdf ? (
-              <div className="h-[calc(100dvh-10rem)] w-full overflow-hidden rounded bg-[var(--panel)]">
-                <PdfPreview title={attachment.filename} url={url} />
-              </div>
+            {text ? (
+              <RetryableTextFilePreview downloadPath={path} token={token}
+                render={({ text: content, truncated }) => (
+                  <div className="w-full">
+                    {truncated ? <p className="px-4 text-sm text-[color:var(--tx2)]">{t('textPreview.truncated')}</p> : null}
+                    <pre className="whitespace-pre-wrap break-words p-4 text-sm text-[color:var(--tx)]">{content}</pre>
+                  </div>
+                )} />
+            ) : kind === 'unsupported' ? (
+              <p className="px-4 py-12 text-center text-sm text-[color:var(--tx2)]">{t('attachment.previewUnsupported')}</p>
             ) : (
-              <img
-                alt={attachment.filename}
-                className="max-h-[calc(100dvh-9rem)] max-w-full object-contain"
-                src={url}
-              />
+              <MediaPreview attachment={attachment} key={`${path}:${previewAttempt}`} path={path} kind={kind}
+                retry={() => setPreviewAttempt((attempt) => attempt + 1)} token={token} />
             )}
           </div>
         </div>
       </div>
     </OverlayPortal>
+  )
+}
+
+const MediaPreview = ({ attachment, path, kind, retry, token }: {
+  attachment: ViewableAttachment; path: string; kind: string; retry: () => void; token: string | null
+}) => {
+  const { t } = useTranslation('common')
+  const source = useAuthedObjectUrlStateFromPath(path, token, kind === 'pdf' ? PDF_MIME : undefined)
+  const [imageFailed, setImageFailed] = useState(false)
+  return (
+    <QueryState errorLabel={t('textPreview.unavailable')} loadingLabel={t('textPreview.loading')}
+      query={{ isError: source.error || imageFailed, isLoading: source.loading, refetch: retry }}>
+      {() => kind === 'pdf' ? (
+        <div className="h-[calc(100dvh-7rem)] w-full sm:h-[calc(100dvh-9rem)]">
+          <PdfPreview title={attachment.filename} url={source.url!} />
+        </div>
+      ) : kind === 'audio' || kind === 'video' ? (
+        kind === 'audio' ? <audio aria-label={attachment.filename} className="my-8 w-full" controls src={source.url!} />
+          : <video aria-label={attachment.filename} className="max-h-[calc(100dvh-9rem)] max-w-full" controls src={source.url!} />
+      ) : <img alt={attachment.filename} className="max-h-[calc(100dvh-9rem)] max-w-full object-contain"
+        onError={() => setImageFailed(true)} src={source.url!} />}
+    </QueryState>
   )
 }
 

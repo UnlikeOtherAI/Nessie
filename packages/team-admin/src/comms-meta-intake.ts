@@ -7,10 +7,12 @@ import {
   type CommsStoredAttachment,
 } from '@nessie/schemas'
 import { z } from 'zod'
+import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 import { COMMS_CUSTOMER_PICTURE_REFRESH_MS, type CommsCustomerPictureClaim } from './comms-customer-picture.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
+import { resolveContactIdentity } from './comms-contact-identity.js'
 
 /*
  * Facebook and Instagram messages into Clients
@@ -90,7 +92,8 @@ const summaryOf = (entries: CommsStoredAttachment[]) =>
   entries.length === 0 ? {} : { attachmentSummary: entries }
 
 type Endpoint = {
-  id: string; organizationId: string; provider: MetaProvider; label: string
+  id: string; organizationId: string; teamId: string; externalAccountId: string
+  provider: MetaProvider; label: string
 }
 
 type CustomerProfile = {
@@ -147,10 +150,11 @@ type Stream = {
 const openStream = async (
   tx: Prisma.TransactionClient,
   endpoint: Endpoint,
-  context: { customerId: string; first: MetaInboundEvent; profile: CustomerProfile; now: Date },
+  context: { customerId: string; first: MetaInboundEvent; seenAt: Date;
+    profile: CustomerProfile; now: Date },
 ): Promise<Stream> => {
   const select = {
-    id: true, sendClaimId: true, customerDisplayName: true, customerProfileCheckedAt: true,
+    id: true, identityId: true, sendClaimId: true, customerDisplayName: true, customerProfileCheckedAt: true,
     conversations: { select: { conversationId: true }, take: 1 },
   } as const
   const existing = await tx.commsStream.findUnique({
@@ -158,6 +162,11 @@ const openStream = async (
     select,
   })
   const { profile: looked } = context
+  const label = looked.name ?? existing?.customerDisplayName ?? null
+  const facts = endpoint.provider === 'facebook'
+    ? { provider: 'facebook' as const, psid: context.customerId, profileName: label }
+    : { provider: 'instagram' as const, igsid: context.customerId, username: null, profileName: label }
+  const identity = await resolveContactIdentity(tx, endpoint, facts, context.seenAt)
   // Under the endpoint's lock: the picture check belongs to the delivery whose
   // lookup started from the stream's current stamp. A delivery that raced
   // another for the same customer finds the stamp moved and leaves it alone.
@@ -170,8 +179,9 @@ const openStream = async (
     }
     : {}
   const stream = existing
-    ? (looked.looked
-      ? await tx.commsStream.update({ where: { id: existing.id }, data: profile, select })
+    ? (looked.looked || (!existing.identityId && identity)
+      ? await tx.commsStream.update({ where: { id: existing.id },
+        data: { ...profile, ...(!existing.identityId && identity ? { identityId: identity.id } : {}) }, select })
       : existing)
     : await tx.commsStream.create({
       data: {
@@ -179,6 +189,7 @@ const openStream = async (
         externalStreamId: context.customerId,
         // A reply is addressed to the customer's scoped id, so it is the address.
         customerAddress: context.customerId,
+        identityId: identity?.id ?? null,
         subject: null,
         ...profile,
         conversations: { create: { conversation: { create: {
@@ -251,7 +262,8 @@ const importCustomer = async (
   })
   // An unsend of a message never stored has nothing to change.
   if (!known && !first) return { stored: 0, reconciled: 0 }
-  const stream = await openStream(tx, endpoint, { ...context, first: first ?? context.events[0]! })
+  const stream = await openStream(tx, endpoint, { ...context, first: first ?? context.events[0]!,
+    seenAt: new Date(context.events.at(-1)!.occurredAt) })
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
   await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${stream.conversationId}::uuid FOR UPDATE`
   const history = input.mode === 'history'
@@ -278,6 +290,7 @@ const importCustomer = async (
       })
       if (created.count === 0) continue
       stored += 1
+      if (!history) await queueCommsCrmSuggestionReview(tx, await storedId(event))
       const pending = hasPendingCommsAttachment(attachments)
       if (!history || pending) {
         const id = await storedId(event)
@@ -308,6 +321,7 @@ const importCustomer = async (
         skipDuplicates: true,
       })
       stored += created.count
+      if (created.count > 0 && !history) await queueCommsCrmSuggestionReview(tx, await storedId(event))
       if (created.count > 0 && hasPendingCommsAttachment(attachments)) {
         await queueCommsAttachmentSync(tx, {
           messageId: await storedId(event), reason: 'arrival', sources: event.attachmentUrls,
@@ -398,7 +412,8 @@ export const importCommsMetaEvents = async (
   const now = input.now ?? new Date()
   const row = await prisma.commsEndpoint.findUnique({
     where: { id: input.endpointId },
-    select: { id: true, organizationId: true, provider: true, externalAccountId: true, label: true },
+    select: { id: true, organizationId: true, teamId: true, provider: true,
+      externalAccountId: true, label: true },
   })
   if (!row || (row.provider !== 'facebook' && row.provider !== 'instagram')) {
     return { stored: 0, reconciled: 0 }

@@ -1,7 +1,11 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { sendApiError } from '../lib/api.js'
-import { clearRefreshCookie, readRefreshCookie } from '../lib/refresh-cookie.js'
+import { clearRefreshCookie, readAccountSlot, readRefreshCookie } from '../lib/refresh-cookie.js'
+import { matchesLiveTenantHandoff, verifyTenantSessionHandoff } from '../services/tenant-session-handoff.js'
+import { admitsLandingEntry, verifyLandingEntry, type LandingEntryDeps } from '../services/landing-entry.js'
+import { SignedInScopeUnavailableError } from '../services/signed-in-scope.js'
+import { resolveUoaTeamAddress, UoaRosterUnavailableError } from '../services/uoa-org-roster.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
 import {
@@ -23,16 +27,22 @@ import {
   SESSION_CLIENT_HEADER,
 } from '../services/session-client.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { registerSiteAgentSessionEndRoute } from './site-agent-session.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
 import type { RouteDeps } from './types.js'
 
 const RefreshLocaleSchema = z.object({
   locale: z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']).optional(),
+  frameRefreshToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
+  handoff: z.string().min(1).max(2048).optional(),
+  landingEntry: z.string().min(1).max(8192).optional(),
+  landingTarget: z.string().url().max(4096).optional(),
 }).strict()
 
 export const registerAuthRefreshRoute = (
   app: FastifyInstance,
   deps: RouteDeps,
+  { frame = false, landingEntry: entryDeps }: { frame?: boolean; landingEntry?: Omit<LandingEntryDeps, 'authSecret'> } = {},
 ): void => {
   const {
     authSecret,
@@ -42,9 +52,14 @@ export const registerAuthRefreshRoute = (
     rateLimiter,
   } = deps
 
-  app.post('/api/auth/refresh', { config: { public: true } }, async (request, reply) => {
+  if (frame) registerSiteAgentSessionEndRoute(app, deps)
+  const path = frame ? '/api/auth/site-agent/refresh' : '/api/auth/refresh'
+  app.post(path, { config: { public: true } }, async (request, reply) => {
     const localeInput = RefreshLocaleSchema.safeParse(request.body ?? {})
-    if (!localeInput.success) {
+    if (!localeInput.success || (frame ? !localeInput.data.frameRefreshToken || localeInput.data.handoff
+      || localeInput.data.landingEntry || localeInput.data.landingTarget : localeInput.data.frameRefreshToken)
+      || (Boolean(localeInput.data.landingEntry) !== Boolean(localeInput.data.landingTarget))
+      || (localeInput.data.handoff && localeInput.data.landingEntry)) {
       sendApiError(reply, 400, 'INVALID_LOCALE', 'Choose a supported language.')
       return reply
     }
@@ -67,7 +82,21 @@ export const registerAuthRefreshRoute = (
       sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'A permitted browser origin is required')
       return reply
     }
-    const rawToken = readRefreshCookie(request)
+    if (frame && origin !== deps.siteAgentFrameOrigin) {
+      return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Use the protected site agent frame.')
+    }
+    const handoff = localeInput.data.handoff
+      ? verifyTenantSessionHandoff(localeInput.data.handoff, authSecret, origin ?? '') : null
+    if (localeInput.data.handoff && !handoff) {
+      return sendApiError(reply, 401, 'HANDOFF_INVALID', 'Sign in again to open this team address.')
+    }
+    const entry = localeInput.data.landingEntry && localeInput.data.landingTarget
+      ? verifyLandingEntry(localeInput.data.landingEntry, authSecret, origin ?? '', localeInput.data.landingTarget) : null
+    if (localeInput.data.landingEntry && !entry) {
+      return sendApiError(reply, 401, 'LANDING_ENTRY_INVALID', 'Open this team from the homepage again.')
+    }
+    const accountSlot = entry ? entry.accountSlot : handoff ? handoff.accountSlot : readAccountSlot(request)
+    const rawToken = frame ? localeInput.data.frameRefreshToken : readRefreshCookie(request, accountSlot)
     if (!rawToken) {
       sendApiError(reply, 401, 'NO_REFRESH_TOKEN', 'No refresh token')
       return reply
@@ -99,10 +128,29 @@ export const registerAuthRefreshRoute = (
         rateLimitFor(config, 'refreshAccount'),
         request,
         reply,
-        { accountIdentity: tokenHint.userId },
+        { accountOnly: true, accountIdentity: tokenHint.userId },
       ))
     ) {
       return reply
+    }
+
+    if (handoff && !await matchesLiveTenantHandoff(prisma, handoff, rawToken)) {
+      return sendApiError(reply, 401, 'HANDOFF_INVALID', 'Sign in again to open this team address.')
+    }
+    if (entry) {
+      try {
+        const admitted = await admitsLandingEntry(prisma, entry, rawToken, entryDeps ? { ...entryDeps, authSecret } : {
+          authSecret,
+          adminOrigin: process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null,
+          teamHostBaseDomain: deps.teamHostBaseDomain,
+          resolveTeamAddress: (teamId) => resolveUoaTeamAddress({ teamId }),
+          uoaDirectoryRefreshDeps: { assuranceResolver: deps.uoaAssuranceResolver },
+        })
+        if (!admitted) return sendApiError(reply, 401, 'LANDING_ENTRY_INVALID', 'Open this team from the homepage again.')
+      } catch (error) {
+        if (!(error instanceof UoaRosterUnavailableError || error instanceof SignedInScopeUnavailableError)) throw error
+        return sendApiError(reply, 503, 'LANDING_ENTRY_UNAVAILABLE', 'This team address could not be verified.')
+      }
     }
 
     let consumed: Awaited<ReturnType<typeof consumeRefreshToken>>
@@ -111,11 +159,13 @@ export const registerAuthRefreshRoute = (
         authSecret,
         encryption: encryptionKeyRing,
         rawToken,
-        ttlSeconds: config.auth.refreshTokenTtlSeconds,
+        ttlSeconds: frame ? Math.min(config.auth.refreshTokenTtlSeconds, 30 * 60) : config.auth.refreshTokenTtlSeconds,
         localeToWrite: localeInput.data.locale,
         userAgent: request.headers['user-agent'] ?? null,
         clientType: parseSessionClientType(request.headers[SESSION_CLIENT_HEADER]),
         ...createUoaRefreshCallbacks(prisma, {
+          encryption: deps.encryptionKeyRing,
+          assuranceResolver: deps.uoaAssuranceResolver,
           onSystemAgentsBootstrapError: (error) =>
             request.log.error({ err: error }, 'system_agents_bootstrap_failed'),
         }),
@@ -143,7 +193,7 @@ export const registerAuthRefreshRoute = (
         || (error instanceof UoaSessionRefreshError && error.definitive)
       if (definitive) {
         await revokeRefreshTokenByRaw(prisma, rawToken)
-        clearRefreshCookie(reply, config)
+        if (!frame) clearRefreshCookie(reply, config, accountSlot)
         sendApiError(
           reply,
           401,
@@ -164,13 +214,14 @@ export const registerAuthRefreshRoute = (
       throw error
     }
     if (!consumed.ok) {
-      clearRefreshCookie(reply, config)
+      if (!frame) clearRefreshCookie(reply, config, accountSlot)
       sendApiError(reply, 401, 'REFRESH_INVALID', 'Refresh token is invalid or expired')
       return reply
     }
 
     return completeConsumedAuthSession(deps, reply, {
-      consumed,
+      consumed, frameSession: frame,
+      ...(handoff || entry ? { accountSlot } : {}),
       presentedRawToken: rawToken,
       userAgent: request.headers['user-agent'] ?? null,
     })

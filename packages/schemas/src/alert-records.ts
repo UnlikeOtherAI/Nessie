@@ -16,6 +16,7 @@ import { TimestampSchema } from './schema-primitives.js'
 export const UserAlertKindSchema = z.enum([
   'mention',
   'task_assigned',
+  'task_due',
   'knowledge_published',
   // A scheduled trigger became non-runnable. Durable rather than push-only: the
   // failure this surfaces was previously invisible unless somebody opened the
@@ -169,9 +170,10 @@ export const TeamInvitationAlertMetadataSchema = z.object({
   // row still name where the invitation came from.
   organizationId: z.string().min(1),
   teamId: z.string().min(1),
-  teamName: z.string().min(1),
-  orgName: z.string().min(1).optional(),
-  invitedBy: z.string().min(1).optional(),
+  // Missing current labels do not erase the stable invitation/action references.
+  teamName: z.string().min(1).nullable(),
+  orgName: z.string().min(1).nullable().optional(),
+  invitedBy: z.string().min(1).nullable().optional(),
   expiresAt: TimestampSchema.optional(),
 }).strict()
 export type TeamInvitationAlertMetadata = z.infer<

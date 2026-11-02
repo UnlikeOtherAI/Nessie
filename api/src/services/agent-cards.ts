@@ -1,9 +1,11 @@
+import { clientsQuestionDelivery } from './clients-question-delivery.js'
 import { isPrivateBrowserHome } from '@nessie/browser-cloud'
 import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
 import {
+  MailComposeCardRecordSchema,
   AgentCardResponseMetadataSchema,
   AgentCardSpecSchema,
   AuthorizedActionContextSchema,
@@ -23,6 +25,7 @@ import {
   validateAgentCardSubmission,
   AgentCardValueError,
   type AgentCardValue,
+  type TicketPersonNames,
 } from '@nessie/team-admin'
 
 import { toInputJson } from '../db/prisma-json.js'
@@ -50,6 +53,7 @@ export const loadReadableCard = async (
   prisma: PrismaClient,
   input: {
     cardId: string
+    sourceActor?: AuthorizedActionContext
     organizationId: string
     /** The reader's selected team. */
     teamId: string
@@ -88,10 +92,12 @@ export const loadReadableCard = async (
       responseMessageId: true,
       browserLogin: true,
       modelReplacement: true,
+      mailCompose: true,
+      clientsQuestionCard: true,
       resumeState: true,
       resolvedActionKey: true,
       resolvedAt: true,
-      resolvedBy: { select: { displayName: true, id: true } },
+      resolvedBy: { select: { id: true } },
       respondentUserIds: true,
       secretOutcomes: true,
       spec: true,
@@ -109,6 +115,7 @@ export const loadReadableCard = async (
     input.userId,
     input.organizationId,
     input.teamId,
+    input.uoaIdentity, undefined, input.sourceActor,
   )
   if (!thread) return null
 
@@ -119,7 +126,7 @@ export const loadReadableCard = async (
       channelId: card.channelId,
       disclosureSources: card.message.disclosureSources,
       messageId: card.messageId,
-      organizationId: card.organizationId,
+      organizationId: card.organizationId, sourceActor: input.sourceActor,
       uoaIdentity: input.uoaIdentity,
       userId: input.userId,
     })
@@ -168,6 +175,7 @@ export const presentAgentCard = async (
   prisma: PrismaClient,
   card: LoadedAgentCard,
   viewerUserId: string,
+  personNames: TicketPersonNames,
 ): Promise<AgentCardPresenter | null> => {
   const parsed = AgentCardSpecSchema.safeParse(card.spec)
   if (!parsed.success) return null
@@ -183,15 +191,11 @@ export const presentAgentCard = async (
     card.respondentUserIds.length === 0 || card.respondentUserIds.includes(viewerUserId)
   const action = status === 'open' && isRespondent ? ('respond' as const) : ('none' as const)
 
-  const waitingFor =
-    status === 'open' && card.respondentUserIds.length > 0
-      ? (
-          await prisma.user.findMany({
-            select: { displayName: true, id: true },
-            where: { id: { in: card.respondentUserIds } },
-          })
-        ).map((user) => user.displayName)
-      : []
+  const waitingIds = status === 'open' ? card.respondentUserIds : []
+  const nameIds = [...new Set([...waitingIds, ...(card.resolvedBy ? [card.resolvedBy.id] : [])])]
+  const names = nameIds.length ? await personNames(nameIds) : new Map<string, string | null>()
+  const waitingFor = waitingIds.map(id => names.get(id)).filter((name): name is string => Boolean(name))
+  const resolvedByName = card.resolvedBy ? names.get(card.resolvedBy.id) ?? null : null
 
   const secretLabels: Record<string, string> = {}
   // Where a typed value goes: a credential store, or — for a secure entry —
@@ -247,10 +251,14 @@ export const presentAgentCard = async (
   const secretOutcomes = (card.secretOutcomes ?? {}) as Record<string, unknown>
   // Answered in words rather than by a press: no action, so no resolution.
   const chatAnswer = isAgentCardChatAnswer({ ...card, status })
-    ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: card.resolvedBy?.displayName ?? null }
+    ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: resolvedByName }
     : null
 
   return {
+    ...(card.clientsQuestionCard ? { clientsQuestion: true,
+      clientsQuestionDelivery: await clientsQuestionDelivery(prisma, card.id) } : {}),
+    ...(MailComposeCardRecordSchema.safeParse(card.mailCompose).success
+      ? { mailCompose: MailComposeCardRecordSchema.parse(card.mailCompose) } : {}),
     action,
     actions: spec.actions,
     agentId: card.agent.id,
@@ -288,7 +296,7 @@ export const presentAgentCard = async (
               spec.actions.find((candidate) => candidate.key === card.resolvedActionKey)?.label
               ?? card.resolvedActionKey,
             at: (card.resolvedAt ?? new Date()).toISOString(),
-            byName: card.resolvedBy?.displayName ?? null,
+            byName: resolvedByName,
             byUserId: card.resolvedBy?.id ?? null,
             ownAnswers,
             secrets: Object.fromEntries(

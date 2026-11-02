@@ -148,7 +148,8 @@
     "viewers": "Session viewers",
     "remove": "Remove",
     "private": "Only you can view this session.",
-    "doorway": "Viewers can find it in Computers → Sessions, or open this page’s link."
+    "doorway": "Viewers can find it in Computers → Sessions, or open this page’s link.",
+    "emailInvalid": "Enter a valid email address."
   },
   "review": {
     "missingAccess": "The confirmation token is missing. Recreate the change from this page, or ask the assistant to prepare it again.",

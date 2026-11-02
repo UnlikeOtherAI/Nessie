@@ -78,6 +78,7 @@ export {
 } from './executor-command-results.js'
 export {
   pollAuthorizedExecutorCommand,
+  pollAuthorizedExecutorControl,
   recordAuthorizedExecutorCommandReceipt,
 } from './executor-daemon-control.js'
 export {
@@ -238,3 +239,7 @@ export { bindChatReminderExecutors } from './executor-chat-reminder-binding.js'
 export { bindTicketExecutors } from './executor-ticket-binding.js'
 
 export { listExecutorIndex } from './executor-index.js'
+export * from './executor-command-cancellation.js'
+export { prepareExecutorSharingPeople, type PreparedExecutorSharingPeople } from './executor-sharing-people.js'
+
+export * from './executor-binding-authority.js'

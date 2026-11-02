@@ -3,6 +3,9 @@
     "businesses": "Empresas",
     "locations": "Ubicaciones",
     "section": "Clientes",
+    "campaigns": "Campañas",
+    "performance": "Rendimiento",
+    "newsletter": "Boletín",
     "inbox": "Bandeja de entrada",
     "mailboxes": "Buzones",
     "connectMailbox": "Conectar un buzón",
@@ -11,13 +14,17 @@
     "crmSettings": "Fichas de clientes",
     "dashboard": "Panel",
     "contacts": "Contactos",
+    "people": "Personas",
+    "unlinked": "Aún no están en tu CRM",
     "teams": "Equipos",
     "accounts": "Cuentas",
-    "contactsAll": "Todos",
     "mergeSuggestions": "Sugerencias de fusión",
     "lifecycle": "Ciclo de vida",
-    "crmRecords": "Fichas",
-    "businessesAll": "Todas"
+    "businessesAll": "Todas",
+    "lists": "Listas",
+    "signupForms": "Formularios de suscripción",
+    "contactForms": "Formularios de contacto",
+    "tasks": "Tareas"
   },
   "accounts": {
     "title": "Canales",
@@ -48,6 +55,7 @@
     "activateHelp": "Confirma cuándo dejó de enviar el sistema anterior y registra el traspaso. Nessie comprobará la cuenta antes de activarla.",
     "priorSenderStopped": "El remitente anterior dejó de enviar el",
     "handoverReference": "Referencia del traspaso",
+    "handoverReferenceTooShort": "Al menos 8 caracteres.",
     "activate": "Activar envío",
     "activateError": "No se pudo activar el envío. Comprueba la cuenta, el responsable y el traspaso.",
     "historyIncomplete": "La sincronización del historial sigue en curso.",
@@ -100,7 +108,11 @@
       "mailboxConnect": "Añadir dirección de correo",
       "sms": "SMS",
       "smsDescription": "SMS a un número móvil desde el que envía tu equipo.",
-      "smsAction": "Números de teléfono"
+      "smsAction": "Números de teléfono",
+      "web": "Chat web",
+      "webDescription": "Una burbuja de chat en tu propia web. Los visitantes te escriben aquí; respondes desde la bandeja de entrada o dejas que lo haga un agente.",
+      "webAction": "Añadir chat web",
+      "webAdminOnly": "Los canales los añade un administrador."
     },
     "channelState": {
       "connected": "Conectado",
@@ -159,7 +171,15 @@
     "handoverReferenceHelp": "Una nota para el registro: quién acordó el cambio, o un número de ticket. Al menos 8 caracteres.",
     "monitorHelp": "Nessie lee el buzón compartido con el acceso de esta persona. Elige a alguien que se quede en el equipo.",
     "accessHelp": "Quienes responden leen y contestan. Los gestores además cambian quién tiene acceso y cómo está configurado el canal.",
-    "choosePerson": "Elige una persona"
+    "choosePerson": "Elige una persona",
+    "webNoSite": "Aún sin sitio web",
+    "webWaiting": "Esperando el código en tu web",
+    "webLive": "Activo",
+    "websites": {
+      "title": "Sitios web",
+      "seen": "Formulario de suscripción · visto {{when}}",
+      "seenContact": "Formulario de contacto · visto {{when}}"
+    }
   },
   "sync": {
     "action": "Sincronizar",
@@ -215,7 +235,74 @@
     "unread": "{{count}} mensajes sin leer",
     "stageTitle": "Etapa del ciclo de vida: {{stage}}",
     "stageError": "No se pudo leer la etapa de tus registros de clientes. Quita el filtro de etapa o vuelve a intentarlo en un minuto.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "No se pudieron actualizar las conversaciones. Se muestra la última lista cargada."
+  },
+  "crmSuggestions": {
+    "found": "Encontrado en este mensaje",
+    "folded": {
+      "details": "{{count}} datos añadidos",
+      "details_one": "{{count}} dato añadido",
+      "details_other": "{{count}} datos añadidos",
+      "added": "{{count}} añadidos",
+      "added_one": "{{count}} añadido",
+      "added_other": "{{count}} añadidos",
+      "notAdded": "{{count}} no añadidos",
+      "notAdded_one": "{{count}} no añadido",
+      "notAdded_other": "{{count}} no añadidos"
+    },
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "describe": {
+      "person": "persona nueva",
+      "personAt": "persona nueva en {{company}}",
+      "possiblePerson": "posible persona nueva",
+      "cc": "en copia",
+      "business": "empresa nueva",
+      "location": "dirección nueva",
+      "locationFor": "dirección nueva de {{company}}",
+      "ownerPhone": "número de {{name}}",
+      "ownerEmail": "correo de {{name}}",
+      "ownerOther": "dato de contacto de {{name}}",
+      "whosePhone": "¿de quién es el número?",
+      "whoseEmail": "¿de quién es el correo?",
+      "whoseOther": "¿de quién es?",
+      "newPhone": "número nuevo",
+      "newEmail": "correo nuevo",
+      "newOther": "dato de contacto nuevo"
+    },
+    "whose": {
+      "phone": "¿De quién es el número {{value}}?",
+      "email": "¿De quién es el correo {{value}}?",
+      "other": "¿A quién pertenece {{value}}?"
+    },
+    "add": "Añadir",
+    "addTo": "Añadir a {{name}}",
+    "someoneElse": "Alguien más…",
+    "dismiss": "Descartar {{name}}",
+    "confirm": "Confirmar",
+    "added": "{{name}} · añadido",
+    "notConfirmed": "{{name}} · no se pudo confirmar que se añadiera",
+    "openRecords": "Abrir registros",
+    "findPerson": "Buscar en Personas",
+    "nameLabel": "Nombre",
+    "targetLoading": "Cargando registros…",
+    "targetFailed": "No se pudieron cargar los registros.",
+    "targetUnavailable": "No hay personas ni empresas a las que añadirlo",
+    "reason": {
+      "crmNotConfigured": "Conecta un CRM para añadirlo",
+      "noAccess": "No tienes acceso para añadirlo",
+      "unsupported": "No se puede añadir aquí",
+      "confirmationPending": "Otra persona lo está confirmando",
+      "crmChanged": "El CRM cambió",
+      "lookupUnavailable": "No se pudo comprobar si este correo es nuevo",
+      "inProgress": "Se está añadiendo desde otro mensaje"
+    },
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "checkDeferred": "Aún no se pudieron comprobar los nuevos datos del cliente",
+    "retry": "Reintentar",
+    "recheck": "Volver a revisar",
+    "retryFailed": "No se pudo reintentar. Inténtalo de nuevo."
   },
   "reader": {
     "title": "Conversación",
@@ -231,13 +318,13 @@
     "earlierMessages": "Mensajes anteriores",
     "historyLoading": "Cargando mensajes anteriores…",
     "historyError": "No se pudieron cargar los mensajes anteriores. Inténtalo de nuevo.",
-    "internalNote": "Nota interna",
+    "internalNote": "Nota",
     "notePlaceholder": "Escribe una nota para el equipo",
     "addNote": "Añadir nota",
     "composerMode": "Tipo de mensaje",
     "reply": "Respuesta",
     "replyAccount": "Cuenta de respuesta",
-    "replyPlaceholder": "Escribe una respuesta al cliente",
+    "replyPlaceholder": "Escribe una respuesta…",
     "noReplyTarget": "No hay un mensaje del cliente al que responder",
     "replySent": "Respuesta enviada.",
     "replyChanged": "La conversación ha cambiado. Revisa el mensaje más reciente antes de volver a enviar.",
@@ -284,7 +371,7 @@
   "messages": {
     "inbound": "Cliente",
     "outbound": "Respuesta",
-    "note": "Nota interna",
+    "note": "Nota",
     "unknownAuthor": "Remitente desconocido",
     "unsent": "Se anuló el envío de este mensaje.",
     "sentFrom": "Enviado desde {{provider}}",
@@ -302,17 +389,32 @@
     "openCount_one": "{{count}} conversación abierta",
     "openCount_other": "{{count}} conversaciones abiertas",
     "openCount": "{{count}} conversaciones abiertas",
-    "contactCount_one": "{{count}} contacto",
-    "contactCount_other": "{{count}} contactos",
-    "contactCount": "{{count}} contactos",
     "suggestionCount_one": "{{count}} sugerencia de fusión abierta",
     "suggestionCount_other": "{{count}} sugerencias de fusión abiertas",
     "suggestionCount": "{{count}} sugerencias de fusión abiertas",
+    "unlinkedCount_one": "{{count}} contacto aún no está en tu CRM",
+    "unlinkedCount_other": "{{count}} contactos aún no están en tu CRM",
+    "unlinkedCount": "{{count}} contactos aún no están en tu CRM",
     "stageCount_one": "{{count}} cliente en esta etapa",
     "stageCount_other": "{{count}} clientes en esta etapa",
     "stageCount": "{{count}} clientes en esta etapa",
     "expand": "Desplegar {{name}}",
-    "collapse": "Plegar {{name}}"
+    "collapse": "Plegar {{name}}",
+    "attentionCount": "Conversaciones nuevas que necesitan atención: {{count}}",
+    "reorderMailbox": "Mover {{label}}",
+    "reorderInstructions": "Pulsa Espacio para seleccionar un buzón, usa las flechas para moverlo y pulsa Espacio para soltarlo. Pulsa Escape para cancelar.",
+    "reorderPosition": "{{label}}, posición {{position}} de {{total}}.",
+    "reorderCancelled": "Movimiento de {{label}} cancelado.",
+    "expandPeople": "Mostrar etapas del ciclo de vida",
+    "collapsePeople": "Ocultar etapas del ciclo de vida",
+    "addContacts": "Añadir contactos",
+    "newList": "Lista nueva",
+    "contactsMenu": "Añadir a Contactos",
+    "deleteList": "Eliminar lista",
+    "listMenu": "Más para {{name}}",
+    "listCount_one": "{{count}} contacto en esta lista",
+    "listCount_other": "{{count}} contactos en esta lista",
+    "listCount": "{{count}} contactos en esta lista"
   },
   "chips": {
     "label": "Filtros activos",
@@ -348,7 +450,9 @@
       "unavailable": "Las etapas del ciclo de vida no están disponibles en {{provider}} ahora mismo",
       "retry": "Reintentar",
       "loading": "Cargando las etapas del ciclo de vida…",
-      "error": "No se pudieron cargar las etapas del ciclo de vida."
+      "error": "No se pudieron cargar las etapas del ciclo de vida.",
+      "refreshFailed": "No se pudieron actualizar las etapas.",
+      "denied": "No tienes acceso a estas etapas."
     },
     "inbox": {
       "title": "Bandeja de entrada",
@@ -410,9 +514,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Cliente de Facebook",
-      "instagram": "Cliente de Instagram"
+      "instagram": "Cliente de Instagram",
+      "web": "Visitante de la web"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Chat web"
   },
   "sort": {
     "label": "Ordenar conversaciones",
@@ -431,19 +537,23 @@
     "needsReply": "Necesita respuesta",
     "copyText": "Copiar texto",
     "messageActions": "Acciones del mensaje",
-    "noteLabel": "Nota interna · {{author}} · {{time}}"
+    "noteLabel": "Nota · {{author}} · {{time}}"
   },
   "composer": {
     "fromTo": "De {{from}} → {{to}}",
     "chooseStream": "Responder desde: {{current}}",
-    "replyPlaceholderSlash": "Escribe una respuesta… Escribe / para las respuestas guardadas",
     "savedReplies": "Respuestas guardadas",
     "noteHint": "Solo tu equipo lo ve",
     "send": "Enviar",
     "windowClosed": "Meta solo permite responder en las 24 horas siguientes al último mensaje del cliente. Podrás responder cuando {{customer}} vuelva a escribir.",
     "windowClosedExtended": "Meta solo permite responder en los 7 días siguientes al último mensaje del cliente. Podrás responder cuando {{customer}} vuelva a escribir.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Adjuntar archivos"
+    "attachFiles": "Adjuntar archivos",
+    "draftWithAi": "Redactar con IA",
+    "drafting": "Redactando…",
+    "emailDraft": "Borrador de correo",
+    "aiEmailError": "No se pudo redactar el correo. Inténtalo de nuevo.",
+    "sentIn": "Las respuestas se envían en {{language}}"
   },
   "connect": {
     "title": "Conectar Facebook e Instagram",
@@ -504,7 +614,7 @@
     "modeHelp": {
       "on_request": "Lee y redacta cuando alguien se lo pide. Una persona aprueba todo lo que envía.",
       "draft": "Redacta una respuesta a cada mensaje nuevo. Una persona aprueba cada una.",
-      "auto": "Responde por su cuenta a los mensajes nuevos. Pasa la conversación a una persona cuando no puede ayudar."
+      "auto": "Responde por su cuenta a los mensajes nuevos."
     },
     "roleFor": "Rol de {{agent}}",
     "unauthorized": "En pausa: la persona que asignó este rol ya no gestiona este canal.",
@@ -521,7 +631,23 @@
     "accessUnavailable": "No se pueden añadir agentes a este canal.",
     "changeError": "No se pudo guardar el cambio. Inténtalo de nuevo.",
     "openActivity": "Abrir la actividad de los agentes",
-    "anAgent": "El agente"
+    "anAgent": "El agente",
+    "questionChannelFor": "Preguntar a los compañeros en · {{agent}}",
+    "questionOff": "No preguntar en un canal del proyecto",
+    "questionHelp": "Los compañeros pueden compartir una respuesta para el cliente indicado. Al compartirla, autorizan al agente a responder usando esa respuesta sin volver a pulsar Enviar.",
+    "questionOpen": "Abrir el canal de preguntas",
+    "questionUnavailable": "El canal de preguntas guardado ya no está disponible.",
+    "questionToolDisabled": "Preguntar a compañeros está desactivado para este agente. Activa su herramienta de preguntas en",
+    "questionTools": "Herramientas del agente",
+    "emailIntro": "Los agentes preparan respuestas para {{label}}. Revisa los correos propuestos y envíalos tú mismo.",
+    "emailModes": {
+      "on_request": "Bajo petición",
+      "draft": "Borrador"
+    },
+    "emailModeHelp": {
+      "on_request": "Lee y prepara borradores cuando se le pide. Revisa el correo y pulsa Enviar tú mismo.",
+      "draft": "Prepara respuestas a mensajes nuevos. Revisa cada correo y pulsa Enviar tú mismo."
+    }
   },
   "agentLine": {
     "on": "Respuestas automáticas activadas · {{agent}}",
@@ -540,7 +666,18 @@
     "openChannel": "Abrir canal",
     "activity": "Actividad del agente",
     "noResponder": "Ya ningún agente responde en este canal, así que no se pueden reanudar las respuestas automáticas.",
-    "changed": "La conversación ha cambiado. Revisa el mensaje más reciente e inténtalo de nuevo."
+    "changed": "La conversación ha cambiado. Revisa el mensaje más reciente e inténtalo de nuevo.",
+    "languageRequired": "Este cliente requiere un operador que hable uno de sus idiomas.",
+    "emailOnRequest": "{{agent}} prepara borradores bajo petición · una persona pulsa Enviar",
+    "emailOnDraft": "{{agent}} prepara borradores · una persona pulsa Enviar",
+    "emailWorking": "{{agent}} está preparando un borrador de correo…",
+    "emailAwaitingApproval": "{{agent}} preparó un correo para que lo revises y envíes",
+    "emailPausedByPerson": "Preparación de borradores pausada",
+    "emailPausedLimit": "Preparación de borradores pausada",
+    "emailLimitDetail": "Al reanudar se preparan nuevos borradores. Una persona sigue pulsando Enviar para cada correo.",
+    "emailPausedAuthority": "Borradores pausados: ningún administrador de esta cuenta ha autorizado al agente",
+    "emailResume": "Reanudar borradores",
+    "emailNoResponder": "Ya no hay ningún agente que prepare borradores para esta cuenta, por lo que no se puede reanudar."
   },
   "attachments": {
     "image": "Foto",
@@ -582,7 +719,7 @@
       },
       "agents": {
         "title": "Agentes que responden",
-        "body": "Un agente lee los documentos y las respuestas guardadas de tu equipo y después ayuda cuando se le pide, redacta borradores para aprobar o responde por sí mismo. Tú decides por canal."
+        "body": "Los agentes usan los documentos y las respuestas guardadas de tu equipo para ayudar cuando se les pide o preparar respuestas. El correo siempre espera a que una persona pulse Enviar; en otros canales puedes permitir respuestas automáticas."
       },
       "records": {
         "title": "Con quién hablas",
@@ -600,11 +737,13 @@
         "add": "Añadir canal",
         "askAdmin": "Los canales los añade un administrador. Pídele al tuyo que conecte uno.",
         "mailboxFirst": "Para usar el correo, conecta primero un buzón compartido en",
-        "companyConnections": "Conexiones de la empresa"
+        "companyConnections": "Conexiones de la empresa",
+        "webWaiting": "{{label}} está esperando su código en tu web.",
+        "webFinish": "Terminar la configuración"
       },
       "answer": {
         "title": "Decide quién responde",
-        "body": "Las personas del equipo responden desde la Bandeja. Un agente también puede ayudar: lee tus documentos y respuestas guardadas y después ayuda cuando se le pide, redacta borradores para aprobar o responde por sí mismo.",
+        "body": "Las personas responden desde la bandeja de entrada. Los agentes pueden preparar correos para que una persona los revise y envíe; en otros canales también puedes permitir respuestas automáticas.",
         "open": "Elegir quién responde en {{channel}}",
         "docs": "Escribir lo que los agentes deben saber",
         "replies": "Respuestas guardadas",
@@ -654,12 +793,12 @@
           "meaning": "conversaciones que nadie ha tomado todavía."
         },
         "contact": {
-          "term": "Contacto",
-          "meaning": "una persona que escribió a un canal, o alguien que añadiste."
+          "term": "Personas",
+          "meaning": "todas las personas de tu CRM, con los correos y números desde los que escriben."
         },
         "records": {
-          "term": "Fichas",
-          "meaning": "contactos guardados en tu CRM, hayan escrito o no."
+          "term": "Aún no están en tu CRM",
+          "meaning": "alguien que escribió a un canal pero aún no tiene persona en tu CRM."
         },
         "business": {
           "term": "Empresa",
@@ -671,7 +810,7 @@
         },
         "lifecycle": {
           "term": "Ciclo de vida",
-          "meaning": "la fase en la que está un contacto, de prospecto a cliente, con el nombre que le da tu CRM."
+          "meaning": "la fase en la que está una persona, de prospecto a cliente, con el nombre que le da tu CRM."
         },
         "mergeSuggestions": {
           "term": "Sugerencias de fusión",
@@ -702,6 +841,88 @@
     "noCredit": "El equipo no tiene suficiente crédito prepago para este SMS. Añade crédito y vuelve a intentarlo.",
     "billingUnavailable": "Los SMS prepago no están configurados en este servidor de Nessie, así que no se envió nada.",
     "unavailable": "Este número no puede enviar a ese destino ahora mismo, así que no se envió nada.",
-    "failed": "No se pudo enviar el SMS. Vuelve a intentarlo."
+    "failed": "No se pudo enviar el SMS. Vuelve a intentarlo.",
+    "existingSaved": "Ya existe una conversación con este cliente. No se ha enviado nada; tu mensaje está guardado aquí.",
+    "openExisting": "Abrir conversación"
+  },
+  "sender": {
+    "conversations": "{{count}} conversaciones",
+    "askAgent": "Pedir a {{agent}}",
+    "selected": "{{count}} correos seleccionados",
+    "all": "Los {{count}} correos",
+    "clear": "Quitar selección",
+    "instructions": "Instrucciones para el agente",
+    "placeholder": "¿Qué debe responder {{agent}}?",
+    "placeholderNoAgent": "¿Qué debe responder el agente?",
+    "prepare": "Redactar respuestas",
+    "noAgent": "Añade un agente de respuesta en la configuración de este canal de correo.",
+    "select": "Seleccionar correo: {{subject}}",
+    "openConversation": "Abrir conversación",
+    "retry": "Reintentar instrucción",
+    "retryHelp": "Reintenta recuperar esta instrucción antes de editarla.",
+    "replyTarget": "Correo al que se responde"
+  },
+  "activityHistory": {
+    "work": "Trabajo",
+    "started": "Inicio",
+    "updated": "Última actualización {{date}}",
+    "noUpdates": "El agente aún no ha publicado novedades.",
+    "open": "Abrir {{title}}"
+  },
+  "newMessage": "Nuevo mensaje",
+  "newEmail": {
+    "open": "Nuevo correo",
+    "title": "Enviar un correo a un cliente",
+    "from": "De",
+    "to": "Dirección de correo",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "messageHelp": "Se envía desde la cuenta de correo de este equipo. La conversación se te asignará.",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "unavailable": "Esta cuenta no puede enviar ahora.",
+    "failed": "No pudimos confirmar la entrega. Reintenta para comprobar el mismo mensaje.",
+    "changed": "El envío anterior tenía otros datos. Restáuralos antes de reintentar."
+  },
+  "translation": {
+    "settingsTitle": "Idiomas y traducción",
+    "yourLanguages": "Tus idiomas",
+    "spokenLanguages": "Idiomas que hablas",
+    "readMessagesIn": "Traducir los mensajes de clientes al",
+    "defaultMode": "Opción predeterminada para conversaciones nuevas",
+    "thisTeam": "Este equipo",
+    "modeOff": "Conservar los mensajes originales",
+    "modeOnRequest": "Traducir cuando lo pida",
+    "modeAutomatic": "Traducir automáticamente",
+    "teamTranslation": "Traducción con IA para este equipo",
+    "aiTranslation": "Traducción con IA",
+    "model": "Modelo de traducción",
+    "chooseModel": "Elegir un modelo",
+    "chooseModelFirst": "Elige un modelo para activarla.",
+    "loading": "Cargando ajustes de traducción…",
+    "loadFailed": "No se pudieron cargar los ajustes de traducción.",
+    "noLanguages": "No hay idiomas seleccionados",
+    "addLanguage": "Añadir un idioma",
+    "removeLanguage": "Quitar {{language}}",
+    "clientCommunication": "Idiomas",
+    "clientLanguages": "Idiomas que habla este cliente",
+    "speaks": "Habla",
+    "replyIn": "Responder en",
+    "sharedLanguageOnly": "Solo puede atender a este cliente quien hable uno de estos idiomas",
+    "changedElsewhere": "Otra persona lo acaba de cambiar",
+    "clientPolicyPermissionChanged": "Ya no tienes permiso para cambiar los idiomas de este cliente.",
+    "translateConversation": "Traducir esta conversación",
+    "showOriginalConversation": "Mostrar la conversación en sus idiomas originales",
+    "changeFailed": "No se pudo cambiar el ajuste de traducción de la conversación.",
+    "translateMessage": "Traducir mensaje",
+    "showOriginal": "Mostrar original",
+    "showTranslation": "Mostrar traducción",
+    "translating": "Traduciendo…",
+    "translatedFrom": "Traducido del {{language}}",
+    "customerWroteIn": "El cliente escribió en {{language}}",
+    "sentToClientIn": "Enviado al cliente en {{language}}",
+    "unknownLanguage": "Idioma desconocido",
+    "translateFailed": "No se pudo traducir este mensaje. Inténtalo de nuevo.",
+    "sendFailed": "No se pudo traducir la respuesta. No se ha enviado."
   }
 }

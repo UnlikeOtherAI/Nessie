@@ -4,7 +4,7 @@ import { copyFile, mkdir, readFile, rm, symlink } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { prepareExecutorRuntime } from '../../executor/scripts/prepare-runtime.mjs'
+import { prepareMacExecutorRuntime } from '../../executor/packaging/macos/prepare-runtime.mjs'
 import { signMacApp, notarizeAndStaple } from '../../executor/packaging/macos/sign-app.mjs'
 import {
   codesignArguments, gatekeeperAssessArguments, hdiutilArguments, resolveBuildMode,
@@ -24,21 +24,13 @@ const execute = (command, args) => {
   if (result.status !== 0) throw new Error(`${command} failed (${result.status}).`)
 }
 const config = JSON.parse(await readFile(join(root, 'desktop/src-tauri/tauri.conf.json'), 'utf8'))
-await prepareExecutorRuntime({
-  entryPoint: join(root, 'executor/src/index.ts'),
-  outputDirectory: join(root, 'desktop/src-tauri/resources/executor-runtime'),
-  executorVersion: config.version,
-})
+await prepareMacExecutorRuntime(root, join(root, 'desktop/src-tauri/resources/executor-runtime'), config.version)
 // Build an intermediate app, then seal it ourselves. No ad-hoc installer is produced.
 execute('pnpm', ['--dir', 'desktop', 'exec', 'tauri', 'build', '--target', target,
   '--features', 'direct-updater', '--bundles', 'app', '--no-sign',
   '--config', 'src-tauri/tauri.direct-updater.conf.json'])
 const app = join(root, 'desktop/src-tauri/target', target, 'release/bundle/macos/Nessie.app')
-const runtime = await prepareExecutorRuntime({
-  entryPoint: join(root, 'executor/src/index.ts'),
-  outputDirectory: join(app, 'Contents/Resources/executor-runtime'),
-  executorVersion: config.version,
-})
+const runtime = await prepareMacExecutorRuntime(root, join(app, 'Contents/Resources/executor-runtime'), config.version)
 await signMacApp(app, mode, runtime)
 await notarizeAndStaple(app, mode.notary)
 await run('spctl', gatekeeperAssessArguments(app, 'exec'))

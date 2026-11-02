@@ -47,7 +47,10 @@ const PIPE_BUFFER_BYTES: u32 = 128 * 1024;
 const PIPE_DEFAULT_TIMEOUT_MS: u32 = 5_000;
 
 fn wide(value: &str) -> Vec<u16> {
-    std::ffi::OsStr::new(value).encode_wide().chain(std::iter::once(0)).collect()
+    std::ffi::OsStr::new(value)
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect()
 }
 
 /// The accounts every instance admits: those recorded under the service root,
@@ -101,9 +104,30 @@ fn serve_connection(handle: HANDLE, root: &Path, control: &Control) {
                 // authenticated fact rather than a best-effort pre-read.
                 let client = connected_client_identity(handle);
                 Some(match parse_request(line.trim_end_matches(['\r', '\n'])) {
-                    Ok(Command::EnrollControlClient) => enroll_control_client(root, control, client),
-                    Ok(command) => control.handle(command, client.as_ref().map(|identity| identity.sid.as_str())),
-                Err(reason) => Response::error(reason),
+                    Ok(Command::ManagedCustody { operation }) => {
+                        if control.supervisor().is_none() {
+                            control.handle(Command::Status, None)
+                        } else {
+                            match crate::custody::handle(
+                                handle,
+                                root,
+                                client.as_ref().map(|value| value.sid.as_str()),
+                                operation,
+                            ) {
+                                Ok(custody) => Response::ManagedCustody { custody },
+                                Err(reason) => Response::error(reason),
+                            }
+                        }
+                    }
+                    Ok(Command::EnrollControlClient) => {
+                        let owner = enrollment_owner(handle, client.as_ref()).ok();
+                        enroll_control_client(root, control, client, owner.as_deref())
+                    }
+                    Ok(command) => control.handle(
+                        command,
+                        client.as_ref().map(|identity| identity.sid.as_str()),
+                    ),
+                    Err(reason) => Response::error(reason),
                 })
             }
         }
@@ -123,25 +147,67 @@ fn serve_connection(handle: HANDLE, root: &Path, control: &Control) {
 /// The state root deliberately admits only the service and SYSTEM. An
 /// administrator therefore cannot create a marker in it even after UAC; this
 /// command crosses the already administrator-gated pipe so the service writes
-/// the marker itself. The SID comes from the impersonated pipe token, never
-/// from a request field, so an enrolled client cannot nominate another account.
+/// the marker itself. Enrollment derives the owner SID from the signed elevated
+/// tray's actual active login session, never a request field. UAC approval by another administrator does not make that administrator
+/// the pairing owner; the ordinary tray starts pairing after enrollment.
+fn enrollment_owner(
+    handle: HANDLE,
+    client: Option<&crate::security::ConnectedClient>,
+) -> Result<String, String> {
+    use nessie_windows_common::{
+        custody::REJECTED,
+        process::{session_owner, Process},
+    };
+    use windows_sys::Win32::System::Pipes::GetNamedPipeClientProcessId;
+    let client = client
+        .filter(|client| client.is_administrator)
+        .ok_or(REJECTED)?;
+    let mut pid = 0;
+    if unsafe { GetNamedPipeClientProcessId(handle, &mut pid) } == 0 {
+        return Err(REJECTED.into());
+    }
+    let process = Process::open(pid)?;
+    if process.sid != client.sid
+        || !process.elevated
+        || !process.alive()
+        || !process
+            .image
+            .file_name()
+            .is_some_and(|name| name.eq_ignore_ascii_case("nessie-executor-tray.exe"))
+    {
+        return Err(REJECTED.into());
+    }
+    process.signed(option_env!("NESSIE_DESKTOP_WINDOWS_SIGNER_EKU"))?;
+    let owner = session_owner(process.session)?;
+    if !process.alive() {
+        return Err(REJECTED.into());
+    }
+    Ok(owner)
+}
+
 fn enroll_control_client(
     root: &Path,
     control: &Control,
     client: Option<crate::security::ConnectedClient>,
+    observed_session_owner: Option<&str>,
 ) -> Response {
     if control.supervisor().is_none() {
         return control.handle(Command::Status, None);
     }
-    let Some(client) = client.filter(|identity| identity.is_administrator) else {
+    let Some(_client) = client.filter(|identity| identity.is_administrator) else {
         return Response::error("An administrator must approve control access for this account.");
     };
     let directory = control_clients_root(root);
-    let sid = client.sid;
+    let Some(sid) = observed_session_owner.filter(|sid| nessie_windows_common::is_sid_string(sid))
+    else {
+        return Response::error(
+            "Windows could not verify the signed-in account approved for this connection.",
+        );
+    };
     match std::fs::create_dir_all(&directory)
         .and_then(|()| std::fs::write(directory.join(&sid), b""))
     {
-        Ok(()) => control.handle(Command::Status, Some(sid.as_str())),
+        Ok(()) => control.handle(Command::Status, Some(sid)),
         Err(_) => Response::error("Nessie Executor could not record this account."),
     }
 }
@@ -207,22 +273,30 @@ mod tests {
     use crate::{
         control::Control,
         manifest::VerifiedRuntime,
-        security::{current_user_sid_string, ConnectedClient, PipeSecurity},
         protocol::Response,
+        security::{current_user_sid_string, ConnectedClient, PipeSecurity},
         supervisor::Supervisor,
     };
     use std::fs;
     use windows_sys::Win32::{
         Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE},
-        Storage::FileSystem::{CreateFileW, FILE_ATTRIBUTE_NORMAL, OPEN_EXISTING, PIPE_ACCESS_DUPLEX},
+        Storage::FileSystem::{
+            CreateFileW, FILE_ATTRIBUTE_NORMAL, OPEN_EXISTING, PIPE_ACCESS_DUPLEX,
+        },
         System::Pipes::{CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_TYPE_BYTE, PIPE_WAIT},
     };
 
     fn instance(name: &str, security: &mut PipeSecurity) -> HANDLE {
         unsafe {
             CreateNamedPipeW(
-                wide(name).as_ptr(), PIPE_ACCESS_DUPLEX, PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
-                2, PIPE_BUFFER_BYTES, PIPE_BUFFER_BYTES, 0, &security.attributes(),
+                wide(name).as_ptr(),
+                PIPE_ACCESS_DUPLEX,
+                PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
+                2,
+                PIPE_BUFFER_BYTES,
+                PIPE_BUFFER_BYTES,
+                0,
+                &security.attributes(),
             )
         }
     }
@@ -244,15 +318,32 @@ mod tests {
         let sid = current_user_sid_string().expect("the test process has a SID");
         let mut first_security = PipeSecurity::new(&[], &sid).expect("a secured pipe descriptor");
         let first = instance(&name, &mut first_security);
-        assert_ne!(first, INVALID_HANDLE_VALUE, "the service SID must create the first instance");
+        assert_ne!(
+            first, INVALID_HANDLE_VALUE,
+            "the service SID must create the first instance"
+        );
         let client = unsafe {
-            CreateFileW(wide(&name).as_ptr(), CLIENT_ACCESS, 0, std::ptr::null(), OPEN_EXISTING,
-                FILE_ATTRIBUTE_NORMAL, std::ptr::null_mut())
+            CreateFileW(
+                wide(&name).as_ptr(),
+                CLIENT_ACCESS,
+                0,
+                std::ptr::null(),
+                OPEN_EXISTING,
+                FILE_ATTRIBUTE_NORMAL,
+                std::ptr::null_mut(),
+            )
         };
-        assert_ne!(client, INVALID_HANDLE_VALUE, "the tray's exact rights must open the pipe");
-        let mut second_security = PipeSecurity::new(&[], &sid).expect("a second secured descriptor");
+        assert_ne!(
+            client, INVALID_HANDLE_VALUE,
+            "the tray's exact rights must open the pipe"
+        );
+        let mut second_security =
+            PipeSecurity::new(&[], &sid).expect("a second secured descriptor");
         let second = instance(&name, &mut second_security);
-        assert_ne!(second, INVALID_HANDLE_VALUE, "the service must retain create-instance access");
+        assert_ne!(
+            second, INVALID_HANDLE_VALUE,
+            "the service must retain create-instance access"
+        );
         unsafe {
             CloseHandle(client);
             CloseHandle(second);
@@ -269,42 +360,86 @@ mod tests {
         assert!(admitted_sids(directory.path()).contains(&sid));
         let mut security = PipeSecurity::new(&admitted_sids(directory.path()), &sid)
             .expect("the duplicated marker is filtered from the server ACE");
-        let name = format!(r"\\.\pipe\NessieExecutor-duplicate-test-{}", std::process::id());
+        let name = format!(
+            r"\\.\pipe\NessieExecutor-duplicate-test-{}",
+            std::process::id()
+        );
         let first = instance(&name, &mut security);
         assert_ne!(first, INVALID_HANDLE_VALUE);
-        let mut second_security = PipeSecurity::new(&admitted_sids(directory.path()), &sid).unwrap();
+        let mut second_security =
+            PipeSecurity::new(&admitted_sids(directory.path()), &sid).unwrap();
         let second = instance(&name, &mut second_security);
-        assert_ne!(second, INVALID_HANDLE_VALUE, "the service keeps create-instance access");
-        unsafe { CloseHandle(second); CloseHandle(first); }
+        assert_ne!(
+            second, INVALID_HANDLE_VALUE,
+            "the service keeps create-instance access"
+        );
+        unsafe {
+            CloseHandle(second);
+            CloseHandle(first);
+        }
     }
 
     #[test]
-    fn enrollment_uses_only_the_authenticated_administrator_sid() {
+    fn enrollment_admits_the_independently_observed_login_owner_not_the_approving_administrator() {
         let directory = tempfile::tempdir().expect("temporary state root");
         let control = control(directory.path());
         let own = "S-1-5-21-1004336348-1177238915-682003330-1001";
         let response = enroll_control_client(
-            directory.path(), &control,
-            Some(ConnectedClient { is_administrator: true, sid: own.to_owned() }),
+            directory.path(),
+            &control,
+            Some(ConnectedClient {
+                is_administrator: true,
+                sid: "S-1-5-21-9".to_owned(),
+            }),
+            Some(own),
         );
-        assert_eq!(response, Response::Ok { executors: Vec::new() });
+        assert_eq!(
+            response,
+            Response::Ok {
+                executors: Vec::new()
+            }
+        );
         assert!(directory.path().join("control-clients").join(own).is_file());
-        assert!(!directory.path().join("control-clients").join("S-1-5-21-9").exists());
+        assert!(!directory
+            .path()
+            .join("control-clients")
+            .join("S-1-5-21-9")
+            .exists());
     }
 
     #[test]
     fn enrollment_refuses_untrusted_clients_and_a_refusing_service_without_writing() {
         let directory = tempfile::tempdir().expect("temporary state root");
         let control = control(directory.path());
-        let client = ConnectedClient { is_administrator: false, sid: "S-1-5-21-1".to_owned() };
+        let client = ConnectedClient {
+            is_administrator: false,
+            sid: "S-1-5-21-1".to_owned(),
+        };
         assert_eq!(
-            enroll_control_client(directory.path(), &control, Some(client)),
+            enroll_control_client(directory.path(), &control, Some(client), None),
             Response::error("An administrator must approve control access for this account."),
         );
         assert!(!directory.path().join("control-clients").exists());
-        let refused = Control::Refused("Executor controls require a signed, intact Nessie release.".to_owned());
         assert_eq!(
-            enroll_control_client(directory.path(), &refused, None),
+            enroll_control_client(
+                directory.path(),
+                &control,
+                Some(ConnectedClient {
+                    is_administrator: true,
+                    sid: "S-1-5-21-9".into()
+                }),
+                None
+            ),
+            Response::error(
+                "Windows could not verify the signed-in account approved for this connection."
+            )
+        );
+        assert!(!directory.path().join("control-clients").exists());
+        let refused = Control::Refused(
+            "Executor controls require a signed, intact Nessie release.".to_owned(),
+        );
+        assert_eq!(
+            enroll_control_client(directory.path(), &refused, None, None),
             Response::error("Executor controls require a signed, intact Nessie release."),
         );
         assert!(!directory.path().join("control-clients").exists());

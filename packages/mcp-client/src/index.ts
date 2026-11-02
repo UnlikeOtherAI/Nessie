@@ -11,6 +11,7 @@ export type { McpErrorKind } from './errors.js'
 export { MCP_CLIENT_CAPABILITIES, MCP_REQUEST_PROTOCOL_VERSION } from './transport/http.js'
 export type {
   McpConnectionId,
+  McpContentDiscovery,
   McpConnectionSpec,
   McpStdioSpec,
   McpHttpSpec,

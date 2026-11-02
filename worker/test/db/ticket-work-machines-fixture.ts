@@ -20,6 +20,7 @@ import {
 } from '../../../packages/team-admin/test/standing-policy-fixture.js'
 import { dispatchTicketEvent } from '../../src/control/ticket-trigger-dispatch.js'
 import { dispatchTicketWorkSession } from '../../src/control/ticket-work-session-wake.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 
 /**
  * The world the T5 suites share (session wakes, the dequeue, a machine's
@@ -43,7 +44,6 @@ export const withMachinesWorld = async (
   const prisma = new PrismaClient()
   const world = await seedStandingPolicyWorld(prisma)
   try {
-    await prisma.teamMember.create({ data: { role: 'member', teamId: world.teamId, userId: world.authorId } })
     const machines: string[] = []
     for (const label of labels) machines.push(await world.machine({ label }))
     const prepared = await world.prepare({ executorIds: machines })
@@ -65,7 +65,8 @@ export const drainDispatch = async (prisma: PrismaClient, world: StandingPolicyW
   })).filter((job) => !seen.has(job.id))
   for (const job of jobs) {
     seen.add(job.id)
-    await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload))
+    await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload),
+      { humanAuthorityAdmission: localFixtureAdmission(prisma) })
   }
 }
 
@@ -161,6 +162,7 @@ export const drainSessionJobs = async (prisma: PrismaClient, workId: string, see
   for (const job of await sessionJobs(prisma, workId)) {
     if (seen.has(job.id)) continue
     seen.add(job.id)
-    await dispatchTicketWorkSession(prisma, TicketWorkSessionJobPayloadSchema.parse(job.payload))
+    await dispatchTicketWorkSession(prisma, TicketWorkSessionJobPayloadSchema.parse(job.payload),
+      { humanAuthorityAdmission: localFixtureAdmission(prisma) })
   }
 }

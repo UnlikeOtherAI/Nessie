@@ -2,13 +2,24 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
 import { SmsDomainError, lockSmsNumber } from './sms-domain.js'
+import { SmsE164 } from './sms-provider-request.js'
 
 export const SMS_RECEIPT_TOPIC = 'comms.sms.receipt'
+
+export type SmsSenderAdmission = {
+  status: 'admitted' | 'denied'
+  teamId: string
+  ownerSubject: string | null
+  subject?: string
+  tokenVersion?: number
+  accessScope?: 'team_member' | 'personal_owner' | 'personal_guest'
+}
 
 /** Authenticated receipt ownership is captured atomically with enqueue and never re-resolved by the worker. */
 export const captureSmsReceipt = async (prisma: PrismaClient, input: {
   kind: 'inbound' | 'delivery'; fields: Record<string,
     string>; accountSid: string; sendKey?: string; allocationId?: string
+  senderAdmission?: SmsSenderAdmission
   readInboundCreation?: (input: { messageSid: string; from: string; to: string }) => Promise<Date>
 }) => {
   const parsed = input.kind === 'inbound' ? SmsInboundWebhook.parse(input.fields) : SmsDeliveryWebhook.parse(
@@ -39,11 +50,31 @@ export const captureSmsReceipt = async (prisma: PrismaClient, input: {
   const allocation = input.kind === 'inbound'
     ? await inboundAllocation(tx, SmsInboundWebhook.parse(input.fields), input.allocationId, occurredAt!)
     : await deliveryAllocation(tx, input.sendKey, event.AccountSid, event.MessageSid)
+  if (input.kind === 'inbound' && allocation && input.senderAdmission) {
+    const endpoint = await tx.commsEndpoint.findUnique({ where: { id: allocation.endpointId },
+      select: { teamId: true } })
+    if (!endpoint || endpoint.teamId !== input.senderAdmission.teamId
+      || allocation.personalOwnerSub !== input.senderAdmission.ownerSubject) {
+      throw new SmsDomainError('CALLBACK_ATTRIBUTION_CHANGED', 409)
+    }
+  }
+  const admitted = input.kind === 'inbound' && 'From' in event && SmsE164.safeParse(event.From).success
+    && input.senderAdmission?.status === 'admitted'
+    ? input.senderAdmission : null
+  if (admitted && (!admitted.subject || admitted.tokenVersion === undefined
+    || !admitted.accessScope)) throw new SmsDomainError('CALLBACK_ADMISSION_INVALID', 503)
   const receipt = await tx.smsReceipt.create({ data: {
     accountSid: event.AccountSid, messageSid: event.MessageSid, kind,
     allocationId: allocation?.id ?? null, fields: { ...input.fields,
       ...(occurredAt ? { nessieOccurredAt: occurredAt.toISOString() } : {}),
       ...(input.sendKey ? { nessieSendKey: input.sendKey } : {}) },
+    ...(input.kind === 'inbound' ? {
+      senderAdmissionStatus: admitted ? 'admitted' : 'denied',
+      senderSubject: admitted?.subject ?? null,
+      senderTokenVersion: admitted?.tokenVersion ?? null,
+      senderAccessScope: admitted?.accessScope ?? null,
+      personalOwnerSub: allocation?.personalOwnerSub ?? null,
+    } : {}),
   } })
   await enqueueQueueJob(tx, { topic: SMS_RECEIPT_TOPIC, payload: { receiptId: receipt.id },
     idempotencyKey: `sms-receipt:${receipt.id}` })
@@ -66,6 +97,12 @@ const inboundAllocation = async (tx: Prisma.TransactionClient, event: { AccountS
     startedAt: { lte: occurredAt }, OR: [{ endedAt: null }, { endedAt: { gte: endOfPrecisionInterval } }],
   } })
   if (historical.length !== 1) throw new SmsDomainError('CALLBACK_ATTRIBUTION_AMBIGUOUS', 409)
+  // Personal claims currently change in place. A late first callback cannot
+  // establish who owned this number before a later ownership change.
+  const ownerChanged = await tx.auditLog.findFirst({ where: { resourceType: 'sms',
+    resourceId: allocation.numberId, action: 'sms.number.owner', outcome: 'success',
+    createdAt: { gte: occurredAt } }, select: { id: true } })
+  if (ownerChanged) throw new SmsDomainError('CALLBACK_ATTRIBUTION_AMBIGUOUS', 409)
   return historical[0]!
 }
 

@@ -1,0 +1,43 @@
+[admin] 
+  VITE v7.3.2  ready in 1158 ms
+
+[admin]   ➜  Local:   http://localhost:5925/
+  ➜  Network: http://192.168.1.165:5925/
+  ➜  Network: http://192.168.56.1:5925/
+  ➜  Network: http://172.28.0.1:5925/
+ready { pid: 16232, exitCode: null }
+{
+  gapMs: 0,
+  pooled: { status: 200, viteClient: true },
+  fresh: { status: 200, viteClient: true },
+  pid: 16232,
+  exitCode: null
+}
+{
+  gapMs: 3000,
+  pooled: { status: 200, viteClient: true },
+  fresh: { status: 200, viteClient: true },
+  pid: 16232,
+  exitCode: null
+}
+{
+  gapMs: 5000,
+  pooled: { status: 200, viteClient: true },
+  fresh: { status: 200, viteClient: true },
+  pid: 16232,
+  exitCode: null
+}
+{
+  gapMs: 6000,
+  pooled: { status: 200, viteClient: true },
+  fresh: { status: 200, viteClient: true },
+  pid: 16232,
+  exitCode: null
+}
+{
+  gapMs: 8000,
+  pooled: { status: 200, viteClient: true },
+  fresh: { status: 200, viteClient: true },
+  pid: 16232,
+  exitCode: null
+}

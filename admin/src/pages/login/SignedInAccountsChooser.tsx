@@ -1,5 +1,7 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import type { SignedInAccount } from '@nessie/schemas'
 
@@ -22,7 +24,7 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
 }) => {
   const { t } = useTranslation('auth')
   const { switchAccount } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const accounts = useSignedInAccounts({ enabled })
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const [failedEmail, setFailedEmail] = useState<string | null>(null)
@@ -67,14 +69,14 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
                   or initials. */}
               <UserAvatar
                 avatarUrl={account.user.avatarUrl}
-                displayName={account.user.displayName}
+                displayName={userDisplayLabel(account.user.displayName)}
                 size={32}
                 token={null}
                 userId={account.user.id}
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-[color:var(--tx)]">
-                  {account.user.displayName}
+                  {userDisplayLabel(account.user.displayName)}
                 </span>
                 <span className="block truncate text-xs text-[color:var(--tx3)]">
                   {account.user.email}

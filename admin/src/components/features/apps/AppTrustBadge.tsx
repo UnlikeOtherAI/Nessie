@@ -3,19 +3,16 @@ import {
   faCircleCheck,
   faCircleQuestion,
   faShieldHalved,
-  faUsers,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { AppTrustLevel } from '@nessie/schemas'
-import { appTrustBadge, type AppTrustIconId } from './app-trust'
+import { appTrustBadge, type AppTrustIconId, type AppTrustState } from './app-trust'
 import { AppIconBadge } from './AppIconBadge'
 import { Pill } from '../../primitives/Pill'
 
 const ICONS: Record<AppTrustIconId, IconDefinition> = {
-  shield: faShieldHalved,
   verified: faCircleCheck,
-  community: faUsers,
+  shield: faShieldHalved,
   unknown: faCircleQuestion,
   blocked: faBan,
 }
@@ -23,37 +20,34 @@ const ICONS: Record<AppTrustIconId, IconDefinition> = {
 type AppTrustBadgeProps = {
   /** Cards use the compact version; the detail hero keeps the named chip. */
   iconOnly?: boolean
-  trustLevel: AppTrustLevel
+  /** False where the hero already says the chip's sentence beside it. */
+  describe?: boolean
+  state: AppTrustState
 }
 
-// Who published this. The detail hero keeps the named chip; a card uses the
-// same model as an icon-only badge so its compactness never erases the meaning.
-export const AppTrustBadge = ({ iconOnly = false, trustLevel }: AppTrustBadgeProps) => {
-  const badge = appTrustBadge(trustLevel)
-
+// How far Nessie vouches for this app. The detail hero keeps the named chip;
+// a card uses the same model as an icon-only badge so its compactness never
+// erases the meaning.
+export const AppTrustBadge = ({ describe = true, iconOnly = false, state }: AppTrustBadgeProps) => {
+  const badge = appTrustBadge(state)
   if (iconOnly) {
     return (
       <AppIconBadge
         description={badge.description}
         icon={ICONS[badge.iconId]}
         label={badge.label}
-        testId={`app-trust-${trustLevel}`}
+        testId={`app-trust-${state}`}
         tone={badge.tone}
       />
     )
   }
-
   return (
-    <Pill
-      className="gap-1 shrink-0 font-medium"
-      tone={badge.tone}
-      uppercase={false}
-    >
+    <Pill className="gap-1 shrink-0 font-medium" data-testid={`app-trust-${state}`} tone={badge.tone} uppercase={false}>
       <FontAwesomeIcon className="h-2.5 w-2.5" icon={ICONS[badge.iconId]} />
       {badge.label}
-      {/* The named detail chip is already readable; its description completes
-          the otherwise short provenance label for assistive technology. */}
-      <span className="sr-only">{`: ${badge.description}`}</span>
+      {/* The named chip is already readable; its sentence completes the short
+          label for assistive technology. */}
+      {describe ? <span className="sr-only">{`: ${badge.description}`}</span> : null}
     </Pill>
   )
 }

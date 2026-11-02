@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useProjectDocumentsMenu } from '../../components/features/knowledge/finder/project-documents-menu'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
@@ -41,13 +42,16 @@ export const ProjectsSidebarNav = ({
   toggleStarredCollapsed,
 }: ProjectsSidebarNavProps) => {
   const { t } = useTranslation('shell')
-  const navigate = useNavigate()
+  const { t: tProjects } = useTranslation('projects')
+  const { t: tCommon } = useTranslation('common')
+  const navigate = useOpenRoute()
   const { search } = useLocation()
   const { token } = useAuthSession()
   const boardSettingsMatch = /^\/projects\/[^/]+\/boards\/([^/]+)\/settings$/.exec(pathname)
   const boardWorkMatch = /^\/projects\/[^/]+\/board$/.test(pathname)
   const phoneLayout = usePhoneLayout()
-  const { data: projects = [] } = useProjects()
+  const projectsQuery = useProjects()
+  const { data: projects = [] } = projectsQuery
   const { data: attention } = useAttentionSummary()
 
   const [createOpen, setCreateOpen] = useState(false)
@@ -73,10 +77,12 @@ export const ProjectsSidebarNav = ({
 
   const handleBoardCreated = (board: BoardRecord) => {
     if (!boardCreateProjectId) return
-    // A board nobody can configure is not a board that was created: open the
-    // list if it was closed, then land on the new board's own settings.
+    // Open the list if it was closed, then land on the board itself — the
+    // place a person made it for. Its settings stay one press away in the
+    // board's Configure menu, so creating is not a detour through them.
     expandBoards(boardCreateProjectId)
-    void navigate(`/projects/${boardCreateProjectId}/boards/${board.id}/settings`, {
+    const boardQuery = board.isDefault ? '' : `?board=${encodeURIComponent(board.id)}`
+    void navigate(`/projects/${boardCreateProjectId}/board${boardQuery}`, {
       replace: currentProjectId === boardCreateProjectId,
     })
   }
@@ -106,6 +112,10 @@ export const ProjectsSidebarNav = ({
     projectPath: (projectId) =>
       (phoneLayout ? `/projects/${projectId}/board` : `/projects/${projectId}`),
     projects,
+    projectsState: projects.length > 0 || projectsQuery.isSuccess ? { status: 'ready' }
+      : projectsQuery.isError ? { status: 'error', message: tProjects('directory.error'),
+        onRetry: () => { void projectsQuery.refetch() }, retryLabel: tCommon('retry') }
+        : { status: 'loading', label: tProjects('directory.loading') },
     showBoardSelection: Boolean(boardSettingsMatch || boardWorkMatch),
     starredProjectIds,
     t,

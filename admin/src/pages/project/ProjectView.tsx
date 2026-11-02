@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { ProjectDashboard } from '../../components/features/projects/ProjectDashboard'
@@ -39,7 +40,7 @@ export const ProjectView = () => {
   const { t } = useTranslation('projects')
   const { projectId } = useParams<{ projectId: string }>()
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const redirect = useRedirect()
   const { data: projects = [] } = useProjects()
   const canAdminister = useCanModifyProject(projectId ?? null)
@@ -174,31 +175,31 @@ export const ProjectView = () => {
   }
   const boardsFailedWithContent = Boolean(boardsQuery.isError && hasCurrentBoards && boardsQuery.data)
 
-  // Tucking completed work into Archived without cancelling it. Scoped to the
-  // board on screen — a board owns its tickets, so this must not reach the
-  // completed work of a sibling board — and offered only where the board has a
-  // Done column to empty.
+  // Tucking completed work into Archived without cancelling it: the ticket
+  // keeps its Done status and only moves out of the Done column, back into
+  // view through Show archived — which is why these rows sit directly under
+  // that switch, as one group. Scoped to the board on screen — a board owns
+  // its tickets, so this must not reach the completed work of a sibling
+  // board — and offered only where the board has a Done column to empty.
   const archiveItems: PageHeaderMenuItem[] = board && board.columns.some((column) => column.category === 'done')
     ? [
-        { id: 'archive-separator', kind: 'separator' },
-        ...[
-          { days: null, icon: 'packageCheck' as const, id: 'archive-all-done', label: t('board.archiveAllDone') },
-          { days: 7, icon: 'calendarClock' as const, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
-        ].map(({ days, icon, id, label }): PageHeaderMenuItem => ({
-          disabled: archiveDone.isPending,
-          id,
-          label,
-          onSelect: () =>
-            archiveDone.mutate(
-              { boardId: board.id, olderThanDays: days, projectId },
-              {
-                onError: (cause) =>
-                  pushToast({ body: formErrorMessage(cause, t('board.archiveCompleted')), title: label }),
-              },
-            ),
-          icon: icon,
-        })),
-      ]
+        { days: null, icon: 'packageCheck' as const, id: 'archive-all-done', label: t('board.archiveAllDone') },
+        { days: 7, icon: 'calendarClock' as const, id: 'archive-done-week', label: t('board.archiveOlderThanWeek') },
+      ].map(({ days, icon, id, label }): PageHeaderMenuItem => ({
+        disabled: archiveDone.isPending,
+        id,
+        label,
+        onSelect: () =>
+          archiveDone.mutate(
+            { boardId: board.id, olderThanDays: days, projectId },
+            {
+              onError: (cause) =>
+                pushToast({ body: formErrorMessage(cause, t('board.archiveCompleted')), title: label }),
+            },
+          ),
+        icon: icon,
+        title: t('board.archiveDoneHelp'),
+      }))
     : []
 
   // The board's whole chrome is one row: the assignee filter, everything the
@@ -280,6 +281,8 @@ export const ProjectView = () => {
           onSelect: () => chrome.setShowArchived(!chrome.showArchived),
           title: t('boardView.showArchivedHelp'),
         },
+        ...archiveItems,
+        { id: 'archive-separator', kind: 'separator' } as const,
         ...(project
           ? [
               {
@@ -326,7 +329,6 @@ export const ProjectView = () => {
               label: t('boardView.truncated'),
             } as const]
           : []),
-        ...archiveItems,
       ],
       kind: 'menu',
       // Not "Board": the title already names this board, so a second "Board"
@@ -355,7 +357,8 @@ export const ProjectView = () => {
       ].join(' ')}
     >
       <ProjectPageHeader
-        actions={onBoard ? boardActions : []}
+        actions={onBoard ? openMembers => boardActions(openMembers)
+          .filter(action => action.id !== 'new-task' || !board?.managedSourceId) : []}
         membersAction={!onBoard}
         project={project}
         tabs={
@@ -410,7 +413,7 @@ export const ProjectView = () => {
                 ) : null}
                 <ProjectBoardTab
                   board={board}
-                  onAddToEpic={board && !board.archivedAt ? setAddToEpicId : undefined}
+                  onAddToEpic={board && !board.archivedAt && !board.managedSourceId ? setAddToEpicId : undefined}
                   onOpenTask={openTask}
                   projectId={projectId}
                 />

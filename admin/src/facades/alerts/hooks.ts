@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
-import type { NavigateFunction } from 'react-router-dom'
+import type { NavigateOptions, To } from 'react-router-dom'
 import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
 import { buildChannelMessagePath } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
@@ -227,6 +227,7 @@ export const getAlertLink = (
   if (alert.kind === 'task_set_health' && alert.taskSetId) {
     return { to: `/admin/automations/batch-jobs/${encodeURIComponent(alert.taskSetId)}` }
   }
+  if (alert.kind === 'task_due') return { to: alert.taskId ? `/comms/tasks/${encodeURIComponent(alert.taskId)}` : '/comms/tasks' }
   if (alert.kind === 'task_assigned' && alert.projectId) {
     return { to: `/projects/${alert.projectId}/board` }
   }
@@ -286,7 +287,9 @@ export const getAlertLink = (
 
 // Commit a person's selection before an outgoing panel's close timer can
 // replace it. Both alert surfaces share this router entry point.
-export const navigateToAlert = (navigate: NavigateFunction, alert: UserAlertRecord): void => {
+export const navigateToAlert = (
+  navigate: (to: To, options?: NavigateOptions) => void | Promise<void>, alert: UserAlertRecord,
+): void => {
   const link = getAlertLink(alert)
   if (link) void navigate(link.to, { flushSync: true, state: link.state })
 }

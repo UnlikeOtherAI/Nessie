@@ -14,6 +14,7 @@ import {
 
 test('message previews default on and may be hidden for one recipient', async () => {
   const state: FakeState = {
+    message: { content: 'Here is the requested update.', agent: null, agentId: null, basisScopes: [], user: null },
     channel: { label: 'General' },
     creds: [apnsCred()],
     deleted: [],
@@ -122,6 +123,8 @@ test('previews a protected reply only when its requester still has access', asyn
 
 test('a direct message is named without a channel mark and previews words, not Markdown', async () => {
   const state: FakeState = {
+    message: { content: 'Created the test person **"Nessie agent check"**. Record id: `f7c7`',
+      agent: null, agentId: null, basisScopes: [], user: null },
     channel: { label: 'Personal Assistant', systemChannelType: 'personal_assistant', type: 'dm' },
     creds: [apnsCred()],
     deleted: [],

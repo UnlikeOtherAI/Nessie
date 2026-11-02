@@ -1,3 +1,4 @@
+import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
 import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -14,7 +15,7 @@ const fixture = async (t: test.TestContext) => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-inference-coordinator-'))
   t.after(async () => { await rm(directory, { recursive: true, force: true }) })
   // This test exercises admission, not the separately tested Windows DACL helper.
-  const security = process.platform === 'win32' ? { helper: async () => undefined } : {}
+  const security = process.platform === 'win32' ? { helper: verifyInferenceTestState } : {}
   const desktop = await LocalInferenceCoordinator.open({ directory, security })
   const executor = await LocalInferenceCoordinator.open({ directory, security })
   return { desktop, executor, directory, security }

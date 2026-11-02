@@ -9,7 +9,9 @@ export const dashboardPath = `/projects/${ids.project}/dashboards/${ids.dashboar
 const timestamp = '2026-10-02T09:00:00.000Z'
 
 /** Real SPA and realtime transport; deterministic HTTP data makes layouts and revisions reproducible. */
-export const createDashboardFixture = () => {
+export const createDashboardFixture = ({
+  tableState, workspaceChannel = false, personalAssistant = false, embedTable = false,
+} = {}) => {
   const fallback = createReadCacheFixtures({ navigationStyle: 'classic' })
   const sockets = new Set()
   const messages = [
@@ -17,19 +19,27 @@ export const createDashboardFixture = () => {
       content: 'Track our weekly deliveries here.', createdAt: timestamp, reactions: [], rootMessageId: null },
     { id: uuid(41), threadId: ids.thread, role: 'assistant', agentId: ids.agent, userId: null,
       content: 'The delivery overview is ready. We can update it together here.', createdAt: timestamp,
+      ...(embedTable ? { metadata: { dashboardEmbeds: [{ embedId: uuid(90) }] } } : {}),
       reactions: [], rootMessageId: null },
   ]
-  const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread, dashboardId: ids.dashboard,
-    label: 'Delivery dashboard', viewerCanManage: false, viewerCanManageAgents: false, viewerCanPost: true }
+  const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread,
+    dashboardId: workspaceChannel ? null : ids.dashboard,
+    label: personalAssistant ? 'Personal Assistant' : 'Delivery dashboard',
+    ...(personalAssistant ? { type: 'dm', visibility: 'private', systemChannelType: 'personal_assistant', dmUserId: null } : {}),
+    viewerCanManage: false, viewerCanManageAgents: false, viewerCanPost: true }
   const agent = AgentRecordSchema.parse({ id: ids.agent, name: 'Dashboard Designer', role: 'Dashboard authoring', status: 'idle',
     visibility: 'team', systemManaged: true, systemSlug: 'dashboard-designer', agentKind: 'shared',
     surfacePolicy: 'shared', lastActivityAt: timestamp, todosEnabled: false, browserEnabled: true,
     createdAt: timestamp, updatedAt: timestamp, channelIds: [] })
-  const widgets = Array.from({ length: 6 }, (_, index) => {
+  const widgets = Array.from({ length: tableState ? 1 : 6 }, (_, index) => {
     const spec = WidgetDefinitionSchema.parse({ schemaVersion: 1, kind: 'stat', sourceId: ids.source,
       presentation: { title: ['Delivered tickets', 'Delivery rate', 'In progress', 'Awaiting review', 'Open tickets', 'Weekly throughput'][index] },
       binding: { value: 'value' } })
-    return { id: uuid(10 + index), dashboardId: ids.dashboard, sourceId: ids.source, kind: 'stat',
+    if (tableState) Object.assign(spec, WidgetDefinitionSchema.parse({ schemaVersion: 1, kind: 'table', sourceId: ids.source,
+      presentation: { title: 'Delivery evidence' }, binding: { columns: [
+        { key: 'name', label: 'Delivery' }, { key: 'date', label: 'Completed' }, { key: 'value', label: 'Tickets' },
+      ], sort: { key: 'value', direction: 'desc' }, maxRows: 8 } }))
+    return { id: uuid(10 + index), dashboardId: ids.dashboard, sourceId: ids.source, kind: tableState ? 'table' : 'stat',
       schemaVersion: 1, spec, lockedAt: null }
   })
   const layout = Object.fromEntries(['lg', 'md', 'sm'].map((size) => [size, widgets.map((widget, i) => ({
@@ -42,6 +52,8 @@ export const createDashboardFixture = () => {
   let deleted = false
   let failDeletion = false
   const deletions = []
+  const layoutSaves = []
+  const seals = []
   const sent = []
   const requests = []
   const creations = []
@@ -50,11 +62,23 @@ export const createDashboardFixture = () => {
     for (const socket of sockets) socket.send(JSON.stringify({ type: 'event', event: 'dashboard.updated',
       data: { dashboardId: ids.dashboard, revision: dashboard.revision }, ts: new Date().toISOString() }))
   }
+  const projection = (widget) => ({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
+      schemaVersion: 1, kind: widget.kind, state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
+      dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: tableState ? [
+        { key: 'name', label: 'Delivery', type: 'string', nullable: false },
+        { key: 'date', label: 'Completed', type: 'datetime', nullable: false },
+        { key: 'value', label: 'Tickets', type: 'number', nullable: false },
+      ] : [{ key: 'value', label: 'Value', type: 'number', nullable: false }],
+      rows: tableState ? tableState === 'empty' ? [] : Array.from({ length: 12 }, (_, index) => ({
+        name: `Delivery ${index + 1}: verified weekly delivery evidence with a deliberately long reference`,
+        date: timestamp, value: 1200 - index * 7,
+      })) : [{ value: dashboard.revision === 1 ? 24 : 31 }] } })
   const respond = async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
     requests.push(`${request.method()} ${path}`)
     const json = (data) => route.fulfill({ json: { data } })
+    if (personalAssistant && path === '/api/personal-assistant') return json({ agent, channel, thread: null })
     if (path === '/api/agents') return json(new URL(request.url()).searchParams.get('scope') === 'all' ? [agent] : [])
     if (path.endsWith('/browser-sessions')) return json({ sessions: [] })
     if (path.endsWith('/browser/tabs')) return json({ tabs: [], hasBrowser: false, quarantined: false, startPage: null })
@@ -80,6 +104,22 @@ export const createDashboardFixture = () => {
       const rows = new URL(request.url()).searchParams.has('rootMessageId') ? [] : messages
       return route.fulfill({ json: { data: rows, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
+    // Edit mode saves each drag with the revision it read; leaving edit mode seals the sitting.
+    if (path === `/api/dashboards/${ids.dashboard}/layout` && request.method() === 'PUT') {
+      const ifMatch = request.headers()['if-match']
+      layoutSaves.push({ ifMatch, layout: request.postDataJSON() })
+      if (ifMatch !== undefined && Number(ifMatch) !== dashboard.revision) {
+        return route.fulfill({ status: 409, json: { error: { code: 'DASHBOARD_REVISION_CONFLICT',
+          message: 'This dashboard changed; reload before applying another edit.',
+          details: { currentRevision: dashboard.revision } } } })
+      }
+      dashboard = { ...dashboard, layout: request.postDataJSON(), revision: dashboard.revision + 1 }
+      return json(dashboard)
+    }
+    if (path === `/api/dashboards/${ids.dashboard}/versions` && request.method() === 'POST') {
+      seals.push(dashboard.revision)
+      return json({ sealed: true })
+    }
     if (path === `/api/dashboards/${ids.dashboard}`) {
       if (denied || deleted) return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not available' } } })
       if (request.method() === 'DELETE') {
@@ -103,9 +143,10 @@ export const createDashboardFixture = () => {
       return json(dashboard)
     }
     const widget = dashboard.widgets.find((row) => path === `/api/dashboard-widgets/${row.id}/data`)
-    if (widget) return json({ widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
-      schemaVersion: 1, kind: 'stat', state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
-      dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }], rows: [{ value: dashboard.revision === 1 ? 24 : 31 }] } })
+    if (widget) return json(projection(widget))
+    if (path === `/api/dashboard-embeds/${uuid(90)}`) return json({
+      visible: true, mode: 'live', projection: projection(dashboard.widgets[0]),
+    })
     if (path === `/api/dashboards/${ids.dashboard}/triggers`) return json([{
       id: uuid(80), agentId: ids.agent, type: 'scheduled', status: 'active', enabled: true,
       name: 'Weekly delivery review',
@@ -117,7 +158,8 @@ export const createDashboardFixture = () => {
     return fallback.respond(route)
   }
   return {
-    respond, sent, requests, creations, deletions,
+    projection: () => projection(dashboard.widgets[0]),
+    respond, sent, requests, creations, deletions, layoutSaves, seals, revision: () => dashboard.revision,
     allow: () => { denied = false },
     failNextDeletion: () => { failDeletion = true },
     failNextCreation: () => { failCreation = true },

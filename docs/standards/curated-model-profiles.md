@@ -39,6 +39,10 @@ is not deprecated, marks it approved and publishes an immutable
 draft before approval was retired publishes on its next save. Publication and
 edits share a database lock, and an unchanged snapshot reuses the latest
 revision, so concurrent saves publish one revision of the same configuration.
+The editor of an existing profile has no Save: it writes the whole profile as
+each field is left, the note once it rests, the model and the offer switch as
+they are chosen, so each committed change publishes; a new profile exists
+only once **Create profile** is pressed.
 
 Running jobs retain their resolved revision; new jobs use the current one.
 New jobs require an enabled, approved current profile. Explicit disablement or
@@ -62,6 +66,17 @@ remain instructions for the model, not keyword-based routing rules.
 The job's approved budget is a separate explicit limit. Provider metering and
 the existing run-budget services enforce it; changing an estimate cannot turn
 unknown or paid inference into free work.
+
+## Evidence for recommendations
+
+Purpose profiles describe intended work; they are separate from the simple
+model picker's presentation levels. Neither a label nor a declared adapter
+capability establishes measured quality. Recommendations need matched outcomes,
+latency and settled cost for the intended workload, with unknowns retained.
+The [28 October evidence and replay criteria](../plans/2026-10-28-agent-reliability-and-skills/model-profile-evidence.md)
+record the fixed three-route baseline, local inventory gaps and the evidence
+needed before quality-level claims. Exploratory notes stay outside live
+profiles because saving publishes a revision.
 
 ## Verification
 

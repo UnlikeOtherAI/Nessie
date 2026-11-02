@@ -32,9 +32,7 @@
     "off": "Off",
     "to_hubspot": "To HubSpot",
     "from_hubspot": "From HubSpot",
-    "both": "Both ways",
-    "save": "Save directions",
-    "saved": "Directions and field mappings saved."
+    "both": "Both ways"
   },
   "groups": {
     "companies": "Companies",

@@ -254,7 +254,7 @@ dbTest("an agent run's first write takes a version, and its second does not", as
     const version = await seed.prisma.knowledgePageVersion.findUniqueOrThrow({
       where: { id: first.safetyNetVersionId as string },
     })
-    assert.equal(version.changeComment, 'before: Analyst started editing')
+    assert.equal(version.changeComment, 'Before editing')
 
     const second = await write(
       service, seed, page.id, client, 1,

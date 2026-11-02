@@ -8,6 +8,29 @@ cannot edit them. Remote desktop access to the computer is still local control.
 
 ## One console on macOS and Windows
 
+Each Teams row opens the shared ChatGPT dialog. It owns local sign-in,
+cancellation, disconnect and source-bound background permission, with explicit
+host restriction acknowledgement before sign-in. The dialog follows all seven
+Nessie locales. Background work remains off until enabled here and authorized
+for each private automation on its existing Schedule detail in Nessie.
+
+`executor_personal_chatgpt` carries only the selected executor ID and a strict
+public operation. Native hosts resolve their known connection directory; the
+CLI resolves its local pairing scope and verifies fresh owner authority before
+activation. Neither WebView can supply a path, server URL, owner/team claim or
+OAuth material. `executor_chatgpt_usage` opens only the fixed ChatGPT usage URL.
+The foreground controller's actual child is retained through its exit after
+the first public status frame; closing the dialog or an ACK timeout proves no
+credential clearance. Windows service-owned connections refuse until their
+separate authenticated custody adapter is available. Native controls alone do
+not activate Windows or macOS without managed launch inventory and barriers.
+
+Removing a team refuses while its ChatGPT sign-in or protected cleanup remains
+active. Disconnect it through that same team's ChatGPT dialog first. The CLI
+holds the shared personal-start fence through pairing sign-off and deletion and
+rechecks pairing after a waiting sign-in acquires the fence, so removal cannot
+strand a credential actor by deleting its machine authority mid-cleanup.
+
 Both standalone apps package `packages/executor-console`. Windows hosts it in
 the tray's local Tauri webview; macOS hosts the identical document in WKWebView.
 Only the bundled local page gets the native configuration bridge. The Mac
@@ -29,7 +52,41 @@ or CLI runs is left alone and named.
 
 **Add team** opens a dialog that asks only for the Nessie server address and
 requests an eight-digit code from the unauthenticated pairing start endpoint.
-The code appears in large black text with **Copy** and **Open Nessie**. Select
+
+On Windows the same dialog also offers **Use my personal ChatGPT plan**, off by
+default, in all seven locales. The ordinary connection keeps running under the
+interactive owner and can use coding tools installed under that account. The
+optional plan connection uses the standalone service's machine authority and
+the actual owner's `Nessie` folder; Windows asks for access approval. Keep a
+separate standard connection when those installed coding tools are needed.
+Both connections remain independent; no machine key is borrowed or migrated.
+The selected backend is retained only for a pending code and is used consistently
+for renewal, status, restoration and cancellation. A service refusal never
+creates an interactive pairing. Completion/cancellation restores the ordinary
+default for the next Add team operation.
+
+The reachable Windows path is tray **Add team**, select **Use my personal
+ChatGPT plan**, claim its code in Nessie, then **Teams → ChatGPT → Sign in with
+ChatGPT** for that new connection. The native controller opens with
+`--service-executor <public UUID>`; it does not read a user machine-key store.
+Enrollment verifies the signed elevated tray's active login session owner
+independently, even when a different administrator approves UAC. The later
+unelevated pairing request records its actual pipe SID as `paired-by-sid`.
+Compatible signed installed custody remains a separate eligibility requirement;
+this doorway neither restarts the installed service nor claims an older release
+can protect personal credentials.
+
+The local headless `pnpm --filter @nessie/executor-tray test:personal-pairing`
+journey serves this worktree's actual console on `127.0.0.1:5877`, checks `/health`
+and its document, then verifies all seven locales at 390 and 1280 px with keyboard
+selection, service refusal without fallback, restoration/cancellation and the
+ordinary unchecked connection. Set `NESSIE_EXECUTOR_CONSOLE_TEST_PORT` for an
+isolated free port; never take another worktree's port. Native IPC alone is the
+fixture; rendered assets are the actual shared console. The journey saves its
+screenshots under `.artifacts/executor-personal-pairing` and stays out of CI.
+
+The code then appears in large black text with **Copy** and **Open Nessie**.
+Select
 the team in Nessie, paste the code into **Admin › Computers › Pair a
 computer**, compare the computer fingerprint, then confirm the claimed
 organisation, team and server with **Connect**. Expiry, single use and
@@ -225,6 +282,15 @@ per platform, refusal before guest launch, and exclusion of new rules from
 pairing network payloads; `executor-manage` covers the signed sign-off.
 
 ## Existing coding sessions
+
+Personal ChatGPT control reuses the selected computer/team's public connect intent
+and the `personal-chatgpt --operation-stdin --state-dir <paired state>` CLI on that
+computer. Linux start is foreground; use a second terminal for status or disconnect.
+The start operation requires explicit acknowledgement that terminal, coding and
+custom stdio MCP tools will be blocked until all personal credentials and protected
+outcomes are cleared. OAuth URLs and tokens remain inside the credential actor.
+The protocol and supported-context limits are in
+[personal inference authentication](executor-protocol/personal-inference-auth.md).
 
 The default-on **Existing coding sessions** switch in the shared console's
 Commands page applies to the selected local connection. The same setting is

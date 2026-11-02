@@ -70,13 +70,14 @@ test('the header and Details honour ordinary and announcement management separat
     /canConfigureAnnouncements=\{channel\.viewerCanConfigureAnnouncements === true\}/,
   )
   const form = source('components/features/channels/details/DetailsRoomForm.tsx')
-  assert.match(form, /canManage && nextLabel !== initial\.label/)
-  // The announcement switches are the announcement gate's, and each saves as
-  // it is pressed with only its own field; the room's Save never carries them.
+  // Each field is sent only by somebody its own gate admits: the room's four
+  // by those who manage it, the announcement switches by the announcement gate.
+  assert.match(form, /\.\.\.\(canManage \? ROOM_FIELDS : \[\]\)/)
+  assert.match(form, /\.\.\.\(canConfigureAnnouncements \? ANNOUNCEMENT_FIELDS : \[\]\)/)
   assert.equal(form.match(/disabled=\{!canConfigureAnnouncements\}/g)?.length, 2)
-  assert.match(form, /announcements\.save\(\{ \[key\]: value \}\)/)
-  assert.doesNotMatch(form, /adminOnlyPosting: draft\.adminOnlyPosting/)
-  assert.match(form, /\{canManage \? \(\s*<FormActions>/)
+  // A switch saves as it is pressed with only its own field; nothing is a Save button.
+  assert.match(form, /save\(\{ \[key\]: value \}\)/)
+  assert.doesNotMatch(form, /adminOnlyPosting: draft\.adminOnlyPosting|<FormActions>|type="submit"/)
 })
 
 test('a project is created in the session’s active team, with no team picker', () => {

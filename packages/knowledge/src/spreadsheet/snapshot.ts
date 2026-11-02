@@ -13,7 +13,7 @@ import {
   modelAtHead,
 } from './head.js'
 import type { SpreadsheetServiceDeps, SpreadsheetWriteActor } from './deps.js'
-import { readSpreadsheetInferenceOrigin } from './inference-origin.js'
+import { readSpreadsheetInferenceOrigin, spreadsheetInferenceScope } from './inference-origin.js'
 
 /**
  * Durable versions — the safety net the whole design leans on.
@@ -81,7 +81,7 @@ const renderAtHead = async (
     const workbook = await modelAtHead(deps, tx as never, head)
     const page = await tx.knowledgePage.findFirstOrThrow({
       where: { id: input.pageId, organizationId: input.organizationId },
-      select: { organizationId: true, teamId: true },
+      select: { organizationId: true, spaceId: true },
     })
     return {
       seq: Number(head.headSeq),
@@ -95,7 +95,9 @@ const renderAtHead = async (
       // Never a hash of the bytes: `toBytes()` is not byte-deterministic, so
       // an unchanged workbook would hash differently on every save.
       sourceContentHash: canonicalHash(workbook.model),
-      inferenceOrigin: readSpreadsheetInferenceOrigin(head.inferenceOrigin, page, Number(head.headSeq)),
+      inferenceOrigin: readSpreadsheetInferenceOrigin(
+        head.inferenceOrigin, await spreadsheetInferenceScope(tx, page), Number(head.headSeq),
+      ),
     }
   })
 
@@ -148,15 +150,16 @@ export const createSpreadsheetSnapshot = async (
       inferenceOrigin: rendered.inferenceOrigin ?? null,
     })
   } catch (error) {
-    // Never leave a blob behind that no row points at.
+    // A committed version can outlive a lost acknowledgement. Only staged
+    // bytes are ours to release; a saved source still belongs to its version.
     await deps.fileService
-      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope)
+      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw error
   }
   if (!version) {
     await deps.fileService
-      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope)
+      .delete(xlsxAttachment.attachment.id, input.organizationId, input.attribution, scope, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw new Error('Spreadsheet version could not be written')
   }

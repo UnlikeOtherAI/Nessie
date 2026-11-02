@@ -1,0 +1,12 @@
+PASS Maxis Windows, Chrome headless, 2026-10-23
+Before exact full c004 + harness 5a739: main 10/10, Settings 8/8, zero pageerrors.
+After main827f0aa097: 10/10; Settings9e588c2454: 8/8; zero pageerrors.
+After team-prefix: exactly one /support-team prefix at Accounts and restored form, one tab, preserved name/query.
+Production single/split retained viewport used for all 268 frames; visible account-link row captured in all 36 menu frames.
+Four final install restarts restore edited name/model/private/include/apps/tools; Cancel/reopen retains choices; success clears them; completed history Back does not reopen modal.
+Final label.control/unique model IDs checks passed in all actual consumer placements. Error targets checked when present; no induced API error.
+Full admin/e2e TypeScript, scoped ESLint including Vite/test harness/product files, and translations in all 7 locales PASS at 9e588c2454.
+Turbo test:navigation-motion: 13 passed, 0 skipped; no database calls (unused DATABASE_URL exported).
+UI source inventory --check PASS; production source counts unchanged by test-only support files.
+268 PNG hashes/dimensions validated; 140 unique frames reviewed; 92 same-state comparisons, 62 pixel-identical. Diagnostic failures excluded.
+Final actual retained-scroller probes at 390 single and 1280 split PASS: same node identity and scroll before/at/after Accounts and before/after Cancel.

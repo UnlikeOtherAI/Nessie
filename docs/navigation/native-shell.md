@@ -6,6 +6,46 @@ attention, haptics, the back gesture — and who owns each decision.
 
 ## 10. Native shell contract — **built** (step 9 and the bridge pieces)
 
+### File export
+
+The shared attachment download action fetches authenticated bytes in the web
+app, then uses `nessie:file-export` when the installed shell advertises
+`__nessieNativeShell.fileExport`. Browser downloads keep their ordinary download
+anchor. An older installed shell reports an actionable update/browser error;
+it never claims a blob anchor downloaded a file inside Android WebView.
+
+The bridge carries an opaque request id, filename, MIME type and byte count,
+followed by sequential base64 chunks of at most 256 KiB encoded and a finish
+message. Each step waits for `nessie:native-file-export-result` with the same id
+and step. There is one active transfer, capped at 64 MiB decoded, with a
+60-second idle expiry. Invalid filenames, MIME types, sizes, sequence numbers
+and chunks fail without opening an OS surface. No attachment URL or bearer
+token crosses this bridge: fetch still follows signed storage redirects and
+removes authorization on cross-origin hops.
+
+The native exporter writes a private cache file. Android asks for a destination
+through the system document-provider folder picker and streams those bytes to
+a newly created file there, preserving the filename and MIME type without
+broad storage permission. iOS opens the system share sheet, including Save to
+Files. Completion and errors return to the original download action. Cancelling
+the Android folder picker is a failed export. The iOS share API reports that
+the sheet returned, not whether its recipient saved the file; no saved-file
+claim is made from that callback.
+
+Team retirement/sign-out aborts the web transfer and sends cancel. Native checks
+the request is still current after the Android destination picker returns,
+before writing the selected destination. WebView document changes retire active
+exports too. A save or share already handed to the OS belongs to the person's
+explicit action. Private staging bytes are removed on completion, cancellation,
+failure or idle expiry. An app killed mid-transfer may retain OS-managed cache
+bytes until cache eviction. This bridge requires a rebuilt native app with the
+SDK 55 FileSystem/Sharing modules; the hosted attachment viewer does not.
+
+The focused `test:file-download` Turbo gate covers both admin and mobile bridge
+boundaries; the native app must also compile when its module dependencies change.
+
+### Navigation and native chrome
+
 The `mobile/` ↔ admin bridge facts the plan (§4.7, §4.15, §4.16, §7) calls
 out are **built**: Android hardware Back on every form factor, the haptic
 bridge, `nessie:screen` and `nessie:attention`, and pull-to-refresh handed to
@@ -84,7 +124,11 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   carry Recents and Alerts; account and Focus appear on the Channels menu alone.
   Tablet shell rows also carry history, search and help. Phones allocate
   trailing slots from width and leading kind, reserve More whenever items
-  overflow, and pin account/Focus when present. Native buttons open the shared
+  overflow, and pin account/Focus when present. Primary, collapse and priority
+  select which page actions fit; retained actions and More entries keep their
+  descriptor declaration order. Account/Focus retain their fixed trailing
+  placement. A text primary still consumes two slots and may overflow in the
+  smallest detail row. Native buttons open the shared
   React page-header menu below the native band,
   aligned to the WebView right edge on phones and tablets. There are no native
   action sheets for header menus or the iPhone More tab. More carries only the
@@ -100,7 +144,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   placement inside the WebView. The team item carries its anchor through the
   keyed action dispatcher.
   A selected custom theme may supply a bounded canonical PNG data URI for the
-  team avatar. UOA uploaded/provider overrides retain their public URL and
+  team avatar. UOA uploaded/provider overrides use the same provider-versioned public URL as the picker (the supported `v` parameter) and
   revision-driven revalidation. The web Teams menu shares the theme's fixed
   organisation wordmark; neither image creates a second identity store.
 
@@ -515,6 +559,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   visibly on opener failure, timeout, or an older shell without that field.
   Existing connector callers omit `requestId` and keep their established
   fire-and-forget behavior.
+- **The iOS app sells nothing.** `platform: 'ios'` in
+  `window.__nessieNativeShell` makes `isAppStoreApp()` true, and the admin
+  hides every purchase control; Android keeps them. See
+  [customer billing](../standards/customer-billing.md#app-store-apps-sell-nothing).
 - **A tab tap selects a section.** The shell hands the tapped tab's `path`
   from `TABS` to `window.__nessieSelectTab`, which selects through the shared
   ledger after `nativeTabRoot` (`admin/src/navigation/native-tab-roots.ts`)
@@ -596,3 +644,17 @@ Client configuration pages retain their `/comms/accounts`,
 `/comms/saved-replies` and `/comms/crm-settings` URLs but publish the `admin`
 section, as their navigation registry rows now belong to Admin → Clients.
 Native tab selection follows that descriptor rather than guessing from URLs.
+
+### Failed mobile documents
+
+`useNativeBootRecovery` owns connection recovery before the admin is available.
+Its native **Retry** doorway is centered in the failed WebView's owning frame;
+`NativeShellFrame` hides navigation chrome until the document reports its route.
+The existing full-refresh path preserves the acknowledged destination and
+notification queue. Recovery is a transport state of that frame, not a route
+or navigation stack of its own. See [mobile connection recovery](../running-the-apps/mobile.md#connection-recovery)
+for the lifecycle and local headless verification.
+
+Web action presentation may carry a button ref for an anchored popover. This stays
+in the web renderer and never enters the published screen-bar descriptor; floating
+spreadsheet controls use it for Find and Filter.

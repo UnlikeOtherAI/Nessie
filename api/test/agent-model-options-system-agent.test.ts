@@ -97,6 +97,7 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
         actor: { actorId: caller.userId, actorType: 'user', roles: [caller.role] },
         tenant: { organizationId, teamId: team.id },
       }) as never,
+      requireUserActor: () => true,
     } as never)
 
     for (const next of [
@@ -104,6 +105,18 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
       { role: 'member', userId: memberUserId },
     ]) {
       caller = next
+      const detail = await app.inject({
+        method: 'GET',
+        url: `/api/agents/${assistant.agentId}`,
+      })
+      assert.equal(detail.statusCode, 200, `${next.role} detail: ${detail.body}`)
+      assert.equal(detail.json().data.id, assistant.agentId)
+      const voiceChoice = await app.inject({
+        method: 'GET',
+        url: `/api/agents/${assistant.agentId}/telephone-voice`,
+      })
+      assert.equal(voiceChoice.statusCode, 200, `${next.role} telephone voice: ${voiceChoice.body}`)
+
       const response = await app.inject({
         method: 'GET',
         url: `/api/agents/models?agentId=${assistant.agentId}`,
@@ -121,6 +134,8 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
       if (next.role === 'member') {
         assert.equal(privateRead.json().error.code, 'AGENT_NOT_FOUND')
       }
+      const privateDetail = await app.inject({ method: 'GET', url: `/api/agents/${privateAgent.id}` })
+      assert.equal(privateDetail.statusCode, next.role === 'owner' ? 200 : 404)
     }
   } finally {
     await app.close()

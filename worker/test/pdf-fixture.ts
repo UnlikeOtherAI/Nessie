@@ -10,22 +10,33 @@
 
 const escapePdfText = (text: string): string => text.replace(/[\\()]/g, (character) => `\\${character}`)
 
-export const buildPdf = (pages: ReadonlyArray<string | null>): Buffer => {
+export const buildPdf = (
+  pages: ReadonlyArray<string | null>, images: Readonly<Record<number, { width: number; height: number }>> = {},
+): Buffer => {
   const objects: string[] = []
   objects[1] = '<</Type/Catalog/Pages 2 0 R>>'
   objects[3] = '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'
   const pageRefs: string[] = []
   let next = 4
-  for (const text of pages) {
+  for (const [index, text] of pages.entries()) {
     const pageNumber = next
     const contentNumber = next + 1
     next += 2
-    const stream = text === null
+    let stream = text === null
       ? '0.5 g 72 72 468 648 re f'
       : `BT /F1 12 Tf 72 720 Td (${escapePdfText(text)}) Tj ET`
+    const image = images[index]
+    let imageResources = ''
+    if (image) {
+      const imageNumber = next++
+      objects[imageNumber] = '<</Type/XObject/Subtype/Image/Width 1/Height 1/ColorSpace/DeviceRGB'
+        + '/BitsPerComponent 8/Filter/ASCIIHexDecode/Length 7>>\nstream\n000000>\nendstream'
+      imageResources = `/XObject<</Im1 ${imageNumber} 0 R>>`
+      stream += `\nq ${image.width} 0 0 ${image.height} 72 72 cm /Im1 Do Q`
+    }
     objects[contentNumber] = `<</Length ${Buffer.byteLength(stream, 'latin1')}>>\nstream\n${stream}\nendstream`
     objects[pageNumber] = '<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]'
-      + `/Resources<</Font<</F1 3 0 R>>>>/Contents ${contentNumber} 0 R>>`
+      + `/Resources<</Font<</F1 3 0 R>>${imageResources}>>/Contents ${contentNumber} 0 R>>`
     pageRefs.push(`${pageNumber} 0 R`)
   }
   objects[2] = `<</Type/Pages/Kids[${pageRefs.join(' ')}]/Count ${pages.length}>>`

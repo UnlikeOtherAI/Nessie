@@ -73,9 +73,6 @@
   "csvOption": "CSV (.csv) — una hoja, valores tal como se muestran",
   "filteredExportWarning": "Las filas ocultas por este filtro seguirán ocultas en el archivo, pero el filtro no se guardará. Quien lo abra no sabrá por qué.",
   "download": "Descargar",
-  "versionCommentHelp": "Qué contiene esta versión, para que la lista se entienda dentro de un mes.",
-  "comment": "Comentario",
-  "versionNameExample": "Antes de revisar la previsión del T4",
   "versionName": "Nombre",
   "importSpreadsheet": "Importar hoja de cálculo",
   "importDescription": "Aquí, un archivo .xlsx, .csv o .tsv se convierte en un documento de hoja de cálculo.",
@@ -161,5 +158,6 @@
   "filterValuesSummary": "{{column}}: {{values}}{{rest}}{{blanks}}",
   "columnNamed": "Columna {{column}}",
   "liveStructuralConflictUnparseable": "La hoja de cálculo cambió de una forma que esta página no puede seguir.",
-  "liveBatchRefused": "No se pudo aplicar este cambio a la hoja de cálculo."
+  "liveBatchRefused": "No se pudo aplicar este cambio a la hoja de cálculo.",
+  "importedSpreadsheet": "Hoja importada"
 }

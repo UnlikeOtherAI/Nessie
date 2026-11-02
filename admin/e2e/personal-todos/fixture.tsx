@@ -10,6 +10,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import type { AgentRecord } from '../../src/lib/api-client'
 import '../../src/styles.css'
 
@@ -23,6 +24,8 @@ const channelId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const activeRunId = '77777777-7777-4777-8777-777777777777'
 const time = '2026-10-01T12:00:00.000Z'
 const persona = new URLSearchParams(location.search).get('persona') ?? 'personal-assistant'
+const detailFailsOnce = new URLSearchParams(location.search).get('detail') === 'fails-once'
+let detailReadFailures = 0
 const storageKey = `todo-table-evaluation:${persona}`
 
 type TodoStep = {
@@ -204,6 +207,14 @@ const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
     if (path === '/api/agents?scope=all' || path === '/api/agents') return [agent]
+    if (path === `/api/agents/${agentId}`) {
+      if (detailFailsOnce && detailReadFailures++ === 0) throw new Error('Fixture detail read failed once')
+      return agent
+    }
+    if (path === '/api/voice/telephone/models') return { protocolVersion: 'fixture', models: [], unavailable: [] }
+    if (path === `/api/agents/${agentId}/telephone-voice`) return {
+      enabled: false, provider: null, model: null, voice: null,
+    }
     if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
     if (path === '/api/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
     if (path === `/api/agents/${agentId}/triggers`) return []
@@ -336,6 +347,7 @@ const session = { me: {
   session: { sessionId: 'todo-fixture-session', issuedAt: time },
   auth: { providerId: 'fixture', providerType: 'local', autoRedirectToSso: false },
 } } as unknown as AuthSessionContextValue
+activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId: makeUuid(951) })
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

@@ -190,3 +190,10 @@ The same focused gate includes the complete browser-policy/live-requester catalo
 and at-rest rotation fixtures. Dispatch revocation uses a real loopback WebSocket
 so the production unref'ed poller remains exercised until the transport closes.
 Relevant browser UI verification runs locally and headless, outside CI.
+
+Kelpie wake preparation uses the saved actor and immutable waiting-run authorization origin through
+the application-owned human admission factory, before receipt or housekeeping transactions. The
+returned hook consumes that same original custody under the wake locks. Missing legacy proof,
+expiry, withdrawal or an authority outage leaves the terminal receipt and waiting run intact;
+housekeeping prepares the same source again after recovery. Neither a new login nor another account
+supplies replacement authority.

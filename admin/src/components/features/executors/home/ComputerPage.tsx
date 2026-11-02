@@ -30,8 +30,11 @@ export type ComputerPageProps = {
   onBack: () => void
   /** A change is on its way; controls that would race it wait. */
   pending?: boolean
-  /** Controls that read their own data and have no place in the page's model. */
-  slots?: { activity?: ReactNode; overview?: ReactNode; sessionsFooter?: ReactNode }
+  /**
+   * Controls that read their own data and have no place in the page's model;
+   * `saveStatus` is the line that says how a rename went.
+   */
+  slots?: { activity?: ReactNode; overview?: ReactNode; saveStatus?: ReactNode; sessionsFooter?: ReactNode }
   teamName: string
   users: UserRecord[]
 }
@@ -66,6 +69,9 @@ export const ComputerPage = ({
           </span>
         }
         onBack={onBack}
+        {...(actions.onRename ? {
+          rename: { label: t('rename.label'), maxLength: 120, onRename: actions.onRename },
+        } : {})}
         title={computer.name}
       />
       <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
@@ -80,6 +86,7 @@ export const ComputerPage = ({
                 computer.access ? words.access(computer.access, teamName) : null,
               ].filter(Boolean).join(' · ')}
             </span>
+            {slots.saveStatus}
           </div>
           <TabBar
             ariaLabel={t('tabs.label')}

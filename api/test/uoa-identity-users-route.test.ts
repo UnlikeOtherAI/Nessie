@@ -78,18 +78,21 @@ const makeApp = async (options: AppOptions = {}) => {
   }
   const directory: UoaIdentityDirectory = {
     invalidateOrganization: () => undefined,
-    list: async () => {
+    list: async () => { throw new Error("Current directory reads must not use a display cache") },
+    listCurrent: async () => {
       directoryCalls += 1
       return (options.directoryList ?? (async () => [member]))()
     },
   }
   const prisma = {
+    team: {findFirst:async () => ({externalTeamId:identity.teamId})},
     organization: {
       findUnique: async () => ({ externalOrgId: options.externalId === undefined
         ? externalOrgId
         : options.externalId }),
     },
     user: {
+      upsert: async () => ({id:userId,uoaSub:member.uoaSub}),
       findMany: async () => {
         userReads += 1
         return options.users ?? [boundUser()]
@@ -130,6 +133,7 @@ test('bound owner receives only UOA-authorized identities with product extension
     email: member.email,
     id: userId,
     role: member.orgRole,
+    uoaSub: member.uoaSub,
     updatedAt: timestamp.toISOString(),
   }])
   await fixture.app.close()
@@ -184,6 +188,7 @@ test('bound member receives the directory view of every colleague', async () => 
     email: ownerMember.email,
     id: otherUserId,
     role: ownerMember.orgRole,
+    uoaSub: ownerMember.uoaSub,
     updatedAt: timestamp.toISOString(),
   })
   await fixture.app.close()

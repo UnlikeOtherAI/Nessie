@@ -1,3 +1,5 @@
+import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
+import { createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
@@ -30,6 +32,7 @@ export type { AuthenticatedRequestState } from '../services/request-admission.js
 export { createFastifyTrustProxyConfig } from './rate-limit.js'
 export {
   buildStreamCorsHeaders,
+  createApiCorsOptions,
   createCorsOriginChecker,
   isOriginAllowed,
 } from './server-origin-policy.js'
@@ -146,6 +149,12 @@ export const createServerContext = () => {
     )
   })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
+  const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
+  const uoaReadDeps = { assuranceResolver: uoaAssuranceResolver }
+  const humanAuthority = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
+  const authorizeUoa = (org: string, identity: Parameters<typeof authorizeUoaRequest>[1],
+    deps: Parameters<typeof authorizeUoaRequest>[2] = {}) => authorizeUoaRequest(org, identity,
+    { ...deps, assuranceResolver: uoaAssuranceResolver })
 
   /**
    * The install's owner-bootstrap token, read from Postgres so every replica
@@ -339,6 +348,9 @@ export const createServerContext = () => {
     config,
     getAuthorizationToken,
     isSessionRevokedById,
+    authorizeUoaRequest: authorizeUoa,
+    uoaDirectoryRefreshDeps: uoaReadDeps,
+    humanAuthority,
     prisma,
   })
 
@@ -347,6 +359,7 @@ export const createServerContext = () => {
     defaultProviderType: DEFAULT_LOCAL_PROVIDER_TYPE,
     prisma,
     tokenTtlSeconds: config.auth.tokenTtlSeconds,
+    authorizeUoaRequest: authorizeUoa,
   })
   // One limiter, one store, one IP canonicalisation: the in-process `Map` that
   // used to sit beside this one with its own hard-coded thresholds is gone
@@ -355,7 +368,7 @@ export const createServerContext = () => {
   // carries the limiter rather than a second, pre-bound closure over it.
   const rateLimiter = createRateLimiter(prisma)
 
-  const requestHelpers = createRequestHelpers(prisma)
+  const requestHelpers = createRequestHelpers(prisma, humanAuthority)
 
   /**
    * Guard for changing a project — its name and avatar, its members, its
@@ -386,6 +399,10 @@ export const createServerContext = () => {
     databaseUrl,
     authSecret,
     encryptionKeyRing,
+    uoaAssuranceResolver,
+    authorizeUoa,
+    uoaReadDeps,
+    humanAuthority,
     allowedCorsOrigins,
     landingOrigins,
     teamHostBaseDomain,

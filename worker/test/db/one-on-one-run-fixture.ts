@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { captureRunAuthorityOrigin } from '@nessie/db'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { createServer, request as httpRequest } from 'node:http'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -49,7 +51,9 @@ const offersTools = (body: string): boolean => {
   }
 }
 
-const startProxy = async (target: string, onRequest: (body: string) => void, onMain: (body: string) => Promise<void>) => {
+const startProxy = async (
+  target: string, onRequest: (body: string) => void, onMain: (body: string) => Promise<void>,
+) => {
   const upstream = new URL(target)
   const server = createServer((incoming, outgoing) => {
     const chunks: Buffer[] = []
@@ -119,7 +123,9 @@ const seedRoom = async (prisma: PrismaClient, t: Cleanable, memberCount: number)
     data: people.map((person) => ({ organizationId: organization.id, role: 'member', userId: person.id })),
   })
   const project = await prisma.project.create({ data: { name: `Books ${suffix}`, organizationId: organization.id } })
-  await prisma.projectMember.createMany({ data: people.map((person) => ({ projectId: project.id, userId: person.id })) })
+  await prisma.projectMember.createMany({
+    data: people.map(person => ({ projectId: project.id, userId: person.id })),
+  })
   const team = await prisma.team.create({ data: { name: `Finance ${suffix}`, projectId: project.id } })
   await prisma.teamMember.createMany({ data: people.map((person) => ({ teamId: team.id, userId: person.id })) })
   const channel = await prisma.channel.create({
@@ -133,7 +139,9 @@ const seedRoom = async (prisma: PrismaClient, t: Cleanable, memberCount: number)
       visibility: 'private',
     },
   })
-  await prisma.channelMember.createMany({ data: people.map((person) => ({ channelId: channel.id, userId: person.id })) })
+  await prisma.channelMember.createMany({
+    data: people.map(person => ({ channelId: channel.id, userId: person.id })),
+  })
   const agent = await prisma.agent.create({
     data: {
       model: 'mock-model',
@@ -297,6 +305,9 @@ export const startOneOnOneHarness = async () => {
         taskId: task.id,
         threadId: room.threadId,
       })
+      const original = await prepareLocalFixtureActor(prisma, payload.actorContext)
+      await captureRunAuthorityOrigin(prisma, run.id, original)
+      payload.actorContext = original
       return { messageId: asked.id, payload, runId: run.id, taskId: task.id }
     },
 
@@ -318,11 +329,12 @@ export const startOneOnOneHarness = async () => {
           data: input.basis.map((scope) => ({ ...scope, messageId: sent.id, organizationId: room.organizationId })),
         })
       }
+      const sourceActor = await prepareLocalFixtureActor(prisma, personContext(room, userId))
       const outcome = await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
         agentId: room.agentId,
         threadId: room.threadId,
         pending: {
-          actorContext: personContext(room, userId),
+          actorContext: sourceActor,
           channelId: room.channelId,
           interactive: true,
           messageId: sent.id,

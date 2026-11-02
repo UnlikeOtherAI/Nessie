@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  saveBlockedReason as translatedSaveBlockedReason,
-  type SaveBlockerInput,
+  createBlockedReason as translatedCreateBlockedReason,
+  type CreateBlockerInput,
 } from '../src/components/features/agents/designer/save-readiness.js'
 import { catalogText } from './support/localization-assertions.js'
 import {
@@ -12,8 +12,8 @@ import {
   type DesignerToolOption,
 } from '../src/facades/designer/tool-catalog.js'
 
-const saveBlockedReason = (input: SaveBlockerInput): string | null =>
-  translatedSaveBlockedReason(input, (key) => catalogText('agents', key))
+const createBlockedReason = (input: CreateBlockerInput): string | null =>
+  translatedCreateBlockedReason(input, (key) => catalogText('agents', key))
 
 const ordinaryTools: DesignerToolOption[] = [
   {
@@ -37,39 +37,21 @@ const ordinaryTools: DesignerToolOption[] = [
 ]
 
 test('a complete form blocks nothing', () => {
-  assert.equal(
-    saveBlockedReason({ action: 'create', hasModel: true, hasName: true }),
-    null,
-  )
-  assert.equal(
-    saveBlockedReason({ action: 'save', hasModel: true, hasName: true }),
-    null,
-  )
+  assert.equal(createBlockedReason({ hasModel: true, hasName: true }), null)
 })
 
 test('each missing field is named, and both are named together', () => {
   assert.equal(
-    saveBlockedReason({ action: 'create', hasModel: true, hasName: false }),
+    createBlockedReason({ hasModel: true, hasName: false }),
     'Add a name to create this agent.',
   )
   assert.equal(
-    saveBlockedReason({ action: 'create', hasModel: false, hasName: true }),
+    createBlockedReason({ hasModel: false, hasName: true }),
     'Pick a model to create this agent.',
   )
   assert.equal(
-    saveBlockedReason({ action: 'create', hasModel: false, hasName: false }),
+    createBlockedReason({ hasModel: false, hasName: false }),
     'Add a name and pick a model to create this agent.',
-  )
-})
-
-test('editing an existing agent asks to save, not to create', () => {
-  assert.equal(
-    saveBlockedReason({ action: 'save', hasModel: true, hasName: false }),
-    'Add a name to save changes.',
-  )
-  assert.equal(
-    saveBlockedReason({ action: 'save', hasModel: false, hasName: true }),
-    'Pick a model to save changes.',
   )
 })
 

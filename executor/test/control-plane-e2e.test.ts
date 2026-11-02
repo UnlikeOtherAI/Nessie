@@ -4,7 +4,7 @@ import { createHash, createPublicKey, verify, type KeyObject } from 'node:crypto
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import test from 'node:test'
 
@@ -12,6 +12,7 @@ import {
   canonicalExecutorJson,
   canonicalExecutorPayload,
   ExecutorEnrollmentRequestSchema,
+  ExecutorCommandCancellationTargetSchema,
   type ExecutorCommandEnvelope,
   type ExecutorOperationKey,
 } from '@nessie/schemas'
@@ -29,6 +30,8 @@ const CHALLENGE = 'control-plane-e2e-challenge-0000000000000000'
 const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex')
 const windowsDevelopmentRun = process.platform === 'win32'
   && process.env.NESSIE_EXECUTOR_PACKAGED_CLI !== '1'
+const packagedWindowsRun = process.platform === 'win32'
+  && process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1'
 
 const sha256 = (value: string): string =>
   `sha256:${createHash('sha256').update(value).digest('hex')}`
@@ -181,6 +184,15 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
       }
       if (path === '/api/executor-daemon/commands/poll') {
         assert.equal(body.connectionEpoch, connectionEpoch)
+        if (body.activeCommand) {
+          const { signature, ...payload } = body
+          assertSignature(publicKey, 'nessie.executor.daemon.cancel.v1', payload, signature)
+          assert.deepEqual(ExecutorCommandCancellationTargetSchema.parse(body.activeCommand),
+            ExecutorCommandCancellationTargetSchema.strip().parse(commands.find(command =>
+              command.commandId === (body.activeCommand as { commandId: string }).commandId)))
+          send(response, { command: null, cancellation: null })
+          return
+        }
         assertSignature(publicKey, 'nessie.executor.daemon.poll.v1', {
           connectionEpoch,
           executorId: body.executorId,
@@ -236,7 +248,9 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
 
     await writeFile(join(stateDir, 'existing-coding-sessions.json'), JSON.stringify({ enabled: false }))
     daemon = serveExecutor(stateDir, claimed, { parentLiveness: liveness, runtime: {
-      entry: fileURLToPath(new URL('../src/index.ts', import.meta.url)), execArgv: ['--import', 'tsx'],
+      entry: packagedWindowsRun ? join(dirname(process.execPath), 'nessie-executor.cjs')
+        : fileURLToPath(new URL('../src/index.ts', import.meta.url)),
+      execArgv: packagedWindowsRun ? [] : ['--import', 'tsx'],
       execPath: process.execPath, packaged: process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1',
     } })
     const timeout = setTimeout(() => resolveComplete?.(), 12_000)

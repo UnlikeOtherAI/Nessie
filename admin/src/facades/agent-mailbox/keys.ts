@@ -5,9 +5,11 @@
 
 export const agentMailboxKeys = {
   all: ['agent-email'] as const,
+  options: (agentId: string, localPart?: string) => ['agent-email', 'options', agentId, localPart ?? null] as const,
+  search: (agentId: string | undefined, query: string) => ['agent-email', 'search', agentId, query] as const,
   config: () => ['agent-email', 'config'] as const,
-  conversation: (agentId: string | undefined, conversationId: string | undefined) =>
-    ['agent-email', 'conversation', agentId, conversationId] as const,
+  conversation: (agentId: string | undefined, conversationId: string | undefined, filter: string = 'inbox') =>
+    ['agent-email', 'conversation', agentId, conversationId, filter] as const,
   conversations: (agentId: string | undefined, filter: string, cursor?: string) =>
     ['agent-email', 'conversations', agentId, filter, cursor ?? null] as const,
   draft: (approvalId: string | undefined) => ['agent-email', 'draft', approvalId] as const,

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
 import {
   AGENT_EDIT_AUTHORITY_ERROR_CODES,
   AGENT_MANAGEMENT_ERROR_CODES,
@@ -27,156 +26,26 @@ import { cloneAgentRecord, updateAgentRecord } from '../src/services/agent-manag
  * they run concurrently, so nothing here deletes or counts globally.
  */
 
-const suite = 'e17a'
-const orgId = `00000000-0000-4000-8000-${suite}00000001`
-const projectId = `00000000-0000-4000-8000-${suite}00000002`
-const teamId = `00000000-0000-4000-8000-${suite}00000003`
-const publicChannelId = `00000000-0000-4000-8000-${suite}00000004`
-const privateChannelId = `00000000-0000-4000-8000-${suite}00000005`
-
-const stewardUserId = `00000000-0000-4000-8000-${suite}00000010`
-const otherMemberUserId = `00000000-0000-4000-8000-${suite}00000011`
-const orgOwnerUserId = `00000000-0000-4000-8000-${suite}00000012`
-const outsiderUserId = `00000000-0000-4000-8000-${suite}00000013`
-const departedUserId = `00000000-0000-4000-8000-${suite}00000014`
-
-const userIds = [
+import {
+  suite,
+  orgId,
+  publicChannelId,
+  privateChannelId,
   stewardUserId,
   otherMemberUserId,
   orgOwnerUserId,
   outsiderUserId,
   departedUserId,
-]
+  actor,
+  actorInTeam,
+  withDb,
+  createPrivateAgent,
+  createPersonOwnedAgent,
+  createTeamOwnedAgent,
+  rowFor
+} from './agent-edit-authority.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-
-const actor = (userId: string) => ({ organizationId: orgId, userId })
-/** The same person standing in the team, as a write that names its team takes them. */
-const actorInTeam = (userId: string) => ({ ...actor(userId), teamId })
-
-const seed = async (prisma: PrismaClient) => {
-  await prisma.organization.create({ data: { id: orgId, name: `edit-authority-${suite}` } })
-  await prisma.user.createMany({
-    data: userIds.map((id, index) => ({
-      displayName: `Edit authority ${index}`,
-      email: `edit-authority-${suite}-${index}@test.local`,
-      id,
-    })),
-  })
-  await prisma.organizationMember.createMany({
-    data: [
-      { organizationId: orgId, role: 'member', userId: stewardUserId },
-      { organizationId: orgId, role: 'member', userId: otherMemberUserId },
-      { organizationId: orgId, role: 'owner', userId: orgOwnerUserId },
-      // Retained but deactivated: the composite FK is satisfied, the predicate
-      // must still refuse.
-      {
-        deactivatedAt: new Date('2026-01-01T00:00:00.000Z'),
-        organizationId: orgId,
-        role: 'member',
-        userId: departedUserId,
-      },
-      // `outsiderUserId` deliberately has NO membership row at all.
-    ],
-  })
-  await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
-  await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
-  await prisma.channel.createMany({
-    data: [
-      {
-        id: publicChannelId,
-        label: `pub-${suite}`,
-        organizationId: orgId,
-        projectId,
-        slug: `pub-${suite}`,
-        teamId,
-        visibility: 'public',
-      },
-      {
-        id: privateChannelId,
-        label: `priv-${suite}`,
-        organizationId: orgId,
-        projectId,
-        slug: `priv-${suite}`,
-        teamId,
-        visibility: 'private',
-      },
-    ],
-  })
-}
-
-const cleanup = async (prisma: PrismaClient) => {
-  await prisma.scopedSetting.deleteMany({ where: { organizationId: orgId } })
-  await prisma.localInferencePolicyVersion.deleteMany({ where: { organizationId: orgId } })
-  await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: orgId } })
-  await prisma.localInferenceHost.deleteMany({ where: { organizationId: orgId } })
-  await prisma.agent.deleteMany({ where: { organizationId: orgId } })
-  await prisma.modelSubscription.deleteMany({ where: { organizationId: orgId } })
-  await prisma.channel.deleteMany({ where: { id: { in: [publicChannelId, privateChannelId] } } })
-  await prisma.team.deleteMany({ where: { id: teamId } })
-  await prisma.project.deleteMany({ where: { id: projectId } })
-  await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
-  await prisma.user.deleteMany({ where: { id: { in: userIds } } })
-  await prisma.organization.deleteMany({ where: { id: orgId } })
-}
-
-const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
-  const prisma = new PrismaClient()
-  try {
-    await cleanup(prisma)
-    await seed(prisma)
-    await run(prisma)
-  } finally {
-    await cleanup(prisma)
-    await prisma.$disconnect()
-  }
-}
-
-const createPrivateAgent = (prisma: PrismaClient) =>
-  createAgentRecord(prisma, {
-    name: `private-${suite}`,
-    organizationId: orgId,
-    ownerUserId: stewardUserId,
-    role: 'assistant',
-    teamId,
-    visibility: 'private',
-  })
-
-const createPersonOwnedAgent = (prisma: PrismaClient) =>
-  createAgentRecord(prisma, {
-    name: `person-owned-${suite}`,
-    organizationId: orgId,
-    ownerUserId: stewardUserId,
-    projectId,
-    role: 'assistant',
-    teamId,
-  })
-
-/** No `ownerUserId`: the pre-stewardship shape, now read as "team-owned". */
-const createTeamOwnedAgent = async (prisma: PrismaClient, channelId: string) => {
-  const agent = await createAgentRecord(prisma, {
-    name: `team-owned-${suite}`,
-    organizationId: orgId,
-    projectId,
-    role: 'assistant',
-    teamId,
-  })
-  await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
-  return agent
-}
-
-const rowFor = (prisma: PrismaClient, agentId: string) =>
-  prisma.agent.findUniqueOrThrow({
-    select: {
-      id: true,
-      organizationId: true,
-      ownerUserId: true,
-      systemManaged: true,
-      todosEnabled: true,
-      visibility: true,
-    },
-    where: { id: agentId },
-  })
 
 dbTest('a private agent is editable by its live owner and by nobody else', async () => {
   await withDb(async (prisma) => {
@@ -555,6 +424,8 @@ dbTest('the avatar service follows the same rule as the rest of the configuratio
 dbTest('cloning a private agent preserves privacy and provisions the clone home atomically', async () => {
   await withDb(async (prisma) => {
     const source = await createPrivateAgent(prisma)
+    await prisma.agentSkillPolicy.create({ data: { agentId: source.id, mode: 'selected_only',
+      unavailableSelections: [{ slug: 'portable-missing-guide', loadMode: 'available' }] } })
     await prisma.agent.update({
       where: { id: source.id },
       data: { speakingStyle: 'Dry, candid, and concise.' },
@@ -565,6 +436,9 @@ dbTest('cloning a private agent preserves privacy and provisions the clone home 
     assert.equal(clone.visibility, 'private')
     assert.equal(clone.ownerUserId, otherMemberUserId)
     assert.equal(clone.speakingStyle, 'Dry, candid, and concise.')
+    const policy = await prisma.agentSkillPolicy.findUniqueOrThrow({ where: { agentId: clone.id } })
+    assert.equal(policy.mode, 'selected_only')
+    assert.deepEqual(policy.unavailableSelections, [{ slug: 'portable-missing-guide', loadMode: 'available' }])
 
     const home = await prisma.agentBinding.findFirst({
       where: { agentId: clone.id },

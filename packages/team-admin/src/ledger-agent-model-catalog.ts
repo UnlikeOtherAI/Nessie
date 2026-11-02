@@ -341,3 +341,17 @@ export const assertLedgerAgentModelSelection = async (input: {
     )
   }
 }
+
+/** Fresh raw cards for the UOA advisory rater; never serialize these to the browser. */
+export const listLedgerAgentModelPriceCards = async (
+  input: ListLedgerAgentModelsOptions,
+): Promise<{ provider: string; model: string; pricing: unknown }[]> => {
+  const catalog = await loadLedgerModelCatalog(input)
+  const eligible = new Set(toAgentModelOptions(catalog).map(optionKey))
+  return catalog.data.flatMap((entry) => {
+    const provider = trimmed(entry.service?.id)
+    const model = trimmed(entry.id)
+    return provider && model && eligible.has(optionKey({ provider, model }))
+      ? [{ provider, model, pricing: entry.pricing ?? null }] : []
+  })
+}

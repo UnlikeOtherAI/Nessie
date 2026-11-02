@@ -9,7 +9,7 @@ import {
   type MetaProvider,
   type MetaReceiptEvent,
 } from '@nessie/comms-meta'
-import type { EncryptionKeyRingInput, FileService } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, FileService, PgRealtimeTransport } from '@nessie/runtime'
 import type { CommsMetaWebhookJobPayload } from '@nessie/schemas'
 import {
   claimCommsEndpointHealth,
@@ -17,18 +17,22 @@ import {
   importCommsMetaReceipts,
   openCommsMetaPageToken,
   settleCommsCustomerPicture,
+  teamScope,
 } from '@nessie/team-admin'
 
-import { queueClientsReplyRun } from './clients-reply-run.js'
+import { queueClientsReplyRun, prepareClientsReplyAuthority } from './clients-reply-run.js'
 import { importCommsMetaCommentEvents } from './comms-meta-comments.js'
 
 /** What every Clients Meta job needs; `client` is null when Meta is not configured. */
 export type CommsMetaJobDeps = {
   prisma: PrismaClient
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   encryptionKeyRing: EncryptionKeyRingInput
   client: MetaGraphClient | null
   /** Stores a customer's profile picture; the one FileService. */
   fileService: Pick<FileService, 'store' | 'delete'>
+  realtimeTransport: Pick<PgRealtimeTransport, 'publishWs'>
 }
 
 const parseBody = (rawBody: string): unknown => {
@@ -72,20 +76,23 @@ export const processCommsMetaWebhookJob = async (
         status: { not: 'disconnected' },
         metaPageConnection: { status: 'active' },
       },
-      select: { id: true, metaPageConnectionId: true },
+      select: { id: true, organizationId: true, teamId: true, metaPageConnectionId: true },
     })
     if (!endpoint?.metaPageConnectionId) continue
+    const replyAuthority = await prepareClientsReplyAuthority(prisma, endpoint.id, {
+      humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver,
+    })
     const connectionId = endpoint.metaPageConnectionId
     let pageToken: string | null | undefined
     let refused = false
-    await importCommsMetaEvents(prisma, {
+    const imported = await importCommsMetaEvents(prisma, {
       endpointId: endpoint.id,
       events: group.events,
       mode: 'live',
       // In the transaction that stored the customer's message: the message and
       // its wake commit together (docs/plans/2026-09-28-comms/meta-channel-agents.md §6).
       onEligibleInbound: async (tx, arrival) => {
-        await queueClientsReplyRun(tx, arrival)
+        await queueClientsReplyRun(tx, arrival, { authority: replyAuthority })
       },
       lookupCustomer: async (customerId) => {
         pageToken ??= await openCommsMetaPageToken(prisma, { connectionId }, {
@@ -114,6 +121,11 @@ export const processCommsMetaWebhookJob = async (
         }
       },
     })
+    if (group.events.length > 0 || imported.stored > 0 || imported.reconciled > 0) {
+      await deps.realtimeTransport.publishWs([teamScope(endpoint.organizationId, endpoint.teamId)], {
+        event: 'comms.contacts.updated', data: {},
+      })
+    }
     if (refused) {
       await claimCommsEndpointHealth(prisma, {
         endpointId: endpoint.id, next: 'provider_needs_reauthorization',

@@ -68,10 +68,9 @@ export type FinderToolbarInput = {
   isVirtualColumn: boolean
   needsReviewOnly: boolean
   onCreateDocument: () => void
-  onCreateFolder: () => void
+  onCreateFolder?: () => void
   /** Absent where the spreadsheet dialogs are not mounted; the rows are then absent. */
   onCreateSpreadsheet?: () => void
-  onImportSpreadsheet?: () => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
   onSelectView: (view: FinderView) => void
@@ -136,6 +135,7 @@ const sortMenuItems = (
 
 export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeaderAction[] => {
   const writable = input.canWrite && !input.isVirtualColumn
+  const canCreateRoot = input.isRootColumn && Boolean(input.onCreateFolder)
   const views = finderViewOptions()
   const selectedView = views.find((option) => option.value === input.view)
 
@@ -143,12 +143,12 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
     // One New. Folder, document and upload are four words apart, not two
     // buttons apart: a toolbar that asks "which button" before "which kind"
     // makes the person answer the same question twice.
-    ...(writable || input.isRootColumn
+    ...(writable || canCreateRoot
       ? [{
           icon: 'plus' as const,
           id: 'new',
           items: [
-            ...(writable || input.isRootColumn
+            ...(input.onCreateFolder && (writable || canCreateRoot)
               ? [{
                   icon: 'folderPlus' as const,
                   id: 'new-folder',
@@ -168,9 +168,6 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
                   openCreate: () => input.onCreateDocument(),
                   openSpreadsheetCreate: input.onCreateSpreadsheet
                     ? () => input.onCreateSpreadsheet?.()
-                    : undefined,
-                  openSpreadsheetImport: input.onImportSpreadsheet
-                    ? () => input.onImportSpreadsheet?.()
                     : undefined,
                   openUploadPicker: () => input.onUploadFile(),
                   // The active folder is already bound into each callback by

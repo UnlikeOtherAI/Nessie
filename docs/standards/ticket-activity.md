@@ -190,8 +190,10 @@ reads say who made the change and how the call was authenticated.
 - `Task.detail` and comment bodies are **stored as Markdown**. Descriptions
   rest as a single-line excerpt; selecting it opens Tiptap + `@tiptap/markdown`
   for an editor, or the full rendered Markdown for a reader. The formatting
-  toolbar belongs to that expanded description only. Done collapses the draft;
-  the ticket's Save action persists it. Comments and comment edits use the same
+  toolbar belongs to that expanded description only. On an open ticket the
+  description saves when typing rests and Done sends whatever is still waiting,
+  as every field of the dialog saves as it is finished; a new ticket's
+  description goes with Create task. Comments and comment edits use the same
   compact plain textarea, retain Markdown text verbatim, and render Markdown
   after posting. HTML never leaves the browser.
 - The comment composer's **Attach** menu offers Upload file as document and

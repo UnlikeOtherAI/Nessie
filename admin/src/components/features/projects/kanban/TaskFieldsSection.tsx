@@ -8,7 +8,7 @@ type TaskFieldsSectionProps = {
   disabled?: boolean
   manageHref?: string
   onChange: (fieldId: string, value: unknown) => void
-  people: { id: string; displayName: string }[]
+  people: { id: string; displayName: string | null }[]
   values: Record<string, unknown>
 }
 

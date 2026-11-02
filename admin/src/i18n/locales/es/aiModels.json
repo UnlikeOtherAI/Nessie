@@ -188,8 +188,7 @@
     "offerOnlyOff": "Dejar que la gente elija cualquier modelo",
     "needsOne": "Elige un modelo para al menos una opción para mostrar solo estas.",
     "lock": "Todos los equipos usan estas opciones",
-    "lockDetail": "Si no, un propietario o un administrador puede darle a un equipo las suyas.",
-    "discard": "Descartar los cambios"
+    "lockDetail": "Si no, un propietario o un administrador puede darle a un equipo las suyas."
   },
   "profiles": {
     "title": "Perfiles de modelos",
@@ -233,7 +232,9 @@
       "offerDetail": "Desactivado: guardado, pero nadie puede elegirlo.",
       "offerOn": "Ofrecer este perfil",
       "offerOff": "Dejar de ofrecer este perfil",
-      "create": "Crear perfil"
+      "create": "Crear perfil",
+      "nameRequired": "Un perfil necesita un nombre.",
+      "creating": "Creando…"
     },
     "starters": {
       "discovery": "Exploración rápida",
@@ -247,7 +248,6 @@
       "review": "Revisión y verificación",
       "reviewGuidance": "Comprobar los resultados frente al encargo y las pruebas."
     },
-    "saved": "Perfil guardado.",
     "saveFailed": "No se pudo guardar el perfil.",
     "loading": "Cargando perfiles…",
     "loadFailed": "No se pudieron cargar los perfiles.",
@@ -270,5 +270,38 @@
     "confirm": "Desactivar",
     "saved": "Regiones de alojamiento guardadas.",
     "saveFailed": "No se pudieron guardar las regiones de alojamiento."
+  },
+  "pricing": {
+    "heading": "Créditos por 1 millón de tokens",
+    "input": "Entrada",
+    "output": "Salida",
+    "unit": "Otro uso",
+    "cachedInput": "Entrada en caché",
+    "modelName": "Nombre del modelo",
+    "providerId": "ID del proveedor",
+    "loading": "Cargando precios…",
+    "unavailable": "Precio no disponible",
+    "variable": "Tarifas variables · despliega para verlas",
+    "summary": "{{input}} entrada · {{output}} salida en créditos / 1 M de tokens",
+    "expand": "Mostrar precios y detalles de {{model}}",
+    "collapse": "Ocultar precios y detalles de {{model}}",
+    "scope": "Los precios usan las condiciones de facturación actuales del equipo seleccionado. Despliega un modelo para ver precios y detalles.",
+    "estimate": "Estimaciones de UnlikeOtherAI. El coste real depende del uso y de las condiciones del proveedor; las tarifas pueden cambiar.",
+    "peak": "Hora punta",
+    "offpeak": "Fuera de hora punta",
+    "timeBands": "El proveedor determina los horarios punta y valle.",
+    "context": "Contexto: {{min}}–{{max}} tokens",
+    "receipt": "Se requiere justificante del proveedor",
+    "expired": "La evidencia del precio ha caducado",
+    "otherUnit": "Facturación por {{unit}}; no hay tarifa por token disponible.",
+    "reasons": {
+      "missing": "No hay precio por token disponible.",
+      "invalid": "No se pudo verificar el precio del proveedor.",
+      "currency": "El precio en créditos no está disponible para esta moneda del proveedor.",
+      "non_token": "Este modelo no se factura por millón de tokens.",
+      "dynamic": "El proveedor determina el precio durante el uso o lo incluye en una suscripción."
+    },
+    "noCollection": "El uso se registra en créditos. El cobro está desactivado para este equipo.",
+    "loadFailed": "Los precios no están disponibles temporalmente. Inténtalo más tarde."
   }
 }

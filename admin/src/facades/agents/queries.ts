@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
@@ -25,6 +26,8 @@ import type { AgentRecord, ApiClient } from '../../lib/api-client'
 import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { runInAdmittedTeamContent } from '../../lib/team-content-context'
 
 export type AgentListScope = 'all' | 'visible'
 
@@ -51,6 +54,26 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
       ),
     enabled: options?.enabled ?? true,
   })
+}
+
+/** One entitled agent for its detail page, scoped to the selected team. */
+export const useAgentDetail = (agentId?: string) => {
+  const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const query = useQuery<AgentRecord>({
+    queryKey: agentKeys.detail(agentId, content.generation),
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
+      `/api/agents/${encodeURIComponent(agentId ?? '')}`,
+      AgentRecordSchema,
+    )),
+    enabled: content.key !== null && Boolean(agentId),
+    // A failed mobile read should repair itself while the page remains open.
+    refetchInterval: (query) => query.state.status === 'error'
+      && !(query.state.error instanceof ApiClientError && query.state.error.status === 404)
+      ? 15_000 : false,
+    staleTime: 30_000,
+  })
+  return { ...query, data: content.key === null ? undefined : query.data }
 }
 
 /**
@@ -115,19 +138,27 @@ export const usePausedPrivateAgentCount = (enabled: boolean) => {
   })
 }
 
-export const useAgentModelOptions = (agentId?: string) => {
+export const useAgentModelOptions = (agentId?: string, options?: { privateCreate?: boolean; enabled?: boolean }) => {
   const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const scope = content.generation
+  const privateCreate = !agentId && options?.privateCreate === true
+  const catalogue = agentId ?? (privateCreate ? 'private-create' : 'create')
 
-  return useQuery<AgentModelOption[]>({
-    queryKey: agentKeys.modelOptions(agentId),
-    placeholderData: keepPreviousData,
-    queryFn: () => apiClient.get(
+  const query = useQuery<AgentModelOption[]>({
+    queryKey: agentKeys.modelOptions(agentId, scope, privateCreate),
+    placeholderData: (previousData, previousQuery) => previousQuery !== undefined
+      && previousQuery.queryKey.at(-1) === scope
+      && previousQuery.queryKey[2] === catalogue ? previousData : undefined,
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get<AgentModelOption[]>(
       agentId
         ? `/api/agents/models?agentId=${encodeURIComponent(agentId)}`
-        : '/api/agents/models',
-    ),
+        : privateCreate ? '/api/agents/models?scope=private_create' : '/api/agents/models',
+    )),
+    enabled: content.key !== null && (options?.enabled ?? true),
     staleTime: 60_000,
   })
+  return { ...query, data: content.key === null ? undefined : query.data }
 }
 
 /** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
@@ -150,21 +181,25 @@ export const useAgentStatus = (agentId?: string) => {
 /** A local agent's server-derived host readiness, never human presence. */
 export const useAgentAvailability = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const scope = content.generation
 
-  return useQuery<AgentAvailabilityProjection>({
-    enabled: Boolean(agentId) && enabled,
+  const query = useQuery<AgentAvailabilityProjection>({
+    enabled: content.key !== null && Boolean(agentId) && enabled,
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
     placeholderData: (previousData, previousQuery) => (
-      previousQuery?.queryKey[1] === agentId ? previousData : undefined
+      previousQuery !== undefined && previousQuery.queryKey[1] === agentId
+        && previousQuery.queryKey.at(-1) === scope ? previousData : undefined
     ),
-    queryKey: agentKeys.availability(agentId),
-    queryFn: () => apiClient.get(
+    queryKey: agentKeys.availability(agentId, scope),
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
       `/api/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
-    ),
+    )),
     refetchInterval: 30_000,
   })
+  return { ...query, data: content.key === null ? undefined : query.data }
 }
 
 export const useAgentActivity = (agentId?: string) => {
@@ -407,6 +442,7 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
 }
 
 export const useAgentList = (tab: 'mine' | 'shared' | 'built-in') => usePagedList<AgentRecord>({
+    preferenceKey: 'agents',
   path: '/api/agents', queryKey: agentKeys.all, schema: AgentRecordSchema.array(),
   params: { scope: 'all', listTab: tab }, scope: tab,
 })

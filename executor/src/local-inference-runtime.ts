@@ -13,6 +13,7 @@ import { EncryptedLocalInferenceReceiptJournal } from './local-inference-receipt
 import { DEFAULT_OLLAMA_ORIGIN } from './ollama-client.js'
 import { readLocalOpenAiConfig } from './openai-local-config.js'
 import { createLocalOpenAiBackend } from './openai-local-observed.js'
+import { createOllamaBackend } from './local-inference-backend.js'
 import {
   ensureExecutorRuntimeDirectory,
   newLocalInferenceReceiptJournalKey,
@@ -142,10 +143,12 @@ export const connectExecutorLocalInference = async (
     write: (value) => replaceReceiptFile(path, value),
   }, Buffer.from(connected.localInference.receiptJournalKey, 'base64url'))
   const endpoint = await readLocalOpenAiConfig(stateDir)
+  const localBackend = endpoint ? createLocalOpenAiBackend(() => readLocalOpenAiConfig(stateDir))
+    : createOllamaBackend(DEFAULT_OLLAMA_ORIGIN)
   return {
     session: startLocalInferenceHostSession({
       apiBaseUrl: connected.apiBaseUrl,
-      ...(endpoint ? { backend: createLocalOpenAiBackend(() => readLocalOpenAiConfig(stateDir)) } : {}),
+      backend: localBackend,
       coordinator: await LocalInferenceCoordinator.open(),
       identity: {
         connectionEpoch: connected.localInference.connectionEpoch,

@@ -29,6 +29,7 @@ export const registerTeamInvitationAcceptanceRoute = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   app.post<{ Params: { inviteId: string } }>(
     '/api/team/invitations/:inviteId/accept',
     async (request, reply) => {
@@ -36,7 +37,7 @@ export const registerTeamInvitationAcceptanceRoute = (
       if (!actorContext) return reply
 
       const token = deps.getAuthorizationToken(request)
-      const verification = token ? verifySessionToken(token, deps.authSecret) : null
+      const verification = token ? (await verifySessionToken(token, deps.authSecret)) : null
       if (!verification?.ok || verification.claims.providerType !== 'uoa') {
         sendApiError(
           reply,

@@ -1,15 +1,17 @@
 import { createHash, randomUUID } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   buildOutboundMime,
   normalizeOutboundAddress,
   sendFromMailbox,
   SmtpError,
   type OutboundAttachment,
+  type OutboundInlineImage,
 } from '@nessie/agent-mail'
 import { canonicalDraftFingerprintInput } from '@nessie/comms-google'
-import type { ConnectedMailboxSendInput } from '@nessie/schemas'
+import type { ConnectedMailboxSendInput, ClientsEmailReplyCoverage, SignatureInlineImage } from '@nessie/schemas'
+import { commsEmailCoverageEqual, readCommsEmailCoverage } from './comms-email-coverage.js'
 
 import {
   ConnectedMailError,
@@ -28,13 +30,21 @@ import type { CommsReplyAuthor } from './comms-reply-admission.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
 import { mailboxConnectionTestFailure } from './mailbox-connections.js'
+import { signOutgoingMail } from './email-signature.js'
+import { loadSignatureInlineImages } from './email-signature-inline-images.js'
 
 /** The words, and — only when there are any — each attached file's name, type and bytes. */
 const mailboxSendFingerprint = (
   input: ConnectedMailboxSendInput,
   attachments: readonly OutboundAttachment[] = [],
+  html?: string,
+  inlineImages: readonly SignatureInlineImage[] = [],
 ): string => {
   const hash = createHash('sha256').update(canonicalDraftFingerprintInput(input))
+  // Only a signed send has an HTML part, so an unsigned send keeps its old fingerprint.
+  if (html !== undefined) hash.update(`\0html\0${html}`)
+  // The HTML names each picture by cid; the attachment behind it is immutable, so its bytes need no hash.
+  if (inlineImages.length) hash.update(`\0inline\0${JSON.stringify(inlineImages)}`)
   for (const attachment of attachments) {
     hash.update(`\0${attachment.filename}\0${attachment.contentType}\0`)
       .update(createHash('sha256').update(attachment.content).digest('hex'))
@@ -64,13 +74,16 @@ const preflightMailboxMime = (
   connection: MailboxConnectionRow,
   mail: ConnectedMailboxSendInput,
   messageId: string,
+  html?: string,
+  inlineImages: OutboundInlineImage[] = [],
 ): void => {
   try {
     buildOutboundMime({
       bcc: mail.bcc, cc: mail.cc, fromAddress: connection.address,
       inReplyTo: mail.inReplyTo, messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
-      subject: mail.subject, text: mail.body, to: mail.to,
+      subject: mail.subject, text: mail.body, to: mail.to, ...(html !== undefined ? { html } : {}),
+      ...(inlineImages.length ? { inlineImages } : {}),
     })
   } catch {
     throw new ConnectedMailError('INVALID_RECIPIENT')
@@ -114,16 +127,32 @@ export type MailboxSendActionInput = {
   organizationId: string
   ownerUserId: string
   mail: ConnectedMailboxSendInput
+  /**
+   * The HTML alternative of `mail.body`, fixed by the caller together with the
+   * body when it appended the company signature — before the fingerprint.
+   */
+  html?: string
+  /**
+   * The signature pictures `html` shows by `cid:`, fixed with it. Their bytes
+   * are read from the attachments through `deps.files` before the claim.
+   */
+  inlineImages?: readonly SignatureInlineImage[]
   /** Files sent with a Clients reply, as MIME attachments. */
   attachments?: readonly OutboundAttachment[]
+  /** Set only by the server's original-thread automatic reply dispatcher. */
+  automaticReply?: true
   /** Required when a shared mailbox has been enrolled as a Comms endpoint. */
   commsDispatch?: {
     conversationId: string
     streamId: string
     sendFenceRevision: number
+    replyCoverage?: ClientsEmailReplyCoverage
     author?: CommsReplyAuthor
     /** Rechecks the requester's live UOA/team entitlement at dispatch. */
     authorizeCurrentActor: () => Promise<boolean>
+    /** Saved Clients delegation prepared before locks, consumed with the same transport claim. */
+    authorizeSavedAgent?: (tx: Prisma.TransactionClient) => Promise<boolean>
+    authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   }
 }
 
@@ -153,13 +182,18 @@ const requireCommsDispatchClaim = async (
   if (!claim.authorizeCurrentActor || !await claim.authorizeCurrentActor()) {
     throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
   }
+  const approvedDraft = claim.author?.kind === 'agent' && await claim.authorizeDraftSend?.() === true
   const admitted = await prisma.$transaction(async (tx) => {
     // Grant changes and ingestion use this endpoint lock. Lock the rows used
     // for the final decision so owner takeover and account disable serialize
     // with admission, then update the durable stream claim in this transaction.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${enrolled.id}))`
     await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${enrolled.id}::uuid FOR UPDATE`
-    await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${claim.conversationId}::uuid FOR UPDATE`
+    const sourceIds = [...new Set([claim.conversationId,
+      ...claim.replyCoverage?.sources.map((source) => source.c) ?? []])].sort()
+    for (const id of sourceIds) {
+      await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${id}::uuid FOR UPDATE`
+    }
     const [endpoint, stream, conversation, grant] = await Promise.all([
       tx.commsEndpoint.findUnique({
         where: { id: enrolled.id }, select: { status: true, teamId: true, organizationId: true,
@@ -202,6 +236,30 @@ const requireCommsDispatchClaim = async (
         agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: { not: 'external_mcp' } },
       select: { id: true } })
       if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
+      if (!approvedDraft || !await claim.authorizeDraftSend?.(tx)
+        || !await claim.authorizeSavedAgent?.(tx)) return false
+    }
+    if (claim.replyCoverage) {
+      if (claim.author?.kind === 'agent' && !approvedDraft) return false
+      const outbound = await tx.commsMessage.findUnique({ where: { clientRequestId: input.clientRequestId },
+        select: { replyToMessageId: true, replyCoverage: true } })
+      if (!outbound?.replyToMessageId
+        || !commsEmailCoverageEqual(outbound.replyCoverage, claim.replyCoverage)) return false
+      const resolved = await readCommsEmailCoverage(tx, { organizationId: input.organizationId, endpointId: enrolled.id,
+        conversationId: claim.conversationId, streamId: claim.streamId, messageId: outbound.replyToMessageId,
+        messageIds: claim.replyCoverage.messageIds })
+      if (!resolved || resolved.coverage.sources.length !== claim.replyCoverage.sources.length) return false
+      for (const source of claim.replyCoverage.sources) {
+        if (!resolved.coverage.sources.some((current) => current.c === source.c && current.s === source.s
+          && current.f === source.f)) return false
+        const available = await tx.commsConversation.count({ where: { id: source.c,
+          organizationId: input.organizationId, sendFenceRevision: source.f,
+          ...(claim.author?.kind === 'agent' ? { assignedUserId: null, automationPausedAt: null }
+            : { assignedUserId: input.ownerUserId }) } })
+        const held = await tx.commsStream.count({ where: { id: source.s, endpointId: enrolled.id,
+          sendClaimId: input.clientRequestId } })
+        if (!available || !held) return false
+      }
     }
     if (admitDispatch) {
       await tx.commsStream.update({
@@ -223,11 +281,14 @@ export const dispatchMailboxSendAction = async (
   if (!await isPrivateMailboxOwnershipCurrent(prisma, input.connection)) throw new ConnectedMailError('NOT_FOUND')
   await requireCommsDispatchClaim(prisma, input)
   const mail = prepareMailboxSend(input.mail)
-  const fingerprint = mailboxSendFingerprint(mail, input.attachments)
+  const fingerprint = mailboxSendFingerprint(mail, input.attachments, input.html, input.inlineImages)
   const id = randomUUID()
   const domain = input.connection.address.split('@')[1]?.toLowerCase() ?? 'localhost'
   const messageId = `nessie-${id}@${domain}`
-  preflightMailboxMime(input.connection, mail, messageId)
+  // Read before anything is claimed: a picture that cannot be read refuses the send while it is still `ready`.
+  const inlineImages = await loadSignatureInlineImages(deps.files, { organizationId: input.organizationId,
+    html: input.html, images: input.inlineImages })
+  preflightMailboxMime(input.connection, mail, messageId, input.html, inlineImages)
   const action = await prisma.mailboxSendAction.upsert({
     where: {
       connectionId_clientRequestId: {
@@ -289,15 +350,29 @@ export const dispatchMailboxSendAction = async (
     })
     throw error
   }
+  let providerStarted = false
   try {
-    await (deps.sendMailbox ?? sendFromMailbox)(endpoints, {
+    const send = async () => {
+      providerStarted = true
+      await (deps.sendMailbox ?? sendFromMailbox)(endpoints, {
       bcc: mail.bcc, cc: mail.cc, inReplyTo: mail.inReplyTo, messageId: action.messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
       subject: mail.subject, text: mail.body, to: mail.to,
-      ...(input.commsDispatch?.author?.kind === 'agent' ? { autoSubmitted: 'auto-replied' as const } : {}),
+      ...(input.html !== undefined ? { html: input.html } : {}),
+      ...(inlineImages.length ? { inlineImages } : {}),
+      ...(input.automaticReply || input.commsDispatch?.author?.kind === 'agent'
+        ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(input.attachments?.length ? { attachments: [...input.attachments] } : {}),
-    }, mailboxDialOptions())
+      }, mailboxDialOptions())
+    }
+    if (deps.authorizeDispatch) await deps.authorizeDispatch(send)
+    else await send()
   } catch (error) {
+    if (!providerStarted) {
+      await prisma.mailboxSendAction.updateMany({ where: { id: action.id, state: 'dispatching' },
+        data: { state: 'ready', claimedAt: null } })
+      throw error
+    }
     if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
       await prisma.mailboxSendAction.updateMany({
         where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
@@ -365,9 +440,13 @@ export const sendConnectedMailboxMail = async (
   attachments?: readonly OutboundAttachment[],
 ): Promise<MailboxSendActionResult> => {
   const connection = await mailboxForActor(prisma, actor, accountId)
+  // A person's send: the mailbox's signature switch, or this email's own choice.
+  const signed = await signOutgoingMail(prisma, { organizationId: actor.organizationId, kind: 'mailbox',
+    mailboxId: connection.id, address: connection.address,
+    author: { kind: 'person', userId: actor.userId, include: input.includeSignature }, body: input.body })
   return dispatchMailboxSendAction(prisma, {
-    clientRequestId: input.idempotencyKey, connection, mail: input,
-    organizationId: actor.organizationId, ownerUserId: actor.userId,
+    clientRequestId: input.idempotencyKey, connection, mail: { ...input, body: signed.text }, html: signed.html,
+    inlineImages: signed.inlineImages, organizationId: actor.organizationId, ownerUserId: actor.userId,
     commsDispatch, attachments,
   }, deps)
 }

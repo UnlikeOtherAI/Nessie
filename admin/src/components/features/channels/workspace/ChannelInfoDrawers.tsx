@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import type { ReactNode } from 'react'
 import type {
   AgentRecord,
@@ -70,7 +71,7 @@ export const ChannelInfoDrawers = ({
         agent={selectedMessageAgent}
         agents={agents}
         meAvatar={meAvatar}
-        meDisplayName={me.user.displayName}
+        meDisplayName={userDisplayLabel(me.user.displayName)}
         meUserId={me.user.id}
         mentionEntities={mentionEntities}
         pendingMessages={pendingMessages}
@@ -86,7 +87,7 @@ export const ChannelInfoDrawers = ({
       <ChannelUserInfoDrawer
         agents={agents}
         meAvatar={meAvatar}
-        meDisplayName={me.user.displayName}
+        meDisplayName={userDisplayLabel(me.user.displayName)}
         meUserId={me.user.id}
         target={selectedMessageUser}
         token={token}

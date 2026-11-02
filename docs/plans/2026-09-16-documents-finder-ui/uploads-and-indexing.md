@@ -110,6 +110,19 @@ On `single` there is no status bar; the tray is a bottom `Sheet size="sm"`
 opened from a header action "Uploads ({k})" that appears while the queue is
 non-empty, and the same summary toast (`OverlayCard`) fires on completion.
 
+**Readable progress (2026-10-21).** The tester's note was "the upload
+progress bar is far too small, somewhere at the bottom". What changed, in
+the one tray: the summary bar is drawn on every width (it used to hide below
+`sm`) and is 8 px tall, 64–160 px wide by breakpoint; the per-file rows open
+by themselves while anything is uploading (the chevron still closes them)
+and each row's bar takes a third of the row, 8 px tall, with the percentage
+beside it; the rows' band may grow to 40vh on a phone. On `single` each
+folder column is a screen of its own and the Finder's root is the underlay
+beneath it, so the strip rides *in* the column, under its header
+(`ColumnBrowserColumn`'s `banner` slot, `.finder-status-bar-top`) with the
+rows hanging off it — not at the foot of the screen, which on a phone is
+below the fold or behind the keyboard.
+
 ## 3. The row while it happens
 
 Every entry gets a **placeholder row** in its target column the moment it
@@ -259,3 +272,50 @@ fact that forced it.
   `dropTargetId?` from Wave 2A; `DocumentsFinder` already passes both. The
   sibling-space rows inside a project's column — the other place a foreign
   root appears — are wired here.
+
+## Selected-folder welcome
+
+In Tree view, selecting a folder shows useful next steps in the reading pane,
+even when it already contains files. Empty folders use **No files yet** (translated
+in every locale); populated folders keep their name so the pane never claims
+existing files are missing. Choose files and file drops
+use the Finder's existing upload queue, progress, retry and cancellation. The
+picker captures the selected space and parent folder before reading the files.
+There is one drop area and one **Choose files** button for every format. PDF,
+Word, legacy XLS and other files remain ordinary files. XLSX/CSV/TSV files use
+the existing spreadsheet importer automatically, including mixed selections
+and dropped folder trees. Each completed import retains its conversion warnings
+and ready-to-open receipt; the existing import dialog no longer asks for a
+second file selection. Cancelled uploads do not publish a receipt. Receipts
+are mounted with the active folder column on phones.
+
+The toolbar's New menu has only the general Upload… action. The folder
+background menu retains its explicit spreadsheet import for the existing
+workflow. Both entry points use the same importer.
+
+The shared welcome appears in empty phone folders too. Read-only folders show
+reading guidance without upload or import actions. Loading, failed reads,
+virtual listings and open documents do not show the upload welcome. The supplied
+`Docs Empty State.html` illustration is stored as a static SVG at
+`admin/public/illustrations/docs-empty-state.svg`; none of the reference's runtime
+scripts or placeholder actions are included. Artwork, heading, guidance, one
+upload button and format help sit in one shared `EmptyState` frame. Writable
+folders have a dashed border to identify the drop target; read-only folders keep
+a solid border and no upload action. Phone guidance describes the file picker.
+Dragging files highlights that same frame and replaces its heading with the
+file count and destination, with a release instruction and an inactive picker
+button. It never adds a second drop overlay, on desktop or phone. Short windows
+use smaller artwork and tighter spacing to keep the action and help visible;
+any remaining overflow stays scrollable from the top.
+
+The local headless `test:e2e:docs-folder-welcome` journey covers desktop and phone,
+empty and populated folders, the illustration and single drop frame, read-only
+access, the New menu, ordinary PDF/XLS uploads, drop destination,
+spreadsheet-import destination and the project Docs doorway. It uses synthetic
+HTTP responses; it does not retest server storage or spreadsheet conversion.
+Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout for screenshots.
+
+The selected-folder welcome also offers New folder, New document and New
+spreadsheet below Upload. They reuse the Finder creation flows with the displayed
+folder as parent, on desktop and in empty phone folders. Read-only folders show
+none of these write actions.

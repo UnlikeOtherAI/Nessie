@@ -26,9 +26,9 @@ type ChannelWithProject = Channel & {
     channelRoot: boolean
     id: string
     name: string
-  }
+  } | null
   team?: {
-    name: string
+    name: string | null
     externalTeamId?: string | null
   }
 }
@@ -46,7 +46,7 @@ type ChannelLastMessageRow = {
 export type TeamProjectScope = {
   projectId: string
   projectName: string
-  teamName: string
+  teamName: string | null
 }
 
 export const resolveDmUserId = (
@@ -103,6 +103,7 @@ export const loadTeamProjectScope = async (
     where: { id: input.teamId },
     select: {
       name: true,
+      externalTeamId: true,
       project: {
         select: {
           channelRoot: true,
@@ -121,7 +122,7 @@ export const loadTeamProjectScope = async (
   return {
     projectId: team.project.id,
     projectName: team.project.name,
-    teamName: team.name,
+    teamName: team.externalTeamId ? null : team.name,
   }
 }
 
@@ -245,7 +246,7 @@ export const mapChannelRecord = async (
    * `isOrganizationAdmin`; omitted, it is read from the membership row, so a
    * caller that has it saves a query rather than deciding the answer.
    */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
+  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext; teamName?: string | null } = {},
 ): Promise<ChannelRecord> => {
   const defaultThreadId = channel.dashboardId
     ? (await prisma.thread.findFirstOrThrow({ where: { channelId: channel.id }, orderBy: { createdAt: 'asc' } })).id
@@ -265,10 +266,10 @@ export const mapChannelRecord = async (
       where: { id: channel.teamId },
       select: { name: true, externalTeamId: true },
     }),
-    channel.project ?? prisma.project.findUniqueOrThrow({
+    channel.projectId ? channel.project ?? prisma.project.findUniqueOrThrow({
       where: { id: channel.projectId },
       select: { channelRoot: true, id: true, name: true },
-    }),
+    }) : null,
   ])
   // A single-record mapping, so one extra lookup here is not the N+1 a list
   // read would be — `listChannelsForUser` computes this batched instead of
@@ -348,11 +349,11 @@ export const mapChannelRecord = async (
     adminOnlyPosting: channel.adminOnlyPosting,
     mandatoryAnnouncements: channel.mandatoryAnnouncements,
     organizationId: parseOrganizationId(channel.organizationId),
-    scope: project.channelRoot ? 'standalone' : 'project',
-    projectId: parseProjectId(project.id),
-    projectName: project.name,
+    scope: channel.systemChannelType === 'client_channel' ? 'clients' : project?.channelRoot ? 'standalone' : 'project',
+    projectId: project ? parseProjectId(project.id) : null,
+    projectName: project?.name ?? null,
     teamId: parseTeamId(channel.teamId),
-    teamName: team.name,
+    teamName: team.externalTeamId ? viewer.teamName ?? null : team.name,
     unreadCount,
     lastMessageAt,
     topic: channel.topic ?? null,

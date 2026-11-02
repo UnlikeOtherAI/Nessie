@@ -92,12 +92,11 @@ export {
 export { runSendMessageTool } from './pa-tools/message-delivery.js'
 export { runAgentPeerDelegateTool, runTicketBoardCreateTool } from './pa-tools/peer-delegation.js'
 export {
-  runAgentBindChannelTool,
   runAgentCreateTool,
-  runAgentListTool,
   runAgentTriggerCreateTool,
   runChannelCreateTool,
 } from './pa-tools/provisioning.js'
+export { runAgentBindChannelTool, runAgentListTool } from './pa-tools/agent-placement.js'
 export {
   runAgentDeleteTool,
   runAgentTriggerDeleteTool,

@@ -21,7 +21,7 @@ import {
 } from './document-trigger-form'
 import { formatQuietWindow } from './document-trigger-presentation'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
-import { TriggerFieldError, TriggerFieldSection } from './TriggerFieldParts'
+import { TriggerFieldError, TriggerFieldSection, triggerFieldErrorAria } from './TriggerFieldParts'
 
 /**
  * The `document_changed` fields of the Triggers editor
@@ -91,6 +91,7 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
         <label className={fieldLabelClass} htmlFor="document-trigger-space">{t('document.space')}</label>
         <select
           className="admin-input"
+          {...triggerFieldErrorAria('spaceId', errors.spaceId)}
           id="document-trigger-space"
           onChange={(event) => patch({ folderPageId: '', pageIds: [], spaceId: event.target.value })}
           value={state.spaceId}
@@ -115,6 +116,7 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
         <label className={fieldLabelClass} htmlFor="document-trigger-folder">{t('document.folder')}</label>
         <select
           className="admin-input"
+          {...triggerFieldErrorAria('folderPageId', errors.folderPageId)}
           id="document-trigger-folder"
           onChange={(event) => patch({
             folderPageId: event.target.value,
@@ -129,7 +131,7 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
         <TriggerFieldError field="folderPageId" message={errors.folderPageId} />
       </div>
 
-      <div className="grid gap-1.5 md:col-span-2">
+      <div className="grid gap-1.5 md:col-span-2" role="group" {...triggerFieldErrorAria('pageIds', errors.pageIds)}>
         <label className={fieldLabelClass} htmlFor="document-trigger-pages">
           {t('document.pages')} <span className="normal-case tracking-normal opacity-70">{t('editor.optional')}</span>
         </label>
@@ -148,7 +150,7 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
         <TriggerFieldError field="pageIds" message={errors.pageIds} />
       </div>
 
-      <div className="grid gap-1.5 md:col-span-2">
+      <div className="grid gap-1.5 md:col-span-2" role="group" {...triggerFieldErrorAria('labels', errors.labels)}>
         <label className={fieldLabelClass} htmlFor="document-trigger-labels">
           {t('document.labels')} <span className="normal-case tracking-normal opacity-70">{t('editor.optional')}</span>
         </label>
@@ -171,10 +173,12 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
       </div>
 
       <TriggerFieldSection
+        error={errors.kinds}
+        errorField="kinds"
         hint={t('document.spreadsheetHint')}
         title={t('document.wakeTitle')}
       >
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2" role="group" {...triggerFieldErrorAria('kinds', errors.kinds)}>
           {(['document', 'file'] as const).map((kind) => (
             <Checkbox
               checked={state.kinds.includes(kind)}
@@ -189,6 +193,7 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
           ))}
         </div>
         <TriggerFieldError field="kinds" message={errors.kinds} />
+        <div role="group" {...triggerFieldErrorAria('fireOn', errors.fireOn)}>
         <ChoiceGroup
           label={t('document.fireOnLabel')}
           labelHidden
@@ -197,14 +202,17 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
           value={state.fireOn}
           variant="inline"
         />
+        </div>
         <p className="text-xs text-[color:var(--tx3)]">{t(`document.fireOnHint.${state.fireOn}`)}</p>
         <TriggerFieldError field="fireOn" message={errors.fireOn} />
+        <div role="group" {...triggerFieldErrorAria('includeAgentEdits', errors.includeAgentEdits)}>
         <SwitchRow
           checked={state.includeAgentEdits}
           description={t('document.includeAgentEditsHelp')}
           label={t('document.includeAgentEdits')}
           onChange={(includeAgentEdits) => patch({ includeAgentEdits })}
         />
+        </div>
         <TriggerFieldError field="includeAgentEdits" message={errors.includeAgentEdits} />
       </TriggerFieldSection>
 
@@ -212,6 +220,7 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
         <label className={fieldLabelClass} htmlFor="document-trigger-quiet">{t('document.quietWindow')}</label>
         <input
           className="admin-input"
+          {...triggerFieldErrorAria('quietSeconds', errors.quietSeconds)}
           id="document-trigger-quiet"
           inputMode="numeric"
           max={DOCUMENT_TRIGGER_QUIET_SECONDS.max}
@@ -230,6 +239,7 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
         <label className={fieldLabelClass} htmlFor="document-trigger-instructions">{t('document.instructions')}</label>
         <textarea
           className="admin-input min-h-20"
+          {...triggerFieldErrorAria('instructions', errors.instructions)}
           id="document-trigger-instructions"
           onChange={(event) => patch({ instructions: event.target.value })}
           placeholder={t('document.instructionsExample')}

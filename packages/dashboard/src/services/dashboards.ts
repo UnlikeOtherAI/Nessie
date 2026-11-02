@@ -10,11 +10,13 @@
  * datasets and snapshots, so a version can never resurrect stale numbers.
  */
 
+import { currentDashboardActor } from './dashboard-actor.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { DASHBOARD_DESIGNER_BLUEPRINT, ensureGlobalAgent, projectInTeamWhere } from '@nessie/team-admin'
 import { provisionDashboardConversation } from './dashboard-conversations.js'
 import { assertDashboardContentReadable } from './dashboard-source-access.js'
 import {
+  buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams,
   DashboardLayoutSchema,
   DashboardPresentationSchema,
   DASHBOARD_GRID_COLUMNS,
@@ -29,18 +31,10 @@ import {
   assertDashboardAccess,
   type DashboardActor,
   type DashboardMembership,
-} from '../index.js'
+} from '../access.js'
 
-export class DashboardServiceError extends Error {
-  constructor(
-    readonly httpStatus: number,
-    readonly code: string,
-    message: string,
-  ) {
-    super(message)
-    this.name = 'DashboardServiceError'
-  }
-}
+import { DashboardServiceError } from './dashboard-errors.js'
+export { DashboardServiceError } from './dashboard-errors.js'
 
 export type DashboardPrisma = PrismaClient | Prisma.TransactionClient
 
@@ -74,7 +68,8 @@ export const listDashboardsForActor = async (
   context: DashboardContext,
   filter: { projectId?: string } = {},
 ) => {
-  const { prisma, actor, membership } = context
+  const { prisma, membership } = context
+  const actor = await currentDashboardActor(prisma, context.actor, membership.selectedTeamId)
   const isManager = isAdminRole(actor.role)
 
   const candidates = await prisma.dashboard.findMany({
@@ -138,7 +133,8 @@ export const createDashboard = async (
     createdByType?: 'user' | 'agent'
   },
 ) => {
-  const { prisma, actor, membership } = context
+  const { prisma, membership } = context
+  const actor = await currentDashboardActor(prisma, context.actor, membership.selectedTeamId)
 
   // Creating inside a project requires belonging to it: the project is the
   // dashboard's audience, so this is an audience decision. It was one of four
@@ -153,6 +149,12 @@ export const createDashboard = async (
   }
 
   const create = async (tx: Prisma.TransactionClient) => {
+    await currentDashboardActor(tx, actor, membership.selectedTeamId)
+    const transactionMembership = dashboardTransactionContext(context, tx).membership
+    if (!await transactionMembership.isProjectInSelectedTeam(input.projectId)
+      || !await transactionMembership.isProjectMember(actor.userId, input.projectId)) {
+      throw new DashboardServiceError(403, 'DASHBOARD_SCOPE_FORBIDDEN', 'not a member of that project')
+    }
     const agentId = await ensureGlobalAgent(tx, DASHBOARD_DESIGNER_BLUEPRINT, actor.organizationId)
     const dashboard = await tx.dashboard.create({
       data: {
@@ -193,11 +195,33 @@ export const getDashboardWithWidgets = async (context: DashboardContext, dashboa
 }
 
 /** The parent read checks current and retained source history together. */
-export const listDashboardVersions = async (context: DashboardContext, dashboardId: string) => {
+export const listDashboardVersions = async (
+  context: DashboardContext, dashboardId: string, query: PaginationParams = {},
+) => {
   await getDashboardWithWidgets(context, dashboardId)
-  return context.prisma.dashboardVersion.findMany({
-    where: { dashboardId, organizationId: context.actor.organizationId }, orderBy: { versionNumber: 'desc' }, take: 50,
-  })
+  const where = { dashboardId, organizationId: context.actor.organizationId }
+  const cursor = decodeKeysetCursor(query.cursor)
+  const backward = query.direction === 'backward'
+  if (query.cursor && !cursor) {
+    throw new DashboardServiceError(400, 'DASHBOARD_VERSION_CURSOR_INVALID', 'history cursor is invalid')
+  }
+  // The opaque shared cursor identifies a snapshot; its logical revision is
+  // the ordering key, including when several snapshots have the same time.
+  const snapshot = cursor ? await context.prisma.dashboardVersion.findFirst({
+    where: { ...where, id: cursor.id, createdAt: cursor.createdAt }, select: { versionNumber: true },
+  }) : null
+  if (cursor && !snapshot) {
+    throw new DashboardServiceError(404, 'DASHBOARD_VERSION_NOT_FOUND', 'history boundary not found')
+  }
+  const boundary: Prisma.DashboardVersionWhereInput = snapshot
+    ? { versionNumber: backward ? { gt: snapshot.versionNumber } : { lt: snapshot.versionNumber } } : {}
+  const limit = resolvePageLimit(query.limit)
+  const [total, rows] = await Promise.all([
+    context.prisma.dashboardVersion.count({ where }),
+    context.prisma.dashboardVersion.findMany({ where: { AND: [where, boundary] }, take: limit + 1,
+      orderBy: { versionNumber: backward ? 'asc' : 'desc' } }),
+  ])
+  return buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
 }
 
 /**

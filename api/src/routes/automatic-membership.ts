@@ -79,6 +79,7 @@ export const registerAutomaticMembershipRoutes = (
   rosterDeps: UoaRosterDeps = {},
   dns: DomainVerificationDns = defaultDomainVerificationDns,
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma } = deps
 
   /** Organisation-admin preamble shared by every organisation route. */
@@ -106,6 +107,7 @@ export const registerAutomaticMembershipRoutes = (
     const organizationId = context.actorContext.tenant.organizationId
     return createApiResponse(
       await buildAutomaticMembershipResponse(prisma, {
+        uoaIdentity: context.actorContext.actionContext.uoaIdentity,
         includeChallenge: true,
         manageableTeamIds: 'all',
         organizationId,
@@ -119,7 +121,7 @@ export const registerAutomaticMembershipRoutes = (
           organizationId,
         ),
         scope: { kind: 'organization' },
-      }),
+      }, rosterDeps),
     )
   })
 

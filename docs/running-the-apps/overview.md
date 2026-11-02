@@ -185,7 +185,9 @@ cannot complete session bootstrap.
 
 - `https://api.nessie.works` is the API and returns JSON for
   `/api/auth/providers`.
-- `https://app.nessie.works` is the hosted admin web app. Do **not**
+- `https://nessie.works/login` is the shared browser entry; teams open at
+  `https://<organisation>.nessie.works/<team>/`. Installed native shells retain
+  `https://app.nessie.works`. Do **not**
   use it as `VITE_API_BASE_URL`; `/api/auth/providers` will return the admin
   HTML shell and the desktop login page will sit at "Loading providers...".
 
@@ -245,14 +247,19 @@ the app was built against the admin web origin instead of the API origin.
 
 ## Status And Caveats
 
-The current `com.km.nessie` TestFlight upload is `0.1.1 (3)`. App Store Connect
-accepted the upload on 2026-08-14; the exported archive was independently
+The previous KiloMayo-team `com.km.nessie` TestFlight upload was iOS
+`0.1.1 (3)`, accepted on 2026-08-14. Its exported archive was independently
 verified as an Apple Distribution build for team `59S95D279D` with the
 production APNs entitlement, beta reporting enabled, and export compliance
-declared. The previously installed `0.1.1 (2)` development build registered
-active sandbox APNs tokens, and the in-house APNs test action was accepted by
-Apple for the configured production credential. Actual delivery to a
-TestFlight-installed production token remains the final device check.
+declared. The old development build registered sandbox APNs tokens, and APNs
+accepted an in-house test push using the old team's production credential.
+The UnlikeOtherAI TestFlight app uses `com.unlikeotherai.nessie` on team
+`23B7GTLBN7`; it is a separate install. Its Apple signing profiles and new
+APNs credential were configured on 23 October 2026. The macOS `0.1.3 (2)`
+and iOS `0.1.3 (24)` builds are testing in the internal TestFlight group.
+Production push delivery to a
+TestFlight-installed device still needs verification. See the
+[Apple publishing guide](../publishing-apple-testflight.md).
 
 The Android app loads its authenticated workspace successfully, but it has no
 active FCM registration until the matching Firebase `google-services.json` and

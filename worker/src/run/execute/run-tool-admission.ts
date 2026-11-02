@@ -6,7 +6,8 @@ import { TICKET_WORK_PURPOSE, ticketChecklistPolicyValue, type InternalEventDefi
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
-import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET } from './clients-reply-setup.js'
+import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET, WEBSITE_CHAT_WITHHELD_TOOL_IDS } from './clients-reply-setup.js'
+import { newsletterWithheldToolIds, type NewsletterRunAccess } from '../pa-tools/newsletter-access.js'
 
 const DELEGATE_TOOL_ID = 'delegate'
 /** The public-comment tools, by the category they declare: withheld from a run that reaches no channel's comments. */
@@ -118,7 +119,8 @@ export const holdsProjectWriteTools = (
  * reads from a customer's wake, and what an internal event's wake may not
  * hold — `event_result_submit` from every run but a wake of an event that
  * takes a result, and everything its entry's categories do not name from an
- * untrusted event's wake (`internal-event-run-setup.ts`).
+ * untrusted event's wake (`internal-event-run-setup.ts`), and the newsletter
+ * tools from a run with nobody to act for (`newsletter-access.ts`).
  *
  * Handed to `resolveAgentTools` so unavailable operations never enter the
  * run's unified catalog, its capability guide, or its provider projection.
@@ -141,6 +143,8 @@ export const resolveWithheldRunToolIds = (input: {
   clientsChannels: boolean
   /** A customer's wake (`clients.reply`): only what `clients-reply-setup.ts` allows. */
   clientsReply?: boolean
+  /** A website visitor's wake: only the six tools `clients-reply-setup.ts` names for one. */
+  websiteChat?: boolean
   /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
   internalEvent?: InternalEventDefinition | null
   /**
@@ -150,6 +154,12 @@ export const resolveWithheldRunToolIds = (input: {
    * never enter the catalog; every call re-resolves the reach all the same.
    */
   socialReach?: boolean
+  /**
+   * Who the newsletter tools could act for (`newsletterRunAccess`): a person
+   * holds them all, a follow-up wake its own campaign's reads, anything else
+   * none of them. Absent withholds nothing; every call resolves it again.
+   */
+  newsletterAccess?: NewsletterRunAccess
   /**
    * The filesystem builtins that would refuse by construction here
    * (`unusableFilesystemBuiltinIds`): not offered, so no turn is spent on them.
@@ -166,8 +176,10 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.privateTicketWork ? PRIVATE_TICKET_HISTORY_TOOL_IDS : []),
   ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
   ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
+  ...(input.websiteChat ? WEBSITE_CHAT_WITHHELD_TOOL_IDS : []),
   ...withheldForInternalEvent(input.internalEvent ?? null),
   ...(input.clientsReply || input.internalEvent?.trust === 'untrusted' ? CONFINED_RUN_MEMORY_TOOL_IDS : []),
   ...(input.socialReach === false ? SOCIAL_TOOL_IDS : []),
+  ...(input.newsletterAccess ? newsletterWithheldToolIds(input.newsletterAccess) : []),
 ])
 

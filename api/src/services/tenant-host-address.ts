@@ -72,12 +72,13 @@ export const tenantTeamOrigin = ({
  * has a dot in its name, which a slug cannot contain — keep it that way, or
  * add the new name here.
  *
- * Such a team has no path address and opens on the canonical origin, exactly
- * as a team with no address already does.
+ * Such a team has no path address. Browser entry must report the unavailable
+ * address until the UOA-owned team slug changes; it cannot open another team.
  */
 const UNADDRESSABLE_TEAM_SLUGS: ReadonlySet<string> = new Set([
   'api',
   'assets',
+  'admin-assets',
   'healthz',
   'licenses',
 ])

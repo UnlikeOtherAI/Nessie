@@ -1,3 +1,4 @@
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import {
@@ -7,6 +8,7 @@ import {
   AppSearchToolInputSchema,
   AppSearchToolOutputSchema,
   AppSetupCardSchema,
+  type AuthorizedActionContext,
   type AppStoreSafePresentation,
   type AppSummaryRecord,
 } from '@nessie/schemas'
@@ -23,7 +25,7 @@ import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireActingUserId, resolveActingMember } from './access.js'
+import { requireActingUserId, resolveActingMember, resolveRunTeamId } from './access.js'
 
 const OFFER_COOLDOWN_MS = 60_000
 const OFFER_EXPIRY_MS = 30 * 60_000
@@ -39,6 +41,7 @@ export const SUPERSEDABLE_APP_CONNECTION_REQUEST_STATUSES = [
 ] as const
 
 type LiveMember = {
+  actorContext: AuthorizedActionContext
   role: string
   userId: string
 }
@@ -83,21 +86,14 @@ const requireUniqueCandidates = (candidateCatalogEntryIds: readonly string[]): v
   }
 }
 
-const resolveLiveOfferContext = async (
+export const resolveLiveOfferContext = async (
   tx: Prisma.TransactionClient,
   context: BuiltinToolRuntimeContext,
   userId: string,
+  prepared: LiveMember,
 ): Promise<LiveMember> => {
-  const [membership, channel, agent] = await Promise.all([
-    tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: context.channel.organizationId,
-          userId,
-        },
-      },
-      select: { deactivatedAt: true, role: true },
-    }),
+  const [organization, channel, agent] = await Promise.all([
+    tx.organization.findUnique({ where: { id: context.channel.organizationId }, select: { externalOrgId: true } }),
     tx.channel.findFirst({
       where: {
         id: context.channel.id,
@@ -116,25 +112,41 @@ const resolveLiveOfferContext = async (
     }),
   ])
 
-  if (!membership || membership.deactivatedAt) {
-    throw new Error('Your access to this organisation is not active, so I cannot offer an app connection.')
-  }
-  if (!channel || !agent) {
+  const actor = prepared.actorContext
+  if (!organization || !channel || !agent || prepared.userId !== userId
+    || actor.tenant.organizationId !== context.channel.organizationId
+    || actor.tenant.teamId !== resolveRunTeamId(context)
+    || actor.actor.actorType !== 'user' || actor.actor.actorId !== userId
+    || JSON.stringify(actor.actionContext.uoaIdentity)
+      !== JSON.stringify(context.actorContext.actionContext.uoaIdentity)) {
     throw new Error('You or this agent no longer have access to this conversation.')
   }
-  return { role: membership.role, userId }
+  if (organization.externalOrgId) {
+    const admission = await consumeActorHumanAuthority(tx, prepared.actorContext)
+    if (admission.status !== 'allowed' || admission.entitlements.kind !== 'uoa') {
+      throw new Error('The original author must authorize this app connection again.')
+    }
+    return { ...prepared, role: admission.entitlements.organizationRole }
+  }
+  const membership = await tx.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId: context.channel.organizationId, userId } },
+    select: { deactivatedAt: true, role: true },
+  })
+  if (!membership?.role || membership.deactivatedAt) {
+    throw new Error('Your access to this organisation is not active, so I cannot offer an app connection.')
+  }
+  return { ...prepared, role: membership.role }
 }
 
 const loadVisibleCandidates = async (
   tx: Prisma.TransactionClient,
-  context: BuiltinToolRuntimeContext,
   member: LiveMember,
   candidateCatalogEntryIds: readonly string[],
 ): Promise<AppStoreSafePresentation[]> => {
   const actorContext = {
-    ...context.actorContext,
+    ...member.actorContext,
     actor: {
-      ...context.actorContext.actor,
+      ...member.actorContext.actor,
       actorId: member.userId,
       actorType: 'user' as const,
       roles: [member.role],
@@ -193,7 +205,7 @@ export const runAppConnectRequestTool = async (
   if (!runContext) {
     throw new Error('Unable to resolve the current conversation.')
   }
-  await resolveActingMember(context)
+  const preparedMember = await resolveActingMember(context)
 
   const requestId = randomUUID()
   const result = await context.prisma.$transaction(async (tx) => {
@@ -202,10 +214,9 @@ export const runAppConnectRequestTool = async (
         hashtextextended(${`app-connect:${userId}:${context.agentId}:${context.run.threadId}`}, 0)
       )
     `
-    const member = await resolveLiveOfferContext(tx, context, userId)
+    const member = await resolveLiveOfferContext(tx, context, userId, preparedMember)
     const candidates = await loadVisibleCandidates(
       tx,
-      context,
       member,
       args.candidateCatalogEntryIds,
     )

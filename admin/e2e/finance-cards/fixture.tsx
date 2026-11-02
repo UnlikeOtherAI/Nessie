@@ -1,6 +1,6 @@
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import type { AgentCardPresenter } from '@nessie/schemas'
+import { AgentCardPresenterSchema, type AgentCardPresenter } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
@@ -10,7 +10,7 @@ import { BrowserHandoffBar, useBrowserHandoff } from '../../src/components/featu
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { TodoProgressCardView } from '../../src/components/features/channels/TodoProgressCard'
 import '../../src/styles.css'
-import { cards, completedTodo, HANDOFF, handoffCards, runningTodo } from './cards'
+import { cards, completedTodo, HANDOFF, handoffCards, permissionReviewCard, runningTodo } from './cards'
 
 /**
  * The finance agent's chat surfaces, drawn by the product's own components
@@ -39,8 +39,16 @@ window.__financePosts = []
 window.__financeCalls = []
 
 const served = new Map<string, AgentCardPresenter>(
-  [...Object.values(cards), ...Object.values(handoffCards)].map((card) => [card.cardId, card]),
+  [...Object.values(cards), ...Object.values(handoffCards), permissionReviewCard].map((card) => [card.cardId, card]),
 )
+
+const delivery = new URLSearchParams(location.search).get('delivery')
+if (delivery) served.set(cards.customerQuestion.cardId, AgentCardPresenterSchema.parse({
+  ...cards.customerQuestion, clientsQuestionDelivery: delivery, status: 'resolved', action: 'none',
+  resolution: { actionKey: 'share_answer', actionLabel: 'Share answer', at: '2026-10-14T15:03:00Z',
+    byName: 'Ondrej Rafaj', byUserId: '66666666-6666-4666-8666-666666666666',
+    values: { answer: 'PK0426' }, secrets: {} },
+}))
 
 const client = {
   delete: async () => ({ ok: true }),
@@ -147,6 +155,11 @@ if (new URLSearchParams(location.search).get('scenario') === 'conversation-ui') 
         <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '16px' }}>
           <div style={{ display: 'grid', gap: '20px', maxWidth: '520px' }}>
             <WhereAmI />
+            {new URLSearchParams(location.search).get('scenario') === 'permission-review' ? (
+              <Case card={permissionReviewCard} name="permission-review" />
+            ) : new URLSearchParams(location.search).get('scenario') === 'clients-question' ? (
+              <Case card={cards.customerQuestion} name="customer-question" />
+            ) : <>
             <Case card={cards.quickChips} name="quick-chips" />
             <Case card={cards.quickRows} name="quick-rows" />
             <Case card={cards.formMultiple} name="form-multiple" />
@@ -172,6 +185,7 @@ if (new URLSearchParams(location.search).get('scenario') === 'conversation-ui') 
             <div data-testid="todo-completed">
               <TodoProgressCardView todo={completedTodo} todoId={completedTodo.id} unavailable={false} />
             </div>
+            </>}
           </div>
         </div>
       </MemoryRouter>

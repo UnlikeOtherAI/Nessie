@@ -1,4 +1,5 @@
 import { CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION } from '@nessie/runtime'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   canManageInstanceScope,
   canStartOAuthForInstance,
@@ -247,7 +248,8 @@ export const runConnectorInstallTool = async (
       `This connector ${describeAuth(entry.authMethod, null)} (instanceId=${instance.id}). `
       + CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION
   } else {
-    testSummary = await runTestAndDescribe(context, ctx.organizationId, instance.id, ctx.userId)
+    testSummary = await runTestAndDescribe(context, ctx.organizationId, instance.id,
+      ctx.userId, ctx.access.selectedTeamId ?? '', ctx.actorContext)
   }
 
   return {
@@ -280,6 +282,9 @@ export const runConnectorAuthorizeTool = async (
     ctx.organizationId,
     ctx.userId,
     instance,
+    selectedTeamIdOf(ctx.actorContext.tenant),
+    ctx.access.role,
+    ctx.actorContext,
   )
   if (!allowed) {
     return {

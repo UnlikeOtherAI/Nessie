@@ -3,6 +3,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 
 import { registerCommsOverviewRoutes } from '../src/routes/comms/overview.js'
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
@@ -22,6 +24,8 @@ const withOverview = async (
   const app = Fastify()
   const deps = {
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
+    uoaIdentityDirectory: createUoaIdentityDirectory(),
     requireActorContext: () => overviewActor(fixture.org.id, fixture.me.id),
     requireUserActor: () => true,
     // Contact names are read through the CRM reader these routes build.
@@ -84,6 +88,7 @@ databaseTest('a team outside the caller\'s entitlement answers 404 on every read
       `/api/comms/overview/team?teamId=${teamB.id}`,
       `/api/comms/overview/trend?days=7&tz=UTC&teamId=${teamB.id}`,
       `/api/comms/overview/lifecycle?teamId=${teamB.id}`,
+      `/api/comms/overview/stages?teamId=${teamB.id}`,
     ]
     for (const url of paths) {
       assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404, url)

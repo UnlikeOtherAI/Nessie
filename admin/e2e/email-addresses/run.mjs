@@ -146,6 +146,25 @@ const run = async () => {
       })
     }
 
+    for (const viewport of ['desktop', 'phone']) {
+      await check(`${viewport}: personal Gmail and Outlook appear in the same email inventory`, async () => {
+        const fixture = createEmailAddressFixtures({ native: true })
+        const { close, page, shot } = await newPage(fixture, viewport)
+        try {
+          await openList(page)
+          const gmail = page.getByRole('button', { name: 'Open My Gmail', exact: true })
+          const outlook = page.getByRole('button', { name: 'Open My Outlook', exact: true })
+          await gmail.waitFor()
+          await outlook.waitFor()
+          await shot('07-native-inventory')
+          await gmail.click()
+          await page.waitForURL(/\/admin\/email-addresses\/comms:/)
+          await page.getByRole('combobox', { name: 'Inbox', exact: true }).waitFor()
+          await shot('08-native-settings')
+        } finally { await close() }
+      })
+    }
+
     await check('Add to Clients enrols the new address and opens its channel', async () => {
       const fixture = createEmailAddressFixtures()
       const { close, page } = await newPage(fixture)

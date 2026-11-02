@@ -1,11 +1,14 @@
 import { announceAppConnectionRequest } from '../../services/app-connection-announce.js'
 import { settleAppConnectionRequest } from '../../services/app-connection-continuation.js'
 import { createHash } from 'node:crypto'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   canStartOAuthForInstance,
+  mcpRoleFromRoles,
   completeOAuth,
   connectingOAuthRequestWhere,
+  recordOAuthProviderFailure,
   createPgOAuthStateStore,
   getInstance,
   oauthRequestWhere,
@@ -15,14 +18,13 @@ import {
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 
 import { createApiResponse, sendApiError } from '../../lib/api.js'
-import { localAdminOrigin } from '../../lib/local-admin.js'
+import { resolveAdminOrigin } from '../../lib/public-admin-origin.js'
+export { resolveAdminOrigin } from '../../lib/public-admin-origin.js'
 import { buildOAuthClientResolution } from '../../lib/oauth-client-config.js'
 import {
   PublicOriginConfigError,
   resolvePublicOrigin,
-  toPublicOrigin,
 } from '../../lib/public-origin.js'
-import type { AppConfig } from '../../lib/server-context.js'
 import { guardAuthRequest, rateLimitFor } from '../auth-rate-limit.js'
 
 import { sendMcpError, type McpSubRegistrarContext } from './shared.js'
@@ -98,42 +100,7 @@ export const sendPublicOriginError = (reply: Parameters<typeof sendApiError>[0])
   )
 }
 
-/**
- * Scheme + host + optional port and nothing else. `URL.origin` already
- * normalises to that shape, so this is the second lock rather than the first:
- * an operator value that somehow carried markup or a path can never reach the
- * page source, no matter what `URL` decided to accept.
- */
-const ADMIN_ORIGIN_PATTERN = /^https?:\/\/[a-z0-9.-]+(?::\d{1,5})?$/i
-
-/**
- * The one window this page is allowed to talk to.
- *
- * Resolved from operator configuration ONLY — `NESSIE_ADMIN_PUBLIC_URL` /
- * `NESSIE_ADMIN_ORIGIN` (the same pair `routes/comms-connections.ts` already
- * reads), or this worktree's local-dev admin. Never from the request, never
- * from a query parameter, and never `'*'`: a wildcard target hands the message
- * — and with it the fact that this person just linked a named provider — to
- * whatever page managed to open this one.
- *
- * Unresolvable (a hosted deployment that has not declared its admin origin)
- * returns null and the page ships with no script at all. The opener resolves
- * the flow by polling connection status on focus either way, so degrading is
- * honest; guessing an origin would not be.
- */
-export const resolveAdminOrigin = (
-  config: Pick<AppConfig, 'mode'>,
-): string | null => {
-  const configured =
-    process.env.NESSIE_ADMIN_PUBLIC_URL
-    ?? process.env.NESSIE_ADMIN_ORIGIN
-    ?? (config.mode === 'local' ? localAdminOrigin() : undefined)
-  if (!configured) return null
-  const origin = toPublicOrigin(configured)
-  return origin && ADMIN_ORIGIN_PATTERN.test(origin) ? origin : null
-}
-
-const CALLBACK_PAGE_STYLE = `
+export const CALLBACK_PAGE_STYLE = `
   body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 90vh; color: #333; background: #faf9f7; }
   .card { text-align: center; padding: 2rem 3rem; border: 1px solid #e5e1da; border-radius: 12px; background: #fff; }
   h1 { font-size: 1.2rem; margin: 0 0 .5rem; }
@@ -141,7 +108,7 @@ const CALLBACK_PAGE_STYLE = `
 `
 
 /** CSP source expression pinning one inline `<script>`/`<style>` by content. */
-const cspHash = (source: string): string =>
+export const cspHash = (source: string): string =>
   `'sha256-${createHash('sha256').update(source, 'utf8').digest('base64')}'`
 
 /**
@@ -272,6 +239,9 @@ export const registerMcpOAuthRoutes = (
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
       instance,
+      selectedTeamIdOf(actorContext.tenant),
+      mcpRoleFromRoles(actorContext.actor.roles),
+      actorContext,
     )
     if (!allowed) {
       sendApiError(
@@ -350,18 +320,21 @@ export const registerMcpOAuthRoutes = (
         : query.error === 'unauthorized_client' && /redirect/i.test(query.error_description ?? '')
           ? 'oauth_redirect_mismatch' : sanitized
       if (query.state) {
-        const state = await stateStore.take(query.state)
+        let state: OAuthStateRecord | null
+        try {
+          state = await recordOAuthProviderFailure({ prisma, store: stateStore, state: query.state,
+            failureCode, humanAuthority: ctx.humanAuthority })
+        } catch (error) {
+          if (sendMcpError(reply, error)) return reply
+          throw error
+        }
         if (state) {
           const requests = await prisma.agentAppConnectionRequest.findMany({
             where: connectingOAuthRequestWhere(state),
             select: { id: true },
           })
-          await prisma.agentAppConnectionRequest.updateMany({
-            where: connectingOAuthRequestWhere(state),
-            data: { status: 'failed', failureCode },
-          })
           for (const row of requests) {
-            await settleAppConnectionRequest(prisma, row.id)
+            await settleAppConnectionRequest(prisma, row.id, undefined, ctx.humanAuthority)
             if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
           }
         }
@@ -413,7 +386,8 @@ export const registerMcpOAuthRoutes = (
     try {
       const completed = await completeOAuth({
         prisma,
-        store: { put: stateStore.put, take: async (state) => {
+        humanAuthority: ctx.humanAuthority,
+        store: { put: stateStore.put, peek: stateStore.peek, take: async (state) => {
           consumed.record = await stateStore.take(state)
           return consumed.record
         } },
@@ -423,15 +397,12 @@ export const registerMcpOAuthRoutes = (
         code: query.code,
         callbackUrl,
       })
-      if (consumed.record) await prisma.agentAppConnectionRequest.updateMany({
-        where: connectingOAuthRequestWhere(consumed.record), data: { status: 'awaiting_grant' },
-      })
       const requests = await prisma.agentAppConnectionRequest.findMany({
         where: consumed.record ? oauthRequestWhere(consumed.record) : { mcpInstanceId: completed.instanceId },
         select: { id: true },
       })
       for (const row of requests) {
-        await settleAppConnectionRequest(prisma, row.id)
+        await settleAppConnectionRequest(prisma, row.id, undefined, ctx.humanAuthority)
         if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
       }
       // The redirect lands in a bare browser tab — answer with a human page,

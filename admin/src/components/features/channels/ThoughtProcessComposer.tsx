@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
@@ -27,7 +27,8 @@ type ThoughtProcessComposerProps = {
  * message reaches a working run"). It is the one composer, bare, with
  * everything but the send — the per-run draft, credential capture, the
  * oversize paste and the retry key, which becomes the steer's id — and the send
- * goes to the run's own route. It takes no files: a thought steer is words.
+ * goes to the run's own route. It takes no files: a thought steer is words, so
+ * a pasted or dropped file is not picked up.
  */
 export const ThoughtProcessComposer = ({
   activeChannel,
@@ -45,7 +46,7 @@ export const ThoughtProcessComposer = ({
       await steerRun({ content, id: clientMessageId, runId })
     } catch (error) {
       // The run left `running` before the steer reached it: the words move to a
-      // row of their own that offers the chat, and the composer empties.
+      // row of their own that says it was not read, and the composer empties.
       if (error instanceof ApiClientError && error.code === 'RUN_NOT_STEERABLE') {
         steers.refused({ content, id: clientMessageId })
         return
@@ -61,18 +62,7 @@ export const ThoughtProcessComposer = ({
     deliver,
     draftKey: draftKey('steer', runId),
   })
-  // A pasted or dropped file is refused where it lands, with the reason.
-  const [fileRefusal, setFileRefusal] = useState<string | null>(null)
-  const attachments = useMemo(() => ({
-    ...composer.attachments,
-    addFiles: () => setFileRefusal(t('steering.thought.noFiles')),
-    error: fileRefusal ?? composer.attachments.error,
-  }), [composer.attachments, fileRefusal, t])
-  const { setMessage } = composer
-  const changeMessage = useCallback((value: string) => {
-    setFileRefusal(null)
-    setMessage(value)
-  }, [setMessage])
+  const attachments = useMemo(() => ({ ...composer.attachments, addFiles: () => undefined }), [composer.attachments])
   return (
     <>
       <ChannelComposer
@@ -90,7 +80,7 @@ export const ThoughtProcessComposer = ({
         placeholder={t('steering.composer.thought', { agent: agentName })}
         secretCapture={composer.secretCapture}
         sendError={composer.sendError}
-        onChangeMessage={changeMessage}
+        onChangeMessage={composer.setMessage}
         onConfirmSecretCapture={composer.confirmSecretCapture}
         onDismissPendingAgent={composer.dismissPendingAgent}
         onDismissSecretCapture={composer.dismissSecretCapture}

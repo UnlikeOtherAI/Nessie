@@ -6,8 +6,9 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
 
 Nessie is an MCP **server** as well as a client. `/api/mcp/*` manages
 connectors Nessie calls *out* to; this is the other direction — an outside
-agent (a Claude Code or Codex CLI on somebody's machine) calling *in* on
-`POST /mcp`, holding a credential a person deliberately lent it.
+program (ChatGPT, Claude, Claude Code, Codex, any MCP client) calling *in* on
+`POST /mcp`, holding a credential a person deliberately lent it. How a person
+connects each client is in [connecting MCP clients](../connecting-mcp-clients.md).
 
 ## The invariants
 
@@ -22,7 +23,12 @@ agent (a Claude Code or Codex CLI on somebody's machine) calling *in* on
   Revocation, expiry, `User.tokenVersion`, organisation membership and the live
   role are all checked per request in `verifyAgentAccessCredential`, so
   "sign me out everywhere", a demotion and a deactivation all land on the next
-  call rather than at expiry.
+  call rather than at expiry. The team a tool call runs in is admitted per call
+  too (`admitAgentTeam`), the way a team switch admits one: for a team bound to
+  UnlikeOtherAI, UOA's live answer for that team's own identity, whose
+  organisation and team roles replace anything stored; for a local team, the
+  person's team and project membership. Leaving a team ends a connection's
+  reach into it on the next call.
 - **Publishing is a request, never a grant.** "Agents draft; only a human may
   publish" is enforced for in-house agents by refusing an `agent` actor
   outright (`api/src/routes/knowledge-base.ts`). A credential resolves as a
@@ -68,24 +74,254 @@ agent (a Claude Code or Codex CLI on somebody's machine) calling *in* on
   revoke any of them. The personal list stays self-only: a credential list is a
   list of live footholds, not general reading.
 
-## The flow, and why it is this one
+## Website tools while the person is offline
 
-RFC 8628 device authorization grant. A CLI agent controls no browser and can
-host no callback URL, so the authorization-code redirect is unavailable to it.
+The separately approved `website_tools` scope exposes the registered Site Agent's
+nine native WebMCP page tools as `nessie_site_<page-tool-name>`. `nessie_site_tools_describe`
+returns their shared argument schemas; `nessie_site_session_list` lists active hosted
+browsers the approving person may control in the selected team. The scope starts
+unticked in Settings → Security → Paired agents. It can read and operate a signed-in
+website, including destructive page actions, but grants neither a browser nor a login.
+
+Open the hosted browser through the existing Browser surface or an agent's
+`browser_open` tool and its explicit browser grant. An agent can do this in a
+scheduled run without the person's local browser. The MCP adapter drives only a
+session the approving person could control in that same team; observable team
+sessions do not become controllable. A human control lease pauses MCP input.
+Expired sessions must be opened again through the existing browser lifecycle.
+The adapter does not provision a second browser or copy cookies.
+
+Each call names the installation's public id and browser session id. It rechecks
+registration, opt-in, agent access and browser authority under the existing control
+lock, attaches only the owner's selected tab, and invokes a fixed SDK entry point
+on the installation's exact origin. No caller-provided JavaScript, selector, CDP
+method, provider URL or browser credential is accepted. Disconnected or ambiguous
+writes return an unknown outcome without automatic replay. `page_inspect` discovers
+custom page capabilities; `page_tool_execute` runs their observed ref and fingerprint
+through the same SDK authorization and validation used by WebMCP. Screenshot bytes
+remain a chat-only preview and are absent from both WebMCP and these MCP tools.
+
+The business MCP endpoints supplied by a host remain independently scoped server
+APIs, suitable for scheduled reads without any browser. Hosted page tools complement
+them when the operation is an actual page control rather than a server capability.
+
+## Two ways in, one decision
+
+A program reaches the same decision by one of two standard grants, and both
+are recorded in `AgentAuthorizationRequest` (`grant`) and decided by the one
+`decideAgentAuthorization`, under the one set of preconditions
+(`resolveAgentApprovalTenant`: the pairing switch, an active project and team,
+an SSO identity for document scopes). A rule added to one grant and not the
+other is a bypass.
+
+### OAuth 2.1 authorization code with PKCE — ChatGPT, Claude, Claude Code
+
+These clients can open a browser and speak only the MCP authorization profile;
+none of them can be handed a pasted bearer token. So Nessie runs the
+authorization server the profile describes, at the API origin:
+
+1. Discovery. The 401 from `POST /mcp` names
+   `/.well-known/oauth-protected-resource` (also served at
+   `/.well-known/oauth-protected-resource/mcp`), whose `authorization_servers`
+   is this origin; `/.well-known/oauth-authorization-server` (RFC 8414) names
+   the endpoints below, `S256` as the only PKCE method, and
+   `authorization_response_iss_parameter_supported`.
+2. `POST /mcp/oauth/register` — Dynamic Client Registration (RFC 7591). Open,
+   because it grants nothing: it pins the redirect URIs a code may go to. Each
+   must be `https`, or `http` on a loopback host; anything else is refused.
+   A client that asks for `client_secret_basic`/`client_secret_post` (or names
+   no method, RFC 7591's default) gets a secret and must present it.
+3. `GET /mcp/oauth/authorize`. The client and the exact redirect URI are
+   checked **before anything is sent to that URI** — an unknown client or an
+   unregistered URI gets an error page of ours, never a redirect. A
+   well-formed request (`response_type=code`, an S256 `code_challenge`, a
+   `resource` naming this server if one is sent) is recorded and the browser
+   goes to `/settings/security?authorize=<request>`.
+4. The person decides on the Programs page, on the same panel a device
+   pairing uses, which also names the redirect **host** — the program's name is
+   whatever it calls itself; the host is the one thing it cannot simply claim.
+   Allow or Don't allow, the browser returns to the client's redirect URI with
+   the code or `access_denied`, its `state`, and `iss`.
+5. `POST /mcp/oauth/token`, form-encoded. `authorization_code` checks the
+   client, the redirect URI, the PKCE verifier and the `resource`, and claims
+   the code atomically; a code presented a second time **revokes** the
+   credential it produced (OAuth 2.1 §4.1.3). `refresh_token` replaces both
+   tokens in one conditional write and re-reads the holder's liveness, so a
+   refresh token works exactly once and a revoked person's client stops at its
+   next refresh.
+6. `POST /mcp/oauth/revoke` (RFC 7009) ends the whole credential from either
+   token, as the person's own Revoke does.
+
+An OAuth credential is one `AgentAccessCredential` row like any other —
+listed, revocable, audited the same way — whose access token lives an hour
+(`accessExpiresAt`) beside a rotating `nagr1_` refresh token, while
+`expiresAt` stays the date the person agreed to. Neither token works after it.
+A `nagr1_` token is never a bearer: the global hook only recognises `nag1_`.
+
+A signed-out person who follows a consent link signs in and lands back on it
+(`admin/src/navigation/sign-in-continuation.ts`). Only these program links
+survive sign-in; every other signed-out arrival starts over, because it may be
+the next person on the device signing in.
+
+Registration and authorization write a row for anybody who calls them; rate
+limits bound how fast (`agentClientRegistrationIp` for registration), and the
+hourly `api-maintenance:expired-agent-authorizations` sweep bounds how long:
+requests go a day after they lapse, and a client goes after thirty days only if
+it never produced a credential — one that did is kept, because its refresh is
+honoured for no other client.
+
+Not built: Client ID Metadata Documents. ChatGPT and Claude both fall back to
+registration when an authorization server does not advertise them.
+
+### Several teams on one connection
+
+The team is the data boundary, and a credential is approved in the team its
+person is standing in. The OAuth consent screen may also let the program into
+this account's other teams of the same organisation. Each further team is
+recorded **only from a session in that team**: a team's UOA identity is proof
+captured at a UOA sign-in to it, which bills that team and signs its model
+calls, and one derived from another team's would be a locally minted identity.
+
+1. Allow carries the chosen teams (`additionalTeams` on
+   `POST /api/mcp/agent-access/authorization/decide`). The request stays
+   `pending` with `pendingTeams` and mints no code; it is now this person's
+   alone (`approvedByUserId`), and nobody else can read, continue or finish it.
+2. The screen switches into each chosen team the way the team picker does and
+   records it (`POST …/authorization/teams`), re-checking the approval
+   preconditions in that team. A team it cannot open — UOA wants a fresh
+   sign-in for it — can be skipped (`skip`), or the connection cancelled
+   (`POST …/authorization/cancel`, which sends `access_denied`).
+3. `POST …/authorization/finish` mints the code with the teams recorded so far;
+   the screen returns to the team the person started in and the browser goes
+   back to the program. The code exchange copies the recorded teams onto the
+   credential (`AgentAccessCredentialTeam`).
+
+A switch remounts the admin, so the screen keeps nothing of its own: after each
+remount it finds the approval again (`GET …/authorization/in-progress`, within
+the request's ten minutes) and decides the next step from the server's record
+(`authorization-team-steps.ts`).
+
+On a connection with more than one team every tool takes a required `teamId`,
+and `nessie_team_list` names them; a call runs in that one team and never
+across two. A connection in one team keeps the tool schemas it always had. The
+device grant stays single-team: a CLI agent pairs from the team it is pointed
+at.
+
+### RFC 8628 device authorization grant — CLI agents with no browser
+
+A CLI agent controls no browser and can host no callback URL, so the
+authorization-code redirect is unavailable to it.
 
 1. `POST /mcp/auth/device` → `{ device_code, user_code, verification_uri,
    verification_uri_complete, interval, expires_in }`.
 2. The human opens the URI while signed in, sees **which agent, as whom, until
    when, and what it will be able to do**, and allows or refuses.
 3. `POST /mcp/auth/token`, polled, honouring `authorization_pending` /
-   `slow_down` / `expired_token` / `access_denied` → the `nag1_` credential.
+   `slow_down` / `expired_token` / `access_denied` → the `nag1_` credential,
+   which lives until its expiry and has no refresh token.
 
-Discovery is RFC 9728: `/.well-known/oauth-protected-resource` says plainly that
-no authorization server runs here and names the device endpoints instead.
+The device endpoints take JSON (the agent names itself), which RFC 8628's form
+does not, so they are advertised under `x-nessie-device-authorization` in the
+protected-resource document rather than in the standard metadata.
 
-Full OAuth 2.1 authorization-code + PKCE is a deliberate later step. It buys
-browser-based clients a nicer first run and does nothing for the headless case,
-which is the one that blocks agents today.
+## Clients
+
+Three scopes reach Clients: `clients_read` (the inbox, contacts, contact
+lists, newsletters and contact forms), `clients_write` (notes, taking,
+assigning and closing conversations, contact lists, preparing newsletters) and
+`clients_send` (a reply, a first email or a first text — anything a customer
+receives). Each tool calls the function the Clients route calls; the
+conversation note, claim and update routes and tools share
+`services/comms/conversation-changes.ts`.
+
+- **`clients_send` is never ticked for the person.** The approval screen asks
+  for it unticked (`UNTICKED_SCOPES`); granting it is the deliberate act. It is
+  a standing permission, unlike publishing, because the product owner decided that
+  a program may answer customers for a person who allows it; the person can
+  leave it off and keep every send to themselves. A send needs everything the
+  person's own Send needs — the conversation assigned to them, a responder
+  grant, the reply to the customer's latest message, the revisions they read —
+  and leaves a `comms.customer_message.sent` audit entry carrying the
+  credential, because the message itself is authored as the person.
+- **A program is never Meta's human agent.** Its Facebook and Instagram
+  replies keep the standard 24-hour window (`McpClientsRuntime`), as Nessie's
+  own agents do ([`clients-meta-channels.md`](clients-meta-channels.md)).
+  Reading tells a customer nothing: no read receipt, no typing bubble, and a
+  program's read does not mark the conversation read for the person.
+- **A program prepares a newsletter; a person sends it**
+  ([`newsletter.md`](newsletter.md)). There is no tool that sends, schedules,
+  unschedules, tests, resends or deletes a campaign, and none writes the
+  email's blocks — that stays in the designer.
+- Linking, merging and splitting contacts, CRM schema and record writes,
+  imports, channel setup and every OAuth connection stay with a person in the
+  browser.
+
+## The tools
+
+`nessie_project_list` is where an agent starts — every board and ticket tool
+takes a `projectId`, and before it there was no way to learn one. On a
+connection that reaches several teams, `nessie_team_list` comes first, and
+every other tool names its team with `teamId`.
+`nessie_doc_create` without a `spaceId` writes to the person's own My Docs,
+provisioned by `ensureMyDocsSpace` under the same policy as the admin's My Docs
+route: spaces are created lazily, so an agent working for somebody who had
+never opened Documents found nowhere to write. Every tool
+declares an `effect` (`read`, `write` or `delete`), which becomes the MCP
+`readOnlyHint` / `destructiveHint` annotations: ChatGPT asks before any tool
+without `readOnlyHint`, so an undeclared read is presented as a write.
+`api/test/mcp-oauth-rules.test.ts` holds every `_list`/`_get`/`_read`/`_export`
+tool to `read`. Every tool also carries a `title`, a few words a person can
+read where a client lists tools; Claude's directory refuses a server whose
+tools have none, and the same test holds each to a short, unique, capitalised
+phrase.
+
+`POST /mcp` takes a body up to `MCP_REQUEST_MAX_BYTES`, the largest inline
+attachment (`MCP_ATTACHMENT_MAX_BYTES`, 10 MiB) base64-encoded plus room for
+the JSON-RPC around it; under Fastify's default 1 MiB every attachment over
+about 750 KB was a 413. `api/test/mcp-request-size.test.ts` keeps the route and
+the nessie.works proxy above that ceiling.
+
+`GET` and `DELETE /mcp` answer 405: the transport is stateless and keeps no
+stream or session, which is the Streamable HTTP specification's answer to both.
+
+## Discovery
+
+What an agent can learn before it has an address, or before it connects, is
+derived from one place: `NESSIE_MCP_SERVER` (`api/src/mcp/server-identity.ts`),
+the identity `initialize` reports, and the origin the request came through.
+
+- `GET /.well-known/ai-catalog.json` — the AI Catalog (MCP Server Cards,
+  SEP-2127), naming the Server Card. The public site serves the same catalog
+  for `nessie.works` as a static file.
+- `GET /mcp/server-card` — the card: reverse-DNS name (`works.nessie/nessie`,
+  the API host without `api.`, reversed), version, the streamable-HTTP URL and
+  the protocol versions the SDK negotiates. Tools are never listed in it; a
+  client reads them from the live server. Checked against the official schema,
+  vendored unchanged in `api/test/fixtures/mcp-server-card.schema.json`.
+- The protected-resource and authorization-server documents above;
+  `resource_documentation` and `service_documentation` name
+  `https://nessie.works/docs/connect`.
+- `GET /.well-known/openai-apps-challenge` — the plain-text token OpenAI's
+  plugin portal asks a publisher to serve, from `NESSIE_OPENAI_APPS_CHALLENGE`;
+  404 while unset.
+- `nessie.works/llms.txt`, and the official MCP Registry entry
+  `works.nessie/nessie`, whose domain proof is
+  `nessie.works/.well-known/mcp-registry-auth`. Publishing it, and the
+  directory submissions, are in
+  [MCP directory submissions](../mcp-directory-submissions.md).
+
+**The short address.** `https://nessie.works/mcp` is the same endpoint: the web
+container proxies `/mcp`, `/mcp/server-card` and both protected-resource paths
+to `nessie-api`, and the API, finding the request came in on an origin listed
+in `NESSIE_MCP_ALIAS_ORIGINS`, names that origin back as the resource, in the
+metadata and in the 401 challenge, and accepts `<alias>/mcp` as the RFC 8707
+`resource` at sign-in (`resolveMcpResourceOrigin`, `mcpResourceOrigins` in
+`api/src/lib/public-origin.ts`). Signing in stays at the API origin. It is a
+proxy and not a redirect because a client refuses protected-resource metadata
+naming any address but the one it was given (RFC 9728 §3.3; the TypeScript
+SDK's `checkResourceAllowed`). Only listed origins are ever named back, read
+from the trust-proxy-scoped host, so a forged `Host` chooses between
+configured origins of this same server and nothing else.
 
 ## The surface
 
@@ -98,10 +334,13 @@ which is the one that blocks agents today.
 
   `verification_uri` is the admin origin's `/settings/security`, and
   `verification_uri_complete` is `/settings/security?code=<user_code>`
-  (`api/src/routes/mcp-agent-auth.ts`); discovery's `resource_documentation`
-  names the same page (`api/src/routes/well-known-mcp-resource.ts`). No older
-  address forwards here: a URI an agent printed before the page moved no longer
-  resolves, and that pairing is simply started again.
+  (`api/src/routes/mcp-agent-auth.ts`); an OAuth sign-in arrives as
+  `/settings/security?authorize=<request>` (`api/src/routes/mcp-agent-oauth.ts`),
+  and the same section ends with how to connect ChatGPT, Claude and Claude
+  Code: the MCP address to copy and a link to `nessie.works/docs/connect`,
+  which discovery's `resource_documentation` names. No older address forwards
+  here: a URI an agent printed before the page moved no longer resolves, and
+  that pairing is simply started again.
 - `/admin/security?tab=programs` (**Programs signed in as people**) — owner
   and organisation admin. Every credential in the organisation, whose account
   each borrows, and the pairing switch; each opens
@@ -119,7 +358,8 @@ the product. The vocabulary here is **pair**, **paired agent**, and
 
 The personal Security page owns Devices and Programs tabs, including its
 `/admin/personal` mirror. Programs retains the self-only list and pairing
-review; `?code=` selects Programs before the existing consumed intent opens
-the review Dialog. Each active tab has one bottom pager. Local password changes
+review; `?code=` and `?authorize=` select Programs before their consumed
+intents open the device review or the OAuth consent Dialog, which share one
+decision panel (`PairingDecision`). Each active tab has one bottom pager. Local password changes
 use the shared Dialog from the Security header; SSO passwords remain with the
 identity provider.

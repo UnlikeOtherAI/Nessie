@@ -31,6 +31,14 @@ export const space: KnowledgeSpaceResponse = KnowledgeSpaceResponseSchema.parse(
 })
 
 export const page: KnowledgePageRecord = {
+  organizationId,
+  projectId,
+  visibility: 'private',
+  sensitivityTier: 'normal',
+  taskId: null,
+  revision: 0,
+  createdBy: '00000000-0000-4000-8000-000000000005',
+  deletedAt: null,
   childPageIds: [],
   createdAt: '2026-09-01T12:00:00.000Z',
   id: pageId,

@@ -12,7 +12,7 @@ import { ClientsHelpRail } from '../../components/features/comms/setup/ClientsHe
 import { ClientsSetupGuide } from '../../components/features/comms/setup/ClientsSetupGuide'
 import { isFirstTime } from '../../components/features/comms/setup/clients-setup-state'
 import { Icon } from '../../components/primitives/icons'
-import { HelpButton, HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
+import { HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useCustomerAuthorities, useSelectCustomerAuthority } from '../../facades/comms-crm/hooks'
@@ -45,7 +45,7 @@ export const CommsDashboardPage = () => {
   const isAdmin = useIsOrganizationAdmin()
   const endpointsQuery = useCommsEndpoints()
   const authorities = useCustomerAuthorities()
-  const { canConfigureCrm, endpoints, isLoading: teamsLoading, teams } = useCommsTeams()
+  const { canConfigureCrm, endpoints, isLoading: teamsLoading, teams, waitingWebsiteChats } = useCommsTeams()
   const help = useHelpRail('clients-home')
   const [addingChannel, setAddingChannel] = useState(false)
 
@@ -193,16 +193,13 @@ export const CommsDashboardPage = () => {
 
   return (
     <HelpRailLayout
-      onClose={() => help.setOpen(false)}
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
       open={help.open}
       rail={<ClientsHelpRail onClose={() => help.setOpen(false)} />}
       wide={help.wide}
     >
       <div className="flex h-full min-h-0 flex-col bg-[color:var(--main)]">
         <ScreenHeader
-          tabs={help.open ? undefined : (
-            <div className="flex justify-end"><HelpButton onClick={() => help.setOpen(true)} /></div>
-          )}
           title={t('dashboard.title')}
         />
         <div className="comms-dashboard-surface admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
@@ -213,6 +210,7 @@ export const CommsDashboardPage = () => {
               channels={endpoints}
               mailboxesAvailable={(endpointsQuery.data?.availableMailboxes.length ?? 0) > 0}
               onAddChannel={() => setAddingChannel(true)}
+              waitingWebsiteChats={waitingWebsiteChats}
               onUseNessieRecords={useNessieRecords}
               records={{
                 canUseNessie: Boolean(activeTeam?.externalTeamId) && authorities.data?.deepCrmAvailable !== false,

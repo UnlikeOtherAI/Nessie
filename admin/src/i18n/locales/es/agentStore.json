@@ -428,9 +428,6 @@
     "noChanges": "No se cambió nada.",
     "edit": "Editar",
     "editLabel": "Texto que se publicará",
-    "save": "Guardar",
-    "saving": "Guardando…",
-    "cancel": "Cancelar",
     "saveError": "No se pudo guardar.",
     "shapeError": "Deja el nombre en la primera línea, después de «# », y cada paso bajo «## ».",
     "leaveOut": "Excluir",
@@ -468,7 +465,9 @@
     "openListing": "Abrir la ficha",
     "takeBack": "Retirar el envío",
     "takeBackError": "No se pudo retirar el envío.",
-    "doneTitle": "Publicado"
+    "doneTitle": "Publicado",
+    "close": "Cerrar",
+    "doneEditing": "Listo"
   },
   "finding": {
     "link_external": "Un enlace o una dirección que apunta fuera de Nessie.",

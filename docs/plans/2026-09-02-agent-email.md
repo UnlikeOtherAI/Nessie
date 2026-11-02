@@ -261,7 +261,7 @@ in `docs/deployment.md` in the same change that builds P1):
 | `NESSIE_EMAIL_SES_ACCESS_KEY_ID` / `NESSIE_EMAIL_SES_SECRET_ACCESS_KEY` | Static credentials. Optional — an instance-profile/IRSA role is preferred where available; the SDK default chain is honoured when both vars are unset but a region is set. |
 | `NESSIE_EMAIL_DOMAIN` | The deployment's default mail domain (e.g. `nessie.works`). Must be a verified SES identity; startup verifies via the SESv2 API and refuses to enable on an unverified identity. |
 | `NESSIE_EMAIL_INBOUND_S3_BUCKET` / `NESSIE_EMAIL_INBOUND_S3_PREFIX` | Where the SES receipt rule writes raw inbound MIME. The worker fetches raw mail from here. |
-| `NESSIE_EMAIL_SNS_TOPIC_ARN` | The SNS topic the receipt rule and the configuration set publish to. At startup the API **subscribes itself** to this topic via the SNS API; the public webhook **rejects** `SubscriptionConfirmation` messages outright (no confirmation oracle) and accepts only signature-verified notifications whose `TopicArn` equals this value. |
+| `NESSIE_EMAIL_SNS_TOPIC_ARN` | The SNS topic the S3 receipt action and configuration set publish to. Deployment creates the HTTPS subscription. The webhook verifies signed notifications and subscription confirmations for this exact topic, confirms signed tokens through the AWS SDK, and never fetches `SubscribeURL`. |
 | `NESSIE_EMAIL_CONFIGURATION_SET` | SES configuration set stamped on every send; its event destination (bounce, complaint, delivery) publishes to the same SNS topic. |
 | `NESSIE_EMAIL_INBOUND_RETENTION_DAYS` | How long raw MIME objects stay in the inbound bucket after successful processing (default 30; the worker deletes on schedule). |
 | `NESSIE_EMAIL_CUSTOM_DOMAINS` | `true` to let org owners verify additional domains through the deployment's SES account (§3.7). Default `false`. |
@@ -333,7 +333,7 @@ model AgentMailbox {                 // agent_mailboxes
   status         active | suspended          // suspended carries statusReason (remedy-naming)
   statusReason   String?
   retiredAt      DateTime?                   // set on delete; row kept read-only
-  sendPolicy     approval | auto_reply | auto   @default(approval)   // P1 ships the column, PATCH + UI; P2 unlocks the non-default values
+  sendPolicy     approval | auto_reply | auto   @default(approval)   // legacy values remain readable; every agent send requires human approval
   displayName    String?                     // From: display name; defaults to agent name
   createdByUserId, createdAt, updatedAt
 }
@@ -480,8 +480,8 @@ authority, ever.
 - **The cold-inbound posture, assembled in one place:** a run woken by a
   stranger's email is *unattended* and *service-actor*. It may read its own
   mailbox and the thread it runs in; it may draft a reply, which under the
-  default policy parks an approval; it sends autonomously only under
-  `auto_reply`/`auto` and only as a reply (§3.6). Nothing in the email's
+  send gate parks the exact draft for human Send/Cancel. Older stored
+  `auto_reply`/`auto` values never bypass this approval (§3.6). Nothing in the email's
   content can widen that envelope — sender identity never becomes local
   authority, and the untrusted-content framing in the prompt is *in
   addition to* these structural floors, not the defense itself.
@@ -534,7 +534,7 @@ between approval and send.) What **is** new work:
   an overnight approval that expires silently strands the conversation. Send
   approvals get a longer configurable expiry plus a durable `UserAlert` on
   raise **and** on expiry (the Google plan §7.3 treatment, shared).
-- **The send itself is crash-safe:** approval (or auto-policy pass) writes
+- **The send itself is crash-safe:** the consumed exact human approval writes
   the outbound `EmailMessage` as `queued`; dispatch claims it with a
   conditional `queued → sending` update, calls SES, then records
   `sesMessageId` + `sent`. A worker death between SES accept and the DB
@@ -546,17 +546,13 @@ Permission layers, all reusing existing mechanisms:
 1. **Explicit tool grant** per agent from the Tools page. (Model B needs no
    per-connection access rows — the tool reaches exactly the agent's own
    mailbox, an unambiguous resource.)
-2. **`AgentMailbox.sendPolicy`** — `approval` (default, every send parks the
-   gate above), `auto_reply` (replies within an existing conversation send
-   immediately; new outbound conversations still park — the support-bot
-   mode), `auto` (owner-set only, risk stated in the UI). Column, PATCH and
-   UI ship in P1; the two non-default values unlock in P2.
-3. **Structural floors no policy relaxes:** unattended runs may send only
-   under `auto_reply`/`auto` and only as replies; suppressed recipients
-   refuse; the per-mailbox rate cap parks overflow as approvals rather than
-   dropping; auto sends stamp `Auto-Submitted: auto-replied`; ≥ N
-   auto-replies per conversation per hour (default 4) degrades that
-   conversation to `approval` for the window.
+2. **`AgentMailbox.sendPolicy`** — `approval` for every new mailbox. Older
+   `auto_reply`/`auto` values remain readable but never permit autonomous sends.
+   A person reviews the frozen draft and chooses Send or Cancel.
+3. **Structural floors no policy relaxes:** exact human approval is required
+   before queueing and revalidated at SES. Suppressed recipients refuse; the
+   per-mailbox rate cap parks overflow rather than dropping it. Source authority,
+   Spam/admission generations and attachment bytes remain frozen and live-checked.
 
 **Disclosure for external recipients is its own decision — the chat
 predicate is the wrong test.** `runReplyIsRestricted` measures restriction
@@ -629,7 +625,7 @@ exists because every custom domain shares the deployment's SES reputation.
 ## 4. Phasing
 
 **P1 — hosted mailbox core (Model B).** Env configuration + startup checks
-(incl. SNS self-subscribe) + `docs/deployment.md` reference; schema
+(incl. verified SNS subscription confirmation) + `docs/deployment.md` reference; schema
 (`AgentMailbox` incl. `sendPolicy`, `EmailConversation`, `EmailMessage`,
 suppressions, `Attachment.emailMessageId` + FileService destination + ACL
 arm, `agent_email` channel type); `packages/agent-mail` (MIME parse/build,
@@ -649,8 +645,8 @@ forcing, attachment ACL (incl. Prisma-fake coverage), prompt-injected
 mutation attempts, private-agent/PA mailbox refusal. Stub SES/SNS harness;
 Playwright on the surfaces.
 
-**P2 — domains + autonomy + attachments.** `EmailDomain` + SES identity
-driving + settings surface + health alerts; `auto_reply`/`auto` unlocked
+**P2 — domains + reviewed drafts + attachments.** `EmailDomain` + SES identity
+driving + settings surface + health alerts; human-approved frozen replies
 with the structural floors and loop caps; `email_send.attachmentIds` with
 the per-attachment disclosure rule; bounce/complaint rendering polish.
 

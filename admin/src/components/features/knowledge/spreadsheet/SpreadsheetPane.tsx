@@ -35,7 +35,7 @@ import { PresenceStrip, type SpreadsheetPeer } from './PresenceStrip'
 import { SpreadsheetActionBar, type SpreadsheetActionId } from './SpreadsheetActionBar'
 import { SpreadsheetExportDialog } from './SpreadsheetExportDialog'
 import { SpreadsheetHistoryPanel } from './SpreadsheetHistoryPanel'
-import { SpreadsheetSaveVersionDialog } from './SpreadsheetSaveVersionDialog'
+import { VersionNameDialog } from '../VersionNameDialog'
 import { SpreadsheetSortDialog } from './SpreadsheetSortDialog'
 import {
   SpreadsheetVersionSavedNoticeBar,
@@ -62,6 +62,8 @@ import type { FindMatch, FindOptions } from './spreadsheet-find'
 
 type SpreadsheetPaneProps = {
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   onBack?: () => void
   page: KnowledgePageRecord
   /** Fed by Phase 3b's live lane; empty until then. */
@@ -86,6 +88,7 @@ type SpreadsheetPaneProps = {
 
 export const SpreadsheetPane = ({
   canWrite,
+  hideNavigation = false,
   engineMigrating = false,
   liveStatus,
   onBack,
@@ -93,6 +96,7 @@ export const SpreadsheetPane = ({
   onPresence,
   onSession,
   page,
+  screen = false,
   peers = [],
   versionNotice = null,
 }: SpreadsheetPaneProps) => {
@@ -308,22 +312,15 @@ export const SpreadsheetPane = ({
   const overlayOpen = open !== null || filterColumn !== null
   openRef.current = overlayOpen
 
-  /**
-   * Rendered in the header block rather than as a row of its own: a grid
-   * already stacks IronCalc's toolbar and formula bar above it, and a
-   * separately bordered bar of ours made a fourth band of chrome. In
-   * fullscreen there is no header block, so it leads the body instead.
-   */
+  // The same floating controls as documents, in both inline and fullscreen views.
   const actionBar = (
     <SpreadsheetActionBar
       canWrite={canWrite && !engineMigrating}
-      compact={phone}
       filterButtonRef={filterAnchor}
       filterOpen={filterColumn !== null}
       findButtonRef={findAnchor}
       findOpen={open === 'find'}
       formatBarVisible={formatBarVisible}
-      framed={fullscreen}
       fullscreen={fullscreen}
       onSelect={onAction}
       showFormatToggle={phone}
@@ -331,8 +328,8 @@ export const SpreadsheetPane = ({
   )
 
   const body = (
-    <div className="spreadsheet-pane relative flex h-full min-h-0 flex-col" data-testid="spreadsheet-pane">
-      {fullscreen ? actionBar : null}
+    <div className="spreadsheet-pane relative flex h-full min-h-0 flex-col pb-20" data-testid="spreadsheet-pane">
+      {actionBar}
 
       {filterModel ? (
         <FilterChipsBar
@@ -464,7 +461,7 @@ export const SpreadsheetPane = ({
       ) : null}
 
       {open === 'save-version' ? (
-        <SpreadsheetSaveVersionDialog
+        <VersionNameDialog
           onClose={() => setOpen(null)}
           onSubmit={(changeComment) => {
             saveVersion.mutate({ changeComment }, { onError: onActionError(t('saveVersion')) })
@@ -472,6 +469,9 @@ export const SpreadsheetPane = ({
           }}
           open
           pending={saveVersion.isPending}
+          submitLabel={t('saveVersion')}
+          testId="spreadsheet-save-version-dialog"
+          title={t('saveVersion')}
         />
       ) : null}
 
@@ -615,7 +615,8 @@ export const SpreadsheetPane = ({
   }
 
   return (
-    <KnowledgePane actions={headerActions} below={actionBar} onBack={onBack} title={page.title}>
+    <KnowledgePane actions={headerActions} hideNavigation={hideNavigation} onBack={onBack}
+      screen={screen} title={page.title}>
       {body}
     </KnowledgePane>
   )

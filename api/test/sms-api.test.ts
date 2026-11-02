@@ -25,7 +25,9 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
     assert.equal(teamData.businesses.length, 0)
     assert.equal(teamData.applications.length, 0)
     assert.equal(teamData.numbers[0]?.canManage, false)
-    const inventory = await fixture.app.inject({ url: `/api/sms/applications/${fixture.application.id}/inventory`, headers: owner })
+    const inventory = await fixture.app.inject({
+      url: `/api/sms/applications/${fixture.application.id}/inventory?allowCalls=false`, headers: owner,
+    })
     const quote = SmsInventorySchema.parse(inventory.json().data)
     assert.equal(quote.monthlyQuote, null)
     assert.equal(quote.quotation, 'unavailable')
@@ -40,6 +42,13 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
       'Only somebody who may apply for a number may ask a register')
     assert.equal((await fixture.app.inject({ url: '/api/sms/registers/cz/1', headers: owner })).statusCode, 400)
     const mutationHeaders = { ...owner, origin: 'http://localhost:5455' }
+    const allocated = await fixture.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: fixture.number.id } })
+    const accessPath = `/api/sms/endpoints/${allocated.endpointId}/inbox-access`
+    assert.equal((await fixture.app.inject({ method: 'POST', url: accessPath,
+      headers: mutationHeaders, payload: {} })).statusCode, 200, 'An existing owner grant is an idempotent setup step')
+    assert.equal((await fixture.app.inject({ method: 'POST', url: accessPath,
+      headers: { ...member, origin: 'http://localhost:5455' }, payload: {} })).statusCode, 403,
+    'A member cannot use the number creator repair')
     const routing = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/routing`,
       headers: mutationHeaders, payload: { revision: 0, idempotencyKey: randomUUID() } })
     assert.equal(routing.statusCode, 200, routing.body)
@@ -143,13 +152,41 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(noncompliant.json().data.state, 'failed')
     const rejected = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
     assert.deepEqual(rejected.issues, [
-      { key: 'address', message: 'Provide accepted evidence for the registered business address.' },
-      { key: 'address_sids', message: 'Choose the accepted business address.' },
+      { key: 'address', message: 'Provide accepted evidence for the registered business address.'
+        + ' Choose the accepted business address.' },
     ])
     assert.equal(rejected.status, 'draft', 'A failed evaluation must not submit or approve the bundle')
+    // Simulate an already saved evaluation from before document attribute scoping was corrected.
+    await fixture.prisma.smsApplication.update({ where: { id: czId }, data: { issues: [
+      { key: 'address', message: 'Provide accepted evidence for the registered business address.' },
+      { key: 'address_sids', message: 'Choose the accepted business address.' },
+    ] } })
+    const writesBeforeRefresh = fixture.transport.requests.filter((row) => row.method === 'POST').length
+    const feedbackRefresh = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/refresh`,
+      headers, payload: {} })
+    assert.equal(feedbackRefresh.statusCode, 200, feedbackRefresh.body)
+    const recoveredFeedback = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.deepEqual(recoveredFeedback.issues, rejected.issues, 'Reopening recovers the saved evaluation scope')
+    assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST').length, writesBeforeRefresh,
+      'Recovering feedback reads the evaluation without submitting or evaluating again')
+    const sameDraft = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/draft`, headers,
+      payload: { revision: recoveredFeedback.revision, fields: recoveredFeedback.fields,
+        documentIds: recoveredFeedback.documentIds, contactEmail: 'updated@example.test' } })
+    assert.equal(sameDraft.statusCode, 200, sameDraft.body)
+    const unchanged = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.deepEqual(unchanged.issues, rejected.issues, 'Contact and no-op saves retain applicable feedback')
+    const corrected = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/draft`, headers,
+      payload: { revision: unchanged.revision, fields: { business_name: 'Corrected legal example' },
+        documentIds: unchanged.documentIds } })
+    assert.equal(corrected.statusCode, 200, corrected.body)
+    const correctedDraft = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.deepEqual(correctedDraft.issues, [], 'An earlier evaluation never describes changed evidence')
+    await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/refresh`, headers, payload: {} })
+    const afterRefresh = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.deepEqual(afterRefresh.issues, [], 'Checking the old bundle cannot restore obsolete draft errors')
     // Cancelling a draft deletes its provider bundle; the business can then apply again for the country.
     const cancelDraft = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/cancel`,
-      headers, payload: { revision: rejected.revision } })
+      headers, payload: { revision: afterRefresh.revision } })
     assert.equal(cancelDraft.statusCode, 200, cancelDraft.body)
     const cancelledDraft = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
     assert.equal(cancelledDraft.status, 'cancelled')
@@ -190,8 +227,10 @@ test('real webhook validates exact URL and every original form field, refusing d
     fields.__proto__ = 'original-prototype-field'
     const path = `/api/comms/webhooks/sms/inbound?allocation=${fixture.allocation.id}`
     const url = `https://sms-api.example.test${path}`
-    const sign = (base: string) => createHmac('sha1', fixture.transport.provider.config.webhookAuthToken)
-      .update(Object.keys(fields).sort().reduce((value, key) => value + key + fields[key], base)).digest('base64')
+    const sign = (base: string, signedFields = fields) =>
+      createHmac('sha1', fixture.transport.provider.config.webhookAuthToken)
+        .update(Object.keys(signedFields).sort().reduce((value, key) => value + key + signedFields[key], base))
+        .digest('base64')
     const payload = new URLSearchParams(fields).toString()
     const headers = { 'content-type': 'application/x-www-form-urlencoded', 'x-twilio-signature': sign(url),
       // eslint-disable-next-line no-restricted-syntax -- Hostile fixture proves forwarded origin is ignored.
@@ -199,6 +238,26 @@ test('real webhook validates exact URL and every original form field, refusing d
     const accepted = await fixture.app.inject({ method: 'POST', url: path, headers, payload })
     assert.equal(accepted.statusCode, 200, accepted.body)
     await fixture.prisma.smsReceipt.findFirstOrThrow({ where: { messageSid: fields.MessageSid } })
+    // Branded one-way senders cannot pass UOA phone admission, but their signed
+    // callbacks must still be acknowledged and retained as denied receipts.
+    await fixture.prisma.smsNumber.update({ where: { id: fixture.number.id }, data: { status: 'active' } })
+    await fixture.prisma.commsEndpoint.update({ where: { id: fixture.allocation.endpointId },
+      data: { status: 'active' } })
+    const brandedSid = 'SM' + randomUUID().replaceAll('-', '')
+    const fetchProvider = fixture.transport.provider.fetchImpl
+    fixture.transport.provider.fetchImpl = async (request, init) => {
+      const response = await fetchProvider(request, init)
+      if (!String(request).endsWith('/Messages/' + brandedSid + '.json')) return response
+      return new Response(JSON.stringify({ ...(await response.json() as Record<string, unknown>), from: 'Apple' }),
+        { status: response.status })
+    }
+    const brandedFields = { ...fields, MessageSid: brandedSid, From: 'Apple', Body: 'Verification message' }
+    const branded = await fixture.app.inject({ method: 'POST', url: path,
+      headers: { ...headers, 'x-twilio-signature': sign(url, brandedFields) },
+      payload: new URLSearchParams(brandedFields).toString() })
+    assert.equal(branded.statusCode, 200, branded.body)
+    const brandedReceipt = await fixture.prisma.smsReceipt.findFirstOrThrow({ where: { messageSid: brandedSid } })
+    assert.equal(brandedReceipt.senderAdmissionStatus, 'denied')
     const tampered = new URLSearchParams(fields)
     tampered.set('__proto__', 'changed-after-signing')
     assert.equal((await fixture.app.inject({ method: 'POST', url: path, headers,

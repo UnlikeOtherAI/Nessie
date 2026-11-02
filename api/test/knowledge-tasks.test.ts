@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import multipart from '@fastify/multipart'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { ReferencedAttachmentError, type FileService } from '@nessie/runtime'
 import {
   readableKnowledgePageVersionsWhere,
   type CreatePageInput,
@@ -95,7 +96,7 @@ type MakeAppOptions = {
   createProviderPage?: KnowledgeProvider['createPage']
   fileServiceOverrides?: Partial<{
     store: () => Promise<{ attachment: { id: string }; bytesWritten: number }>
-    delete: () => Promise<boolean>
+    delete: FileService['delete']
   }>
 }
 
@@ -110,7 +111,11 @@ const makeApp = (options: MakeAppOptions = {}) => {
     return makePage({ title: input.title, taskId: input.taskId ?? null })
   }
 
+  const localUser = { findUnique: async ({ where }: { where: { id: string } }) =>
+    where.id === (options.actorContextOverride ?? actorContext).actor.actorId
+      ? { id: where.id, uoaSub: null } : null }
   const txPrisma = {
+    user: localUser,
     $executeRaw: async () => 0,
     // My Documents are filed under a project of the selected team.
     project: { findMany: async () => [{ id: projectId }] },
@@ -138,6 +143,7 @@ const makeApp = (options: MakeAppOptions = {}) => {
   }
 
   const prisma = {
+    user: localUser,
     $queryRaw: async () => (options.policyEffect === 'deny' ? [policyRow('deny')] : [policyRow('allow')]),
     $transaction: async <T>(callback: (tx: typeof txPrisma) => Promise<T>) => callback(txPrisma),
     projectMember: {
@@ -213,6 +219,7 @@ const makeApp = (options: MakeAppOptions = {}) => {
       updatedAt: '2026-07-06T10:00:00.000Z',
     }),
     listPages: async () => [],
+    listPageSummaries: async () => [],
     listRecentPages: async () => [],
     listSpaces: async () => ({ data: [], meta: { cursor: null, hasMore: false } }),
     listVersions: async () => [],
@@ -438,32 +445,38 @@ test('POST /tasks/:taskId/files stores the upload and files it as a file-node un
   await app.close()
 })
 
-test('POST /tasks/:taskId/files rolls back the stored object when page creation fails', async () => {
-  let deleted = false
-  const { app } = makeApp({
-    existingFolderId: folderId,
-    createProviderPage: async () => {
-      throw new Error('boom')
-    },
-    fileServiceOverrides: {
-      delete: async () => {
-        deleted = true
-        return true
+test('ticket file rollback removes staged bytes and preserves a source after lost page acknowledgement', async () => {
+  for (const committed of [false, true]) {
+    let deleted = false
+    let guarded = false
+    const { app } = makeApp({
+      existingFolderId: folderId,
+      createProviderPage: async () => {
+        throw new Error(committed ? 'Publication acknowledgement was lost' : 'Admission refused')
       },
-    },
-  })
-  await app.register(multipart)
-  await app.ready()
+      fileServiceOverrides: {
+        delete: async (_id, _org, _attribution, _scope, options) => {
+          guarded = options?.onlyUnreferenced === true
+          if (committed && guarded) throw new ReferencedAttachmentError()
+          deleted = true
+          return true
+        },
+      },
+    })
+    await app.register(multipart)
+    await app.ready()
 
-  const boundary = '----kbTaskFilesTestBoundary2'
-  const response = await app.inject({
-    method: 'POST',
-    url: `/api/knowledge-base/tasks/${taskId}/files`,
-    headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
-    payload: buildMultipartPayload('spec.txt', 'hello world', 'text/plain', boundary),
-  })
+    const boundary = '----kbTaskFilesTestBoundary2'
+    const response = await app.inject({
+      method: 'POST',
+      url: `/api/knowledge-base/tasks/${taskId}/files`,
+      headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
+      payload: buildMultipartPayload('spec.txt', 'hello world', 'text/plain', boundary),
+    })
 
-  assert.equal(response.statusCode, 400)
-  assert.equal(deleted, true)
-  await app.close()
+    assert.equal(response.statusCode, 400)
+    assert.equal(guarded, true)
+    assert.equal(deleted, !committed)
+    await app.close()
+  }
 })

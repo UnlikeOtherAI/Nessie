@@ -1,8 +1,10 @@
 import {
   assertAgentModelFunding,
+  assertServerSubscriptionProvider,
   type AgentFundingPin,
   ModelSubscriptionError,
   SUBSCRIPTION_ERROR_CODES,
+  SUBSCRIPTION_PROVIDER_PREFIX,
   loadSpendableSubscription,
   looksLikeSubscriptionProviderColumn,
   parseSubscriptionProviderColumn,
@@ -38,7 +40,7 @@ export type RunSubscriptionBinding = {
 export type RunSubscriptionResolution =
   | { kind: 'ledger' }
   | { kind: 'subscription'; binding: RunSubscriptionBinding }
-  | { kind: 'unavailable'; reason: string; ownerUserId?: string; remedy?: 'models'; replacement?: { binding: AgentModelReplacement; models: SubscriptionModelOption[] } }
+  | { kind: 'unavailable'; reason: string; ownerUserId?: string; remedy?: 'models' | 'computer'; replacement?: { binding: AgentModelReplacement; models: SubscriptionModelOption[] } }
 
 /**
  * Resolve the run's lane from the agent's persisted selection.
@@ -80,6 +82,14 @@ export const resolveRunSubscriptionBinding = async (
     ? { kind: 'unavailable', reason: 'This run’s personal model assignment was replaced or revoked' }
     : { kind: 'ledger' }
   const subscriptionId = context.agent.modelSubscriptionId ?? null
+  // Retired selections intentionally have no spendable adapter. Resolve their
+  // repair action before the active-adapter parser classifies them as unknown,
+  // including when a legacy grant/pointer was already removed.
+  try { assertServerSubscriptionProvider(provider!.trim().slice(SUBSCRIPTION_PROVIDER_PREFIX.length)) }
+  catch (error) {
+    if (!(error instanceof ModelSubscriptionError)) throw error
+    return { kind: 'unavailable', reason: error.message.replace(/\.$/, ''), remedy: 'computer' }
+  }
   const providerKey = parseSubscriptionProviderColumn(provider)
   if (!grant || !subscriptionId || !providerKey) return {
     kind: 'unavailable', reason: 'This agent’s personal model assignment is no longer available',
@@ -160,7 +170,8 @@ export const resolveRunSubscriptionBinding = async (
   } catch (error) {
     if (error instanceof ModelSubscriptionError) {
       return { kind: 'unavailable', ownerUserId, reason: error.message.replace(/\.$/, ''),
-        ...(error.code === SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED ? { remedy: 'models' as const } : {}) }
+        ...(error.code === SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED ? { remedy: 'models' as const }
+          : error.code === SUBSCRIPTION_ERROR_CODES.PROVIDER_RETIRED ? { remedy: 'computer' as const } : {}) }
     }
     throw error
   }
@@ -191,9 +202,13 @@ export const subscriptionUnavailableNotice = (input: {
   reason: string
   isOwnerViewing: boolean
   ownerName?: string | null
-  remedy?: 'models'
+  remedy?: 'models' | 'computer'
 }): string =>
-  input.remedy === 'models'
+  input.remedy === 'computer'
+    ? input.isOwnerViewing
+      ? `${input.reason}.`
+      : 'Ask the connection owner to connect ChatGPT on their computer and choose its model for this agent.'
+    : input.remedy === 'models'
     ? `${input.reason}. ${input.isOwnerViewing
       ? 'Refresh models in Connected accounts or choose another model for this agent.'
       : 'Ask the owner to refresh models or choose another model for this agent.'}`

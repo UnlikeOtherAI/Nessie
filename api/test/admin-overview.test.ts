@@ -13,6 +13,7 @@ import {
 } from '../src/services/admin-overview-counts.js'
 import { deepCrmSyncNeedingReauthorization } from '../src/services/admin-overview.js'
 import {
+  actorContextFor,
   externalOrgId,
   json,
   organizationId,
@@ -111,17 +112,17 @@ const accountStores = (
   cloudBrowserConnection: {
     findMany: async (args: { where: unknown }) => {
       wheres.browsers = args.where
-      return browsers
+      return browsers.filter((browser) => browser.scope === 'organization' || browser.teamId === teamId)
     },
   },
   mailboxConnection: {
     findMany: async (args: { where: unknown }) => {
       wheres.mailboxes = args.where
-      return mailboxes
+      return mailboxes.filter((mailbox) => mailbox.team.id === teamId)
     },
   },
   team: {
-    findMany: async () => [{ id: teamId, name: 'Design' }, { id: OTHER_TEAM, name: 'Sales' }],
+    findMany: async () => [{ id: teamId, name: 'Design' }],
   },
 })
 
@@ -147,7 +148,7 @@ test('a team’s cloud browser account needing attention is counted with that te
   })
 })
 
-test('each team gets its own item and the organisation’s own account comes last; a connected one is no item', async () => {
+test('the selected team and organisation have separate items; another team is absent', async () => {
   const prisma = accountStores(
     [sharedMailbox('m1', 'active')],
     [
@@ -157,7 +158,6 @@ test('each team gets its own item and the organisation’s own account comes las
     ],
   ) as unknown as PrismaClient
   assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [
-    { count: 1, kind: 'accounts_need_attention', teamId: OTHER_TEAM },
     { count: 1, kind: 'accounts_need_attention' },
   ])
   assert.deepEqual(
@@ -193,19 +193,16 @@ const makePrisma = (reads: Reads): PrismaClient => {
     organization: {
       findUnique: async () => ({ externalOrgId }),
     },
+    team: {
+      findFirst: async () => ({ name: 'Design', externalOrgId, externalTeamId: 'team_design',
+        project: { organization: { externalOrgId } } }),
+    },
     productTeamEnablement: { findMany: read('productTeamEnablement.findMany', []) },
     teamInferenceModelAvailability: { findMany: read('teamInferenceModelAvailability.findMany', []) },
   } as unknown as PrismaClient
 }
 
-const actor = (roles: string[]): AuthorizedActionContext => ({
-  actionContext: {
-    requestId: 'req-overview',
-    uoaIdentity: { organizationId: externalOrgId, subject: 'usr_ada', teamId: 'team_design', tokenVersion: 7 },
-  },
-  actor: { actorId: '00000000-0000-4000-8000-00000000000a', actorType: 'user', roles },
-  tenant: { organizationId, projectId: null, teamId },
-} as unknown as AuthorizedActionContext)
+const actor = (roles: string[]): AuthorizedActionContext => actorContextFor(roles)
 
 type Provider = { invitationPages?: unknown[]; orgMeStatus?: number; orgRole?: string }
 
@@ -235,6 +232,9 @@ const makeApp = (roles: string[], calls: StubCall[], reads: Reads, provider: Pro
         const body = pages[Math.min(page, pages.length - 1)]
         page += 1
         return json({ permissions: { createInvitation: true, viewPendingInvitations: true }, ...(body as object) })
+      }
+      if (path.endsWith('/teams/team_design')) {
+        return json({ id: 'team_design', orgId: externalOrgId, name: 'Design' })
       }
       return json({ error: 'NOT_FOUND' }, 404)
     }),

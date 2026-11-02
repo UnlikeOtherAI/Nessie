@@ -15,6 +15,8 @@ use tauri::{AppHandle, Manager};
 pub(super) mod availability;
 pub(super) mod integrity;
 mod local_pairing;
+#[cfg(target_os = "macos")]
+mod managed_launch;
 /// Opening the Nessie Executor menu bar app, and stepping aside while it has the
 /// daemon. It lives under `runtime` because it reads the same daemon lease.
 pub(super) mod menu_bar;
@@ -26,7 +28,7 @@ use availability::{classify_availability, virtualization_available};
 use integrity::{verified_runtime_directory, VerifiedRuntime};
 use local_pairing::EXECUTOR_STATE_FILE;
 pub(super) use local_pairing::{
-    forget_local_pairing, has_deeptest_source_grant, local_policy_summary,
+    forget_local_pairing, has_deeptest_native_grant, local_policy_summary,
 };
 
 pub use availability::{CompanionAvailability, ExecutorCompanionAvailability, MenuBarCompanion};
@@ -145,6 +147,11 @@ pub(crate) fn executor_command(app: &AppHandle) -> Result<Command, String> {
     }
     let mut command = Command::new(node);
     command.arg(runtime.root.join("nessie-executor.cjs"));
+    #[cfg(target_os = "macos")]
+    if let Some(helper) = managed_launch::mac_helper(&runtime.root) {
+        command = Command::new(helper);
+        command.args(["managed-runtime", "--"]);
+    }
     command.env("NESSIE_EXECUTOR_PACKAGED_CLI", "1");
     // Which supervisor owns this executor id decides which controls a person is
     // offered, so the desktop names itself on every invocation.

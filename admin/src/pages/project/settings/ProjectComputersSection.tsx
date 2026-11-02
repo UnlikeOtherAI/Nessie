@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ComputersTable } from '../../../components/features/executors/home/ComputersTable'
 import { useComputerSummaries } from '../../../components/features/executors/home/useComputersHomeData'
 import { Popover } from '../../../components/overlays/Popover'
@@ -8,12 +9,10 @@ import { Section } from '../../../components/shared/PageBody'
 import { QueryState } from '../../../components/shared/QueryState'
 import { useExecutors } from '../../../facades/executors/hooks'
 import { activeTeam } from '../../../lib/teams'
-import { computerPath } from '../../../navigation/computers'
+import { computerPath, computerPeoplePath } from '../../../navigation/computers'
 import { usePrewarm } from '../../../navigation/prewarm'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
-/** A computer's Sharing tab, where a project is added to its audience. */
-const sharingPath = (executorId: string): string => `/admin/computers/${executorId}?tab=people`
 
 /**
  * "Share a computer" is a list of the machines the reader paired — the pairing
@@ -57,7 +56,7 @@ const ShareComputerMenu = () => {
           </p>
         ) : (
           mine.map((executor) => (
-            <Link className={itemClass} key={executor.id} onClick={close} role="menuitem" to={sharingPath(executor.id)}>
+            <Link className={itemClass} key={executor.id} onClick={close} role="menuitem" to={computerPeoplePath(executor.id)}>
               {executor.label}
             </Link>
           ))
@@ -82,7 +81,7 @@ export const ProjectComputersSection = ({ projectId }: { projectId: string }) =>
   const { t } = useTranslation('projects')
   const { t: words } = useTranslation('computersHome')
   const { me } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const prewarm = usePrewarm()
   const executorsQuery = useExecutors(projectId)
   const summaries = useComputerSummaries()

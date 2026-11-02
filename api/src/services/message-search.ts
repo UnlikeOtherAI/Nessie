@@ -5,6 +5,7 @@ import { canReadDashboardConversation } from '@nessie/dashboard'
 import { toVectorLiteral } from '@nessie/retrieval'
 import { buildPrefixTsQuery } from '@nessie/runtime'
 import {
+  type AuthorizedActionContext,
   EMBEDDING_DIMENSIONS,
   agentNoticePreservesContent,
   readAgentMessageNoticeForMessage,
@@ -55,6 +56,7 @@ const buildSearchSnippet = (content: string, query: string, maxLength = 180): st
 export const searchMessages = async (
   prisma: PrismaClient,
   input: {
+    sourceActor?: AuthorizedActionContext
     organizationId: string
     /** The selected team: only its rooms are candidates, for either ranking arm. */
     teamId: string
@@ -89,7 +91,9 @@ export const searchMessages = async (
       organizationId: input.organizationId,
       deletedAt: null,
       ...(input.channelId ? {} : { dashboardId: null }),
-      ...channelInTeamWhere(input.teamId),
+      AND: [channelInTeamWhere(input.teamId), { OR: [
+        { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+      ] }],
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId: input.userId } } },

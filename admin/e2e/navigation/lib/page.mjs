@@ -62,16 +62,18 @@ export const waitForTabBar = (page, label) => page.waitForSelector(
   { timeout: 60_000 },
 )
 
-export const selectedTab = (page, label) => page.evaluate((name) => {
-  // The trigger is itself the element carrying the name, so it must be read
-  // before the strip lookup — which would otherwise match the trigger and find
-  // no selected item inside it.
+const readSelectedTab = ({ name, expected }) => {
   const trigger = document.querySelector(`button.tabbar-trigger[aria-label="${name}"]`)
-  if (trigger) return trigger.querySelector('.tabbar-trigger-label')?.textContent?.trim() ?? null
   const strip = document.querySelector(`[aria-label="${name}"]`)
-  const selected = strip?.querySelector('[aria-selected="true"], [aria-checked="true"]')
-  return selected?.textContent?.trim() ?? null
-}, label)
+  const selected = trigger?.querySelector('.tabbar-trigger-label')
+    ?? strip?.querySelector('[aria-selected="true"], [aria-checked="true"]')
+  const value = selected?.textContent?.trim() ?? null
+  return expected === undefined ? value : value === expected
+}
+export const selectedTab = (page, label) => page.evaluate(readSelectedTab, { name: label })
+export const waitForSelectedTab = (page, label, expected) => page.waitForFunction(
+  readSelectedTab, { name: label, expected }, { timeout: 30_000 },
+)
 
 export const clickTab = async (page, label, text) => {
   await waitForTabBar(page, label)

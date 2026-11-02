@@ -1,0 +1,9 @@
+
+> @nessie/admin@0.0.0 test:e2e:clients-lifecycle C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin
+> node e2e/crm-records/lifecycle-stages.mjs
+
+deepcrm 1280px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed
+deepcrm 390px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed
+hubspot 1280px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed
+hubspot 390px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed
+Screenshots: C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\.nessie\clients-lifecycle-review

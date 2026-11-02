@@ -234,6 +234,7 @@ export type DispatchTriggerResult =
       // `internal_event_trigger_not_fireable`, which wakes when its event happens.
       reason:
         | TriggerFireSkipReason
+        | 'skipped_overlap'
         | 'webhook_secret_mismatch'
         | 'ticket_trigger_not_fireable'
         | 'document_trigger_not_fireable'

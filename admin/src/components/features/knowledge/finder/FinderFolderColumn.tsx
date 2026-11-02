@@ -1,10 +1,7 @@
 import {
   Fragment,
-  useCallback,
-  useRef,
-  useState,
-  type DragEvent,
   type KeyboardEvent,
+  type HTMLAttributes,
   type MouseEvent,
   type ReactNode,
 } from 'react'
@@ -15,7 +12,6 @@ import type {
   KnowledgeSpaceRecord,
 } from '../../../../facades/knowledge/hooks'
 import type { RowDragHandlers } from '../../../shared/RowList'
-import { useFileDrop, type FileDrop } from '../../../../hooks/useFileDrop'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { QueryState } from '../../../shared/QueryState'
 import { EmptyState } from '../../../shared/EmptyState'
@@ -36,10 +32,12 @@ import {
   type FinderSelectionEvent,
 } from './finder-selection'
 import { NewFolderRow } from './NewFolderRow'
-import { dragCarriesFiles, type useFinderDrag } from './useFinderDrag'
+import type { useFinderDrag } from './useFinderDrag'
 import { useFinderKeyboard } from './useFinderKeyboard'
 import type { FinderMenus } from './FinderContextMenus'
-import type { UploadQueue, UploadTarget } from './useUploadQueue'
+import type { UploadQueue } from './useUploadQueue'
+import { useColumnFileDrop } from './useColumnFileDrop'
+export { READ_ONLY_DROP_COPY } from './useColumnFileDrop'
 
 /**
  * One level of one root folder (browser-ui.md §11): the rows, the inline
@@ -54,6 +52,8 @@ export type FinderUploadEntry = {
   title: string
   upload: FinderRowUpload
 }
+
+type FolderEmptyContent = (drop: { active: boolean; count?: number | null }) => ReactNode
 
 export type FinderFolderColumnProps = {
   /** Rows to draw, already sorted and filtered by the browser. */
@@ -93,12 +93,13 @@ export type FinderFolderColumnProps = {
   bodyDropActive?: boolean
 
   // ── Wired in Wave 2 ──────────────────────────────────────────────────────
-  /** A row's context menu, anchored at the pointer. */
-  onContextMenu?: (page: KnowledgePageRecord, event: MouseEvent<HTMLElement>) => void
+  /** A row's menu gestures — right-click, Shift+F10, long press. */
+  rowGestures?: (page: KnowledgePageRecord) => HTMLAttributes<HTMLElement>
   /** The column's background menu: New folder, New file, Paste. */
-  onBackgroundContextMenu?: (event: MouseEvent<HTMLElement>) => void
+  backgroundMenu?: HTMLAttributes<HTMLElement>
   /** Placeholder rows for files being uploaded into this folder. */
   uploadEntries?: FinderUploadEntry[]
+  emptyContent?: FolderEmptyContent
   /**
    * The file-drop overlay's handlers, which share `dragover` with the rows:
    * they are told apart by `dataTransfer.types` carrying `'Files'`.
@@ -127,12 +128,13 @@ export const FinderFolderColumn = ({
   dropHandlersForRow,
   dropTargetId,
   emptyLabel,
+  emptyContent,
   query,
   focusedRowId,
   leadingRows,
-  onBackgroundContextMenu,
+  backgroundMenu,
   onCancelFolder,
-  onContextMenu,
+  rowGestures,
   onDragEnd,
   onOpen,
   onRowKeyDown,
@@ -154,14 +156,17 @@ export const FinderFolderColumn = ({
 
   return (
     <div
+      aria-label={backgroundMenu ? t('items') : undefined}
       className="finder-drop-body relative h-full"
+      data-nessie-site-agent-context-only={backgroundMenu ? '' : undefined}
+      data-nessie-site-agent-gestures={backgroundMenu ? 'context' : undefined}
       data-drop-target={bodyDropActive ? 'true' : undefined}
-      onContextMenu={onBackgroundContextMenu}
+      {...backgroundMenu}
       {...bodyDropHandlers}
       {...dropHandlers}
     >
       <DropZoneOverlay
-        active={fileDropActive}
+        active={fileDropActive && !(empty && emptyContent && !query.isError && !query.isLoading)}
         count={fileDropCount}
         destination={fileDropDestination}
       />
@@ -183,7 +188,7 @@ export const FinderFolderColumn = ({
           {() => null}
         </QueryState>
       ) : empty ? (
-        <EmptyState className="mt-2">{emptyLabel}</EmptyState>
+        emptyContent?.({ active: fileDropActive, count: fileDropCount }) ?? <EmptyState className="mt-2">{emptyLabel}</EmptyState>
       ) : (
         <RowList label={t('items')} role="listbox" variant="finder">
           {rows.map((page) => {
@@ -211,9 +216,7 @@ export const FinderFolderColumn = ({
                 indexing={page.indexing}
                 key={page.id}
                 kind={page.kind}
-                onContextMenu={onContextMenu
-                  ? (event) => onContextMenu(page, event)
-                  : undefined}
+                gestures={rowGestures?.(page)}
                 onOpen={() => onOpen(page)}
                 onSelect={(event) => onSelect(page, event)}
                 selected={selected}
@@ -287,6 +290,7 @@ type FinderFolderHostProps = {
   spaceId: string
   /** The Finder's one upload queue: where a drop on this column goes. */
   uploads?: UploadQueue
+  emptyContent?: FolderEmptyContent
   /** What a column that cannot take files says instead of taking them. */
   onUploadRefused?: (message: string) => void
 }
@@ -301,6 +305,7 @@ export const FinderFolderHost = ({
   menus,
   onUploadRefused,
   uploads,
+  emptyContent,
   createFolderPending,
   creatingFolder,
   dispatch,
@@ -368,7 +373,8 @@ export const FinderFolderHost = ({
         spaceId,
       })}
       dropTargetId={drag.dropTargetKey}
-      emptyLabel={canWrite ? t('emptyWritable') : t('empty')}
+      emptyLabel={canWrite ? t('emptyWritable', { newAction: t('new') }) : t('empty')}
+      emptyContent={emptyContent}
       query={query}
       leadingRows={siblingSpaces.length > 0
         ? (
@@ -402,13 +408,13 @@ export const FinderFolderHost = ({
           </RowList>
         )
         : undefined}
-      onBackgroundContextMenu={menus?.backgroundProps({
+      backgroundMenu={menus?.backgroundProps({
         kind: 'folder',
         parentPageId: level.parentPageId,
-      }).onContextMenu}
+      })}
       onCancelFolder={onCancelFolder}
-      onContextMenu={menus
-        ? (page, event) => menus.rowProps({ kind: 'page', page }).onContextMenu?.(event)
+      rowGestures={menus
+        ? (page) => menus.rowProps({ kind: 'page', page }).gestures
         : undefined}
       onDragEnd={drag.dragEnd}
       onOpen={onOpen}
@@ -428,103 +434,4 @@ export const FinderFolderHost = ({
       uploadEntries={uploads?.placeholdersFor(level.parentPageId)}
     />
   )
-}
-
-/**
- * The column's file drop (uploads-and-indexing.md §1).
- *
- * **Where it lands**: the folder row under the pointer if there is one, the
- * column's own folder otherwise — found through `data-finder-folder`, which
- * `FinderRow` already writes, not by learning the row's geometry.
- *
- * **A read-only column** still swallows the event and sets
- * `dropEffect = 'none'`: refusing by doing nothing would let the browser take
- * the drop and navigate away from the app to the dropped file.
- */
-const folderRowIdAt = (event: DragEvent<HTMLElement>): string | null => {
-  const target = event.target as HTMLElement | null
-  const row = target?.closest?.('[data-finder-row][data-finder-folder="true"]')
-  return row?.getAttribute('data-finder-row') ?? null
-}
-
-export const READ_ONLY_DROP_COPY = "You can't add files here"
-
-const useColumnFileDrop = ({
-  canWrite,
-  columnTitle,
-  enqueue,
-  onRefused,
-  target,
-  titleOf,
-}: {
-  canWrite: boolean
-  columnTitle: string
-  enqueue: ((drop: FileDrop, target: UploadTarget) => void) | undefined
-  onRefused?: (message: string) => void
-  target: UploadTarget
-  titleOf: (pageId: string) => string | undefined
-}) => {
-  const { t } = useTranslation('knowledgeFinder')
-  // The folder row under the pointer, held in a ref as well as state: the
-  // entry walk is asynchronous and reads it after the drop handler returned.
-  const [hovered, setHovered] = useState<string | null>(null)
-  const hoveredRef = useRef<string | null>(null)
-  const targetRef = useRef(target)
-  targetRef.current = target
-
-  const onDropFiles = useCallback((drop: FileDrop) => {
-    const parentPageId = hoveredRef.current ?? targetRef.current.parentPageId
-    enqueue?.(drop, { parentPageId, spaceId: targetRef.current.spaceId })
-    hoveredRef.current = null
-    setHovered(null)
-  }, [enqueue])
-
-  const drop = useFileDrop(() => undefined, !canWrite || !enqueue, { onDrop: onDropFiles })
-
-  const track = useCallback((event: DragEvent<HTMLElement>) => {
-    if (!dragCarriesFiles(event)) return
-    const id = folderRowIdAt(event)
-    if (id !== hoveredRef.current) {
-      hoveredRef.current = id
-      setHovered(id)
-    }
-  }, [])
-
-  const refuse = useCallback((event: DragEvent<HTMLElement>) => {
-    if (!dragCarriesFiles(event)) return
-    event.preventDefault()
-    event.dataTransfer.dropEffect = 'none'
-  }, [])
-
-  const columnProps = canWrite && enqueue
-    ? {
-      dropHandlers: {
-        ...drop.dropHandlers,
-        onDragLeave: () => {
-          drop.dropHandlers.onDragLeave()
-          hoveredRef.current = null
-          setHovered(null)
-        },
-        onDragOver: (event: DragEvent<HTMLElement>) => {
-          drop.dropHandlers.onDragOver(event)
-          track(event)
-        },
-      },
-      fileDropActive: drop.isDragging,
-      fileDropCount: drop.draggingCount,
-      fileDropDestination: (hovered ? titleOf(hovered) : undefined) ?? columnTitle,
-    }
-    : {
-      dropHandlers: {
-        onDragOver: refuse,
-        onDrop: (event: DragEvent<HTMLElement>) => {
-          if (!dragCarriesFiles(event)) return
-          event.preventDefault()
-          onRefused?.(t('cannotAddFilesHere'))
-        },
-      },
-      fileDropActive: false,
-    }
-
-  return { columnProps }
 }

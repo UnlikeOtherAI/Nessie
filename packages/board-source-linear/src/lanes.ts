@@ -1,3 +1,4 @@
+import { withLinearAuthority } from './graphql.js'
 import type { ConnectionContext, SyncCheckpoint, SyncPage } from '@nessie/board-sources'
 
 import { type LinearComment, type LinearIssue, normaliseLinearComment, normaliseLinearIssue } from './normalise.js'
@@ -13,7 +14,7 @@ export type LinearGraphQl = <T>(
   accessToken: string,
   query: string,
   variables?: Record<string, unknown>,
-  options?: { signal?: AbortSignal },
+  options?: { signal?: AbortSignal; assertCurrent?: () => Promise<void> },
 ) => Promise<T>
 
 /** Where the initial comment walk starts when the lane has no clock of its own yet. */
@@ -46,7 +47,7 @@ export const fetchIssuesLane = async (
     checkpoint.since ??
     new Date(Date.now() - options.syncWindowDays * 24 * 60 * 60 * 1000).toISOString()
 
-  const data = await gql<{
+  const data = await withLinearAuthority(gql, ctx)<{
     issues: {
       nodes: LinearIssue[]
       pageInfo: { hasNextPage: boolean; endCursor: string | null }
@@ -103,7 +104,7 @@ export const fetchCommentsLane = async (
 ): Promise<SyncPage> => {
   const teamId = String(container.teamId ?? '')
   const commentsSince = checkpoint.commentsSince ?? COMMENTS_EPOCH
-  const data = await gql<{
+  const data = await withLinearAuthority(gql, ctx)<{
     comments: {
       nodes: LinearComment[]
       pageInfo: { hasNextPage: boolean; endCursor: string | null }

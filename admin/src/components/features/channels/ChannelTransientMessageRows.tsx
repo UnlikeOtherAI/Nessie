@@ -8,7 +8,7 @@ import { UserAvatar, type AvatarSources } from '../../shared/UserAvatar'
 import type { OptimisticMessage } from './channel-feed'
 import { ChannelAgentGlyph } from './ChannelAgentGlyph'
 import { StatusBadge } from './ChannelMessageRow'
-import { MessageMarkdown } from './MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 
 type OptimisticMessageRowProps = {
   entry: OptimisticMessage
@@ -68,7 +68,7 @@ export const OptimisticMessageRow = ({
 
 type StreamingMessageRowProps = {
   agent: AgentIdentity | null
-  displayName: string
+  displayName: string | null
   entry: PendingStreamMessage
   isDedicatedAgentConversation: boolean
   renderContent: (text: string) => ReactNode

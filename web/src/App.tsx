@@ -4,12 +4,14 @@ import { FinalCta, Footer, StatsBand, Stories } from './home/closing'
 import { Control } from './home/control'
 import { CookieBar, Header } from './home/header'
 import { Hero } from './home/hero'
+import { NewsletterSignup } from './home/newsletter-signup'
 import { PeopleBack } from './home/people-back'
 import { Pricing } from './home/pricing'
 import { Departments } from './home/sales'
 import { UnderTheHood } from './home/under-the-hood'
 import { Wave } from './home/wave'
 import { SignedInTeams } from './signed-in-teams/SignedInTeams'
+import { SupportChat } from './home/support-chat'
 
 // Waves only ever sit on the bottom edge of a dark section; a dark section's
 // top edge is straight.
@@ -34,11 +36,13 @@ export function App({ apiOrigin }: { apiOrigin: string }) {
         <Wave bottom={light} top="var(--n-deep)" />
         <PeopleBack />
         <UnderTheHood />
+        <NewsletterSignup />
         <FinalCta />
       </main>
       <Wave bottom={light} top="var(--n-ink)" />
       <Footer />
       <CookieBar />
+      <SupportChat apiOrigin={apiOrigin} />
     </>
   )
 }

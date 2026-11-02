@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { IntegrationUiCardSchema, type IntegrationUiCard } from '@nessie/schemas'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { researchBriefPrefillState, researchConversationHref } from '../../../facades/deep-water/navigation'
 import { Pill, type PillTone } from '../../primitives/Pill'
@@ -85,7 +86,7 @@ const DeepWaterResearchBriefAction = ({
 }) => {
   const conversation = useFeedConversation()
   const doorway = useResearchBriefDoorway()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
 
   const open = () => {
     const topic = action.preset?.query ?? ''

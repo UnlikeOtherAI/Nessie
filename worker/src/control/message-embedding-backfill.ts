@@ -35,7 +35,7 @@ export const backfillMessageEmbeddings = async (
       thread: { channel: { organizationId: input.organizationId } },
     },
     orderBy: { id: 'asc' },
-    select: { content: true, id: true },
+    select: { id: true },
     take: limit,
   })
   let queued = 0

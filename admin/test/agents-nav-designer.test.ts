@@ -17,6 +17,7 @@ test('Agents and Agent Store keep their content home, with no Designer item', ()
     agentsGroup.items.map((item) => [item.path, item.label]),
     [
       ['/admin/agents', 'Agents'],
+      ['/admin/site-agents', 'Site agents'],
       ['/admin/agent-store', 'Agent Store'],
       ['/admin/automations', 'Automations'],
     ],
@@ -71,6 +72,8 @@ test('sibling pages own their own routes (no double-highlight)', () => {
 test('new Admin destinations keep their content home active, including the legacy computers route', () => {
   assert.ok(computersItem, 'Computers item exists')
   const destinations = [
+    ['/admin/site-agents/new', '/admin/site-agents'],
+    ['/admin/site-agents/installation-1', '/admin/site-agents'],
     ['/admin/agent-store/example-agent', '/admin/agent-store'],
     ['/admin/agents/agent-1/publish', '/admin/agents'],
     ['/admin/computers/executor-1', '/admin/computers'],

@@ -1,3 +1,4 @@
+import { virtualTranscriptFor } from '../../../lib/virtual-transcript'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -69,6 +70,7 @@ export const useMessageJump = ({
       }
       return
     }
+    virtualTranscriptFor(container)?.scrollToKey(active.id)
     // Date groups expand in the feed's effect. Wait for that commit, scoped
     // to this pane: the main feed and reply panel can contain the same root.
     let frame = 0

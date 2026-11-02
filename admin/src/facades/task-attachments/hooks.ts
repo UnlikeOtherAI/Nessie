@@ -1,3 +1,4 @@
+import { AttachmentRecordSchema } from '@nessie/schemas'
 import { useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
@@ -132,6 +133,7 @@ export const useStartTaskUpload = () => {
         file,
         onProgress: options.onProgress,
         path: '/api/uploads',
+        schema: AttachmentRecordSchema,
         token,
       })
       const taskId = options.taskId

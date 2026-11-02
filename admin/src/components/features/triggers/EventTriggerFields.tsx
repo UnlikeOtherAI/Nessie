@@ -9,18 +9,25 @@ import {
 } from './internal-event-form'
 import { internalEventFormFor } from './internal-event-forms'
 import { internalEventDescription, internalEventLabel } from './internal-event-presentation'
-import { TriggerFieldError } from './TriggerFieldParts'
+import { EmailTriggerFields } from './EmailTriggerFields'
+import { getDefaultEmailTriggerState } from './email-trigger-form'
+import { TriggerFieldError, triggerFieldErrorAria } from './TriggerFieldParts'
 import type { TriggerFieldErrors } from './trigger-refusals'
 
 type EventTriggerFieldsProps = {
   /** The agent the trigger wakes, for a catalogue event's own form. */
   agentId: string
+  /** Its name, as the email arm says what it does. */
+  agentName: string
   /**
    * Whether the catalogue is offered: an ordinary agent's trigger. A workflow
    * has no thread of its own to wake in, and the Personal Assistant's triggers
    * act for its person, so both keep the open form.
    */
   catalogue: boolean
+  emailOffered: boolean
+  emailOnly?: boolean
+  personalAssistant: boolean
   /** An edit: the event it listens to is fixed, and so is the choice of form. */
   eventLocked: boolean
   errors: TriggerFieldErrors
@@ -36,7 +43,11 @@ type EventTriggerFieldsProps = {
  */
 export const EventTriggerFields = ({
   agentId,
+  agentName,
   catalogue,
+  emailOffered,
+  emailOnly = false,
+  personalAssistant,
   errors,
   eventLocked,
   form,
@@ -44,21 +55,27 @@ export const EventTriggerFields = ({
 }: EventTriggerFieldsProps) => {
   const { t } = useTranslation('triggers')
   const state = form.internalEvent ?? getDefaultInternalEventState()
-  const chosen = catalogue ? chosenInternalEvent(state) : null
-  const entries = catalogue && !eventLocked ? internalEvents() : []
+  const email = emailOffered && Boolean(form.email)
+  const chosen = catalogue && !email ? chosenInternalEvent(state) : null
+  const entries = catalogue && !emailOnly && !eventLocked ? internalEvents() : []
   const setState = (next: InternalEventFormState) => setForm((current) => ({ ...current, internalEvent: next }))
   const EventForm = chosen ? internalEventFormFor(chosen.name) : null
   return (
     <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
-      {entries.length > 0 ? (
+      {!emailOnly && !eventLocked && (entries.length > 0 || emailOffered) ? (
         <div className="grid gap-1.5">
           <label className={fieldLabelClass} htmlFor="trigger-internal-event">{t('fields.internalEvent')}</label>
           <select
             className="admin-input"
+            {...triggerFieldErrorAria('event', errors.event)}
             id="trigger-internal-event"
-            onChange={(nextEvent) => setState({ event: nextEvent.target.value, values: {} })}
-            value={chosen?.name ?? 'open'}
+            onChange={nextEvent => setForm(current => ({ ...current,
+              email: nextEvent.target.value === 'email_received' ? getDefaultEmailTriggerState() : undefined,
+              internalEvent: { event: nextEvent.target.value === 'email_received' ? 'open' : nextEvent.target.value, values: {} },
+            }))}
+            value={email ? 'email_received' : chosen?.name ?? 'open'}
           >
+            {emailOffered ? <option value="email_received">{t('emailReceived.label')}</option> : null}
             {entries.map((entry) => (
               <option key={entry.name} value={entry.name}>{internalEventLabel(entry)}</option>
             ))}
@@ -72,7 +89,8 @@ export const EventTriggerFields = ({
           <div className="admin-input cursor-default opacity-70">{internalEventLabel(chosen)}</div>
         </div>
       ) : null}
-      {chosen ? (
+      {email ? <EmailTriggerFields agentId={agentId} agentName={agentName} personalAssistant={personalAssistant}
+        locked={eventLocked} form={form} setForm={setForm} /> : chosen ? (
         <>
           <p className="text-sm text-[color:var(--tx2)]" data-testid="internal-event-description">
             {internalEventDescription(chosen)}

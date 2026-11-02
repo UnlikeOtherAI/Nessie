@@ -1,5 +1,9 @@
-import { isAdminActor, isAdminRole } from '@nessie/schemas'
-import { approvalInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { approvalVisibilityWhere } from './approval-visibility.js'
+export { approvalVisibilityWhere } from './approval-visibility.js'
+import { consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { prepareRunOwnerGrant } from './run-owner-authority.js'
+import { isAdminRole } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   APPROVAL_ACTIONS,
@@ -10,13 +14,11 @@ import {
 } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { assertTicketPublicationApprovable, mapApprovalRequest } from '@nessie/team-admin'
-import { approvalResumeNote, deepCrmApprovalPresser, runApprovalEffect } from './approval-effects.js'
+import { deliverApprovalEffect } from './approval-effect-delivery.js'
 import {
   drainTerminalizedRun,
   PARKED_RUN_APPROVAL_ACTIONS,
-  resumeDeepCrmRunFromApproval,
   terminalizeExpiredToolApproval,
-  terminalizeRejectedToolApproval,
   terminalizeWaitingApprovalRunInTransaction,
   type TerminalizedApprovalRun,
 } from './approval-resume.js'
@@ -39,49 +41,6 @@ export {
   TooManyPendingApprovalsError,
 } from '@nessie/team-admin'
 export type { ApprovalRequester, CreateApprovalInput } from '@nessie/team-admin'
-
-/**
- * Which approvals an actor may see. An approval carries a free-text `reason`,
- * a `context` blob and the originating channel/task ids, so org scope alone
- * leaks private-channel activity — and the task ids it exposes are usable
- * against other endpoints. A named approver is a stricter disclosure boundary:
- * only that person may read the request, including its reason and context.
- * Unpinned approvals remain visible to owners and to their ordinary audience.
- */
-export const approvalVisibilityWhere = (
-  actorContext: AuthorizedActionContext,
-): Prisma.ApprovalRequestWhereInput => {
-  const userId = actorContext.actor.actorId
-  const ordinaryVisibility: Prisma.ApprovalRequestWhereInput =
-    isAdminActor(actorContext)
-      ? {}
-      : {
-          OR: [
-            { requesterId: userId },
-            {
-              channel: {
-                OR: [
-                  { visibility: 'public' },
-                  { members: { some: { userId } } },
-                ],
-              },
-            },
-          ],
-        }
-  return {
-    AND: [
-      // The team first, for every arm below and for an owner too: a request
-      // raised in another team's channel is not listed or resolvable here.
-      approvalInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
-      {
-        OR: [
-          { requiredApproverUserId: userId },
-          { AND: [{ requiredApproverUserId: null }, ordinaryVisibility] },
-        ],
-      },
-    ],
-  }
-}
 
 /** Fixed status only; the pinned preview owns all draft and screenshot disclosure. */
 const withTicketPublicationStatus = <T extends { context: Prisma.JsonValue }>(
@@ -170,30 +129,13 @@ export const getApprovalRequest = async (
   return approval ? mapApprovalRequest(withTicketPublicationStatus(approval)) : null
 }
 
-/** A rejection's follow-up, appended to the resolution note — or its failure, where a person looks. */
-const recordRejectionEffect = async <T extends { id: string; resolutionNote: string | null }>(
-  prisma: PrismaClient,
-  approval: T,
-  effect: () => Promise<string>,
-) => {
-  let entry: string
-  try {
-    entry = `effect: ${await effect()}`
-  } catch (error) {
-    entry = `effect failed: ${error instanceof Error ? error.message : String(error)}`
-  }
-  return prisma.approvalRequest.update({
-    where: { id: approval.id },
-    data: { resolutionNote: approval.resolutionNote ? `${approval.resolutionNote} · ${entry}` : entry },
-  })
-}
-
 export const resolveApprovalRequest = async (
   prisma: PrismaClient,
   approvalId: string,
   actorContext: AuthorizedActionContext,
   resolution: 'approved' | 'rejected',
   note?: string,
+  humanAuthority?: HumanAuthorityAdmission,
 ) => {
   const approval = await prisma.approvalRequest.findFirst({
     where: {
@@ -207,6 +149,11 @@ export const resolveApprovalRequest = async (
   })
 
   if (!approval) return null
+  if (resolution === 'approved' && approval.toolName === 'clients_reply'
+    && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
+    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
+  }
+
   if (approval.status !== 'pending') {
     return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
@@ -234,44 +181,26 @@ export const resolveApprovalRequest = async (
     if (refusal) return { error: refusal, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
-  // When the approval is routed to a role, only an actor holding that role may
-  // resolve it — and the role that decides is the actor context's, not a second
-  // read of `OrganizationMember`.
-  //
-  // This used to read the row and compare that instead, on the stated grounds
-  // that `actor.roles` was a long-lived JWT claim a demotion would not reach.
-  // That is not what `actor.roles` is: `request-admission.ts` replaces it on
-  // every request from the live membership row, and for a UOA-bound
-  // organisation replaces it again from a per-request `/org/me` call that
-  // caches nothing and fails closed. So the row this used to read was the
-  // *staler* of the two. UOA owns the organisation role and the local row is a
-  // projection re-applied at login and at token rotation, so a demotion at UOA
-  // is authoritative on the next request while this check could still have seen
-  // the old role for the rest of that rotation.
-  //
-  // The membership lookup stays, and it is not redundant. It is what keeps this
-  // closed in the one case where `actor.roles` really can be a stale claim:
-  // `request-admission.ts` only overwrites the claim `if (membership)`, and its
-  // `ORGANIZATION_MEMBERSHIP_REQUIRED` refusal fires only for a UOA-bound
-  // organisation — so a local-mode organisation with no membership row would
-  // arrive here still carrying whatever the token said. Nothing in production
-  // deletes a membership row, which is the only reason that is theoretical.
+  // Bound roles come from this request's consumed canonical admission. Local
+  // installations still require their own live membership and exact local role.
   if (approval.requiredApproverRole) {
-    const membership = await prisma.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: actorContext.tenant.organizationId,
-          userId: actorContext.actor.actorId,
-        },
-      },
-      select: { id: true },
-    })
-    if (
-      !membership
-      || !(isAdminRole(approval.requiredApproverRole)
-        ? isAdminActor(actorContext)
-        : actorContext.actor.roles?.includes(approval.requiredApproverRole))
-    ) {
+    const organization = await prisma.organization.findUnique({ where: { id: actorContext.tenant.organizationId },
+      select: { externalOrgId: true } })
+    let role: string | null = null
+    if (organization?.externalOrgId) {
+      const admitted = await consumeActorHumanAuthority(prisma, actorContext)
+      if (admitted.status === 'allowed' && admitted.entitlements.kind === 'uoa') {
+        role = admitted.entitlements.organizationRole
+      }
+    } else if (organization) {
+      const member = await prisma.organizationMember.findUnique({ where: { organizationId_userId: {
+        organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+      } }, select: { role: true, deactivatedAt: true, user: { select: { uoaSub: true } } } })
+      if (member?.deactivatedAt === null && member.user.uoaSub === null
+        && member.role && actorContext.actor.roles?.includes(member.role)) role = member.role
+    }
+    if (!role || !(isAdminRole(approval.requiredApproverRole)
+      ? isAdminRole(role) : role === approval.requiredApproverRole)) {
       return { error: 'ROLE_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
     }
   }
@@ -299,8 +228,12 @@ export const resolveApprovalRequest = async (
     const teamId = selectedTeamIdOf(actorContext.tenant)
     if (!teamId) return { error: 'PUBLICATION_CHANGED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
     try {
+      const ownerGrant = approval.runId ? await prepareRunOwnerGrant(prisma, {
+        organizationId: approval.organizationId, runId: approval.runId,
+      }, humanAuthority) : undefined
       await assertTicketPublicationApprovable(prisma, { approvalId: approval.id,
-        organizationId: actorContext.tenant.organizationId, teamId, ownerUserId: actorContext.actor.actorId })
+        organizationId: actorContext.tenant.organizationId, teamId,
+        ownerUserId: actorContext.actor.actorId }, ownerGrant)
     } catch { return { error: 'PUBLICATION_CHANGED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) } }
   }
 
@@ -322,6 +255,8 @@ export const resolveApprovalRequest = async (
     where: resolutionWhere,
     data: {
       status: resolution,
+      effectActorContext: actorContext as Prisma.InputJsonValue,
+      effectRetryAt: new Date(),
       resolution,
       resolverId: actorContext.actor.actorId,
       resolvedAt: new Date(),
@@ -346,47 +281,10 @@ export const resolveApprovalRequest = async (
     where: { id: approvalId },
   })
 
-  // The effect (e.g. resuming a tool-gated run or publishing a knowledge page) runs after the
-  // atomic claim above, so a crash mid-effect never leaves the approval
-  // un-resolved or double-claimable. A failed effect does not un-approve the
-  // request — it stays approved and the failure is appended to the note, so
-  // a human can see what happened and re-trigger the follow-up manually.
-  if (resolution === 'approved') {
-    try {
-      const effect = await runApprovalEffect(
-        prisma,
-        { id: updated.id, action: updated.action, context: updated.context as Record<string, unknown> | null },
-        actorContext,
-      )
-      if (effect.note) {
-        const resolutionNote = updated.resolutionNote
-          ? `${updated.resolutionNote} · effect: ${effect.note}`
-          : `effect: ${effect.note}`
-        updated = await prisma.approvalRequest.update({
-          where: { id: approvalId },
-          data: { resolutionNote },
-        })
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      const resolutionNote = updated.resolutionNote
-        ? `${updated.resolutionNote} · effect failed: ${message}`
-        : `effect failed: ${message}`
-      updated = await prisma.approvalRequest.update({
-        where: { id: approvalId },
-        data: { resolutionNote },
-      })
-    }
-  } else if (updated.action === APPROVAL_ACTIONS.toolInvoke) {
-    updated = await recordRejectionEffect(prisma, updated, async () =>
-      await terminalizeRejectedToolApproval(prisma, updated.id) ? 'run rejected' : 'run no longer waiting')
-  } else if (updated.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
-    // A rejection resumes the run too: DeepCRM records it, and the model
-    // learns it in the context it was working in.
-    updated = await recordRejectionEffect(prisma, updated, async () => approvalResumeNote(
-      await resumeDeepCrmRunFromApproval(prisma, updated.id, deepCrmApprovalPresser(actorContext)),
-    ))
-  }
+  // The decision row itself is the durable effect intent. Inline delivery
+  // preserves immediate feedback; the maintenance sweep owns crash/retry recovery.
+  await deliverApprovalEffect(prisma, approvalId, humanAuthority)
+  updated = await prisma.approvalRequest.findFirstOrThrow({ where: { id: approvalId } })
 
   const auditAction = resolution === 'approved' ? 'approval.approved' : 'approval.rejected'
   await emitAuditEvent(prisma, {

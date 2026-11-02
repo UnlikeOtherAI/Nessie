@@ -9,16 +9,15 @@ import {
 } from '@nessie/comms-google'
 import { getGoogleCapability, type GoogleCapabilityId } from '@nessie/schemas'
 
-import {
-  CommsCredentialCoordinatorError,
-  loadUserGoogleCommsCredential,
-} from './comms-credential-coordinator.js'
+import { loadUserGoogleCommsCredential } from './comms-credential-coordinator.js'
+import { GmailDraftError, knownDraftReplay, mapCredentialError } from './gmail-draft-errors.js'
+import { signGmailDraftMessage } from './gmail-draft-signature.js'
 import { dispatchClaimedDraft } from './gmail-draft-dispatch.js'
 import { gmailFetch } from './gmail-draft-transport.js'
 
 export { gmailFetch } from './gmail-draft-transport.js'
 import { fingerprintMessage, fingerprintOf } from './gmail-draft-fingerprint.js'
-import { preflightGmailDraft } from './gmail-draft-preflight.js'
+import { preflightGmailDraft, prepareGmailDraftUpdate } from './gmail-draft-preflight.js'
 import {
   toRecord,
   type ComposeDraftInput,
@@ -28,58 +27,15 @@ import {
 } from './gmail-draft-record.js'
 export { fingerprintDraft } from './gmail-draft-fingerprint.js'
 
-export type GmailDraftErrorCode =
-  | 'GOOGLE_NOT_CONNECTED'
-  | 'SCOPE_MISSING'
-  | 'CAPABILITY_BLOCKED'
-  | 'NEEDS_REAUTHORIZATION'
-  | 'AMBIGUOUS_ACCOUNT'
-  | 'DRAFT_NOT_FOUND'
-  | 'DRAFT_CHANGED'
-  | 'INVALID_MESSAGE'
-  | 'DRAFT_NOT_SENDABLE'
-  | 'DELIVERY_UNKNOWN'
-  | 'PROVIDER_FAILED'
-export class GmailDraftError extends Error {
-  readonly code: GmailDraftErrorCode
-
-  constructor(code: GmailDraftErrorCode, detail?: string) {
-    super(`[gmail-draft] ${code.toLowerCase().replaceAll('_', ' ')}${detail ? `: ${detail}` : ''}`)
-    this.name = 'GmailDraftError'
-    this.code = code
-  }
-}
-const mapCredentialError = (error: unknown): never => {
-  if (error instanceof CommsCredentialCoordinatorError) {
-    if (error.code === 'CONNECTION_NOT_FOUND' || error.code === 'CREDENTIAL_MISSING') {
-      throw new GmailDraftError('GOOGLE_NOT_CONNECTED')
-    }
-    throw new GmailDraftError(error.code as GmailDraftErrorCode)
-  }
-  throw error
-}
-const knownDraftReplay = (
-  known: {
-    connectionId: string
-    contentFingerprint: string
-    id: string
-    ownerUserId: string
-    providerDraftId: string | null
-    providerThreadId: string | null
-    revision: number
-    sendAfter: Date | null
-    state: string
-  },
-  fingerprint: string,
-): GmailDraftActionRecord => {
-  if (known.contentFingerprint !== fingerprint) throw new GmailDraftError('DRAFT_CHANGED')
-  if (known.state === 'draft' && known.providerDraftId) return toRecord(known)
-  throw new GmailDraftError('DELIVERY_UNKNOWN')
-}
+export { GmailDraftError, type GmailDraftErrorCode } from './gmail-draft-errors.js'
 export type GmailDraftDeps = {
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   fetchImpl?: typeof import('@nessie/runtime').safeFetch
   now?: () => Date
+  /** Trusted server permission boundary; never supplied by a draft body. */
+  authorizeDispatch?: <T>(operation: () => Promise<T>) => Promise<T>
+  /** Only the exact-message automatic reply server sets this RFC loop-protection header. */
+  automaticReply?: true
 }
 export const loadCredential = async (
   prisma: PrismaClient,
@@ -122,12 +78,15 @@ export const composeDraftForUser = async (
   deps: GmailDraftDeps,
 ): Promise<GmailDraftActionRecord> => {
   if (!input.idempotencyKey) throw new GmailDraftError('PROVIDER_FAILED', 'missing idempotency key')
-  const prepared = preflightGmailDraft(input.message, input.providerThreadId)
+  preflightGmailDraft(input.message, input.providerThreadId)
   const credential = await loadCredential(
     prisma,
     { ...input, capabilityId: 'gmail.compose' },
     deps,
   )
+  const message = await signGmailDraftMessage(prisma, { ...input, connectionId: credential.id,
+    author: input.signatureAuthor })
+  const prepared = preflightGmailDraft(message, input.providerThreadId)
   const known = await prisma.gmailDraftAction.findUnique({
     where: { connectionId_clientRequestId: { connectionId: credential.id, clientRequestId: input.idempotencyKey } },
   })
@@ -135,10 +94,10 @@ export const composeDraftForUser = async (
   if (known) {
     return knownDraftReplay(
       known,
-      fingerprintMessage(input.message, known.providerThreadId ?? input.providerThreadId),
+      fingerprintMessage(message, known.providerThreadId ?? input.providerThreadId),
     )
   }
-  const fingerprint = fingerprintMessage(input.message, input.providerThreadId)
+  const fingerprint = fingerprintMessage(message, input.providerThreadId)
   const now = deps.now?.() ?? new Date()
   let action
   try {
@@ -169,7 +128,7 @@ export const composeDraftForUser = async (
     if (!raced) throw new GmailDraftError('DELIVERY_UNKNOWN')
     return knownDraftReplay(
       raced,
-      fingerprintMessage(input.message, raced.providerThreadId ?? input.providerThreadId),
+      fingerprintMessage(message, raced.providerThreadId ?? input.providerThreadId),
     )
   }
   const fetchImpl = gmailFetch(deps)
@@ -195,7 +154,7 @@ export const composeDraftForUser = async (
       data: {
         providerDraftId: ref.id,
         providerThreadId,
-        contentFingerprint: fingerprintMessage(input.message, providerThreadId ?? undefined),
+        contentFingerprint: fingerprintMessage(message, providerThreadId ?? undefined),
         state: 'draft',
         claimedAt: null,
       },
@@ -259,15 +218,11 @@ export const updateDraftForUser = async (
     if (!live.editable) {
       throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this draft in Gmail')
     }
-    const message = {
-      ...input.message,
-      ...(live.inReplyTo ? { inReplyTo: live.inReplyTo } : {}),
-      ...(live.references.length > 0 ? { references: live.references } : {}),
+    if (input.retainedAttachmentFingerprints && fingerprintOf(live) !== existing.contentFingerprint) {
+      throw new GmailDraftError('DRAFT_CHANGED')
     }
-    update = {
-      message,
-      prepared: preflightGmailDraft(message, existing.providerThreadId ?? undefined),
-    }
+    update = prepareGmailDraftUpdate(input.message, live, existing.providerThreadId ?? undefined,
+      input.retainedAttachmentFingerprints)
   } catch (error) {
     // This was only a read/shape validation. No provider mutation has begun,
     // so an owned claim can safely be made editable again.
@@ -362,6 +317,9 @@ export const sendDraftForUser = async (
     },
   })
   if (!existing) throw new GmailDraftError('DRAFT_NOT_FOUND')
+  if (input.authorizeAgentSend && (input.holdMs || !await input.authorizeAgentSend())) {
+    throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'human Send approval is required')
+  }
   if (input.connectionId && input.connectionId !== existing.connectionId) {
     throw new GmailDraftError('DRAFT_NOT_FOUND')
   }
@@ -379,14 +337,14 @@ export const sendDraftForUser = async (
       state: 'sending',
       // A validating send is not yet dispatchable. Recovery treats its stale
       // claim as a draft because it has not crossed the provider send boundary.
-      sendAfter: null,
+      sendAfter: null, heldHumanSendFingerprint: null,
       claimedAt: now,
     },
   })
   if (claimed.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
   const releaseValidation = () => prisma.gmailDraftAction.updateMany({
     where: { id: existing.id, state: 'sending', sendAfter: null, claimedAt: now },
-    data: { state: 'draft', sendAfter: null, claimedAt: null },
+    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null },
   })
 
   let credential
@@ -434,7 +392,7 @@ export const sendDraftForUser = async (
     const sendAfter = new Date((deps.now?.() ?? new Date()).getTime() + input.holdMs)
     const published = await prisma.gmailDraftAction.updateMany({
       where: { id: existing.id, state: 'sending', sendAfter: null, claimedAt: now },
-      data: { sendAfter, claimedAt: null },
+      data: { sendAfter, claimedAt: null, heldHumanSendFingerprint: expected },
     })
     if (published.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
     const held = await prisma.gmailDraftAction.findUniqueOrThrow({
@@ -446,7 +404,7 @@ export const sendDraftForUser = async (
       action: toRecord(held),
     }
   }
-  return dispatchClaimedDraft(prisma, existing.id, deps, now)
+  return dispatchClaimedDraft(prisma, existing.id, deps, now, input.authorizeAgentSend)
 }
 
 export {
@@ -470,7 +428,7 @@ export const undoHeldSend = async (
       ownerUserId: input.userId,
       state: 'sending',
     },
-    data: { state: 'draft', sendAfter: null, claimedAt: null },
+    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null },
   })
   if (claimed.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
   const row = await prisma.gmailDraftAction.findUniqueOrThrow({

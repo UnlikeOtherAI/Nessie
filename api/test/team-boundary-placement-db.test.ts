@@ -116,7 +116,8 @@ runDatabaseTest('the migration moves Team B’s mailbox room and external-agent 
       },
     })
     await prisma.agentMailbox.create({
-      data: { address: `${label}-${s.suffix}@mail.example.test`, agentId, channelId: channel.id, organizationId: s.organizationId },
+      data: { address: `${label}-${s.suffix}@mail.example.test`, agentId, channelId: channel.id,
+        organizationId: s.organizationId, teamId: s.teamA.id },
     })
     return channel.id
   }

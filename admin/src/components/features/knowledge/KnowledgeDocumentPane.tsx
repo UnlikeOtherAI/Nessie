@@ -1,3 +1,4 @@
+import { isProjectPublishedBodySharingHome } from '@nessie/schemas'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
@@ -25,6 +26,10 @@ type KnowledgeDocumentPaneProps = {
   bodyQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   breadcrumbPages: KnowledgePageRecord[]
   canWrite: boolean
+  /** This pane owns the route's screen header rather than an embedded panel. */
+  screen?: boolean
+  /** A standalone document window has no parent screen to navigate to. */
+  hideNavigation?: boolean
   // The on-demand full body, once it has arrived.
   fullPage?: KnowledgePageRecord
   onBack?: () => void
@@ -39,9 +44,11 @@ export const KnowledgeDocumentPane = ({
   bodyQuery,
   breadcrumbPages,
   canWrite,
+  hideNavigation = false,
   fullPage,
   onBack,
   page,
+  screen = false,
   selectedSpaceId,
   spaceName,
 }: KnowledgeDocumentPaneProps) => {
@@ -55,6 +62,7 @@ export const KnowledgeDocumentPane = ({
     openPagePath,
     publishPage,
     publishPending,
+    selectedSpace,
   } = useKnowledge()
   const [versionDialogOpen, setVersionDialogOpen] = useState(false)
   const [versionProgress, setVersionProgress] = useState<UploadProgress | null>(null)
@@ -62,6 +70,7 @@ export const KnowledgeDocumentPane = ({
 
   const convertToSpreadsheet = useConvertToSpreadsheet(selectedSpaceId)
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
+  const reviewedVersion = (fullPage ?? page).latestVersion
 
   return (
     <div className="relative h-full w-full">
@@ -76,25 +85,38 @@ export const KnowledgeDocumentPane = ({
             </div>
           }
         >
-          <SpreadsheetPane canWrite={canWrite} onBack={onBack} page={page} />
+          <SpreadsheetPane
+            canWrite={canWrite}
+            hideNavigation={hideNavigation}
+            onBack={onBack}
+            page={page}
+            screen={screen}
+          />
         </Suspense>
       ) : page.kind === 'file' ? (
         <FileNodeViewer
           canWrite={canWrite}
+          hideNavigation={hideNavigation}
           onBack={onBack}
           onOpenAsSpreadsheet={() =>
             convertToSpreadsheet.mutate(page.id, {
               onSuccess: (result) => openPagePath([result.page.id]),
             })}
           onOpenHistory={() => openHistory(page.id)}
-          onSaveMarkdown={async (markdown, baseVersionId) => {
+          onSaveHtml={async (html, baseVersionId) => {
             await fileVersionUpload.mutateAsync({
               baseVersionId,
-              file: new File([markdown], page.title, { type: 'text/markdown' }),
+              file: new File([html], page.title, { type: 'text/html' }),
             })
           }}
+          onSaveMarkdown={(markdown, baseVersionId, version) => fileVersionUpload.mutateAsync({
+            baseVersionId,
+            file: new File([markdown], page.title, { type: 'text/markdown' }),
+            version,
+          })}
           onUploadVersion={() => setVersionDialogOpen(true)}
           page={page}
+          screen={screen}
         />
       ) : (
         <PagePreview
@@ -102,6 +124,7 @@ export const KnowledgeDocumentPane = ({
           bodyQuery={bodyQuery}
           breadcrumbPages={breadcrumbPages}
           canWrite={canWrite}
+          hideNavigation={hideNavigation}
           onBack={onBack}
           onArchive={() => archivePage(page.id)}
           onBrowseRoot={() => browseTo([])}
@@ -111,9 +134,12 @@ export const KnowledgeDocumentPane = ({
             const index = breadcrumbPages.findIndex((breadcrumb) => breadcrumb.id === pageId)
             if (index >= 0) openPagePath(breadcrumbPages.slice(0, index + 1).map((item) => item.id))
           }}
-          onPublish={() => publishPage(page.id)}
+          onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id) }}
           page={fullPage ?? page}
-          publishPending={publishPending}
+          screen={screen}
+          projectBodySharingAvailable={isProjectPublishedBodySharingHome(fullPage ?? page, selectedSpace)}
+          publishPending={publishPending || bodyQuery.isLoading || bodyQuery.isError
+            || typeof reviewedVersion?.body !== 'string'}
           spaceName={spaceName}
         />
       )}

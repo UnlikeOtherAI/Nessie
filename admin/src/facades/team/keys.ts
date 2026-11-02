@@ -17,6 +17,8 @@ export const teamKeys = {
   invitations: ['teams', 'invitations'] as const,
   memberCandidates: (search: string) => [...teamMembersKey, 'candidates', search] as const,
   memberRoster: (resource: 'members' | 'invitations') => [...teamMembersKey, resource] as const,
+  fullRoster: (teamId: string | null, status: 'ACTIVE' | 'all') =>
+    [...teamMembersKey, 'full', teamId, status] as const,
   members: teamMembersKey,
 }
 
@@ -42,5 +44,5 @@ export const tenantHostKeys = {
    */
   resolve: (hostname: string) => ['tenant-host', hostname] as const,
   /** The authenticated half: the ids behind a team hostname. */
-  team: (hostname: string) => ['tenant-host', hostname, 'team'] as const,
+  team: (hostname: string, slug: string | null = null) => ['tenant-host', hostname, 'team', slug] as const,
 }

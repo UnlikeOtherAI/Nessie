@@ -1,17 +1,23 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { faLock } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight, faGlobe } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
+import { SsoIntentSchema } from '@nessie/schemas'
 import {
   AppDownloads, SignInShowcase, SignInSurface, SIGN_IN_SHOWCASE_SLIDES,
   type AppDownloadsCopy, type ShowcaseSlide,
 } from '@nessie/sign-in-surface'
 import { useRedirect } from '../navigation/redirect'
+import { useConsumedIntents } from '../navigation/intent'
+import { signInContinuationOf } from '../navigation/sign-in-continuation'
 import { Input } from '../components/shared/FormControls'
+import { fieldErrorAria, renderFieldError } from '../components/shared/FormFieldError'
 import { LoginSessionImportButton } from '../components/shared/LoginSessionImportButton'
 import { useAuthProviders } from '../facades/auth/hooks'
+import { useEnterpriseBrowserEntry } from '../facades/auth/enterprise-browser-entry'
 import { LANGUAGES, type Language } from '../i18n/languages'
 import { getBaseUrl } from '../lib/api-client'
 import { startAddAccount, startExternalSignIn } from '../lib/external-auth'
@@ -45,17 +51,32 @@ export const SSO_LAUNCH_VALUE = 'sso'
  * sign-in (which never replaces an account either).
  */
 const ADD_ACCOUNT_INTENT = 'add-account'
+const LOGIN_ENTRY_INTENTS = ['launch', 'sso_intent'] as const
 const hasAddAccountIntent = (search: string): boolean =>
   new URLSearchParams(search).get('intent') === ADD_ACCOUNT_INTENT
 
 export const LoginPage = () => {
   const { t } = useTranslation('auth')
+  const { t: tCommon } = useTranslation('common')
   const { language, setLanguage } = useLocalization()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
+  const entryIntent = useConsumedIntents(LOGIN_ENTRY_INTENTS)
+  const [cancelledEntry, setCancelledEntry] = useState<number | null>(null)
+  const rawSsoIntent = entryIntent.serial === cancelledEntry ? null : entryIntent.values.sso_intent
+  const parsedIntent = rawSsoIntent === null ? null : SsoIntentSchema.safeParse(rawSsoIntent)
+  const ssoIntent = parsedIntent?.success ? parsedIntent.data : undefined
+  const intentInvalid = parsedIntent !== null && !parsedIntent.success
+  const enterpriseEntry = rawSsoIntent !== null || entryIntent.pending
+  const nativeEnterpriseEntry = enterpriseEntry && (isDesktopApp() || isReactNativeWebView())
+  const browserEntry = useEnterpriseBrowserEntry()
   const redirect = useRedirect()
   const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
+  // A program's sign-in link that sent a signed-out person here; signing in
+  // returns them to its decision rather than to the home screen.
+  const continuation = signInContinuationOf(location.state)
+  const afterSignIn = continuation ?? '/channels'
   // The API refused the session that just ended (useAdmissionRecovery.ts).
   const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
   const { signInTheme } = useTheme()
@@ -72,14 +93,16 @@ export const LoginPage = () => {
     () => hasAddAccountIntent(location.search) ? '' : LOCAL_DEMO_PASSWORD,
   )
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const showMobileSessionImport = sessionState === 'unauthenticated' && isReactNativeWebView()
+  const showMobileSessionImport = sessionState === 'unauthenticated' && !enterpriseEntry && isReactNativeWebView()
   const showWindowsSessionImport = sessionState === 'unauthenticated'
     && desktopPlatform() === 'linux'
-  // Someone already inside the desktop or mobile shell has the app.
-  const showDownloads = !isDesktopApp() && !isReactNativeWebView()
-  const launchRequested =
-    new URLSearchParams(location.search).get(SSO_LAUNCH_PARAM) === SSO_LAUNCH_VALUE
+  // Someone already inside the desktop or mobile shell has the app. That app is
+  // a store release, so it carries no beta label either: App Review reads one
+  // on the first screen as an unfinished app (guideline 2.2).
+  const insideAppShell = isDesktopApp() || isReactNativeWebView()
+  const showDownloads = !insideAppShell
 
   // The API only advertises a `local-bootstrap` provider when running in local
   // mode. Internal email/password + dev login are therefore local-only; in
@@ -92,23 +115,22 @@ export const LoginPage = () => {
   // After a refusal the provider shows its account chooser, so "sign in with a
   // different account" is one the person can actually pick.
   const beginSsoSignIn = useCallback(
-    (providerId: string): Promise<void> => addingAccount || refused
+    (providerId: string): Promise<void> => ssoIntent
+      ? startExternalSignIn(providerId, signInTheme, {
+        ssoIntent, ...(addingAccount ? { addAccount: true } : {}),
+        ...(continuation ? { returnPath: continuation } : {}),
+      })
+      : addingAccount || refused
       ? startAddAccount({ providerId, theme: signInTheme })
-      : startExternalSignIn(providerId, signInTheme),
-    [addingAccount, refused, signInTheme],
+      : startExternalSignIn(providerId, signInTheme, continuation ? { returnPath: continuation } : {}),
+    [addingAccount, continuation, refused, signInTheme, ssoIntent],
   )
 
   useEffect(() => {
-    if (sessionState === 'authenticated' && !addingAccount) {
-      redirect('/channels')
+    if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry) {
+      redirect(afterSignIn)
     }
-  }, [addingAccount, redirect, sessionState])
-
-  useEffect(() => {
-    if (launchRequested) {
-      void navigate({ pathname: location.pathname }, { replace: true })
-    }
-  }, [launchRequested, location.pathname, navigate])
+  }, [addingAccount, afterSignIn, enterpriseEntry, redirect, sessionState])
 
   // Native cancel/failure results settle this screen's submitting state; the
   // successful callback URL continues through the always-mounted external-auth
@@ -144,8 +166,8 @@ export const LoginPage = () => {
     return () => window.removeEventListener('pageshow', cancelReturnedWebSignIn)
   }, [])
 
-  if (sessionState === 'authenticated' && !addingAccount) {
-    return <Navigate to="/channels" replace />
+  if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry) {
+    return <Navigate to={afterSignIn} replace />
   }
 
   if (sessionState === 'bootstrap') {
@@ -154,13 +176,21 @@ export const LoginPage = () => {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const emailInput = event.currentTarget.elements.namedItem('email') as HTMLInputElement | null
+    const nextErrors = {
+      ...(!email.trim() ? { email: tCommon('required') }
+        : emailInput?.validity.typeMismatch ? { email: tCommon('forms.invalidEmail') } : {}),
+      ...(!password ? { password: tCommon('required') } : {}),
+    }
+    setFieldErrors(nextErrors)
+    if (Object.keys(nextErrors).length) return
     setError(null)
     setIsSubmitting(true)
 
     try {
       if (addingAccount) await addAccount({ email, password })
       else await login({ email, password })
-      void navigate('/channels', { replace: true })
+      void navigate(addingAccount ? '/channels' : afterSignIn, { replace: true })
     } catch (submitError) {
       setError(submitError instanceof ApiClientError && submitError.code === 'INVALID_CREDENTIALS'
         ? t('login.invalidCredentials') : t('login.loginFailed'))
@@ -175,7 +205,7 @@ export const LoginPage = () => {
 
     try {
       await devLogin()
-      void navigate('/channels', { replace: true })
+      void navigate(afterSignIn, { replace: true })
     } catch {
       setError(t('login.devLoginFailed'))
     } finally {
@@ -184,6 +214,7 @@ export const LoginPage = () => {
   }
 
   const handleProviderSignIn = async (providerId: string): Promise<void> => {
+    if (intentInvalid || nativeEnterpriseEntry || entryIntent.pending) return
     setError(null)
     setIsSubmitting(true)
 
@@ -203,6 +234,7 @@ export const LoginPage = () => {
     clearPendingExternalAuth()
     setError(null)
     setIsSubmitting(false)
+    setCancelledEntry(entryIntent.serial)
   }
 
   // Asked to sign in without having signed out just now: say why, and — for a
@@ -216,6 +248,7 @@ export const LoginPage = () => {
 
   const downloadCopy: AppDownloadsCopy = {
     heading: t('downloads.heading'),
+    more: t('downloads.more'),
     androidDetail: t('downloads.androidDetail'),
     comingSoon: t('downloads.comingSoon'),
     iphoneAndIpad: t('downloads.iphoneAndIpad'),
@@ -241,7 +274,7 @@ export const LoginPage = () => {
     <>
       <SignInSurface
         after={showDownloads ? <AppDownloads copy={downloadCopy} /> : null}
-        badge={t('surface.badge')}
+        badge={insideAppShell ? null : t('surface.badge')}
         // Clear the floating session-import control in the mobile WebView so it
         // never covers the last row of the column.
         columnStyle={showMobileSessionImport ? {
@@ -259,6 +292,26 @@ export const LoginPage = () => {
             src={`${getBaseUrl()}/api/brand/logo`}
           />
         )}
+        languageControl={(
+          <label className="signin-language">
+            <FontAwesomeIcon aria-hidden="true" icon={faGlobe} />
+            <select
+              aria-label={t('login.language')}
+              className="signin-language-select"
+              onChange={(event) => {
+                const next = event.target.value as Language
+                setLanguage(next)
+              }}
+              value={language}
+            >
+              {LANGUAGES.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.nativeName}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         productName="Nessie"
         reserveWindowControls={isDesktopApp()}
         showcase={<SignInShowcase
@@ -274,35 +327,32 @@ export const LoginPage = () => {
         {signedOutReason ? (
           <p className="signin-notice mb-4" role="status">{signedOutNotes[signedOutReason]}</p>
         ) : null}
-        <label className="signin-field mb-4">
-          <span>{t('login.language')}</span>
-          <select
-            aria-label={t('login.language')}
-            className="admin-input"
-            onChange={(event) => {
-              const next = event.target.value as Language
-              setLanguage(next)
-            }}
-            value={language}
-          >
-            {LANGUAGES.map((option) => (
-              <option key={option.code} value={option.code}>
-                {option.emoji} {option.nativeName}
-              </option>
-            ))}
-          </select>
-        </label>
+        {enterpriseEntry && <p className="signin-notice mb-4" role={intentInvalid ? 'alert' : 'status'}>
+          {t(intentInvalid ? 'sso.invalidLink' : nativeEnterpriseEntry ? 'sso.browserRequired' : 'sso.continue')}
+        </p>}
+        {nativeEnterpriseEntry && ssoIntent && <button className="signin-cta signin-cta-primary"
+          disabled={browserEntry.isPending} onClick={() => browserEntry.mutate(ssoIntent)} type="button">
+          {t(browserEntry.isPending ? 'sso.browserOpening' : 'sso.browserContinue')}
+        </button>}
+        {browserEntry.isError && <p className="signin-alert" role="alert">{t('sso.browserFailed')}</p>}
+        {(intentInvalid || nativeEnterpriseEntry) && <button className="signin-cta signin-cta-secondary"
+          disabled={browserEntry.isPending} onClick={cancelProviderSignIn} type="button">{t('login.cancelSignIn')}</button>}
+        {enterpriseEntry && !providersPending && !providersError && !ssoProviders.some((provider) => provider.type === 'uoa')
+          ? <p className="signin-alert" role="alert">{t('sso.providerUnavailable')}</p> : null}
         {ssoProviders.length > 0 ? (
-          ssoProviders.map((provider) => (
+          ssoProviders.filter((provider) => !intentInvalid && !nativeEnterpriseEntry
+            && (!enterpriseEntry || provider.type === 'uoa')).map((provider) => (
             <button
               className="signin-cta signin-cta-primary"
-              disabled={isSubmitting}
+              disabled={isSubmitting || entryIntent.pending || intentInvalid || nativeEnterpriseEntry}
               key={provider.providerId}
               onClick={() => void handleProviderSignIn(provider.providerId)}
               type="button"
             >
-              <FontAwesomeIcon aria-hidden="true" className="signin-cta-icon" icon={faLock} />
-              {isSubmitting ? t('login.signingIn') : provider.label}
+              {isSubmitting ? t('login.signingIn')
+                : ssoProviders.length === 1 && provider.type === 'uoa' && !enterpriseEntry && !addingAccount
+                  ? t('login.signInOrSignUp') : provider.label}
+              <FontAwesomeIcon aria-hidden="true" className="signin-cta-icon" icon={faArrowRight} />
             </button>
           ))
         ) : providersError ? (
@@ -343,12 +393,12 @@ export const LoginPage = () => {
         ) : null}
 
         <SignedInAccountsChooser
-          enabled={sessionState === 'unauthenticated'}
+          enabled={sessionState === 'unauthenticated' && !enterpriseEntry}
           // The ended sign-in's slot is kept beside the cleared bearer.
           hiddenSlot={refused ? loadStoredAccountSlot() : undefined}
         />
 
-        {showWindowsSessionImport ? (
+        {showWindowsSessionImport && !enterpriseEntry ? (
           <div className="signin-section">
             <p className="signin-note">
               {t('login.windowsSessionNote')}
@@ -360,28 +410,41 @@ export const LoginPage = () => {
           </div>
         ) : null}
 
-        {localModeEnabled ? (
-          <form className="signin-section" onSubmit={handleSubmit}>
+        {localModeEnabled && !enterpriseEntry ? (
+          <form className="signin-section" noValidate onSubmit={handleSubmit}>
             <p className="signin-section-title">{t('login.localDevelopment')}</p>
             <label className="signin-field">
               <span>{t('login.email')}</span>
               <Input
+                {...fieldErrorAria('local-login-email', fieldErrors.email)}
                 autoComplete="username"
-                onChange={(event) => setEmail(event.target.value)}
+                id="local-login-email"
+                name="email"
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  setFieldErrors((current) => ({ ...current, email: undefined }))
+                }}
                 required
                 type="email"
                 value={email}
               />
+              {renderFieldError('local-login-email', fieldErrors.email)}
             </label>
             <label className="signin-field">
               <span>{t('login.password')}</span>
               <Input
+                {...fieldErrorAria('local-login-password', fieldErrors.password)}
                 autoComplete="current-password"
-                onChange={(event) => setPassword(event.target.value)}
+                id="local-login-password"
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  setFieldErrors((current) => ({ ...current, password: undefined }))
+                }}
                 required
                 type="password"
                 value={password}
               />
+              {renderFieldError('local-login-password', fieldErrors.password)}
             </label>
             <button className="signin-cta signin-cta-primary" disabled={isSubmitting} type="submit">
               {isSubmitting ? t('login.signingIn') : t('login.signIn')}
@@ -400,7 +463,7 @@ export const LoginPage = () => {
         ) : null}
       </SignInSurface>
 
-      <LoginSessionImportButton />
+      {!enterpriseEntry ? <LoginSessionImportButton /> : null}
     </>
   )
 }

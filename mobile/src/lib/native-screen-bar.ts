@@ -37,7 +37,11 @@ export const partitionNativeScreenBarItems = (
     if (cost <= remaining) { visible.push(item); remaining -= cost }
     else overflow.push(item)
   }
-  return { visible: [...visible, ...pinned], overflow }
+  // Priority selects what fits; authored order determines reading and menu order.
+  const retained = new Set(visible)
+  const collapsed = new Set(overflow)
+  return { visible: [...items.filter((item) => retained.has(item)), ...pinned],
+    overflow: items.filter((item) => collapsed.has(item)) }
 }
 
 /** Full team labels belong only to the Channels menu page on every form factor. */

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { AgentSubAgentsTab } from '../../src/components/features/agents/page/AgentSubAgentsTab'
-import { MessageMarkdown } from '../../src/components/features/channels/MessageMarkdown'
+import { MessageMarkdown } from '../../src/components/shared/MessageMarkdown'
 import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
@@ -157,6 +157,7 @@ const client = {
   },
 } as unknown as ApiClient
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+Object.assign(window, { __specialistFixture: { snapshot: () => structuredClone(current) } })
 const initialSource = 'flowchart TD\nCTO[CTO: plan, coordinate, verify] --> Research[Documentation researcher]\n'
   + 'CTO --> PM[Project manager]\nPM --> Review[Reviewer]\nResearch --> Review'
 const Fixture = () => {

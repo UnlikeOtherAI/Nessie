@@ -1,0 +1,117 @@
+
+> @nessie/admin@0.0.0 test:e2e:clients-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin
+> node e2e/comms/menu-loading.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 1110 ms
+
+[admin]   ➜  Local:   http://localhost:5885/
+  ➜  Network: http://192.168.1.165:5885/
+  ➜  Network: http://192.168.56.1:5885/
+  ➜  Network: http://172.28.0.1:5885/
+[admin] The request id "C:\Users\ondre\Projects\Nessie\package.json" is outside of Vite serving allow list.
+[admin] 
+- C:/Users/ondre/Projects/Nessie/.worktrees/menu-b-clients
+
+Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+
+[admin] 22:09:36 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:09:36 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:09:47 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:09:48 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:09:58 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:09:58 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:10:34 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:10:34 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+Skip to content
+Channels
+Clients
+Projects
+Docs
+Admin
+Focus
+AE
+Dashboard
+INBOX
+All
+21
+21 open conversations
+Mine
+1
+1 open conversation
+Unassigned
+20
+20 open conversations
+Accounts
+Support
+2
+New conversations needing attention: 2
+Lifecycle
+Lead
+1
+1 open conversation
+Customer
+19
+19 open conversations
+NEWSLETTER
+Campaigns
+Performance
+Settings
+CONTACTS
+People
+Lead
+18
+18 customers in this stage
+Customer
+12
+12 customers in this stage
+BUSINESSES
+All
+Locations
+MAILBOXES
+All
+Alex work
+Finance inbox
+Operations inbox
+People
+Add contacts
+All lifecycle stages
+Lifecycle stage: Lead
+Lifecycle stage: Customer
+Fields
+Could not load contacts. Retry []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByRole('link', { name: 'Casey Morgan', exact: true }) to be visible
+
+    at C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin\e2e\comms\menu-loading.mjs:227:75 {
+  log: [
+    "  - waiting for getByRole('link', { name: 'Casey Morgan', exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.17.0
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 test:e2e:clients-loading: `node e2e/comms/menu-loading.mjs`
+Exit status 1

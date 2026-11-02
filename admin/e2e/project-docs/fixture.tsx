@@ -1,0 +1,167 @@
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { KnowledgePageSummarySchema } from '@nessie/schemas'
+import { createPageTools } from '@nessie/site-agent-browser'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createRoot } from 'react-dom/client'
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
+import { ProjectDocsTab } from '../../src/pages/project/ProjectDocsTab'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { useNavigationLayout } from '../../src/navigation/mobile-shell'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
+import { whenStackSettled } from '../../src/navigation/transition-state'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../../src/facades/knowledge/hooks'
+import { pageCreationContentHash } from '../../src/facades/knowledge/page-creation-recovery-state'
+import { siteAgentPageRoots } from '../../src/lib/site-agent-page'
+import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
+import '../../src/styles.css'
+
+// Real project Docs provider, Finder, editor and navigation; only API transport
+// is isolated. The paged list intentionally omits the canonical folder.
+const projectId = '70000000-0000-4000-8000-000000000001'
+const spaceId = '70000000-0000-4000-8000-000000000002'
+const params = new URLSearchParams(location.search)
+let refused = params.get('state') === 'error'
+let releaseEnsure: (() => void) | undefined
+const ensureReady = params.get('state') === 'pending'
+  ? new Promise<void>(resolve => { releaseEnsure = resolve }) : Promise.resolve()
+const space = {
+  id: spaceId, name: 'Email decisions', projectId, metadata: { projectDocuments: true },
+  canWrite: params.get('state') !== 'readonly', canManageAccess: false,
+  memberAgentIds: [], memberUserIds: [], ownerAgentId: null, visibility: 'project',
+} as unknown as KnowledgeSpaceRecord
+const pages: KnowledgePageRecord[] = []
+const reads: string[] = []
+const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
+  key: string; contentHash: string; parentPageId: string | null
+  createdRevision: number; createdVersionId: string | null
+} }>()
+const writes: { path: string; body: unknown }[] = []
+type FixturePagePatch = Partial<SavePageInput> & { version?: boolean }
+const unexpected = (path: string): never => { throw new Error(`Unexpected fixture request: ${path}`) }
+const get = async (path: string) => {
+  reads.push(path)
+  const route = path.split('?')[0]
+  const receiptPrefix = `/api/knowledge-base/spaces/${spaceId}/page-creations/`
+  if (route?.startsWith(receiptPrefix)) {
+    const receipt = receipts.get(route.slice(receiptPrefix.length))
+    if (!receipt) throw new ApiClientError('No creation receipt', 'KNOWLEDGE_CREATION_NOT_FOUND', 404)
+    return receipt
+  }
+  if (route === `/api/knowledge-base/spaces/${spaceId}/pages`) return [...pages]
+  if (route === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return pages.map(page =>
+    KnowledgePageSummarySchema.parse({ ...page, latestVersion: page.latestVersion ? {
+      ...page.latestVersion, body: null, bodyRef: null, changeComment: null,
+    } : null }))
+  if (route === `/api/knowledge-base/spaces/${spaceId}`) return space
+  if (route === '/api/knowledge-base/spaces') return []
+  if (route === '/api/projects') return [{ id: projectId, name: 'Email decisions' }]
+  if (route === '/api/agents') return []
+  if (route?.startsWith('/api/knowledge-base/pages/')) {
+    const page = pages.find((item) => route === `/api/knowledge-base/pages/${item.id}`)
+    if (page) return page
+    return []
+  }
+  if (route?.endsWith('/document-triggers')) return { reviews: [], canCreate: false }
+  return []
+}
+const client = {
+  get,
+  getPage: async (path: string) => ({ data: await get(path), meta: { total: 0, hasMore: false } }),
+  post: async (path: string, body: SavePageInput, headers?: Record<string, string>) => {
+    writes.push({ path, body })
+    if (path === `/api/knowledge-base/projects/${projectId}/documents`) {
+      await ensureReady
+      if (refused) { refused = false; throw new ApiClientError('Documents unavailable', 'FAILED', 503) }
+      return space
+    }
+    if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) {
+      const key = headers?.['Idempotency-Key']
+      if (!key) throw new Error('Document creation requires its idempotency key')
+      const existing = receipts.get(key)
+      if (existing) return existing.page
+      const page = {
+        organizationId: projectId, projectId, visibility: 'project', sensitivityTier: 'normal',
+        taskId: null, createdBy: projectId, deletedAt: null, revision: 0, childPageIds: [],
+        ...body, id: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+        spaceId, kind: body.kind ?? 'document', parentPageId: body.parentPageId ?? null,
+        status: 'draft', labels: [], metadata: null, summary: null, position: pages.length,
+        latestVersion: {
+          id: `71000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+          pageId: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+          body: body.body ?? '', versionNumber: 1, bodyRef: null, attachmentId: null,
+          sourceContentHash: null, authorType: 'user' as const, authorId: 'fixture-user',
+          changeComment: null, createdAt: '2026-10-13T12:00:00Z',
+        },
+        publishedVersion: null, publishedVersionId: null,
+        createdAt: '2026-10-13T12:00:00Z', updatedAt: '2026-10-13T12:00:00Z',
+        sourceRef: 'fixture:page', visibilityReason: 'Project readers', policyChainTrace: [],
+      } satisfies KnowledgePageRecord
+      pages.push(page)
+      receipts.set(key, { page, creation: {
+        key, contentHash: await pageCreationContentHash(body), parentPageId: page.parentPageId,
+        createdRevision: page.revision ?? 0, createdVersionId: page.latestVersion?.id ?? null,
+      } })
+      return page
+    }
+    if (path === '/api/alerts/clear') return { count: 0 }
+    return unexpected(path)
+  },
+  patch: async (path: string, body: FixturePagePatch) => {
+    writes.push({ path, body })
+    const page = pages.find(item => path === `/api/knowledge-base/pages/${item.id}`)
+    if (!page) return unexpected(path)
+    const latestVersion = page.latestVersion
+    const updated = {
+      ...page,
+      ...body,
+      revision: (page.revision ?? 0) + 1,
+      latestVersion: latestVersion ? {
+        ...latestVersion,
+        body: body.body ?? latestVersion.body,
+        versionNumber: body.version ? latestVersion.versionNumber + 1 : latestVersion.versionNumber,
+      } : null,
+    } as KnowledgePageRecord
+    pages[pages.indexOf(page)] = updated
+    return updated
+  },
+  delete: unexpected, put: unexpected,
+} as unknown as ApiClient
+activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-user', organizationId: projectId, teamId: projectId })
+let pageEpoch = crypto.randomUUID()
+const pageTools = createPageTools({ document, epoch: () => pageEpoch,
+  roots: () => siteAgentPageRoots(document), showHelp: () => false, back: () => undefined })
+Object.assign(window, { __projectDocsFixture: {
+  writes, reads, pages, spaceId, projectId, pageTools, inventoryRoots: () => siteAgentPageRoots(document),
+  settled: whenStackSettled,
+  contentAdmitted: readTeamContentContext().key !== null,
+  releaseEnsure: () => releaseEnsure?.(),
+} })
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue
+const DocsSurface = () => {
+  const current = useLocation()
+  const layout = useNavigationLayout()
+  return <main className="flex h-screen min-w-0 overflow-clip">
+    <PhoneNavigationViewport layout={layout} pathname={current.pathname}>
+      <div className="flex h-full min-h-0 flex-col"><ProjectDocsTab projectId={projectId} /></div>
+    </PhoneNavigationViewport>
+  </main>
+}
+const router = createMemoryRouter([{
+  path: '*',
+  element: <LocalBackProvider><PhoneNavigationProvider><ToastProvider>
+    <DocsSurface />
+  </ToastProvider></PhoneNavigationProvider></LocalBackProvider>,
+}], { initialEntries: [
+  `/projects/${projectId}/docs?view=${params.get('view') ?? 'columns'}&cursor=unrelated-list-page`,
+] })
+document.documentElement.dataset.theme = 'nessie'
+void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}>
+    <ApiClientProvider client={client}><RouterProvider router={router} /></ApiClientProvider>
+  </AuthSessionContext.Provider></QueryClientProvider>,
+))

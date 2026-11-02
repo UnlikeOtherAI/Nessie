@@ -1,3 +1,4 @@
+import { HumanAuthorityDeferredError } from './human-authority.js'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
@@ -183,7 +184,7 @@ export const executeStage = async (
     // re-issues the same iteration, and tool-call indexes restart at 0 on every
     // attempt, so a consumer correlating fragments must reset on this boundary
     // rather than accumulate across the run.
-    onInferenceAttempt?: (attempt: { invocationId: string }) => void
+    onInferenceAttempt?: (attempt: { invocationId: string }) => void | Promise<void>
     // Synchronous by contract: a document stream must never make the provider
     // read loop wait on Postgres. Consumers enqueue and return.
     onToolCallDelta?: (event: {
@@ -192,7 +193,7 @@ export const executeStage = async (
       invocationId: string
       text: string
       toolName: string
-    }) => void
+    }) => void | Promise<void>
     organizationId: string
     prepareMessages?: PrepareProviderMessages
     profileId?: string
@@ -275,7 +276,7 @@ export const executeStage = async (
     const providerMessages = input.prepareMessages
       ? await input.prepareMessages(messages, { supportsVision: capabilities.effectiveSnapshot.supportsVision })
       : messages
-    input.onInferenceAttempt?.({ invocationId })
+    await input.onInferenceAttempt?.({ invocationId })
     if (input.stream) {
       const source = service.stream?.({
         actorContext: input.actorContext,
@@ -314,7 +315,7 @@ export const executeStage = async (
           }
         }
         if (next.value.type === 'tool_call.delta' && next.value.text) {
-          input.onToolCallDelta?.({
+          await input.onToolCallDelta?.({
             id: next.value.id,
             index: next.value.index,
             invocationId,
@@ -405,6 +406,7 @@ export const executeStage = async (
       toolCalls,
     }
   } catch (error) {
+    if (error instanceof HumanAuthorityDeferredError) throw error
     // Convert here, where the signal is still in scope. Below this point the
     // error is re-wrapped and only its message survives, which is not enough to
     // tell a deliberate cancellation from a transient provider failure.

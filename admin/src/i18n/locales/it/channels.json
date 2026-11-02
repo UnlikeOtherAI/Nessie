@@ -88,7 +88,6 @@
     "archive": "Archivia",
     "confirmDelete": "Conferma eliminazione",
     "delete": "Elimina",
-    "save": "Salva",
     "archiveConfirm": "Vuoi davvero archiviare #{{channel}}? Il canale verrà nascosto dall’elenco. Potrai ripristinarlo in seguito.",
     "archiveTitle": "Archiviare il canale?"
   },
@@ -330,19 +329,9 @@
     "loadFailed": "Impossibile caricare questi ticket."
   },
   "files": {
-    "title": "File della conversazione",
-    "description": "I file condivisi in questa {{surface}} saranno raccolti qui, separati dalle esecuzioni e dai controlli degli agenti.",
-    "uploadBackendNext": "Caricamento file in arrivo",
-    "empty": "Ancora nessun file",
-    "emptyDescription": "Il prossimo passaggio è il caricamento degli allegati. Quando sarà disponibile, potrai cercare e gestire qui i file allegati ai messaggi e aggiunti direttamente a questa schermata.",
-    "scope": "Ambito",
-    "surface": "Schermata",
-    "conversation": "conversazione",
-    "channel": "canale",
-    "owner": "Proprietario",
-    "personalAssistantDm": "Chat diretta con l’assistente personale",
-    "currentChannel": "Canale attuale",
-    "scopeDescription": "Questa scheda è volutamente visibile in ogni canale per offrire un unico punto di gestione dei file."
+    "unavailable": "L’elenco dei file non è ancora disponibile",
+    "messageAttachments": "Puoi aprire i file dai messaggi a cui sono allegati.",
+    "openMessages": "Visualizza messaggi"
   },
   "assistantPresences": {
     "title": "Presenze degli assistenti personali",
@@ -379,9 +368,10 @@
   },
   "composer": {
     "creditCapInvalid": "Inserisci un importo di crediti non negativo con al massimo sei decimali.",
-    "inviteAgent": "{{name}} non è ancora in questo canale. Invitalo a rispondere a questo messaggio.",
+    "inviteAgent": "non è ancora in #{{channel}} e non risponderà finché non verrà aggiunto.",
     "inviting": "Invito…",
-    "inviteAndReply": "Invita e rispondi",
+    "inviteAndReply": "Aggiungi a #{{channel}} e rispondi",
+    "askAdminToAddAgent": "Chiedi a un amministratore dell’organizzazione di aggiungere {{name}} a #{{channel}}.",
     "dismiss": "Ignora",
     "mentionPersonAgent": "Menziona una persona o un agente",
     "mentionChannel": "Menziona un canale",
@@ -405,11 +395,6 @@
   },
   "child": {
     "rename": {
-      "title": "Rinomina conversazione",
-      "help": "Chiunque possa vedere questa conversazione ne vede il nome.",
-      "name": "Nome",
-      "cancel": "Annulla",
-      "save": "Salva",
       "failed": "Impossibile rinominare questa conversazione.",
       "offline": "Impossibile inviare la modifica. Controlla la connessione e riprova.",
       "headerAction": "Rinomina",
@@ -575,7 +560,28 @@
       "secretPageHelp": "Va direttamente nel campo della password su {{host}}. {{agent}} non la vede mai e non viene conservata in questa chat.",
       "secretProvided": "Fornito",
       "secretNotProvided": "Non fornito",
-      "theAgent": "L’agente"
+      "theAgent": "L’agente",
+      "customerQuestion": {
+        "title": "Risposta per un cliente",
+        "subtitle": "La condivisione autorizza l’agente a usare la tua risposta per rispondere a questo cliente senza premere di nuovo Invia.",
+        "resuming": "Risposta condivisa; l’agente del cliente riprende.",
+        "customer": "Cliente",
+        "receivedBy": "Ricevuto da",
+        "subject": "Oggetto",
+        "answer": "Risposta da condividere con questo cliente",
+        "share": "Condividi risposta",
+        "shared": "Risposta condivisa",
+        "customerMessage": "Messaggio del cliente",
+        "unavailable": "Questa domanda del cliente non è più disponibile. Controlla l’ultima domanda prima di condividere una risposta.",
+        "accessUnavailable": "L’accesso è temporaneamente indisponibile. La risposta non è stata condivisa. Riprova.",
+        "delivery": {
+          "resuming": "Risposta condivisa; l’agente del cliente riprende.",
+          "sent": "Risposta inviata a questo cliente.",
+          "access_required": "La risposta si è fermata perché non è stato possibile confermare l’accesso. Chiedi a un gestore dell’account di verificarlo; la tua risposta condivisa è salvata.",
+          "review_required": "La risposta richiede una verifica. Chiedi a un gestore dell’account di verificarla nell’attività del cliente.",
+          "stopped": "La risposta non è stata inviata. Chiedi a un gestore dell’account di controllare l’attività del cliente; la tua risposta condivisa è salvata."
+        }
+      }
     },
     "documentTarget": {
       "aria": "Cambia dove viene salvato il documento",
@@ -684,10 +690,6 @@
     "saving": "Salvataggio…",
     "saveSecretError": "Impossibile salvare questo segreto.",
     "approvalGate": {
-      "approveAction": "Approva azione",
-      "rejectAction": "Rifiuta azione",
-      "approveTitle": "Approvare questa azione?",
-      "rejectTitle": "Rifiutare questa azione?",
       "pageWaiting": "Una pagina attende la pubblicazione.",
       "todoWaiting": "Un modello di attività attende l’approvazione.",
       "agentWaiting": "L’agente è in attesa di poter eseguire {{tool}}.",
@@ -708,9 +710,7 @@
       "loadingFullEmail": "Caricamento dell’email completa…",
       "emailUnavailable": "L’email completa non è più disponibile e non può essere approvata.",
       "approvalUnavailable": "Dettagli di approvazione non più disponibili.",
-      "decision": "Decisione di approvazione",
       "approve": "Approva",
-      "reject": "Rifiuta",
       "stopEmailAsking": "Non chiedere prima di inviare email",
       "durationAria": "Per quanto non chiedere",
       "saveRuleError": "Impossibile salvare la regola",
@@ -718,10 +718,7 @@
       "alwaysApproved": "Approvato — non chiederò più",
       "alwaysApprove": "Approva e non chiedere più",
       "gmailRuleDescription": "Aggiunge una regola ad Account collegati: l’agente può inviare da questo account Gmail senza conferma. Non vale per pianificazioni o automazioni.",
-      "approveResume": "L’agente può riprendere e riprovare esattamente l’azione proposta.",
-      "rejectEnd": "Termina l’esecuzione in attesa; l’agente non eseguirà questa azione.",
       "cancel": "Annulla",
-      "resolving": "Risoluzione…",
       "statusPending": "In attesa",
       "statusApproved": "Approvata",
       "statusRejected": "Rifiutata",
@@ -735,7 +732,8 @@
       "screenshotLoading": "Caricamento dello screenshot…",
       "screenshotUnavailable": "Screenshot non disponibile. Il commento non può essere approvato.",
       "ticketDraftLoading": "Caricamento del commento esatto…",
-      "ticketDraftUnavailable": "Questa bozza non è disponibile o l’accesso al lavoro è terminato. Prepara una nuova bozza."
+      "ticketDraftUnavailable": "Questa bozza non è disponibile o l’accesso al lavoro è terminato. Prepara una nuova bozza.",
+      "send": "Invia"
     },
     "documentStream": {
       "errBudget": "Il processo ha raggiunto il limite prima di salvare il documento.",
@@ -901,6 +899,9 @@
     },
     "sendError": "Impossibile inviare questo messaggio. Riprova.",
     "inviteAgentError": "Impossibile invitare questo agente. Riprova.",
+    "inviteAgentPolicyDenied": "I criteri di Nessie non consentono di aggiungere questo agente al canale.",
+    "inviteAgentSystemChannel": "Gli agenti non possono essere aggiunti alle conversazioni di sistema.",
+    "inviteAgentUnavailable": "Questo agente non è più disponibile nel team selezionato.",
     "integrationStatus": {
       "integration": "Integrazione",
       "idle": "Inattivo",
@@ -1047,11 +1048,6 @@
     "alreadyInConversation": "Le persone già presenti nella conversazione non vengono mostrate.",
     "noPeopleAvailable": "Non ci sono persone da aggiungere.",
     "responsesPermission": "Solo i membri del canale, il proprietario o gli amministratori dell’organizzazione possono cambiare il comportamento degli agenti.",
-    "decisionsChanged": "Queste decisioni sono cambiate durante la modifica. Carica la versione più recente prima di salvare.",
-    "loadLatest": "Carica le decisioni più recenti",
-    "saved": "Salvato.",
-    "saving": "Salvataggio…",
-    "save": "Salva",
     "name": "Nome",
     "topic": "Argomento",
     "channelAbout": "Di cosa parla questo canale?",
@@ -1099,6 +1095,9 @@
     "agentChangeFailed": "Non è stato possibile modificare gli agenti.",
     "add": "Aggiungi",
     "addAgentToChannel": "Aggiungi {{name}} al canale",
+    "agentBindingDifferentTeam": "Questo agente appartiene a un altro team. Scegli un agente del team di questo canale.",
+    "agentBindingPrivate": "Gli agenti privati non possono lavorare nei canali condivisi. Imposta la visibilità dell’agente su Team prima di aggiungerlo.",
+    "agentBindingReadOnly": "Gli agenti non possono lavorare in un canale di sola lettura. Consenti ai membri di pubblicare prima di aggiungere un agente.",
     "removeAgentFromChannel": "Rimuovi {{name}} dal canale",
     "decisionsSaveFailed": "Non è stato possibile salvare le decisioni.",
     "channelChangeFailed": "Non è stato possibile modificare il canale.",
@@ -1127,15 +1126,16 @@
     "visibility": {
       "public": "Pubblico",
       "publicDescription": "Tutti nell’organizzazione possono trovare il canale e parteciparvi.",
-      "publicConsequence": "Dopo il salvataggio, tutti nell’organizzazione potranno trovare il canale e parteciparvi.",
+      "publicConsequence": "Scegliere Pubblico vale subito: tutti nell’organizzazione potranno trovare il canale e parteciparvi.",
       "protected": "Protetto",
       "protectedDescription": "Solo i membri possono leggerlo. Tutti gli altri devono essere aggiunti.",
-      "protectedConsequence": "Dopo il salvataggio, chi è fuori dal canale non potrà più trovarlo. Terminerà anche l’accesso dei computer concesso qui dalle automazioni dei ticket."
+      "protectedConsequence": "Scegliere Protetto vale subito: chi è fuori dal canale non potrà più trovarlo e termina l’accesso dei computer concesso qui dalle automazioni dei ticket."
     },
     "peopleCount": "{{count}} persone",
     "peopleCount_few": "{{count}} persone",
     "agentCount": "{{count}} agenti",
-    "agentCount_few": "{{count}} agenti"
+    "agentCount_few": "{{count}} agenti",
+    "nameRequired": "Un canale ha bisogno di un nome. Fino ad allora mantiene quello precedente."
   },
   "reminders": {
     "title": "Promemoria di controllo",
@@ -1193,7 +1193,11 @@
     "local_generation_deadline": "Il modello locale sul computer non ha completato questa richiesta entro il tempo previsto. Prova una richiesta più breve o riduci lo sforzo di questo agente.",
     "work_idle": "{{agent}} ha smesso di aspettare: {{subject}} non ha dato segni di vita.",
     "work_idle_one": "{{agent}} ha smesso di aspettare: {{subject}} non ha dato segni di vita per {{count}} minuto.",
-    "work_idle_other": "{{agent}} ha smesso di aspettare: {{subject}} non ha dato segni di vita per {{count}} minuti."
+    "work_idle_other": "{{agent}} ha smesso di aspettare: {{subject}} non ha dato segni di vita per {{count}} minuti.",
+    "skill_unavailable": "Una competenza richiesta non è disponibile o è stata ritirata. Correggi la selezione nella scheda Competenze di questo agente e riprova.",
+    "skill_context_limit": "Le competenze sempre caricate superano il limite di contesto di questa attività. Selezionane meno nella scheda Competenze di questo agente e riprova.",
+    "skill_parent_policy": "Questo agente delegato richiede una competenza non consentita dall’esecuzione principale. Controlla le selezioni di entrambi gli agenti prima di riprovare.",
+    "local_source_permission": "La richiesta include fonti che il computer non è autorizzato a ricevere. Verifica i permessi delle fonti o usa un computer autorizzato. Nessuna richiesta è stata inviata al modello locale."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Mi sono fermato qui perché questa esecuzione ha raggiunto {{limit}}. La risposta precedente potrebbe essere incompleta. {{continuation}}",
@@ -1217,6 +1221,8 @@
     "cancelPartial": "⚠️ Questa esecuzione è stata annullata. La risposta precedente potrebbe essere incompleta. Invia un nuovo messaggio per continuare.",
     "cancelEmpty": "⚠️ Questa esecuzione è stata annullata prima di produrre una risposta. Invia un nuovo messaggio per riprovare.",
     "approvalTool": "⚠️ Ho bisogno dell’approvazione prima di poter eseguire {{toolName}}.",
+    "approvalEmail": "L’email è pronta per la revisione. Scegli Invia o Annulla.",
+    "emailExpired": "La revisione dell’email è scaduta. Nessun messaggio è stato inviato.",
     "approvalReview": "La revisione automatica ha richiesto l’approvazione prima di eseguire {{toolName}}: {{reason}}",
     "approvalTicket": "Ho bisogno della tua approvazione prima di pubblicare questo commento e i suoi screenshot.",
     "access": "In attesa dell’accesso a {{resourceRef}} prima di eseguire {{operation}}. L’attività conserva questo passaggio incompleto e riprenderà solo dopo la verifica dell’autorizzazione attuale.",
@@ -1230,28 +1236,15 @@
     "seesAfterFinish": "{{agent}} lo vedrà quando avrà finito",
     "composer": {
       "afterFinish": "Scrivi a {{agent}} — lo vedrà quando avrà finito",
-      "inThread": "{{agent}} sta rispondendo in un thread. Rispondi lì per cambiare ciò che sta facendo",
-      "openThread": "Rispondi nel thread di {{agent}}",
-      "thought": "Guida {{agent}} — lo leggerà al prossimo passo"
-    },
-    "reply": {
-      "message": "Scrivi a {{agent}}",
-      "thread": "Rispondi nel thread di {{agent}}"
+      "inThread": "{{agent}} sta rispondendo in un thread",
+      "openThread": "Apri thread",
+      "thought": "Scrivi a {{agent}}"
     },
     "thought": {
-      "audience": "Chiunque possa aprire il ragionamento di {{agent}} può leggerlo",
-      "finished": "{{agent}} ha finito prima di leggerlo",
       "jump": "Vai al messaggio",
-      "noFiles": "Il ragionamento accetta solo testo. Invia i file nella chat.",
-      "notSteerable": "Il lavoro di {{agent}} è terminato; invialo invece nella chat",
-      "paused": "Il lavoro di {{agent}} è stato messo in pausa prima che lo leggesse",
-      "sendToChat": "Invia nella chat",
-      "sendToChatFailed": "Impossibile inviarlo nella chat.",
-      "sendingToChat": "Invio in corso…",
-      "sentToChat": "Inviato nella chat",
       "agentAuthor": "Agente",
-      "stopped": "Il lavoro di {{agent}} è stato fermato prima che lo leggesse",
-      "suspended": "{{agent}} è in attesa di un’approvazione e non l’ha letto"
+      "note": "{{agent}} lo leggerà al prossimo passo · resta nel suo ragionamento",
+      "notRead": "{{agent}} non l’ha letto"
     }
   }
 }

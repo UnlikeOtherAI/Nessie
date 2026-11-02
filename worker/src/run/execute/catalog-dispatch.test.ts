@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { decodeProviderToolArguments } from '@nessie/schemas'
 import test from 'node:test'
 import { ToolCatalog } from '@nessie/runtime'
 import { createCatalogDispatch } from './catalog-dispatch.js'
@@ -125,4 +126,16 @@ test('a local host\'s relayed malformed arguments are answered as a correctable 
   assert.deepEqual(counts(), { authorized: 0, executed: 0 })
   const ok = await dispatch.executeTool('example_change', { value: 'x' }, 'direct-call-2')
   assert.equal(ok.success, true)
+})
+
+test('valid non-object Responses arguments use the same corrective tool gate without executing a tool', async () => {
+  const { catalog, dispatch, counts } = diagnosticsHarness()
+  catalog.execute({ action: 'load', operationIds: ['example_change'] })
+  for (const raw of ['[1]', 'null', '1', '"string"']) {
+    const failure = await dispatch.executeTool('example_change', decodeProviderToolArguments(raw), 'call')
+    assert.equal(failure.success, false)
+    assert.ok('correctable' in failure && failure.correctable)
+    assert.match(failure.output, /were not a JSON object/)
+  }
+  assert.deepEqual(counts(), { authorized: 0, executed: 0 })
 })

@@ -109,13 +109,12 @@ const rejectReuse = async (
 }
 
 /**
- * Follow and cryptographically verify a deterministic replacement chain.
- * Accepted predecessor replay protects the live descendant for another grace
- * interval, so a concurrently submitted current cookie returns that same value
- * regardless of request or HTTP-response ordering.
+ * Read and cryptographically verify a deterministic replacement chain using
+ * the ordinary refresh reuse guard. This read grants no session and mutates
+ * nothing; consumption must recheck under the family lock before publishing.
  */
-export const resolveReplayDescendant = async (
-  tx: RefreshFamilyStore,
+export const readReplayDescendant = async (
+  tx: Pick<Prisma.TransactionClient, 'refreshToken'>,
   input: {
     authSecret: string
     now: Date
@@ -128,7 +127,7 @@ export const resolveReplayDescendant = async (
     !root.revokedAt
     || now.getTime() - root.revokedAt.getTime() > REFRESH_TOKEN_REPLAY_GRACE_MS
   ) {
-    return rejectReuse(tx, root.familyId, now)
+    return { ok: false, reason: 'reuse' }
   }
 
   let current = root
@@ -142,7 +141,7 @@ export const resolveReplayDescendant = async (
       || !current.replacedById
       || seen.has(current.replacedById)
     ) {
-      return rejectReuse(tx, root.familyId, now)
+      return { ok: false, reason: 'reuse' }
     }
     depth += 1
 
@@ -156,7 +155,7 @@ export const resolveReplayDescendant = async (
       || successor.tokenHash !== hashRefreshToken(successorRawToken)
       || !sameRotationFamily(root, successor)
     ) {
-      return rejectReuse(tx, root.familyId, now)
+      return { ok: false, reason: 'reuse' }
     }
 
     seen.add(successor.id)
@@ -165,12 +164,27 @@ export const resolveReplayDescendant = async (
   }
 
   if (current.replacedById) {
-    return rejectReuse(tx, root.familyId, now)
+    return { ok: false, reason: 'reuse' }
   }
   if (current.expiresAt.getTime() <= now.getTime()) {
-    await revokeRefreshFamilyRows(tx, current.familyId, now)
     return { ok: false, reason: 'expired' }
   }
+
+  return { ok: true, rawToken: currentRawToken, record: current }
+}
+
+/** Caller holds the family lock; ordinary refresh retains its revoke/protect effects. */
+export const resolveReplayDescendant = async (
+  tx: RefreshFamilyStore,
+  input: Parameters<typeof readReplayDescendant>[1],
+): Promise<ReplayResolution> => {
+  const result = await readReplayDescendant(tx, input)
+  if (!result.ok) {
+    await revokeRefreshFamilyRows(tx, input.root.familyId, input.now)
+    return result
+  }
+  const { record: current, rawToken } = result
+  const { now, root } = input
 
   const replayProtectedUntil = new Date(
     now.getTime() + REFRESH_TOKEN_REPLAY_GRACE_MS,
@@ -189,7 +203,7 @@ export const resolveReplayDescendant = async (
 
   return {
     ok: true,
-    rawToken: currentRawToken,
+    rawToken,
     record: { ...current, replayProtectedUntil },
   }
 }

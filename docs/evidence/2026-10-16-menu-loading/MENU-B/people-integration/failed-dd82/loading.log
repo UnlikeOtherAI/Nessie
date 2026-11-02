@@ -1,0 +1,57 @@
+
+> @nessie/admin@0.0.0 test:e2e:clients-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin
+> node e2e/comms/menu-loading.mjs
+
+Something went wrong
+
+This screen couldn't be shown. Reload to try again.
+
+Back to channels
+Reload [
+  '%o\n' +
+    '\n' +
+    '%s\n' +
+    '\n' +
+    '%s\n' +
+    ' ReferenceError: tComms is not defined\n' +
+    '    at CommsContactsPage (http://127.0.0.1:5885/src/pages/comms/CommsContactsPage.tsx:466:27)\n' +
+    '    at Object.react_stack_bottom_frame (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:18509:20)\n' +
+    '    at renderWithHooks (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:5654:24)\n' +
+    '    at updateFunctionComponent (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:7475:21)\n' +
+    '    at beginWork (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:8484:199)\n' +
+    '    at runWithFiberInDEV (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:997:72)\n' +
+    '    at performUnitOfWork (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:12561:98)\n' +
+    '    at workLoopSync (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:12424:43)\n' +
+    '    at renderRootSync (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:12408:13)\n' +
+    '    at performWorkOnRoot (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:11827:37) The above error occurred in the <CommsContactsPage> component. React will try to recreate this component tree from scratch using the error boundary you provided, RenderErrorBoundary.',
+  'React Router caught the following error during render ReferenceError: tComms is not defined\n' +
+    '    at CommsContactsPage (http://127.0.0.1:5885/src/pages/comms/CommsContactsPage.tsx:466:27)\n' +
+    '    at Object.react_stack_bottom_frame (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:18509:20)\n' +
+    '    at renderWithHooks (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:5654:24)\n' +
+    '    at updateFunctionComponent (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:7475:21)\n' +
+    '    at beginWork (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:8484:199)\n' +
+    '    at runWithFiberInDEV (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:997:72)\n' +
+    '    at performUnitOfWork (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:12561:98)\n' +
+    '    at workLoopSync (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:12424:43)\n' +
+    '    at renderRootSync (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:12408:13)\n' +
+    '    at performWorkOnRoot (http://127.0.0.1:5885/node_modules/.vite/deps/react-dom_client.js?v=ca12ca1b:11827:37)'
+]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByRole('link', { name: 'Casey Morgan', exact: true }) to be visible
+
+    at C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin\e2e\comms\menu-loading.mjs:225:75 {
+  log: [
+    "  - waiting for getByRole('link', { name: 'Casey Morgan', exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.17.0
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 test:e2e:clients-loading: `node e2e/comms/menu-loading.mjs`
+Exit status 1

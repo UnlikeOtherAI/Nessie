@@ -60,7 +60,7 @@ export const loadVisibleDeepWaterRun = async (
     run.threadId === null
       ? Promise.resolve(null)
       : findThreadForUser(
-        prisma, run.threadId, input.userId, input.organizationId, input.teamId,
+        prisma, run.threadId, input.userId, input.organizationId, input.teamId, input.uoaIdentity,
       ),
     loadDeepWaterOriginDestination(prisma, { organizationId: input.organizationId, threadId: run.threadId }),
   ])

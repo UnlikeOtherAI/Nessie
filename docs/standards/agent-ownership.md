@@ -11,15 +11,16 @@ file is the rule**.
   lifecycle come from UOA live on every read. There is deliberately **no human
   reporting edge**: UOA's roster carries no manager field, and an edge that
   decided authority would be the second org hierarchy the SSO invariant forbids
-  whatever table it sat in. Tenancy is enforced in the database — a composite FK
-  `(organization_id, owner_user_id) → organization_members`, because
-  `spawn_subtask` writes agents outside the `createAgentRecord` chokepoint, with
-  `ON DELETE NO ACTION` since on a composite key `SET NULL` blanks *every*
-  referencing column including `organization_id`; a CHECK keeps ownership off
-  system-managed and org-less agents (the PA is one org-singleton row serving
-  everyone). The FK proves the membership row *exists*, never that it is live:
-  deactivated rows are retained deliberately, so **every read re-derives
-  `deactivatedAt: null`**. One predicate, `buildVisibleAgentWhere`, is shared by
+  whatever table it sat in. Tenancy is enforced at the admission boundary for
+  UOA-bound organisations: the owner is a stable principal, and the selected
+  team's current UOA membership is checked without persisting a local copy.
+  Local organisations retain a database guard requiring an owner membership
+  row in the same organisation, including writes outside `createAgentRecord`
+  such as `spawn_subtask`; removing that row while an agent refers to it is
+  refused. A CHECK keeps ownership off system-managed and org-less agents (the
+  PA is one org-singleton row serving everyone). Local deactivated rows are
+  retained, so **every read re-derives `deactivatedAt: null`**. One predicate,
+  `buildVisibleAgentWhere`, is shared by
   `listAgentsForUser`, `isAgentVisibleToUser`, and every access rule that derives
   a human audience from an agent, so list, detail, and derived access cannot
   disagree. It takes the selected team as a required `teamId` and checks it
@@ -91,7 +92,12 @@ file is the rule**.
   `updateAgentAvatar`, the mailbox writers, the local-model prepare route) —
   so another team's agent answers as a missing one, to an admin and its
   steward alike
-  ([team model](team-model.md#the-team-is-the-data-boundary)). A **private** agent is its live owner's
+  ([team model](team-model.md#the-team-is-the-data-boundary)). When the live
+  UOA check behind that predicate cannot answer (transport failure, 5xx, 408,
+  429, config fetch failure), it throws `AgentAccessUnavailableError` and the
+  route answers 503 `UOA_AUTHORIZATION_UNAVAILABLE`, never 404: the agent list
+  needs no live read, so a "not found" for an agent it still lists made the
+  admin's read cache revoke the whole agent family. A **private** agent is its live owner's
   alone (an org owner *or admin* cannot see it, so cannot edit it); a
   **person-owned** team agent takes its live owner plus organisation owners
   **and admins** (without that override a deactivated steward leaves an agent
@@ -169,3 +175,6 @@ file is the rule**.
 read access to the Documents home, within the selected team. Visibility alone
 is not authority to publish. Installing creates a new agent owned by the
 installer; ownership and authority of the source never travel.
+
+Agent rename, creation and cloning notifications and the admin's targeted
+one-agent cache update follow [live directory rows](live-directory.md).

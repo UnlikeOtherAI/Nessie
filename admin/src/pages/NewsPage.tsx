@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { useLocation } from 'react-router-dom'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { Dialog } from '../components/shared/Dialog'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { NewsContent } from '../components/features/announcements/NewsContent'
@@ -13,7 +14,7 @@ export const NewsPage = () => {
   const layout = useNavigationLayout()
   const navigation = usePhoneNavigation()
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const state = location.state
   const returnTo = state && typeof state === 'object' && 'returnTo' in state
     && typeof state.returnTo === 'string' ? state.returnTo : null

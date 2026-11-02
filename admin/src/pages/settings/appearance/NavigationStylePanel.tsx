@@ -13,7 +13,7 @@ import { isNavigationStyle } from '../../../lib/navigation-style'
  *
  * The first card on the page, above the colours: how the app is laid out is
  * the choice everything else on this page is dressed over
- * (docs/plans/2026-09-29-navigation-style-preference.md).
+ * (docs/done/2026-09-29-navigation-style-preference.md).
  */
 export const NavigationStylePanel = () => {
   const { t } = useTranslation('settings')

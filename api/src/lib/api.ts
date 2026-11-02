@@ -46,3 +46,10 @@ export const parseInput = <T>(
 
   return null
 }
+
+/** Invalid server output is a server fault, never a caller-input refusal. */
+export const parseOutput = <T>(schema: ZodType<T, ZodTypeDef, unknown>, payload: unknown): T => {
+  const parsed = schema.safeParse(payload)
+  if (!parsed.success) throw new Error('Invalid server response', { cause: parsed.error })
+  return parsed.data
+}

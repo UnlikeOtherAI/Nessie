@@ -157,6 +157,30 @@ test('adding an account never doubles as a team-switch reauthorization', async (
   }
 })
 
+test('account selection on retry preserves the exact team-recovery discriminant', async () => {
+  const requested: URL[] = []
+  await withMockFetch((async (input: RequestInfo | URL) => {
+    requested.push(new URL(String(input)))
+    return Response.json({ data: { authorizeUrl: 'https://idp.example.com/auth' } })
+  }) as typeof fetch, async () => {
+    const storage = memoryStorage()
+    const targetTeam = { organizationId: 'uoa-org-1', teamId: 'uoa-team-9' }
+    const input = { ...beginInput(storage), targetTeam, organizationId: targetTeam.organizationId,
+      teamHint: targetTeam.teamId, returnPath: '/projects/source' }
+    await beginExternalAuth(input)
+    assert.equal(requested[0].searchParams.has('prompt'), false, 'healthy first entry keeps its direct provider path')
+    clearPendingExternalAuthMatching(storage, readPendingExternalAuth(storage)!.state)
+    await beginExternalAuth({ ...input, selectAccount: true })
+    assert.equal(requested[1].searchParams.get('prompt'), 'select_account')
+    assert.equal(requested[1].searchParams.get('teamHint'), targetTeam.teamId)
+    assert.equal(requested[1].searchParams.get('organizationId'), targetTeam.organizationId)
+    const pending = readPendingExternalAuth(storage)
+    assert.deepEqual(pending?.targetTeam, targetTeam)
+    assert.equal(pending?.addAccount, undefined, 'the account chooser cannot turn recovery into account creation')
+    assert.equal(pending?.returnPath, '/projects/source')
+  })
+})
+
 test('an authorize request failure clears only the intent it launched', async () => {
   const storage = memoryStorage()
   await withMockFetch(
@@ -300,4 +324,44 @@ test('completed callback replay cache discards malformed data without touching p
   const cache = createCompletedExternalAuthCallbackCache(storage)
   assert.equal(cache.has('valid'), false)
   assert.deepEqual(readPendingExternalAuth(storage), pending)
+})
+
+test('organization-scoped sign-in binds the exact organization to authorize and pending exchange', async () => {
+  const requested: string[] = []
+  await withMockFetch(async (url) => {
+    requested.push(String(url))
+    return Response.json({ data: { authorizeUrl: 'https://idp.example.com/auth' } })
+  }, async () => {
+    const storage = memoryStorage()
+    await beginExternalAuth({ ...beginInput(storage), organizationId: 'org-acme' })
+    assert.equal(new URL(requested[0]!).searchParams.get('organizationId'), 'org-acme')
+    assert.equal(readPendingExternalAuth(storage)?.organizationId, 'org-acme')
+    for (const organizationId of ['', 'other/org', 'x'.repeat(257)]) {
+      await assert.rejects(beginExternalAuth({ ...beginInput(memoryStorage()), organizationId }))
+    }
+  })
+})
+
+
+test('launch source is bounded local state and never sent to the authorize endpoint', async () => {
+  const storage = memoryStorage()
+  const requests: URL[] = []
+  await withMockFetch(async input => {
+    requests.push(new URL(String(input)))
+    return Response.json({ data: { authorizeUrl: 'https://idp.example.com/auth' } })
+  }, async () => {
+    await beginExternalAuth({ ...beginInput(storage), sourceUserId: 'account-a',
+      targetTeam: { organizationId: 'org', teamId: 'team' } })
+    assert.equal(readPendingExternalAuth(storage)?.sourceUserId, 'account-a')
+    assert.equal(requests[0].searchParams.has('sourceUserId'), false)
+    for (const sourceUserId of ['', 'x'.repeat(257), 'account\\evil']) {
+      await assert.rejects(beginExternalAuth({ ...beginInput(memoryStorage()), sourceUserId,
+        targetTeam: { organizationId: 'org', teamId: 'team' } }), /bounded account/)
+    }
+    await assert.rejects(beginExternalAuth({ ...beginInput(memoryStorage()), sourceUserId: 'account-a' }), /bounded account/)
+    const pending = readPendingExternalAuth(storage)
+    assert.ok(pending)
+    storage.entries.set('nessie.pendingExternalAuth', JSON.stringify({ ...pending, sourceUserId: 42 }))
+    assert.equal(readPendingExternalAuth(storage), null)
+  })
 })

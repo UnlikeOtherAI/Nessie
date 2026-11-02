@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHubSpotPersonalKeyResolver } from '../src/services/comms/hubspot-personal-key.js'
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
-import { HubSpotHttpError } from '../src/services/comms/hubspot-request.js'
+import { CustomerProviderError } from '@nessie/team-admin'
+import { HubSpotHttpError } from '@nessie/team-admin'
 
 const payload = (expiresAtMillis = 3_600_000) => ({
   hubId: 49235508,

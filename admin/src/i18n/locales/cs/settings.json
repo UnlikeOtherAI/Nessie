@@ -23,6 +23,31 @@
     "autoRedirect": "Automatické přesměrování",
     "detailsGroup": "Podrobnosti účtu"
   },
+  "telephone": {
+    "title": "Telefonní číslo",
+    "number": "Číslo",
+    "numberRequired": "Zadejte telefonní číslo.",
+    "numberInvalid": "Zadejte platné mezinárodní číslo s předvolbou.",
+    "verified": "Ověřeno",
+    "pending": "Čeká na ověření",
+    "pendingHint": "Dosavadní ověřené číslo zůstane aktivní, dokud nové neověříte.",
+    "change": "Změnit číslo",
+    "add": "Přidat číslo",
+    "save": "Uložit číslo",
+    "colleagueVisibility": "Viditelné pro kolegy",
+    "verification": "Ověření",
+    "verifyButton": "Ověřit moje číslo",
+    "noSender": "K ověření je potřeba týmové číslo pro SMS ve stejné zemi.",
+    "code": "Šestimístný kód",
+    "codeInvalid": "Zadejte šestimístný ověřovací kód.",
+    "confirm": "Potvrdit kód",
+    "loadFailed": "Telefonní číslo se nepodařilo načíst.",
+    "saveFailed": "Číslo se nepodařilo uložit. Zkuste to znovu.",
+    "sendFailed": "Nepodařilo se poslat ověřovací kód. Zkuste to znovu.",
+    "visibilityFailed": "Nepodařilo se změnit viditelnost čísla. Zkuste to znovu.",
+    "removeFailed": "Číslo se nepodařilo odebrat. Zkuste to znovu.",
+    "codeRejected": "Kód se nepodařilo ověřit. Zkontrolujte ho nebo si vyžádejte nový."
+  },
   "avatar": {
     "saveFailed": "Fotku se nepodařilo uložit",
     "removeFailed": "Fotku se nepodařilo odebrat",
@@ -263,6 +288,7 @@
     "planDescription": "Stav se v nastavený čas zapne sám.",
     "timezone": "Časové pásmo",
     "chooseDays": "Vyberte alespoň jeden den.",
+    "dateRequired": "Vyplňte toto datum.",
     "partialScheduleFailure": "Přidáno {{created}} z {{total}} dnů. Zbytek se nepodařilo uložit: {{error}}",
     "removePlan": "Odebrat plán",
     "description": "Co právě děláte, zobrazené vedle vašeho jména. Každý stav může mít plán, který jej automaticky zapne, a pravidla kontaktů určující, kdo se vám dovolá.",
@@ -284,6 +310,7 @@
     "icon": "Ikona",
     "newStatusIcon": "Ikona nového stavu",
     "label": "Název",
+    "labelRequired": "Zadejte název stavu.",
     "labelPlaceholder": "např. Soustředím se",
     "adding": "Přidávání…",
     "addStatus": "Přidat stav",
@@ -340,7 +367,6 @@
     "responseAgentDescription": "Používat tyto pokyny, když vás někdo kontaktuje v tomto stavu.",
     "agentInstructions": "Pokyny agenta",
     "agentInstructionsPlaceholder": "Pokyny agenta",
-    "saveStatus": "Uložit stav",
     "deleteConfirmation": "Tím se smažou také jeho plány a pravidla kontaktů.",
     "deleteConfirmationTitle": "Smazat „{{label}}“?",
     "deleteSchedulesConfirmation": "Tím se také odstraní jeho rozvrhy."
@@ -352,14 +378,12 @@
     "teams": "Týmy",
     "name": "Název",
     "teamName": "Název týmu",
-    "renameHelp": "Tento název patří vašemu týmu v UnlikeOtherAI. Uložením jej přejmenujete tam a změna se projeví i v ostatních produktech UnlikeOtherAI.",
+    "renameHelp": "Tento název patří vašemu týmu v UnlikeOtherAI. Změnou zde jej přejmenujete i tam a změna se projeví i v ostatních produktech UnlikeOtherAI.",
     "renameInactiveHelp": "Tento název patří vašemu týmu v UnlikeOtherAI a změnit jej můžete pouze přímo v tomto týmu. Přepněte na něj a přejmenujte ho.",
-    "addressHelp": "Toto je adresa vašeho týmu. Změníte-li ji, změní se webová adresa týmu a stará přestane fungovat — {{slug}}.{{domain}}.",
+    "addressHelp": "Toto je adresa vašeho týmu. Změníte-li ji, změní se webová adresa týmu a stará přestane fungovat — {{domain}}/{{slug}}.",
     "address": "Adresa týmu",
     "addressPlaceholder": "adresa-tymu",
     "saveFailed": "Tým se nepodařilo uložit.",
-    "saved": "Tým byl uložen.",
-    "save": "Uložit",
     "avatarTypeError": "Vyberte obrázek PNG, JPEG nebo WebP.",
     "avatarSizeError": "Obrázek musí mít méně než 1 MB.",
     "avatarUpdated": "Avatar týmu byl aktualizován.",
@@ -411,7 +435,11 @@
       "mailboxesConnected": "Připojeno {{count}} schránky",
       "lockedKeys": "{{count}} klíče uzamčené na vyšší úrovni",
       "ownKeys": "{{count}} klíče dostupné pro tento tým"
-    }
+    },
+    "inOrganization": "týmu v organizaci {{organization}}",
+    "inOrganizationTitle": "Tým v organizaci {{organization}}",
+    "addressChange": "{{current}} přestane fungovat a tým bude dostupný na {{next}}.",
+    "changeAddress": "Změnit adresu"
   },
   "organization": {
     "settingsSections": "Sekce nastavení organizace",
@@ -419,10 +447,8 @@
     "organisation": "Organizace",
     "name": "Název",
     "organisationName": "Název organizace",
-    "managedNameHelp": "Tento název patří organizaci UnlikeOtherAI. Uložením jej přejmenujete tam; změna se projeví na přihlašovací stránce i v ostatních produktech UnlikeOtherAI.",
+    "managedNameHelp": "Tento název patří organizaci UnlikeOtherAI. Změnou zde jej přejmenujete i tam; změna se projeví na přihlašovací stránce i v ostatních produktech UnlikeOtherAI.",
     "nameSaveFailed": "Název organizace se nepodařilo uložit.",
-    "nameSaved": "Název organizace byl uložen.",
-    "saveName": "Uložit název",
     "logo": "Logo",
     "logoSaved": "Logo bylo uloženo.",
     "logoSaveFailed": "Logo se nepodařilo uložit",
@@ -436,14 +462,11 @@
     "logoCropDescription": "Přetažením obrázek přemístěte, posouváním nebo posuvníkem přibližte. Ohraničená oblast bude logem.",
     "saveLogo": "Uložit logo",
     "editLogo": "Upravit logo",
-    "themeSaved": "Motiv byl uložen. Nyní je výchozí pro všechny v organizaci {{organization}}, kteří si nevybrali vlastní.",
     "themeSaveFailed": "Motiv se nepodařilo uložit.",
-    "themeRemoved": "Motiv byl odebrán.",
     "themeRemoveFailed": "Motiv se nepodařilo odebrat.",
-    "saveTheme": "Uložit motiv",
     "removeTheme": "Odebrat motiv",
     "themeDescription": "Vlastní barvy organizace {{organization}} jsou dostupné všem jako motiv a použijí se jako výchozí, pokud si někdo nevybere jiný. Stále lze zvolit libovolný motiv včetně vysokého kontrastu.",
-    "noTheme": "Zatím bez motivu. Začněte barvami níže a nahraďte zvýrazňující barvu barvou značky.",
+    "noTheme": "Zatím bez motivu. Změnou kterékoli barvy níže jej vytvoříte — začněte tím, že zvýrazňující barvu nahradíte barvou značky.",
     "appearanceHelp": "Zda je text tmavý na světlém nebo světlý na tmavém pozadí. Pozadí a postranní panel musí odpovídat.",
     "light": "Světlý",
     "dark": "Tmavý",
@@ -454,8 +477,7 @@
     "sidebar": "Postranní panel",
     "sidebarHelp": "Navigační sloupec. Pokud barvu nenastavíte, odvodí se ze zvýraznění.",
     "deriveSidebar": "Odvodit ze zvýraznění",
-    "resetToSaved": "Obnovit uložené",
-    "previewNotice": "Zobrazuje se vám koncept. Po opuštění stránky se vrátí váš motiv — chcete-li jej zachovat, vyberte {{organization}} v Účet → Vzhled.",
+    "previewNotice": "Zobrazuje se vám motiv organizace {{organization}}. Po opuštění stránky se vrátí váš vlastní — chcete-li jej zachovat, vyberte {{organization}} v Účet → Vzhled.",
     "removeThemeConfirmation": "Lidem bez vlastního motivu se obnoví motiv Pískovec. Ti, kdo zvolili {{organization}}, uvidí Pískovec, dokud neuložíte nový motiv.",
     "removeThemeTitle": "Odebrat motiv organizace?",
     "calls": "Hovory",
@@ -545,6 +567,7 @@
     "revokeSessionBody": "Zařízení „{{name}}“ se okamžitě odhlásí.",
     "signOutDeviceTitle": "Odhlásit toto zařízení?",
     "reenterNewPassword": "Zadejte nové heslo ještě jednou",
+    "passwordRequired": "Zadejte aktuální heslo.",
     "yourSettings": "Vaše nastavení",
     "sections": "Sekce zabezpečení",
     "programs": "Programy přihlášené za uživatele"
@@ -556,8 +579,12 @@
     "keyHelp": "Velká písmena, číslice a podtržítka. Integrace podle něj vyhledají hodnotu.",
     "keyPlaceholder": "API_KEY",
     "secretKey": "Klíč tajemství",
+    "keyRequired": "Zadejte název klíče.",
+    "keyInvalid": "Použijte pouze velká písmena, číslice a podtržítka; název musí začínat písmenem.",
     "value": "Hodnota",
+    "valueRequired": "Zadejte hodnotu.",
     "chooseProject": "Vyberte projekt…",
+    "projectRequired": "Vyberte projekt.",
     "lockLabel": "Zakázat přepsání",
     "lockCopy": "Je-li zapnuto, klíče se stejným názvem na konkrétnějších úrovních nemohou tento klíč přepsat.",
     "scopes": {
@@ -657,7 +684,11 @@
       "boardsWrite": "Čtení a úprava nástěnek",
       "documentsRead": "Čtení dokumentů",
       "documentsWrite": "Příprava návrhů dokumentů",
-      "separator": ", "
+      "clientsRead": "Číst Klienty",
+      "clientsWrite": "Pracovat v Klientech",
+      "clientsSend": "Psát zákazníkům",
+      "separator": ", ",
+      "websiteTools": "nástroje webů"
     },
     "pair": "Spárovat agenta",
     "title": "Spárovaní agenti",
@@ -690,6 +721,13 @@
     "wantsToWorkUntil": " chce pracovat jako vy do {{date}}.",
     "ableTo": "Bude mít možnost",
     "verifyClient": "Povolte to pouze tehdy, pokud jste právě spustili nástroj, který tento kód zobrazil. Název výše si nástroj zvolil sám a není ověřený.",
+    "authorizeTitle": "Připojit program",
+    "authorizeDescription": "Program chce v Nessie pracovat vaším jménem. Dostane se jen k tomu, k čemu vy, a kdykoli ho tu můžete odpojit.",
+    "verifyRedirect": "Povolte to jen tehdy, pokud jste právě připojovali Nessie na {{host}}. Potom se tam vrátíte.",
+    "worksInTeam": "Účet: {{name}} · Tým: {{team}}",
+    "invalidAuthorization": "Platnost této žádosti o připojení vypršela, nebo už byla vyřízena. Vraťte se do programu a připojte Nessie znovu.",
+    "returning": "Vracíme vás na {{host}}…",
+    "connecting": "Připojování…",
     "done": "Hotovo",
     "dontAllow": "Nepovolit",
     "pairing": "Párování…",
@@ -717,6 +755,22 @@
       "documents_write": {
         "label": "Vytvářet koncepty dokumentů",
         "detail": "Vytvářet a upravovat koncepty. Publikování stále vyžaduje vaše schválení — agent o něj může požádat, ale sám publikovat nemůže."
+      },
+      "clients_read": {
+        "label": "Číst Klienty",
+        "detail": "Vidět konverzace se zákazníky, kontakty, seznamy kontaktů, newslettery a odeslané formuláře, které vidíte vy."
+      },
+      "clients_write": {
+        "label": "Pracovat v Klientech",
+        "detail": "Přidávat poznámky, přebírat, přiřazovat a uzavírat konverzace, spravovat seznamy kontaktů a připravovat newslettery. Každý newsletter ale odesílá člověk."
+      },
+      "clients_send": {
+        "label": "Psát zákazníkům",
+        "detail": "Odpovídat zákazníkům a začínat konverzace e-mailem nebo SMS vaším jménem. Zákazníci tyto zprávy dostanou. Vypnuto, dokud to nezapnete."
+      },
+      "website_tools": {
+        "label": "Používat nástroje webů",
+        "detail": "Číst a ovládat registrované weby prostřednictvím hostovaných prohlížečů, které smíte ovládat. Akce na stránce mohou změnit nebo smazat data webu. Toto oprávnění neposkytuje prohlížeč ani přihlášení."
       }
     },
     "revokedAt": "odvoláno {{date}}",
@@ -728,7 +782,17 @@
     "orgListTitle": "Agenti spárovaní s organizací",
     "userListTitle": "Vaši spárovaní agenti",
     "emptyOrganization": "V této organizaci nejsou žádní spárovaní agenti.",
-    "program": "Spárovaný agent"
+    "program": "Spárovaný agent",
+    "teamsTitle": "Týmy",
+    "currentTeam": "Tým, ve kterém právě jste",
+    "teamsDetail": "Pracuje vždy v jednom týmu a nikdy mezi nimi nic nepřenáší. Přidání týmu vás do něj na chvíli přepne.",
+    "addingTeams": "{{client}} se přidává do vašich dalších týmů",
+    "teamAdded": "přidáno",
+    "teamWaiting": "čeká",
+    "openingTeam": "Otevírá se tým {{team}}…",
+    "teamBlocked": "Tým {{team}} nešlo otevřít bez nového přihlášení do něj.",
+    "continueWithout": "Pokračovat bez týmu {{team}}",
+    "cancelConnecting": "Zrušit"
   },
   "settingsGate": {
     "lockedAt": "Toto nastavení bylo určeno na úrovni {{scope}} a zde jej nelze změnit.",
@@ -758,16 +822,19 @@
     "clientEmail": "E-mail klienta",
     "updated": "Aktualizováno",
     "serviceAccount": "JSON účtu služby",
+    "fileRequired": "Vyberte soubor s přihlašovacími údaji.",
     "save": "Uložit",
     "validate": "Ověřit účet",
     "removeFcmBody": "Push oznámení přes Google se zastaví, dokud nenahrajete nový účet služby.",
     "removeFcmTitle": "Odebrat přihlašovací údaj FCM?",
     "keyId": "ID klíče",
     "teamId": "ID týmu",
+    "teamIdRequired": "Zadejte ID týmu.",
     "topic": "Téma",
     "environment": "Prostředí",
     "signingKey": "Podpisový klíč (.p8)",
     "bundleId": "ID balíčku (téma)",
+    "bundleIdRequired": "Zadejte ID balíčku.",
     "environments": {
       "production": "Produkční",
       "sandbox": "Testovací"
@@ -828,10 +895,9 @@
       }
     },
     "invite": {
-      "chooseTeam": "Vyberte alespoň jeden tým.",
-      "partialFailure": "Pozvání bylo odesláno do týmů {{invited}}, ale ne do týmů {{failed}}. Opakováním akci zkusíte znovu.",
       "teamDescription": "Přidejte někoho ze své organizace nebo pozvěte nového člověka e-mailem.",
-      "organizationDescription": "Pozvěte někoho e-mailem a vyberte týmy, ke kterým se připojí.",
+      "organizationDescription": "Pozvěte někoho e-mailem do týmu {{team}}.",
+      "teamFailure": "Pozvánku do tohoto týmu se nepodařilo odeslat. Zkuste to znovu.",
       "title": "Pozvat lidi",
       "manyPeople": "Přidáváte více lidí z jedné firmy?",
       "setupAutomatic": "Nastavit automatický přístup do týmů",
@@ -847,14 +913,9 @@
       "searchFailed": "Členy se nepodařilo vyhledat.",
       "searching": "Vyhledávání členů…",
       "newMember": "Nový člen",
-      "teams": "Týmy",
-      "selected": "Vybráno: {{count}}",
-      "deselectAll": "Zrušit výběr všeho",
-      "selectAll": "Vybrat vše",
-      "noTeams": "Nejsou tu žádné týmy, do kterých můžete pozvat lidi.",
-      "teamsLoadFailed": "Týmy se nepodařilo načíst.",
-      "loadingTeams": "Načítání týmů…",
       "email": "E-mail",
+      "emailRequired": "Zadejte e-mailovou adresu.",
+      "emailInvalid": "Zadejte platnou e-mailovou adresu.",
       "nameOptional": "Jméno (nepovinné)",
       "sending": "Odesílání…",
       "send": "Odeslat pozvání"
@@ -899,10 +960,10 @@
       "localOllamaHint": "Vlastní zásady Local Ollama jim můžete nastavit po prvním přihlášení do Nessie. Do té doby platí zásady týmu.",
       "reactivateInOrganization": "Znovu aktivovat v organizaci",
       "deactivateInOrganization": "Deaktivovat v organizaci",
-      "saveChanges": "Uložit změny",
       "removeBody": "Ztratí přístup k tomuto týmu. Jejich ostatních týmů se to nedotkne.",
       "deactivateBody": "Dokud je znovu neaktivujete, nebudou moci používat žádný tým v organizaci.",
-      "reactivateBody": "Znovu získají přístup k organizaci."
+      "reactivateBody": "Znovu získají přístup k organizaci.",
+      "close": "Zavřít"
     },
     "roles": {
       "admin": "Správce",
@@ -1035,6 +1096,7 @@
     "domainHelp": "Použít lze pouze doménu spravovanou vaší organizací. Osobní e-mailové služby nejsou podporovány a každá subdoména se ověřuje zvlášť.",
     "addDomainTitle": "Přidat doménu",
     "emailDomain": "E-mailová doména",
+    "domainRequired": "Zadejte e-mailovou doménu.",
     "adding": "Přidávání…",
     "domains": "Domény",
     "noDomains": "Zatím žádné domény",
@@ -1055,6 +1117,8 @@
     "addMember": "Přidat člena",
     "displayName": "Zobrazované jméno",
     "email": "E-mail",
+    "emailRequired": "Zadejte e-mailovou adresu.",
+    "emailInvalid": "Zadejte platnou e-mailovou adresu.",
     "password": "Heslo",
     "role": "Role",
     "cancel": "Zrušit",
@@ -1107,5 +1171,49 @@
     "body": "{{name}} se stane vlastníkem organizace. Vy se stanete administrátorem se stejnými oprávněními ke správě.",
     "confirm": "Předat vlastnictví",
     "failed": "Vlastnictví se nepodařilo předat. Obnovte stránku a zkuste to znovu."
+  },
+  "sso": {
+    "title": "Jednotné přihlášení",
+    "organization": "Pro {{name}}",
+    "loading": "Kontrolujeme jednotné přihlášení…",
+    "unavailable": "Stav jednotného přihlášení není dostupný. Zkuste to za chvíli znovu.",
+    "local": "Tato instalace nepoužívá UnlikeOtherAI. Jednotné přihlášení organizace zde není dostupné.",
+    "connectionTitle": "Poskytovatelé identity",
+    "uoaHome": "UnlikeOtherAI spravuje připojení pro přihlášení i to, kdo je musí používat.",
+    "manage": "Spravovat v UnlikeOtherAI",
+    "opening": "Otevíráme UnlikeOtherAI…",
+    "ownerManages": "Jednotné přihlášení může měnit pouze vlastník vaší organizace v UnlikeOtherAI.",
+    "empty": "Vaše organizace zatím nepřipojila poskytovatele identity.",
+    "requiredTitle": "Povinné přihlášení",
+    "doorway": "Zobrazte stav přihlášení organizace a otevřete její nastavení v UnlikeOtherAI.",
+    "openFailed": "Nastavení UnlikeOtherAI se nepodařilo otevřít. Nastavení přístupu se nezměnilo. Zkuste to znovu.",
+    "states": {
+      "draft": "Nastavení není dokončeno.",
+      "testing": "Probíhá test přihlášení.",
+      "active": "Lidé se mohou přihlašovat přes toto připojení.",
+      "disabled": "Toto připojení je vypnuté.",
+      "suspended": "Toto připojení je pozastavené. Zkontrolujte jeho nastavení v UnlikeOtherAI."
+    },
+    "enforcement": {
+      "off": "Lidé mohou nadále používat jiné povolené způsoby přihlášení.",
+      "required_for_verified_domains": "Lidé s ověřenou e-mailovou doménou organizace musí používat jednotné přihlášení.",
+      "required_for_all_members": "Všichni v této organizaci musí používat jednotné přihlášení."
+    },
+    "reauthRequired": "UnlikeOtherAI vyžaduje nové přihlášení nezávislou metodou ověření. Tento krok ověření zde zatím není dostupný."
+  },
+  "productUsage": {
+    "title": "Pomozte zlepšit Nessie",
+    "intro": "Ve výchozím nastavení zapnuto. Tyto počty ukazují, které funkce fungují dobře a kde akce selhávají. Zde je můžete vypnout.",
+    "choice": "Sdílet počty použití",
+    "on": "Zapnuto pro tento prohlížeč nebo aplikaci. Změny se ukládají ihned.",
+    "off": "Vypnuto. Dokud tuto možnost nezapnete, nic se neodesílá.",
+    "saveError": "Volbu se nepodařilo uložit. Počítání je teď vypnuté, ale po restartu se může vrátit předchozí volba. Před zavřením uložte vypnutí.",
+    "saveOff": "Znovu uložit vypnutí",
+    "detailsTitle": "Co se počítá",
+    "details": "Otevřené části, aktivní čas, úspěšná či neúspěšná odeslání zpráv, vytváření úkolů a dokumentů, platforma a přibližná země. Datum uložené pouze zde umožňuje hrubé počty návratů.",
+    "privacyTitle": "Co zůstává soukromé",
+    "privacy": "Žádná jména, identifikátory účtů nebo zařízení, texty zpráv, názvy dokumentů, URL ani přesná poloha. UnlikeOtherAI krátce použije IP spojení k určení země a poté ji zahodí. Google dostává pouze denní součty.",
+    "retentionTitle": "Ukládání a vypnutí",
+    "retention": "Neodeslané počty zůstávají v paměti nejvýše deset minut. Vypnutí je smaže spolu s místním datem. UnlikeOtherAI uchovává denní součty 395 dní, Google údaje o událostech dva měsíce. Souhrnné přehledy Google mohou zůstat déle. Již spojené součty nelze smazat pro jednotlivce."
   }
 }

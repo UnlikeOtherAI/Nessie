@@ -1,9 +1,11 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
+import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate, useOutlet } from 'react-router-dom';
+import { Navigate, useLocation, useOutlet } from 'react-router-dom';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
@@ -27,6 +29,7 @@ import { useTeamContentContext } from '../providers/useTeamContentContext';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
+import { signInContinuationState } from '../navigation/sign-in-continuation';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
 import { ClientsIntroGate } from './admin-shell/ClientsIntroGate';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
@@ -53,13 +56,14 @@ import { UserMenuTrigger } from './admin-shell/UserMenuTrigger';
 import { useAdminShell } from './admin-shell/useAdminShell';
 import { buildShellNavigation } from './admin-shell/AdminShellNavigation';
 import { buildShellBar } from './admin-shell/shell-bar';
-import { usePhoneNavigation } from './admin-shell/PhoneNavigationProvider';
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext';
 import { useScreenBar } from '../navigation/useScreenBar';
 import { SHELL_LAYER_KEY } from '@nessie/screen-bar';
 import { TeamSwitcher } from './admin-shell/TeamSwitcher';
 import { useAttentionSummary } from '../facades/alerts/hooks';
 import { useThreadActivity, useThreadActivityEvents } from '../facades/threads/activity-hooks';
 import { useRealtimeGapRecovery } from '../facades/realtime/realtime-gap';
+import { useCommsRealtime } from '../facades/comms/realtime';
 import { useDeepWaterRunEvents } from '../facades/deep-water/events';
 import { useDeepCrmProductEvents } from '../facades/integrations/deep-crm-events';
 import { useUnreadDirectMessages } from '../facades/threads/unread-direct-messages';
@@ -72,6 +76,9 @@ import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
 import { useRecentChannels } from './admin-shell/useRecentChannels';
 import { ShellStateProvider, type ShellState } from '../providers/ShellStateContext';
+import { SiteAgentHostProvider } from '../providers/SiteAgentHostProvider';
+import { SiteAgentFallbackRail } from '../components/shared/SiteAgentFallbackRail';
+import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail';
 export type { ShellActions } from './admin-shell/types';
 
 // A phone has room for one primary decision at a time. Its tab root therefore
@@ -84,6 +91,7 @@ export const AdminShellLayout = () => {
   const { t } = useTranslation('shell');
   const { me, sessionState } = useAuthSession();
   const contentContext = useTeamContentContext();
+  const location = useLocation();
 
   if (sessionState === 'bootstrap') {
     return <Navigate to="/bootstrap" replace />;
@@ -103,10 +111,13 @@ export const AdminShellLayout = () => {
   }
 
   if (sessionState !== 'authenticated' || !me) {
-    return <Navigate to="/login" replace />;
+    // A program's sign-in link is carried through /login and back
+    // (navigation/sign-in-continuation.ts); every other arrival starts over.
+    return <Navigate to="/login" replace state={signInContinuationState(location)} />;
   }
 
   return (
+    <HostedBrowserEntry>
     <TeamQueryProvider key={contentContext.generation}>
     <LocalBackProvider>
       {/* One persistent provider for the whole authenticated shell: its
@@ -116,11 +127,12 @@ export const AdminShellLayout = () => {
         {/* The shell owns the Admin menu, so it answers the shared page
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
-          <AuthenticatedAdminShellLayout />
+          <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>
     </TeamQueryProvider>
+    </HostedBrowserEntry>
   );
 };
 
@@ -133,7 +145,7 @@ const AuthenticatedAdminShellLayout = () => {
   const { t: inboxT } = useTranslation('inbox');
   const { t: accountT } = useTranslation('accountMenu');
   const { me } = useAuthSession();
-  const navigate = useNavigate();
+  const navigate = useOpenRoute();
   const recents = useRecentChannels();
   // Overlays are portalled to the document (components/overlays/OverlayPortal.tsx),
   // so `.focus-mode > .admin-shell` — which is what repaints the work surface
@@ -154,6 +166,7 @@ const AuthenticatedAdminShellLayout = () => {
   // connection's replay was cut short, and the answer is one REST bootstrap for
   // every surface reading from it, not one per subscriber.
   useRealtimeGapRecovery();
+  useCommsRealtime();
   // Once for the whole shell: a DeepWater research changed, so every card,
   // list row and brief showing it re-reads it for this viewer. Nothing polls.
   useDeepWaterRunEvents();
@@ -362,6 +375,7 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
+                <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <NativeTabMenu /> : null}
                 <SkipToContentLink />
@@ -389,11 +403,11 @@ const AuthenticatedAdminShellLayout = () => {
                       />
                     )}
 
-                    {shell.isKnowledgeRoute ? (
+                    <SiteAgentGlobalRail>{shell.isKnowledgeRoute ? (
                       <KnowledgeProvider>{contentRegion}</KnowledgeProvider>
                     ) : (
                       contentRegion
-                    )}
+                    )}</SiteAgentGlobalRail>
                   </div>
                 </div>
 

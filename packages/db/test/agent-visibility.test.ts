@@ -13,13 +13,13 @@ import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from '../sr
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
-const agentId = '00000000-0000-4000-8000-000000000003'
 const teamId = '00000000-0000-4000-8000-000000000004'
 
 test('buildVisibleAgentWhere centralizes channel reach, live stewardship, and private visibility', () => {
   assert.deepEqual(buildVisibleAgentWhere({ organizationId, teamId, userId }), {
     organizationId,
     systemManaged: false,
+    siteAgentInstallation: { isNot: { conversationEnabled: false } },
     // A soft-deleted agent is excluded for everybody, owner included. The row
     // survives for audit history; every capability it had was revoked by
     // `DELETE /api/agents/:agentId`, and this is what keeps it out of the list
@@ -89,7 +89,8 @@ test('a fresh UOA owner keeps unbound and directly granted agent reach', () => {
 
 test('a stale local owner row cannot stand in for a fresh UOA proof', () => {
   assert.deepEqual(buildOwnedAgentWhere({ organizationId, userId }), {
-    ownerMembership: { deactivatedAt: null },
+    ownerPrincipal: { uoaSub: null, organizationMembers: { some: { organizationId,
+      deactivatedAt: null, role: { not: null } } } },
     ownerUserId: userId,
     parentAgentId: null,
   })

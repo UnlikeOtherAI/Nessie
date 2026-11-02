@@ -20,6 +20,8 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
+import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
+import { createTeamIdentityRelay } from './team-identity-relay.js'
 
 const toProjectRecord = mapProjectRecord
 
@@ -55,7 +57,14 @@ const sendTeamProjectedRefusal = (reply: Parameters<typeof sendApiError>[0]): vo
   )
 }
 
-export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerProjectRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+  rosterDeps: UoaRosterDeps = {},
+): void => {
+  const renameTeam = createTeamIdentityRelay(deps.prisma, {
+    assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps,
+  })
   const {
     prisma,
     requireActorContext,
@@ -86,7 +95,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       },
       include: {
         members: {
-          include: { user: { select: { id: true, displayName: true, email: true } } },
+
           orderBy: { createdAt: 'asc' },
         },
       },
@@ -96,10 +105,14 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
+    const people = await deps.personDisplays.resolve(prisma,{organizationId:actorContext.tenant.organizationId,
+      teamId:selectedTeamIdOf(actorContext.tenant),userIds:project.members.map(member=>member.userId),
+      identity:actorContext.actionContext.uoaIdentity})
+    const byId = new Map(people.map(person=>[person.userId,person]))
     return createApiResponse(ProjectMemberRecordSchema.array().parse(project.members.map((m) => ({
       userId: m.userId,
-      displayName: m.user.displayName,
-      email: m.user.email,
+      displayName: byId.get(m.userId)?.displayName ?? null,
+      email: byId.get(m.userId)?.email ?? null,
       role: m.role,
     }))))
   })
@@ -182,20 +195,9 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    // A project backing a UOA team takes its name from that team:
-    // `syncExternalTeamNames` rewrites it from the verified directory on
-    // every login and rotation. Accepting a local rename made the value persist
-    // just long enough to look saved before a refresh silently reverted it.
-    // The avatar below is Nessie's own and stays editable.
-    if (body.name !== undefined && project.teams.length > 0 && body.name !== project.name) {
-      sendApiError(
-        reply,
-        409,
-        'TEAM_NAME_MANAGED_BY_SSO',
-        'This team is named in UnlikeOtherAI. Rename it there and the change will appear here.',
-      )
-      return reply
-    }
+    const boundTeam = project.teams[0]
+    const renamingTeam = body.name !== undefined && boundTeam && body.name !== project.name
+    if (renamingTeam && !deps.requireOrgAdmin(actorContext, reply)) return reply
 
     if (body.avatarAttachmentId) {
       const attachment = await prisma.attachment.findUnique({
@@ -205,6 +207,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         !attachment
         || !(await isRelinkableAttachment(prisma, attachment))
         || !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
           organizationId: actorContext.tenant.organizationId,
           teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
@@ -219,6 +222,18 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       }
     }
 
+    // Validate all local fields before sending the external mutation. The
+    // legacy anchor's product label follows the name UOA actually accepted;
+    // the bound Team row remains a reference, never a local identity copy.
+    let storedName = body.name
+    if (renamingTeam) {
+      const stored = await renameTeam(request, reply, {
+        actorContext, name: body.name!, teamId: boundTeam.id,
+      })
+      if (!stored) return reply
+      storedName = stored.name
+    }
+
     const avatarIdentity = body.avatarAttachmentId
       ? { avatarAttachmentId: body.avatarAttachmentId, avatarEmoji: null }
       : body.avatarEmoji
@@ -231,7 +246,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const updatedProject = await prisma.project.update({
       where: { id: project.id },
       data: {
-        ...(body.name !== undefined ? { name: body.name } : {}),
+        ...(storedName !== undefined ? { name: storedName } : {}),
         ...(body.description !== undefined ? { description: body.description || null } : {}),
         ...(body.visibility !== undefined ? { visibility: body.visibility } : {}),
         ...avatarIdentity,

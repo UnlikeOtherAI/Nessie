@@ -1,0 +1,46 @@
+{
+  "phase": "after",
+  "trace": [
+    {
+      "label": "before-accounts",
+      "scrollTop": 540,
+      "identity": "b028a5f1-d4c6-4960-bbb9-c283ce7b27f3",
+      "path": "/admin/agent-store",
+      "search": "?install=refund-desk",
+      "forms": 1
+    },
+    {
+      "label": "at-accounts",
+      "scrollTop": 540,
+      "identity": "b028a5f1-d4c6-4960-bbb9-c283ce7b27f3",
+      "path": "/settings/accounts",
+      "search": "?tab=ai",
+      "forms": 1
+    },
+    {
+      "label": "after-history-back",
+      "scrollTop": 540,
+      "identity": "b028a5f1-d4c6-4960-bbb9-c283ce7b27f3",
+      "path": "/admin/agent-store",
+      "search": "?install=refund-desk",
+      "forms": 1
+    },
+    {
+      "label": "before-cancel",
+      "scrollTop": 540,
+      "identity": "b028a5f1-d4c6-4960-bbb9-c283ce7b27f3",
+      "path": "/admin/agent-store",
+      "search": "?install=refund-desk",
+      "forms": 1
+    },
+    {
+      "label": "after-cancel",
+      "scrollTop": 540,
+      "identity": "b028a5f1-d4c6-4960-bbb9-c283ce7b27f3",
+      "path": "/admin/agent-store",
+      "search": "",
+      "forms": 0
+    }
+  ],
+  "errors": []
+}

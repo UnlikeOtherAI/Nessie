@@ -4,7 +4,7 @@ import { usePhoneLayout } from './mobile-shell';
 import { useLocalBackSnapshot } from './LocalBackContext';
 import { useMobileNav } from '../providers/ShellStateContext';
 import { PhoneBackButton } from './PhoneBackButton';
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider';
+import { usePhoneNavigation } from './PhoneNavigationContext';
 
 // The phone's single leading doorway. What it does is decided by the one
 // Back resolver (navigation/back.ts): the topmost registered owner (an open

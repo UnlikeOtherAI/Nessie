@@ -25,6 +25,8 @@
     "knowledgeRail": "Docs",
     "parents": {
       "back": "Back",
+      "backAgentActivity": "Back to agent activity",
+      "backAccount": "Back to account",
       "backChannels": "Back to Channels",
       "backProjects": "Back to Projects",
       "backKnowledge": "Back to Knowledge",
@@ -41,6 +43,7 @@
       "backCompanyConnections": "Back to Company connections",
       "backEmailAddresses": "Back to Email addresses",
       "backPairedAgents": "Back to Paired agents",
+      "backPeople": "Back to People",
       "backStatuses": "Back to Statuses",
       "backMembers": "Back to members",
       "backChannelInfo": "Back to channel info",
@@ -60,6 +63,9 @@
       "backToolRegistry": "Back to Tool registry",
       "backYourSettings": "Back to Your settings",
       "backClients": "Back to Clients",
+      "backTasks": "Back to Tasks",
+      "backNewsletter": "Back to Newsletter",
+      "backCampaign": "Back to campaign",
       "backInbox": "Back to Inbox",
       "backContacts": "Back to Contacts",
       "backCustomers": "Back to Customers",
@@ -69,7 +75,8 @@
       "backConversations": "Back to conversations",
       "backAiModels": "Back to AI models",
       "skills": "Skills",
-      "toolFeedback": "System tool feedback"
+      "toolFeedback": "System tool feedback",
+      "backContactForms": "Back to Contact forms"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback"
@@ -185,6 +192,7 @@
         "automationsDescription": "Manage schedules, triggers, batch jobs, and workflows."
       },
       "items": {
+        "siteAgents": "Site agents",
         "agents": "Agents",
         "apps": "Apps",
         "agentStore": "Agent Store",
@@ -212,11 +220,12 @@
         "clientChannels": "Channels",
         "savedReplies": "Saved replies",
         "customerRecords": "Customer records",
+        "clientTranslation": "Languages & translation",
         "operationsUsage": "Operations usage",
         "phoneNumbers": "Phone numbers",
         "emailAddresses": "Email addresses",
         "skills": "Skills",
-      "toolFeedback": "System tool feedback"
+        "toolFeedback": "System tool feedback"
       },
       "scopeLabel": "Scope",
       "moreInSection": "More in this area",
@@ -337,6 +346,7 @@
     "inThisOrganization": "In this organization",
     "newOrganization": "New organization",
     "name": "Name",
+    "nameRequired": "Enter a name.",
     "organizationExample": "e.g. Acme Ltd",
     "teamExample": "e.g. Design",
     "organizationExplanation": "Creates the organization in UnlikeOtherAI with you as its owner, and opens its first team.",

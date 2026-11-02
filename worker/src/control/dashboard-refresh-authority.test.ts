@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
-import { refreshDashboardDataSource } from './dashboard-refresh.js'
+import { refreshDashboardDataSource, sweepDueDashboardSources } from './dashboard-refresh.js'
 
 test('a queued refresh loses authorizer access before execution and never resolves its credential', async () => {
   let decrypted = false
@@ -24,10 +24,7 @@ test('a queued refresh loses authorizer access before execution and never resolv
   }, { sourceId: 'source' })
   assert.equal(result, 'skipped')
   assert.equal(decrypted, false)
-  const saved = update as { data: { claimedAt: unknown; nextRunAt: Date; lastErrorCode: string } }
-  assert.equal(saved.data.claimedAt, null)
-  assert.equal(saved.data.lastErrorCode, 'SOURCE_AUTHORITY_UNAVAILABLE')
-  assert(saved.data.nextRunAt.getTime() > Date.now(), 'retry preserves recovery from transient identity outages')
+  assert.equal(update, undefined, 'a legacy queue cannot publish health for a new source epoch')
 })
 
 test('a quarantined source queued before migration is excluded at execution', async () => {
@@ -41,4 +38,21 @@ test('a quarantined source queued before migration is excluded at execution', as
   }, { sourceId: 'quarantined' })
   assert.equal(result, 'skipped')
   assert.deepEqual(lookup, { where: { id: 'quarantined', archivedAt: null, kind: 'http', teamId: { not: null } } })
+})
+
+test('scheduler claims only the unchanged epoch and publishes only successful compare-and-swap claims', async () => {
+  let updates = 0
+  const prisma = { dashboardDataSource: {
+    findMany: async () => [{ id: 'first', claimedAt: null, currentAuthorityEpochId: 'epoch-a' },
+      { id: 'second', claimedAt: null, currentAuthorityEpochId: 'epoch-b' }],
+    updateMany: async (input: { where: { currentAuthorityEpochId: string }; data: { refreshAttemptId: string } }) => {
+      assert.equal(input.where.currentAuthorityEpochId, updates === 0 ? 'epoch-a' : 'epoch-b')
+      assert.ok(input.data.refreshAttemptId)
+      return { count: ++updates === 1 ? 0 : 1 }
+    },
+  } } as unknown as PrismaClient
+  const claims = await sweepDueDashboardSources(prisma, { limit: 2 })
+  assert.equal(claims.length, 1)
+  assert.equal(claims[0]?.sourceId, 'second')
+  assert.equal(claims[0]?.authorityEpochId, 'epoch-b')
 })

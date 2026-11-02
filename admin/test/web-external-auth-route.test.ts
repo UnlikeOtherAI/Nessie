@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
 import { initializeTestLocalization } from './support/localization-assertions.js'
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 
 const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Promise<void> => {
   await act(async () => {
@@ -11,7 +12,7 @@ const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Pr
   })
 }
 
-test('the web callback replaces login with a dedicated completion screen', async () => {
+test('web callbacks keep ordinary sign-in completion separate from continuous team opening', async () => {
   await initializeTestLocalization()
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
     pretendToBeVisual: true,
@@ -39,6 +40,8 @@ test('the web callback replaces login with a dedicated completion screen', async
     '../src/pages/ExternalAuthCompletionPage.js'
   )
   const { LoginRoute } = await import('../src/pages/LoginRoute.js')
+  const { beginExternalAuth, clearPendingExternalAuth } = await import('../src/lib/pkce.js')
+  clearPendingExternalAuth()
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
   const router = createMemoryRouter([
@@ -52,9 +55,17 @@ test('the web callback replaces login with a dedicated completion screen', async
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
+  const previousFetch = globalThis.fetch
 
   try {
-    await act(async () => root.render(h(RouterProvider, { router })))
+    const session = { me: { uoaTeams: [
+      { organizationId: 'old', teamId: 'source', label: 'Previous team', active: true },
+      { organizationId: 'other', teamId: 'design', label: 'Wrong organisation', active: false },
+      { organizationId: 'acme', teamId: 'design', label: 'Design', active: false },
+    ] } } as AuthSessionContextValue
+    await act(async () => root.render(
+      h(AuthSessionContext.Provider, { value: session }, h(RouterProvider, { router })),
+    ))
     await settle(act)
 
     assert.equal(router.state.location.pathname, '/login/completing')
@@ -67,7 +78,32 @@ test('the web callback replaces login with a dedicated completion screen', async
     await act(async () => { await router.navigate(-1) })
     await settle(act)
     assert.equal(router.state.location.pathname, '/before')
+
+    // A fresh tenant login has a validated return but no existing source
+    // session/targetTeam discriminant. It still belongs to the same opening.
+    dom.window.sessionStorage.setItem('nessie.tenant-return', 'https://acme.nessie.works/design/channels')
+    await act(async () => { await router.navigate('/login?code=tenant-flow&state=tenant-state') })
+    await settle(act)
+    assert.equal(router.state.location.pathname, '/login/completing')
+    assert.match(container.textContent ?? '', /Opening your team…/)
+    assert.doesNotMatch(container.textContent ?? '', /Finishing sign-in|Connecting to Nessie|Secure sign-in/)
+    assert.equal(container.querySelectorAll('button').length, 0)
+    assert.equal(container.querySelector('.team-opening__card h1'), null, 'a return alone supplies no team name')
+
+    await act(async () => { await router.navigate('/before') })
+    dom.window.sessionStorage.removeItem('nessie.tenant-return')
+    globalThis.fetch = async () => Response.json({ data: { authorizeUrl: 'https://identity.example/auth' } })
+    await beginExternalAuth({ origin: 'https://app.example', providerId: 'uoa', redirectUri: 'https://app.example/login',
+      sourceUserId: 'user-a', targetTeam: { organizationId: 'acme', teamId: 'design' }, teamHint: 'design', theme: 'light' })
+    await act(async () => { await router.navigate('/login?code=recovery-flow&state=recovery-state') })
+    await settle(act)
+    assert.match(container.textContent ?? '', /Opening your team…/)
+    assert.doesNotMatch(container.textContent ?? '', /Finishing sign-in|Connecting to Nessie/)
+    assert.equal(container.querySelector('.team-opening__card h1')?.textContent, 'Design')
+    assert.doesNotMatch(container.textContent ?? '', /Previous team|Wrong organisation/)
   } finally {
+    globalThis.fetch = previousFetch
+    clearPendingExternalAuth()
     await act(async () => root.unmount())
     container.remove()
     for (const [key, descriptor] of previous) {

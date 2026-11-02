@@ -168,6 +168,9 @@ export const queueWorkflowTriggerRun = async (
             : {}),
           startedByActorType: actorContext.actor.actorType,
           startedByActorId: actorContext.actor.actorId,
+          executionActorContext: actorContext as Prisma.InputJsonValue,
+          admissionActorContext: actorContext as Prisma.InputJsonValue,
+          executionAdmittedAt: admission.kind === 'admit' ? new Date() : null,
         },
         select: { id: true },
       })

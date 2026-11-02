@@ -1,3 +1,5 @@
+import { createUoaWorkerAuthorityFixture } from '../../worker/test/db/uoa-worker-authority-fixture.js'
+import { prepareActorHumanAuthority } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
@@ -37,10 +39,12 @@ export type BriefApiFixture = {
   published: Array<{ event: string; data: unknown }>
   /** Every request acts as this person from now on. */
   actAs: (person: Person) => void
+  context: (person: Person) => Promise<AuthorizedActionContext>
   /** Give a person a live UOA session identity (the requester has one from the start). */
   signIn: (person: Person, identity: BriefApiFixture['identity']) => void
   request: (method: 'GET' | 'POST', url: string, body?: unknown) =>
-    Promise<{ statusCode: number; body: { data?: Record<string, unknown>; error?: { code: string; details?: unknown } } }>
+    Promise<{ statusCode: number;
+      body: { data?: Record<string, unknown>; error?: { code: string; details?: unknown } } }>
   briefJobs: (runId: string) => Promise<Array<{ payload: Record<string, unknown> }>>
 }
 
@@ -49,21 +53,17 @@ export const RUNS = '/api/integrations/products/deep-water/research-runs'
 const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promise<void> }> => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const organization = await prisma.organization.create({ data: { name: `dw-brief-api-${suffix}` } })
-  const users = {
-    requester: await prisma.user.create({ data: { displayName: 'Requester', email: `req-${suffix}@example.test` } }),
-    colleague: await prisma.user.create({ data: { displayName: 'Colleague', email: `col-${suffix}@example.test` } }),
-    owner: await prisma.user.create({ data: { displayName: 'Owner', email: `own-${suffix}@example.test` } }),
-  }
-  for (const [person, user] of Object.entries(users)) {
-    await prisma.organizationMember.create({
-      data: { organizationId: organization.id, userId: user.id, role: person === 'owner' ? 'owner' : 'member' },
-    })
-  }
+  const organization = await prisma.organization.create({
+    data: { name: null, externalOrgId: `uoa-org-${suffix}` } })
+  const userIds = { requester: randomUUID(), colleague: randomUUID(), owner: randomUUID() }
+  const user = (person: Person) => prisma.user.create({ data: { id: userIds[person],
+    uoaSub: `uoa|${userIds[person]}`, displayName: null, email: null } })
+  const users = { requester: await user('requester'),
+    colleague: await user('colleague'), owner: await user('owner') }
   const project = await prisma.project.create({ data: { name: 'Research', organizationId: organization.id } })
   const team = await prisma.team.create({
     data: {
-      name: 'Research',
+      name: null,
       projectId: project.id,
       externalOrgId: `uoa-org-${suffix}`,
       externalTeamId: `uoa-team-${suffix}`,
@@ -112,13 +112,24 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
     },
   })
 
+  const authority = await createUoaWorkerAuthorityFixture(prisma, {
+    organizationId: organization.id, teamId: team.id, users: Object.values(users),
+    externalOrganizationId: team.externalOrgId!, externalTeamId: team.externalTeamId!,
+  })
+  authority.setRole(users.colleague.id, 'member')
+  await authority.issueSuccessor(users.owner.id, 5)
+  let currentContext: AuthorizedActionContext
   let actor: Person = 'requester'
-  const identities: Partial<Record<Person, BriefApiFixture['identity']>> = { requester: identity }
+  const identities: Partial<Record<Person, BriefApiFixture['identity']>> = { requester: identity,
+    colleague: authority.identity(users.colleague.id) }
   const contextFor = (person: Person): AuthorizedActionContext => ({
     actionContext: {
       requestId: `request-${randomUUID()}`,
       teamId: team.id,
-      ...(identities[person] ? { uoaIdentity: identities[person] } : {}),
+      ...(identities[person] ? { uoaIdentity: { ...identities[person],
+        ...(identities[person]?.tokenVersion === authority.identity(users[person].id).tokenVersion
+          && identities[person]?.subject === users[person].uoaSub
+          ? { assuranceCredentialId: authority.identity(users[person].id).assuranceCredentialId } : {}) } } : {}),
     },
     actor: { actorId: users[person].id, actorType: 'user', roles: [person === 'owner' ? 'owner' : 'member'] },
     tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
@@ -132,7 +143,9 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
         published.push({ event: input.event, data: input.data })
       },
     },
-    requireActorContext: () => contextFor(actor),
+    requireActorContext: () => currentContext,
+    humanAuthority: authority.admission,
+    uoaAssuranceResolver: authority.resolver,
     requireUserActor: () => true,
     loadPersonalAssistantState: async () => null,
     ledgerIdentity: { requestHeaders: async () => ({}) },
@@ -150,8 +163,12 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
     identity,
     published,
     actAs: (person) => { actor = person },
+    context: async person => authority.prepare(contextFor(person)),
     signIn: (person, next) => { identities[person] = next },
     request: async (method, url, body) => {
+      const context = contextFor(actor)
+      const prepared = await prepareActorHumanAuthority(authority.admission, context)
+      currentContext = prepared.actorContext ?? context
       const response = await app.inject({ method, url, ...(body === undefined ? {} : { payload: body as object }) })
       return { statusCode: response.statusCode, body: response.json() }
     },
@@ -164,6 +181,7 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
     fixture,
     cleanup: async () => {
       await app.close()
+      await authority.cleanup()
       await prisma.$executeRawUnsafe(`DELETE FROM queue_jobs WHERE payload->>'organizationId' = $1`, organization.id)
       await prisma.organization.deleteMany({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: Object.values(users).map((user) => user.id) } } })

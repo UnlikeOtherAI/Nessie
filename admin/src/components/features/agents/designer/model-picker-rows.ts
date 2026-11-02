@@ -77,7 +77,10 @@ export const pickerRows = (
   const ledger = ordered.filter((option) => modelOptionSource(option) === 'ledger')
   const personal = ordered
     .filter((option) => modelOptionSource(option) !== 'ledger')
-    .map((option) => ({ lane: modelOptionSource(option), option, tier: null }))
+    .map((option): PickerRow => ({
+      lane: option.source === 'local' ? 'local' : 'subscription',
+      option, tier: null,
+    }))
   // Purpose profiles follow a person's own models and lead the organisation's.
   const named = profileRows(ledger, profiles)
   if (!tiers) {

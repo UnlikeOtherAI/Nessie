@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { PageFooter } from '../../shared/PageBody'
-import { useNavigate } from 'react-router-dom'
+
 import { pageHeaderRenderProps } from '../../shared/screen-bar-actions'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,17 +13,13 @@ type KnowledgePaneProps = {
   actions?: PageHeaderAction[]
   bottomActions?: PageHeaderAction[]
   bottomActionLabel?: string
-  /**
-   * A pane's own toolbar, rendered **inside** the header block rather than as a
-   * second bordered bar under it (`ResponsivePageHeader`'s `below` slot: "one
-   * bordered block, never a second header"). The spreadsheet pane is what
-   * needs it — it already stacks IronCalc's own toolbar and formula bar above
-   * the grid, and a third bordered row of ours read as chrome nobody chose.
-   */
+  /** Supporting header content; document actions use the shared floating bar. */
   below?: ReactNode
   footer?: ReactNode
-  /** A standalone product Documents route owns its screen header and route Back. */
+  /** A standalone Documents route owns its screen-role header. */
   screen?: boolean
+  /** Standalone document windows have no section menu or route Back doorway. */
+  hideNavigation?: boolean
   children: ReactNode
   onBack?: () => void
   title: string
@@ -37,10 +34,11 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel, bottomActions, children, footer, leading, onBack,
+  actions, below, bottomActionLabel, bottomActions, children, footer, hideNavigation = false,
+  leading, onBack,
   screen = false, title, titleAside,
 }: KnowledgePaneProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('knowledgeContent')
   // A pane publishes when it owns a route or *is* an open stage. The same component also
   // renders in a route layer — the space's root listing beneath an open
@@ -53,9 +51,12 @@ export const KnowledgePane = ({
   const { back, isStage } = useScreenBarLayer()
   return (
     <div className="relative flex h-full flex-col bg-[color:var(--main)]">
-      <ScreenHeader role={screen ? 'screen' : 'panel'} active={screen || isStage} actions={actions} below={below}
-        leading={leading} flowOwnsBack={!screen}
-        onBack={screen ? onBack ?? (() => void navigate('/knowledge-base')) : back?.onBack ?? onBack}
+      <ScreenHeader role={screen ? 'screen' : 'panel'} active={screen || isStage}
+        actions={actions} below={below}
+        hideNavigation={hideNavigation} leading={leading} flowOwnsBack={!screen}
+        onBack={hideNavigation ? onBack : screen
+          ? onBack ?? (() => void navigate('/knowledge-base'))
+          : back?.onBack ?? onBack}
         backLabel={screen ? undefined : back?.label}
         title={title} titleAside={titleAside} />
       <div className={bottomActions?.length ? 'admin-page-body min-h-0 flex-1 overflow-y-auto pb-24' : 'admin-page-body min-h-0 flex-1 overflow-y-auto'}>{children}</div>

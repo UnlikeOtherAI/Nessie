@@ -1,0 +1,76 @@
+{
+  "source": "3bd75754d928bff32faa9ca45b23c02374deaa1a",
+  "status": "supporting-preflight-not-current-inventory",
+  "artifacts": [
+    {
+      "path": "browser-results.json",
+      "bytes": 12622,
+      "sha256": "9a3132d05e8cd43f2bed21f85857507dc180bbbaa5e1a746068170668a4444db"
+    },
+    {
+      "path": "console.log",
+      "bytes": 2055,
+      "sha256": "c7a0876063fdcebfb4be5ff9f84d51aa1c3134d868c5d2b54e9fdeab7abca1e0"
+    },
+    {
+      "path": "desktop-doorways-actual-external-UOA-switch.png",
+      "bytes": 61243,
+      "sha256": "84a96de81e57ab0b3dfe68e55399f7cf07788170e90d86b25ce31c70c360ed59"
+    },
+    {
+      "path": "desktop-doorways-actual-UOA-team-directory.png",
+      "bytes": 73401,
+      "sha256": "6d209cc7534f63f42513a41b55490e3951729c6c8f1da4832ca711a98814d32c"
+    },
+    {
+      "path": "desktop-doorways-bound-team-membership-doorway.png",
+      "bytes": 80536,
+      "sha256": "d06d081d9098bba26a1bc498c965c23aa2c114b3ef62a4d7011993c26170c820"
+    },
+    {
+      "path": "desktop-doorways-bound-team-no-auto-membership-marker.png",
+      "bytes": 40791,
+      "sha256": "86bf904891bb0a6ebce7896efbf74f9e8494b0a83b1d88fded798bf285c1c192"
+    },
+    {
+      "path": "desktop-doorways-UOA-create-without-local-auto-membership.png",
+      "bytes": 123409,
+      "sha256": "64c4826f205752fde2de5c08147d80e60927505d2167ea36d05bf1abe349c072"
+    },
+    {
+      "path": "desktop-doorways-valid-B.png",
+      "bytes": 38828,
+      "sha256": "ff6b7a793c23a729dfbe974fa6905a39cb73daa73a544a1a22852eec93178ce8"
+    },
+    {
+      "path": "phone-doorways-actual-external-UOA-switch.png",
+      "bytes": 30936,
+      "sha256": "39ed38aad437d59f39461f6779772f8c7be566ff52ea38250b93dc9787cf50d3"
+    },
+    {
+      "path": "phone-doorways-actual-UOA-team-directory.png",
+      "bytes": 43416,
+      "sha256": "148c0ba89e8e3ff7208193621e798e179203a35018dd0bd585b68faeccd5d466"
+    },
+    {
+      "path": "phone-doorways-bound-team-membership-doorway.png",
+      "bytes": 41613,
+      "sha256": "223b7ff8884d90ff79adf0a7f3b81cba87d2c3cda0947c122124c21017f2768c"
+    },
+    {
+      "path": "phone-doorways-bound-team-no-auto-membership-marker.png",
+      "bytes": 12783,
+      "sha256": "6c425a3eccb63c180821df3ff9fea4fa4f81fdc1379a16cca1cc3e0fca3a59f9"
+    },
+    {
+      "path": "phone-doorways-UOA-create-without-local-auto-membership.png",
+      "bytes": 49563,
+      "sha256": "ab48c21fec87f1db694c30b336bd3dc88bfd04c1176e397590276dfdbeebdad5"
+    },
+    {
+      "path": "phone-doorways-valid-B.png",
+      "bytes": 22960,
+      "sha256": "40ac03a53e60f7f0bec7ecc0283e8432625e82ed0cadd6ccbd9e74e41ffdb6ee"
+    }
+  ]
+}

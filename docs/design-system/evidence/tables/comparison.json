@@ -1,0 +1,362 @@
+[
+  {
+    "name": "1280-channel-empty-expanded.png",
+    "beforeSha256": "225d7ca617779198a0873b1332005faef00f8d4fa0721c41e42ffec9bc393860",
+    "afterSha256": "225d7ca617779198a0873b1332005faef00f8d4fa0721c41e42ffec9bc393860",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-channel-empty-inline.png",
+    "beforeSha256": "10ed37eb31dcba9b741956d70dc35b98199d7df2d8aa6f74da029020f46bf87f",
+    "afterSha256": "6cf0a308a8d315d1ca2e049eca4baa00423cd09822e5d4e8af9bdfcd49a5b0bd",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 4,
+    "maximumChannelDelta": 3
+  },
+  {
+    "name": "1280-channel-populated-expanded.png",
+    "beforeSha256": "06d01b353031f5a5fe09aea63fd35a9af5f428203a0ca70117be62fc29e49489",
+    "afterSha256": "06d01b353031f5a5fe09aea63fd35a9af5f428203a0ca70117be62fc29e49489",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-channel-populated-inline.png",
+    "beforeSha256": "c24c858d49ca892bf26d9307caeb73a3faacced7dd411ad689602aa9d3f27ae4",
+    "afterSha256": "bfdff44cc16516d60640a2b63e7befa5d32e69fef2c10b3c0f79a7cafd331baa",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 27,
+    "maximumChannelDelta": 3
+  },
+  {
+    "name": "1280-channel-populated-scrolled.png",
+    "beforeSha256": "ff962ab951901cf649f3f92485f0513455981c2abfc89686829b473888cb5b24",
+    "afterSha256": "cd852d01f2e248e444268a4427ab3ea28651df255ae95dc34279e54a3fba2c77",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 58,
+    "maximumChannelDelta": 3
+  },
+  {
+    "name": "1280-document-empty-expanded.png",
+    "beforeSha256": "17b2769f932e8e27125d2fc50069313d3a4d3f0f855b25ba71e52a9afceba899",
+    "afterSha256": "17b2769f932e8e27125d2fc50069313d3a4d3f0f855b25ba71e52a9afceba899",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-document-empty-inline.png",
+    "beforeSha256": "9b6ee047ae2fd41028b84983a7b8983201b036162bc9abfa0317c736e1bc388d",
+    "afterSha256": "9b6ee047ae2fd41028b84983a7b8983201b036162bc9abfa0317c736e1bc388d",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-document-populated-expanded.png",
+    "beforeSha256": "cc07a5f03f12fb015aefbdb3df3330cbaea963175392b964d090f466d4637761",
+    "afterSha256": "cc07a5f03f12fb015aefbdb3df3330cbaea963175392b964d090f466d4637761",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-document-populated-inline.png",
+    "beforeSha256": "cf93ec561364abb76565808a03ba777c7fc103444bcd168e5dfdf30ded292c5d",
+    "afterSha256": "cf93ec561364abb76565808a03ba777c7fc103444bcd168e5dfdf30ded292c5d",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-document-populated-scrolled.png",
+    "beforeSha256": "449208de5e03ee7304319c7e6cf9911f1261d9bef376fba7b6fea8378c1d9543",
+    "afterSha256": "d61adddc3a277f6b64b6f8cdcbdfb5c36f675b035f7164bfb97baaa8b3c97e78",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 6,
+    "maximumChannelDelta": 2
+  },
+  {
+    "name": "1280-message-empty-expanded.png",
+    "beforeSha256": "9bf6dad9be459c5ec67f1c7e01b6adb3022b4fa7bc8401be9d4326560ec0163d",
+    "afterSha256": "9bf6dad9be459c5ec67f1c7e01b6adb3022b4fa7bc8401be9d4326560ec0163d",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-message-empty-inline.png",
+    "beforeSha256": "7633e745a4685c76d5f4fb76bda7094a6c00e03b6c8c6b74acbea13f60bf2ebd",
+    "afterSha256": "7633e745a4685c76d5f4fb76bda7094a6c00e03b6c8c6b74acbea13f60bf2ebd",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-message-populated-expanded.png",
+    "beforeSha256": "5b65289d6c8987ee1c3a801ff5d1b25f101076f9e8a9a353cbe9564064391203",
+    "afterSha256": "5b65289d6c8987ee1c3a801ff5d1b25f101076f9e8a9a353cbe9564064391203",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-message-populated-inline.png",
+    "beforeSha256": "7d113ca4eb002aaeb70979d78f727a39a058430bf7c735287ba8bdbe3b3a941c",
+    "afterSha256": "046d6a5291f4708f972d6c50a729aa55a49ba8e9b788a72dbc707936527b5635",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 54,
+    "maximumChannelDelta": 44
+  },
+  {
+    "name": "1280-message-populated-scrolled.png",
+    "beforeSha256": "63f268ae9d1ff64467803f5c6252ff1ea48693b8238dab0b4e9d5b357442edf4",
+    "afterSha256": "7447e498118f38536de07c55426a82a2caf285f2825a1cf9f2f7f122c837fbef",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 81,
+    "maximumChannelDelta": 44
+  },
+  {
+    "name": "1280-project-empty-expanded.png",
+    "beforeSha256": "939ee31173f2c59f19cff9fb6e1304b3127eff856e12c8ed624f2b4548d3e072",
+    "afterSha256": "939ee31173f2c59f19cff9fb6e1304b3127eff856e12c8ed624f2b4548d3e072",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-project-empty-inline.png",
+    "beforeSha256": "8249336049af9d08feff64a940d58457f7e2258d6987dbc8f5baea33cab757d6",
+    "afterSha256": "8249336049af9d08feff64a940d58457f7e2258d6987dbc8f5baea33cab757d6",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-project-populated-expanded.png",
+    "beforeSha256": "63dd7fe2ff7365d4ed9302eca144046b84dedc2cf1535b1f65bfdbe453ce6e0d",
+    "afterSha256": "63dd7fe2ff7365d4ed9302eca144046b84dedc2cf1535b1f65bfdbe453ce6e0d",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "1280-project-populated-inline.png",
+    "beforeSha256": "d100440f6988eacc2ddd4936bfcc22a3f71f4c739034afd750059c4b332d01a9",
+    "afterSha256": "f31eda10c8f3f617b852b9b745ad4d9988d7286ac089512481ad014c1a6be06b",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 29,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "1280-project-populated-scrolled.png",
+    "beforeSha256": "24cbd0cbdd77a3f3c02072a6b9839fd557639a0009cf4033091328095bad92f8",
+    "afterSha256": "bf1ed2b231a42d191772ffdd54954b9f35c0c84de78c186b62cb61c9bf6c6a64",
+    "width": 1280,
+    "height": 900,
+    "changedPixels": 20,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-channel-empty-expanded.png",
+    "beforeSha256": "09081d40898c05c08048ce9992af18dc1730945e4531296ee9eeda05748cde0c",
+    "afterSha256": "09081d40898c05c08048ce9992af18dc1730945e4531296ee9eeda05748cde0c",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-channel-empty-inline.png",
+    "beforeSha256": "54c5f1fe7a46610e6a3f2147c6f8d01968f2fbf1b2680bda3de74e1f4ca9325f",
+    "afterSha256": "3747daf0f4f9b864328e70aeb7b8f77214d912cd07d70b195d0c7c84b9e05a3c",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 27,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-channel-populated-expanded.png",
+    "beforeSha256": "9e1016302537a631a117d048bc481c8d6ada11e9df625b5d74e28fa3af643f09",
+    "afterSha256": "9e1016302537a631a117d048bc481c8d6ada11e9df625b5d74e28fa3af643f09",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-channel-populated-inline.png",
+    "beforeSha256": "fe13a7fbcdd0a0b9fc76cb05938b910ce6de5013a7c1cd31598a57c96c83cbbc",
+    "afterSha256": "fe13a7fbcdd0a0b9fc76cb05938b910ce6de5013a7c1cd31598a57c96c83cbbc",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-channel-populated-scrolled.png",
+    "beforeSha256": "49132c512edaae483b84418e7dfe92a0f961d4594f904c2d8788f3003d0e7e83",
+    "afterSha256": "49132c512edaae483b84418e7dfe92a0f961d4594f904c2d8788f3003d0e7e83",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-document-empty-expanded.png",
+    "beforeSha256": "1ace7fb4a0ce020275b949b93fe2a2859701ae2502a203366911fe7f56d20886",
+    "afterSha256": "1ace7fb4a0ce020275b949b93fe2a2859701ae2502a203366911fe7f56d20886",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-document-empty-inline.png",
+    "beforeSha256": "59cd1d078ec0a8141bc74aba34c7c4aa9309336fc077f1190fa425655ca321d8",
+    "afterSha256": "59cd1d078ec0a8141bc74aba34c7c4aa9309336fc077f1190fa425655ca321d8",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-document-populated-expanded.png",
+    "beforeSha256": "923772369e324493c97bfbb8816496baf95ebd859c40c4010db2d573e14ed047",
+    "afterSha256": "923772369e324493c97bfbb8816496baf95ebd859c40c4010db2d573e14ed047",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-document-populated-inline.png",
+    "beforeSha256": "2b1a9c0f1df52ce92ae987fe648f99ca056eb5e84715d280fc66b29dd593eb92",
+    "afterSha256": "2b1a9c0f1df52ce92ae987fe648f99ca056eb5e84715d280fc66b29dd593eb92",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-document-populated-scrolled.png",
+    "beforeSha256": "a6f558681f2eb32c3ad9ab1e20a4ce7011e2056ea25a22c241dd97c5ab153c62",
+    "afterSha256": "a6f558681f2eb32c3ad9ab1e20a4ce7011e2056ea25a22c241dd97c5ab153c62",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-message-empty-expanded.png",
+    "beforeSha256": "e1874c954275635334d0ead5f4842d01b74bed9185d3d4ae7446b3caff9ae944",
+    "afterSha256": "d52511444fe35df3f8ad61344dbbefdcc4b44f63f9a9b8c8ae3dd7d489a8d7c3",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 1,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-message-empty-inline.png",
+    "beforeSha256": "711d31a90b55b39e2fbbde0e4f53f6dc3a9cda3be7c8e6428fbc5aaceae9690e",
+    "afterSha256": "48ed3df83c428698cb5b069e33b64583a3f00fdfd01be2d784eb618d8075a190",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 1,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-message-populated-expanded.png",
+    "beforeSha256": "1bde252747fbf83485574e43649528f54581f30d12a68fc4943f8c17e6e92762",
+    "afterSha256": "0c250e78ccea39aa54ca310fface3d88eb09295e273baccd0ae6beebc23230f3",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 1,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-message-populated-inline.png",
+    "beforeSha256": "912eeef014c3d5a4e925da8ba3b2a2f63c2f2a52cb7e905d73c4fd3234436c31",
+    "afterSha256": "ebb4f2452c79176e35cf1e35b234673fb0fd196582a627ebb040740f71c43599",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 1,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-message-populated-scrolled.png",
+    "beforeSha256": "f95295f4f52a523b0ec73ed7dc5385be84c098f601c4a95f01b3f97621aa3b52",
+    "afterSha256": "a8eafafd366abe09202dfcd6eb2d52c39ff87a7b8dd10bcbd51ce2337f553a67",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 1,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-project-empty-expanded.png",
+    "beforeSha256": "c3d6ba73ea8bd0292b932ab0f84c258e103f5a58874a08d45eca6934de072161",
+    "afterSha256": "c3d6ba73ea8bd0292b932ab0f84c258e103f5a58874a08d45eca6934de072161",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-project-empty-inline.png",
+    "beforeSha256": "c8655aeda4daaf332008be09f86919313c97c0a8808b5ac4017385c443ab459d",
+    "afterSha256": "4abb2008faab1fb5aa4900fcd12c5c4e556cb35b06310d0776576241685d4415",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 27,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-project-populated-expanded.png",
+    "beforeSha256": "14b241bfba5625a9e0ec0a9dff202af9de913fcaec50307e0f03881d415714c3",
+    "afterSha256": "14b241bfba5625a9e0ec0a9dff202af9de913fcaec50307e0f03881d415714c3",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "name": "390-project-populated-inline.png",
+    "beforeSha256": "f1372bc60aec5b8e2ea5d26333da308ac30bf6e53ef54f11447db22f93d73dcf",
+    "afterSha256": "b39caf17d0bf0e129ecdfb479be06889d4a08080d57c6ccec8992beaad63689f",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 36,
+    "maximumChannelDelta": 1
+  },
+  {
+    "name": "390-project-populated-scrolled.png",
+    "beforeSha256": "c5f4b018438b386f8623eb707b01a2c247d56b3a4cc651f0a7a65d1e65d27fa2",
+    "afterSha256": "7a2faff55448a2f7020193e1467930143974a79111967aec60623b931ff9c149",
+    "width": 390,
+    "height": 900,
+    "changedPixels": 50,
+    "maximumChannelDelta": 1
+  }
+]

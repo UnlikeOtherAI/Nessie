@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
+import { createHash, generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 import { register } from 'node:module'
 import { afterEach, beforeEach } from 'node:test'
 
@@ -55,9 +55,16 @@ const dbStubUrl = `data:text/javascript,${encodeURIComponent(dbStub)}`
 // export-star, so only the two egress helpers are swapped for the fetch stub.
 const runtimeDistUrl = new URL('../../packages/runtime/dist/index.js', import.meta.url).href
 const runtimeStub = [
+  `import { readUoaOrgMe as realReadUoaOrgMe } from ${JSON.stringify(runtimeDistUrl)}`,
+  `import { readCurrentUoaSelfProfile as realSelfProfile } from ${JSON.stringify(runtimeDistUrl)}`,
   `export * from ${JSON.stringify(runtimeDistUrl)}`,
+  'export const readCurrentUoaSelfProfile = (identity, deps = {}) => realSelfProfile(identity, { ...deps,',
+  '  resolveHost: async () => ["93.184.216.34"], fetchImpl: (url, init) => globalThis.fetch(url, init) })',
   'export const safeFetch = async (url, init) => globalThis.fetch(url, init)',
   'export const pinnedFetch = async (url, init) => globalThis.fetch(url, init)',
+  'export const readUoaOrgMe = (settings, identity, deps = {}, scope) => realReadUoaOrgMe(',
+  '  settings, identity, { ...deps, resolveHost: async () => ["93.184.216.34"],',
+  '    fetchImpl: (url, init) => globalThis.fetch(url, init) }, scope)',
 ].join('\n')
 const runtimeStubUrl = `data:text/javascript,${encodeURIComponent(runtimeStub)}`
 const moduleLoader = `
@@ -78,6 +85,7 @@ export type FakeUser = {
   id: string
   tokenVersion: number
   displayName?: string
+  uoaSub?: string
 }
 
 export type Spy = { calls: string[] }
@@ -87,6 +95,9 @@ export type UpstreamSpy = {
   billingConfirms: number
   localeWrites: string[]
   localeWriteStatus?: number
+  orgMeReads?: number
+  directoryReads?: number
+  readModes?: string[]
 }
 
 // --- UOA upstream environment -------------------------------------------------
@@ -96,8 +107,9 @@ const UOA_CLIENT_SECRET = 'test-uoa-client-secret'
 const CLIENT_HASH = createHash('sha256')
   .update(UOA_DOMAIN + UOA_CLIENT_SECRET)
   .digest('hex')
+const { privateKey: testPrivateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const TEST_JWK = (() => {
-  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const privateKey = testPrivateKey
   const jwk = privateKey.export({ format: 'jwk' }) as { kid?: string }
   jwk.kid = 'test-kid'
   return JSON.stringify(jwk)
@@ -123,7 +135,7 @@ beforeEach(() => {
   process.env.UOA_CONFIG_URL = 'https://nessie.example.com/.well-known/uoa-config'
   process.env.UOA_JWKS_URL = 'https://nessie.example.com/.well-known/jwks.json'
   process.env.UOA_REDIRECT_URL = 'nessie://auth/callback'
-  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from('unused-in-tests').toString('base64')
+  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from(testPrivateKey.export({ format: 'pem', type: 'pkcs8' })).toString('base64')
   process.env.UOA_CONFIG_JWT_KID = 'test-kid'
   process.env.UOA_CLIENT_SECRET = UOA_CLIENT_SECRET
   process.env.UOA_BILLING_APP_KEY_NESSIE = `uoa_app_${'n'.repeat(32)}`
@@ -151,16 +163,52 @@ const json = (body: unknown, status = 200): Response =>
     headers: { 'content-type': 'application/json' },
   })
 
-/** Script the two UOA calls the exchange makes: token exchange + billing confirm. */
+/** Script exchange, billing, directory and signed freshness HTTP boundaries. */
 export const stubUoaUpstream = (
   spy: UpstreamSpy,
   token: string,
 ): void => {
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString()
+    if (url.includes('/org/me')) {
+      const headers = new Headers(init?.headers)
+      const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
+        active: { orgId: string; teamId: string }; sub: string; tv: number; name?: string; email?: string
+        org: { org_id: string; teams: string[] }
+      }
+      assert.equal(new URL(url).pathname, '/org/me')
+      assert.equal(headers.get('Authorization'), `Bearer ${CLIENT_HASH}`)
+      const assertion = headers.get('X-UOA-Subject-Assertion')
+      if (assertion) {
+        spy.orgMeReads = (spy.orgMeReads ?? 0) + 1
+        assert.match(assertion, /^[^.]+\.[^.]+\.[^.]+$/)
+        assert.equal(init?.method, 'GET')
+        const [head, body, signature] = assertion.split('.')
+        assert.equal(verify('RSA-SHA256', Buffer.from(`${head}.${body}`), testPrivateKey,
+          Buffer.from(signature!, 'base64url')), true)
+        const subject = JSON.parse(Buffer.from(body!, 'base64url').toString())
+        assert.deepEqual(subject.active, claims.active)
+        assert.equal(subject.sub, claims.sub)
+        assert.equal(subject.tv, claims.tv)
+        ;(spy.readModes ??= []).push('subject')
+      } else {
+        // Login's existing directory read uses the freshly exchanged token.
+        spy.directoryReads = (spy.directoryReads ?? 0) + 1
+        ;(spy.readModes ??= []).push('directory')
+        assert.equal(headers.get('X-UOA-Access-Token'), `Bearer ${token}`)
+      }
+      return json({ self_identity: { subject: claims.sub, display_name: claims.name ?? null,
+        email: claims.email ?? null, avatar_image_url: null }, org: { ...claims.org, org_role: 'owner', pending_invites: [],
+        team_directory: claims.org.teams.map((teamId) => ({
+          orgId: claims.org.org_id, teamId, name: 'Verified UOA team', orgName: 'Verified UOA organization',
+        })),
+      } })
+    }
     if (url.startsWith(`${UOA_BASE_URL}/auth/token`)) {
       return json({
         access_token: token,
+        assurance_ref: 'fixture-original-ref',
+        assurance_expires_at: new Date(Date.now() + 600_000).toISOString(),
         expires_in: 600,
         refresh_token: 'rt-1',
         refresh_token_expires_in: 3600,
@@ -188,27 +236,33 @@ export const AUTH_SECRET = 'test-secret'
 export const ORG = 'uoa-org-a'
 export const TEAM = 'uoa-team-a'
 
+const ORIGINAL_PROOF_ID = randomUUID()
+
 export const ALICE: FakeUser = {
   email: 'alice@example.com',
   id: randomUUID(),
   tokenVersion: 1,
   displayName: 'Alice Example',
+  uoaSub: 'uoa-subject-alice',
 }
 
+const { createUoaAssuranceResolver } = await import('@nessie/runtime')
+const { persistUoaAssurance } = await import('../src/services/uoa-assurance.js')
+const { authorizeUoaRequest } = await import('../src/services/uoa-request-authorization.js')
 const { default: Fastify } = await import('fastify')
 const { issueSessionToken } = await import('../src/auth/session.js')
 const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
 const { createSessionIssuers } = await import('../src/services/session-issuers.js')
 
 /** Mint the current Nessie bearer Alice holds while switching teams. */
-export const aliceBearer = (overrides?: {
+export const aliceBearer = async (overrides?: {
   org?: string
   providerId?: string
   providerType?: string
   subject?: string
   tv?: number
   uoaIdentity?: Record<string, unknown> | false
-}): string => issueSessionToken(
+}): Promise<string> => (await issueSessionToken(
   {
     org: overrides?.org ?? randomUUID(),
     proj: randomUUID(),
@@ -221,11 +275,12 @@ export const aliceBearer = (overrides?: {
     ...(overrides?.uoaIdentity === false
       ? {}
       : {
-          // A provided identity REPLACES the default wholesale — a partial
+          // A provided identity REPLACES the default wholesale â€” a partial
           // override like { tokenVersion: null } must mint a genuinely
           // malformed bearer, not silently keep the default epoch.
           uoaIdentity: (overrides?.uoaIdentity ?? {
             organizationId: ORG,
+            assuranceCredentialId: ORIGINAL_PROOF_ID,
             subject: 'uoa-subject-alice',
             teamId: TEAM,
             tokenVersion: 3,
@@ -234,7 +289,7 @@ export const aliceBearer = (overrides?: {
   },
   AUTH_SECRET,
   3600,
-).token
+)).token
 
 /** UOA's exchange response for a subject returning to the expected team. */
 export const stubAliceExchange = (overrides?: {
@@ -250,12 +305,15 @@ export const stubAliceExchange = (overrides?: {
       orgId: overrides?.activeOrgId ?? ORG,
       teamId: overrides?.activeTeamId ?? TEAM,
     },
+    assurance_id: 'fixture-assurance',
+    assurance_version: 1,
     client_id: CLIENT_HASH,
     domain: UOA_DOMAIN,
     email: overrides?.email ?? ALICE.email,
     name: ALICE.displayName,
     org: {
       org_id: overrides?.activeOrgId ?? ORG,
+      org_role: 'owner', team_roles: { [overrides?.activeTeamId ?? TEAM]: 'member' },
       teams: [overrides?.activeTeamId ?? TEAM],
     },
     sub: overrides?.subject ?? 'uoa-subject-alice',
@@ -283,6 +341,11 @@ export const buildApp = async (
     ...options,
     organizationId: options.organizationId ?? randomUUID(),
   })
+  await persistUoaAssurance(prisma as never, { subject: 'uoa-subject-alice', organizationId: ORG,
+    teamId: TEAM, tokenVersion: 3, assuranceCredentialId: ORIGINAL_PROOF_ID }, {
+    id: ORIGINAL_PROOF_ID, assuranceId: 'fixture-source-assurance', reference: 'fixture-source-ref',
+    clientDomain: UOA_DOMAIN, expiresAt: new Date(Date.now() + 600_000),
+  }, 'fixture-assurance-key')
   const config = {
     api: {
       rateLimit: {
@@ -308,6 +371,8 @@ export const buildApp = async (
   }
   const deps = {
     authSecret: AUTH_SECRET,
+    encryptionKeyRing: 'fixture-assurance-key',
+    uoaAssuranceResolver: createUoaAssuranceResolver(prisma as never, 'fixture-assurance-key'),
     config,
     prisma,
     fileService: null,
@@ -327,6 +392,11 @@ export const buildApp = async (
       defaultProviderType: 'local',
       prisma: prisma as never,
       tokenTtlSeconds: 3600,
+      authorizeUoaRequest: (org, identity) => authorizeUoaRequest(org, identity, {
+        fetchImpl: (url, init) => globalThis.fetch(url, init),
+        resolveHost: async () => ['93.184.216.34'],
+        assuranceResolver: createUoaAssuranceResolver(prisma as never, 'fixture-assurance-key'),
+      }),
     }),
   }
   registerAuthLoginRoute(app, deps as never, (async () => {

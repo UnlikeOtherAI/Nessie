@@ -1,3 +1,4 @@
+import type { WorkerPersonReader } from '../person-displays.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   claimSteeringInputs,
@@ -196,13 +197,15 @@ export const findSteers = async (
   deps: ExecutionDependencies,
   context: RunContext,
   slot: SteeringSlot,
+  readPeople?: WorkerPersonReader,
 ): Promise<Steer[]> => {
   const admitted = await admitSteers(deps, context, slot)
   const chat = admitted.flatMap(({ candidate }) =>
-    candidate.kind === 'chat' ? [{ content: candidate.message.content, id: candidate.messageId }] : [])
+    candidate.kind === 'chat' ? [{ content: candidate.message.content, id: candidate.messageId, metadata: candidate.message.metadata }] : [])
   const rendered = chat.length === 0 ? new Map<string, ProviderMessage>() : await renderSteeringTurns(deps.prisma, {
     files: fileServiceFor(deps.prisma),
     messages: chat,
+    readPeople,
     organizationId: context.channel.organizationId,
   })
   return admitted.map((steer) => ({

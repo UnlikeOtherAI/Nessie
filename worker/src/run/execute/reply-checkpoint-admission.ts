@@ -21,6 +21,7 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   const userId = payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId
   const entitlements = await resolveRunLiveEntitlements(deps.prisma, {
     organizationId: context.channel.organizationId, userId,
+    actorContext: payload.actorContext,
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
   })
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,

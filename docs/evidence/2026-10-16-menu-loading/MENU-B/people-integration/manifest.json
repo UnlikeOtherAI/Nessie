@@ -1,0 +1,508 @@
+{
+  "sourceSha": "bf1db1baa49118ddc65f2c2210fcccd87ae8f194",
+  "productBase": "f3004aaea2",
+  "host": "MINIS Windows 11, direct local session",
+  "apiPort": 5884,
+  "adminPort": 5885,
+  "browser": "headless Chromium",
+  "screenshots": [
+    {
+      "file": "contacts-settled-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "30f04188f42609ee4f3a44843c0eabbffdb797256c399948d80ca03d8dafac0c",
+      "route": "/comms/customers?view=people"
+    },
+    {
+      "file": "contacts-settled-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "c5e4867a261d6408a6161a182c3ec113cb2573dd0afe83b512c54ba5c30535d5",
+      "route": "/comms/customers?view=people"
+    },
+    {
+      "file": "contacts-transient-refresh-failed-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "4d0e95a32daa7394e94de7cd1483174fbab6ff46c1c96211a25e3c063b50e53b",
+      "route": "/comms/customers?view=people"
+    },
+    {
+      "file": "contacts-transient-refresh-failed-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "51ab704481fa88dbf1b68a271368c019665bbe7568227dd8bd22ef8d383f5428",
+      "route": "/comms/customers?view=people"
+    },
+    {
+      "file": "conversation-open-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "c6c3a9781e61431342d3aac9f2d81bb3ca229eaabc8795cef8525e8d7fd9f8bc",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+    },
+    {
+      "file": "conversation-open-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "9da4284ff7b206f47a97713e51be0ed02aa32a720351ed7986e000f150b700b0",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+    },
+    {
+      "file": "inbox-refresh-held-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "d76e0a4221dba68bceb05b74d26c1944aeaf015c2d3d27775000116f4b39c023",
+      "route": "/comms/inbox?view=all"
+    },
+    {
+      "file": "inbox-refresh-held-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "64d9b277e5ccd9b56d141cda486366065df5ea7ffe5285fd31a3f5025ae69bb3",
+      "route": "/comms/inbox?view=all"
+    },
+    {
+      "file": "inbox-stage-filter-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "1b667eb5b72016cbb8ab36449862ff6b3c0aad71b23ba5c7e7ec4a2db68fa871",
+      "route": "/comms/inbox?view=all&stage=lead"
+    },
+    {
+      "file": "inbox-stage-filter-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "7eb958bdc3aa2f19ee9ba9c05bd9e1a6560c7868fdb35923639247d910dcedf2",
+      "route": "/comms/inbox?view=all&stage=lead"
+    },
+    {
+      "file": "inbox-transient-refresh-failed-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "079cc9778ef25f569285fabd8c2735953a52ef9c0c8cab766debcbaab0a0ec2e",
+      "route": "/comms/inbox?view=all"
+    },
+    {
+      "file": "inbox-transient-refresh-failed-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "f10c7b7d57d57fb93e702a607940bf3b96c24ef766a61bfdfa249207c6ed541c",
+      "route": "/comms/inbox?view=all"
+    },
+    {
+      "file": "menu-cold-loading-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "1481e74f0d147dbdf9b0c53074decedd9c6b22f2fd07f894b8cbe6012110994e",
+      "route": "/comms/inbox?view=all"
+    },
+    {
+      "file": "menu-cold-loading-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "1e3edf05fe24b2678506e3df9e15c6ed8f546417d8336ae4fbb6f74a6d82a3f7",
+      "route": "/comms"
+    },
+    {
+      "file": "menu-labels-counts-held-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "abf2ea7421089cdba89812d21086f06f933a7852033b694ce83fcde930f16e87",
+      "route": "/comms/inbox?view=all"
+    },
+    {
+      "file": "menu-labels-counts-held-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "9218cfab9004f8dceb5ba8725824e5a86bd7f35fca8cb1a576d85ed320b8d5b8",
+      "route": "/comms"
+    },
+    {
+      "file": "people-labels-counts-held-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "0291acc1ae554ef7f77f6d86a5136e662d26243723d8fc6a0befbcfe2015e1fe",
+      "route": "/comms/inbox?view=all"
+    },
+    {
+      "file": "people-labels-counts-held-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "b956fba5479ebad716bf3172ada5ad0c6f9f92d4e1213b7e73a64a196c73f28d",
+      "route": "/comms"
+    },
+    {
+      "file": "stage-access-denied-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "fb676fb6f1969c8d27906477731a5b803a63e49c7558447111f11483cde85ab3",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+    },
+    {
+      "file": "stage-access-denied-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "df5c12d92d9132a954f6957c52f057193e37662c632752bc7a31b201854ceaa7",
+      "route": "/comms"
+    },
+    {
+      "file": "stage-http-refresh-failed-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "3d1c26437f8ec3d216db96c70df4f3412be3476e88f34df5638b086cb8e5701b",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+    },
+    {
+      "file": "stage-http-refresh-failed-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "9f375cc10b923047c05eb7a5e213981a698e0b964176b15eaef36cefd716836e",
+      "route": "/comms"
+    },
+    {
+      "file": "stage-provider-refresh-unavailable-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "4493815f2e52ee17d00f746e4aadf65c5b6c7d70c18de6b8d2728a4d47982641",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+    },
+    {
+      "file": "stage-provider-refresh-unavailable-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "ed494fc89b3d997ba3be9cadbfb68f7eed58e07c3e3890d8725fa48a00a9d43a",
+      "route": "/comms"
+    },
+    {
+      "file": "stage-unavailable-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 1280,
+      "height": 844,
+      "sha256": "393238100096e19dbc34cf0aaee5578de243bd73b28e5aa24a3d57b94b83c6f8",
+      "route": "/comms/inbox?view=all"
+    },
+    {
+      "file": "stage-unavailable-390.png",
+      "suite": "test:e2e:clients-loading",
+      "width": 390,
+      "height": 844,
+      "sha256": "96a5f615c9033b27490956b417460082c71f863e88dcf5d886957d444ba901ee",
+      "route": "/comms"
+    },
+    {
+      "file": "deepcrm-1280-autosaved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "7c557e73d278f5be17f71403c408b0c77692d1b6180f3baf92b5603680aa2c9e",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "deepcrm-1280-editor.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "3398a23c9b46c914af8a547b1b0aec0190c9c3a33ab1e80361c20337ff73b0c6",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "deepcrm-1280-held.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "4afddb499cf33974b6174f062acabb599756d74dc3d4e1f740e35c182d1c4b47",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "deepcrm-1280-icons.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "0e9e15059ae367452eb72372ec3e7c98c4ba52556e5d049842f50657c6c72954",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "deepcrm-1280-saved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "f37a6f7be3e7d275fe312482e22252c3650f5ddbcf0a8ee85dd3c916b1f197ce",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "deepcrm-390-autosaved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "168315e7850a26f4a5f1e56ec6979db38e8967f4278eaf019897f413e377594c",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "deepcrm-390-editor.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "2a7b46e2ea15638b0e076cbc7a6216863f768e83533ea4b834c51ef30f73fb4d",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "deepcrm-390-held.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "6ff50c5e45e9d01323e5f8cb9b9d63c0732b076d6034d75affced203b4805b19",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "deepcrm-390-icons.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "c506485a944b7ca523b52361c09453344e2889599d3321b27ff9ac3dbf222e22",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "deepcrm-390-saved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "c09b431064524ee60df58c5752ab9c1b303762099578797c1f65d32a44fd6b17",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-1280-autosaved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "e7900d675b68609ab80049ca80b3d4bee9d882a6cc80b365342e627b251dcd0c",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-1280-editor.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "c263d810a884175f635ded281968297e5f640527a581c2ab993ad8133d30500a",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-1280-held.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "584837485dfaaa0a42fcf5b249022788eb26fbb3d0c1659a10c322f20d1bf547",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-1280-icons.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "330de603e5228fb99e5a52d8ab4ebee7cb043df1bfc8656b468dd04a4628febf",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-1280-saved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 1280,
+      "height": 900,
+      "sha256": "49fc0198e51eafc6edb4afe26508408c635624e3c5f39a774310f761b51aaab2",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-390-autosaved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "f3a8710535c6cf19c3c74f7dd77b68aceddda0ced642486cf1926c7b25728fad",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-390-editor.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "2a7b46e2ea15638b0e076cbc7a6216863f768e83533ea4b834c51ef30f73fb4d",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-390-held.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "6ff50c5e45e9d01323e5f8cb9b9d63c0732b076d6034d75affced203b4805b19",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-390-icons.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "58bdf5fce306ab76bbf6a811f7d50d4d3d0a5dece90dcb657c816b47f5421830",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "hubspot-390-saved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "width": 390,
+      "height": 900,
+      "sha256": "97757025dbda5fbcda894f295771f8fe3abf6c407b34916ca6676d4323806093",
+      "route": "/comms/customers",
+      "query": {
+        "view": "people",
+        "stage": "lead",
+        "team": "88888888-8888-4888-8888-888888888888"
+      }
+    },
+    {
+      "file": "people-doorway-1280.png",
+      "suite": "People doorway preflight",
+      "width": 1280,
+      "height": 844,
+      "sha256": "43542e3fb0c53d233d86c4e4b6e6c87443b9cf9aeebc57f0252ca4e807150d27",
+      "route": "/comms/customers?view=people"
+    },
+    {
+      "file": "people-doorway-390.png",
+      "suite": "People doorway preflight",
+      "width": 390,
+      "height": 844,
+      "sha256": "585ff26d95386ea63738e6777c30c19123c8688a86d5a85d390e663931291da5",
+      "route": "/comms/customers?view=people"
+    }
+  ],
+  "strict": {
+    "unknownRequests": 0,
+    "browserAndReactErrors": 0
+  },
+  "suites": {
+    "loading": {
+      "passed": 2,
+      "failed": 0
+    },
+    "lifecycle": {
+      "passed": 4,
+      "failed": 0
+    }
+  }
+}

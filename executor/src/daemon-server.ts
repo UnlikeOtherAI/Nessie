@@ -28,6 +28,7 @@ import { startExecutorLocalInferenceSupervisor } from './local-inference-supervi
 import { createExecutorMcpSessionManager } from './mcp-session-manager.js'
 import type { ExecutorLocalState } from './state-store.js'
 import { createSessionViewRelay } from './session-view-relay.js'
+import { PersonalInferenceGuard } from './personal-inference-guard.js'
 
 // A shutdown that opted in to closing coding sessions gets this long to ask the bridge.
 const CODING_SESSION_SHUTDOWN_BUDGET_MS = 5_000
@@ -44,7 +45,11 @@ export const serveExecutor = async (
   options: { parentLiveness?: Readable; runtime?: ExecutorRuntime } = {},
 ): Promise<void> => {
   const daemonLease = await acquireExecutorDaemonLease(stateDir)
+  let protectionRuntime: Awaited<ReturnType<PersonalInferenceGuard['registerRuntime']>> | null = null
   try {
+    if (process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1') {
+      protectionRuntime = await PersonalInferenceGuard.open().registerRuntime(`executor:${state.executorId}`)
+    }
     let live = await claimExecutor(stateDir, await enableLocalSessionBridge(stateDir, state, options.runtime))
     const localInference = await startExecutorLocalInferenceSupervisor(stateDir, live)
     live = localInference.state
@@ -152,6 +157,6 @@ export const serveExecutor = async (
       ])
     }
   } finally {
-    await daemonLease.release()
+    try { await protectionRuntime?.release() } finally { await daemonLease.release() }
   }
 }

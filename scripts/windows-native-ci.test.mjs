@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { tmpdir } from "node:os";
@@ -195,6 +195,57 @@ test("the release gives Tauri an argument-safe Artifact Signing command", () => 
     desktopBuild,
     /signCommand = \$env:WINDOWS_SIGN_COMMAND/,
   );
+});
+
+test("Artifact Signing tool setup is bounded and avoids package-manager installation", async () => {
+  const setup = stepBlock(releaseWorkflow, "Install Artifact Signing client tools");
+  assert.match(setup, /timeout-minutes: 5/);
+  assert.match(setup, /scripts\/prepare-windows-signing\.ps1/);
+  assert.doesNotMatch(setup, /winget|msiexec/i);
+  assert.match(stepBlock(releaseWorkflow, "Setup Artifact Signing .NET runtime"), /dotnet-version: '8\.0\.x'/);
+  const signing = await readFile(resolve(repositoryDirectory, "scripts/sign-windows-artifact.ps1"), "utf8");
+  assert.match(signing, /if \(\$env:NESSIE_ARTIFACT_SIGNING_CLIENT_ROOT\)/);
+  assert.match(signing, /configured Artifact Signing client directory is unavailable/);
+});
+
+test("Artifact Signing tool setup refuses an unpinned archive or unsigned library", {
+  skip: process.platform !== "win32",
+}, async () => {
+  const directory = await mkdtemp(join(tmpdir(), "nessie-signing-setup-"));
+  const quote = value => `'${value.replaceAll("'", "''")}'`;
+  try {
+    for (const scenario of ["hash", "publisher"]) {
+      const envFile = join(directory, `${scenario}.env`);
+      await writeFile(envFile, "");
+      const fixture = `
+        $ErrorActionPreference = 'Stop'
+        function Invoke-WebRequest {
+          param($Uri, $OutFile, $TimeoutSec, [switch]$UseBasicParsing)
+          if ($TimeoutSec -ne 60) { throw 'The download lost its deadline.' }
+          [System.IO.File]::WriteAllText($OutFile, 'untrusted fixture')
+        }
+        ${scenario === "publisher" ? `
+          function Get-FileHash { param($LiteralPath, $Algorithm)
+            @{ Hash = '7761e5d8f31e54b764da21d33cd8b0a2940e1b05526c7dfcb5e94b0431426f70' }
+          }
+          function Expand-Archive { param($LiteralPath, $DestinationPath, [switch]$Force)
+            $bin = Join-Path $DestinationPath 'bin/x64'
+            New-Item -ItemType Directory -Path $bin -Force | Out-Null
+            [System.IO.File]::WriteAllText((Join-Path $bin 'Azure.CodeSigning.Dlib.dll'), 'unsigned fixture')
+          }
+        ` : ""}
+        & ${quote(resolve(repositoryDirectory, "scripts/prepare-windows-signing.ps1"))} -DestinationDirectory ${quote(join(directory, scenario))}
+      `;
+      // Match the release shell; Windows PowerShell cannot use CI's Core module path.
+      const result = spawnSync("pwsh", [
+        "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", fixture,
+      ], { encoding: "utf8", timeout: 20_000, env: { ...process.env, GITHUB_ENV: envFile } });
+      assert.ifError(result.error);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, scenario === "hash" ? /pinned SHA-256/ : /valid Microsoft signature/);
+      assert.equal(await readFile(envFile, "utf8"), "", "an untrusted tool must never enter the signing environment");
+    }
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
 // PowerShell's EnhancedKeyUsageList items carry the OID as a string ObjectId

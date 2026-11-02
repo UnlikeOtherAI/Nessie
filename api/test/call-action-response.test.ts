@@ -5,10 +5,11 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import {
-  issueCallActionToken,
+  issueCallActionToken, callActionSubscriptionDigest, callActionTargetDigest,
   startCallForUser,
 } from '@nessie/team-admin'
 
+import { createUoaHumanAdmission } from '@nessie/runtime'
 import { registerCallRoutes } from '../src/routes/calls.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -37,10 +38,13 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
       members: { create: [{ userId: caller.id }, { userId: decliningInvitee.id }, { userId: acceptingInvitee.id }] },
     },
   })
+  await prisma.teamMember.createMany({ data: [caller, decliningInvitee, acceptingInvitee]
+    .map(user => ({ teamId: team.id, userId: user.id })) })
   const call = await startCallForUser(prisma, { actingUserId: caller.id, channelId: channel.id }, jitsi)
   const app = Fastify({ logger: false })
   registerCallRoutes(app, {
     authSecret: AUTH_SECRET,
+    humanAuthority: createUoaHumanAdmission(prisma),
     getChannelIfMember: async () => null,
     getVisibleChannel: async () => null,
     prisma,
@@ -51,14 +55,30 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
     await app.close()
     await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'callId' = ${call.id}`
     await prisma.organization.delete({ where: { id: org.id } }).catch(() => undefined)
-    await prisma.user.deleteMany({ where: { id: { in: [caller.id, decliningInvitee.id, acceptingInvitee.id, outsider.id] } } })
+    await prisma.user.deleteMany({ where: { id: { in:
+      [caller.id, decliningInvitee.id, acceptingInvitee.id, outsider.id] } } })
     await prisma.$disconnect()
   })
 
-  const expiresAt = Math.floor(Date.now() / 1000) + 60
-  const wrongUserToken = issueCallActionToken({
-    action: 'accept', callId: call.id, expiresAt, userId: outsider.id,
-  }, AUTH_SECRET)
+  const expiresAt = Math.floor(call.ringExpiresAt!.getTime() / 1000)
+  type Subscription = Awaited<ReturnType<typeof prisma.webPushSubscription.create>>
+  const subscriptions = new Map<string, Subscription>()
+  for (const user of [decliningInvitee, acceptingInvitee, outsider]) {
+    subscriptions.set(user.id, await prisma.webPushSubscription.create({ data: {
+      organizationId: org.id, userId: user.id, endpoint: `https://push.example/${randomUUID()}`,
+      p256dh: 'fixture-public-key', auth: 'fixture-auth',
+    } }))
+  }
+  const token = (userId: string, action: 'accept' | 'decline') => {
+    const subscription = subscriptions.get(userId)!
+    return issueCallActionToken({ action, callId: call.id, expiresAt, userId,
+      organizationId: org.id, teamId: team.id, revision: call.revision,
+      inviteId: call.invites.find(invite => invite.userId === userId)?.id ?? randomUUID(),
+      targetDigest: callActionTargetDigest(call), endpointKind: 'webpush', endpointId: subscription.id,
+      sourceDigest: callActionSubscriptionDigest(subscription),
+    }, AUTH_SECRET)
+  }
+  const wrongUserToken = token(outsider.id, 'accept')
   const wrongUser = await app.inject({
     method: 'POST',
     url: `/api/calls/${call.id}/respond`,
@@ -67,12 +87,16 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
   assert.equal(wrongUser.statusCode, 401)
   assert.equal(wrongUser.body.includes('meetingUri'), false)
 
-  const declineToken = issueCallActionToken({
-    action: 'decline', callId: call.id, expiresAt, userId: decliningInvitee.id,
-  }, AUTH_SECRET)
-  const acceptToken = issueCallActionToken({
-    action: 'accept', callId: call.id, expiresAt, userId: acceptingInvitee.id,
-  }, AUTH_SECRET)
+  const declineToken = token(decliningInvitee.id, 'decline')
+  const acceptToken = token(acceptingInvitee.id, 'accept')
+  const renewed = subscriptions.get(acceptingInvitee.id)!
+  await prisma.webPushSubscription.update({ where: { id: renewed.id },
+    data: { lastSeenAt: new Date(renewed.lastSeenAt.getTime() + 1) } })
+  const stale = await app.inject({ method: 'POST', url: `/api/calls/${call.id}/respond`, payload: { token: acceptToken } })
+  assert.equal(stale.statusCode, 401, 'a renewed endpoint cannot adopt a previously issued action')
+  subscriptions.set(acceptingInvitee.id, await prisma.webPushSubscription.findUniqueOrThrow({
+    where: { id: renewed.id } }))
+  const freshAcceptToken = token(acceptingInvitee.id, 'accept')
   const declined = await app.inject({
     method: 'POST',
     url: `/api/calls/${call.id}/respond`,
@@ -86,7 +110,7 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
   const accepted = await app.inject({
     method: 'POST',
     url: `/api/calls/${call.id}/respond`,
-    payload: { token: acceptToken },
+    payload: { token: freshAcceptToken },
   })
   assert.equal(accepted.statusCode, 204)
   assert.equal(accepted.body, '')
@@ -94,7 +118,7 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
   const replay = await app.inject({
     method: 'POST',
     url: `/api/calls/${call.id}/respond`,
-    payload: { token: acceptToken },
+    payload: { token: freshAcceptToken },
   })
   assert.equal(replay.statusCode, 401)
   assert.equal(replay.body.includes('meetingUri'), false)
@@ -142,7 +166,7 @@ runDatabaseTest('the call-start route refuses a channel outside the session orga
     requireActorContext: () => ({
       actionContext: { requestId: randomUUID() },
       actor: { actorId: caller.id, actorType: 'user' },
-      tenant: { organizationId: sessionOrg.id },
+      tenant: { organizationId: sessionOrg.id, teamId: team.id },
     }),
   } as unknown as RouteDeps)
   t.after(async () => {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { before, after } from 'node:test'
+import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 
 import cookie from '@fastify/cookie'
 import type { NessieConfig } from '@nessie/config'
@@ -8,10 +9,14 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { registerAuthAccountsRoute, SIGNED_IN_ACCOUNTS_PATH } from '../src/routes/auth-accounts.js'
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
-import {
-  clearUoaTeamDirectoryCache,
-  rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+import { directoryDepsFor, settings } from './support/tenant-host-live-fixture.js'
+
+let original: Awaited<ReturnType<typeof createUoaAssuranceFixture>>
+before(async () => {
+  original = await createUoaAssuranceFixture({ subject: 'uoa-subject-work',
+    organizationId: 'uoa-org-work', teamId: 'uoa-team-work', tokenVersion: 3 }, settings)
+})
+after(async () => { await original?.close() })
 
 // `GET /api/auth/accounts`: the accounts one browser is signed into, read from
 // the refresh cookies it presented without consuming any of them.
@@ -79,7 +84,7 @@ const tokenRow = (rawToken: string, person: Person, overrides: Partial<TokenRow>
   }
 }
 
-const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = {}) => {
+const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string; legacyFamily?: string } = {}) => {
   const people = [ADA, ADA_WORK]
   const person = (id: string) => people.find((candidate) => candidate.id === id)
   type Where = { where: { userId: string } }
@@ -137,7 +142,7 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = 
     uoaSessionCredential: {
       findUnique: async ({ where }: { where: { familyId: string } }) => {
         const row = tokens.find((candidate) => candidate.familyId === where.familyId)
-        return options.uoaFamily === where.familyId && row
+        return [options.uoaFamily, options.legacyFamily].includes(where.familyId) && row
           ? {
               familyId: row.familyId,
               userId: row.userId,
@@ -145,7 +150,8 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = 
               subject: 'uoa-subject-work',
               organizationId: 'uoa-org-work',
               teamId: 'uoa-team-work',
-              tokenVersion: 3,
+              tokenVersion: 3, assuranceCredentialId: options.legacyFamily === where.familyId
+                ? null : original.identity.assuranceCredentialId,
               configUrl: 'https://authentication.unlikeotherai.com/config',
               refreshTokenHash: 'h',
               refreshTokenCiphertext: 'c',
@@ -180,7 +186,9 @@ const buildApp = async (prisma: ReturnType<typeof createFakePrisma>): Promise<Fa
     config: { mode: 'selfHosted' } as NessieConfig,
     prisma: prisma as never,
     teamHostBaseDomain: undefined,
-    uoaDirectoryRefreshDeps: { settings: null },
+    uoaAssuranceResolver: original.resolver,
+    uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-work', [{ organizationId: 'uoa-org-work',
+      teamId: 'uoa-team-work', label: 'Work', orgName: 'Work Co' }]),
   })
   await app.ready()
   return app
@@ -199,6 +207,21 @@ test('signed out: an empty list that no cache keeps', async () => {
   assert.deepEqual(response.json(), { data: { accounts: [] } })
   assert.equal(response.headers['cache-control'], 'no-store')
   await app.close()
+})
+
+test('a legacy UOA family cannot hide another account with current original proof', async () => {
+  const legacy = tokenRow('legacy', ADA_WORK, { providerId: 'uoa', providerType: 'uoa' })
+  const current = tokenRow('current', ADA_WORK, { providerId: 'uoa', providerType: 'uoa' })
+  const app = await buildApp(createFakePrisma([legacy, current], {
+    legacyFamily: legacy.familyId, uoaFamily: current.familyId,
+  }))
+  try {
+    const response = await list(app, `${REFRESH_COOKIE_NAME}=legacy; ${REFRESH_COOKIE_NAME}_${SLOT_B}=current`)
+    assert.equal(response.statusCode, 200, response.body)
+    assert.deepEqual(response.json().data.accounts.map((account: { slot: string }) => account.slot), [SLOT_B])
+    // Needing interactive proof is not logout: listing never revokes or clears a family.
+    assert.equal(response.headers['set-cookie'], undefined)
+  } finally { await app.close() }
 })
 
 test('every live sign-in is listed with its slot, who it is and where a switch lands', async () => {
@@ -257,15 +280,11 @@ test('a slot carrying a just-rotated predecessor is not listed, and never cleare
 })
 
 test('a UOA sign-in lists its UOA directory rather than local memberships', async () => {
-  clearUoaTeamDirectoryCache()
-  rememberUoaTeamDirectory(ADA_WORK.id, {
-    entries: [{ organizationId: 'uoa-org-work', teamId: 'uoa-team-work', label: 'Work', orgName: 'Work Co' }],
-    pendingInvites: [],
-  })
   const row = tokenRow('raw-b', ADA_WORK, { providerId: 'uoa', providerType: 'uoa' })
   const app = await buildApp(createFakePrisma([row], { uoaFamily: row.familyId }))
   try {
     const response = await list(app, `${REFRESH_COOKIE_NAME}_${SLOT_B}=raw-b`)
+    assert.equal(response.statusCode, 200, response.body)
     const [account] = response.json().data.accounts as Array<{
       auth: { providerType: string }
       memberships?: unknown[]
@@ -277,7 +296,6 @@ test('a UOA sign-in lists its UOA directory rather than local memberships', asyn
       ['uoa-team-work', 'Work', true],
     ])
   } finally {
-    clearUoaTeamDirectoryCache()
     await app.close()
   }
 })

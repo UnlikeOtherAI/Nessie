@@ -20,15 +20,18 @@ export const isCommsResponderMode = (mode: CommsAgentMode | null | undefined): b
   mode === 'draft' || mode === 'auto'
 
 /** An agent's role on one channel, and the person whose decision it stands on. */
-export type CommsChannelRole = { agentId: string; mode: CommsAgentMode; grantorUserId: string }
+export type CommsChannelRole = { accessId?: string; agentId: string; mode: CommsAgentMode; grantorUserId: string;
+  authorizationOrigin?: Prisma.JsonValue | null; questionRevision?: number }
 
 /** The channel's responder — its one agent in `draft` or `auto` — or null. */
 export const findChannelResponder = async (client: Reader, endpointId: string): Promise<CommsChannelRole | null> => {
   const row = await client.commsEndpointAgentAccess.findFirst({
     where: { endpointId, mode: { in: [...COMMS_RESPONDER_MODES] } },
-    select: { agentId: true, mode: true, grantedByUserId: true },
+    select: { id: true, agentId: true, mode: true, grantedByUserId: true,
+      authorizationOrigin: true, questionRevision: true },
   })
-  return row ? { agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId } : null
+  return row ? { accessId: row.id, agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId,
+    authorizationOrigin: row.authorizationOrigin, questionRevision: row.questionRevision } : null
 }
 
 /** This agent's role on this channel, or null when it was not added to it. */
@@ -38,9 +41,11 @@ export const findAgentChannelRole = async (
 ): Promise<CommsChannelRole | null> => {
   const row = await client.commsEndpointAgentAccess.findUnique({
     where: { endpointId_agentId: { endpointId: input.endpointId, agentId: input.agentId } },
-    select: { agentId: true, mode: true, grantedByUserId: true },
+    select: { id: true, agentId: true, mode: true, grantedByUserId: true,
+      authorizationOrigin: true, questionRevision: true },
   })
-  return row ? { agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId } : null
+  return row ? { accessId: row.id, agentId: row.agentId, mode: row.mode, grantorUserId: row.grantedByUserId,
+    authorizationOrigin: row.authorizationOrigin, questionRevision: row.questionRevision } : null
 }
 
 /** How many of these channels have a responder — only this agent's, when one is named. */
@@ -63,11 +68,14 @@ export const listChannelResponders = async (
   if (endpointIds.length === 0) return []
   const rows = await client.commsEndpointAgentAccess.findMany({
     where: { endpointId: { in: [...new Set(endpointIds)] }, mode: { in: [...COMMS_RESPONDER_MODES] } },
-    select: { endpointId: true, agentId: true, mode: true, grantedByUserId: true, agent: { select: { name: true } } },
+    select: { id: true, endpointId: true, agentId: true, mode: true, grantedByUserId: true,
+      authorizationOrigin: true, questionRevision: true,
+      agent: { select: { name: true } } },
   })
   return rows.map((row) => ({
-    endpointId: row.endpointId, agentId: row.agentId, mode: row.mode,
-    grantorUserId: row.grantedByUserId, agentName: row.agent.name,
+    accessId: row.id, endpointId: row.endpointId, agentId: row.agentId, mode: row.mode,
+    grantorUserId: row.grantedByUserId,
+    authorizationOrigin: row.authorizationOrigin, questionRevision: row.questionRevision, agentName: row.agent.name,
   }))
 }
 
@@ -100,7 +108,7 @@ export type AgentClientChannel = {
   endpointId: string
   organizationId: string
   teamId: string
-  provider: 'facebook' | 'instagram' | 'sms' | 'email'
+  provider: 'facebook' | 'instagram' | 'sms' | 'email' | 'web'
   label: string
   status: 'active' | 'read_only'
   mode: CommsAgentMode
@@ -109,24 +117,27 @@ export type AgentClientChannel = {
   monitorUserId: string | null
 }
 
-const connectedChannel = (organizationId: string) => ({
+const connectedChannel = (organizationId: string, teamId: string) => ({
   organizationId,
-  provider: { in: ['facebook' as const, 'instagram' as const, 'sms' as const, 'email' as const] },
+  teamId,
+  provider: { in: ['facebook' as const, 'instagram' as const, 'sms' as const, 'email' as const, 'web' as const] },
   status: { not: 'disconnected' as const },
 })
 
-/** The agent's connected Clients channels: a Facebook or Instagram endpoint not disconnected. */
+/** The agent's connected Clients channels inside the selected team. */
 export const listAgentClientChannels = async (
   client: Reader,
-  input: { organizationId: string; agentId: string },
+  input: { organizationId: string; teamId: string; agentId: string },
 ): Promise<AgentClientChannel[]> => {
   const rows = await client.commsEndpointAgentAccess.findMany({
     where: {
-      organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId),
+      organizationId: input.organizationId, agentId: input.agentId,
+      endpoint: connectedChannel(input.organizationId, input.teamId),
     },
     orderBy: [{ createdAt: 'asc' }, { endpointId: 'asc' }],
     select: {
       mode: true, grantedByUserId: true,
+      authorizationOrigin: true, questionRevision: true,
       endpoint: { select: {
         id: true, organizationId: true, teamId: true, provider: true, label: true, status: true,
         roomChannelId: true, monitorUserId: true,
@@ -134,7 +145,8 @@ export const listAgentClientChannels = async (
     },
   })
   return rows.flatMap(({ endpoint, mode, grantedByUserId }) => {
-    if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms' && endpoint.provider !== 'email')
+    if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms'
+      && endpoint.provider !== 'email' && endpoint.provider !== 'web')
       || endpoint.status === 'disconnected') return []
     return [{
       endpointId: endpoint.id,
@@ -151,12 +163,13 @@ export const listAgentClientChannels = async (
   })
 }
 
-/** Whether the agent was added to any connected Clients channel. One count. */
+/** Whether the agent was added to a connected Clients channel in the selected team. One count. */
 export const agentHasClientChannel = async (
   client: Reader,
-  input: { organizationId: string; agentId: string },
+  input: { organizationId: string; teamId: string; agentId: string },
 ): Promise<boolean> => (await client.commsEndpointAgentAccess.count({
   where: {
-    organizationId: input.organizationId, agentId: input.agentId, endpoint: connectedChannel(input.organizationId),
+    organizationId: input.organizationId, agentId: input.agentId,
+    endpoint: connectedChannel(input.organizationId, input.teamId),
   },
 })) > 0

@@ -1,0 +1,98 @@
+{
+  "panel": {
+    "loading": "Caricamento della firma aziendale…",
+    "loadError": "Impossibile caricare la firma aziendale.",
+    "title": "Firma aziendale",
+    "description": "Il congedo in fondo a ogni e-mail — nome, ruolo, contatti, il vostro logo. Ce n'è uno per tutta l'azienda, e le modifiche raggiungono ogni indirizzo che lo usa, di persone e di agenti, dalla prossima e-mail inviata.",
+    "editorTitle": "Modello",
+    "save": "Salva firma",
+    "saving": "Salvataggio…",
+    "discard": "Scarta le modifiche",
+    "saveError": "Non è stato possibile salvare la firma. Le modifiche sono ancora qui — riprovate.",
+    "previewTitle": "Come apparirà",
+    "previewDescription": "Mostrata con i vostri dati; ciò che non avete compilato mostra il nome del campo."
+  },
+  "editor": {
+    "modeLabel": "Vista dell'editor",
+    "visual": "Visuale",
+    "raw": "Testo grezzo",
+    "insertField": "Inserisci campo",
+    "insertAutomatic": "Compilato automaticamente",
+    "insertPersonal": "Compilato da ciascuno",
+    "ariaLabel": "Modello della firma aziendale",
+    "placeholder": "Scrivete qui il vostro congedo. Con “Inserisci campo” aggiungete i dati che cambiano per persona, come {FULL_NAME}.",
+    "hint": "I codici tra parentesi graffe, come {FULL_NAME}, vengono sostituiti con i dati del mittente al momento dell'invio. Se qualcuno lascia un dato vuoto, l'intera riga viene omessa."
+  },
+  "fields": {
+    "title": "Campi della firma",
+    "description": "I dati che ciascuno compila per la propria firma. Aggiungetene uno qui, inseritelo nella firma con “Inserisci campo” e tutti saranno invitati a compilarlo in Le tue impostazioni › Profilo. Rinominare un campo non rompe la firma.",
+    "builtin": {
+      "fullName": "Nome completo",
+      "email": "Indirizzo e-mail",
+      "description": "Compilato automaticamente dal profilo del mittente.",
+      "emailDescription": "Compilato automaticamente con l'indirizzo da cui parte l'e-mail."
+    },
+    "renameLabel": "Rinomina il campo {{label}}",
+    "addLabel": "Nome del nuovo campo",
+    "addPlaceholder": "es. Cellulare",
+    "addHint": "Nominate il campo come la domanda a cui le persone risponderanno.",
+    "addPreview": "Il modello userà {{key}}.",
+    "add": "Aggiungi campo",
+    "keyTaken": "Un campo con il codice {{key}} esiste già.",
+    "remove": "Rimuovi il campo {{label}}",
+    "removeTitle": "Rimuovere il campo “{{label}}”?",
+    "removeBody": "Esce dalla firma e le risposte di tutti vengono eliminate. Non si può annullare.",
+    "removeConfirm": "Rimuovi campo",
+    "removeCancel": "Tienilo",
+    "actionError": "La modifica non è stata salvata. Riprovate."
+  },
+  "details": {
+    "noFields": "La firma aziendale non ha ancora campi da compilare.",
+    "loading": "Caricamento dei dati salvati…",
+    "loadError": "Impossibile caricare questi dati.",
+    "save": "Salva dati",
+    "saving": "Salvataggio…",
+    "saved": "Salvato.",
+    "saveError": "Non è stato possibile salvare i dati. Riprovate."
+  },
+  "mailbox": {
+    "loading": "Caricamento delle impostazioni della firma…",
+    "loadError": "Impossibile caricare le impostazioni della firma.",
+    "title": "Firma delle e-mail",
+    "description": "Scegliete se le e-mail da questo indirizzo terminano con la firma aziendale e quale nome portano le risposte che un agente invia da solo.",
+    "use": "Usa la firma aziendale",
+    "noTemplate": "Nessuna firma aziendale è stata ancora scritta.",
+    "editTemplate": "Modifica la firma aziendale",
+    "identityTitle": "Quando un agente risponde da solo",
+    "identityDescription": "Un agente può rispondere qui senza che nessuno controlli. Scegliete di chi sono i dati che la firma porta su quelle risposte.",
+    "identityPerson": "Firma come persona",
+    "identityAgent": "Firma come agente",
+    "personLabel": "Di chi sono i contatti",
+    "personPlaceholder": "Scegli una persona",
+    "personMissing": "Scegliete la persona il cui nome e i cui dati appariranno sulle risposte dell'agente.",
+    "personDetailsHint": "Questi sono i dati di firma di {{name}} — modificarli qui li aggiorna ovunque la firma di {{name}} venga usata.",
+    "subtitleLabel": "Riga sotto il nome dell'agente",
+    "subtitleDefault": "Il vostro collega IA — sì, davvero",
+    "subtitleHint": "Un tono leggero aiuta — qualcuno si sorprende a ricevere risposta da un'IA. Lasciata vuota, si usa la riga suggerita.",
+    "subtitleSave": "Salva riga",
+    "previewTitle": "Come si firmeranno le risposte",
+    "previewAgent": "Risposta di un agente — al posto del nome va quello dell'agente che risponde",
+    "previewPerson": "Con i dati di {{name}}",
+    "agentFallbackName": "[Nome dell'agente]",
+    "saveError": "Le impostazioni della firma non sono state salvate. Riprovate."
+  },
+  "mine": {
+    "title": "I vostri dati per la firma",
+    "description": "Questi dati compaiono nella firma aziendale delle e-mail inviate a vostro nome. Nome e indirizzo e-mail vengono dal vostro account.",
+    "formTitle": "I vostri dati",
+    "previewTitle": "Come appare la vostra firma"
+  },
+  "compose": {
+    "toggle": "Firma aziendale",
+    "included": "Questa e-mail termina con la firma aziendale.",
+    "excluded": "Questa e-mail partirà senza la firma aziendale."
+  },
+  "preview": {
+    "empty": "Ancora niente da mostrare — scrivete la firma qui sopra."
+  }
+}

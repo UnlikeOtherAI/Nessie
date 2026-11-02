@@ -192,6 +192,9 @@ dbTest('the live route hands back the tenant-host CORS headers it was built with
       },
     )
     assert.equal(response.status, 200)
+    assert.equal(fixture.documentConnections[0]?.teamId, fixture.teamId)
+    assert.equal(fixture.documentConnections[0]?.uoaIdentity, undefined,
+      'a local connection carries no UOA assertion')
     assert.equal(response.headers.get('content-type'), 'text/event-stream')
     assert.equal(
       response.headers.get('access-control-allow-origin'),

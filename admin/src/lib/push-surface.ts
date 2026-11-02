@@ -1,3 +1,4 @@
+import { appRoutePath } from './team-path'
 import {
   ChannelIdSchema,
   ProjectIdSchema,
@@ -60,7 +61,7 @@ export const resolveReportedPushSurface = (
  */
 export const reportPushSurface = (
   surface: PushSurface | null,
-  route: PushSurfaceRoute = { pathname: window.location.pathname, search: window.location.search },
+  route: PushSurfaceRoute = { pathname: appRoutePath(window.location.pathname), search: window.location.search },
 ): void => {
   latestPushSurfaceReport = { ...route, surface }
   window.dispatchEvent(new CustomEvent<PushSurfaceReport>(PUSH_SURFACE_CHANGE_EVENT, {

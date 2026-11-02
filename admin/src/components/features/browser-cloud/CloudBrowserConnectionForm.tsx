@@ -2,8 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { CloudBrowserScope } from '../../../lib/api-client'
-import { FieldLabel } from '../../primitives/FieldLabel'
 import { FormError, FormSuccess } from '../../shared/FormActions'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 import { useConnectCloudBrowser } from '../../../facades/browser-cloud/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
@@ -35,8 +36,10 @@ export const CloudBrowserConnectionForm = ({
   onDone,
 }: CloudBrowserConnectionFormProps) => {
   const { t } = useTranslation('browserCloud')
+  const { t: commonText } = useTranslation('common')
   const connect = useConnectCloudBrowser()
   const [apiKey, setApiKey] = useState('')
+  const [keyError, setKeyError] = useState<string | undefined>()
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -44,6 +47,8 @@ export const CloudBrowserConnectionForm = ({
     event.preventDefault()
     setError(null)
     setNotice(null)
+    setKeyError(apiKey.trim() ? undefined : commonText('required'))
+    if (!apiKey.trim()) return
     connect.mutate(
       {
         apiKey: apiKey.trim(),
@@ -62,28 +67,24 @@ export const CloudBrowserConnectionForm = ({
   }
 
   return (
-    <form className="mt-4 grid gap-3" onSubmit={submit}>
+    <form className="mt-4 grid gap-3" noValidate onSubmit={submit}>
       <p className="text-sm text-[color:var(--tx2)]">{blurb}</p>
-      <label className="grid gap-1">
-        <FieldLabel htmlFor={`cloud-browser-api-key-${scope}`}>{t('connection.apiKey')}</FieldLabel>
-        <input
+      <FormField error={keyError} id={`cloud-browser-api-key-${scope}`} label={t('connection.apiKey')} required>
+        <Input
           autoComplete="off"
-          className="admin-input"
-          id={`cloud-browser-api-key-${scope}`}
-          onChange={(event) => setApiKey(event.target.value)}
+          onChange={(event) => { setApiKey(event.target.value); setKeyError(undefined) }}
           placeholder={connected ? t('connection.replaceKeyPlaceholder') : reconnect ? t('connection.reconnectPlaceholder') : t('connection.keyPrefix')}
-          required
           type="password"
           value={apiKey}
         />
-      </label>
+      </FormField>
       <p className="text-xs text-[color:var(--tx3)]">
         {t('connection.storedKeyHelp')}
       </p>
       <div className="flex items-center gap-3">
         <button
           className="admin-button admin-button-primary admin-button-compact"
-          disabled={connect.isPending || apiKey.trim() === ''}
+          disabled={connect.isPending}
           type="submit"
         >
           {connect.isPending

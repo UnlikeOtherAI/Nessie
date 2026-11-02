@@ -103,6 +103,7 @@ export const registerExecutorWorkspacePromotionRoutes = (
       return reply
     }
     const freshVerificationSatisfied = await requireFreshExecutorVerification({
+        assuranceResolver: deps.uoaAssuranceResolver,
       actorContext,
       currentPassword: body.currentPassword,
       prisma,

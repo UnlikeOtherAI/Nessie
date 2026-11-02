@@ -134,7 +134,8 @@ const AttentionItems = ({
       id: 'schedules',
       node: (
         <>
-          {t(stopped.length === 1 ? 'about.oneScheduleStopped' : 'about.schedulesStopped', { count: stopped.length })}{' '}
+          {t(stopped.length === 1 ? 'about.oneScheduleStopped' : 'about.schedulesStopped',
+            { count: stopped.length })}{' '}
           <TabButton onClick={() => onSelectTab('schedule')}>{t('about.openSchedule')}</TabButton>
         </>
       ),
@@ -162,11 +163,13 @@ const AttentionItems = ({
  */
 export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: AgentAboutTabProps) => {
   const { t } = useTranslation('agentPage')
+  const { t: te } = useTranslation('agents')
+  const mailbox = useAgentMailbox(builtIn ? undefined : agent.id)
   const viewer = useAgentEditViewer()
   // A built-in agent's live status read is closed (it 404s); the record alone
   // says what state it was last in.
   const { data: status } = useAgentStatus(builtIn ? undefined : agent.id)
-  const { data: agents = [] } = useAgents({ scope: 'all' })
+  const { data: agents = [] } = useAgents({ scope: 'all', enabled: Boolean(agent.parentAgentId) })
   const parent = agent.parentAgentId ? agents.find((candidate) => candidate.id === agent.parentAgentId) : undefined
   // The Personal Assistant's count is its own list's (Access), not the
   // shared-agent catalogue read through a policy that decides nothing for it.
@@ -206,6 +209,13 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
           </dd>
           <dt className="text-[color:var(--tx3)]">{t('config.model')}</dt>
           <dd className="text-[color:var(--tx)]">{modelLabel ?? t('about.noModel')}</dd>
+          {mailbox.data ? <>
+            <dt className="text-[color:var(--tx3)]">{t('access.emailAddress')}</dt>
+            <dd className="min-w-0 break-all"><Link className={tabLinkClass}
+              to={`/admin/agents/${agent.id}/mailbox`}>{mailbox.data.address}</Link>
+              <span className="sr-only"> — {te('email.openMailbox')}</span>
+            </dd>
+          </> : null}
           {agent.parentAgentId ? (
             <>
               <dt className="text-[color:var(--tx3)]">{t('about.startedBy')}</dt>
@@ -223,6 +233,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
           canRepair={canEdit}
           localBindingId={agent.localInferenceBindingId}
           provider={agent.provider}
+          systemManaged={agent.systemManaged}
         />
       </Section>
 
@@ -233,6 +244,8 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
       )}
 
       <Section title={t('about.whatItMayUse')}>
+        <p className="mb-3 text-sm text-[color:var(--tx2)]">{t('about.skillAccessHelp')}{' '}
+          <TabButton onClick={() => onSelectTab('skills')}>{t('tabs.skills')}</TabButton></p>
         <div className="flex flex-wrap gap-2">
           <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
             {t(enabledTools === 1 ? 'about.oneToolOn' : 'about.toolsOn', { count: enabledTools })}

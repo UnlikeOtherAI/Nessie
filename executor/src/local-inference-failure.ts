@@ -2,6 +2,7 @@ import { LocalInferenceApiError, localInferenceTransportCode } from './local-inf
 import { LocalInferenceReceiptError } from './local-inference-receipts.js'
 import { OllamaChatError } from './ollama-chat.js'
 import { LocalOpenAiError } from './openai-local-config.js'
+import { ChatgptError } from './chatgpt-errors.js'
 
 const API_CODES = new Set([
   'LOCAL_INFERENCE_API_CANCELLED', 'LOCAL_INFERENCE_API_TIMEOUT', 'LOCAL_INFERENCE_API_UNREACHABLE',
@@ -9,7 +10,7 @@ const API_CODES = new Set([
 ])
 
 export type LocalInferenceFailure = {
-  category: 'endpoint' | 'ollama' | 'relay' | 'receipt' | 'host'
+  category: 'endpoint' | 'ollama' | 'relay' | 'receipt' | 'host' | 'chatgpt'
   code: string
   apiCode?: string
   status?: number
@@ -18,6 +19,8 @@ export type LocalInferenceFailure = {
 
 /** Closed diagnostic fields only: no provider text, private URLs, keys or exception messages. */
 export const localInferenceFailure = (error: unknown): LocalInferenceFailure => {
+  if (error instanceof ChatgptError) return { category: 'chatgpt', code: error.code,
+    ...(error.status ? { status: error.status } : {}) }
   if (error instanceof LocalOpenAiError) return { category: 'endpoint', code: error.code }
   if (error instanceof OllamaChatError) return { category: 'ollama', code: error.code }
   if (error instanceof LocalInferenceApiError) {

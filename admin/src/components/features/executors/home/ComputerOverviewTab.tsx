@@ -83,8 +83,8 @@ export const ComputerOverviewTab = ({
         >
           <ul className="grid gap-2 text-sm text-[color:var(--tx2)]">
             <li>
-              <strong className="text-[color:var(--tx)]">{t('overview.name')}</strong> {computer.name}.{' '}
-              {canManage ? <button className={LINK} onClick={actions.onRename} type="button">{t('overview.rename')}</button> : null}
+              <strong className="text-[color:var(--tx)]">{t('overview.name')}</strong> {computer.name}.
+              {canManage && actions.onRename ? <> {t('overview.renameHint')}</> : null}
             </li>
             {canManage ? (
               <li>

@@ -23,7 +23,6 @@ export type FinderToolbarInput = {
   onCreateDocument: (parentPageId: string | null) => void
   onCreateRootFolder?: () => void
   onCreateSpreadsheet?: (parentPageId: string | null) => void
-  onImportSpreadsheet?: (parentPageId: string | null) => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
   onSelectView: (view: FinderView) => void
@@ -49,13 +48,7 @@ export const useFinderToolbar = (input: FinderToolbarInput) => {
     onCreateSpreadsheet: input.onCreateSpreadsheet
       ? () => input.onCreateSpreadsheet?.(input.activeParentPageId)
       : undefined,
-    onImportSpreadsheet: input.onImportSpreadsheet
-      ? () => input.onImportSpreadsheet?.(input.activeParentPageId)
-      : undefined,
-    onCreateFolder: () => {
-      // The Knowledge root creates a space, which needs a visibility choice
-      // an inline folder-name field cannot carry, so it uses the space dialog.
-      if (input.isRootColumn) return input.onCreateRootFolder?.()
+    onCreateFolder: input.isRootColumn ? input.onCreateRootFolder : () => {
       setCreatingFolderIn(input.activeKey)
     },
     onOpenSettings: input.onOpenSettings,

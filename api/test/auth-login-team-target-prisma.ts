@@ -208,13 +208,30 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   const toolRegistryEntryRows: Row[] = []
   const toolGrantRows: Row[] = []
 
+  const assurances = new Map<string, Row>()
   const prisma = {
+    uoaAssuranceCredential: {
+      upsert: async ({ where, create }: { where: { id: string }; create: Row }) => {
+        if (!assurances.has(where.id)) assurances.set(where.id, { revokedAt: null, ...create })
+        return assurances.get(where.id)
+      },
+      findUnique: async ({ where }: { where: { id: string } }) => assurances.get(where.id) ?? null,
+    },
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
     // Advisory locks and the team/org bootstrap probes.
     $queryRaw: async () => [{ count: 0, slug: 'nessie' }],
     $executeRaw: async () => 1,
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
+    userAlert: {
+      deleteMany: async ({ where }: { where: Row }) => {
+        record('userAlert.deleteMany')
+        if (!where.userId || where.kind !== 'team_invitation') {
+          throw new Error('Invite reconciliation must remain scoped to its recipient and kind')
+        }
+        return { count: 0 }
+      },
+    },
     organization: {
       findFirst: async () => (record('organization.findFirst'), orgs[0] ?? null),
       findUnique: async ({ where }: { where: Row }) => {
@@ -266,6 +283,12 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
       },
     },
     user: {
+      upsert: async ({ where }: { where: Row }) => {
+        record('user.upsert:subject')
+        const found = users.find(user => user.uoaSub === where.uoaSub)
+        if (!found) throw new Error('No original stable principal for this subject')
+        return userInclude(found)
+      },
       count: async () => (record('user.count'), users.length),
       create: async () => {
         record('user.create')
@@ -403,6 +426,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         const found = teams.find((team) =>
           (where?.externalTeamId === undefined
             || team.externalTeamId === where.externalTeamId)
+          && (where?.externalOrgId === undefined || team.externalOrgId === where.externalOrgId)
           && (where?.name === undefined || team.name === where.name)
           && (where?.id === undefined || team.id === where.id)
           && (where?.projectId === undefined || team.projectId === where.projectId)

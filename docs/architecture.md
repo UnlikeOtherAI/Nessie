@@ -3,6 +3,12 @@
 This is the living checklist for Nessie architecture decisions. Read it before
 creating files, moving code, reusing logic, or widening an existing service.
 
+For API work, also read [API architecture](standards/api/architecture.md): ownership,
+naming, composition, contracts, authority and resource lifecycle. The dated
+[API architecture review](reviews/2026-10-16-api-architecture-review.md) tracks
+current deviations and the unchecked refactoring work; it is not a claim that
+the target architecture is already implemented.
+
 ## Things To Avoid
 
 - Do not create new broad buckets like `helpers`, `extras`, `common`, or
@@ -101,3 +107,5 @@ lives in `tool-authorization-contract.ts`, and family gates plus standing
 consent resolution live in `tool-standing-consent.ts`. Receipt metadata is
 admitted before the external write gate; storage bytes are opened only after
 authorized dispatch.
+
+Queue payload schemas keep the existing public exports through `packages/schemas/src/jobs.ts`. Delivery and attention payloads live in `delivery-jobs.ts`; knowledge, message, task indexing and thumbnail payloads live in `content-indexing-jobs.ts`. These ownership seams keep the run/bootstrap module within the code-size limit without creating another wire contract.

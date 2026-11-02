@@ -6,7 +6,7 @@ import type {
   KnowledgeIndexingState,
   KnowledgePageShareAccess,
 } from '@nessie/schemas'
-import { spreadsheetSourceFor } from '../../../shared/file-icons'
+import { isArchiveFilename, spreadsheetSourceFor } from '../../../shared/file-icons'
 import type { ContextMenuItem } from '../../../overlays/ContextMenu'
 import { newFileTypeItems, type NewFileTypeContext } from './new-file-types'
 import { finderText } from './finder-text'
@@ -36,6 +36,7 @@ export type FinderMenuKind = 'folder' | 'document' | 'file' | 'spreadsheet'
 
 /** The facts a row contributes; everything else comes from the column. */
 export type FinderMenuPage = {
+  publishedReadOnly?: boolean
   id: string
   title: string
   kind: FinderMenuKind
@@ -99,6 +100,7 @@ export type FinderMenuHandlers = {
   remove: () => void
   download: () => void
   uploadVersion: () => void
+  unarchive?: () => void
   newFolderInside: () => void
   newDocumentInside: () => void
   /**
@@ -219,6 +221,9 @@ const pageItems = (
   caps: FinderMenuCapabilities,
   on: FinderMenuHandlers,
 ): ContextMenuItem[] => {
+  if (page.publishedReadOnly) return [
+    item('open', finderText('open', 'Open'), on.open, { icon: KNOWLEDGE_ICONS.fileText }),
+  ]
   // A row reached through somebody else's share: `access` is what the server
   // will actually allow, and it outranks the column's `canWrite`.
   const grantee = page.access !== undefined
@@ -240,6 +245,10 @@ const pageItems = (
       icon: KNOWLEDGE_ICONS.download,
       shortcut: 'Mod+Shift+S',
     })] : []),
+    ...(file && isArchiveFilename(page.title) && mayEdit && on.unarchive
+      ? [item('unarchive', finderText('unarchive', 'Unarchive'), on.unarchive, {
+        icon: KNOWLEDGE_ICONS.folderOpen,
+      })] : []),
     // Building a workbook from an upload is additive — the file node stays,
     // so a person who wanted the bytes can still download exactly what they
     // uploaded — which is why it sits beside Download rather than replacing

@@ -42,7 +42,8 @@ dbTest('the inventory reads every source the plan names, for its organisation al
     const sibling = await agent(`Orbit${suffix}`)
     await agent(`Built In Helper ${suffix}`, { systemManaged: true })
     await prisma.agentMailbox.create({
-      data: { address: `orbit-${suffix}@agents.example.test`, agentId: sibling.id, channelId: channel.id, organizationId: organization.id },
+      data: { address: `orbit-${suffix}@agents.example.test`, agentId: sibling.id, channelId: channel.id,
+        organizationId: organization.id, teamId: team.id },
     })
     await prisma.mailboxConnection.create({
       data: {

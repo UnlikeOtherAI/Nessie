@@ -2,6 +2,7 @@ import {
   ExecutorMcpCallArgumentsSchema,
   ExecutorMcpCallPayloadSchema,
   ExecutorMcpToolsArgumentsSchema,
+  ExecutorMcpToolsPayloadSchema,
 } from '@nessie/schemas'
 
 import type { CodingSessionsDaemon } from './coding-sessions-daemon.js'
@@ -79,18 +80,33 @@ export const executeExecutorMcpCommand = async (
     payload: unknown
   },
   images?: ExecutorMcpImageSink,
+  signal?: AbortSignal,
 ): Promise<Record<string, unknown>> => {
   if (!sessions) return { code: 'EXECUTOR_MCP_UNAVAILABLE', success: false }
   if (operationKey === 'mcp.tools') {
     const parsed = ExecutorMcpToolsArgumentsSchema.safeParse(args)
     if (!parsed.success) return invalidArguments(operationKey, parsed.error.issues)
-    return sessions.listTools(parsed.data.server, parsed.data.cursor)
+    const payload = bridge ? ExecutorMcpToolsPayloadSchema.safeParse(bridge.payload) : undefined
+    if (payload && !payload.success) return invalidArguments(operationKey, payload.error.issues)
+    const authority = payload?.data.personalAuthority
+    if (authority && (authority.runId !== payload?.data.runId
+      || payload?.data.owner && (authority.agent.id !== payload.data.owner.agentId
+        || authority.principal.ownerUserId !== payload.data.owner.actorUserId))) {
+      return { code: 'EXECUTOR_PERSONAL_AUTHORITY_INVALID', success: false }
+    }
+    return sessions.listTools(parsed.data.server, parsed.data.cursor, signal, authority)
   }
   const parsed = ExecutorMcpCallArgumentsSchema.safeParse(args)
   if (!parsed.success) return invalidArguments(operationKey, parsed.error.issues)
   const payload = bridge ? ExecutorMcpCallPayloadSchema.safeParse(bridge.payload) : undefined
   if (payload && !payload.success) return invalidArguments(operationKey, payload.error.issues)
   const owner = payload?.data.owner
+  const personalAuthority = payload?.data.personalAuthority
+  if (personalAuthority && (personalAuthority.runId !== payload?.data.runId
+    || owner && (personalAuthority.agent.id !== owner.agentId
+      || personalAuthority.principal.ownerUserId !== owner.actorUserId))) {
+    return { code: 'EXECUTOR_PERSONAL_AUTHORITY_INVALID', success: false }
+  }
   // `arguments` is passed through untouched: the tool's own grammar belongs to
   // the server, and validating it here would guarantee drift the first time
   // that server ships a new field. Who the call is for travels beside it, in
@@ -99,5 +115,6 @@ export const executeExecutorMcpCommand = async (
     commandId: bridge.commandId,
     ...(owner ? { owner } : {}),
   })
-  return sessions.callTool(parsed.data.server, parsed.data.tool, parsed.data.arguments, meta, images)
+  const callMeta = personalAuthority ? { ...meta, 'nessie/personal-authority': personalAuthority } : meta
+  return sessions.callTool(parsed.data.server, parsed.data.tool, parsed.data.arguments, callMeta, images, signal)
 }

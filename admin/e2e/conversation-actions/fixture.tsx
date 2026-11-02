@@ -33,11 +33,14 @@ const fixtureMessage = (code: string) => {
   }
   return { content: code === 'authored' ? 'Original server message.' : code,
     metadata: code === 'authored' ? {} : { agentFailureNotice: { key: code === 'provider_details' ? 'provider_rejected' : code,
-      ...(code === 'provider_details' ? { provider: 'openrouter', model: 'example/model' } : {}) } } }
+      ...(code === 'provider_details' ? { provider: 'openrouter', model: 'example/model' } : {}),
+      ...(code === 'work_idle' ? { agent: 'Maxis', subject: 'direct model', minutes: 30 } : {}) },
+      ...(code === 'provider_connection_unavailable'
+        ? { runRestart: { restartable: true, runId: 'service-recovery-run' } } : {}) } }
 }
-const Fixture = () => {
+const FixtureContent = () => {
   useTranslation('channels')
-  return useAuthSession().me ? (
+  return (
   <main className="admin-chat-surface min-h-screen p-4 text-[var(--tx)]">
     <button data-switch-locale onClick={() => void i18n.changeLanguage(i18n.language === 'cs' ? 'en-GB' : 'cs')}>
       Switch locale
@@ -83,8 +86,9 @@ const Fixture = () => {
       updatePending={false}
     />)}
   </main>
-) : null
+)
 }
+const Fixture = () => useAuthSession().me ? <ToastProvider><FixtureContent /></ToastProvider> : null
 
 await initializeLocalization()
 const root = document.getElementById('root')
@@ -92,7 +96,7 @@ if (!root) throw new Error('Missing fixture root')
 const client = createApiClient({ baseUrl: '', token: 'expiry-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 createRoot(root).render(<QueryClientProvider client={queries}>
-  <AuthSessionProvider><ApiClientProvider client={client}><BrowserRouter><LocalBackProvider><ToastProvider>
+  <AuthSessionProvider><ApiClientProvider client={client}><BrowserRouter><LocalBackProvider>
     <Fixture />
-  </ToastProvider></LocalBackProvider></BrowserRouter></ApiClientProvider></AuthSessionProvider>
+  </LocalBackProvider></BrowserRouter></ApiClientProvider></AuthSessionProvider>
 </QueryClientProvider>)

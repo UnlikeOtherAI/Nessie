@@ -10,6 +10,8 @@ import {
   useUploadApns,
 } from '../../../facades/platform-push/hooks'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
+import { FormField } from '../../../components/shared/FormField'
+import { Input, Select } from '../../../components/shared/FormControls'
 import { PushResultBanner, PushStatusRow, type PushFeedback } from './push-status'
 import i18n from '../../../i18n/i18n'
 import { useLocalization } from '../../../providers/LocalizationProvider'
@@ -37,6 +39,11 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
   const [teamId, setTeamId] = useState('')
   const [topic, setTopic] = useState('')
   const [environment, setEnvironment] = useState<PushApnsEnvironment>('production')
+  const [fieldErrors, setFieldErrors] = useState<{
+    file?: string
+    teamId?: string
+    topic?: string
+  }>({})
   const [result, setResult] = useState<PushFeedback | null>(null)
   const [confirmingRemove, setConfirmingRemove] = useState(false)
 
@@ -45,6 +52,7 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const picked = event.target.files?.[0] ?? null
     setFile(picked)
+    setFieldErrors((current) => ({ ...current, file: undefined }))
     if (picked) {
       const derived = deriveKeyId(picked.name)
       if (derived) setKeyId(derived)
@@ -53,8 +61,13 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!file) return
     setResult(null)
+    const errors: typeof fieldErrors = {}
+    if (!file) errors.file = t('push.fileRequired')
+    if (!teamId.trim()) errors.teamId = t('push.teamIdRequired')
+    if (!topic.trim()) errors.topic = t('push.bundleIdRequired')
+    setFieldErrors(errors)
+    if (!file || Object.keys(errors).length > 0) return
     try {
       const outcome = await upload.mutateAsync({
         file,
@@ -106,54 +119,52 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
         </div>
       )}
 
-      <form className="mt-4 grid gap-3" onSubmit={(event) => void onSubmit(event)}>
-        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-          <span>{t('push.signingKey')}</span>
-          <input accept=".p8" onChange={onFileChange} type="file" />
-        </label>
-        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-          <span>{t('push.keyId')}</span>
-          <input
-            className="admin-input"
+      <form className="mt-4 grid gap-3" noValidate onSubmit={(event) => void onSubmit(event)}>
+        <FormField error={fieldErrors.file} label={t('push.signingKey')} required>
+          <Input accept=".p8" onChange={onFileChange} type="file" />
+        </FormField>
+        <FormField label={t('push.keyId')}>
+          <Input
             onChange={(event) => setKeyId(event.target.value)}
             placeholder="ABC123DEFG"
             value={keyId}
           />
-        </label>
-        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-          <span>{t('push.teamId')}</span>
-          <input
-            className="admin-input"
-            onChange={(event) => setTeamId(event.target.value)}
+        </FormField>
+        <FormField error={fieldErrors.teamId} label={t('push.teamId')} required>
+          <Input
+            onChange={(event) => {
+              setTeamId(event.target.value)
+              setFieldErrors((current) => ({ ...current, teamId: undefined }))
+            }}
             placeholder="TEAM123456"
             value={teamId}
           />
-        </label>
-        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-          <span>{t('push.bundleId')}</span>
-          <input
-            className="admin-input"
-            onChange={(event) => setTopic(event.target.value)}
+        </FormField>
+        <FormField error={fieldErrors.topic} label={t('push.bundleId')} required>
+          <Input
+            onChange={(event) => {
+              setTopic(event.target.value)
+              setFieldErrors((current) => ({ ...current, topic: undefined }))
+            }}
             placeholder="com.example.app"
             value={topic}
           />
-        </label>
+        </FormField>
         <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
           <span>{t('push.environment')}</span>
-          <select
-            className="admin-input"
+          <Select
             onChange={(event) => setEnvironment(event.target.value as PushApnsEnvironment)}
             value={environment}
           >
             <option value="production">{t('push.environments.production')}</option>
             <option value="sandbox">{t('push.environments.sandbox')}</option>
-          </select>
+          </Select>
         </label>
 
         <div className="flex flex-wrap gap-2">
           <button
             className="admin-button admin-button-primary"
-            disabled={!file || !teamId.trim() || !topic.trim() || upload.isPending}
+            disabled={upload.isPending}
             type="submit"
           >
             {upload.isPending ? t('common.saving') : t('push.save')}

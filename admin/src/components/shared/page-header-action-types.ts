@@ -1,5 +1,5 @@
 import type { ScreenBarIcon } from '@nessie/screen-bar'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 
 type PageHeaderMenuItemBase = {
   checked?: boolean
@@ -53,6 +53,10 @@ export type PageHeaderMenuItem =
   | PageHeaderMenuSeparatorItem
 
 type PageHeaderActionBase = {
+  /** Stays after page actions, overflow and shell controls. */
+  trailing?: boolean
+  /** Web-only anchor for a pinned button; never serialized into the native bar. */
+  buttonRef?: RefObject<HTMLButtonElement | null>
   compact?: boolean
   disabled?: boolean
   /** Keeps a stateful label from changing the action row's measured width. */

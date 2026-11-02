@@ -10,6 +10,7 @@ import {
   FileTooLargeError,
   type LedgerAttribution,
   QuotaExceededError,
+  ReferencedAttachmentError,
   recordStorageTransferUsage,
 } from '@nessie/runtime'
 
@@ -134,6 +135,10 @@ const isForeignKeyViolation = (error: unknown): boolean =>
 
 // Map FileService errors to HTTP. Returns true when it handled the error.
 export const sendFileServiceError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof ReferencedAttachmentError) {
+    sendApiError(reply, 409, 'ATTACHMENT_IN_USE', error.message)
+    return true
+  }
   if (error instanceof QuotaExceededError) {
     sendApiError(reply, 507, 'STORAGE_QUOTA_EXCEEDED', error.message)
     return true
@@ -221,6 +226,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const { messageId } = request.params as { messageId: string }
     const canAccess = await canAccessMessageAttachment(prisma, {
+      sourceActor: actorContext,
       messageId,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -251,6 +257,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
@@ -297,6 +304,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
@@ -360,6 +368,9 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         avatarForUsers: { none: {} },
         avatarForAgents: { none: {} },
         feedbackItems: { none: {} },
+        // A published signature picture is served to recipients (and may have
+        // a public copy in the store); the template keeps it until it drops it.
+        emailSignatureImages: { none: {} },
       },
       select: { id: true },
     })
@@ -375,12 +386,15 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         id,
         organizationId,
         attributionFromActorContext(actorContext),
+        undefined,
+        { onlyUnreferenced: true },
       )
       if (!deleted) {
         sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
         return reply
       }
     } catch (error) {
+      if (sendFileServiceError(reply, error)) return reply
       if (isForeignKeyViolation(error)) {
         sendApiError(reply, 409, 'ATTACHMENT_IN_USE', 'Attachment is still referenced')
         return reply

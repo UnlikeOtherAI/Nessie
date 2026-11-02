@@ -53,6 +53,8 @@ const run = (overrides: Partial<DeepWaterBriefRun> = {}): DeepWaterBriefRun => (
   channelId: CHANNEL, threadId: THREAD, cardMessageId: null, externalRunId: 'rs_1', status: 'drafting',
   title: null, queryPreview: 'Heat pumps', originKind: 'person', originAgentId: null, originRunId: null,
   originToolCallId: ACTION, principalUserId: null,
+  authorityActorContext: { actor: { actorType: 'user', actorId: REQUESTER },
+    tenant: { organizationId: ORG, teamId: ORG }, actionContext: { requestId: 'view-fixture' } },
   uoaIdentity: { subject: 's', organizationId: 'o', teamId: 't', tokenVersion: 1 },
   scopeState: state(),
   input: { schemaVersion: 1, topic: 'Heat pumps', context: null, pillars: null, settings: null, originRootMessageId: null },
@@ -62,7 +64,8 @@ const run = (overrides: Partial<DeepWaterBriefRun> = {}): DeepWaterBriefRun => (
   resultMessageId: null, wakeMessageId: null, deliveredAt: null, deliveryBlockedReason: null,
   agentWakeCount: 0, lastHandledTurnSeq: null, wakeCapNoticeAt: null,
   ledgerObservedAt: new Date(SINCE), reconcileAfter: new Date(SINCE), reconcileSeq: 0,
-  requestedAt: new Date(SINCE), launchedAt: null, completedAt: null, createdAt: new Date(SINCE), updatedAt: new Date(SINCE),
+  requestedAt: new Date(SINCE), launchedAt: null, completedAt: null,
+  createdAt: new Date(SINCE), updatedAt: new Date(SINCE),
   ...overrides,
 })
 
@@ -136,7 +139,8 @@ test('only the requester edits a person\'s brief, and an owner may cancel any op
   assert.equal(deepWaterViewerActions(agentBrief, { userId: REQUESTER, canChangeTeam: false }, NOW).canEdit, false)
   assert.equal(deepWaterViewerActions(agentBrief, { userId: REQUESTER, canChangeTeam: false }, NOW).canCancel, true)
   const blocked = run({ status: 'running', deliveryBlockedReason: 'requester_identity_changed' })
-  assert.equal(deepWaterViewerActions(blocked, { userId: REQUESTER, canChangeTeam: false }, NOW).canRetryDelivery, true)
+  assert.equal(deepWaterViewerActions(blocked, { userId: REQUESTER, canChangeTeam: false }, NOW)
+    .canRetryDelivery, false)
   const final = run({ status: 'completed', deliveryBlockedReason: 'report_expired' })
   assert.equal(deepWaterViewerActions(final, { userId: REQUESTER, canChangeTeam: false }, NOW).canRetryDelivery, false)
   assert.equal(deepWaterViewerActions(final, { userId: REQUESTER, canChangeTeam: true }, NOW).canCancel, false)
@@ -262,9 +266,11 @@ test('a cancel that did not go through says so while the research is open, and o
   })
   // A cancel still in flight, another action's error, and a research that has ended carry none.
   const inFlight = action({ kind: 'cancel' })
-  assert.equal(toDeepWaterResearchRunView(run({ scopeState: state({ pendingAction: inFlight }) }), context).cancelFailure, null)
+  assert.equal(toDeepWaterResearchRunView(run({ scopeState: state({ pendingAction: inFlight }) }), context)
+    .cancelFailure, null)
   const replyRefused = action({ error: { code: 'busy', at: SINCE } })
-  assert.equal(toDeepWaterResearchRunView(run({ scopeState: state({ pendingAction: replyRefused }) }), context).cancelFailure, null)
+  assert.equal(toDeepWaterResearchRunView(run({ scopeState: state({ pendingAction: replyRefused }) }), context)
+    .cancelFailure, null)
   const ended = run({ status: 'cancelled', scopeState: state({ pendingAction: refused }) })
   assert.equal(toDeepWaterResearchRunView(ended, context).cancelFailure, null)
   assert.doesNotMatch(running.cancelFailure?.message ?? '', /ledger|mcp|_/i)

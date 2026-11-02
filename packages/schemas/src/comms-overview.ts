@@ -1,4 +1,6 @@
+import { CrmOptionStyleSchema } from './crm-option-style.js'
 import { z } from 'zod'
+import { CommsCustomerAuthoritiesSchema } from './comms-customers.js'
 
 import { CommsCustomerKeySchema } from './comms-customers.js'
 import { CommsEndpointSchema, CommsLatestMessageSchema } from './customer-comms.js'
@@ -12,6 +14,10 @@ import { CommsEndpointSchema, CommsLatestMessageSchema } from './customer-comms.
 
 const TeamQuery = { teamId: z.string().uuid().optional() }
 const count = z.number().int().nonnegative()
+
+export const CommsAccountAttentionSchema = z.array(z.object({
+  endpointId: z.string().uuid(), count,
+}).strict())
 
 export const CommsConversationCountsQuerySchema = z.object(TeamQuery).strict()
 
@@ -62,7 +68,7 @@ export const CommsOverviewQueueRowSchema = z.object({
   latestMessage: CommsLatestMessageSchema.nullable(),
   oldestNeedsReplyAt: z.string().datetime().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
-  assignee: z.object({ userId: z.string().uuid(), label: z.string() }).strict().nullable(),
+  assignee: z.object({ userId: z.string().uuid(), label: z.string().nullable() }).strict().nullable(),
 }).strict()
 export type CommsOverviewQueueRow = z.infer<typeof CommsOverviewQueueRowSchema>
 
@@ -81,7 +87,7 @@ export const CommsOverviewTeamMemberSchema = z.object({
   userId: z.string().uuid().nullable(),
   /** The UOA subject in a bound organisation; null on an install with no IdP. */
   uoaSub: z.string().nullable(),
-  label: z.string(),
+  label: z.string().nullable(),
   openAssigned: count,
 }).strict()
 export type CommsOverviewTeamMember = z.infer<typeof CommsOverviewTeamMemberSchema>
@@ -118,9 +124,17 @@ export type CommsOverviewTrend = z.infer<typeof CommsOverviewTrendSchema>
 
 export const CommsOverviewLifecycleQuerySchema = z.object(TeamQuery).strict()
 
+/** Stage metadata, without the separate customer-counting operation. */
+export const CommsLifecycleStagesSchema = z.object({
+  stages: z.array(CrmOptionStyleSchema.extend({
+    key: z.string().min(1), label: z.string().min(1),
+  }).strict()),
+}).strict()
+export type CommsLifecycleStages = z.infer<typeof CommsLifecycleStagesSchema>
+
 /** What a CRM authority answers when asked to count its customers by stage. */
 export const CommsLifecycleSummarySchema = z.object({
-  stages: z.array(z.object({
+  stages: z.array(CrmOptionStyleSchema.extend({
     key: z.string().min(1),
     label: z.string().min(1),
     count,
@@ -142,3 +156,19 @@ export const CommsOverviewLifecycleSchema = z.discriminatedUnion('state', [
   z.object({ state: z.literal('unavailable'), provider: lifecycleProvider }).strict(),
 ])
 export type CommsOverviewLifecycle = z.infer<typeof CommsOverviewLifecycleSchema>
+
+export const CommsOverviewStagesSchema = z.discriminatedUnion('state', [
+  CommsLifecycleStagesSchema.extend({
+    state: z.literal('ready'), teamId: z.string().uuid(), provider: lifecycleProvider,
+  }).strict(),
+  z.object({ state: z.literal('not_configured') }).strict(),
+  z.object({ state: z.literal('needs_team') }).strict(),
+  z.object({ state: z.literal('unavailable'), provider: lifecycleProvider }).strict(),
+])
+export type CommsOverviewStages = z.infer<typeof CommsOverviewStagesSchema>
+
+/** One selected team's stage metadata; no customer records or counts. */
+export const CommsStageDirectoryEntrySchema = z.object({
+  authority: CommsCustomerAuthoritiesSchema.shape.authorities.element.nullable(),
+  stages: CommsOverviewStagesSchema,
+})

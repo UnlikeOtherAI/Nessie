@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import test from 'node:test'
 import { smsMonthlyCost, smsMessageCosts, smsCustomerQuotes } from '../src/sms-provider-pricing.js'
-import { smsFindAvailableNumber, smsMobileCountries, smsMobileInventory } from '../src/sms-provider-numbers.js'
+import { smsFindAvailableNumber, smsMobileCountries, smsMobileInventory,
+  smsReadOwnedNumber } from '../src/sms-provider-numbers.js'
 import { smsAcquireNumber } from '../src/sms-provider-numbers.js'
 import { SmsProviderError, smsProviderRequest } from '../src/sms-provider-request.js'
 import type { SmsProviderContext } from '../src/sms-provider-request.js'
-import { verifySmsWebhook } from '../src/sms-provider-webhook.js'
+import { verifySmsWebhook, SmsInboundWebhook } from '../src/sms-provider-webhook.js'
+import { smsReadInboundCreation } from '../src/sms-provider-messaging.js'
 
 const context = (body: unknown, status = 200): SmsProviderContext => ({
   config: { accountSid: 'AC' + 'a'.repeat(32), apiKeySid: 'SK' + 'b'.repeat(32),
@@ -89,10 +91,12 @@ test('customer quotation fails closed without UOA; no provider call or cost resp
 
 test('mobile inventory requests only Mobile with SMS and filters unsupported or wrong-country items', async () => {
   const provider = context({ available_phone_numbers: [
-    { phone_number: '+447700900001', iso_country: 'GB', address_requirements: 'none', capabilities: { SMS: true } },
+    { phone_number: '+447700900001', iso_country: 'GB', address_requirements: 'none',
+      capabilities: { SMS: true, Voice: true } },
     { phone_number: '+447700900002', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: false } },
     { phone_number: '+420770900001', iso_country: 'CZ', address_requirements: 'none', capabilities: { sms: true } },
-    { phone_number: '+447700900003', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: true } },
+    { phone_number: '+447700900003', iso_country: 'GB', address_requirements: 'none',
+      capabilities: { sms: true, voice: false } },
     { phone_number: '+447700900004', iso_country: 'GB', address_requirements: 'none', capabilities: {} },
     { phone_number: '+447700900005', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: true, SMS: false } },
   ] })
@@ -103,9 +107,38 @@ test('mobile inventory requests only Mobile with SMS and filters unsupported or 
     return original(url, init)
   }
   assert.deepEqual(await smsMobileInventory(provider, 'GB'), [
-    { number: '+447700900001', country: 'GB', mobile: true, sms: true, addressRequirements: 'none', available: true },
-    { number: '+447700900003', country: 'GB', mobile: true, sms: true, addressRequirements: 'none', available: true },
+    { number: '+447700900001', country: 'GB', mobile: true, sms: true, voice: true,
+      addressRequirements: 'none', available: true },
+    { number: '+447700900003', country: 'GB', mobile: true, sms: true, voice: false,
+      addressRequirements: 'none', available: true },
   ])
+  const voiceOnly = context({ available_phone_numbers: [
+    { phone_number: '+447700900001', iso_country: 'GB', address_requirements: 'none',
+      capabilities: { SMS: true, Voice: true } },
+    { phone_number: '+447700900003', iso_country: 'GB', address_requirements: 'none',
+      capabilities: { SMS: true, Voice: false } },
+  ] })
+  const fetchVoice = voiceOnly.fetchImpl
+  voiceOnly.fetchImpl = async (url, init) => {
+    assert.equal(new URL(String(url)).searchParams.get('VoiceEnabled'), 'true')
+    return fetchVoice(url, init)
+  }
+  assert.deepEqual((await smsMobileInventory(voiceOnly, 'GB', undefined, true)).map((row) => row.number),
+    ['+447700900001'])
+  assert.equal(await smsFindAvailableNumber(voiceOnly, 'GB', '+447700900003', true), null)
+})
+
+test('owned number voice capability is read independently of SMS', async () => {
+  const sid = 'PN' + 'd'.repeat(32)
+  const base = { sid, account_sid: 'AC' + 'a'.repeat(32), phone_number: '+447700900001' }
+  const voice = await smsReadOwnedNumber(context({ ...base, capabilities: { sms: false, voice: true } }), sid)
+  assert.equal(voice?.capabilities.voice, true)
+  assert.equal(voice?.capabilities.sms, false)
+  const unknown = await smsReadOwnedNumber(context(base), sid)
+  assert.equal(unknown?.capabilities.voice, null)
+  const contradictory = await smsReadOwnedNumber(context({ ...base,
+    capabilities: { voice: true, Voice: false } }), sid)
+  assert.equal(contradictory?.capabilities.voice, false)
 })
 
 test('mutation transport timeout is uncertain; reads are safely retryable', async () => {
@@ -175,4 +208,26 @@ test('digits a person wants in the number are the provider search, and anything 
     await assert.rejects(smsMobileInventory(provider, 'GB', digits))
   }
   assert.equal(asked.length, 2)
+})
+
+test('a signed branded inbound SMS is read from Twilio without treating the sender as a phone number', async () => {
+  const sid = 'SM' + 'f'.repeat(32)
+  const accountSid = 'AC' + 'a'.repeat(32)
+  const sender = 'Apple'
+  const recipient = '+447700900001'
+  const fields = { AccountSid: accountSid, MessageSid: sid, From: sender, To: recipient,
+    Body: 'Verification message', NumMedia: '0' }
+  const publicUrl = 'https://example.com/inbound?allocation=1'
+  const signature = createHmac('sha1', 'test-only-token')
+    .update(Object.keys(fields).sort().reduce((value, key) => value + key + fields[key as keyof typeof fields],
+      publicUrl)).digest('base64')
+  assert.equal(verifySmsWebhook({ fields, publicUrl, authToken: 'test-only-token', signature }), true)
+  assert.equal(SmsInboundWebhook.parse(fields).From, sender)
+  const created = 'Mon, 26 Oct 2026 21:16:10 +0000'
+  const provider = context({ sid, account_sid: accountSid, from: sender, to: recipient,
+    status: 'received', error_code: 11200, direction: 'inbound', date_created: created })
+  assert.equal((await smsReadInboundCreation(provider, { messageSid: sid, from: sender, to: recipient }))
+    .toISOString(), '2026-10-26T21:16:10.000Z')
+  await assert.rejects(smsReadInboundCreation(provider, { messageSid: sid, from: '+447700900002',
+    to: recipient }), { code: 'RECEIPT_MISMATCH' })
 })

@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { createDeepTestExecutionAdapter } from '../src/deeptest-execution-adapter.js'
 import { parseDeepTestExecutionRequest } from '../src/deeptest-execution-protocol.js'
-import { parseCommand } from '../src/index.js'
+import { parseCommand } from '../src/cli-arguments.js'
 import type { ExecutorDeepTestExecutionGrant } from '../src/state-store.js'
 
 const binding = { account_id: 'account.test', project_id: 'project.test', review_id: 'review.test', session_id: 'session.test' }

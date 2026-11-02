@@ -1,10 +1,12 @@
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
-  activeTeamMatchesAttribution,
+  prepareActorHumanAuthority,
+  activeTeamMatchesAttribution, createUoaHumanAdmission, type HumanAuthorityAdmission,
   loadLedgerIdentitySettings,
   loadLedgerUoaIdentity,
 } from '@nessie/runtime'
-import type { AgentTriggerType } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type AgentTriggerType } from '@nessie/schemas'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 
 import {
@@ -49,6 +51,7 @@ export type TriggerRunAdmission = {
 export const assertTriggerRunAdmission = async (
   prisma: PrismaClient,
   input: TriggerRunAdmissionInput,
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<TriggerRunAdmission> => {
   const isPersonalAssistantTrigger = input.agent.agentKind === 'personal_assistant'
   const thread = await prisma.thread.findUnique({
@@ -103,7 +106,25 @@ export const assertTriggerRunAdmission = async (
     config: input.config,
     triggerType: input.triggerType,
   })
-  await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
+  // A local member who lost org or team access needs that access restored.
+  // Classify it before identity admission, which otherwise reports every
+  // local membership denial as a reauthorization problem.
+  const organization = await prisma.organization.findUnique({
+    where: { id: executionOrigin.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) throw new TriggerLaunchOriginError('launch_origin_invalid',
+    'its saved organization no longer exists')
+  if (!organization.externalOrgId) await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
+  const authority = executionOrigin.userId && executionOrigin.teamId
+    ? await (humanAuthorityAdmission ?? createUoaHumanAdmission(prisma))({
+      organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId,
+      userId: executionOrigin.userId, uoaIdentity: executionOrigin.uoaIdentity }) : null
+  if (authority?.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
+  if (executionOrigin.userId && authority?.status !== 'allowed') {
+    throw new TriggerLaunchOriginError('uoa_identity_unverifiable', 'its original authorization is no longer valid')
+  }
+  if (organization.externalOrgId) await assertTriggerExecutionOriginTenant(prisma, executionOrigin,
+    authority?.status === 'allowed' ? authority.entitlements : undefined)
   if (thread.channel.dashboardId && !await prisma.dashboard.findFirst({
     where: { id: thread.channel.dashboardId, organizationId: executionOrigin.organizationId, archivedAt: null },
     select: { id: true },
@@ -111,8 +132,16 @@ export const assertTriggerRunAdmission = async (
     throw new TriggerLaunchOriginError('channel_access_lost',
       'its dashboard is archived or no longer exists')
   }
+  const dashboardActor = thread.channel.dashboardId && executionOrigin.userId && executionOrigin.teamId
+    ? AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: executionOrigin.userId },
+      tenant: { organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId },
+      actionContext: { requestId: 'dashboard-trigger-admission',
+        ...(executionOrigin.uoaIdentity ? { uoaIdentity: executionOrigin.uoaIdentity } : {}) } }) : undefined
+  const carriedDashboardActor = dashboardActor && humanAuthorityAdmission
+    ? (await prepareActorHumanAuthority(humanAuthorityAdmission, dashboardActor)).actorContext : dashboardActor
   if (thread.channel.dashboardId && (!executionOrigin.userId
     || !await canReadDashboardConversation(prisma, {
+      sourceActor: carriedDashboardActor,
       dashboardId: thread.channel.dashboardId, userId: executionOrigin.userId,
       organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId ?? '',
       uoaIdentity: executionOrigin.uoaIdentity,

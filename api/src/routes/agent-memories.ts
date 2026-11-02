@@ -41,7 +41,7 @@ import type { RouteDeps } from './types.js'
  * source-authorize route answers the memory service's source check.
  */
 
-export type AgentMemoryRouteDeps = Pick<RouteDeps, 'isAgentAccessibleToActor' | 'requireActorContext'> & {
+export type AgentMemoryRouteDeps = Pick<RouteDeps, 'isAgentAccessibleToActor' | 'requireActorContext' | 'humanAuthority'> & {
   memories: AgentMemoriesDeps
   /** Remember's signing keys for the callback proof; defaults to its published JWKS. */
   rememberKeys?: RememberKeyResolver
@@ -77,13 +77,14 @@ const sendFailure = (reply: FastifyReply, failure: unknown) => {
 }
 
 /** The memory service connection as this process's environment configures it, built once. */
-export const createAgentMemoriesDeps = (deps: Pick<RouteDeps, 'prisma' | 'realtimeHub'>): AgentMemoriesDeps => {
+export const createAgentMemoriesDeps = (deps: Pick<RouteDeps, 'prisma' | 'realtimeHub' | 'uoaAssuranceResolver'>): AgentMemoriesDeps => {
   const connection = loadRememberConnection()
   return {
     client: connection
       ? createRememberClient({
         connection,
-        delegation: createUoaDelegatedIdentityService({ prisma: deps.prisma, settings: connection.signing }),
+        delegation: createUoaDelegatedIdentityService({ prisma: deps.prisma,
+          settings: { ...connection.signing, assuranceResolver: deps.uoaAssuranceResolver } }),
       })
       : null,
     connection,
@@ -141,7 +142,19 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
     const scope = await withAgent(request, reply, agentParams)
     const query = scope ? parseInput(AgentMemoryListQuerySchema, request.query, reply, 'query') : null
     if (!scope || !query) return reply
-    try { return createApiResponse(await listAgentMemories(memories, scope.actor, scope.agentId, query)) }
+    let offset = query.offset
+    if (query.cursor) {
+      const value = Number(query.cursor.replace(/^memory-offset:/, ''))
+      if (!query.cursor.startsWith('memory-offset:') || !Number.isInteger(value) || value < 0 || value > 100_000) {
+        return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid memory cursor', 'query')
+      }
+      offset = value
+    }
+    try {
+      const page = await listAgentMemories(memories, scope.actor, scope.agentId, { ...query, offset })
+      return createApiResponse(page, { hasMore: page.nextOffset !== null,
+        nextCursor: page.nextOffset === null ? null : `memory-offset:${page.nextOffset}`, prevCursor: null })
+    }
     catch (failure) { return sendFailure(reply, failure) }
   })
 
@@ -183,12 +196,14 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
           connection, now: memories.now, resolveKey: keys,
         })
         const decision = await decideMemorySources({
-          connection, now: memories.now, pool: memories.pool, prisma: memories.prisma, ...deps.sourceAuthority,
+          connection, humanAuthority: deps.humanAuthority, now: memories.now,
+          pool: memories.pool, prisma: memories.prisma, ...deps.sourceAuthority,
         }, parsed.data)
         return reply.send({ decisionToken: signMemorySourceDecision(connection, decision, memories.now) })
       } catch (failure) {
         const status = failure instanceof MemorySourceAuthorityError ? failure.status : 503
-        if (!(failure instanceof MemorySourceAuthorityError)) request.log.error({ err: failure }, 'memory source check failed')
+        if (!(failure instanceof MemorySourceAuthorityError)) request.log.error({ err: failure },
+          'memory source check failed')
         return reply.code(status).send({ error: status === 403 ? 'source_authority_denied' : 'source_authority_unavailable' })
       }
     })

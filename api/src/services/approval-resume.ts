@@ -1,11 +1,12 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { resumeParkedApprovalRun, type ResumeApprovalResult } from './approval-resume-run.js'
+export type { ResumeApprovalResult } from './approval-resume-run.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { drainPendingThreadMessagesBestEffort } from '@nessie/db'
 import {
   APPROVAL_ACTIONS,
   ApprovalContextSchema,
-  ApprovalResumeStateSchema,
-  type ApprovalResumeState,
-  type RunExecuteJobPayload,
+  CommsEndpointSchema,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import {
@@ -13,7 +14,7 @@ import {
   createSystemAuthoredReply,
   updateApprovalCardsStatus,
 } from '@nessie/team-admin'
-import { ResumeRollback, resumeSuspendedRun, type RunResumeFailure } from '@nessie/team-admin'
+import { ResumeRollback } from '@nessie/team-admin'
 
 /**
  * The approval kinds that park a run on a checkpoint: a tool gate, and
@@ -25,107 +26,11 @@ export const PARKED_RUN_APPROVAL_ACTIONS: readonly string[] = [
   APPROVAL_ACTIONS.deepCrmToolContinue,
 ]
 
-type ResumeFailure = RunResumeFailure
-
-export type ResumeApprovalResult =
-  | { kind: 'resumed'; runId: string; taskId: string }
-  | { kind: ResumeFailure }
-
-type ResumedApprovalRow = {
-  continuationToken: string
-  id: string
-  resolutionNote: string | null
-  status: string
-}
-
-/** How one approval kind continues its parked run: the proof it carries, and any call made before a model turn. */
-type ApprovalContinuation = {
-  actorContextExtra: Record<string, unknown>
-  cardStatus: 'approved' | 'rejected'
-  deepCrmContinuation?: RunExecuteJobPayload['deepCrmContinuation']
-  preparedToolCalls?: RunExecuteJobPayload['preparedToolCalls']
-}
-
-/**
- * Create the one fresh run that may consume a parked run's checkpoint. The
- * suspended row is terminalized inside the same advisory-locked transaction
- * before the slot probe, so its own `waiting_approval` state cannot deadlock
- * its continuation.
- */
-const resumeParkedApprovalRun = async (
-  prisma: PrismaClient,
-  approvalId: string,
-  select: { action: string; statuses: Array<'approved' | 'rejected'> },
-  continuationFor: (approval: ResumedApprovalRow, resumeState: ApprovalResumeState) => ApprovalContinuation,
-): Promise<ResumeApprovalResult> => {
-  try {
-    return await prisma.$transaction(async (tx) => {
-      const approval = await tx.approvalRequest.findFirst({
-        where: { action: select.action, id: approvalId, status: { in: select.statuses } },
-        select: {
-          continuationToken: true,
-          id: true,
-          organizationId: true,
-          resolutionNote: true,
-          resolverId: true,
-          resumeState: true,
-          runId: true,
-          status: true,
-        },
-      })
-      if (!approval?.runId) throw new ResumeRollback('invalid_resume_state')
-      const resumeState = ApprovalResumeStateSchema.safeParse(approval.resumeState)
-      if (
-        !resumeState.success
-        || resumeState.data.actorContext.tenant.organizationId !== approval.organizationId
-      ) {
-        throw new ResumeRollback('invalid_resume_state')
-      }
-
-      // Tenancy: the parked run must belong to the approval's organisation.
-      const scoped = await tx.run.findFirst({
-        select: { threadId: true },
-        where: {
-          id: approval.runId,
-          thread: { channel: { organizationId: approval.organizationId } },
-        },
-      })
-      if (!scoped) throw new ResumeRollback('invalid_resume_state')
-
-      const continuation = continuationFor(approval, resumeState.data)
-      const resumed = await resumeSuspendedRun(tx, {
-        actorContextExtra: continuation.actorContextExtra,
-        ...(continuation.deepCrmContinuation ? { deepCrmContinuation: continuation.deepCrmContinuation } : {}),
-        eventPayload: { fromApprovalId: approval.id },
-        interactive: resumeState.data.interactive,
-        organizationId: approval.organizationId,
-        ...(continuation.preparedToolCalls ? { preparedToolCalls: continuation.preparedToolCalls } : {}),
-        queueKeyPrefix: 'run:approval',
-        resumeActorContext: resumeState.data.actorContext,
-        // Who decided, who need not be whoever the parked run acted as.
-        resumedByUserId: approval.resolverId,
-        runId: approval.runId,
-        suspendedStatus: 'waiting_approval',
-        triggerMessageId: resumeState.data.messageId,
-      })
-
-      await updateApprovalCardsStatus(tx, {
-        approvalId: approval.id,
-        status: continuation.cardStatus,
-      })
-
-      return { kind: 'resumed' as const, runId: resumed.runId, taskId: resumed.taskId }
-    })
-  } catch (error) {
-    if (error instanceof ResumeRollback) return { kind: error.reason }
-    throw error
-  }
-}
-
 /** An approved tool gate: the continuation carries the one-time proof that lets it re-issue the gated call. */
 export const resumeRunFromApproval = (
   prisma: PrismaClient,
   approvalId: string,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<ResumeApprovalResult> =>
   resumeParkedApprovalRun(prisma, approvalId, {
     action: APPROVAL_ACTIONS.toolInvoke,
@@ -135,7 +40,7 @@ export const resumeRunFromApproval = (
       approval: { approvalId: approval.id, approvalProof: approval.continuationToken },
     },
     cardStatus: 'approved',
-  }))
+  }), humanAuthority)
 
 /** The person who pressed a DeepCRM card, whose sign-in the continuation is signed with. */
 export type DeepCrmApprovalPresser = {
@@ -154,6 +59,7 @@ export const resumeDeepCrmRunFromApproval = (
   prisma: PrismaClient,
   approvalId: string,
   presser: DeepCrmApprovalPresser,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<ResumeApprovalResult> =>
   resumeParkedApprovalRun(prisma, approvalId, {
     action: APPROVAL_ACTIONS.deepCrmToolContinue,
@@ -180,7 +86,7 @@ export const resumeDeepCrmRunFromApproval = (
         arguments: frozen.args,
       }],
     }
-  })
+  }, humanAuthority)
 
 type TerminalApprovalOutcome = 'rejected' | 'expired'
 
@@ -205,11 +111,12 @@ const terminalNotice = (
   outcome: TerminalApprovalOutcome,
   reason?: 'team_off',
 ): string => {
+  if (approval.toolName === 'email_send') return 'The email review expired. No message was sent.'
   if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
     const card = ApprovalContextSchema.safeParse(approval.context)
     const deepCrm = card.success ? card.data.deepCrm : undefined
     if (reason === 'team_off') {
-      return `DeepCRM was turned off for ${deepCrm?.teamName ?? 'this team'} before anyone decided.`
+      return 'DeepCRM was turned off for this team before anyone decided.'
     }
     return `Nobody decided within ${DEEP_CRM_DECISION_WINDOWS[deepCrm?.kind ?? 'approval']} on `
       + `${approval.toolName}; ask again if it still matters.`
@@ -260,48 +167,59 @@ export const terminalizeWaitingApprovalRunInTransaction = async (
     status: outcome,
   })
 
-  const content = terminalNotice({ ...approval, toolName: approval.toolName }, outcome, reason)
-  // Follower decision: nobody new. The notice answers a gate the run's own
-  // participants are already waiting on, and the server is not a participant
-  // — adding a follow here would put the agent's housekeeping in an inbox
-  // nobody asked for.
-  const noticeInput = {
-    agentId: run.agentId,
-    content,
-    followedByUserIds: [],
-    metadata: {
-      approvalGate: {
-        approvalId: approval.id,
-        runId: approval.runId,
-        status: outcome,
-        toolName: approval.toolName,
-      },
-    } as Prisma.InputJsonValue,
-    onBehalfOfUserId: run.principalUserId,
-    role: 'assistant' as const,
-    threadId: run.threadId,
-  }
-  const message = run.replyRootMessageId
-    ? (await createSystemAuthoredReply(tx, {
-      ...noticeInput,
-      authorId: run.agentId,
-      rootMessageId: run.replyRootMessageId,
-    })).message
-    : await createSystemAuthoredMessage(tx, noticeInput)
-  const basis = await tx.runBasisScope.findMany({
-    where: { runId: approval.runId },
-    select: { scopeId: true, scopeType: true },
-  })
-  if (basis.length > 0) {
-    await tx.messageBasisScope.createMany({
-      data: basis.map((scope) => ({
-        messageId: message.id,
-        organizationId: approval.organizationId,
-        scopeId: scope.scopeId,
-        scopeType: scope.scopeType,
-      })),
-      skipDuplicates: true,
+  // Cancel closes the existing frozen mail card; it does not add an acknowledgement.
+  const context = ApprovalContextSchema.safeParse(approval.context)
+  const endpoint = CommsEndpointSchema.shape.id.safeParse(context.success ? context.data['commsEndpointId'] : null)
+  const mail = ['email_send', 'gmail_draft_send', 'mailbox_send'].includes(approval.toolName)
+    || (approval.toolName === 'clients_reply' && endpoint.success && await tx.commsEndpoint.count({
+      where: { id: endpoint.data, organizationId: approval.organizationId, provider: 'email' } }) > 0)
+  if (!mail || outcome !== 'rejected') {
+    const content = terminalNotice({ ...approval, toolName: approval.toolName }, outcome, reason)
+    // Follower decision: nobody new. The notice answers a gate the run's own
+    // participants are already waiting on, and the server is not a participant
+    // — adding a follow here would put the agent's housekeeping in an inbox
+    // nobody asked for.
+    const noticeInput = {
+      agentId: run.agentId,
+      content,
+      followedByUserIds: [],
+      metadata: {
+        approvalGate: {
+          approvalId: approval.id,
+          runId: approval.runId,
+          status: outcome,
+          toolName: approval.toolName,
+          ...(approval.toolName === 'email_send' ? { notice: {
+            version: 1, key: 'email_review_closed', partial: false, outcome,
+          } } : {}),
+        },
+      } as Prisma.InputJsonValue,
+      onBehalfOfUserId: run.principalUserId,
+      role: 'assistant' as const,
+      threadId: run.threadId,
+    }
+    const message = run.replyRootMessageId
+      ? (await createSystemAuthoredReply(tx, {
+        ...noticeInput,
+        authorId: run.agentId,
+        rootMessageId: run.replyRootMessageId,
+      })).message
+      : await createSystemAuthoredMessage(tx, noticeInput)
+    const basis = await tx.runBasisScope.findMany({
+      where: { runId: approval.runId },
+      select: { scopeId: true, scopeType: true },
     })
+    if (basis.length > 0) {
+      await tx.messageBasisScope.createMany({
+        data: basis.map((scope) => ({
+          messageId: message.id,
+          organizationId: approval.organizationId,
+          scopeId: scope.scopeId,
+          scopeType: scope.scopeType,
+        })),
+        skipDuplicates: true,
+      })
+    }
   }
   await tx.task.updateMany({ where: { runId: approval.runId }, data: { status: taskStatus } })
   const task = await tx.task.findFirst({ where: { runId: approval.runId }, select: { id: true } })

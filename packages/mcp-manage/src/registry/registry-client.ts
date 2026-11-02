@@ -1,7 +1,8 @@
 import { safeFetch } from '@nessie/runtime'
-
-import { MCP_REGISTRY_BASE_URL, McpLibraryError } from '../library.js'
 import { RegistryPageSchema } from './registry-schema.js'
+
+const MCP_REGISTRY_BASE_URL = 'https://registry.modelcontextprotocol.io'
+export class McpLibraryError extends Error { override readonly name = 'McpLibraryError' }
 
 /**
  * Cursor-paged read of the official MCP registry's `/v0/servers`.

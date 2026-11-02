@@ -7,9 +7,11 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import sharp from 'sharp'
 
 import { createFileService, QuotaExceededError } from '../src/files/index.js'
 import { FilesystemStorage } from '../src/storage/filesystem.js'
+import { collectStream } from '../src/storage/base.js'
 
 /**
  * `FileService.copy` and `FileService.reassignScope` against real rows.
@@ -302,3 +304,35 @@ dbTest('copy refuses an attachment belonging to another organisation', async () 
     await teardown(seeded)
   }
 })
+
+for (const format of ['jpeg', 'webp'] as const) {
+  dbTest(`copy preserves canonical ${format} bytes while independently accounting its thumbnail`, async () => {
+    const seeded = await seed()
+    try {
+      const files = serviceFor(seeded)
+      const pixels = Buffer.from(Array.from({ length: 96 * 96 * 3 }, (_, index) =>
+        (index * 37 + Math.floor(index / 13)) % 256))
+      const image = await sharp(pixels, { raw: { width: 96, height: 96, channels: 3 } })
+        [format]({ quality: 61 }).toBuffer()
+      const source = await files.store({ attribution: attributionFor(seeded),
+        organizationId: seeded.organizationId, uploaderId: seeded.userId,
+        filename: `source.${format}`, mime: `image/${format}`, body: Readable.from(image),
+        scope: { projectId: seeded.sourceProjectId, spaceId: seeded.sourceSpaceId } })
+      const opened = await files.openStream(source.attachment.id, seeded.organizationId)
+      const canonical = await collectStream(opened!.stream)
+      const copied = await files.copy(source.attachment.id, { attribution: attributionFor(seeded),
+        organizationId: seeded.organizationId, uploaderId: seeded.userId,
+        scope: { projectId: seeded.targetProjectId, spaceId: seeded.targetSpaceId } })
+      assert.ok(copied)
+      const result = await collectStream((await files.openStream(copied.attachment.id, seeded.organizationId))!.stream)
+      assert.deepEqual(result, canonical)
+      assert.notEqual(copied.attachment.storageKey, source.attachment.storageKey)
+      const preview = await files.openThumbnailStream(copied.attachment.id, seeded.organizationId)
+      assert.ok(preview)
+      const thumbnail = await collectStream(preview.stream)
+      assert.ok(thumbnail.byteLength > 0)
+      assert.equal(await usageForSpace(seeded, seeded.targetSpaceId),
+        BigInt(canonical.byteLength + thumbnail.byteLength))
+    } finally { await teardown(seeded) }
+  })
+}

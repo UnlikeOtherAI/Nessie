@@ -4,8 +4,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
+import { decideAgentAuthorization } from '../src/services/mcp-agent/authorization-decision.js'
 import {
-  decideDeviceAuthorization,
   loadPendingAuthorization,
   normalizeUserCode,
   redeemDeviceAuthorization,
@@ -82,7 +82,8 @@ runDatabaseTest('approval mints exactly one credential, and the code cannot be r
     const pending = await loadPendingAuthorization(prisma, started.userCode)
     assert.notEqual(pending, null)
 
-    await decideDeviceAuthorization(prisma, {
+    await decideAgentAuthorization(prisma, {
+      grant: 'device_code',
       approve: true,
       approvedScopes: ['boards_read', 'documents_read'],
       organizationId: s.organizationId,
@@ -124,7 +125,8 @@ runDatabaseTest('an approval cannot grant a scope the agent never asked for', as
 
     // A screen that offered more boxes than the request asked for — or a
     // crafted call to the decide endpoint — must not widen the grant.
-    await decideDeviceAuthorization(prisma, {
+    await decideAgentAuthorization(prisma, {
+      grant: 'device_code',
       approve: true,
       approvedScopes: ['boards_read', 'boards_write', 'documents_write'],
       organizationId: s.organizationId,
@@ -158,7 +160,8 @@ runDatabaseTest('a refused pairing tells the agent to stop, not to retry', async
     })
     const pending = await loadPendingAuthorization(prisma, started.userCode)
 
-    await decideDeviceAuthorization(prisma, {
+    await decideAgentAuthorization(prisma, {
+      grant: 'device_code',
       approve: false,
       approvedScopes: [],
       organizationId: s.organizationId,
@@ -187,7 +190,8 @@ runDatabaseTest('a decided pairing is no longer offered for approval', async () 
       scopes: ['boards_read'],
     })
     const pending = await loadPendingAuthorization(prisma, started.userCode)
-    await decideDeviceAuthorization(prisma, {
+    await decideAgentAuthorization(prisma, {
+      grant: 'device_code',
       approve: true,
       approvedScopes: ['boards_read'],
       organizationId: s.organizationId,

@@ -1,8 +1,12 @@
+import { personalInferenceAuthorityIsUnavailable, PersonalInferenceAuthorityUnavailableError }
+  from './personal-inference-authority-error.js'
+import { prepareLocalInferenceBindingActivation, lockLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import { acquireAgentToolPolicyLock } from './agent-tool-policy-core.js'
 import type { PrismaClient } from '@prisma/client'
-import type { ModelConfig } from '@nessie/config'
+import type { ModelConfig, NessieConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -32,6 +36,8 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
   expectedVersion: string | null
   selection: { subscriptionId?: string; localInferenceBindingId?: string; provider: string; model: string } | null
   config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>
+  humanAuthority?: HumanAuthorityAdmission
+  personalInferenceConfig?: NessieConfig
   ledgerPublicUrl?: string
   requestHeaders?: Record<string, string>
   subscriptionSecrets?: SubscriptionSecretStore | null
@@ -44,11 +50,12 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
   if (input.actor.actor.actorType !== 'user') throw refused('A person must authorize their own AI connection.')
   const live = await resolveLiveEntitlementDecision(prisma, {
     organizationId, userId: supplierUserId, uoaIdentity: input.actor.actionContext.uoaIdentity,
-  })
+  }, { assuranceResolver: input.humanAuthority?.assuranceResolver })
   if (live.status !== 'allowed') throw refused('Your current membership could not be verified.')
   const localBindingId = input.selection?.localInferenceBindingId ?? null
   const localSelection = localBindingId ? input.selection : null
-  if (localSelection && (localSelection.subscriptionId || localSelection.provider !== LOCAL_PROVIDER)) {
+  if (localSelection && (localSelection.subscriptionId
+    || ![LOCAL_PROVIDER, 'executor/chatgpt'].includes(localSelection.provider))) {
     throw refused('A model on your computer runs on its own approval, not on an AI plan.')
   }
   const ledgerSelection = input.selection && !input.selection.subscriptionId && !localSelection
@@ -78,7 +85,14 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
     config: input.config, subscriptionSecrets: input.subscriptionSecrets,
   })
+  const bindingAuthority = localBindingId ? await prepareLocalInferenceBindingActivation(prisma, {
+    bindingId: localBindingId, organizationId, editorUserId: supplierUserId, teamId: input.teamId,
+    config: input.personalInferenceConfig }, { humanAuthority: input.humanAuthority }).catch(error => {
+      if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
+      throw refused('The original model selection is no longer available. Select it again.')
+    }) : undefined
   return prisma.$transaction(async (tx) => {
+    if (bindingAuthority) await lockLocalInferenceSelectionAuthority(tx, bindingAuthority)
     await acquireAgentToolPolicyLock(tx, input.agentId)
     // The agent row serializes first assignment and supplier replacement, even when no grant exists yet.
     await tx.$queryRaw`SELECT id FROM agents WHERE id = ${input.agentId}::uuid FOR UPDATE`
@@ -120,14 +134,17 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     if (localSelection) {
       if (!agent.systemManaged) throw refused('Only a built-in agent takes a private model choice.')
       if (!localBindingId || previous?.localInferenceBindingId === localBindingId) return
-      const binding = await activateLocalInferenceBinding(tx, {
+      const binding = await activateLocalInferenceBinding(tx, { authority: bindingAuthority,
         actor: { organizationId, userId: supplierUserId,
           ...(input.actor.actionContext.uoaIdentity ? { uoaIdentity: input.actor.actionContext.uoaIdentity } : {}) },
         agent, bindingId: localBindingId, organizationId,
-        scopeUserId: supplierUserId, teamId: input.teamId,
+        scopeUserId: supplierUserId, teamId: input.teamId, config: input.personalInferenceConfig,
       })
+      if (binding.provider !== localSelection.provider || binding.modelName !== localSelection.model) {
+        throw refused('The prepared inference source or model changed before Save.')
+      }
       const data = { ...key, subscriptionId: null, localInferenceBindingId: binding.id, supplierUserId,
-        provider: LOCAL_PROVIDER, model: binding.modelName, version }
+        provider: binding.provider, model: binding.modelName, version }
       await tx.modelSubscriptionAgentGrant.upsert({
         where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,
       })

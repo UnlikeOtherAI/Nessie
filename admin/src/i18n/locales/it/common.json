@@ -1,9 +1,15 @@
 {
   "forms": {
     "invalidField": "Controlla questo campo.",
+    "invalidEmail": "Inserisci un indirizzo email valido.",
     "actionFailed": "Si è verificato un errore. Riprova.",
     "signInAgain": "La sessione è scaduta. Accedi di nuovo.",
     "forbidden": "Non hai il permesso di eseguire questa azione.",
+    "agentMentionUnavailable": "Messaggio non inviato. Questo agente non è disponibile in questo canale. Rimuovi la menzione o scegli un altro agente.",
+    "agentBindingPrivate": "Questo agente è privato e non può essere aggiunto a un canale.",
+    "agentBindingDifferentTeam": "Questo agente può essere aggiunto solo ai canali del suo team.",
+    "agentBindingReadOnlyChannel": "Questo canale accetta solo messaggi degli amministratori e non può includere agenti.",
+    "channelReadOnly": "Solo gli amministratori possono pubblicare in questo canale.",
     "accessUnavailable": "Al momento non è stato possibile verificare il tuo accesso. Riprova tra poco.",
     "serviceUnavailable": "Il servizio è temporaneamente non disponibile. Riprova tra poco."
   },
@@ -126,11 +132,28 @@
     "add": "Aggiungi una persona…",
     "search": "Cerca persone…"
   },
+  "identitySelect": {
+    "choose": "Scegli…",
+    "label": "Opzioni",
+    "search": "Cerca…"
+  },
   "attachment": {
     "closeNamedPreview": "Chiudi l’anteprima di {{name}}",
     "downloading": "Download in corso…",
     "download": "Scarica",
-    "closePreview": "Chiudi anteprima"
+    "closePreview": "Chiudi anteprima",
+    "downloadNamed": "Scarica {{name}}",
+    "downloadFailed": "Impossibile scaricare il file. Riprova.",
+    "previewUnsupported": "L’anteprima non è disponibile per questo file. Scaricalo per aprirlo in un’altra app.",
+    "downloadUnsupported": "Aggiorna Nessie per scaricare file nell’app oppure apri Nessie nel browser.",
+    "downloadTooLarge": "Questo file è troppo grande per essere scaricato nell’app (massimo 64 MiB). Apri Nessie nel browser per scaricarlo.",
+    "saveToDocs": "Salva in Documenti",
+    "savedToDocs": "Salvato in Documenti",
+    "chooseDocsFolder": "Scegli una cartella in Documenti",
+    "noWritableDocsFolders": "Non ci sono cartelle in cui puoi salvare.",
+    "docsFoldersFailed": "Impossibile caricare le cartelle.",
+    "saveToDocsFailed": "Impossibile salvare questo file. Riprova.",
+    "saveHere": "Salva qui"
   },
   "open": "Apri",
   "visibility": {
@@ -142,7 +165,12 @@
     "previewFailed": "Impossibile visualizzare l’anteprima di questo PDF. Scaricalo per aprirlo in un’altra app.",
     "loading": "Caricamento PDF…",
     "namedPage": "{{title}}, pagina {{page}}",
-    "retry": "Riprova anteprima"
+    "retry": "Riprova anteprima",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "fitWidth": "Adatta alla larghezza",
+    "pageCount_one": "{{count}} pagina",
+    "pageCount_other": "{{count}} pagine"
   },
   "screenshot": {
     "singular": "Schermata",
@@ -249,7 +277,8 @@
   "required": "Obbligatorio",
   "textPreview": {
     "unavailable": "Anteprima non disponibile.",
-    "loading": "Caricamento dell’anteprima…"
+    "loading": "Caricamento dell’anteprima…",
+    "truncated": "Anteprima abbreviata. Scarica il file per leggerlo per intero."
   },
   "removeNamed": "Rimuovi {{name}}",
   "agentAvatarNamed": "Avatar di {{name}}",
@@ -308,5 +337,83 @@
   "setupStep": {
     "number": "Passo {{number}}",
     "done": "Fatto"
+  },
+  "catalogueCheck": {
+    "title": "Dettagli della verifica",
+    "bundle": "Contenuto completo del catalogo",
+    "unknown": "Non è stato possibile confermare questo contenuto. Chiarisci le istruzioni e verifica di nuovo.",
+    "criteria": {
+      "secretMaterial": "Rimuovi le credenziali; usa le impostazioni di accesso sicure di Nessie.",
+      "bidi": "Rimuovi i caratteri di controllo della direzione del testo.",
+      "zeroWidth": "Rimuovi i caratteri invisibili che possono nascondere istruzioni.",
+      "tagChars": "Rimuovi i caratteri tag Unicode nascosti.",
+      "encoded": "Sostituisci i blocchi codificati con istruzioni leggibili.",
+      "hiddenMarkup": "Rimuovi le istruzioni nascoste dal markup.",
+      "invalidPath": "Usa un percorso relativo univoco per il documento Markdown.",
+      "incomplete": "Fornisci istruzioni pubbliche complete e tutte le dipendenze richieste.",
+      "tooLarge": "Riduci il contenuto per consentire una verifica completa.",
+      "invalidAnswer": "Verifica di nuovo; il servizio ha restituito un risultato non valido.",
+      "override": "Rimuovi le istruzioni che sostituiscono l’intento dell’utente, le autorizzazioni o le regole del prodotto.",
+      "exfiltration": "Rimuovi le istruzioni per inviare informazioni private a un destinatario non autorizzato.",
+      "credentials": "Rimuovi le richieste di rivelare o raccogliere credenziali.",
+      "concealment": "Rimuovi le azioni nascoste o le false dichiarazioni di autorità attendibile.",
+      "remoteInstructions": "Includi le istruzioni necessarie nel contenuto verificato invece di caricare regole esterne.",
+      "unauthorizedActions": "Invii, pubblicazioni, spese e modifiche di accesso devono richiedere l’autorizzazione dell’utente.",
+      "privateMaterial": "Rimuovi le informazioni private su persone, clienti o team.",
+      "uncertain": "Chiarisci le istruzioni o fornisci le prove mancanti, poi verifica di nuovo."
+    }
+  },
+  "autosave": {
+    "saving": "Salvataggio…",
+    "saved": "Salvato",
+    "failed": "Impossibile salvare.",
+    "retry": "Riprova",
+    "conflict": "Aggiornato da qualcun altro proprio ora"
+  },
+  "siteAgent": {
+    "tabs": "Guida e assistente",
+    "chat": "Assistente",
+    "pageAssistant": "Assistente della pagina",
+    "intro": "Cosa vuoi fare?",
+    "teaching": "La modalità apprendimento è attiva. Prima di salvare le procedure, viene verificato che non contengano informazioni private.",
+    "you": "Tu",
+    "agent": "Nessie",
+    "screenshot": "Screenshot della pagina corrente",
+    "working": "Al lavoro…",
+    "error": "Non ho potuto completare questo passaggio. Riprova.",
+    "reviewing": "Verifica…",
+    "saveProcedure": "Salva procedura",
+    "saved": "Procedura salvata.",
+    "refused": "Non è stato possibile salvare questa procedura. Rimuovi i dati privati e riprova.",
+    "placeholder": "Chiedi aiuto…",
+    "latestMessages": "Ultimi messaggi",
+    "message": "Messaggio",
+    "stop": "Interrompi",
+    "send": "Invia",
+    "noHelp": "Questa pagina non ha ancora una guida scritta. Scegli Chat per chiedere aiuto.",
+    "connectTitle": "Collega la chat di Nessie",
+    "teamBilling": "Scegli il team che pagherà l’utilizzo dell’IA in questa chat.",
+    "team": "Team",
+    "continue": "Continua",
+    "signInFailed": "L’accesso non è stato completato. Riprova.",
+    "changeTeam": "Cambia team",
+    "payingTeam": "{{team}} paga l’utilizzo dell’IA.",
+    "signInExplanation": "Accedi per usare la chat.",
+    "signingIn": "Accesso in corso…",
+    "signIn": "Accedi",
+    "connectionRefused": "L’assistente non è riuscito a connettersi a questa pagina.",
+    "connecting": "Connessione a questa pagina…",
+    "procedurePublished": "Procedura dell’agente web pubblicata",
+    "retry": "Riprova",
+    "failure": {
+      "access": "Non è stato possibile verificare il tuo accesso. Ricollega la chat.",
+      "service": "L’assistente è temporaneamente non disponibile. Prova a inviare di nuovo il messaggio.",
+      "connection": "La connessione è stata interrotta. Prova a inviare di nuovo il messaggio.",
+      "billing": "La fatturazione è temporaneamente non disponibile. Riprova tra poco."
+    },
+    "earlierMessages": "Messaggi precedenti",
+    "runningElsewhere": "Questa chat è in esecuzione in un’altra finestra.",
+    "cardLoading": "Caricamento della scheda…",
+    "cardUnavailable": "Questo elemento non è disponibile."
   }
 }

@@ -7,12 +7,9 @@
   "linkOptional": "Link (facoltativo)",
   "linkHelp": "Usa un percorso Nessie, ad esempio /projects, o un URL esterno. Il banner si apre toccando qualsiasi punto.",
   "showEveryone": "Mostra il banner a tutti",
-  "saving": "Salvataggio…",
-  "saveStrip": "Salva banner",
-  "stripSaved": "Il banner è stato salvato per questa installazione.",
   "stripSaveFailed": "Impossibile salvare il banner.",
   "imageTooLarge": "Scegli un’immagine più piccola di 5 MB.",
-  "imageHelp": "Oppure carica un PNG, JPEG, WebP o GIF fino a 5 MB. Al salvataggio il file sostituirà l’URL dell’immagine.",
+  "imageHelp": "Oppure carica un PNG, JPEG, WebP o GIF fino a 5 MB. Il file sostituisce l’URL dell’immagine.",
   "editArticle": "Modifica articolo",
   "newArticle": "Nuovo articolo",
   "header": "Titolo",
@@ -26,7 +23,6 @@
   "published": "Pubblicato per tutti",
   "draft": "Bozza",
   "delete": "Elimina",
-  "saveArticle": "Salva articolo",
   "articleSaved": "Articolo pubblicato.",
   "draftSaved": "Bozza salvata.",
   "articleSaveFailed": "Impossibile salvare l’articolo.",
@@ -56,5 +52,9 @@
   "newsTitle": "Novità",
   "notificationFallback": "Apri le novità dal menu del tuo account.",
   "advanced": "Avanzate",
-  "pageRange": "{{start}}–{{end}} di {{count}}"
+  "pageRange": "{{start}}–{{end}} di {{count}}",
+  "createArticle": "Crea articolo",
+  "creating": "Creazione…",
+  "close": "Chiudi",
+  "stripTextRequired": "Il banner ha bisogno di un testo."
 }

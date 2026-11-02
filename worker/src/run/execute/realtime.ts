@@ -88,9 +88,10 @@ export const publishMessageCreated = async (
      */
     restricted?: boolean
   },
-  options: { idempotencyKey?: string; timestamp?: string } = {},
+  options: { idempotencyKey?: string; timestamp?: string; channelOnly?: boolean } = {},
 ): Promise<void> => {
-  const scopes = buildScopes(context)
+  const scopes = options.channelOnly ? [{ kind: 'channel' as const, channelId: parseChannelId(context.channel.id) }]
+    : buildScopes(context)
   const { reply } = input
   // The envelope itself is `@nessie/runtime`'s (`publishMessageEnvelope`), so
   // the worker's announcement and the API's are one payload shape rather than

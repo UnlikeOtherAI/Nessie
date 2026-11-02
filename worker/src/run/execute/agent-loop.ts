@@ -18,7 +18,7 @@ import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers
 import { meterDelegationInlineTool } from '../delegation/inference.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
-import { effectiveUserIdOfActor } from '../pa-tools/access.js'
+import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import { composeStructuralGates } from './structural-gates.js'
 import { buildSocialCommentApprovalHook } from './social-comment-gate.js'
 import { buildEmailSendApprovalHook } from './email-send-gate.js'
@@ -72,7 +72,7 @@ export const runExecutionAgentLoop = async (
     capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',
     summary: 'Inspect, edit or recover working context', descriptor: contextViewDescriptor(workingContext.strategy === 'agent_managed') }])
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
-    resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
+    resume: input.resumeState, selectedOperationIds: input.selectedOperationIds, signal: input.runSignal })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
   catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   // A schema-budget refusal leaves the launched operations loadable.
@@ -102,6 +102,7 @@ export const runExecutionAgentLoop = async (
 
 
   const builtinToolExecutor = createBuiltinToolExecutor({
+    inference: input.inference, invocationSink: input.invocationSink,
     resolvedBuiltinToolIds: input.resolvedToolIds,
     context,
     deps,
@@ -174,7 +175,8 @@ export const runExecutionAgentLoop = async (
             actorContext: payload.actorContext,
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
           }),
-          buildEmailSendApprovalHook(deps.prisma, context, payload.interactive === true),
+          buildEmailSendApprovalHook(deps.prisma, context, payload.interactive === true,
+            { actorContext: payload.actorContext, uoaAssuranceResolver: deps.uoaAssuranceResolver }),
           buildBrowserActApprovalHook(deps.prisma, context),
           buildMailboxSendApprovalHook(
             deps.prisma,
@@ -184,9 +186,10 @@ export const runExecutionAgentLoop = async (
           buildClientsReplyApprovalHook(deps.prisma, context, {
             purpose: payload.actorContext.actionContext.purpose,
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
-          }),
+          }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver }),
           buildClientsTextApprovalHook(deps.prisma, context, {
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
+            teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
           }),
         ]),
         maySuspendForApproval: options.maySuspendForApproval ?? !input.isHandoffTurn,
@@ -315,17 +318,18 @@ export const runExecutionAgentLoop = async (
         if (checked.decision === 'deny') return checked.result
         if (checked.decision === 'suspend') return buildApprovalSuspensionResult(args, checked)
         const result = await localPrograms.inspect(source, toolCallId,
-          typeof args.cursor === 'number' ? args.cursor : 0, args.query)
+          typeof args.cursor === 'number' ? args.cursor : 0, args.query, boundedSignal)
         return { inputSummary: summarizeToolInput(args), ...result }
       }
       const { loaded, ...result } = catalog.execute(args)
-      if (result.success && (args.action === 'search'
-        || (args.action === 'open' && isConnectorGuidePage(args.capabilityId)))) {
+      if (result.selectionError || (result.success && (args.action === 'search'
+        || (args.action === 'open' && isConnectorGuidePage(args.capabilityId))))) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
           input.mcpToolset.entries, result.output, context.channel)
       }
-      if (result.success && args.action === 'open' && args.capabilityId === 'agent-design'
-        && input.catalogGuideSourceUserId) {
+      if (input.catalogGuideSourceUserId && ((result.success && args.action === 'open'
+        && args.capabilityId === 'agent-design') || [...(result.selectionError?.matches ?? []),
+        ...(result.selectionError?.availableChildren ?? [])].some((entry) => entry.capabilityId === 'agent-design'))) {
         context.consumedSources?.add({ scopeType: 'user', scopeId: input.catalogGuideSourceUserId })
       }
       // What the catalog loaded, a whole group included — not what the model named.
@@ -468,7 +472,7 @@ export const runExecutionAgentLoop = async (
       return toolImages.infer((prepareMessages) => input.inference.runMain(
         withProductAwareness(messages, access),
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
-        { prepareMessages },
+        { prepareMessages, ...(context.run.triggerId && payload.interactive !== true ? { stream: false } : {}) },
       ))
     },
     // Executor tools go in call order, on their command TTL plus a margin, and

@@ -49,6 +49,34 @@ and `accessSpaceForPageCreate` for creating or importing one.
   the summary travels to the write door as a separate argument the access layer
   never sees.
 
+Spreadsheet inference provenance resolves the owning team through
+`resolveKnowledgeSpaceTeamId`, just as document access does: the owner agent
+or the project owns the space. A nullable page or space `teamId` is a visibility
+field, not evidence that the document has no team. Import, edits, restore and
+snapshots use the same scope check and still reject another team's attribution.
+Each uploaded CSV creates its own spreadsheet in the selected folder and keeps
+its original file attachment.
+
+## Publication is the live workbook
+
+Spreadsheets, including CSV/TSV/XLSX imports, are published from creation. They
+have no separate draft or Publish action: human and agent edits already change
+the same live workbook. Import progress still reports parsing separately; a
+published state does not mean parsing has finished. Every durable workbook
+snapshot atomically updates the published-version pointer through the existing
+version writer. Metadata edits keep the page published. Save version records a
+recovery point, not a publication request.
+
+The migration repairs existing non-deleted draft spreadsheets with a workbook
+head, using that head's saved version when present. It leaves archived pages,
+ordinary documents, access grants and version disclosure unchanged. An empty
+workbook can be published without a saved snapshot and still reports unsaved
+indexing state. Existing version-created/indexed events remain the notification
+path; this does not manufacture human publication approvals.
+
+Verify through `test:spreadsheet-publication` on `@nessie/knowledge` with
+`DATABASE_URL` exported, including import, snapshots, metadata and migration.
+
 ## One write door, one lock, one order
 
 `sheet_export` stores its generated attachment for the run's effective requester,
@@ -363,6 +391,14 @@ Bumping the pin, in order:
 
 ## The UI: wrap, do not fork
 
+CSV imports and workbooks use the documents' shared floating bottom action bar,
+including its responsive More menu. Sort, filter, find, history, export and the
+phone formatting toggle use labelled icons; fullscreen and Save version retain
+visible text. Find and filter keep live button anchors for their popovers.
+The grid reserves bottom space so the bar does not cover sheet tabs. Find steps
+by matched cell coordinates, so presence updates cannot reselect the same match
+in a render loop.
+
 - **Nothing in the repo modifies the library.** All three IronCalc packages are
   plain version references (`@ironcalc/workbook` 0.8.3, `@ironcalc/wasm` 0.8.4,
   `@ironcalc/nodejs` 0.8.3), there is no `patches/` directory and no
@@ -426,6 +462,43 @@ Bumping the pin, in order:
 - The grid chunk is lazy: 667 kB JS (173 kB gzipped) + 72 kB CSS + 1.97 MB wasm
   (675 kB gzipped), proven lazy on a production build. `LiveSpreadsheetPane` is
   the lazy entry point.
+
+## Current-page Site agent
+
+`WorkbookHost` registers `workbook_inspect`, `workbook_select`, `workbook_write`
+and `workbook_format` through the shared Site agent capability registry. This
+also works when the browser has no native `document.modelContext` API. The
+registry indexes only generic tool metadata; sheet names, cell values and
+selection data remain ephemeral current-page results.
+
+Inspection returns at most 100 fully visible cells and 12 KiB of cell data from
+the selected sheet. Hidden sheets, zero-height rows, zero-width columns and
+offscreen cells are excluded. Only the selected cell's formula-bar input is
+returned; truncation is explicit. Selecting a visible tab or an explicit A1
+range is navigation, followed by another inspection before any edit.
+
+Writes and formatting require the observation from that inspection. The adapter
+rechecks the active workbook, viewport, selection and observed cell contents and
+styles. A changed document, hidden grid, revoked write permission or pending
+cell/formula-bar draft refuses the action. It never commits or discards a
+person's draft. IronCalc's always-visible formula-bar textarea is a read
+surface while idle; draft detection uses the cell editor's rendered edit-state
+class, which reflects an active edit from either editor even after focus moves.
+Formatting reuses the existing currency-literal guard
+through the browser-safe `@nessie/spreadsheet/engine` export.
+
+Edits call the mounted model through `applyIntent`, with evaluation paused,
+then use its existing journal bridge, flush and repaint. A result says
+completion only after IronCalc's React render/effects and the next animation
+frame, so the next inspection observes the new viewport rather than racing its
+redraw. An edit result says
+`applied_locally` with `persisted: false`; the ordinary live lane still owns
+server admission, retry, conflict handling and durable completion. No new API
+or workbook cache is introduced. The local-only Site agent workbook fixture
+checks the actual IronCalc host and this shared registry at 1280 and 390 px;
+focused unit tests use the real wasm engine and journal bridge. The browser
+fixture applies a CSP permitting WebAssembly while forbidding JavaScript code
+generation; argument validation uses the SDK's shared interpreted validator.
 
 ## Honest feature gaps
 

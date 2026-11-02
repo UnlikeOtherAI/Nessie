@@ -1,5 +1,6 @@
-import { isAdminActor, isAdminRole } from '@nessie/schemas'
-import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
+import { resolveMcpUserAccess, type McpUserAccess } from './mcp-user-access.js'
+import { isAdminActor } from '@nessie/schemas'
+import { mcpInstanceReachWhere } from '@nessie/db'
 
 import { type PrismaClient } from '@prisma/client'
 import {
@@ -10,7 +11,6 @@ import {
 
 import {
   getAccessibleCatalogEntry,
-  isAdminUser,
 } from './mcp-catalog.js'
 import { findApplicableLock } from './mcp-catalog-endpoint-lock.js'
 import {
@@ -156,62 +156,7 @@ export const getInstance = async (
  * visibility rules and the worker's personal-assistant connector tools so
  * "which connectors can this user see / manage" has exactly one definition.
  */
-export type McpUserAccess = {
-  role: 'owner' | 'admin' | 'member' | 'viewer' | null
-  teamIds: string[]
-  channelIds: string[]
-  projectIds: string[]
-}
-
-export const resolveMcpUserAccess = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-  selectedTeamId?: string | null,
-): Promise<McpUserAccess> => {
-  const scoped = selectedTeamId !== undefined
-  const [membership, teams, channels, projects] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true, deactivatedAt: true },
-    }),
-    prisma.teamMember.findMany({
-      where: { userId, ...(scoped ? { teamId: selectedTeamId || { in: [] } } : {}),
-        team: { project: { organizationId } } },
-      select: { teamId: true },
-    }),
-    prisma.channelMember.findMany({
-      where: { userId, channel: { organizationId,
-        ...(scoped ? channelInTeamWhere(selectedTeamId || '') : {}) } },
-      select: { channelId: true },
-    }),
-    prisma.projectMember.findMany({
-      where: { userId, project: { organizationId,
-        ...(scoped ? projectInTeamWhere(selectedTeamId || '') : {}) } },
-      select: { projectId: true },
-    }),
-  ])
-  return {
-    role: membership && !membership.deactivatedAt ? membership.role : null,
-    teamIds: teams.map((t) => t.teamId),
-    channelIds: channels.map((c) => c.channelId),
-    projectIds: projects.map((p) => p.projectId),
-  }
-}
-
-/**
- * Owners and admins manage every connector scope in their organisation.
- * Other members manage their own user scope.
- */
-export const canManageInstanceScope = (
-  access: Pick<McpUserAccess, 'role'>,
-  userId: string,
-  scopeType: McpServerScopeType | string,
-  scopeId: string,
-): boolean => {
-  if (isAdminRole(access.role)) return true
-  return scopeType === 'user' && scopeId === userId
-}
+export { resolveMcpUserAccess, mcpRoleFromRoles, canAccessInstanceScope, canManageInstanceScope, type McpUserAccess } from './mcp-user-access.js'
 
 /**
  * Instances whose tools a user can potentially reach: their own user-scope
@@ -225,17 +170,11 @@ export const listInstancesVisibleToUser = async (
   access?: McpUserAccess,
 ): Promise<McpInstanceRow[]> => {
   const resolved = access ?? (await resolveMcpUserAccess(prisma, organizationId, userId))
+  if (resolved.organizationAuthorized === false) return []
   return prisma.mcpServerInstance.findMany({
     where: {
       organizationId,
-      OR: [
-        { scopeType: 'user', scopeId: userId },
-        { scopeType: 'organization' },
-        { scopeType: 'system' },
-        { scopeType: 'team', scopeId: { in: resolved.teamIds } },
-        { scopeType: 'channel', scopeId: { in: resolved.channelIds } },
-        { scopeType: 'project', scopeId: { in: resolved.projectIds } },
-      ],
+      ...mcpInstanceReachWhere({ userId, ...resolved }),
     },
     orderBy: [{ createdAt: 'desc' }],
   })
@@ -329,6 +268,11 @@ export const createInstance = async (
       'This first-party connector is provisioned by its product and uses Nessie SSO.',
     )
   }
+  if (catalogEntry.ownedCatalogId && (catalogEntry.ownedCatalogLifecycle !== 'active'
+    || catalogEntry.trustLevel === 'blocked' || catalogEntry.moderationState === 'hidden')) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.CATALOG_ENTRY_NOT_FOUND,
+      'This catalog entry is no longer available for new connections')
+  }
   if (
     input.credentialRef
     && (
@@ -345,13 +289,11 @@ export const createInstance = async (
   // Admin lock: members cannot install a locked connector (or the same
   // endpoint re-registered under another name) — locked for this organisation
   // by the entry's flag or by the organisation's own row. Owners/admins are
-  // exempt. The role check is DB-authoritative because worker-derived actor
-  // contexts (the personal assistant) may carry no JWT roles.
+  // exempt. Interactive callers supply their admitted role, and the personal
+  // assistant resolves a live member before constructing this actor context.
   const lock = await findApplicableLock(prisma, organizationId, catalogEntry)
   if (lock) {
-    const isAdmin =
-      isAdminActor(actorContext)
-      || (await isAdminUser(prisma, organizationId, actorContext.actor.actorId))
+    const isAdmin = isAdminActor(actorContext)
     if (!isAdmin) {
       throw new McpInstanceError(
         MCP_INSTANCE_ERROR_CODES.LOCKED,

@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { ExplicitToolAgentAccessPanel } from '../components/features/workflow-tools/ExplicitToolAgentAccessPanel'
 import { ToolDetailSection } from '../components/features/workflow-tools/ToolDetailSection'
 import { ToolReviewActions } from '../components/features/workflow-tools/ToolReviewActions'
@@ -26,7 +27,7 @@ import {
  */
 export const ToolDetailPage = () => {
   const { t } = useTranslation('workflowTools')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { toolId } = useParams<{ toolId?: string }>()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const toolsQuery = useMcpToolRegistry({}, isOrganizationAdmin)

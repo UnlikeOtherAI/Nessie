@@ -104,6 +104,7 @@ runDatabaseTest('W8: paused installations do not fire; the update endpoint drive
 
   const installation = await installWorkflowTemplate(prisma, actorContext, seed.templateId, {
     channelId: seed.channelId,
+    concurrency: { onOverlap: 'parallel' },
   })
   assert.ok(installation)
   assert.equal(installation.status, 'active')
@@ -202,6 +203,8 @@ runDatabaseTest('W27: retry preserves the original starter and records the retry
       status: 'failed',
       startedByActorId: 'original-starter',
       startedByActorType: 'service',
+      executionActorContext: { actor: { actorId: 'original-starter', actorType: 'service' },
+        tenant: actorContext.tenant, actionContext: { requestId: 'original-request' } },
     },
   })
 
@@ -216,4 +219,6 @@ runDatabaseTest('W27: retry preserves the original starter and records the retry
   assert.equal(row.retriedByActorId, seed.ownerId)
   assert.equal(row.retriedByActorType, 'user')
   assert.ok(row.retriedAt)
+  const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `workflow-run:start:${row.id}` } })
+  assert.equal((job.payload as { actorContext: AuthorizedActionContext }).actorContext.actor.actorId, 'original-starter')
 })

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ExecutorCommandCancellationSchema, ExecutorCommandCancellationTargetSchema } from './executor-cancellation.js'
 
 import {
   AgentIdSchema,
@@ -736,6 +737,7 @@ export const ExecutorDaemonDescriptorRequestSchema = z.object({
 export type ExecutorDaemonDescriptorRequest = z.infer<typeof ExecutorDaemonDescriptorRequestSchema>
 
 export const ExecutorDaemonCommandPollRequestSchema = z.object({
+  activeCommand: ExecutorCommandCancellationTargetSchema.optional(),
   connectionEpoch: z.string().regex(/^\d+$/),
   executorId: ExecutorIdSchema,
   observedAt: TimestampSchema,
@@ -1012,6 +1014,7 @@ export const ExecutorCommandReceiptSchema = z
 export type ExecutorCommandReceipt = z.infer<typeof ExecutorCommandReceiptSchema>
 
 export const ExecutorDaemonCommandPollResponseSchema = z.object({
+  cancellation: ExecutorCommandCancellationSchema.nullable().optional(),
   command: ExecutorCommandEnvelopeSchema.nullable(),
 }).strict()
 export type ExecutorDaemonCommandPollResponse = z.infer<

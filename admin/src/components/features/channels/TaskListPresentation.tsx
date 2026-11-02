@@ -1,3 +1,4 @@
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { readTaskListPresentation, TASK_LIST_PRESENTATION_PAGE_SIZE } from '@nessie/schemas'
@@ -6,7 +7,7 @@ import { type TaskRecord, useListedTasks } from '../../../facades/tasks/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { TaskLineButton } from '../projects/kanban/KanbanCard'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 import { TicketDialogOverChat } from './TicketDialogOverChat'
 
 const EMPTY_IDS: readonly string[] = []
@@ -34,7 +35,7 @@ export const TaskListPresentation = ({
   const { t: tCommon } = useTranslation('common')
   const list = readTaskListPresentation(metadata)
   const taskIds = list?.taskIds ?? EMPTY_IDS
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useTranscriptRowState('task-list:page', 0)
   const [openTaskId, setOpenTaskId] = useState<string | null>(null)
   const pageCount = Math.max(1, Math.ceil(taskIds.length / TASK_LIST_PRESENTATION_PAGE_SIZE))
   const pageIds = useMemo(

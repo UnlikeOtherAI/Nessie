@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { getTask } from '../src/services/tasks.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
@@ -75,7 +76,8 @@ const contextFor = (prisma: PrismaClient, s: Seed): McpToolContext => ({
   // The real reader, so the test cannot pass against a shape production never
   // produces.
   getTask: async (taskId) =>
-    getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never,
+    getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+      createLivePersonDisplayResolver()) as never,
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,

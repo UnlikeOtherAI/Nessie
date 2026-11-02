@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useId } from 'react'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { TabBar } from '../primitives/TabBar'
+import { renderFieldError } from './FormFieldError'
 
 /**
  * Pick exactly one option, inside a form.
@@ -34,6 +35,8 @@ export type ChoiceVariant = 'card' | 'inline'
 
 type ChoiceGroupProps<T extends string> = {
   className?: string
+  /** Appears after an attempted submit; linked from the containing fieldset. */
+  error?: string
   /** Names the group for assistive tech; also the visible legend unless hidden. */
   label: string
   /** Hides the legend visually while keeping it announced. */
@@ -59,6 +62,7 @@ const cardClass = (selected: boolean): string =>
 
 export const ChoiceGroup = <T extends string>({
   className,
+  error,
   label,
   labelHidden = false,
   onChange,
@@ -69,7 +73,8 @@ export const ChoiceGroup = <T extends string>({
   const name = useId()
 
   return (
-    <fieldset className={['border-0 p-0', className ?? ''].filter(Boolean).join(' ')}>
+    <fieldset aria-describedby={error ? `choice-group-${name}-error` : undefined}
+      aria-invalid={Boolean(error)} className={['border-0 p-0', className ?? ''].filter(Boolean).join(' ')}>
       <legend className={labelHidden ? 'sr-only' : 'mb-1.5'}>
         {labelHidden ? label : <SectionLabel as="span" size="sm">{label}</SectionLabel>}
       </legend>
@@ -133,6 +138,7 @@ export const ChoiceGroup = <T extends string>({
           })}
         </div>
       )}
+      {renderFieldError(`choice-group-${name}`, error)}
     </fieldset>
   )
 }

@@ -1,3 +1,4 @@
+import { consumeBoardSourceResultAuthority } from './board-source-result-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { LINEAR_SOURCE_RETRY_LIMIT, LinearSourceContentionError, isLinearSourceReadRetry, waitForLinearSourceRetry }
   from './linear-source-retry.js'
@@ -10,12 +11,13 @@ import type { ActivitySourceContext } from './board-source-apply-activity.js'
 
 /** Local activity follows the current canonical task, never the source anchor or an All placement. */
 export const withSourceActivityTask = async <T>(
-  prisma: PrismaClient, source: Pick<ActivitySourceContext, 'id'>, taskId: string,
+  prisma: PrismaClient, source: Pick<ActivitySourceContext, 'id' | 'sourceAuthority'>, taskId: string,
   apply: (tx: Prisma.TransactionClient, scope: { organizationId: string; projectId: string | null },
     liveUserIds: Set<string> | null) => Promise<T>,
   readAuthority?: () => Promise<LinearSourceAuthoritySnapshot | null>,
 ): Promise<T | undefined> => {
-  const reader = readAuthority ?? createLinearSourceAuthorityReader(prisma, source.id)
+  const reader = readAuthority ?? createLinearSourceAuthorityReader(prisma, source.id, false,
+    { originalAuthority: source.sourceAuthority })
   const startedAt = Date.now()
   for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
     try {
@@ -48,6 +50,7 @@ export const withSourceActivityTask = async <T>(
           }
           liveUserIds = authority.liveUserIds
         }
+        await consumeBoardSourceResultAuthority(tx, source)
         return apply(tx, task, liveUserIds)
       }, { timeout: 30_000 })
     } catch (cause) {

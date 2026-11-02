@@ -7,6 +7,7 @@ import { createDocumentStreamRecorder } from '../../src/run/execute/document-str
 import { fileServiceFor } from '../../src/run/file-service.js'
 import { createWorkerKnowledgeProvider } from '../../src/run/pa-tools/knowledge-provider.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
 type Fixture = {
   actorContext: RunExecuteJobPayload['actorContext']
@@ -42,6 +43,7 @@ export const seed = async (prisma: PrismaClient): Promise<Fixture> => {
     data: { name: `project-${suffix}`, organizationId: organization.id },
   })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const channel = await prisma.channel.create({
     data: {
       label: `channel-${suffix}`,
@@ -80,8 +82,7 @@ export const seed = async (prisma: PrismaClient): Promise<Fixture> => {
     data: { organizationId: organization.id, spaceId: space.id, userId: user.id },
   })
 
-  return {
-    actorContext: {
+  const actorContext = await prepareLocalFixtureActor(prisma, {
       actionContext: {
         effectiveUserId: user.id,
         requestId: `doc-claim-${suffix}`,
@@ -89,7 +90,10 @@ export const seed = async (prisma: PrismaClient): Promise<Fixture> => {
       },
       actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
       tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
-    } as unknown as RunExecuteJobPayload['actorContext'],
+    } as RunExecuteJobPayload['actorContext'])
+
+  return {
+    actorContext,
     agentId: agent.id,
     channelId: channel.id,
     organizationId: organization.id,

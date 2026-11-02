@@ -81,6 +81,7 @@ export const withBinderFixture = (name: string, body: (fixture: BinderFixture) =
     const sink = createConsumedSourceSink()
     const contextFor = (effectiveUserId: string): DeepWaterRunBinderContext => ({
       prisma,
+      sourceActor: watch.sourceActor,
       realtime: watch.deps.realtime,
       organizationId: ids.organization,
       teamId: ids.team,
@@ -90,8 +91,9 @@ export const withBinderFixture = (name: string, body: (fixture: BinderFixture) =
       channelId: ids.channel,
       threadId: ids.thread,
       effectiveUserId,
-      uoaIdentity: watch.identity,
-      requesterIdentity: watch.identity,
+      uoaIdentity: undefined,
+      requesterIdentity: { subject: watch.identity.subject, organizationId: watch.identity.organizationId,
+        teamId: watch.identity.teamId, tokenVersion: watch.identity.tokenVersion },
       consumedSources: sink,
     })
     const context = contextFor(ids.requester)

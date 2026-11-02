@@ -32,6 +32,7 @@ const createContext = (): {
   const auditActions: string[] = []
   const storedGraphs: unknown[] = []
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
     },
