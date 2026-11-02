@@ -546,6 +546,21 @@ The claims this design leans on were checked against
   both columns are `MembershipStatus @default(ACTIVE)` in UOA's schema. The
   founder is therefore entitled the instant the org exists, with no
   subscription, tariff or billing setup in between.
+  **Superseded on 2026-11-02 — the entitlement still holds, but the switch
+  no longer does.** UOA's `1c587318` (2026-10-22, "Require target
+  reauthorization before moving original proof-bound sessions") made the
+  team-switch grant refuse any refresh family that carries its own assurance:
+  `exchangeTeamSwitchForTokens`'s `beforeRotate` validates the original and
+  the target policy and then throws `403 INTERACTION_REQUIRED` unconditionally,
+  without consuming anything. Every SSO session is proof-bearing, so §3 step 4's
+  silent switch now fails for everybody, and the entitlement check it used to
+  reach is never the thing that refuses. UOA's own contract names the remedy —
+  retain the session and restart normal target-bound authorization, which
+  creates a separate exact-target family — so `useProvisionAndSwitch` tries the
+  silent switch, then falls back to the rail's existing
+  `startTeamSwitchReauthorization` exactly as the team picker does. Until it
+  did, creation left the organisation UOA had already made unreachable behind
+  "You do not have permission to do that."
 - **The create response really does omit the default team** —
   `ORGANISATION_SELECT` in `organisation.service.organisation.ts` selects
   `id, domain, name, slug, ownerId, memberInvites, iconUrl, createdAt,

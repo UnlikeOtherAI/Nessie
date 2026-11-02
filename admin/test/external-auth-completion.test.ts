@@ -26,6 +26,7 @@ afterEach(() => {
 const seedPending = async (input: {
   addAccount?: boolean
   returnPath?: string
+  successPath?: string
   targetTeam?: { organizationId: string; teamId: string }
 }): Promise<string> => {
   globalThis.fetch = (async () =>
@@ -107,6 +108,41 @@ test('a completed switch lands on the home every team has', async () => {
   })
   const result = await complete({ callback: envelope('code', state).callback })
   assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' })
+})
+
+test('a founded organisation lands on the arrival its launcher named', async () => {
+  const state = await seedPending({
+    returnPath: '/channels/chan-from-old-team',
+    successPath: '/admin/billing?billing_region=unset',
+    targetTeam: { organizationId: 'org', teamId: 'team' },
+  })
+  const result = await complete({ callback: envelope('code', state).callback })
+  assert.deepEqual(result, {
+    claimed: true, outcome: 'completed', returnPath: '/admin/billing?billing_region=unset',
+  })
+})
+
+test('a named arrival is still held to the in-app path rules', async () => {
+  const state = await seedPending({
+    returnPath: '/channels/chan-from-old-team',
+    successPath: '//evil.example',
+    targetTeam: { organizationId: 'org', teamId: 'team' },
+  })
+  const result = await complete({ callback: envelope('code', state).callback })
+  assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' })
+})
+
+test('a named arrival does not change where a cancelled flow returns', async () => {
+  const state = await seedPending({
+    returnPath: '/channels/chan-from-old-team',
+    successPath: '/admin/billing?billing_region=unset',
+    targetTeam: { organizationId: 'org', teamId: 'team' },
+  })
+  const result = await complete({ callback: { kind: 'cancelled', state } })
+  assert.equal(
+    result.outcome === 'cancelled' ? result.returnPath : null,
+    '/channels/chan-from-old-team',
+  )
 })
 
 test('a plain re-login still honours its own landing route', async () => {

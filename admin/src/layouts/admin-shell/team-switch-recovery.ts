@@ -1,6 +1,9 @@
 import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
 import { activeTeam, type Team } from '../../lib/teams'
+import { classifyTeamSwitchFailure } from '../../lib/team-switch-failure'
 import { teamSwitchFailureMessage, type TeamSwitchTranslator } from './team-switch-message'
+
+export { classifyTeamSwitchFailure }
 
 export type TeamSwitchRecoveryResult =
   // Proof of the target team is missing or no longer renewable — the
@@ -10,38 +13,12 @@ export type TeamSwitchRecoveryResult =
   | { outcome: 'switched' }
   | { message: string; outcome: 'failed' }
 
-// Definitive "renew the proof in person" answers. Unlike a network failure or
-// a switch conflict, these can never resolve through refresh reconciliation:
-// the source refresh credential is absent, revoked, or upstream-refused.
-const REAUTHORIZATION_CODES = new Set([
-  'INTERACTION_REQUIRED',
-  'INVALID_REFRESH_TOKEN',
-  'NO_REFRESH_TOKEN',
-  'TEAM_SWITCH_REAUTH_REQUIRED',
-])
-
 const matchesTeam = (current: Team | null, target: Team): boolean => Boolean(
   current
   && current.organizationId === target.organizationId
   && current.projectId === target.projectId
   && current.teamId === target.teamId
 )
-
-/**
- * Classify a team-switch failure before touching the session. Missing or
- * non-renewable target proof is a dedicated reauthorization outcome — the
- * current UI/session stays exactly as it is (a session must never be cleared
- * merely because the refresh cookie is absent). Anything ambiguous still
- * reconciles through the ordinary refresh funnel.
- */
-export const classifyTeamSwitchFailure = (
-  error: unknown,
-): 'ambiguous' | 'reauthorize' =>
-  error instanceof AuthSessionApiError
-    && error.code !== undefined
-    && REAUTHORIZATION_CODES.has(error.code)
-    ? 'reauthorize'
-    : 'ambiguous'
 
 /**
  * A team-switch response can be lost after its rotated cookie is stored.
