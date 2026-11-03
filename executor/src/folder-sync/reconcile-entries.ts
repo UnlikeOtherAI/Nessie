@@ -321,8 +321,11 @@ export class EntryPlanner {
       return
     }
 
+    // Both sides changed it to the same bytes (C33): nothing to send, nothing to keep apart.
+    const sameAsHead = local.contentChanged && R.contentChanged && local.contentHash !== null
+      && local.contentHash === page.head?.contentHash
     // C1, C24: both sides changed the content.
-    if (local.contentChanged && R.contentChanged) {
+    if (local.contentChanged && R.contentChanged && !sameAsHead) {
       this.bothChanged(entry, local, page, cur, want, ownLocal !== null || remoteRenamed || cur !== want)
       return
     }
@@ -360,7 +363,9 @@ export class EntryPlanner {
     }
 
     // Content.
-    if (local.contentChanged) {
+    if (sameAsHead) {
+      this.plan.add(PHASE.materialize, { type: 'adopt', pageId: entry.pageId, relPath: finalPath, base: this.ctx.headBase(page) }, finalPath)
+    } else if (local.contentChanged) {
       if (this.tooLarge(entry, local, finalPath)) return
       this.plan.add(PHASE.content, {
         type: 'upload',
