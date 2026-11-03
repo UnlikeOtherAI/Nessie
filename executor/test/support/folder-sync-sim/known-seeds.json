@@ -198,5 +198,10 @@
     "seed": 2566,
     "steps": 12,
     "found": "an edited file carried by its folder's rename was archived and created again; two entries then swapped one file forever"
+  },
+  {
+    "seed": 3694,
+    "steps": 12,
+    "found": "a renamed space whose directory held nothing tracked left its old directory behind"
   }
 ]

@@ -93,7 +93,8 @@ const classifyAll = (ctx: ReconcileContext): EntryPlanState[] => {
   }
   const byDepth = [...input.entries].sort((a, b) => depthOf(a.relPath) - depthOf(b.relPath))
   const classified = new Map(byDepth.map((entry): [string, EntryPlanState] => {
-    const L: LocalState | null = classifyLocal(entry, local, input.now, isUntracked, heldByOther, carriedTo(entry.relPath))
+    const carried = carriedTo(entry.relPath)
+    const L: LocalState | null = classifyLocal(entry, local, input.now, isUntracked, heldByOther, carried)
     // First claim wins: a second entry with the same file id is a delete.
     if (L?.change === 'moved' && L.item) {
       movedTo.add(L.item.relPath)
@@ -110,7 +111,19 @@ const classifyAll = (ctx: ReconcileContext): EntryPlanState[] => {
     }
   }
   for (const entry of input.entries) ctx.knowSpaceDir(firstSegment(entry.relPath), entry.spaceId)
+  for (const [spaceId, dir] of Object.entries(input.spaceDirs ?? {})) ctx.knowSpaceDir(dir, spaceId)
   return states
+}
+
+/**
+ * A space's directory as this computer last left it, for a space none of
+ * whose entries says where it is (it holds nothing tracked): only when the
+ * scan walked it and found it.
+ */
+const emptySpaceDirs = (ctx: ReconcileContext): Array<[spaceId: string, dir: string]> => {
+  const tracked = new Set(ctx.input.entries.map((entry) => entry.spaceId))
+  return Object.entries(ctx.input.spaceDirs ?? {}).filter(([spaceId, dir]) => !tracked.has(spaceId)
+    && ctx.local.inScope(dir) && ctx.local.byPath.get(dir)?.type === 'directory')
 }
 
 /** C26: a renamed space renames its directory; everything in it follows. */
@@ -122,6 +135,7 @@ const planSpaceRenames = (ctx: ReconcileContext): void => {
     dirs.set(dir, (dirs.get(dir) ?? 0) + 1)
     oldDirs.set(entry.spaceId, dirs)
   }
+  for (const [spaceId, dir] of emptySpaceDirs(ctx)) oldDirs.set(spaceId, new Map([[dir, 0]]))
   const pending = new Map<string, { oldDir: string; wanted: string }>()
   for (const [spaceId, dirs] of oldDirs) {
     const wanted = ctx.mapping.spaceDirs.get(spaceId)
@@ -185,21 +199,35 @@ const planLostSpaces = (ctx: ReconcileContext, states: readonly EntryPlanState[]
       }
     }
     if (!dirItem || dirItem.type !== 'directory') continue
+    trashSpaceDir(ctx, spaceId, dir, dirItem)
     dirs.push(dir)
-    ctx.plan.add(PHASE.vacate, {
-      type: 'trashLocal',
-      pageId: null,
-      relPath: dir,
-      expect: { base: null, local: ctx.expectItem(dirItem, null) },
-    }, dir)
-    ctx.plan.record('access_removed', { pageId: null, relPath: dir }, spaceId)
-    for (const { item } of ctx.untracked.values()) {
-      if (item.type === 'file' && isWithin(ctx.current(item.relPath), dir)) {
-        ctx.plan.record('access_removed_edit_kept', { pageId: null, relPath: ctx.current(item.relPath) }, item.contentHash ?? '')
-      }
-    }
+  }
+  // A lost space that held nothing tracked here still leaves its directory.
+  const { spaces, excludedSpaceIds } = ctx.input.remote
+  const mirrored = (spaceId: string) => !excludedSpaceIds.includes(spaceId)
+    && spaces.some((space) => space.id === spaceId)
+  const mappedDirs = new Set([...ctx.mapping.spaceDirs.values()].map((dir) => nameKey(dir)))
+  for (const [spaceId, dir] of emptySpaceDirs(ctx)) {
+    if (mirrored(spaceId) || mappedDirs.has(nameKey(dir))) continue
+    trashSpaceDir(ctx, spaceId, dir, ctx.local.byPath.get(dir)!)
+    dirs.push(dir)
   }
   return dirs
+}
+
+const trashSpaceDir = (ctx: ReconcileContext, spaceId: string, dir: string, dirItem: LocalScanItem): void => {
+  ctx.plan.add(PHASE.vacate, {
+    type: 'trashLocal',
+    pageId: null,
+    relPath: dir,
+    expect: { base: null, local: ctx.expectItem(dirItem, null) },
+  }, dir)
+  ctx.plan.record('access_removed', { pageId: null, relPath: dir }, spaceId)
+  for (const { item } of ctx.untracked.values()) {
+    if (item.type === 'file' && isWithin(ctx.current(item.relPath), dir)) {
+      ctx.plan.record('access_removed_edit_kept', { pageId: null, relPath: ctx.current(item.relPath) }, item.contentHash ?? '')
+    }
+  }
 }
 
 /** An entry's ancestor entries, nearest first. */
