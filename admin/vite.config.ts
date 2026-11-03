@@ -32,7 +32,7 @@ const VENDOR_PACKAGES = new Set([
 ])
 const PACKAGE_NAME = /.*[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)/
 
-const vendorChunk =(id: string): 'vendor' | undefined => {
+const vendorChunk = (id: string): 'vendor' | undefined => {
   // Rollup's CommonJS interop helpers are shared by React and every other
   // CommonJS package; keeping them here stops the vendor chunk importing the entry.
   if (id.startsWith('\0commonjsHelpers')) return 'vendor'
