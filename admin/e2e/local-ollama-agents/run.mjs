@@ -86,7 +86,7 @@ try {
   const teamShare = designer.getByTestId('local-model-team-share')
   await teamShare.getByText('Only you can talk to this agent on Paired computer.', { exact: false }).waitFor()
   assert.equal(await teamShare.getByRole('link', { name: 'Share Paired computer', exact: true }).getAttribute('href'),
-    '/admin/computers/executor-ollama?tab=people')
+    '/unlikeotherai/admin/computers/executor-ollama?tab=people')
   await teamShare.screenshot({ path: resolve(screenshots, 'team-share-picker-not-shared.png') })
   await designer.getByRole('button', { name: 'Share the computer with the team', exact: true }).click()
   await teamShare.getByText('Paired computer is shared with everyone in this team', { exact: false }).waitFor()
@@ -119,7 +119,7 @@ try {
   assert.equal(await designer.getByText(/opaque-profile|Ollama|local models never/i).count(), 0)
   assert.equal(await designer.getByRole('combobox').inputValue(), 'GPT-6.1 Sol')
   assert.equal(await designer.getByRole('link', { name: 'Study computer', exact: true }).getAttribute('href'),
-    '/admin/computers/executor-chatgpt')
+    '/unlikeotherai/admin/computers/executor-chatgpt')
   await save.click()
   await designer.getByText('Saved on binding-chatgpt', { exact: true }).waitFor()
   const personalCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
@@ -211,7 +211,21 @@ try {
   // A built-in's local model is the reader's own choice: its row offers Repair, straight to Settings → Model.
   const paRow = page.getByTestId('agent-list').locator('p', { hasText: 'Private PA choice' })
   assert.equal(await paRow.getByRole('link', { name: 'Repair', exact: true }).getAttribute('href'),
-    '/admin/agents/00000000-0000-4000-8000-0000000000a4?tab=settings')
+    '/unlikeotherai/admin/agents/00000000-0000-4000-8000-0000000000a4?tab=settings')
+
+  // In the PA conversation itself, under the team path: the header's status
+  // and the refusal both open the PA's Settings → Model in the same tab.
+  const pa = page.getByTestId('pa-conversation')
+  const settings = '/admin/agents/00000000-0000-4000-8000-0000000000a4?tab=settings'
+  const headerRepair = pa.getByRole('link', { name: 'Repair', exact: true })
+  assert.equal(await headerRepair.getAttribute('href'), `/unlikeotherai${settings}`)
+  const refusalLink = pa.getByTestId('pa-refusal').getByRole('link', { name: 'Settings → Model', exact: true })
+  assert.equal(await refusalLink.getAttribute('href'), `/unlikeotherai${settings}`)
+  assert.equal(await refusalLink.getAttribute('target'), null)
+  await pa.screenshot({ path: resolve(screenshots, 'pa-conversation-repair-doorways.png') })
+  await refusalLink.click()
+  await pa.getByTestId('router-location').getByText(settings, { exact: true }).waitFor()
+  assert.equal(context.pages().length, 1)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-needs-choosing-again.png') })
   await surfaces.getByRole('button', { name: 'Set model short-lived', exact: true }).click()
   await assertMarkers('online')

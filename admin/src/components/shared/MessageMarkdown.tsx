@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm'
 import { normalizeMessageMarkdown } from '../../lib/message-markdown'
 import { AuthedAttachmentImage, isInlineAttachmentSrc } from './AuthedAttachmentImage'
 import { ExpandableTable } from './ExpandableTable'
+import { MessageLink } from './MessageLink'
 import { ProposedTeamDiagram } from './TeamDiagram'
 
 const MarkdownStreamingContext = createContext(false)
@@ -110,15 +111,7 @@ export const MessageMarkdown = ({
             }),
       a: ({ children: linkChildren, node: _node, ...props }) => renderLink ? renderLink({
         href: props.href, children: linkChildren,
-      }) : (
-        <a
-          {...props}
-          rel="noreferrer noopener"
-          target="_blank"
-        >
-          {linkChildren}
-        </a>
-      ),
+      }) : <MessageLink href={props.href} title={props.title}>{linkChildren}</MessageLink>,
       code: ({ children: codeChildren, className, node: _node, ...props }) => (
         <code
           {...props}
