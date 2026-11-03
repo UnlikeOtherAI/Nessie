@@ -14,7 +14,8 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import {
-  agent, cells, documentId, dropLanes, feed, frame, installPresenceFixture, people, section, sheetId, spaceId,
+  agent, cells, documentId, dropLanes, feed, fileNodeId, frame, installPresenceFixture, people, section,
+  sheetId, spaceId,
 } from './fixture.mjs'
 
 const output = process.env.COLLAB_PRESENCE_EVIDENCE_DIR
@@ -235,7 +236,20 @@ try {
           post.reason === 'move' && post.location.mode === 'editing' && post.location.anchor?.headingText === 'Forecast'))
         await shot('editor-two')
 
-        // ── 10. Spreadsheet on the same layer ────────────────────────────────
+        // ── 10. A markdown file node is a document surface too ───────────────
+        await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?pageId=${fileNodeId}&view=tree`)
+        await page.getByTestId('markdown-file-preview').waitFor()
+        await page.waitForFunction(() => window.__collab.controllers.length > 0)
+        await feed(page, presence([
+          frame({ resourceId: fileNodeId, clientId: 'dana-1', person: dana, mode: 'viewing', anchor: section('Pricing') }),
+          frame({ resourceId: fileNodeId, clientId: 'run-1', agent, actingFor: dana, mode: 'writing', anchor: section('Forecast') }),
+        ]))
+        await until('two tiles on the file node', async () => (await tiles.count()) === 2)
+        await until('two bars in the file preview', async () =>
+          (await page.locator('[data-testid="markdown-file-preview"] [data-testid="collab-presence-mark"]').count()) === 2)
+        await shot('file-node-two')
+
+        // ── 11. Spreadsheet on the same layer ────────────────────────────────
         await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?pageId=${sheetId}&view=tree`)
         await page.getByTestId('spreadsheet-pane').waitFor()
         await page.locator('.ic-worksheet-sheet-container').waitFor()
