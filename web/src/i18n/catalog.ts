@@ -18,6 +18,8 @@ import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
 import type executors from './locales/en-gb/executors.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
+import type industries from './locales/en-gb/industries.json'
+import type industryIndex from './locales/en-gb/industryIndex.json'
 import type installation from './locales/en-gb/installation.json'
 import type mcp from './locales/en-gb/mcp.json'
 import type privacy from './locales/en-gb/privacy.json'
@@ -32,6 +34,8 @@ export type Catalogs = {
   connect: typeof connect
   executors: typeof executors
   executorSetup: typeof executorSetup
+  industries: typeof industries
+  industryIndex: typeof industryIndex
   installation: typeof installation
   mcp: typeof mcp
   privacy: typeof privacy

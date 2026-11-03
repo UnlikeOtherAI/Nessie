@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Industries",
+    "title": "What industry are you in?",
+    "text": "Tap yours to see what a team of agents does there all day, what it does next without being asked, and where your people stay in charge.",
+    "other": "Other industries"
+  },
+  "suite": {
+    "sales": "Sales department",
+    "research": "Research and tender watching",
+    "crm": "CRM",
+    "phone": "Phone numbers, WhatsApp and text",
+    "mailboxes": "Shared mailboxes",
+    "newsletter": "Newsletters and campaigns",
+    "social": "Social media",
+    "support": "Customer support from your documents",
+    "translation": "Every language",
+    "documents": "Your documents",
+    "employees": "Digital employees in your own software"
+  },
+  "items": {
+    "breweries": {
+      "label": "Breweries and drinks producers",
+      "subtitle": "Every pub in the country, found, contacted and followed up.",
+      "title": "A brewery that reaches every craft beer pub in the country",
+      "summary": "Agents that build the list of every pub worth supplying, open the conversation by text or email, follow up without forgetting, and only offer the beer you have in stock."
+    },
+    "escapeRooms": {
+      "label": "Escape rooms and attractions",
+      "subtitle": "Bookings, questions and newsletters, in every visitor’s language.",
+      "title": "An escape room that answers every visitor, in their language",
+      "summary": "Contact form, booking calendar and newsletter list, all handled by agents that remember each visitor and write to them in their own language."
+    },
+    "hotels": {
+      "label": "Hotels and holiday lets",
+      "subtitle": "Guests answered day and night, in their own language.",
+      "title": "A reception that never closes",
+      "summary": "Agents that answer guests on email, WhatsApp and the phone, in their language, from what you have told them about the rooms, the area and the rules."
+    },
+    "restaurants": {
+      "label": "Restaurants and cafés",
+      "subtitle": "Stock, bookings, reviews and the Wednesday order.",
+      "title": "A restaurant that orders before the shelf is empty",
+      "summary": "Agents that see your stock system, your bookings and your reviews, and ask on Wednesday whether to place the order so you are not short at the weekend."
+    },
+    "accountants": {
+      "label": "Accountants and advisers",
+      "subtitle": "Documents chased, deadlines kept, clients onboarded.",
+      "title": "A practice where every deadline is chased before it is late",
+      "summary": "Agents that chase clients for the documents you are waiting on, keep every filing deadline on the board, onboard a new client, and answer the questions clients ask every quarter."
+    },
+    "charities": {
+      "label": "Charities and non-profits",
+      "subtitle": "Grants found and drafted, donors thanked, volunteers organised.",
+      "title": "A charity with five grant applications ready by morning",
+      "summary": "Agents that find every grant you are eligible for, draft the application from your own documents, thank every donor and keep volunteers informed."
+    },
+    "clinics": {
+      "label": "Clinics, salons and studios",
+      "subtitle": "The diary full, reminders sent, no-shows refilled.",
+      "title": "A diary that fills itself and stays full",
+      "summary": "Agents that book appointments from any channel, send the reminders, refill a cancelled slot from the waiting list and answer the questions you get every day."
+    },
+    "recruiters": {
+      "label": "Recruitment agencies",
+      "subtitle": "Candidates sourced, screened and scheduled; clients kept warm.",
+      "title": "A recruitment desk that sources while you place",
+      "summary": "Agents that find candidates, run the first screen, book the interviews and keep every client and candidate followed up, so consultants spend their day placing."
+    },
+    "architects": {
+      "label": "Architecture studios",
+      "subtitle": "Every council and every big client watched for the next tender.",
+      "title": "An architecture studio with four proposals waiting every morning",
+      "summary": "Agents that watch every council’s planning portal and the 500 biggest companies for architectural work, and have the bids drafted before you arrive."
+    },
+    "builders": {
+      "label": "Builders and trades",
+      "subtitle": "Tenders found, quotes drafted, clients kept informed.",
+      "title": "A building firm that bids on every job it should",
+      "summary": "Agents that watch public tenders and private enquiries, draft the quotes from your price book, and keep every client told what is happening on site."
+    },
+    "estateAgents": {
+      "label": "Estate and letting agents",
+      "subtitle": "Viewings booked, buyers followed up, landlords kept told.",
+      "title": "An estate agency where no viewing is forgotten",
+      "summary": "Agents that answer every portal enquiry, book the viewings, follow up every buyer and keep landlords and vendors informed without a negotiator lifting the phone."
+    },
+    "shops": {
+      "label": "Shops and online stores",
+      "subtitle": "Stock updates to regulars, support from your own docs, campaigns.",
+      "title": "A shop whose regulars always know what is in",
+      "summary": "Agents that tell your regular customers what just came in by WhatsApp or text, answer support from your own documents, and run the campaigns your team approves."
+    }
+  }
+}
