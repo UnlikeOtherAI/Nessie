@@ -121,9 +121,12 @@ const stackedQuery = '(max-width: 1100px)'
 const swapMs = 600
 
 function useStacked() {
-  const [stacked, setStacked] = useState(() => window.matchMedia(stackedQuery).matches)
+  // The server cannot know the width, so the first render is the wide layout
+  // on both sides and the effect corrects it.
+  const [stacked, setStacked] = useState(false)
   useEffect(() => {
     const query = window.matchMedia(stackedQuery)
+    setStacked(query.matches)
     const onChange = () => setStacked(query.matches)
     query.addEventListener('change', onChange)
     return () => query.removeEventListener('change', onChange)
