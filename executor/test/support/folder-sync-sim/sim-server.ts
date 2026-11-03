@@ -26,6 +26,7 @@ export type SimEffect = {
   pageId: string
   pageKind: SyncPage['kind']
   contentHash: string | null
+  spaceId: string
   parentPageId: string | null
   title: string
 }
@@ -92,7 +93,7 @@ export class SimServer extends FolderSyncFakeServer {
     if (executorId === null) return
     this.audit.effects.push({
       executorId, kind, pageId: page.id, pageKind: page.kind, contentHash,
-      parentPageId: page.parentPageId, title: page.title,
+      spaceId: page.spaceId, parentPageId: page.parentPageId, title: page.title,
     })
   }
 

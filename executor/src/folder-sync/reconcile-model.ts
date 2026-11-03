@@ -123,11 +123,16 @@ export const operationKeyFor = (
 ): string => stableId('operation', operation, pageId, String(baseRevision), ...target)
 
 /**
- * The upload session key: one upload per (page or path, content). A retry of
- * the same bytes resumes; new bytes start a new session (plan §2.7).
+ * The upload session key: one upload per (page or path, content, write). A
+ * retry of the same bytes resumes; new bytes start a new session (plan §2.7).
+ * A new version names its operation key: a session's intent carries the base
+ * revision, so a write replanned at a new revision must not resume the old
+ * session, whose completion would answer the old revision's 409 forever.
  */
-export const uploadSessionKey = (target: { pageId: string } | { relPath: string }, contentHash: string): string =>
-  stableId('upload', 'pageId' in target ? target.pageId : nameKey(target.relPath), contentHash)
+export const uploadSessionKey = (
+  target: { pageId: string } | { relPath: string }, contentHash: string, operationKey?: string,
+): string => stableId('upload', 'pageId' in target ? target.pageId : nameKey(target.relPath), contentHash,
+  ...(operationKey ? [operationKey] : []))
 
 // ── Conflict rows and copy names ────────────────────────────────────────────
 
