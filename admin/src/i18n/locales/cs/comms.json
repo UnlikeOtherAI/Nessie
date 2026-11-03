@@ -1076,7 +1076,8 @@
       "cancel": "Zrušit",
       "remove": "Odebrat službu",
       "removeTitle": "Odebrat {{name}}?",
-      "removeBody": "Agent si ji už nebude moci vyžádat a její dřívější požadavky se odeberou s ní."
+      "removeBody": "Agent si ji už nebude moci vyžádat a její dřívější požadavky se odeberou s ní.",
+      "approvalManagerOnly": "Nemáte oprávnění správce tohoto kanálu, proto každý požadavek čeká na schválení správcem kanálu."
     },
     "issues": {
       "name": {

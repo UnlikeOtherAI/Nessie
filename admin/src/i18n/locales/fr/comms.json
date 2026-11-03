@@ -1061,7 +1061,8 @@
       "cancel": "Annuler",
       "remove": "Supprimer le service",
       "removeTitle": "Supprimer {{name}} ?",
-      "removeBody": "L’agent ne pourra plus le demander, et ses demandes passées seront supprimées avec lui."
+      "removeBody": "L’agent ne pourra plus le demander, et ses demandes passées seront supprimées avec lui.",
+      "approvalManagerOnly": "Vous n’avez pas le rôle de gestionnaire de ce canal : chaque demande attend donc l’approbation d’un gestionnaire du canal."
     },
     "issues": {
       "name": {

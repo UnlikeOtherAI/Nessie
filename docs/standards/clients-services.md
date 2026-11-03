@@ -162,7 +162,10 @@ To be written with `clients-service-setup.ts` and `clients_service_result`.
   approval, and the limits behind a `Disclosure`. Adding has an Add button;
   editing saves each valid change through `useAutosave` with one
   `SaveStatus`, and every save is a new revision. Approval follows `effect`
-  (`act` → ask, `read` → automatic) until the person sets it. On a website
+  (`act` → ask, `read` → automatic) until the person sets it; a viewer
+  without the channel's manager grant (an organisation owner or admin) starts
+  at ask and cannot turn it off, since the writer refuses `automatic` from
+  them (`AUTOMATIC_NEEDS_MANAGER`), and the form says why. On a website
   chat "For the customer writing" is disabled, because visitors are
   anonymous. The form's rules are `service-draft.ts`; the shared input schema
   is still checked before anything is sent.

@@ -67,15 +67,23 @@ export const emptyField = (): FieldDraft => ({
   maxLength: String(COMMS_SERVICE_LIMITS.fieldTextCharacters), options: '',
 })
 
+/**
+ * The approval a new service starts with: what the service does decides, as
+ * the Decisions default it, except that only someone holding the channel's
+ * manager grant may let it run without asking.
+ */
+export const startingApproval = (effect: CommsServiceEffect, canRunAutomatically: boolean): CommsServiceApproval =>
+  canRunAutomatically ? defaultServiceApproval(effect) : 'ask'
+
 /** A new service: a lookup that runs on its own, as the Decisions default it. */
-export const emptyServiceDraft = (provider: string): ServiceDraft => ({
+export const emptyServiceDraft = (provider: string, canRunAutomatically = true): ServiceDraft => ({
   name: '', procedure: '', fields: [emptyField()],
   kind: 'team_browser', origins: '', instanceId: '', toolNames: [], accountId: '', calendarId: 'primary',
   operations: ['freebusy'],
   effect: 'read',
   // A website visitor is anonymous, so a website chat only ever offers services for anyone.
   identity: provider === 'web' ? 'none' : 'sender',
-  approval: defaultServiceApproval('read'), approvalChosen: false,
+  approval: startingApproval('read', canRunAutomatically), approvalChosen: false,
   perCustomerPerDay: String(COMMS_SERVICE_RATE_DEFAULTS.perCustomerPerDay),
   perEndpointPerHour: String(COMMS_SERVICE_RATE_DEFAULTS.perEndpointPerHour),
 })
@@ -104,8 +112,10 @@ export const draftFromRecord = (record: CommsEndpointServiceRecord): ServiceDraf
 }
 
 /** What the service does changes its approval too, until a person picked one. */
-export const withEffect = (draft: ServiceDraft, effect: CommsServiceEffect): ServiceDraft => ({
-  ...draft, effect, approval: draft.approvalChosen ? draft.approval : defaultServiceApproval(effect),
+export const withEffect = (
+  draft: ServiceDraft, effect: CommsServiceEffect, canRunAutomatically = true,
+): ServiceDraft => ({
+  ...draft, effect, approval: draft.approvalChosen ? draft.approval : startingApproval(effect, canRunAutomatically),
 })
 
 export const lines = (value: string): string[] => value.split('\n').map((line) => line.trim()).filter(Boolean)

@@ -1061,7 +1061,8 @@
       "cancel": "Abbrechen",
       "remove": "Dienst entfernen",
       "removeTitle": "{{name}} entfernen?",
-      "removeBody": "Der Agent kann ihn nicht mehr anfordern, und seine bisherigen Anfragen werden mit ihm entfernt."
+      "removeBody": "Der Agent kann ihn nicht mehr anfordern, und seine bisherigen Anfragen werden mit ihm entfernt.",
+      "approvalManagerOnly": "Sie haben keine Verwalterberechtigung für diesen Kanal, daher wartet jede Anfrage auf die Genehmigung durch einen Verwalter des Kanals."
     },
     "issues": {
       "name": {
