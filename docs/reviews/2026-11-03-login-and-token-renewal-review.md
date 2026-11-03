@@ -111,8 +111,20 @@ native delivery (`__nessieExternalAuthCallback`, deep-link `getCurrent` /
 ## Fix plan
 
 Four tranches, built in parallel by separate agents in their own worktrees
-and integrated here. Tranche A changes an authority-freshness policy and is
-opened as its own pull request so it can be held back on its own.
+and integrated here.
+
+**Superseded on the same day (kept here for the record):** tranche A landed
+on `main` from the page-load session as #1532 (reads reuse the UOA admission
+until its `recheck_by`, no Me built in admission) and #1531
+(`Server-Timing`); tranche E landed as #1533 (one locale per page, vendor
+chunks, precompressed assets). Neither tranche's branch was merged. Writes
+still pay a fresh admission; that is #1532's policy choice, not this
+review's.
+
+**Decision taken on 2026-11-04 (Ondrej, relayed):** the access-token TTL stays
+at 30 minutes. Renewal must be invisible instead — proactive ahead of expiry,
+and on startup with an expired bearer the persisted snapshot is painted while
+the refresh runs in parallel. Tranche C's TTL change was dropped.
 
 ### A — one UOA verdict per bearer per recheck window (server)
 
