@@ -54,7 +54,9 @@ export const requireOutreachEndpoint = async (db: OutreachDb, scope: OutreachTea
   if (!isChannel(endpoint.provider)) {
     throw new OutreachError('OUTREACH_CHANNEL_UNSUPPORTED', 'Batches go out by SMS, email or WhatsApp')
   }
-  if (endpoint.status !== 'active') throw new OutreachError('OUTREACH_SENDER_UNAVAILABLE', 'This channel is not sending')
+  if (endpoint.status !== 'active') {
+    throw new OutreachError('OUTREACH_SENDER_UNAVAILABLE', 'This channel is not sending')
+  }
   return { ...endpoint, provider: endpoint.provider }
 }
 
@@ -260,7 +262,8 @@ export const listOutreachBatches = async (
   db: OutreachDb, scope: OutreachTeamScope, query: OutreachBatchListQuery,
 ): Promise<OutreachBatchPage> => {
   const rows = await db.outreachBatch.findMany({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId, ...(query.status ? { status: query.status } : {}) },
+    where: { organizationId: scope.organizationId, teamId: scope.teamId,
+      ...(query.status ? { status: query.status } : {}) },
     include: { endpoint: outreachBatchInclude.endpoint },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: query.limit + 1,

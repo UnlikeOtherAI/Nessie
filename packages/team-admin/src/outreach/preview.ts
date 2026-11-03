@@ -32,7 +32,8 @@ type Pending = { address: string; fields: Prisma.JsonValue; id: string; language
 
 const valuesOf = (fields: Prisma.JsonValue): Record<string, string> =>
   fields && typeof fields === 'object' && !Array.isArray(fields)
-    ? Object.fromEntries(Object.entries(fields).flatMap(([key, value]) => typeof value === 'string' ? [[key, value]] : []))
+    ? Object.fromEntries(Object.entries(fields)
+      .flatMap(([key, value]) => typeof value === 'string' ? [[key, value]] : []))
     : {}
 
 const pendingOf = (db: OutreachDb, batchId: string): Promise<Pending[]> => db.outreachRecipient.findMany({

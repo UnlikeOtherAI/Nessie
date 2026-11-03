@@ -62,7 +62,8 @@ export const admitOutreachBatch = async (
     throw new OutreachError('OUTREACH_NOT_SENDABLE', 'This batch has already been sent or stopped')
   }
   if (input.expectedRevision !== undefined && input.expectedRevision !== batch.revision) {
-    throw new OutreachError('OUTREACH_REVISION_CONFLICT', 'The batch changed; review it again', { revision: batch.revision })
+    throw new OutreachError('OUTREACH_REVISION_CONFLICT', 'The batch changed; review it again',
+      { revision: batch.revision })
   }
   if (!input.actorContext) throw new OutreachError('OUTREACH_NOT_AUTHORIZED', 'A person must authorize this send')
   // The people are the CRM's answer to whoever asked: a send is admitted only on the audience its presser read.

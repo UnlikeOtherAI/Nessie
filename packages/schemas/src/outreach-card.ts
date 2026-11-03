@@ -146,5 +146,6 @@ export const outreachBatchCardBlocks = (preview: OutreachBatchPreview, ui: UiLan
 /** The card's title and its two buttons' labels, in the approver's language. */
 export const outreachBatchCardWords = (preview: Pick<OutreachBatchPreview, 'name'>, ui: UiLanguage) => {
   const words = OUTREACH_CARD_WORDS[ui]
-  return { cancel: words.cancel, send: words.send, title: clip(fillOutreachWords(words.title, { name: preview.name }), 120) }
+  return { cancel: words.cancel, send: words.send,
+    title: clip(fillOutreachWords(words.title, { name: preview.name }), 120) }
 }
