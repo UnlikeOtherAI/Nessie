@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react'
 import type { MeResponse } from '@nessie/schemas'
 import type { AdmissionRecovery, AuthSessionApi, AuthSessionState, BootstrapModeResponse } from '@nessie/client-core'
 
+import { accessTokenTiming } from '../lib/access-token-timing'
 import { getBaseUrl } from '../lib/api-client'
 import { activateTeamContent } from '../lib/team-content-context'
 import { isSessionCredentialCurrent, type SessionCredentialSnapshot } from '../lib/imported-session-policy'
@@ -33,6 +34,22 @@ export const restoreSessionSnapshot = async ({
     currentImportedToken: importedSessionTokenRef.current, currentToken: tokenRef.current, expected,
   })
   if (!isCurrent()) return
+  // The bearer's own `exp` already answers a `/me` sent with it. An expired
+  // one is a known unproved session: withheld, as its 401 would have been,
+  // then renewed (an imported one, which cannot renew, ends there). A
+  // renewable one inside the renewal leeway is still valid and is simply
+  // renewed first. Either way the doomed or short-lived read is not sent.
+  const timing = expected.token ? accessTokenTiming(expected.token) : 'unknown'
+  if (timing === 'expired' || (timing === 'due' && expected.mode === 'renewable')) {
+    if (timing === 'expired') {
+      await withholdSelectedContext(expected.token)
+      if (!isCurrent()) return
+    }
+    await refreshAccessToken(expected)
+    return
+  }
+  // A startup painting from its snapshot stays `authenticated` while the
+  // server re-reads it; anything else waits.
   setSessionState((current) => current === 'authenticated' ? current : 'loading')
   let snapshot: Awaited<ReturnType<AuthSessionApi['fetchSession']>>
   try {
@@ -49,6 +66,9 @@ export const restoreSessionSnapshot = async ({
     return
   }
   if (snapshot.kind === 'refused') {
+    // Whatever was painted from storage is withdrawn before recovery decides.
+    await withholdSelectedContext(expected.token)
+    if (!isCurrent()) return
     await admission.refused({ code: snapshot.code, token: expected.token })
     return
   }

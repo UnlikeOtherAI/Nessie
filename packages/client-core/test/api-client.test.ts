@@ -372,3 +372,58 @@ test('a DELETE carries a JSON body when one is given, and none otherwise', async
     { body: null, contentType: null, method: 'DELETE' },
   ])
 })
+
+test('a pre-flight renewal sends the renewed bearer instead of paying a 401 first', async () => {
+  const authorizations: Array<string | null> = []
+  const asked: Array<string | null> = []
+  let resolveRenewal!: (token: string) => void
+  const renewal = new Promise<string>((resolve) => { resolveRenewal = resolve })
+  await withMockFetch(
+    async (_input, init) => {
+      authorizations.push(new Headers(init?.headers).get('authorization'))
+      return Response.json({ data: { ok: true } })
+    },
+    async () => {
+      const client = createApiClient({
+        baseUrl: 'https://api.nessie.works',
+        token: 'expired-access-token',
+        onUnauthorized: async () => { throw new Error('no 401 is expected') },
+        // Both requests ask; both wait for the one renewal.
+        renewBeforeRequest: (token) => {
+          asked.push(token)
+          return token === 'expired-access-token' ? renewal : null
+        },
+      })
+      const first = client.get('/api/channels')
+      const second = client.get('/api/projects')
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      assert.deepEqual(authorizations, [], 'nothing is sent with the expired bearer')
+      resolveRenewal('renewed-access-token')
+      await Promise.all([first, second])
+      // A later request carries the renewed bearer and is not held at all.
+      await client.get('/api/agents')
+    },
+  )
+  assert.deepEqual(asked, ['expired-access-token', 'expired-access-token', 'renewed-access-token'])
+  assert.deepEqual(authorizations, [
+    'Bearer renewed-access-token', 'Bearer renewed-access-token', 'Bearer renewed-access-token',
+  ])
+})
+
+test('a pre-flight renewal that finds nothing sends the original bearer', async () => {
+  const authorizations: Array<string | null> = []
+  await withMockFetch(
+    async (_input, init) => {
+      authorizations.push(new Headers(init?.headers).get('authorization'))
+      return Response.json({ data: { ok: true } })
+    },
+    async () => {
+      const client = createApiClient({
+        baseUrl: 'https://api.nessie.works', token: 'current-token',
+        renewBeforeRequest: async () => null,
+      })
+      await client.get('/api/channels')
+    },
+  )
+  assert.deepEqual(authorizations, ['Bearer current-token'])
+})

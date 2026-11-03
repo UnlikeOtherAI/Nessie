@@ -81,6 +81,7 @@ test('a fenced startup with a usable stored bearer starts signed out and says wh
     // and the shell would sit on "Loading team…" for good.
     assert.deepEqual(startup, {
       accountSlot: SLOT,
+      me: null,
       mode: 'renewable',
       sessionState: 'unauthenticated',
       signedOutReason: 'device-signed-out',
@@ -105,6 +106,7 @@ test('a fenced startup with nothing saved starts signed out and gives no reason'
     // Somebody who signed out and came back: the sign-in screen, unexplained.
     assert.deepEqual(readStartupSession(), {
       accountSlot: null,
+      me: null,
       mode: 'renewable',
       sessionState: 'unauthenticated',
       signedOutReason: null,
@@ -120,6 +122,7 @@ test('an unfenced startup keeps its stored bearer and waits for the restore', as
 
     assert.deepEqual(readStartupSession(), {
       accountSlot: SLOT,
+      me: null,
       mode: 'renewable',
       sessionState: 'loading',
       signedOutReason: null,
@@ -141,6 +144,7 @@ test('an explicit sign-in after a fenced startup restores the ordinary startup',
     // The next page load restores the session that sign-in stored.
     assert.deepEqual(readStartupSession(), {
       accountSlot: SLOT,
+      me: null,
       mode: 'renewable',
       sessionState: 'loading',
       signedOutReason: null,
@@ -161,6 +165,7 @@ test('a sign-in that fails leaves the next startup fenced and signed out', async
 
     assert.deepEqual(readStartupSession(), {
       accountSlot: null,
+      me: null,
       mode: 'renewable',
       sessionState: 'unauthenticated',
       signedOutReason: null,
@@ -180,7 +185,7 @@ test('an explicit incoming entry withholds the saved bearer and slot even behind
         Object.defineProperty(globalThis, 'window', { configurable: true,
           value: { location: { href: `https://nessie.works/login#${fragment}` } } })
         assert.deepEqual(readStartupSession(), {
-          accountSlot: null, mode: 'renewable', sessionState: 'loading', signedOutReason: null, token: null,
+          accountSlot: null, me: null, mode: 'renewable', sessionState: 'loading', signedOutReason: null, token: null,
         })
         assert.equal(loadStoredToken(), 'unrelated-saved-bearer', 'reading entry does not mutate the source')
       }

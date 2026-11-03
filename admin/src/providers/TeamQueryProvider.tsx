@@ -11,7 +11,9 @@ import { readCacheScope } from './read-cache-policy'
 export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
   const { me } = useAuthSession()
   const state = useMemo(createTeamQueryState, [])
-  // Authority comes from the freshly admitted /me, never from the disk snapshot.
+  // The scope comes from the session's `me` — the admitted /me, or on a return
+  // visit the bearer-bound session snapshot until /me answers — never from the
+  // read-cache file itself. A changed or refused /me retires this generation.
   if (me && isCurrentTeamContent(state.context)) {
     state.cache.activate(readCacheScope(getBaseUrl() || window.location.origin, me))
   }
