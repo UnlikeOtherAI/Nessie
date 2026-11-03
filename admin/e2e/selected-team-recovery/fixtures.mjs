@@ -93,6 +93,8 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
       callProvider: 'jitsi', callProviderAvailability: { jitsi: true, google_meet: false, microsoft_teams: false },
       createdAt: at,
     }])
+    // The page helper's availability, read on every admitted screen; off here.
+    if (path === '/api/site-agent/pilot' && request.method() === 'GET') return json({ enabled: false, canTeach: false })
     if (path === '/api/auth/refresh' && request.method() === 'POST') {
       if (renewal) await renewal.promise
       call.settled = true
