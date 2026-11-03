@@ -1,6 +1,7 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { TeamOpeningCard } from '../components/primitives/TeamOpeningCard'
+import { TeamOpeningProvider } from './admin-shell/TeamOpeningProvider'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
@@ -90,7 +91,13 @@ export type { ShellActions } from './admin-shell/types';
 // lives in phone-navigation (isPhoneTabRoot) next to the transition screen
 // model and Back destinations so the three cannot drift.
 
-export const AdminShellLayout = () => {
+// A team opening outlives the content fence that unmounts the shell while a
+// switched session is admitted (admin-shell/TeamOpeningProvider.tsx).
+export const AdminShellLayout = () => (
+  <TeamOpeningProvider><AdminShellGate /></TeamOpeningProvider>
+);
+
+const AdminShellGate = () => {
   const { t } = useTranslation('shell');
   const { me, sessionState } = useAuthSession();
   const contentContext = useTeamContentContext();
