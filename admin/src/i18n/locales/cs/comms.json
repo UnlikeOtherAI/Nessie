@@ -27,7 +27,8 @@
     "tasks": "Úkoly",
     "outreach": "Oslovení",
     "outreachRows": {
-      "batches": "Rozesílky"
+      "batches": "Rozesílky",
+      "templates": "Šablony"
     }
   },
   "accounts": {

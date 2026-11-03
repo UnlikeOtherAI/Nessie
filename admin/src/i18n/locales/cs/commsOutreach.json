@@ -172,7 +172,8 @@
     "loadingMore": "Načítání…",
     "more": "Zobrazit další",
     "newBatch": "Nová rozesílka",
-    "title": "Oslovení"
+    "title": "Oslovení",
+    "templatesTitle": "Šablony"
   },
   "message": {
     "body": "Zpráva",

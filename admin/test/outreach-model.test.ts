@@ -135,6 +135,9 @@ test('the doorways address Outreach, and Batches stays current on every batch', 
   assert.equal(isCommsOutreachRowActive('batches', '/comms/outreach', '?tab=nothing'), true)
   assert.equal(isCommsOutreachRowActive('batches', '/comms/outreach/batches/b1', ''), true)
   assert.equal(isCommsOutreachRowActive('batches', '/comms/newsletter', ''), false)
+  assert.equal(isCommsOutreachRowActive('templates', '/comms/outreach', '?tab=templates'), true)
+  assert.equal(isCommsOutreachRowActive('batches', '/comms/outreach', '?tab=templates'), false)
+  assert.equal(isCommsOutreachRowActive('templates', '/comms/outreach/templates/t1', ''), true)
 })
 
 test('the review dialog draws the approval card, so every language reads as it will go out', () => {

@@ -166,7 +166,8 @@
     "loadingMore": "Loading…",
     "more": "Show more",
     "newBatch": "New batch",
-    "title": "Outreach"
+    "title": "Outreach",
+    "templatesTitle": "Templates"
   },
   "message": {
     "body": "Message",

@@ -243,7 +243,8 @@ refreshes the list, the batch and every doorway together.
   first-time explanation with one button when the team has none, and **New
   batch** — a name, the channel (an active SMS, email or WhatsApp endpoint the
   reader may reply on), a contact list, the purpose and the message. It saves
-  a draft; nothing is sent from the dialog.
+  a draft; nothing is sent from the dialog. Its second tab, Templates
+  (`?tab=templates`), holds the team's message templates.
 - **Batch** (`/comms/outreach/batches/:id`, `BatchScreen`): a draft or a
   proposed batch is its setup rows, which save as they change through one
   autosave queue at the revision the last answer gave (`useBatchDraft`), so
