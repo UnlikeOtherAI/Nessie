@@ -243,6 +243,13 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
     const request = parseSigned(server, FolderSyncUploadBeginRequestSchema, body)
     if (request.byteLength > server.maxUploadBytes) throw new Refusal(413, 'EXECUTOR_FOLDER_SYNC_TOO_LARGE')
     let upload = [...server.uploads.values()].find((candidate) => candidate.sessionKey === request.sessionKey)
+    // As `beginFolderSyncUpload`: a session key names one upload (intent, name, type, size, digest).
+    const shape = (body: typeof request) => canonicalExecutorJson({
+      intent: body.intent, filename: body.filename, mime: body.mime, byteLength: body.byteLength, digest: body.digest,
+    })
+    if (upload && shape(upload.request as typeof request) !== shape(request)) {
+      throw new Refusal(409, 'EXECUTOR_FOLDER_SYNC_OPERATION_MISMATCH')
+    }
     if (!upload) {
       upload = { uploadId: randomUUID(), sessionKey: request.sessionKey, request, parts: new Map(), completed: null }
       server.uploads.set(upload.uploadId, upload)

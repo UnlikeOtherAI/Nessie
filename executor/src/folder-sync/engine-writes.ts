@@ -318,7 +318,7 @@ export const runCreate = async (
     answer = await withUploadSource(absolute, action.expect.local, (source) => {
       sentHash = source.expectedHash
       return ctx.transport.uploadFile({
-        sessionKey: uploadSessionKey({ relPath: action.relPath }, source.expectedHash),
+        sessionKey: uploadSessionKey({ relPath: action.relPath }, source.expectedHash, action.pageKey),
         intent: { kind: 'new_page', ...placement },
         filename: baseName(action.relPath),
         mime: mimeFor(action.relPath),
