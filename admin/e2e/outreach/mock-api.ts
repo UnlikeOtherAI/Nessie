@@ -97,7 +97,7 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
   }
   const put = (next: OutreachBatch) => {
     batches = batches.map((row) => (row.id === next.id ? next : row))
-    return { batch: next }
+    return next
   }
   const routes: Route[] = [
     route('GET', new RegExp(`^${ROOT}/batches$`), ({ query }) => {
@@ -119,9 +119,9 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
         name: input.name, purpose: input.purpose, subject: input.subject ?? null, templateId: input.templateId ?? null,
         translate: false, updatedAt: NOW_ISO }
       batches = [batch, ...batches]
-      return json({ batch }, 201)
+      return json(batch, 201)
     }),
-    route('GET', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ params }) => ({ batch: find(params[0]) })),
+    route('GET', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ params }) => find(params[0])),
     route('PATCH', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ body, params }) => {
       const { expectedRevision, ...changes } = parse(OutreachBatchUpdateSchema, body, 'Batch update')
       const batch = find(params[0])
@@ -143,8 +143,9 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       const ready = step >= 2 && !scenario.has('reading')
       const skipped = { declined: 0, duplicate: 1, missingField: 1, noAddress: 0, noApprovedTemplate: 0,
         notConfirmed: 0, optedOut: 2, restricted: 0, suppressed: 0, tooRecent: 0 }
-      return { audience: { looked: ready ? 42 : 20, recipients: ready ? 40 : 0, skipped,
-        state: ready ? 'ready' : 'resolving', total: 42 }, preview: ready ? previewOf(batch) : null }
+      const audienceProgress = { looked: ready ? 42 : 20, recipients: ready ? 40 : 0, skipped,
+        state: ready ? 'ready' as const : 'resolving' as const, total: 42 }
+      return { batch: put({ ...batch, audienceProgress }), preview: ready ? previewOf(batch) : null }
     }),
     route('POST', new RegExp(`^${ROOT}/batches/([^/]+)/send$`), ({ body, params }) => {
       const input = parse(OutreachBatchSendSchema, body, 'Send')

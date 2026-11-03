@@ -44,10 +44,12 @@ export const useOutreachReview = (batchId: string | null): {
       try {
         let step = await review.current({ id: batchId, restart: true })
         while (live && !step.preview) {
-          setState({ audience: step.audience, phase: 'reading' })
+          setState({ audience: step.batch.audienceProgress, phase: 'reading' })
           step = await review.current({ id: batchId })
         }
-        if (live && step.preview) setState({ audience: step.audience, phase: 'ready', preview: step.preview })
+        if (live && step.preview) {
+          setState({ audience: step.batch.audienceProgress, phase: 'ready', preview: step.preview })
+        }
       } catch (error) {
         if (live) setState({ error, phase: 'failed' })
       }
