@@ -17,7 +17,7 @@ export const COLLAB_PRESENCE_LIMITS = {
   throttleMs: 100,              // sender: one frame per window, latest wins
   reannounceJitterMs: 500,      // spread of the answer to a request
   idleAfterMs: 60_000,          // client: no input in a visible tab → mode 'idle'
-  snapshotWindowMs: 700,        // collector: request + jitter + one hop of slack
+  snapshotWindowMs: 2_000,      // collector: request hop + jitter + each answer's POST and NOTIFY
   maxFramesPerSecond: 10,       // per (participantId, clientId), per replica
   maxClientIdChars: 64,
   maxHeadingChars: 120,
