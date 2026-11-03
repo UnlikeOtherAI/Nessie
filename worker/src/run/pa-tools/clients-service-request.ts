@@ -22,6 +22,7 @@ import {
   decodeClientsReplyToken,
   ensureCommsEndpointRoom,
   lockCommsConversation,
+  prepareCommsServiceGrantAuthority,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -53,6 +54,8 @@ export const CLIENTS_SERVICE_UNKNOWN = 'This channel offers no service with that
 export const CLIENTS_SERVICE_CHANGED = 'The conversation or the service changed since you read it. Read the '
   + 'conversation again with clients_read, check clients_services, and decide again.'
 export const CLIENTS_SERVICE_PERSON_HANDLING = 'A person is handling this conversation. Do not request a service.'
+export const CLIENTS_SERVICE_UNAVAILABLE = 'This service cannot be requested now: the person who set it up no '
+  + 'longer manages this channel. Do not propose it again; tell the customer briefly, or hand the conversation to a person.'
 export const CLIENTS_SERVICE_CUSTOMER_LIMIT = 'This customer has asked for this service as often as the channel '
   + 'allows today. Do not propose it again: tell them briefly, or hand the conversation to a person.'
 export const CLIENTS_SERVICE_CHANNEL_LIMIT = 'This service has been asked for as often as the channel allows this '
@@ -132,6 +135,8 @@ type WriteInput = {
   input: CommsServiceInput
   status: 'proposed' | 'awaiting_approval'
   actor: { requestId: string }
+  /** `prepareCommsServiceGrantAuthority` at the pinned revision, checked under the locks. */
+  standing: (tx: Prisma.TransactionClient) => Promise<boolean>
 }
 
 /**
@@ -146,6 +151,8 @@ const writeRequest = async (tx: Prisma.TransactionClient, input: WriteInput): Pr
   const existing = await tx.commsServiceRequest.findUnique({ where: { conversationId_inboundMessageId_serviceId: {
     conversationId: token.c, inboundMessageId: token.m, serviceId: service.id } }, select: { id: true, status: true } })
   if (existing) throw new RequestNotWritten({ existing })
+  // The saver's grant must still stand at this revision, or nothing is written and nothing starts.
+  if (!await input.standing(tx)) throw new RequestNotWritten({ refusal: CLIENTS_SERVICE_UNAVAILABLE })
   const [current, conversation, latest] = await Promise.all([
     tx.commsEndpointService.findFirst({ where: { id: service.id, endpointId: endpoint.id, revision: service.revision,
       pausedAt: null }, select: { id: true } }),
@@ -277,11 +284,14 @@ export const runClientsServiceRequestTool = async (
 
   const requestId = randomUUID()
   const status = service.approval === 'ask' ? 'awaiting_approval' as const : 'proposed' as const
+  const standing = await prepareCommsServiceGrantAuthority(prisma, { organizationId: endpoint.organizationId,
+    serviceId: service.id, revision: service.revision }, { humanAuthority: context.humanAuthorityAdmission,
+    assuranceResolver: context.uoaAssuranceResolver })
   const write: WriteInput = {
     requestId, token, service: { ...service, fields: fields.data }, endpoint, agentId: context.agentId,
     customerAddress: stream.customerAddress,
     customerLabel: stream.customerDisplayName ?? stream.customerAddress,
-    input: checked.input, status, actor: { requestId: context.actorContext.actionContext.requestId },
+    input: checked.input, status, actor: { requestId: context.actorContext.actionContext.requestId }, standing,
   }
   try {
     if (status === 'proposed') {
