@@ -330,6 +330,26 @@ export { readableKnowledgePageVersionsWhere } from './version-disclosure-where.j
 // builders. A separate namespace rather than a flat re-export — the surface is
 // large and every name in it is spreadsheet-specific.
 export * from './spreadsheet/index.js'
+// Collaboration presence: the publish door and the snapshot collector every
+// surface (documents, spreadsheets) shares. docs/standards/collaboration-presence.md
+export {
+  collabSurfaceForPageKind,
+  createKnowledgePresenceService,
+  createPresenceBudget,
+  publishCollabPresence,
+  publishCollabPresenceLeave,
+  requestCollabPresence,
+  type DocumentLanePublish,
+  type KnowledgePresenceDeps,
+  type KnowledgePresenceService,
+  type PresenceBudget,
+  type PublishCollabPresenceInput,
+} from './collaboration/presence.js'
+export {
+  collectCollabPresence,
+  type CollectCollabPresenceInput,
+  type DocumentLaneSignal,
+} from './collaboration/presence-collector.js'
 export { resolveTaskSetDocumentSource, resolveTaskSetArtifactDestination } from './task-set-access.js'
 export type {
   TaskSetKnowledgeAccess, TaskSetResolvedSource, TaskSetArtifactDestination,
