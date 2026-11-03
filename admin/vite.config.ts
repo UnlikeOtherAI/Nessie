@@ -43,9 +43,27 @@ const vendorChunk =(id: string): 'vendor' | undefined => {
 // Each language's catalog is its own lazy chunk (src/i18n/catalogs.ts); name
 // it after its language so a network log says which one a browser fetched.
 const LOCALE_CATALOG = /[\\/]i18n[\\/]locales[\\/]([^\\/]+)[\\/]catalog\.ts$/
+const LOCALE_NAMESPACE = /[\\/]i18n[\\/]locales[\\/]([^\\/]+)[\\/]([^\\/]+)\.json$/
+
+type ModuleInfoLookup = { getModuleInfo: (id: string) => { importers: readonly string[] } | null }
+
+// A few helpers import an en-GB namespace directly as default copy. Left to
+// Rollup, those JSON modules land in the entry chunk and the en-GB catalog
+// chunk imports the entry — which is still awaiting that very catalog in
+// main.tsx's top-level await, so the page never renders. Each such namespace
+// gets a chunk of its own that both import instead, so a helper on a lazy
+// screen still loads its copy only with that screen.
+// scripts/check-bundle-budget.mjs fails the build if a locale chunk imports the entry again.
+const bundleChunk = (id: string, { getModuleInfo }: ModuleInfoLookup): string | undefined => {
+  const [, locale, namespace] = LOCALE_NAMESPACE.exec(id) ?? []
+  if (namespace && getModuleInfo(id)?.importers.some((importer) => !LOCALE_CATALOG.test(importer))) {
+    return `i18n-${locale}-${namespace}`
+  }
+  return vendorChunk(id)
+}
 
 const bundleOutput = {
-  manualChunks: vendorChunk,
+  manualChunks: bundleChunk,
   chunkFileNames: ({ facadeModuleId }: { facadeModuleId: string | null }) => {
     const locale = facadeModuleId ? LOCALE_CATALOG.exec(facadeModuleId)?.[1] : undefined
     return `admin-assets/${locale ? `locale-${locale}` : '[name]'}-[hash].js`
