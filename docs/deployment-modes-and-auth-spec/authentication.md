@@ -259,11 +259,16 @@ Claims:
   `admin/src/lib/session-snapshot-storage.ts`), bound by a SHA-256 digest of
   the API origin, account slot and bearer — the bearer itself is not copied —
   and without the per-read `detectedCountry`. A mount whose stored renewable
-  bearer is fresh (more than the leeway left), is not behind the sign-out
-  marker, and has a snapshot for exactly that bearer, slot and origin starts
-  `authenticated` on it, activates its content generation and paints the shell
-  and the device's read cache at once; the ordinary startup restore re-reads
-  `/me` behind it. A changed `me` replaces the snapshot through the same query
+  bearer has a readable `exp`, is not behind the sign-out marker, and has a
+  snapshot for exactly that bearer, slot and origin starts `authenticated` on
+  it, activates its content generation and paints the shell and the device's
+  read cache at once — whether that bearer is fresh, due or expired. Behind it
+  the startup restore re-reads `/me` for a fresh bearer, or renews a due or
+  expired one through the coordinator while the data reads wait on that one
+  renewal (below) and then run with the new bearer: no loading screen and no
+  doomed `/me`. The renewal still decides: a definitive `401` ends the session
+  as always, and a transient failure keeps the retry ladder with the snapshot
+  still painted. A changed `me` replaces the snapshot through the same query
   boundary as a renewal (a changed team or entitlement retires the painted
   content); `unauthenticated` and `refused` answers withhold it and recover as
   any startup does. The snapshot is a display hint, never admission: every
