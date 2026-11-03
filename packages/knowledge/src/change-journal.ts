@@ -270,24 +270,30 @@ export const pruneKnowledgeChanges = async (
   prisma: PrismaClient,
   olderThan: Date,
 ): Promise<{ deleted: number; floorSeq: bigint }> =>
-  prisma.$transaction(async (tx) => {
-    const cut = await tx.knowledgeChangeJournal.aggregate({
-      where: { createdAt: { lt: olderThan } },
-      _max: { seq: true },
-    })
-    const cutSeq = cut._max.seq
-    if (cutSeq === null) return { deleted: 0, floorSeq: await readKnowledgeChangeFloor(tx) }
-    const [floor] = await tx.$queryRaw<Array<{ floorSeq: bigint }>>(Prisma.sql`
-      INSERT INTO knowledge_change_journal_floor (id, floor_seq, updated_at)
-      VALUES (1, ${cutSeq}, now())
-      ON CONFLICT (id) DO UPDATE
-        SET floor_seq = GREATEST(knowledge_change_journal_floor.floor_seq, EXCLUDED.floor_seq),
-            updated_at = now()
-      RETURNING floor_seq AS "floorSeq"
-    `)
-    const deleted = await tx.knowledgeChangeJournal.deleteMany({ where: { seq: { lte: cutSeq } } })
-    return { deleted: deleted.count, floorSeq: floor?.floorSeq ?? cutSeq }
+  prisma.$transaction((tx) => pruneKnowledgeChangesInTransaction(tx, olderThan))
+
+/** `pruneKnowledgeChanges` inside a caller's transaction. */
+export const pruneKnowledgeChangesInTransaction = async (
+  tx: Prisma.TransactionClient,
+  olderThan: Date,
+): Promise<{ deleted: number; floorSeq: bigint }> => {
+  const cut = await tx.knowledgeChangeJournal.aggregate({
+    where: { createdAt: { lt: olderThan } },
+    _max: { seq: true },
   })
+  const cutSeq = cut._max.seq
+  if (cutSeq === null) return { deleted: 0, floorSeq: await readKnowledgeChangeFloor(tx) }
+  const [floor] = await tx.$queryRaw<Array<{ floorSeq: bigint }>>(Prisma.sql`
+    INSERT INTO knowledge_change_journal_floor (id, floor_seq, updated_at)
+    VALUES (1, ${cutSeq}, now())
+    ON CONFLICT (id) DO UPDATE
+      SET floor_seq = GREATEST(knowledge_change_journal_floor.floor_seq, EXCLUDED.floor_seq),
+          updated_at = now()
+    RETURNING floor_seq AS "floorSeq"
+  `)
+  const deleted = await tx.knowledgeChangeJournal.deleteMany({ where: { seq: { lte: cutSeq } } })
+  return { deleted: deleted.count, floorSeq: floor?.floorSeq ?? cutSeq }
+}
 
 /**
  * A row as the daemon receives it. The actor is withheld except
