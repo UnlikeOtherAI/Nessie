@@ -83,12 +83,13 @@ const filterModel = () => ({
   appliedAtSeq: '0',
 })
 
-const presenceFrame = () => ({
+const presenceFrame = (pageId: string) => ({
   clientId: randomUUID(),
-  sheet: 0,
-  selection: { r0: 1, c0: 1, r1: 1, c1: 1 },
-  cursor: { r: 1, c: 1 },
-  draft: null,
+  reason: 'join',
+  location: {
+    surface: 'spreadsheet', resourceId: pageId, mode: 'viewing',
+    anchor: { kind: 'cells', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 } },
+  },
   ts: new Date().toISOString(),
 })
 
@@ -191,7 +192,7 @@ dbTest('a view share reads everything and writes nothing', async () => {
     const presence = await fixture.request('outsider', {
       method: 'POST',
       url: `/api/knowledge-base/pages/${pageId}/presence`,
-      payload: { frame: presenceFrame() },
+      payload: { frame: presenceFrame(pageId) },
     })
     assert.equal(presence.statusCode, 200, presence.body)
 
@@ -455,8 +456,8 @@ dbTest('the live lane delivers to a share, and stops within the window when it i
       buildDocumentEnvelope({
         pageId,
         organizationId: fixture.organizationId,
-        event: 'sheet.presence.request',
-        data: { pageId },
+        event: 'collab.presence.request',
+        data: { resourceId: pageId, fromClientId: 'pane-1' },
       }) as Parameters<typeof lane.deliverDocumentNotification>[0],
     )
 

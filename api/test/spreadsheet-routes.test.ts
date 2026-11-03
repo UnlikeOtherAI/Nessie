@@ -23,6 +23,18 @@ const diffs = (): string => {
   return Buffer.from(client.native.flushSendQueue()).toString('base64')
 }
 
+/** A collaboration presence frame on a spreadsheet's cells. */
+const cellsFrame = (pageId: string, clientId: string, mode: 'viewing' | 'editing', draft: string | null) => ({
+  clientId,
+  reason: 'move',
+  location: {
+    surface: 'spreadsheet', resourceId: pageId, mode,
+    anchor: { kind: 'cells', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 } },
+  },
+  detail: { surface: 'spreadsheet', draft: draft === null ? null : { r: 1, c: 1, text: draft } },
+  ts: new Date().toISOString(),
+})
+
 const batchPayload = () => ({
   clientOpId: randomUUID(),
   baseSeq: 0,
@@ -60,9 +72,10 @@ dbTest('the permission matrix matches the kind`s siblings, read for read and wri
       { name: 'reader cannot save a version', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/versions`, payload: { changeComment: 'nope' } } },
 
       // Presence: read access says where you are; a draft needs write.
-      { name: 'reader announces a selection', actor: 'reader', expect: 200, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: { clientId: 'c1', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 }, draft: null, ts: new Date().toISOString() } } } },
-      { name: 'reader cannot show a draft', actor: 'reader', expect: 400, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: { clientId: 'c1', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 }, draft: { r: 1, c: 1, text: 'typing' }, ts: new Date().toISOString() } } } },
-      { name: 'member may show a draft', actor: 'member', expect: 200, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: { clientId: 'c2', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 }, draft: { r: 1, c: 1, text: 'typing' }, ts: new Date().toISOString() } } } },
+      { name: 'reader announces a selection', actor: 'reader', expect: 200, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: cellsFrame(pageId, 'c1', 'viewing', null) } } },
+      { name: 'reader cannot show a draft', actor: 'reader', expect: 400, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: cellsFrame(pageId, 'c1', 'viewing', 'typing') } } },
+      { name: 'member may show a draft', actor: 'member', expect: 200, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: cellsFrame(pageId, 'c2', 'editing', 'typing') } } },
+      { name: 'reader cannot say editing', actor: 'reader', expect: 400, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: cellsFrame(pageId, 'c1', 'editing', null) } } },
 
       // The live lane takes the same read grant as a bootstrap. Only the
       // refusals are injectable: a granted stream is hijacked and never ends,
@@ -215,7 +228,7 @@ dbTest('the live route hands back the tenant-host CORS headers it was built with
 
     // Joining asks the peers already on the page to re-announce, so a late
     // pane sees everybody without waiting out their 10 s heartbeat.
-    assert.ok(fixture.published.some((event) => event.event === 'sheet.presence.request'))
+    assert.ok(fixture.published.some((event) => event.event === 'collab.presence.request'))
   } finally {
     abort.abort()
     await fixture.teardown()
@@ -240,9 +253,9 @@ dbTest('presence leave is published, and needs the clientId that is leaving', as
     assert.equal(left.statusCode, 200)
     assert.deepEqual(
       fixture.published.map((event) => event.event),
-      ['sheet.presence.leave'],
+      ['collab.presence.leave'],
     )
-    assert.deepEqual(fixture.published[0]?.data, { pageId, clientId: 'pane-7' })
+    assert.deepEqual(fixture.published[0]?.data, { resourceId: pageId, clientId: 'pane-7' })
   } finally {
     await fixture.teardown()
   }

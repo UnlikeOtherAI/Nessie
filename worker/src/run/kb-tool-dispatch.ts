@@ -10,6 +10,7 @@ import {
   runKbListTool,
   runKbNoteAddTool,
   runKbPageDiffTool,
+  runKbPagePresenceTool,
   runKbPageReadTool,
   runKbPublishRequestTool,
   runKbSearchTool,
@@ -89,6 +90,10 @@ export const dispatchKbTool = (
           offset: args.offset,
           limit: args.limit,
         }),
+      )
+    case 'kb_page_presence':
+      return wrapTool(inputSummary, () =>
+        runKbPagePresenceTool(context, { pageId: String(args.pageId ?? '') }),
       )
     case 'kb_page_diff':
       return wrapTool(inputSummary, () =>

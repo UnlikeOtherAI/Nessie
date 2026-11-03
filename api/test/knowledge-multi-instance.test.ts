@@ -11,16 +11,19 @@ import {
   createSpreadsheetModelCache,
   createSpreadsheetPage,
   createSpreadsheetService,
+  collectCollabPresence,
+  createKnowledgePresenceService,
   loadWorkbook,
-  publishSpreadsheetPresence,
+  publishCollabPresence,
+  publishCollabPresenceLeave,
   readSpreadsheetRange,
-  requestSpreadsheetPresence,
+  requestCollabPresence,
   type SpreadsheetModelCache,
   type SpreadsheetWorkbook,
 } from '@nessie/knowledge'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { FileService } from '@nessie/runtime'
-import type { SpreadsheetBatchSummary } from '@nessie/schemas'
+import type { CollabParticipant, SpreadsheetBatchSummary } from '@nessie/schemas'
 
 import { createDocumentLane, type DocumentSseConnection } from '../src/realtime/document-lane.js'
 
@@ -39,10 +42,13 @@ import { createDocumentLane, type DocumentSseConnection } from '../src/realtime/
  * 1. **Ops cross.** A batch applied on instance A arrives on a document stream
  *    held by instance B. If the write door published in-process only, a person
  *    whose SSE landed on another replica would watch a frozen grid.
- * 2. **Presence re-announces across instances.** A pane opening on B asks, and
- *    a pane on A answers, and the answer reaches B. Presence is stateless by
- *    design (`realtime-and-presence.md`), so this round trip is the *only*
- *    thing that puts a peer on another replica into the overlay.
+ * 2. **Collaboration presence crosses instances** (contract §9): a frame
+ *    published on A reaches B's pane; a snapshot collector on B asks, A's pane
+ *    answers, and the answer is in B's snapshot; a leave on A removes the
+ *    client from B's collector; and a document page crosses as a spreadsheet
+ *    does. Presence is stateless by design (`collaboration-presence.md`), so
+ *    this round trip is the *only* thing that puts a peer on another replica
+ *    into the strip.
  * 3. **The cache is not an authority.** B's model cache holds the page at the
  *    seq it last saw. A writes. B's next read still answers with A's value,
  *    because every read fast-forwards from the journal under the page lock.
@@ -59,6 +65,7 @@ type Instance = {
   transport: PgRealtimeTransport
   cache: SpreadsheetModelCache
   service: ReturnType<typeof createSpreadsheetService>
+  presence: ReturnType<typeof createKnowledgePresenceService>
   lane: ReturnType<typeof createDocumentLane>
   /** Raw SSE frames written to this instance's one open pane. */
   written: string[]
@@ -109,6 +116,12 @@ const startInstance = async (input: {
       )
     },
   })
+  const presence = createKnowledgePresenceService({
+    prisma: input.prisma,
+    publish: async (event, published) => {
+      await transport.publishDocumentEphemeral(published.pageId, published.organizationId, event, published.data)
+    },
+  })
   const lane = createDocumentLane({
     canAccessOrganizationEvent: async () => true, canAccessKnowledgePage: async () => true,
   })
@@ -143,6 +156,7 @@ const startInstance = async (input: {
     transport,
     cache,
     service,
+    presence,
     lane,
     written,
     connection,
@@ -306,31 +320,77 @@ dbTest('two replicas share one page: ops cross, presence re-announces, the cache
     // and the client drops its own `clientOpId`.
     assert.equal((await waitForFrame(instanceA.written, 'sheet.ops')).data['seq'], 1)
 
-    // ── 2: presence request on B, answer on A, answer lands on B ─────────
-    await requestSpreadsheetPresence(instanceB.service, { organizationId, pageId: page.id })
-    const request = await waitForFrame(instanceA.written, 'sheet.presence.request')
-    assert.equal(request.data['pageId'], page.id)
-
-    await publishSpreadsheetPresence(instanceA.service, {
-      organizationId,
-      pageId: page.id,
-      actor,
-      canWrite: true,
-      frame: {
-        clientId: 'a-pane',
-        sheet: 0,
-        selection: { r0: 1, c0: 1, r1: 1, c1: 1 },
-        cursor: { r: 1, c: 1 },
-        draft: null,
-        ts: new Date().toISOString(),
+    // ── 2a: a collab.presence published on A reaches B's connection ──────
+    const participant: CollabParticipant = { type: 'user', id: userId, displayName: 'Multi tester', color: '#2563eb' }
+    const cellsFrame = (clientId: string) => ({
+      clientId,
+      reason: 'reannounce' as const,
+      location: {
+        surface: 'spreadsheet' as const, resourceId: page.id, mode: 'viewing' as const,
+        anchor: { kind: 'cells' as const, sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 } },
       },
+      ts: new Date().toISOString(),
     })
-    const announced = await waitForFrame(instanceB.written, 'sheet.presence')
+    const publishOnA = (clientId: string) => publishCollabPresence(instanceA!.presence, {
+      organizationId, resourceId: page.id, surface: 'spreadsheet', frame: cellsFrame(clientId), participant, canWrite: true,
+    })
+    await publishOnA('a-pane')
+    const announced = await waitForFrame(instanceB.written, 'collab.presence')
     assert.equal(announced.data['clientId'], 'a-pane')
-    assert.equal((announced.data['actor'] as { id?: string }).id, userId)
+    assert.equal((announced.data['participant'] as { id?: string }).id, userId)
     // Stamped by the server from the head, so B can label the peer's sheet
     // without a lookup of its own.
-    assert.equal(announced.data['sheetName'], 'Sheet1')
+    assert.equal((announced.data['location'] as { anchor: { sheetName?: string } }).anchor.sheetName, 'Sheet1')
+
+    // ── 2b: B's collector asks, A's pane answers, B's snapshot holds it ──
+    // A's pane answers every request it hears, as a browser does.
+    const collectOnB = (pageId: string, then?: () => Promise<void>) => collectCollabPresence({
+      resourceId: pageId,
+      requestFrom: `snapshot:${randomUUID()}`,
+      windowMs: 1_500,
+      publishRequest: async () => {
+        await requestCollabPresence(instanceB!.presence, { organizationId, resourceId: pageId, fromClientId: 'b-collector' })
+        await then?.()
+      },
+      subscribe: (onEvent) => instanceB!.lane.subscribeDocumentEvents(pageId, (document) => {
+        onEvent({ event: document.event, data: document.data })
+      }),
+    })
+    instanceA.written.length = 0
+    const answered = await collectOnB(page.id, async () => {
+      await waitForFrame(instanceA!.written, 'collab.presence.request')
+      await publishOnA('a-pane')
+    })
+    assert.deepEqual(answered.participants.map((event) => event.clientId), ['a-pane'])
+    assert.equal(answered.participants[0]?.participant.id, userId)
+
+    // ── 2c: a leave published on A removes the client from B's collector ─
+    instanceA.written.length = 0
+    const left = await collectOnB(page.id, async () => {
+      await waitForFrame(instanceA!.written, 'collab.presence.request')
+      await publishOnA('a-pane')
+      await publishCollabPresenceLeave(instanceA!.presence, { organizationId, resourceId: page.id, clientId: 'a-pane' })
+    })
+    assert.deepEqual(left.participants, [], 'a leave on another replica empties the snapshot at once')
+
+    // ── 2d: a document page — not only a spreadsheet — crosses too ────────
+    const documentPage = await createNativeKnowledgeProvider(prisma).createPage({
+      organizationId, spaceId: space.id, projectId: project.id, title: 'Shared prose',
+      body: '<h1>Pricing</h1><p>Four.</p>', authorId: userId, authorType: 'user', createdBy: userId,
+    })
+    const prose = await collectOnB(documentPage.id, async () => {
+      await publishCollabPresence(instanceA!.presence, {
+        organizationId, resourceId: documentPage.id, surface: 'document', participant, canWrite: true,
+        frame: {
+          clientId: 'a-doc-pane', reason: 'move', ts: new Date().toISOString(),
+          location: {
+            surface: 'document', resourceId: documentPage.id, mode: 'editing',
+            anchor: { kind: 'section', headingText: 'Pricing', ordinal: 0 },
+          },
+        },
+      })
+    })
+    assert.deepEqual(prose.participants.map((event) => [event.clientId, event.location.mode]), [['a-doc-pane', 'editing']])
 
     // ── 3, second half: B reads A's value through its stale cache ────────
     const read = await readSpreadsheetRange(instanceB.service, {
