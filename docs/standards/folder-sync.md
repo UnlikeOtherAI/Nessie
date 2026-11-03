@@ -783,6 +783,12 @@ once and is unchanged.
   reason `no_write_access` shown, which does not say why.
 - Not journaled: the hard-delete rollbacks and agent ownership changes listed
   under the change journal.
+- **An editor that saves a stale buffer replaces what sync downloaded.** A
+  program that does not reload a file sync updated, and saves its older text
+  over it seconds later, makes an ordinary local edit that removes the
+  downloaded lines; it uploads as the next version. Nessie's earlier version
+  keeps them, but no copy or row is made. Sync cannot tell this from a person
+  deleting those lines on purpose.
 
 ## Limits
 
