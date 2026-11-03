@@ -839,6 +839,23 @@ closed, except for an intentional background recheck of the same user's linked
 subject and epoch. The result is bound to that local user and organisation and
 is never a reusable authorization token or a roster/profile write.
 
+### The team directory read
+
+`GET /api/teams` (`listTeamsForOrganization`) runs on every shell boot, so a
+bound organisation's list costs one `/org/me` answer, shared with the
+request's admission through its read scope (`requestUoaReadOf`). Which teams
+are listed comes from that answer's live `teams`, as above. Their names come
+from the same answer's `team_directory` rows for this organisation: a label,
+never authority, so a row cannot add a team, and a listed team without one is
+named by its own `GET /org/organisations/:org/teams/:team` read.
+
+`memberCount` is `null` unless the caller asks with `?memberCounts=true`.
+Counting the selected bound team is a roster read, and only Admin › Teams
+shows the count; it reads the counts on its own (`useTeamMemberCounts`,
+nested under the roster query family so a roster write recounts) and keeps
+the shell's list for everything else. Other bound teams' counts stay `null`,
+and an unbound team's count is its `TeamMember` rows.
+
 ### Which door creates a team, and who may write membership locally
 
 "Is UOA the authority here?" is answered by **the acting tenant's binding** —
