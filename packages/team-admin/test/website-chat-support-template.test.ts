@@ -30,7 +30,8 @@ test('the prompt is the blueprint’s, verbatim', () => {
 test('the policy turns every builtin off except the Clients tools and the knowledge reads', () => {
   const policy = supportAgentToolPolicy()
   assert.deepEqual(Object.keys(policy).filter((key) => policy[key]).sort(),
-    ['clients_handover', 'clients_list', 'clients_read', 'clients_reply', 'kb_list', 'kb_page_read', 'kb_search'])
+    ['clients_handover', 'clients_list', 'clients_read', 'clients_reply', 'clients_service_request',
+      'clients_services', 'kb_list', 'kb_page_read', 'kb_search'])
   for (const tool of BUILTIN_TOOL_DEFINITIONS) {
     if (tool.requiresExplicitGrant) {
       assert.equal(tool.id in policy, false, `${tool.id} is granted one at a time, never by a policy key`)

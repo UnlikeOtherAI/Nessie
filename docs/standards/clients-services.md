@@ -73,7 +73,69 @@ To be written with `setCommsEndpointService` and
 
 ## The customer run
 
-To be written with `clients_services` and `clients_service_request`.
+The `clients.reply` run proposes; it never carries a request out.
+
+- **Tools.** `clients_services` and `clients_service_request` are `clients`
+  builtins (`packages/runtime/src/builtin-clients-tools.ts`, in
+  `CLIENTS_TOOL_IDS`), so a customer's wake holds them through
+  `clientsReplyRunHolds` with no new rule and an agent without a channel is
+  offered neither. Handlers: `worker/src/run/pa-tools/clients-service-request.ts`,
+  dispatched from `clients-tool-dispatch.ts`.
+- **What is on offer** is decided by one reader,
+  `worker/src/control/clients-service-offer.ts`: the conversation's channel's
+  services that are not paused and whose stored fields parse, and on a
+  website chat only `identity: none`. The kickoff (`renderServiceLines` in
+  `clients-reply-kickoff.ts`) names them and whether a person approves;
+  `clients_services` adds the serviceId, effect and exact field names. Neither
+  ever shows the procedure — it is the service run's instructions.
+- **Website chat.** `WEBSITE_CHAT_RUN_TOOL_IDS` admits the two, and run setup
+  withholds them (`WEBSITE_CHAT_SERVICE_TOOL_IDS`) unless
+  `websiteChatOffersServices` finds an `identity: none` service on the
+  widget's channel. `clients_service_request` refuses a `sender` service on a
+  `web` channel as unknown, whatever was offered. The built-in Support
+  agent's template leaves both on.
+- **A proposal** needs the current `clients_read` replyToken on the run's own
+  conversation. The values are checked by `validateServiceInput` against the
+  service's fields; a refusal names each field and what is wrong. The
+  customer's address is the stream's `customerAddress`, never an argument.
+- **Under the conversation's locks** (`lockCommsConversation`: endpoint,
+  stream, conversation) in one transaction: an existing request for the same
+  `(conversation, inbound message, service)` is handed back instead
+  (`alreadyRequested`); the service's revision, the token's revision and send
+  fence, the latest unanswered inbound message and "no person handling it"
+  are re-checked; the limits are counted — this service's requests for this
+  customer address in the last 24 hours against `perCustomerPerDay`, and this
+  service's requests in the last hour against `perEndpointPerHour`; then the
+  request's thread, the `CommsServiceRequest`, the revision and send-fence
+  advance (the read token is spent, as `clients_ask` spends it), one
+  `service_request` activity and the `clients.service.requested` audit entry
+  (ids and status, never values) are written.
+- **The request's thread** (`clients-service-request-thread.ts`) is created
+  with every request in the channel's activity room: a conversation with the
+  channel's agent, opened by nobody, titled by service and customer, with
+  metadata `{ clientsServiceRequest: { requestId } }`. The activity detail
+  carries its `threadId` (the Inbox row's link); the service run is started in
+  it and finds it with `findClientsServiceRequestThread`.
+- **`automatic`** writes the request `proposed` and enqueues
+  `CLIENTS_SERVICE_START_JOB` (`startedBy: 'grant'`, idempotency key
+  `clients-service-start:<requestId>`) in the same transaction. The tool tells
+  the agent to end quietly and wait.
+- **`ask`** writes it `awaiting_approval` inside the transaction of its
+  `clients.service.run` approval (`createApprovalRequestOnce` with the writer as
+  `prepare`, locked per customer message and service, 30 minutes or the Meta
+  reply window left, whichever is shorter). The approval context carries the
+  request id, service, revision, channel, conversation, customer address,
+  values and thread. The card goes into the request's thread and into the
+  Personal Assistant conversation of every channel manager and the service's
+  grantor who is in the team (`postApprovalCards`); on a UOA-bound team the
+  copies need the run actor's roster read, and without it only the thread's
+  card is posted — the approval alert still reaches every manager. The tool
+  tells the agent to read again and send one short reply saying it will come
+  back.
+- **Refusals by name:** `CLIENTS_SERVICE_NOT_THIS_RUN`,
+  `CLIENTS_SERVICE_UNKNOWN`, `CLIENTS_SERVICE_CHANGED`,
+  `CLIENTS_SERVICE_PERSON_HANDLING`, `CLIENTS_SERVICE_CUSTOMER_LIMIT`,
+  `CLIENTS_SERVICE_CHANNEL_LIMIT`, and the approval ceiling's own sentence.
 
 ## The service run
 
@@ -86,4 +148,8 @@ To be written with `ChannelServicesSection.tsx`.
 ## Verification
 
 `pnpm exec turbo run test:clients-services` with `DATABASE_URL` exported
-([focused gates](../testing/focused-gates.md#mail-and-clients)).
+([focused gates](../testing/focused-gates.md#mail-and-clients)). In
+`@nessie/worker`: `test/clients-services-customer.test.ts` (tool sets and
+kickoff) and `test/db/clients-service-request.test.ts` /
+`test/db/clients-service-website-chat.test.ts` (refusals, limits, the one
+proposal per message, the start job, approval placement, website chat).

@@ -7,6 +7,7 @@ import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { loadWebsiteChatConversationFolders } from '../run/execute/website-chat-answer-spaces.js'
+import { loadConversationServices } from './clients-service-offer.js'
 
 /*
  * What a customer's wake tells the channel's agent
@@ -43,7 +44,19 @@ export type ClientsKickoffFacts = {
   questionAnswerAuthorized?: boolean
   /** A website chat's folders, by name in the widget's order; absent on every other channel. */
   answerFolders?: readonly string[]
+  /** The channel's services this customer may request (`clients-service-offer.ts`); absent or empty when none. */
+  services?: readonly { name: string; approval: 'ask' | 'automatic' }[]
 }
+
+/**
+ * "Services you may request", so the agent knows before it reads: names and
+ * whether a person approves, never the procedure. Nothing when there are none.
+ */
+const renderServiceLines = (facts: ClientsKickoffFacts): string[] => facts.services?.length ? [
+  `Services you may request: ${facts.services.map((service) => JSON.stringify(service.name)
+    + (service.approval === 'ask' ? ' (a person approves each request)' : '')).join(', ')}.`,
+  'If the customer asks for one, read its fields with clients_services and propose it with clients_service_request.',
+] : []
 
 /**
  * A website visitor's kickoff: who wrote, which conversation, and the folders
@@ -64,6 +77,7 @@ const renderWebsiteChatKickoff = (facts: ClientsKickoffFacts, folders: readonly 
     'Answers from: no folders. This chat gives you no documents to answer from, so do not answer questions',
     'of fact. Use clients_handover so a person continues the conversation.',
   ]),
+  ...renderServiceLines(facts),
   ...(facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []),
 ].join('\n')
 
@@ -76,6 +90,7 @@ const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
     'If the answer is unknown, use clients_ask with the current receipt to ask the configured colleagues.',
     'After posting the question, end quietly and wait; do not send an acknowledgement or hand over merely to wait.',
   ] : []),
+  ...renderServiceLines(facts),
   'If the customer asks for a person, or no authorized answer path is available, use clients_handover.',
   ...(facts.questionAnswerAuthorized ? [
     'A colleague intentionally shared an answer for this exact original customer request.',
@@ -107,6 +122,7 @@ export const loadClientsKickoffFacts = async (
   if (!endpoint) return null
   // A website visitor's wake is told its channel's folders, as its run is fenced to them.
   const folders = await loadWebsiteChatConversationFolders(client, input.conversationId)
+  const services = await loadConversationServices(client, input.conversationId)
   const role = await findAgentChannelRole(client, { endpointId: endpoint.id, agentId: input.agentId })
   const target = await client.commsEndpointAgentAccess.findUnique({ where: {
     endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId },
@@ -149,6 +165,7 @@ export const loadClientsKickoffFacts = async (
     mode: role?.mode ?? null,
     questionChannelConfigured: Boolean(target?.questionChannelId), questionAnswerAuthorized,
     ...(folders ? { answerFolders: folders.map((folder) => folder.name) } : {}),
+    ...(services.length ? { services: services.map(({ name, approval }) => ({ name, approval })) } : {}),
   }
 }
 
