@@ -2,7 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@t
 import {
   MessageTemplatesResponseSchema,
   OutreachBatchPageSchema,
-  OutreachBatchResponseSchema,
+  OutreachBatchSchema,
   OutreachBatchReviewResultSchema,
   OutreachRecipientPageSchema,
   type MessageTemplate,
@@ -70,7 +70,7 @@ export const useOutreachBatch = (id: string | null) => {
     enabled: Boolean(id),
     queryKey: customerCommsKeys.outreachBatch(id ?? ''),
     refetchInterval: (query) => (moving(query.state.data?.status) ? MOVING_POLL_MS : false),
-    queryFn: async () => OutreachBatchResponseSchema.parse(await api.get(batchPath(id ?? ''))).batch,
+    queryFn: async () => batchOf(await api.get(batchPath(id ?? ''))),
   })
 }
 
@@ -114,7 +114,8 @@ const useSettle = () => {
   }
 }
 
-const batchOf = (value: unknown) => OutreachBatchResponseSchema.parse(value).batch
+/** A batch route answers the batch itself. */
+const batchOf = (value: unknown): OutreachBatch => OutreachBatchSchema.parse(value)
 
 export const useCreateOutreachBatch = () => {
   const api = useApiClient()

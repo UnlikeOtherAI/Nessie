@@ -269,12 +269,15 @@ refreshes the list, the batch and every doorway together.
   (`OutreachConversationChip`, `GET …/batches?conversationId=`); a person's
   CRM record shows the batches that reached them in its *Marketing &
   messages* section (`NewsletterRecordBlock`, `GET …/batches?recordId=`).
+  The list narrows to those through `outreachBatchDoorwayWhere`
+  (`packages/team-admin/src/outreach/doorways.ts`), joined to the team scope.
 - **Route shapes the admin calls** (`api/src/routes/comms/outreach.ts`):
   `GET|POST /api/comms/outreach/batches`, `GET|PATCH …/batches/:id`,
   `POST …/batches/:id/{review,send,cancel,resume}`,
   `GET …/batches/:id/recipients`, `GET /api/comms/outreach/templates?channel=`.
-  Writes answer `OutreachBatchResponseSchema`; Review answers
-  `OutreachBatchReviewResultSchema`.
+  A batch route answers the batch itself (`OutreachBatchSchema`); Review
+  answers `OutreachBatchReviewResultSchema`, the batch with its audience
+  progress and, once ready, the preview.
 
 The fixture suite `pnpm --filter @nessie/admin test:e2e:outreach-batches`
 (local and headless, never in CI) pictures every state at 1280 and 390 px
