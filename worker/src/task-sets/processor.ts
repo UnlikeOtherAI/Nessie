@@ -20,7 +20,7 @@ import {
 } from '../run/execute/local-inference-binding.js'
 import { recoverCompletedLocalInferenceResult } from '../run/execute/local-inference-dispatch.js'
 import {
-  persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
+  persistRunSubscriptionBinding, resolveRunSubscriptionBinding, subscriptionPinFields,
 } from '../run/execute/subscription-binding.js'
 import { coverProviderInputComponent } from '../run/execute/provenanced-provider-input.js'
 import { withProductAwareness } from '../run/execute/product-awareness.js'
@@ -185,7 +185,8 @@ export const processTaskSetItem = async (
   const livePin = local.kind === 'local'
     ? { kind: 'local', bindingId: local.binding.bindingId, hostId: local.binding.hostId,
       revision: local.binding.revision, manifestDigest: local.binding.manifestDigest, numCtx: local.binding.numCtx }
-    : subscription.kind === 'subscription' ? { kind: 'subscription', ...subscription.binding } : { kind: 'ledger', ...processor }
+    : subscription.kind === 'subscription' ? { kind: 'subscription', ...subscriptionPinFields(subscription.binding) }
+      : { kind: 'ledger', ...processor }
   if (set.processorPin && !isDeepStrictEqual(set.processorPin, livePin)) throw new TaskSetBlocked('processor_binding_changed')
   if (!set.processorPin) await deps.prisma.taskSet.update({ where: { id: set.id }, data: { processorPin: livePin } })
   if (subscription.kind === 'subscription') {

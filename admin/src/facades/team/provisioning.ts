@@ -3,8 +3,11 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { teamProvisioningKeys } from './keys'
 import { createApiClient } from '../../lib/api-client'
+import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
+import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useTheme } from '../../providers/ThemeProvider'
 import { BILLING_REGION_UNSET_PATH, postBillingRegion, type BillingRegionV1 } from '../billing/region'
 
 /**
@@ -12,10 +15,19 @@ import { BILLING_REGION_UNSET_PATH, postBillingRegion, type BillingRegionV1 } fr
  *
  * Both mutations do the same three things in the same order — ask UOA to
  * create, switch onto what UOA answered, land in the new team — because
- * the second step is what materializes the local mirror. The switch is the
- * ordinary silent one the rail already uses; nothing here is a redirect. An
+ * the second step is what materializes the local mirror. An
  * organisation also has its billing region set between the switch and the
  * landing, as its new owner (docs/standards/customer-billing.md).
+ *
+ * The switch is the ordinary silent one the rail already uses, and it carries
+ * the rail's recovery too, because UOA refuses it for most sessions: a
+ * refresh family that carries its own assurance may not move that proof onto
+ * another organisation, so the team-switch grant answers `403
+ * INTERACTION_REQUIRED` without consuming anything and expects the product to
+ * restart target-bound authorization instead. Without that fallback the
+ * organisation UOA had already created was unreachable, and the dialog
+ * reported "You do not have permission to do that" for work that had in fact
+ * succeeded.
  */
 
 export type ProvisionedTeam = {
@@ -97,19 +109,42 @@ export const useSlugAvailability = (input: {
 const useProvisionAndSwitch = (path: string) => {
   const apiClient = useApiClient()
   const landInTeam = useTeamSwitchNavigation()
-  const { readCurrentToken, switchUoaTeam } = useAuthSession()
+  const { me, readCurrentToken, switchUoaTeam } = useAuthSession()
+  const { signInTheme } = useTheme()
 
   return useMutation({
     mutationFn: async ({ region, ...input }: CreateInput) => {
       const created = await apiClient.post<ProvisionedTeam>(path, input)
+      const target = {
+        organizationId: created.externalOrgId,
+        teamId: created.externalTeamId,
+      }
       // The local Organization/Team/Project/#general are born here, inside the
       // switch — never in the create call above, except for an
       // organisation-wide team, whose flag the create call writes. See the
       // route's own note.
-      await switchUoaTeam({
-        organizationId: created.externalOrgId,
-        teamId: created.externalTeamId,
-      })
+      try {
+        await switchUoaTeam(target)
+      } catch (error) {
+        const providerId = me?.auth.providerId
+        const sourceUserId = me?.user.id
+        if (
+          classifyTeamSwitchFailure(error) !== 'reauthorize' || !providerId || !sourceUserId
+        ) throw error
+        // UOA kept the current session and asked for target-bound
+        // authorization; this leaves the page, so nothing below it runs. The
+        // region is therefore still unset, which is what
+        // `BILLING_REGION_UNSET_PATH` exists to answer: the person arrives on
+        // Credits and billing, which asks for the region and says why.
+        await startTeamSwitchReauthorization({
+          providerId,
+          sourceUserId,
+          ...(region === undefined ? {} : { successPath: BILLING_REGION_UNSET_PATH }),
+          targetTeam: target,
+          theme: signInTheme,
+        })
+        return created
+      }
       // A new organisation's billing region is set as its owner, so with the
       // bearer the switch produced rather than the one this render holds. UOA
       // has created the organisation either way: a refused set rolls nothing

@@ -293,7 +293,7 @@ export const ApiPage = () => (
 
     <h2>The resource families</h2>
     <p>
-      There are around 665 endpoints across 95 route modules, which is far too many to
+      There are well over a thousand endpoints, which is far too many to
       list. They group into families, and once you know a family&rsquo;s prefix the
       individual routes are predictable — a collection at the prefix, a record beneath
       it, and named actions as <code>POST</code> sub-paths.
@@ -345,12 +345,13 @@ export const ApiPage = () => (
         <tr>
           <td>Audit</td>
           <td><code>/api/audit-log</code></td>
-          <td>The organisation&rsquo;s hash-chained audit trail, with a verification endpoint. Owner only.</td>
+          <td>The organisation&rsquo;s hash-chained audit trail, with a verification endpoint. Owners and admins.</td>
         </tr>
         <tr>
           <td>Cost and usage</td>
           <td><code>/api/ledger</code>, <code>/api/billing</code></td>
-          <td>Token and cost accounting, budgets and run timings; separately, credits and top-ups. Owner only.</td>
+          <td>Token and cost accounting, budgets and run timings; separately, credits and top-ups.
+            Owners and admins.</td>
         </tr>
         <tr>
           <td>Organisation and teams</td>
@@ -406,8 +407,8 @@ export const ApiPage = () => (
     </table>
     <p>
       Rights are enforced per route, not per family. Broadly: the audit log, the cost
-      ledger, policy rules and the inference control plane are organisation-owner
-      surfaces, while conversations, projects, knowledge and approvals are open to any
+      ledger, policy rules and the inference control plane are surfaces for organisation
+      owners and admins, while conversations, projects, knowledge and approvals are open to any
       member and narrowed by what that member can actually see.
     </p>
 

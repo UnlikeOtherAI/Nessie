@@ -68,11 +68,19 @@ const ready = (option: AdminScopeOption): AdminScopeResolution => ({
 })
 
 export const resolveAdminScope = ({
+  complete = true,
   failed = false,
   options,
   preferredTeamId = null,
   requested,
 }: {
+  /**
+   * False while some choices are still loading — the teams, behind the
+   * organisation. A usable choice the address already names is ready at once;
+   * anything that needs the full list (a landing, an unknown or refused scope)
+   * waits for it.
+   */
+  complete?: boolean
   failed?: boolean
   /** Null while the facts that decide them are still loading. */
   options: readonly AdminScopeOption[] | null
@@ -86,6 +94,10 @@ export const resolveAdminScope = ({
 }): AdminScopeResolution => {
   if (failed) return { status: 'failed' }
   if (!options) return { status: 'loading' }
+  if (!complete) {
+    const named = options.find((option) => option.value === (requested ?? ORGANISATION_SCOPE))
+    return named && !named.unavailableReason ? ready(named) : { status: 'loading' }
+  }
   const usable = options.filter((option) => !option.unavailableReason)
   const [firstUsable] = usable
   if (!firstUsable) return { status: 'refused' }
