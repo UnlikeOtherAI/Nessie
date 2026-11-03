@@ -56,7 +56,7 @@ import { fsPath } from './local-fs.js'
 export type FolderSyncConnection = {
   apiBaseUrl: string
   executorId: string
-  connectionEpoch: string | undefined
+  connectionEpoch?: string
   machinePrivateKey: string
 }
 

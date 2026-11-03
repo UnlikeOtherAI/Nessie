@@ -152,8 +152,9 @@ export const setReadOnly = async (absolute: string, readOnly: boolean): Promise<
 
 const clearReadOnly = (absolute: string): Promise<void> => setReadOnly(absolute, false).catch(() => undefined)
 
-const hiddenSibling = (absolute: string, purpose: string): string =>
-  join(dirname(absolute), `.nessie-sync-${purpose}-${randomUUID().slice(0, 8)}`)
+/** A hidden name beside `absolute` (ignored by the scan); `tag` makes it findable after a crash. */
+const hiddenSibling = (absolute: string, purpose: 'aside' | 'part', tag?: string): string =>
+  join(dirname(absolute), `.nessie-sync-${purpose}-${tag ?? randomUUID().slice(0, 8)}`)
 
 /** Move `from` to `to` even across volumes (`EXDEV`): copy, then remove the source. */
 const moveAcrossVolumes = async (from: string, to: string, directory: boolean): Promise<void> => {
@@ -184,11 +185,19 @@ export const installFile = async (
   root: string,
   source: string,
   target: string,
-  options: { expectHash: string | null; readOnly: boolean; keepSource?: boolean; beforeRename?: () => Promise<void> },
+  options: {
+    expectHash: string | null
+    readOnly: boolean
+    keepSource?: boolean
+    /** Names the staged and aside siblings, so a replay can find them (`recoverInstall`). */
+    tag?: string
+    beforeRename?: () => Promise<void>
+  },
 ): Promise<void> => {
   await assertLinkFreeParents(root, target, true)
   // Stage beside the target so the final step is a same-directory rename.
-  const staged = hiddenSibling(target, 'part')
+  const staged = hiddenSibling(target, 'part', options.tag)
+  await unlink(fsPath(staged)).catch(() => undefined)
   if (options.keepSource) await copyFile(fsPath(source), fsPath(staged), constants.COPYFILE_EXCL)
   else await moveAcrossVolumes(source, staged, false)
   let restoreSource = !options.keepSource
@@ -202,7 +211,7 @@ export const installFile = async (
     if (current === null) {
       await rename(fsPath(staged), fsPath(target))
     } else {
-      await replaceWithAside(staged, target)
+      await replaceWithAside(staged, target, options.tag)
     }
     restoreSource = false
     if (options.readOnly) await setReadOnly(target, true)
@@ -214,13 +223,13 @@ export const installFile = async (
   }
 }
 
-const replaceWithAside = async (staged: string, target: string): Promise<void> => {
+const replaceWithAside = async (staged: string, target: string, tag?: string): Promise<void> => {
   if (process.platform !== 'win32') {
     await rename(fsPath(staged), fsPath(target))
     return
   }
   await clearReadOnly(target)
-  const aside = hiddenSibling(target, 'aside')
+  const aside = hiddenSibling(target, 'aside', tag)
   await rename(fsPath(target), fsPath(aside))
   try {
     await rename(fsPath(staged), fsPath(target))
@@ -255,6 +264,21 @@ export const moveItem = async (
   }
 }
 
+/**
+ * After a crash during `installFile(…, { tag })`: a person's file renamed aside
+ * and never replaced comes back, and leftovers are removed. Run before the
+ * install record is resolved by the target's hash.
+ */
+export const recoverInstall = async (target: string, tag: string): Promise<void> => {
+  const aside = hiddenSibling(target, 'aside', tag)
+  const staged = hiddenSibling(target, 'part', tag)
+  if (await lstatOrNull(aside) !== null) {
+    if (await lstatOrNull(target) === null) await rename(fsPath(aside), fsPath(target))
+    else await clearReadOnly(aside).then(() => unlink(fsPath(aside))).catch(() => undefined)
+  }
+  await unlink(fsPath(staged)).catch(() => undefined)
+}
+
 const dayStamp = (now: number): string => new Date(now).toISOString().slice(0, 10)
 
 /**
@@ -281,6 +305,17 @@ export const trashItem = async (
     if (isBusyError(error)) throw new FolderSyncFileBusyError(`${basename(source)} is in use.`)
     throw error
   }
+  return target
+}
+
+/** Keep bytes that are about to be replaced (a pre-merge text, R3) in the trash. */
+export const keepCopyInTrash = async (trashDir: string, relPath: string, bytes: Uint8Array, now: number): Promise<string> => {
+  let target = confinedPath(join(trashDir, dayStamp(now)), relPath)
+  for (let n = 2; await lstatOrNull(target) !== null; n += 1) {
+    target = confinedPath(join(trashDir, dayStamp(now)), `${relPath} (${n})`)
+  }
+  await mkdir(fsPath(dirname(target)), { recursive: true })
+  await writeNewFile(target, bytes)
   return target
 }
 
