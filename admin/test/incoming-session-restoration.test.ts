@@ -27,14 +27,19 @@ const fixture = (consume: (path: string) => void | Promise<void> = () => undefin
     reopen: () => { ref.current = false }, followPeerSignIn: () => undefined,
   }
   const clearSession = async () => { clears += 1 }
+  const seeded: Array<{ key: readonly unknown[]; value: unknown; appliedBefore: number }> = []
+  const queryClient = { setQueryData: (key: readonly unknown[], value: unknown) => {
+    seeded.push({ key, value, appliedBefore: applied.length })
+    return value
+  } }
   const coordinator = createSessionMutationCoordinator({
     applySession: next => { applied.push(next) }, clearSession,
     isAmbientRefreshBlocked: gate.isBlocked,
     refresh: async () => { ambientCalls += 1; return null },
   })
   return {
-    host: { ambientRefreshGate: gate, clearSession, onConsumed: consume, sessionMutations: coordinator },
-    applied, get clears() { return clears }, get ambientCalls() { return ambientCalls },
+    host: { ambientRefreshGate: gate, clearSession, onConsumed: consume, queryClient, sessionMutations: coordinator },
+    applied, seeded, get clears() { return clears }, get ambientCalls() { return ambientCalls },
   }
 }
 
@@ -150,6 +155,38 @@ test('a throttled short tenant handoff still returns to its source for a fresh p
     assert.equal(assigned, `https://nessie.works${incoming.cleanPath}`)
     assert.equal(state.applied.length, 0)
   } finally {
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})
+
+test('a proof verified for this team answers the destination team read before the session applies', async t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {
+    location: { origin: 'https://acme.nessie.works', hostname: 'acme.nessie.works' },
+  } })
+  const { configureTeamPath } = await import('../src/lib/team-path')
+  configureTeamPath('/design', null)
+  try {
+    const tenantTeam = { externalOrgId: 'external-org', externalTeamId: 'design-team' }
+    for (const [answer, expected] of [
+      [{ ...payload, tenantTeam }, [{ key: ['tenant-host', 'acme.nessie.works', 'team', 'design'],
+        value: { team: tenantTeam }, appliedBefore: 0 }]],
+      [payload, []],
+      [{ ...payload, tenantTeam: { externalOrgId: 'external-org' } }, []],
+    ] as const) {
+      const state = fixture()
+      const restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'proof', cleanPath: '/design/channels' })
+      const mock = t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ data: answer }), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      }))
+      await restore.restore(state.host)
+      assert.deepEqual(state.seeded, expected)
+      assert.equal(state.applied.length, 1)
+      mock.mock.restore()
+    }
+  } finally {
+    configureTeamPath('/', null)
     if (previous) Object.defineProperty(globalThis, 'window', previous)
     else Reflect.deleteProperty(globalThis, 'window')
   }

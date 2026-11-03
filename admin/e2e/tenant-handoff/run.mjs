@@ -7,6 +7,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { runTeamSwitchFlow, TEAM_SWITCH_SCENARIOS } from './team-switch-flow.mjs'
 import { createAdminProxy } from './admin-proxy.mjs'
+import { DIRECT_HANDOFF_SCENARIOS, runDirectHandoffFlow } from './direct-handoff-flow.mjs'
 
 // Real admin, isolated HTTPS origins, source-only storage and two HttpOnly
 // API cookies. The API boundary answers synthetic fixtures; proof security
@@ -474,11 +475,13 @@ const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
     ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation',
-      'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled', 'organisation-root', ...TEAM_SWITCH_SCENARIOS]
+      'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled', 'organisation-root', ...TEAM_SWITCH_SCENARIOS,
+      ...DIRECT_HANDOFF_SCENARIOS]
   const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
   assert.ok(widths.length > 0 && widths.every((width) => [1280, 390].includes(width)), 'choose desktop or phone widths')
   for (const width of widths) for (const scenario of scenarios) {
     if (TEAM_SWITCH_SCENARIOS.includes(scenario)) await runTeamSwitchFlow(browser, scenario, width, SHOTS)
+    else if (DIRECT_HANDOFF_SCENARIOS.includes(scenario)) await runDirectHandoffFlow(browser, scenario, width, SHOTS)
     else await run(browser, scenario, width)
     console.log(`Tenant handoff: ${scenario} at ${width}px passed.`)
   }

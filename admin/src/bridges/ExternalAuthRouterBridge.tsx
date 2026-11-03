@@ -1,7 +1,7 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { WEB_EXTERNAL_AUTH_COMPLETION_PATH } from '../lib/external-auth-callback'
+import { hasWebExternalAuthCallback, WEB_EXTERNAL_AUTH_LANDING_PATH } from '../lib/external-auth-callback'
 import { useExternalAuthNavigation } from '../providers/external-auth-navigation'
 
 /**
@@ -24,7 +24,9 @@ export const ExternalAuthRouterBridge = () => {
   }, [externalAuth, navigate])
 
   useEffect(() => {
-    if (!externalAuth || location.pathname !== WEB_EXTERNAL_AUTH_COMPLETION_PATH) return
+    // The provider returns to /login, which completes the callback in place.
+    if (!externalAuth || location.pathname !== WEB_EXTERNAL_AUTH_LANDING_PATH
+      || !hasWebExternalAuthCallback(location.search)) return
     externalAuth.handleWebLocation(window.location.href, window.location.origin)
   }, [externalAuth, location.pathname, location.search])
 

@@ -1,5 +1,8 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
+import { TeamOpeningCard } from '../components/primitives/TeamOpeningCard'
+import { useTenantHost } from '../facades/team/tenant-host'
+import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
@@ -92,22 +95,16 @@ export const AdminShellLayout = () => {
   const { me, sessionState } = useAuthSession();
   const contentContext = useTeamContentContext();
   const location = useLocation();
+  const { data: host } = useTenantHost();
 
   if (sessionState === 'bootstrap') {
     return <Navigate to="/bootstrap" replace />;
   }
 
   if (sessionState === 'loading' || (sessionState === 'authenticated' && !contentContext.key)) {
-    return (
-      <main
-        className={[
-          'flex min-h-screen items-center justify-center bg-[color:var(--main)]',
-          'px-6 py-10 text-[color:var(--tx)]',
-        ].join(' ')}
-      >
-        <div className="admin-card w-full max-w-xl p-8">{t('loadingTeam')}</div>
-      </main>
-    );
+    // The one waiting surface (components/primitives/TeamOpeningCard.tsx).
+    const opening = openingTeamIdentity({ me, host });
+    return <TeamOpeningCard name={opening.name} imageUrl={opening.imageUrl} message={t('tenantPortal.openingTeam')} />;
   }
 
   if (sessionState !== 'authenticated' || !me) {

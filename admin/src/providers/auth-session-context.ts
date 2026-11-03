@@ -27,7 +27,8 @@ export type AuthSessionContextValue = {
   redeemLoginCode: (code: string, siteAgent?: { installationId: string; hostOrigin: string }) => Promise<void>
   /** Every account this device is signed into, the current one included. */
   listSignedInAccounts: () => Promise<SignedInAccount[]>
-  login: (input: LoginInput) => Promise<void>
+  /** Returns the applied payload, including any verified `tenantHandoff`. */
+  login: (input: LoginInput) => Promise<SessionPayload>
   /** Sign out of the current account; with others here, continue as the next. */
   logout: () => Promise<SignOutOutcome>
   me: MeResponse | null
@@ -61,7 +62,11 @@ export type AuthSessionContextValue = {
   /** Make another of this device's sign-ins current (its refresh-cookie slot). */
   switchAccount: (slot: string | null) => Promise<void>
   switchContext: (input: SwitchContextInput) => Promise<void>
-  switchUoaTeam: (input: SwitchUoaTeamInput) => Promise<void>
+  /**
+   * `browserHandoff` asks the server for the new team's address with a ready
+   * handoff (`tenantHandoff`); it is never sent from a native shell.
+   */
+  switchUoaTeam: (input: SwitchUoaTeamInput) => Promise<SessionPayload>
   token: string | null
 }
 

@@ -98,7 +98,7 @@ test('UOA team rows switch inside Nessie while Add Team keeps hosted sign-in', (
   const select = readFileSync(`${sourceRoot}/layouts/admin-shell/useTeamSelect.ts`, 'utf8')
   assert.match(
     select,
-    /switchUoaTeam\(\{\s*organizationId: team\.organizationId,\s*teamId: team\.teamId\s*\}\)/,
+    /switchUoaTeam\(\{\s*organizationId: team\.organizationId,\s*teamId: team\.teamId,\s*browserHandoff: true,?\s*\}\)/,
   )
   assert.match(
     switcher,
