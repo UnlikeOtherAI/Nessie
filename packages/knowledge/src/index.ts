@@ -322,7 +322,11 @@ export type {
 export { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 export { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 export { publishedPageProjection, knowledgeVersionCaption } from './published-page-projection.js'
-export { readableKnowledgePage, allKnowledgePageVersionsReadable } from './readable-page.js'
+export {
+  allKnowledgePageVersionsReadable,
+  readableKnowledgePage,
+  readableKnowledgePageFromVersions,
+} from './readable-page.js'
 export { readablePageTree } from './readable-page-tree.js'
 export { listNativePageSummaries } from './native-page-summaries.js'
 export type { ListPageSummariesInput } from './native-page-summaries.js'
