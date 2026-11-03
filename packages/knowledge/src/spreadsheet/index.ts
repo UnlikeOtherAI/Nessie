@@ -1,22 +1,19 @@
 import { ensureSpreadsheetFormulaTokenizer } from './formula-tokenizer.js'
-import { createPresenceBudget, type PresenceBudget } from './presence.js'
 import { createSpreadsheetModelCache, type SpreadsheetModelCache } from './model-cache.js'
 import type { SpreadsheetServiceDeps } from './deps.js'
 
 /**
  * The spreadsheet service, created **once per process** by the composition
- * root. The model cache and the presence budget are closure state of this
- * factory — module-scope mutable state is banned in `api/src` and `worker/src`
+ * root. The model cache is closure state of this factory (the presence budget
+ * belongs to `createKnowledgePresenceService` in `../collaboration/presence.ts`)
+ * — module-scope mutable state is banned in `api/src` and `worker/src`
  * (AGENTS.md), and a module-level cache would also make two service instances
  * in one test share a model and hide the cross-replica bug the cache test
  * exists to catch.
  */
 export const createSpreadsheetService = (
-  input: Omit<SpreadsheetServiceDeps, 'cache'> & {
-    cache?: SpreadsheetModelCache
-    presenceBudget?: PresenceBudget
-  },
-): SpreadsheetServiceDeps & { presenceBudget: PresenceBudget } => {
+  input: Omit<SpreadsheetServiceDeps, 'cache'> & { cache?: SpreadsheetModelCache },
+): SpreadsheetServiceDeps => {
   // Warm the formula tokenizer for this process. Sort and in-formula replace
   // both degrade *silently* without it — an unshifted reference, a refused
   // replacement — so it is started as early as anything can know the process
@@ -28,7 +25,6 @@ export const createSpreadsheetService = (
   return {
     ...input,
     cache: input.cache ?? createSpreadsheetModelCache(),
-    presenceBudget: input.presenceBudget ?? createPresenceBudget(),
   }
 }
 
@@ -107,6 +103,7 @@ export { createSpreadsheetPage, writeSpreadsheetHead, type CreateSpreadsheetPage
 export {
   nowOf,
   toAppliedBatch,
+  toCollabParticipant,
   toSpreadsheetActor,
   type SpreadsheetAuditWriter,
   type SpreadsheetEnqueueCompaction,
@@ -183,13 +180,6 @@ export {
   type CachedSpreadsheetModel,
   type SpreadsheetModelCache,
 } from './model-cache.js'
-export {
-  createPresenceBudget,
-  publishSpreadsheetPresence,
-  publishSpreadsheetPresenceLeave,
-  requestSpreadsheetPresence,
-  type PresenceBudget,
-} from './presence.js'
 export {
   bootstrapSpreadsheet,
   findInSpreadsheet,
