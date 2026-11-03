@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import type { LiveEntitlements } from '@nessie/runtime'
 import { ModelSubscriptionError, SUBSCRIPTION_ERROR_CODES } from './types.js'
 
 export type AgentFundingPin = {
@@ -10,10 +10,23 @@ export type AgentFundingPin = {
   model: string
 }
 
+/**
+ * The connection owner's live standing in the run's team. The caller proves it
+ * from the run's own captured sign-in: in a UOA organisation an identity-less
+ * read is always a denial, so this check cannot rebuild one itself.
+ */
+export type FundingOwnerAuthority = () => Promise<
+  | { status: 'allowed'; entitlements: Exclude<LiveEntitlements, { kind: 'denied' }> }
+  | { status: 'denied' | 'unavailable' }>
+
+export const FUNDING_OWNER_ACCESS_UNCONFIRMED =
+  'The personal plan owner’s access to this team could not be confirmed.'
+
 /** A grant names an agent, model and recipient scope; it never shares an account catalogue. */
 export const assertAgentModelFunding = async (
   prisma: PrismaClient,
-  input: { organizationId: string; subscriptionId: string; ownerUserId: string; pin: AgentFundingPin },
+  input: { organizationId: string; subscriptionId: string; ownerUserId: string; pin: AgentFundingPin
+    ownerAuthority: FundingOwnerAuthority },
 ): Promise<void> => {
   const refuse = () => new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.NOT_ACTIVE,
     'This agent’s personal model assignment changed or was revoked. Start a new run after choosing its model.')
@@ -39,10 +52,12 @@ export const assertAgentModelFunding = async (
     || agent.provider !== input.pin.provider
     || (agent.visibility === 'private' && agent.ownerUserId !== input.ownerUserId))) throw refuse()
 
-  const decision = await resolveLiveEntitlementDecision(prisma, {
-    organizationId: input.organizationId, userId: input.ownerUserId, allowStoredIdentity: true,
-  })
-  if (decision.status !== 'allowed') throw refuse()
+  const decision = await input.ownerAuthority()
+  if (decision.status !== 'allowed') {
+    throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.OWNER_INACTIVE, FUNDING_OWNER_ACCESS_UNCONFIRMED)
+  }
+  if (decision.entitlements.userId !== input.ownerUserId
+    || decision.entitlements.organizationId !== input.organizationId) throw refuse()
   const entitlement = decision.entitlements
   if (!agent.systemManaged && agent.teamId && entitlement.kind === 'uoa'
     && !['owner', 'admin'].includes(entitlement.organizationRole)
