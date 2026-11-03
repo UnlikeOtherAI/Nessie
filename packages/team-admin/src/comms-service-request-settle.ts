@@ -27,9 +27,6 @@ import { bindCommsRoomAgent, ensureCommsEndpointRoom, type CommsRoomEndpoint, ty
 
 type Tx = Prisma.TransactionClient
 
-export const COMMS_SERVICE_OPEN_STATUSES: readonly CommsServiceRequestStatus[] =
-  ['proposed', 'awaiting_approval', 'running']
-
 const title = (text: string): string => text.length <= CONVERSATION_TITLE_MAX_CHARS
   ? text : `${text.slice(0, CONVERSATION_TITLE_MAX_CHARS - 1).trimEnd()}…`
 

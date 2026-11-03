@@ -22,9 +22,9 @@ import { renderClientsServicePrompt } from './clients-service-prompt.js'
  * card does (`startedBy: 'approval'`). In one transaction, under the
  * conversation's locks, the request must still be waiting, its service at the
  * revision it pinned and not paused, the agent still on the channel, and the
- * person the run acts for still standing behind it — the saved grantor, who
- * must still manage the channel (losing that pauses the service), or the
- * approver. Then a thread of the request's own in the channel's activity room,
+ * person the run acts for still standing behind it — the saved grantor, whose
+ * grant must still stand (`prepareCommsServiceGrantAuthority`, pinned to the
+ * request's revision; losing it pauses the service), or the approver. Then a thread of the request's own in the channel's activity room,
  * a kickoff built from the service and the typed values, and one
  * `clients.service` run as the agent, for that person, holding only the
  * service's capability. A start that finds the request already moved on does
@@ -41,14 +41,14 @@ export const startClientsServiceRequest = async (
   deps: CommsSourceAuthorityDeps = {},
 ): Promise<ClientsServiceStartOutcome> => {
   const job = ClientsServiceStartJobSchema.parse(payload)
-  const request = await prisma.commsServiceRequest.findUnique({ where: { id: job.requestId },
-    include: { service: true } })
+  const request = await prisma.commsServiceRequest.findUnique({ where: { id: job.requestId } })
   const waiting = job.startedBy === 'grant' ? 'proposed' : 'awaiting_approval'
   if (request?.status !== waiting) return 'skipped'
   let grant: ((tx: Tx) => Promise<boolean>) | null = null
   if (job.startedBy === 'grant') {
     try {
-      grant = await prepareCommsServiceGrantAuthority(prisma, request.service, deps)
+      grant = await prepareCommsServiceGrantAuthority(prisma, { organizationId: request.organizationId,
+        serviceId: request.serviceId, revision: request.serviceRevision }, deps)
     } catch (error) {
       if (error instanceof CommsSourceAuthorityError && error.status === 'unavailable') {
         throw new QueueRetryAfterError('Customer service authority is temporarily unavailable', 60_000)
