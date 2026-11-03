@@ -42,7 +42,7 @@ const rows = [
   { id: GHOST_ID, externalTeamId: 'team_ghost' },
 ].map((row, index) => ({
   ...row, name: null, externalOrgId, projectId: '00000000-0000-4000-8000-000000000002',
-  callProvider: 'none', organizationWide: false, createdAt: new Date(index * 1000), members: [], projects: [],
+  callProvider: 'jitsi', organizationWide: false, createdAt: new Date(index * 1000), members: [], projects: [],
 }))
 
 const prisma = {
