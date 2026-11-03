@@ -119,7 +119,7 @@ export const clinics: Industry = {
       'Staff see every booking the agent made, in the diary and in the channel.',
     ],
   },
-  suite: ['phone', 'support', 'crm', 'translation', 'employees'],
+  suite: ['phone', 'support', 'browser', 'crm', 'translation', 'employees'],
 }
 
 export const accountants: Industry = {
@@ -218,7 +218,7 @@ export const accountants: Industry = {
       'Clients can always reach their accountant, not just the agent.',
     ],
   },
-  suite: ['mailboxes', 'documents', 'crm', 'support', 'employees'],
+  suite: ['mailboxes', 'documents', 'browser', 'crm', 'support', 'employees'],
 }
 
 export const recruiters: Industry = {
@@ -317,7 +317,7 @@ export const recruiters: Industry = {
       'Candidates and clients can always reach the consultant, not only the agent.',
     ],
   },
-  suite: ['research', 'crm', 'phone', 'mailboxes', 'documents'],
+  suite: ['research', 'browser', 'crm', 'phone', 'mailboxes', 'documents'],
 }
 
 export const charities: Industry = {
@@ -412,5 +412,5 @@ export const charities: Industry = {
       'Volunteers and donors can always reach a person.',
     ],
   },
-  suite: ['research', 'documents', 'newsletter', 'crm', 'phone'],
+  suite: ['research', 'browser', 'documents', 'newsletter', 'crm', 'phone'],
 }

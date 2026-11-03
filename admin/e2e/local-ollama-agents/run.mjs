@@ -208,6 +208,10 @@ try {
   await surfaces.getByText('Local model needs choosing again', { exact: true }).first().waitFor({ state: 'attached' })
   await page.getByTestId('agent-list').getByText('Local model needs choosing again').first().waitFor()
   await page.getByTestId('agent-list').getByText('ChatGPT needs choosing again').first().waitFor()
+  // A built-in's local model is the reader's own choice: its row offers Repair, straight to Settings → Model.
+  const paRow = page.getByTestId('agent-list').locator('p', { hasText: 'Private PA choice' })
+  assert.equal(await paRow.getByRole('link', { name: 'Repair', exact: true }).getAttribute('href'),
+    '/admin/agents/00000000-0000-4000-8000-0000000000a4?tab=settings')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-needs-choosing-again.png') })
   await surfaces.getByRole('button', { name: 'Set model short-lived', exact: true }).click()
   await assertMarkers('online')

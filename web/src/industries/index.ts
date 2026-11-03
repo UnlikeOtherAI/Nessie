@@ -48,4 +48,5 @@ export const suite: Record<SuiteKey, { label: string; href: string }> = {
   translation: { label: 'Every language', href: '/crm#translation' },
   documents: { label: 'Your documents', href: '/crm#support' },
   employees: { label: 'Digital employees in your own software', href: '/employees' },
+  browser: { label: 'Agents with browsers', href: '/browsers' },
 }
