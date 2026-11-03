@@ -99,6 +99,9 @@ export const CollabPresenceEventSchema = CollabPresenceFrameSchema.extend({
 export const CollabPresenceLeaveSchema = z.object({
   resourceId: z.string().uuid(),
   clientId: z.string().min(1).max(COLLAB_PRESENCE_LIMITS.maxClientIdChars),
+  // Stamped by the server from the leaver; receivers drop only that
+  // participant's client (collaboration-presence.md → Authorisation).
+  participantKey: z.string().min(1).max(80),
 })
 
 export const CollabPresenceRequestSchema = z.object({

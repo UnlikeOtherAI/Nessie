@@ -255,7 +255,9 @@ dbTest('presence leave is published, and needs the clientId that is leaving', as
       fixture.published.map((event) => event.event),
       ['collab.presence.leave'],
     )
-    assert.deepEqual(fixture.published[0]?.data, { resourceId: pageId, clientId: 'pane-7' })
+    assert.deepEqual(fixture.published[0]?.data, {
+      resourceId: pageId, clientId: 'pane-7', participantKey: `user:${fixture.ids.owner}`,
+    })
   } finally {
     await fixture.teardown()
   }

@@ -221,3 +221,27 @@ dbTest('the snapshot is whoever re-announces, and empty after they leave', async
     await fixture.teardown()
   }
 })
+
+dbTest('nobody can take another person off the page with their client id', async () => {
+  const fixture = await seedSpreadsheetRoutes('collab-forged-leave')
+  try {
+    const pageId = await createPage(fixture)
+    // Every reader of the lane sees the member's client id. Another reader
+    // sends a leave and a frame under it inside the same window.
+    const stop = answerRequests(fixture, pageId, async () => {
+      await post(fixture, 'member', pageId, { ...frame(pageId, 'member-pane'), reason: 'reannounce' })
+      await fixture.request('owner', { method: 'DELETE', url: `/api/knowledge-base/pages/${pageId}/presence?clientId=member-pane` })
+      await post(fixture, 'owner', pageId, { ...frame(pageId, 'member-pane'), reason: 'reannounce' })
+    })
+    const snapshot = await snapshotOf(fixture, 'member', pageId)
+    stop()
+    const who = snapshot.participants.map((event) => [event.clientId, event.participant.id]).sort()
+    assert.deepEqual(who, [['member-pane', fixture.ids.member], ['member-pane', fixture.ids.owner]].sort(),
+      'the member is still there, and the owner is only ever themself')
+    const leave = fixture.published.find((entry) => entry.event === 'collab.presence.leave')
+    assert.deepEqual(leave?.data, { resourceId: pageId, clientId: 'member-pane', participantKey: `user:${fixture.ids.owner}` },
+      'the server stamps whose leave it is')
+  } finally {
+    await fixture.teardown()
+  }
+})

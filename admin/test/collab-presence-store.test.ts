@@ -66,9 +66,23 @@ test('a peer expires after the contract window and a leave removes one at once',
   assert.equal(store.expire(), true, 'the older one aged out')
   assert.deepEqual(store.list().map((peer) => peer.event.clientId), ['b'])
 
-  assert.equal(store.leave('b'), true)
+  assert.equal(store.leave('b', `user:${SAM}`), true)
   assert.deepEqual(store.list(), [], 'a leave does not wait out the window')
-  assert.equal(store.leave('b'), false, 'and a second one changes nothing')
+  assert.equal(store.leave('b', `user:${SAM}`), false, 'and a second one changes nothing')
+})
+
+test('nobody can replace or remove somebody else\'s client by sending its id', () => {
+  const store = createPresenceStore({ selfClientId: 'me' })
+  store.receive(event({ clientId: 'a' }))
+  assert.equal(store.leave('a', `user:${SAM}`), false, 'Sam cannot take Dana off the page')
+  store.receive(event({ clientId: 'a', id: SAM, name: 'Sam' }))
+  assert.deepEqual(
+    store.list().map((peer) => [peer.event.clientId, peer.event.participant.id]).sort(),
+    [['a', DANA], ['a', SAM]].sort(),
+    'a frame under her client id is Sam, beside her, never in her place',
+  )
+  assert.equal(store.leave('a', null), true, 'an old replica\'s leave names nobody and removes the client')
+  assert.deepEqual(store.list(), [])
 })
 
 test('this pane never draws its own client as a peer', () => {
@@ -175,7 +189,7 @@ test('an old replica\'s sheet.presence reads as a cells location with its draft'
 
   assert.deepEqual(
     adaptLaneEvent({ event: 'sheet.presence.leave', data: { pageId: PAGE, clientId: 'old-pane' } }),
-    { kind: 'leave', clientId: 'old-pane' },
+    { kind: 'leave', clientId: 'old-pane', participantKey: null },
   )
   assert.deepEqual(
     adaptLaneEvent({ event: 'sheet.presence.request', data: { pageId: PAGE } }),
@@ -189,8 +203,10 @@ test('the new spelling names who asked, and ops are not presence', () => {
     { kind: 'request', fromClientId: 'joiner' },
   )
   assert.deepEqual(
-    adaptLaneEvent({ event: 'collab.presence.leave', data: { resourceId: PAGE, clientId: 'gone' } }),
-    { kind: 'leave', clientId: 'gone' },
+    adaptLaneEvent({
+      event: 'collab.presence.leave', data: { resourceId: PAGE, clientId: 'gone', participantKey: `user:${DANA}` },
+    }),
+    { kind: 'leave', clientId: 'gone', participantKey: `user:${DANA}` },
   )
   assert.equal(adaptLaneEvent({ event: 'sheet.closed', data: { pageId: PAGE, reason: 'archived' } }), null)
 })

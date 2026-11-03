@@ -210,7 +210,7 @@ export const useCollaborationPresence = (input: CollaborationPresenceInput): Col
         if (storeRef.current.receive(signal.event)) publish()
         break
       case 'leave':
-        if (storeRef.current.leave(signal.clientId)) publish()
+        if (storeRef.current.leave(signal.clientId, signal.participantKey)) publish()
         break
       case 'request':
         if (signal.fromClientId === clientId) return

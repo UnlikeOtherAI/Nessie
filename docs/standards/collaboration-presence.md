@@ -73,6 +73,16 @@ file — streamed and agent-composed documents save that way, and
   the authenticated actor (the person-display resolver; `presenceColorFor` for
   a person, the avatar background for an agent), never from the frame. A frame
   may only describe the page and surface its route opened.
+- **A client is its participant's.** Every reader sees every client id on
+  the lane, so receivers and the collector key a client by participant *and*
+  id, and a `collab.presence.leave` carries the leaver's `participantKey`,
+  stamped from the session (the `DELETE`, the socket close, the run's
+  registry). A leave or a frame under somebody else's id never removes or
+  replaces them; only the one-release `sheet.presence.leave` names nobody.
+- **Only a pane in the document is somewhere.** A navigation stage can keep a
+  retained copy of a page rendering into a detached container
+  (`navigation/NestedStage.tsx`); `useDocumentAnchor` reports no location for
+  a body that is not connected, so the copy never announces a second client.
 - **No leak through metadata.** A frame carries the `resourceId` and an anchor,
   never a title. A section anchor's heading text is the page's own content,
   shown only through the gate that shows the body.

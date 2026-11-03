@@ -8,6 +8,7 @@ import {
 import {
   COLLAB_PRESENCE_LIMITS,
   fallbackAgentBackgroundColor,
+  participantKey,
   type CollabDetail,
   type CollabLocation,
   type CollabParticipant,
@@ -144,7 +145,11 @@ export const createAgentPresencePublisher = (
   const service = createKnowledgePresenceService(presencePublishFor(context))
   const now = options.now ?? (() => new Date())
   const heartbeatMs = options.heartbeatMs ?? COLLAB_PRESENCE_LIMITS.heartbeatMs
-  const entry = { organizationId, resourceId: options.resourceId, clientId }
+  // The leave names the agent, so receivers drop only this run's own client.
+  const entry = {
+    organizationId, resourceId: options.resourceId, clientId,
+    participantKey: participantKey({ type: 'agent', id: context.agentId }),
+  }
   let participant: Promise<CollabParticipant> | null = null
   let last: { location: CollabLocation; detail?: CollabDetail } | null = null
 
