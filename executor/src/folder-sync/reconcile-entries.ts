@@ -482,7 +482,9 @@ export class EntryPlanner {
       && (local.contentHash === copyPage.head?.contentHash || local.contentHash === open.copyHash)
     this.plan.setState(entry, preserved ? 'preserved' : 'conflict', detail)
     if (preserved) {
-      if (R.contentChanged && this.ctx.claim(page, cur) !== 'wait') {
+      // The copy holds these bytes now: the canonical path goes back to Nessie's
+      // head (R2), or Keep Nessie's would later send them as the canonical page's.
+      if ((R.contentChanged || local.contentHash !== page.head?.contentHash) && this.ctx.claim(page, cur) !== 'wait') {
         this.plan.add(PHASE.materialize, {
           type: 'download',
           pageId: entry.pageId,
