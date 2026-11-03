@@ -88,8 +88,8 @@ const submissionChannel = async (
   const channels = await prisma.commsEndpoint.findMany({
     where: { organizationId: scope.organizationId, provider: 'whatsapp', status: 'active', teamId: scope.teamId,
       ...(endpointId ? { id: endpointId } : {}) },
-    select: { externalAccountId: true, grants: { where: { role: 'manager', userId: scope.userId }, select: { id: true } },
-      id: true },
+    select: { externalAccountId: true, id: true,
+      grants: { where: { role: 'manager', userId: scope.userId }, select: { id: true } } },
   })
   if (channels.length === 0) {
     throw new OutreachError('OUTREACH_SENDER_UNAVAILABLE', 'The team has no WhatsApp channel to submit through')
