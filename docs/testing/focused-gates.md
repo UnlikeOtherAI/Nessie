@@ -471,6 +471,48 @@ Run Stop/Pause cancel dispatched executor commands through signed control checks
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
 
+## Folder sync
+
+`pnpm exec turbo run test:folder-sync --filter=@nessie/executor
+--filter=@nessie/knowledge --filter=@nessie/executor-manage --concurrency=2`
+with an exclusive migrated `DATABASE_URL` and `TZ=UTC` exported. Unset, the
+Postgres suites skip and the run is green with no database coverage. The
+contract is [the folder sync standard](../standards/folder-sync.md).
+
+- `@nessie/executor` (no database): path mapping, ignore rules, reconciler and
+  its properties, merge, brake, index store, local filesystem (real temp
+  folders; Windows-only cases skip elsewhere with the reason), engine, daemon
+  wiring, CLI, the conflict matrix (`folder-sync-matrix*.test.ts`, one named
+  test per C1–C36, A1 and R1–R7) and the simulator in four shards
+  (`folder-sync-sim*.test.ts`), which replays every seed in
+  `test/support/folder-sync-sim/known-seeds.json` too.
+- `@nessie/knowledge`: the change journal — one row per writer in its own
+  transaction, none on rollback, per-space commit order under concurrent
+  writers, prune and floor.
+- `@nessie/executor-manage`: admission, snapshot and changes, writes
+  (including a real two-writer race), uploads, reports and the retention
+  sweeps, against Postgres.
+
+Simulator switches, passed through Turbo: `SEED=<n>` replays one seed (use
+one shard file), `SIM_STEPS` and `SIM_RUNS` (defaults 12 and 8 per shard;
+`SIM_LONG=1` makes them 40 and 60), `SIM_START=<n|random>` explores from
+another seed, and `SIM_KEEP=1` keeps a failing run's temp folders. A failure
+prints its seed and step count. A direct replay:
+
+```sh
+cd executor
+SEED=1234 SIM_STEPS=12 node --test --import tsx test/folder-sync-sim.test.ts
+```
+
+Related checks outside the gate: `@nessie/knowledge` `test:sync-projection`
+(document ⇄ Markdown fidelity and rendition hashes), `@nessie/runtime`
+`test/file-service-multipart.test.ts` and `@nessie/api`
+`test/executor-daemon-sync-routes.test.ts` run in those packages' ordinary
+`test`. The console's Sync tab is checked locally and headless with
+`node executor/tray-windows/test/renderer-harness.mjs --sync-only`. The admin
+`test:e2e:folder-sync` headless journey is added by the admin Sync tab change.
+Real-data acceptance is [the folder sync runbook](folder-sync-verification.md).
+
 ## Agents, conversations and boards
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
