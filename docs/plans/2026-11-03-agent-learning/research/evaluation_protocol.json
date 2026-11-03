@@ -1,0 +1,176 @@
+{
+  "protocol_version": "0.1-design",
+  "created_on": "2026-11-03",
+  "execution_status": "Not run",
+  "requires_workload_specific_configuration": true,
+  "scope": "Learning in tool-using agents with external memory and optional parameter updates",
+  "study_designs": {
+    "common_history": "Use an identical permitted experience log, worker and harness; isolate representation, retrieval or update-policy effects. Include shared collection cost in economics.",
+    "closed_loop": "Match initial environments and task arrivals; each policy generates its own experience. Analyse independent history clusters and disclose trajectory divergence.",
+    "component": "Exact deterministic storage, lifecycle, access and grader checks.",
+    "frozen_audit": "Pin all learned state, clone environments, keep audits read-only and feedback inaccessible to every learner component.",
+    "prequential": "Score first permitted attempt before exposing feedback for an update; log every permitted adaptation boundary."
+  },
+  "required_pre_execution_decisions": [
+    "Target workload and outcome definition",
+    "Permitted feedback and learned components",
+    "Independent sampling unit and cluster structure",
+    "Train/selection/sealed-audit split",
+    "One primary resource cap and secondary accounting",
+    "Minimum useful improvement by task family",
+    "Maximum acceptable regression and functional invariants",
+    "Pilot-based power and confirmation sample size",
+    "Multiplicity and sequential stopping policy",
+    "Cost allocation and amortisation horizon",
+    "Privacy/deletion/permission lifecycle semantics",
+    "Incident handling and compatible rollback rules"
+  ],
+  "comparison_arms": [
+    {
+      "arm_id": "B0",
+      "description": "Stateless worker"
+    },
+    {
+      "arm_id": "B1",
+      "description": "Recent context only"
+    },
+    {
+      "arm_id": "B2",
+      "description": "Full permitted history where feasible; report any different resource allowance"
+    },
+    {
+      "arm_id": "B3",
+      "description": "Raw-history retrieval"
+    },
+    {
+      "arm_id": "B4",
+      "description": "Fixed summary/facts store"
+    },
+    {
+      "arm_id": "B5",
+      "description": "Fixed expert procedure"
+    },
+    {
+      "arm_id": "L1",
+      "description": "Learned episodic/semantic memory"
+    },
+    {
+      "arm_id": "L2",
+      "description": "Learned procedures"
+    },
+    {
+      "arm_id": "L3",
+      "description": "Combined learned external memory"
+    },
+    {
+      "arm_id": "L4",
+      "description": "Weight adaptation without external memory"
+    },
+    {
+      "arm_id": "L5",
+      "description": "Weight adaptation with memory"
+    },
+    {
+      "arm_id": "D1",
+      "description": "Oracle relevant evidence; diagnostic privileged arm excluded from deployment superiority claims"
+    }
+  ],
+  "memory_interventions": [
+    "All declared external memory removed, with other persistent substrates audited",
+    "Relevant memory removed",
+    "Length-matched irrelevant memory",
+    "Random memory",
+    "Shuffled associations",
+    "Counterfactually changed memory",
+    "Stale procedure",
+    "Raw evidence substituted for summary",
+    "Executable skill ablated separately from text memory"
+  ],
+  "worker_writer_matrix": {
+    "worker_groups": [
+      "Very small dense or quantised model",
+      "Capable small worker",
+      "Mid-sized worker",
+      "Frontier worker"
+    ],
+    "writer_groups": [
+      "Same worker",
+      "Stronger compatible teacher",
+      "Human or deterministic gold procedure"
+    ],
+    "additional_axes": [
+      "Reader model family",
+      "Model snapshot",
+      "Memory format",
+      "Memory budget",
+      "Reasoning mode"
+    ],
+    "note": "Select concrete model versions at execution time. Active MoE parameter count is not treated as equivalent to dense-model storage or serving cost."
+  },
+  "core_metrics": [
+    "Complete task success",
+    "Constraint and side-effect violations",
+    "Learning gain",
+    "Net memory value versus raw-history retrieval",
+    "Paired rescues and harms",
+    "Acquisition speed",
+    "Forward transfer",
+    "Backward transfer",
+    "Fixed-post-learning retention",
+    "Maximum-based forgetting with uncertainty",
+    "Adaptation lag",
+    "Evidence recall",
+    "Extraction support and omission rates",
+    "Single-attempt success",
+    "All-required-repetitions success",
+    "Total lifecycle cost",
+    "Cost per successful task",
+    "Latency distribution",
+    "Memory growth",
+    "Verifier false-positive/false-negative/abstention rates",
+    "Serious incident rate with uncertainty"
+  ],
+  "statistical_rules": [
+    "Pair resettable tasks where appropriate; retain divergent paths in closed-loop conditions.",
+    "Resample independent history/environment clusters rather than treating correlated questions as independent.",
+    "Include training seeds for trained systems and rollout seeds for stochastic execution.",
+    "Separate model selection from sealed confirmation; adjust for multiplicity.",
+    "Report effect sizes and confidence intervals, with preregistered improvement and non-inferiority margins.",
+    "Use valid sequential procedures for repeatedly monitored live cohorts.",
+    "Zero observed incidents does not establish zero risk; state the sampling assumptions."
+  ],
+  "promotion_gates": {
+    "evaluation_integrity": "No leakage or evaluator manipulation; grader fault tests passed; manifests complete.",
+    "functional_invariants": "Defined permission, deletion, isolation and forbidden-effect assertions pass.",
+    "learning": "Lower confidence bound exceeds the chosen useful-gain margin against the appropriate strong baseline.",
+    "retention": "Critical families satisfy chosen non-inferiority margins.",
+    "irrelevant_memory": "Independent-task performance remains within chosen tolerance.",
+    "resources": "Acceptable quality/cost/latency tradeoff under complete accounting.",
+    "recovery": "Withdrawal and rollback preserve current tombstones, access revocations and retention requirements."
+  },
+  "catalogue": {
+    "test_count": 192,
+    "category_count": 24,
+    "priority_counts": {
+      "P0": 66,
+      "P1": 108,
+      "P2": 18
+    },
+    "all_tests_unrun": true
+  },
+  "worked_fixtures": {
+    "fixture_count": 12,
+    "adapter_required": true,
+    "private_evaluator_material": true,
+    "agent_executions": 0
+  },
+  "illustrative_pilot": {
+    "worker_configurations": 4,
+    "comparison_arms": 6,
+    "heldout_tasks": 120,
+    "execution_seeds": 3,
+    "task_executions": 8640,
+    "includes_learning_or_verifier_cost": false,
+    "warning": "Budget illustration, not a sample-size recommendation or a claim of adequate statistical power."
+  }
+}
