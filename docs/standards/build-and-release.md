@@ -94,13 +94,13 @@ measures it), before and after this change on the same tree:
 
 | JavaScript a fresh `/login` loads | Before | After |
 | --- | --- | --- |
-| Entry `index-*.js` | 10,463.80 kB (gzip 3,172.97 kB) | 2,655.38 kB (gzip 793.70 kB) |
+| Entry `index-*.js` | 10,463.80 kB (gzip 3,172.97 kB) | 2,655.39 kB (gzip 793.70 kB) |
 | `vendor` | — | 1,232.70 kB (gzip 373.52 kB) |
 | `vendor-react` | — | 385.40 kB (gzip 123.03 kB) |
 | `locale-fallbacks` | — | 118.36 kB (gzip 37.16 kB) |
 | One language catalogue | in the entry (all seven) | 667–942 kB (gzip 209–284 kB) |
-| **Total, en-GB reader** | **10,463.80 kB (gzip 3,172.97 kB)** | **5,059.20 kB (gzip 1,536.18 kB)** |
-| **Total, French reader (largest)** | **10,463.80 kB (gzip 3,172.97 kB)** | **5,333.93 kB (gzip 1,605.07 kB)** |
+| **Total, en-GB reader** | **10,463.80 kB (gzip 3,172.97 kB)** | **5,059.21 kB (gzip 1,536.18 kB)** |
+| **Total, French reader (largest)** | **10,463.80 kB (gzip 3,172.97 kB)** | **5,333.94 kB (gzip 1,605.07 kB)** |
 
 Per-language catalogue chunks: en-GB 667.36 kB (gzip 208.77), en-US 798.97
 (248.87), cs 892.30 (283.99), it 895.07 (268.32), es 900.44 (270.28), de

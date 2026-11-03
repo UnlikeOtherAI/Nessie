@@ -97,6 +97,10 @@ export const initializeLocalization = async (): Promise<unknown> => {
     // `en-GB` is a catalogue of its own; never also ask for a bare `en`.
     load: 'currentOnly',
     fallbackLng: false,
+    // Start loading inside `init` rather than on the next tick. A
+    // `cloneInstance` inherits this, so a clone over already-loaded languages
+    // is ready as soon as it is made, as it was when every catalogue was inline.
+    initAsync: false,
     defaultNS: 'accountMenu',
     ns: [...translationNamespaces],
     interpolation: { escapeValue: false },
