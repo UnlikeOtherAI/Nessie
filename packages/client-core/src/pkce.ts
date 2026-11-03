@@ -83,6 +83,13 @@ export type PendingExternalAuth = {
   returnPath?: string
   state: string
   ssoIntent?: string
+  /**
+   * Where a *completed* flow lands, overriding the default arrival. Held to
+   * the same in-app-path rules as `returnPath`, and carried for the one caller
+   * that needs it: founding an organisation sends the person to the
+   * billing-region prompt rather than to the home every team has.
+   */
+  successPath?: string
   targetTeam?: PendingExternalAuthTarget
   /** Existing account reference at launch; never a credential or profile copy. */
   sourceUserId?: string
@@ -128,6 +135,8 @@ export type BeginExternalAuthInput = {
   replacePendingState?: string
   storage: PkceStorage
   ssoIntent?: string
+  // Where a completed flow lands, when the default arrival is not the right one.
+  successPath?: string
   targetTeam?: PendingExternalAuthTarget
   sourceUserId?: string
   organizationId?: string
@@ -166,6 +175,7 @@ export const beginExternalAuth = async ({
   replacePendingState,
   storage,
   ssoIntent,
+  successPath,
   targetTeam,
   sourceUserId,
   organizationId,
@@ -182,6 +192,7 @@ export const beginExternalAuth = async ({
   }
   const sanitizedTheme = !ssoIntent && theme !== undefined && isBoundedId(theme) ? theme : undefined
   const sanitizedReturnPath = sanitizeReturnPath(returnPath)
+  const sanitizedSuccessPath = sanitizeReturnPath(successPath)
   if (organizationId !== undefined && !/^[A-Za-z0-9_-]{1,256}$/.test(organizationId)) {
     throw new Error('The sign-in organization must be a bounded identifier.')
   }
@@ -225,6 +236,7 @@ export const beginExternalAuth = async ({
       ...(sanitizedReturnPath ? { returnPath: sanitizedReturnPath } : {}),
       state,
       ...(ssoIntent ? { ssoIntent } : {}),
+      ...(sanitizedSuccessPath ? { successPath: sanitizedSuccessPath } : {}),
       ...(targetTeam ? { targetTeam } : {}),
       ...(sourceUserId ? { sourceUserId } : {}),
       ...(organizationId ? { organizationId } : {}),
