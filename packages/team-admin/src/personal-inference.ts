@@ -1,4 +1,5 @@
 export { resolveExecutorPersonalPrincipal, prepareExecutorPersonalPrincipal, consumeExecutorPersonalPrincipal,
+  personalChatgptDeploymentAvailable,
   type ExecutorPersonalPrincipalInput, type PreparedExecutorPersonalPrincipal, type PersonalInferenceAuthorityDeps } from './executor-personal-principal.js'
 export {
   resolvePersonalInferenceHostPrincipal, preparePersonalInferenceHostPrincipal, consumePersonalInferenceHostPrincipal,

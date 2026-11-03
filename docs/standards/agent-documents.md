@@ -102,8 +102,12 @@ that exact missing-Markdown error, only when the run has no start, executor,
 admitted core, Stop request or live starter. It locks and rechecks the run,
 preserves the original dead job and typed request, and uses a deterministic
 recovery key. Archived/deleted mapped pages and deleted homes, including a
-child’s parent source, leave the recovery key unused until human repair. Normal admission revalidates the original author's current
-authority; the sweep grants none. It does not retry work with possible effects.
+child’s parent source, leave the recovery key unused until human repair. Readmission
+validates the retained authority without capturing missing historical proof and
+uses the conversation project for execution routing. It preserves the original
+cap and immutable billing origin, skips an invalid source without consuming its
+key or aborting other candidates, and propagates database faults. Normal admission
+revalidates the original author's current authority; the sweep grants none. It does not retry work with possible effects.
 
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. On that tab the

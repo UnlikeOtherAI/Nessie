@@ -187,6 +187,8 @@ export const LocalInferenceHostSchema = z.object({
 export type LocalInferenceHost = z.infer<typeof LocalInferenceHostSchema>
 
 export const LocalInferenceHostListSchema = z.object({
+  /** Whether this deployment can connect personal ChatGPT plans at all (never on hosted Nessie). */
+  chatgptAvailable: z.boolean(),
   hosts: z.array(LocalInferenceHostSchema),
   meta: PaginationMetaSchema,
 })

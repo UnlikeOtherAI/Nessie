@@ -479,6 +479,7 @@
     },
     "chatgpt": {
       "setup": "Melden Sie sich lokal auf einem unterstützten verbundenen Computer bei ChatGPT an und wählen Sie es dann für Ihre privaten Agenten.",
+      "unavailableHere": "ChatGPT-Abos lassen sich mit diesem Nessie-Dienst nicht verbinden. Agenten nutzen hier die KI-Modelle des Teams oder Ihre anderen KI-Abos.",
       "terminationUncertain": "Die vorherige Anfrage läuft möglicherweise noch bei OpenAI. Prüfen Sie sie auf diesem Computer, bevor Sie fortfahren.",
       "actionFailed": "Ihre ChatGPT-Verbindung konnte nicht geändert werden. Versuchen Sie es erneut.",
       "loadFailed": "Ihre ChatGPT-Computer konnten nicht geladen werden.",

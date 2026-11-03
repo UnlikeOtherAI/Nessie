@@ -293,7 +293,14 @@ cannot inherit it. Inline helpers keep the original saved agent identity.
 
 Admission pins subscription, credential epoch, model and grant version on the
 run; continuations and restarts inherit those pins. Dispatch rechecks the grant and supplier's
-live membership before credential resolution and again afterwards. Replacing,
+live membership before credential resolution and again afterwards. The supplier's
+standing is proven only by the run's own captured sign-in — the requester's, or the
+configured authorizer's — through the worker's human-authority admission
+(`fundingOwnerAuthority`); `assertAgentModelFunding` never rebuilds a UOA read
+itself, because an identity-less read in a UOA organisation is always a denial.
+In a UOA organisation a run somebody other than the supplier started therefore
+cannot spend the supplier's plan; its notice says so instead of asking for a
+reconnect, and a UOA outage retries the run rather than refusing it. Replacing,
 revoking or relinking a selection stops an existing run rather than changing its
 purse or falling back to Ledger. Billing names the actual connection owner.
 The ordinary model picker also records the acting person as supplier for a
