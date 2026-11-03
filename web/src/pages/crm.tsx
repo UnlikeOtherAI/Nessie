@@ -96,10 +96,11 @@ export const CrmPage = () => (
 
     <h2 id="social">Social media, through a browser</h2>
     <p>
-      Agents have browsers — in the cloud, or on a computer of yours. Lend one to the marketing agent and it
-      signs in to your Facebook, Instagram or TikTok account and works there as you would: it publishes the
-      posts you approved, replies to comments and messages in your voice, and reports back. Teach it once.
-      If you do not like something, say so, and it does not happen again.
+      Agents have <Link to="/browsers">browsers</Link> — in the cloud, or on a computer of yours. Sign the
+      company&rsquo;s Facebook, Instagram or TikTok account into the team&rsquo;s browser once, give the
+      marketing agent browser access, and it works there as you would: it publishes the posts you approved,
+      replies to comments and messages in your voice, and reports back. Teach it once. If you do not like
+      something, say so, and it does not happen again.
     </p>
     <div className="n-prose-demo">
       <Demo

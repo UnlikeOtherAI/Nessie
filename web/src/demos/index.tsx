@@ -10,6 +10,7 @@ import {
   type StockCopy,
   type WatchCopy,
 } from './operations'
+import { BrowserDemo, type BrowserCopy } from './browser'
 import {
   ApprovalDemo,
   ChannelDemo,
@@ -27,7 +28,7 @@ import {
 
 // One small animated replay, chosen and worded by the page that shows it. The
 // homepage's "Not bots. Real teammates." cards and every industry page's
-// "What it does next" cards are the same eleven mechanisms with different
+// "What it does next" cards are the same twelve mechanisms with different
 // words — never a second implementation of a replay.
 
 export type DemoSpec =
@@ -42,6 +43,7 @@ export type DemoSpec =
   | BroadcastCopy
   | BookingCopy
   | SocialCopy
+  | BrowserCopy
 
 export function Demo({ spec, index }: { spec: DemoSpec; index: number }) {
   const delay = index * 450
@@ -57,5 +59,6 @@ export function Demo({ spec, index }: { spec: DemoSpec; index: number }) {
     case 'broadcast': return <BroadcastDemo copy={spec} delay={delay} />
     case 'booking': return <BookingDemo copy={spec} delay={delay} />
     case 'social': return <SocialDemo copy={spec} delay={delay} />
+    case 'browser': return <BrowserDemo copy={spec} delay={delay} />
   }
 }
