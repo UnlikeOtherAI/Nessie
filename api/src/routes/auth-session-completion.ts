@@ -3,7 +3,9 @@ import { MeResponseSchema, UserPreferencesSchema } from '@nessie/schemas'
 
 import type { SessionTokenClaims } from '../auth/session.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { clearRefreshCookie, setRefreshCookie, type RefreshCookieSlot } from '../lib/refresh-cookie.js'
+import { clearRefreshCookie, readAccountSlot, setRefreshCookie, type RefreshCookieSlot } from '../lib/refresh-cookie.js'
+import type { BrowserSessionBinding } from '../services/browser-session-proof.js'
+import type { HandoffTeam } from '../services/tenant-session-handoff.js'
 import { buildMeResponse } from '../services/auth.js'
 import { rememberEnteredOrganizationWideTeam } from '../services/auth-session-registry.js'
 import { resolveEnteredOrganizationWideTeam } from '../services/organization-wide-session.js'
@@ -34,6 +36,10 @@ export const completeConsumedAuthSession = async (
     presentedRawToken: string
     userAgent?: string | null
     authorizeUoaRequest?: typeof authorizeUoaRequest
+    /** The team a redeemed handoff or landing entry was verified for, answered as `tenantTeam`. */
+    tenantTeam?: HandoffTeam
+    /** Answers `tenantHandoff` with a proof for exactly the session this completion issues. */
+    tenantHandoff?: (session: BrowserSessionBinding) => Promise<{ url: string } | null>
   },
 ): Promise<unknown> => {
   const {
@@ -156,11 +162,20 @@ export const completeConsumedAuthSession = async (
       me.user.preferences = { ...(me.user.preferences ?? {}), language: locale.data }
     }
   }
+  const tenantHandoff = input.tenantHandoff && !input.frameSession
+    ? await input.tenantHandoff({
+        accountSlot: input.accountSlot !== undefined ? input.accountSlot : readAccountSlot(reply.request),
+        familyId: consumed.familyId, sessionId: consumed.sessionId,
+        tokenVersion: session.claims.tv ?? 0, userId: consumed.userId,
+      })
+    : null
   return createApiResponse({
     token: session.token,
     ...(input.frameSession ? { frameRefreshToken: consumed.rawToken } : {}),
     me,
     ...(input.accountSlot !== undefined ? { accountSlot: input.accountSlot } : {}),
     ...(consumed.localeWriteFailed ? { localeWriteFailed: true } : {}),
+    ...(input.tenantTeam ? { tenantTeam: input.tenantTeam } : {}),
+    ...(tenantHandoff ? { tenantHandoff } : {}),
   })
 }
