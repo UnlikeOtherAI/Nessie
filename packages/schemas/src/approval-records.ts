@@ -32,6 +32,8 @@ export const APPROVAL_ACTIONS = {
    * or approves, and the continuation is re-issued once as that person.
    */
   deepCrmToolContinue: 'deepcrm.tool.continue',
+  /** An outreach batch waits for a person's Send; the press admits it as them (docs/standards/outreach.md). */
+  clientsBatchSend: 'clients.batch.send',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
@@ -55,6 +57,7 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
   APPROVAL_ACTIONS.knowledgePagePublish,
   APPROVAL_ACTIONS.toolInvoke,
   APPROVAL_ACTIONS.deepCrmToolContinue,
+  APPROVAL_ACTIONS.clientsBatchSend,
 ]
 
 /**
