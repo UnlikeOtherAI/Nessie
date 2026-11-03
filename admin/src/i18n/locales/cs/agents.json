@@ -3,7 +3,8 @@
     "chatgpt": {
       "online": "ChatGPT je připravený",
       "offline": "Počítač pro ChatGPT je offline",
-      "unknown": "Dostupnost ChatGPT není známá"
+      "unknown": "Dostupnost ChatGPT není známá",
+      "reselect": "ChatGPT je potřeba vybrat znovu"
     },
     "online": "Místní model je online",
     "offline": "Místní model je offline",

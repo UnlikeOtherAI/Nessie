@@ -43,8 +43,8 @@ export const AgentAvailability = ({
     ? 'unknown' : value?.availability ?? 'unknown'
   const effectiveProvider = value?.inference?.provider ?? provider
   // A binding whose saved proof no longer holds is not offline: the person chooses the model again.
-  const label = state === 'offline' && value?.reason === 'needs_reauthorization' ? t('availability.reselect')
-    : t(effectiveProvider === 'executor/chatgpt' ? `availability.chatgpt.${state}` : `availability.${state}`)
+  const shown = state === 'offline' && value?.reason === 'needs_reauthorization' ? 'reselect' : state
+  const label = t(effectiveProvider === 'executor/chatgpt' ? `availability.chatgpt.${shown}` : `availability.${shown}`)
   const repair = !compact && state !== 'online' && canRepair
 
   return (

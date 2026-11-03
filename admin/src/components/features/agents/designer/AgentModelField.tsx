@@ -119,7 +119,7 @@ export const AgentModelField = ({
       {selected && needsReselect ? (
         <Notice data-testid="local-model-reselect" tone="warning">
           <span className="grid justify-items-start gap-2">
-            {t('designer.localReselect')}
+            <span>{t('designer.localReselect')}</span>
             <button className="admin-button admin-button-secondary" disabled={disabled}
               onClick={() => onSelect(selected)} type="button">
               {t('designer.localReselectAction')}
