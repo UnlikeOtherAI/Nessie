@@ -21,7 +21,7 @@ import {
   TEAM_REAUTHORIZATION_INTENT,
 } from '../../lib/tenant-return'
 import { isNativeShell, tenantReturnDestination } from '../../lib/tenant-navigation'
-import { prepareTenantDocumentNavigation, readIncomingTenantSession } from '../../lib/tenant-session-handoff'
+import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 
 /**
@@ -58,9 +58,10 @@ import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const location = useLocation()
   const { signInTheme } = useTheme()
-  const { me, readCurrentAccountSlot, readCurrentUserId,
+  const { incomingEntry, me, readCurrentAccountSlot, readCurrentUserId,
     readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
-  const [arrivingWithSession] = useState(() => Boolean(readIncomingTenantSession(window.location.href)))
+  // The provider noted the entry at its mount; the address is cleaned by now.
+  const arrivingWithSession = Boolean(incomingEntry)
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
   const [checkedReturn, setCheckedReturn] = useState<string | null>(null)
   const leaving = useRef<string | null>(null)
