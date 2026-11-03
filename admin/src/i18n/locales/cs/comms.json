@@ -937,5 +937,192 @@
     "unknownLanguage": "Neznámý jazyk",
     "translateFailed": "Zprávu se nepodařilo přeložit. Zkuste to znovu.",
     "sendFailed": "Odpověď se nepodařilo přeložit. Nebyla odeslána."
+  },
+  "services": {
+    "title": "Služby",
+    "intro": "Úkoly, které agent kanálu smí pro zákazníka udělat, třeba zarezervovat stůl nebo zjistit stav objednávky. Zákazník se zeptá vlastními slovy, agent vyplní údaje, které určíte, a samostatný krok úkol provede jen s tím, co tady povolíte. Tento krok konverzaci nikdy nevidí.",
+    "webNote": "Návštěvníci webu jsou anonymní, proto tento chat nabízí jen služby, které smí použít kdokoli.",
+    "noAgent": "Služby si vyžádá agent kanálu. Nejdřív přidejte agenta.",
+    "empty": "Zatím žádné služby.",
+    "add": "Přidat službu",
+    "loading": "Načítání služeb…",
+    "error": "Služby se nepodařilo načíst.",
+    "edit": "Upravit",
+    "editNamed": "Upravit {{name}}",
+    "switchLabel": "Službu {{name}} lze vyžádat",
+    "paused": "Vypnuto",
+    "effect": {
+      "read": "Něco zjišťuje",
+      "act": "Něco mění"
+    },
+    "approval": {
+      "ask": "Každý požadavek schvaluje člověk",
+      "automatic": "Běží bez ptaní"
+    },
+    "identity": {
+      "sender": "Pro zákazníka, který píše",
+      "none": "Pro kohokoli"
+    },
+    "capability": {
+      "team_browser": "Týmový prohlížeč na {{origins}}",
+      "connector": "Připojená aplikace: {{count}} nástrojů",
+      "connector_one": "Připojená aplikace: {{count}} nástroj",
+      "connector_few": "Připojená aplikace: {{count}} nástroje",
+      "connector_other": "Připojená aplikace: {{count}} nástrojů",
+      "calendar": "Kalendář {{calendar}}: {{operations}}"
+    },
+    "operations": {
+      "freebusy": "zjistit volné termíny",
+      "create": "přidat události"
+    },
+    "today": "Dnes {{count}} požadavků",
+    "today_one": "Dnes {{count}} požadavek",
+    "today_few": "Dnes {{count}} požadavky",
+    "today_other": "Dnes {{count}} požadavků",
+    "lastFailure": {
+      "not_possible": "Poslední požadavek nešlo splnit ({{time}})",
+      "needs_person": "Poslední požadavek převzal člověk ({{time}})",
+      "failed": "Poslední požadavek selhal ({{time}})",
+      "expired": "Poslední požadavek nebyl včas schválen ({{time}})"
+    },
+    "unhealthy": "Tato služba přestala fungovat a byla vypnuta. Zkontrolujte, co používá, a pak ji znovu zapněte.",
+    "noSignIn": "Týmový prohlížeč zatím není přihlášený na {{origin}}.",
+    "signIn": "Přihlásit se",
+    "signInError": "Prohlížeč se nepodařilo otevřít.",
+    "unauthorized": "Člověk, který službu nastavil, už tento kanál nespravuje, takže nemůže běžet sama.",
+    "reauthorize": "Spouštět pod mým oprávněním",
+    "changeError": "Službu se nepodařilo změnit.",
+    "refusals": {
+      "nameTaken": "Tento kanál už má službu s tímto názvem.",
+      "openRequests": "Požadavek na tuto službu ještě probíhá. Odeberte ji, až skončí.",
+      "notManager": "Spouštět službu bez ptaní může povolit jen ten, kdo tento kanál spravuje.",
+      "noBrowser": "Tento tým zatím nemá cloudový prohlížeč, který by mohl používat.",
+      "tooMany": "Kanál může mít nejvýš 20 služeb."
+    },
+    "dialog": {
+      "addTitle": "Přidat službu",
+      "editTitle": "Upravit {{name}}",
+      "name": "Název",
+      "namePlaceholder": "Rezervace stolu",
+      "procedure": "Postup",
+      "procedureHelp": "Co udělat, vlastními slovy. Zákazník tento postup nikdy neuvidí a nic, co napíše, ho nemůže změnit.",
+      "procedurePlaceholder": "Otevřete rezervační stránku, vyberte datum a čas, zadejte počet hostů a jméno zákazníka a potvrďte.",
+      "fields": "Údaje od zákazníka",
+      "fieldsHelp": "Agent se na ně zákazníka zeptá. K úkolu se dostanou jen tyto hodnoty.",
+      "fieldNumbered": "Údaj {{number}}",
+      "fieldName": "Název údaje {{number}}",
+      "fieldNamePlaceholder": "Datum",
+      "fieldType": "Druh odpovědi pro {{name}}",
+      "fieldTypes": {
+        "text": "Text",
+        "date": "Datum",
+        "time": "Čas",
+        "integer": "Číslo",
+        "enum": "Výběr"
+      },
+      "fieldRequired": "Povinné",
+      "fieldRequiredNamed": "{{name}} je povinné",
+      "fieldMaxLength": "Nejdelší odpověď ve znacích",
+      "fieldOptions": "Možnosti pro {{name}}, každá na řádek",
+      "fieldOptionsPlaceholder": "Terasa\nUvnitř",
+      "addField": "Přidat údaj",
+      "removeField": "Odebrat {{name}}",
+      "capability": "Co smí používat",
+      "kinds": {
+        "team_browser": "Týmový prohlížeč",
+        "connector": "Připojená aplikace",
+        "calendar": "Kalendář"
+      },
+      "origins": "Weby, každý na řádek",
+      "originsHelp": "Úkol smí v přihlášeném týmovém prohlížeči otevřít jen tyto weby. Cokoli jiného je odmítnuto.",
+      "app": "Aplikace",
+      "chooseApp": "Vyberte aplikaci",
+      "noApps": "V tomto týmu zatím nejsou připojené žádné aplikace.",
+      "connection": "Účet",
+      "chooseAccount": "Vyberte účet",
+      "currentConnection": "Dříve zvolený účet",
+      "tools": "Nástroje, které smí používat",
+      "calendarAccount": "Účet Google",
+      "noCalendarAccounts": "Nemáte připojený žádný účet Google.",
+      "calendarId": "Kalendář",
+      "calendarIdHelp": "„primary“ je hlavní kalendář účtu.",
+      "operations": "Smí",
+      "operationChoices": {
+        "freebusy": "Zjistit volné termíny",
+        "create": "Přidávat události"
+      },
+      "effect": "Co dělá",
+      "identity": "Pro koho je",
+      "identityHelp": {
+        "sender": "Úkol dostane adresu nebo číslo zákazníka tak, jak je kanál přijal, nikdy takové, které zákazník napíše, takže se zákazník může ptát jen na své věci.",
+        "none": "Úkol nedostane žádnou adresu zákazníka. Použijte to pro dotazy, které smí položit kdokoli, například otevírací dobu nebo volné stoly."
+      },
+      "webSender": "Návštěvníci webu jsou anonymní, proto chat na webu nabízí jen služby pro kohokoli.",
+      "approval": "Každý požadavek schvaluje člověk",
+      "approvalHelp": {
+        "ask": "Správci kanálu dostanou ve vlákně požadavku tlačítka Schválit a Zrušit. Zákazník se mezitím dozví, že se mu někdo ozve.",
+        "automatic": "Úkol začne hned, jak se zákazník zeptá, pod vaším oprávněním."
+      },
+      "more": "Limity",
+      "limitsSummary": "{{customer}} denně na zákazníka, {{channel}} za hodinu",
+      "perCustomerPerDay": "Požadavků na zákazníka za den",
+      "perEndpointPerHour": "Požadavků na tomto kanálu za hodinu",
+      "limitsHelp": "Nejvýš {{customer}} na zákazníka za den a {{channel}} na kanálu za hodinu.",
+      "create": "Přidat službu",
+      "creating": "Přidávání…",
+      "cancel": "Zrušit",
+      "remove": "Odebrat službu",
+      "removeTitle": "Odebrat {{name}}?",
+      "removeBody": "Agent si ji už nebude moci vyžádat a její dřívější požadavky se odeberou s ní."
+    },
+    "issues": {
+      "name": {
+        "missing": "Pojmenujte službu.",
+        "tooLong": "Použijte nejvýš 80 znaků."
+      },
+      "procedure": {
+        "missing": "Napište postup.",
+        "tooLong": "Použijte nejvýš 4 000 znaků."
+      },
+      "fields": {
+        "nameMissing": "Pojmenujte tento údaj.",
+        "nameTwice": "Každý údaj potřebuje vlastní název.",
+        "optionsMissing": "Přidejte aspoň jednu možnost.",
+        "maxLength": "Použijte celé číslo od 1 do 200."
+      },
+      "capability": {
+        "originsMissing": "Přidejte web, na kterém úkol pracuje.",
+        "originInvalid": "„{{value}}“ není adresa webu. Použijte jen začátek adresy, například https://booking.example.com",
+        "originTwice": "Uveďte každý web jen jednou.",
+        "originsTooMany": "Uveďte nejvýš 10 webů.",
+        "connectorMissing": "Vyberte aplikaci a účet.",
+        "toolsMissing": "Vyberte aspoň jeden nástroj.",
+        "calendarMissing": "Vyberte účet Google.",
+        "operationsMissing": "Vyberte, co smí dělat."
+      },
+      "identity": {
+        "webSender": "Návštěvníci webu jsou anonymní: zvolte Pro kohokoli."
+      },
+      "limits": {
+        "range": "Na zákazníka: 1 až 20 za den. Na kanálu: 1 až 100 za hodinu."
+      },
+      "form": {
+        "invalid": "Něco tady zatím nejde uložit. Zkontrolujte jednotlivé údaje."
+      }
+    },
+    "request": {
+      "label": "Služba: {{name}}",
+      "status": {
+        "proposed": "Vyžádáno",
+        "awaiting_approval": "Čeká na schválení člověkem",
+        "running": "Probíhá",
+        "done": "Hotovo",
+        "not_possible": "Nešlo splnit",
+        "needs_person": "Předáno člověku",
+        "failed": "Selhalo",
+        "expired": "Nebylo včas schváleno"
+      },
+      "open": "Otevřít"
+    }
   }
 }

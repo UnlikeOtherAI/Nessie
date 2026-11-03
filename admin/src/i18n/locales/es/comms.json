@@ -924,5 +924,190 @@
     "unknownLanguage": "Idioma desconocido",
     "translateFailed": "No se pudo traducir este mensaje. Inténtalo de nuevo.",
     "sendFailed": "No se pudo traducir la respuesta. No se ha enviado."
+  },
+  "services": {
+    "title": "Servicios",
+    "intro": "Tareas que el agente de este canal puede hacer por un cliente, como reservar una mesa o consultar un pedido. El cliente lo pide con sus propias palabras, el agente rellena los datos que indiques y un paso aparte hace la tarea solo con lo que permitas aquí. Ese paso nunca ve la conversación.",
+    "webNote": "Los visitantes del sitio son anónimos, así que este chat solo ofrece servicios que cualquiera puede usar.",
+    "noAgent": "Los servicios los solicita el agente del canal. Añade primero un agente.",
+    "empty": "Todavía no hay servicios.",
+    "add": "Añadir servicio",
+    "loading": "Cargando servicios…",
+    "error": "No se pudieron cargar los servicios.",
+    "edit": "Editar",
+    "editNamed": "Editar {{name}}",
+    "switchLabel": "Se puede solicitar {{name}}",
+    "paused": "Desactivado",
+    "effect": {
+      "read": "Consulta algo",
+      "act": "Cambia algo"
+    },
+    "approval": {
+      "ask": "Una persona aprueba cada solicitud",
+      "automatic": "Se ejecuta sin preguntar"
+    },
+    "identity": {
+      "sender": "Para el cliente que escribe",
+      "none": "Para cualquiera"
+    },
+    "capability": {
+      "team_browser": "Navegador del equipo en {{origins}}",
+      "connector": "App conectada: {{count}} herramientas",
+      "connector_one": "App conectada: {{count}} herramienta",
+      "connector_other": "App conectada: {{count}} herramientas",
+      "calendar": "Calendario {{calendar}}: {{operations}}"
+    },
+    "operations": {
+      "freebusy": "consultar huecos libres",
+      "create": "añadir eventos"
+    },
+    "today": "{{count}} solicitudes hoy",
+    "today_one": "{{count}} solicitud hoy",
+    "today_other": "{{count}} solicitudes hoy",
+    "lastFailure": {
+      "not_possible": "La última solicitud no se pudo atender ({{time}})",
+      "needs_person": "La última solicitud se pasó a una persona ({{time}})",
+      "failed": "La última solicitud falló ({{time}})",
+      "expired": "La última solicitud no se aprobó a tiempo ({{time}})"
+    },
+    "unhealthy": "Este servicio dejó de funcionar y se desactivó. Revisa lo que usa y vuelve a activarlo.",
+    "noSignIn": "El navegador del equipo todavía no ha iniciado sesión en {{origin}}.",
+    "signIn": "Iniciar sesión",
+    "signInError": "No se pudo abrir tu navegador.",
+    "unauthorized": "La persona que lo configuró ya no gestiona este canal, así que no puede ejecutarse solo.",
+    "reauthorize": "Ejecutarlo con mi autorización",
+    "changeError": "No se pudo cambiar el servicio.",
+    "refusals": {
+      "nameTaken": "Este canal ya tiene un servicio con ese nombre.",
+      "openRequests": "Todavía hay una solicitud de este servicio en curso. Elimínalo cuando termine.",
+      "notManager": "Solo quien gestiona este canal puede dejar que un servicio se ejecute sin preguntar.",
+      "noBrowser": "Este equipo todavía no tiene un navegador en la nube que pueda usar.",
+      "tooMany": "Un canal puede tener como máximo 20 servicios."
+    },
+    "dialog": {
+      "addTitle": "Añadir un servicio",
+      "editTitle": "Editar {{name}}",
+      "name": "Nombre",
+      "namePlaceholder": "Reservar una mesa",
+      "procedure": "Pasos",
+      "procedureHelp": "Qué hacer, con tus propias palabras. El cliente nunca ve estos pasos y nada de lo que escriba puede cambiarlos.",
+      "procedurePlaceholder": "Abre la página de reservas, elige la fecha y la hora, introduce el número de comensales y el nombre del cliente y confirma.",
+      "fields": "Datos que da el cliente",
+      "fieldsHelp": "El agente se los pide al cliente. Solo estos valores llegan a la tarea.",
+      "fieldNumbered": "Dato {{number}}",
+      "fieldName": "Nombre del dato {{number}}",
+      "fieldNamePlaceholder": "Fecha",
+      "fieldType": "Tipo de respuesta para {{name}}",
+      "fieldTypes": {
+        "text": "Texto",
+        "date": "Fecha",
+        "time": "Hora",
+        "integer": "Número",
+        "enum": "Opción"
+      },
+      "fieldRequired": "Obligatorio",
+      "fieldRequiredNamed": "{{name}} es obligatorio",
+      "fieldMaxLength": "Respuesta más larga, en caracteres",
+      "fieldOptions": "Opciones para {{name}}, una por línea",
+      "fieldOptionsPlaceholder": "Terraza\nInterior",
+      "addField": "Añadir un dato",
+      "removeField": "Quitar {{name}}",
+      "capability": "Qué puede usar",
+      "kinds": {
+        "team_browser": "Navegador del equipo",
+        "connector": "App conectada",
+        "calendar": "Calendario"
+      },
+      "origins": "Sitios web, uno por línea",
+      "originsHelp": "La tarea solo puede abrir estos sitios, en el navegador del equipo con la sesión iniciada. Todo lo demás se rechaza.",
+      "app": "App",
+      "chooseApp": "Elige una app",
+      "noApps": "Todavía no hay apps conectadas en este equipo.",
+      "connection": "Cuenta",
+      "chooseAccount": "Elige una cuenta",
+      "currentConnection": "La cuenta elegida antes",
+      "tools": "Herramientas que puede usar",
+      "calendarAccount": "Cuenta de Google",
+      "noCalendarAccounts": "No tienes ninguna cuenta de Google conectada.",
+      "calendarId": "Calendario",
+      "calendarIdHelp": "«primary» es el calendario principal de la cuenta.",
+      "operations": "Puede",
+      "operationChoices": {
+        "freebusy": "Consultar huecos libres",
+        "create": "Añadir eventos"
+      },
+      "effect": "Qué hace",
+      "identity": "Para quién es",
+      "identityHelp": {
+        "sender": "La tarea recibe la dirección o el número del cliente tal como llegó al canal, nunca uno escrito, así que cada cliente solo puede preguntar por lo suyo.",
+        "none": "La tarea no recibe ninguna dirección del cliente. Úsalo para lo que cualquiera puede preguntar, como el horario o las mesas libres."
+      },
+      "webSender": "Los visitantes del sitio son anónimos, así que un chat del sitio solo ofrece servicios para cualquiera.",
+      "approval": "Una persona aprueba cada solicitud",
+      "approvalHelp": {
+        "ask": "Quienes gestionan el canal reciben Aprobar y Cancelar en el hilo de la solicitud. Mientras tanto, se le dice al cliente que alguien le responderá.",
+        "automatic": "La tarea empieza en cuanto el cliente lo pide, con tu autorización."
+      },
+      "more": "Límites",
+      "limitsSummary": "{{customer}} al día por cliente, {{channel}} por hora",
+      "perCustomerPerDay": "Solicitudes por cliente al día",
+      "perEndpointPerHour": "Solicitudes en este canal por hora",
+      "limitsHelp": "Hasta {{customer}} por cliente al día y {{channel}} en el canal por hora.",
+      "create": "Añadir servicio",
+      "creating": "Añadiendo…",
+      "cancel": "Cancelar",
+      "remove": "Eliminar servicio",
+      "removeTitle": "¿Eliminar {{name}}?",
+      "removeBody": "El agente ya no podrá solicitarlo y sus solicitudes anteriores se eliminarán con él."
+    },
+    "issues": {
+      "name": {
+        "missing": "Ponle un nombre al servicio.",
+        "tooLong": "Usa como máximo 80 caracteres."
+      },
+      "procedure": {
+        "missing": "Escribe los pasos.",
+        "tooLong": "Usa como máximo 4000 caracteres."
+      },
+      "fields": {
+        "nameMissing": "Ponle nombre a este dato.",
+        "nameTwice": "Cada dato necesita su propio nombre.",
+        "optionsMissing": "Añade al menos una opción.",
+        "maxLength": "Usa un número entero del 1 al 200."
+      },
+      "capability": {
+        "originsMissing": "Añade el sitio en el que trabaja la tarea.",
+        "originInvalid": "«{{value}}» no es la dirección de un sitio. Usa solo el principio de la dirección, por ejemplo https://booking.example.com",
+        "originTwice": "Indica cada sitio una sola vez.",
+        "originsTooMany": "Indica como máximo 10 sitios.",
+        "connectorMissing": "Elige una app y una cuenta.",
+        "toolsMissing": "Elige al menos una herramienta.",
+        "calendarMissing": "Elige una cuenta de Google.",
+        "operationsMissing": "Elige qué puede hacer."
+      },
+      "identity": {
+        "webSender": "Los visitantes del sitio son anónimos: elige Para cualquiera."
+      },
+      "limits": {
+        "range": "Por cliente: de 1 a 20 al día. En el canal: de 1 a 100 por hora."
+      },
+      "form": {
+        "invalid": "Algo aquí todavía no se puede guardar. Revisa cada dato."
+      }
+    },
+    "request": {
+      "label": "Servicio: {{name}}",
+      "status": {
+        "proposed": "Solicitado",
+        "awaiting_approval": "Esperando la aprobación de una persona",
+        "running": "En curso",
+        "done": "Hecho",
+        "not_possible": "No se pudo hacer",
+        "needs_person": "Pasado a una persona",
+        "failed": "Falló",
+        "expired": "No se aprobó a tiempo"
+      },
+      "open": "Abrir"
+    }
   }
 }
