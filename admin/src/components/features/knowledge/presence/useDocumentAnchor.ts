@@ -5,6 +5,7 @@ import {
   headingIndexAtLine,
   sectionAnchorAt,
 } from '../../../../lib/collaboration-presence/document-anchor'
+import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import { findScrollParent, headingIndexBefore, readHeadings } from './document-headings'
 
 /**
@@ -27,14 +28,41 @@ export type DocumentAnchorInput = {
   mode: 'viewing' | 'editing'
 }
 
+/**
+ * Whether the body is in the document at all. A navigation stage keeps a
+ * second, retained copy of a page rendering into a container nothing shows
+ * (`navigation/NestedStage.tsx`); that copy measures every heading at zero
+ * and would announce the person a second time, at the last heading. An
+ * intersection observer is the signal that a detached container was attached
+ * later; nothing else fires then.
+ */
+const useConnected = (container: HTMLElement | null): boolean => {
+  const [connected, setConnected] = useState(() => container?.isConnected ?? false)
+  useEffect(() => {
+    if (!container) return undefined
+    setConnected(container.isConnected)
+    if (typeof IntersectionObserver === 'undefined') return undefined
+    const observer = new IntersectionObserver(() => setConnected(container.isConnected))
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [container])
+  return connected && Boolean(container?.isConnected)
+}
+
 export const useDocumentAnchor = ({ container, mode }: DocumentAnchorInput):
   Pick<CollabLocation, 'mode' | 'anchor'> | null => {
   const [anchor, setAnchor] = useState<CollabLocation['anchor'] | null>(null)
   const [idle, setIdle] = useState(false)
   const anchorKey = useRef<string>('')
+  // Somewhere is a body in the document on the layer on top. A phone keeps
+  // the reader mounted, covered, under the editor stage pushed over it; that
+  // reader is not where the person is, and announcing it too made their tile
+  // flip between `viewing` and `editing` with every heartbeat.
+  const covered = useOverlayLayerCovered()
+  const present = useConnected(container) && !covered
 
   useEffect(() => {
-    if (!container) return undefined
+    if (!container || !present) return undefined
     const scroller = findScrollParent(container)
     const viewportLine = (): number => {
       const bodyTop = container.getBoundingClientRect().top
@@ -78,7 +106,7 @@ export const useDocumentAnchor = ({ container, mode }: DocumentAnchorInput):
       doc.removeEventListener('selectionchange', schedule)
       mutations.disconnect()
     }
-  }, [container, mode])
+  }, [container, mode, present])
 
   useEffect(() => {
     if (!container || typeof document === 'undefined') return undefined
@@ -98,6 +126,6 @@ export const useDocumentAnchor = ({ container, mode }: DocumentAnchorInput):
     }
   }, [container])
 
-  if (!container) return null
+  if (!container || !present) return null
   return { mode: idle ? 'idle' : mode, anchor }
 }
