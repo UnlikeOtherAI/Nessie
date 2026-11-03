@@ -178,6 +178,30 @@ quoted, absolute `nessie-desktop.exe` counts; if it is found but cannot start,
 the browser opens instead and the tray logs why. Both Windows supervisors share runtime-integrity and daemon
 lease verification in `executor/windows-common`.
 
+## Sync entry point
+
+The Windows tray menu and the macOS status menu carry a Sync line under
+**Tools it can run…**. It shows the live status of the team that most needs
+the person — "Sync: 3 conflicts", "Sync: allow it in Nessie", "Sync: up to
+date", "Sync: off" — and opens the console on that team's **Sync** tab. With
+no status read yet it reads **Sync…** and still opens the tab. Both apps
+derive the line from the same fields with the same rule as the tab's status
+line: never "up to date" while anything is pending, waiting or in conflict,
+and open conflicts named by count. Windows reads them from each owned team's
+`sync status --json` every 30 seconds and when the pointer reaches the icon
+(`sync_status.rs`); macOS reads `describe --json`'s `folderSync`, which it
+already runs every 5 seconds (`FolderSyncLine.swift`). Sync that needs the
+person — a conflict, held deletions, a missing folder or full disk, an Allow
+in Nessie — also turns the icon amber and adds the line to its tooltip.
+
+Every menu line opens the console with the existing `tray://section/<name>`
+event. Its payload may name a team, `{ "executorId": "…" }` (a Tauri event
+payload on Windows, a `CustomEvent` detail on macOS, normalised by
+`native.js`); the console selects that team before showing the tab and
+ignores a team it does not list. The tray's `ConsoleSection`/`ConsoleTarget`
+(`menu.rs`) and the menu bar's `ConsoleTarget` (`ConsoleSection.swift`)
+are the only senders.
+
 ## Folder and command rules
 
 Folders grant the executor's file tools named roots. Draft-file and guest
@@ -275,7 +299,9 @@ and login settings with their notifications, a refused save putting its switch
 back with Try again, Only listed commands waiting for its first command, the
 last folder's disabled Remove,
 independent permissions per team, the global switch and Remove, and captures
-both platforms' screens. The existing admin `test:e2e:executor-pairing`
+both platforms' screens. Its Sync suite also sends the Sync line's event on
+both hosts — while the team list is still loading, with an unlisted team and
+with none — and checks the named team's tab opens. The existing admin `test:e2e:executor-pairing`
 checks the popup on desktop and mobile widths. Runtime tests cover local deny
 precedence, the allow-all default for unset legacy policies, default folders
 per platform, refusal before guest launch, and exclusion of new rules from
