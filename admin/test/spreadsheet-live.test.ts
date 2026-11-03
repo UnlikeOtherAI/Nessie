@@ -6,7 +6,6 @@ import type {
   SpreadsheetActor,
   SpreadsheetAppliedBatch,
   SpreadsheetIntent,
-  SpreadsheetPresenceEvent,
 } from '@nessie/schemas'
 
 import {
@@ -14,12 +13,6 @@ import {
   applyIntents,
   type IntentTarget,
 } from '../src/components/features/knowledge/spreadsheet/live/apply-intent'
-import {
-  PEER_EXPIRY_MS,
-  clipDraft,
-  createFrameThrottle,
-  createPresenceStore,
-} from '../src/components/features/knowledge/spreadsheet/live/presence-store'
 import {
   conflictNotice,
   createSpreadsheetSync,
@@ -35,8 +28,7 @@ import {
 
 await initializeTestLocalization()
 
-// The client's ordering rules, presence expiry and draft throttling, with no
-// DOM, no engine and no server — which is the whole reason they were built as
+// The client's ordering rules, with no DOM, no engine and no server — which is the whole reason they were built as
 // pure modules. Everything a browser would supply is a fake here, so a rule
 // that is wrong fails with an assertion rather than with a screenshot nobody
 // looked at.
@@ -658,111 +650,4 @@ test('an intent with no replayable form is refused rather than invented', () => 
   assert.equal(applyIntent(target, { kind: 'undo' }), false)
   assert.equal(applyIntent(target, { kind: 'paste', sheet: 0, row: 1, column: 1, isCut: false }), false)
   assert.deepEqual(calls, [])
-})
-
-// ── Presence: expiry, self-exclusion, leave ─────────────────────────────────
-
-const presence = (input: {
-  clientId: string
-  who?: string
-  sheet?: number
-  draft?: string
-}): SpreadsheetPresenceEvent => ({
-  clientId: input.clientId,
-  sheet: input.sheet ?? 0,
-  selection: { r0: 1, c0: 1, r1: 1, c1: 1 },
-  cursor: { r: 1, c: 1 },
-  draft: input.draft === undefined ? null : { r: 1, c: 1, text: input.draft },
-  ts: '2026-09-16T10:00:00.000Z',
-  pageId: '11111111-1111-4111-8111-111111111111',
-  actor: actor(input.who ?? 'Dana'),
-  sheetName: 'Sheet1',
-})
-
-test('a peer expires after the contract window and a leave removes one at once', () => {
-  let clock = 1_000
-  const store = createPresenceStore({ selfClientId: 'me', now: () => clock })
-  store.receive(presence({ clientId: 'a', who: 'Dana' }))
-  clock += 5_000
-  store.receive(presence({ clientId: 'b', who: 'Sam' }))
-  assert.deepEqual(store.list().map((peer) => peer.event.clientId), ['b', 'a'], 'newest first')
-
-  clock += PEER_EXPIRY_MS - 4_000
-  assert.equal(store.expire(), true, 'the older one aged out')
-  assert.deepEqual(store.list().map((peer) => peer.event.clientId), ['b'])
-
-  assert.equal(store.leave('b'), true)
-  assert.deepEqual(store.list(), [], 'a leave does not wait out the window')
-  assert.equal(store.leave('b'), false, 'and a second one changes nothing')
-})
-
-test('this pane never draws itself as a peer', () => {
-  const store = createPresenceStore({ selfClientId: 'me' })
-  assert.equal(store.receive(presence({ clientId: 'me' })), false)
-  assert.deepEqual(store.list(), [])
-})
-
-test('a peer refreshing its frame keeps it alive rather than duplicating it', () => {
-  let clock = 0
-  const store = createPresenceStore({ selfClientId: 'me', now: () => clock })
-  store.receive(presence({ clientId: 'a' }))
-  clock += PEER_EXPIRY_MS - 1
-  store.receive(presence({ clientId: 'a', draft: '12' }))
-  clock += 2
-  store.expire()
-  assert.equal(store.list().length, 1)
-  assert.equal(store.list()[0]?.event.draft?.text, '12')
-})
-
-// ── Presence: the sender's throttle ─────────────────────────────────────────
-
-test('the throttle sends the first frame at once and then the latest per window', () => {
-  let clock = 10_000
-  let pending: (() => void) | null = null
-  const sent: string[] = []
-  const throttle = createFrameThrottle({
-    intervalMs: 100,
-    now: () => clock,
-    schedule: (fn) => { pending = fn; return () => { pending = null } },
-    send: (frame) => { sent.push(frame.draft?.text ?? '-') },
-  })
-  const frame = (text: string) => ({ ...presence({ clientId: 'me', draft: text }) })
-
-  throttle.push(frame('1'))
-  assert.deepEqual(sent, ['1'], 'the first frame does not wait')
-
-  // A burst inside one window: three keystrokes, one frame, and it is the last
-  // one — a peer's ghost has to track the typing, not lag a window behind it.
-  throttle.push(frame('12'))
-  throttle.push(frame('123'))
-  throttle.push(frame('1234'))
-  assert.deepEqual(sent, ['1'])
-  clock += 100
-  pending?.()
-  assert.deepEqual(sent, ['1', '1234'])
-
-  // And a frame after the window is idle goes straight out again.
-  clock += 500
-  throttle.push(frame('done'))
-  assert.deepEqual(sent, ['1', '1234', 'done'])
-})
-
-test('a heartbeat jumps the throttle instead of queueing behind it', () => {
-  let clock = 0
-  const sent: string[] = []
-  const throttle = createFrameThrottle({
-    intervalMs: 100,
-    now: () => clock,
-    schedule: () => () => undefined,
-    send: (frame) => { sent.push(frame.clientId) },
-  })
-  throttle.push(presence({ clientId: 'first' }))
-  throttle.push(presence({ clientId: 'dropped' }))
-  throttle.sendNow(presence({ clientId: 'beat' }))
-  assert.deepEqual(sent, ['first', 'beat'])
-})
-
-test('a draft longer than the contract carries is clipped, not refused', () => {
-  assert.equal(clipDraft('short'), 'short')
-  assert.equal(clipDraft('x'.repeat(300)).length, 256)
 })

@@ -1,34 +1,24 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  type SpreadsheetIntent,
-  type SpreadsheetPresenceEvent,
-  type SpreadsheetPresenceFrame,
-} from '@nessie/schemas'
+import { type SpreadsheetIntent } from '@nessie/schemas'
 import { knowledgeKeys } from '../../../../../facades/knowledge/keys'
 import type { KnowledgeVersionRecord } from '../../../../../facades/knowledge/hooks'
+import { useDocumentLiveLane } from '../../../../../facades/knowledge/presence-lane'
 import {
-  createPresenceSender,
   submitSpreadsheetBatch,
-  useSpreadsheetLiveLane,
   useSpreadsheetOpsFetcher,
 } from '../../../../../facades/knowledge/spreadsheet-live'
+import {
+  useCollaborationPresence,
+  type CollaborationPresence,
+} from '../../../../../hooks/useCollaborationPresence'
+import type { CollabDetail, CollabLocation } from '@nessie/schemas'
+import { clipDraft } from '../../../../../lib/collaboration-presence/store'
 import { useApiClient } from '../../../../../providers/ApiClientProvider'
-import { useAuthSession } from '../../../../../providers/AuthSessionProvider'
-import type { SpreadsheetPeer } from '../PresenceStrip'
 import type { SpreadsheetVersionSavedNotice } from '../SpreadsheetVersionSavedNotice'
 import type { WorkbookSession } from '../WorkbookHost'
 import type { BridgeFlush, PresenceFrame } from '../spreadsheet-model-bridge'
-import { useActorNames } from '../../../../shared/ActorName'
 import { applyIntents } from './apply-intent'
-import {
-  PRESENCE_HEARTBEAT_MS,
-  PRESENCE_REANNOUNCE_MS,
-  clipDraft,
-  createFrameThrottle,
-  createPresenceStore,
-  resolvePresenceActorNames,
-} from './presence-store'
 import {
   createSpreadsheetSync,
   type LiveStatus,
@@ -37,17 +27,21 @@ import {
 } from './sync-engine'
 
 /**
- * Everything Phase 3b owes the pane, in one hook: the lane, the ordering
- * machine, the presence sender and receiver, and the notices.
+ * Everything the live spreadsheet pane needs, in one hook: the lane, the
+ * ordering machine, the notices, and the pane's place for the shared
+ * presence layer.
  *
  * The division of labour is deliberate and is what keeps the rules testable.
  * `sync-engine.ts` decides *what* to do with a batch and has no `fetch`, no
- * React and no engine in it. `spreadsheet-live.ts` is the wire.
- * `WorkbookSession` is the engine. This file is the only place all three meet,
- * and it is mostly plumbing — which is the point: a rule that lives here is a
- * rule nothing can test.
+ * React and no engine in it. `spreadsheet-live.ts` is the ops wire and
+ * `presence-lane.ts` the lane. `useCollaborationPresence` owns who is here —
+ * this hook only tells it where *this* pane is (the selected cells and the
+ * draft being typed) and hands it the lane's `collab.*` events. `WorkbookSession`
+ * is the engine. This file is the only place all of them meet, and it is
+ * mostly plumbing — which is the point: a rule that lives here is a rule
+ * nothing can test.
  *
- * docs/plans/2026-09-15-spreadsheets-ironcalc/realtime-and-presence.md
+ * docs/standards/collaboration-presence.md
  */
 
 const newId = (): string =>
@@ -63,10 +57,8 @@ type FlushMode = 'normal' | 'discard' | 'capture'
 
 export type SpreadsheetLive = {
   liveStatus: LiveStatus
-  /** Peers, newest first, for the strip. */
-  peers: SpreadsheetPeer[]
-  /** The same peers as raw frames, for the overlay's geometry. */
-  peerFrames: SpreadsheetPresenceEvent[]
+  /** The shared presence layer: the strip reads it, the overlay reads `frames`. */
+  presence: CollaborationPresence
   conflictNotice: string | null
   dismissConflictNotice: () => void
   liveError: string | null
@@ -90,6 +82,8 @@ export type SpreadsheetLive = {
   revision: number
 }
 
+type OwnPlace = { location: Pick<CollabLocation, 'mode' | 'anchor'>; detail: CollabDetail }
+
 export const useSpreadsheetLive = (input: {
   canWrite: boolean
   pageId?: string
@@ -97,15 +91,7 @@ export const useSpreadsheetLive = (input: {
   const { canWrite, pageId } = input
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
-  const { token } = useAuthSession()
-  const resolveActor = useActorNames()
   const fetchOps = useSpreadsheetOpsFetcher(pageId)
-
-  // One per open pane, for the pane's lifetime: the server names exactly this
-  // pane when its socket closes, and two panes on one page are two peers.
-  const clientIdRef = useRef<string | undefined>(undefined)
-  clientIdRef.current ??= newId()
-  const clientId = clientIdRef.current
 
   const sessionRef = useRef<WorkbookSession | null>(null)
   const syncRef = useRef<SpreadsheetSync | null>(null)
@@ -121,80 +107,47 @@ export const useSpreadsheetLive = (input: {
     error: null,
     engineMigrating: false,
   })
-  const [peerFrames, setPeerFrames] = useState<SpreadsheetPresenceEvent[]>([])
   const [versionNotice, setVersionNotice] = useState<SpreadsheetVersionSavedNotice | null>(null)
 
-  const peersRef = useRef(createPresenceStore({ selfClientId: clientId }))
-  const publishPeers = useCallback(() => {
-    setPeerFrames(peersRef.current.list().map((peer) => peer.event))
-  }, [])
-
-  // ── Presence out ──────────────────────────────────────────────────────────
-  const senderRef = useRef<ReturnType<typeof createPresenceSender> | null>(null)
-  const throttleRef = useRef<ReturnType<typeof createFrameThrottle> | null>(null)
-  useEffect(() => {
-    if (!pageId) return undefined
-    const sender = createPresenceSender({ clientId, pageId, token })
-    const throttle = createFrameThrottle({ send: (frame) => sender.send(frame) })
-    senderRef.current = sender
-    throttleRef.current = throttle
-    return () => {
-      throttle.dispose()
-      sender.leave()
-      senderRef.current = null
-      throttleRef.current = null
-    }
-  }, [clientId, pageId, token])
-
-  const frameNow = useCallback((): SpreadsheetPresenceFrame | null => {
+  // ── This pane's place ─────────────────────────────────────────────────────
+  // The selected cells and the draft, as the shared layer's `location` and
+  // `detail`; the layer throttles, heartbeats and re-announces on its own.
+  const [place, setPlace] = useState<OwnPlace | null>(null)
+  const announce = useCallback((): void => {
     const session = sessionRef.current
-    if (!session) return null
+    if (!session) return
     const view = session.model.getSelectedView()
-    return {
-      clientId,
-      sheet: view.sheet,
-      selection: {
-        r0: Math.min(view.range[0], view.range[2]),
-        c0: Math.min(view.range[1], view.range[3]),
-        r1: Math.max(view.range[0], view.range[2]),
-        c1: Math.max(view.range[1], view.range[3]),
+    setPlace({
+      location: {
+        mode: canWrite ? 'editing' : 'viewing',
+        anchor: {
+          kind: 'cells',
+          sheet: view.sheet,
+          selection: {
+            r0: Math.min(view.range[0], view.range[2]),
+            c0: Math.min(view.range[1], view.range[3]),
+            r1: Math.max(view.range[0], view.range[2]),
+            c1: Math.max(view.range[1], view.range[3]),
+          },
+          cursor: { r: view.row, c: view.column },
+        },
       },
-      cursor: { r: view.row, c: view.column },
       // A reader's draft is refused by the server, and rightly: a pane that
       // cannot write has nothing to show anybody typing.
-      draft: canWrite ? draftRef.current : null,
-      ts: new Date().toISOString(),
-    }
-  }, [canWrite, clientId])
+      detail: { surface: 'spreadsheet', draft: canWrite ? draftRef.current : null },
+    })
+  }, [canWrite])
 
-  const announce = useCallback((immediate = false): void => {
-    const frame = frameNow()
-    if (!frame) return
-    if (immediate) throttleRef.current?.sendNow(frame)
-    else throttleRef.current?.push(frame)
-  }, [frameNow])
-
-  // The heartbeat, so a peer that has been sitting still for a minute does not
-  // expire out of everybody else's strip. Paused while the tab is hidden: a
-  // background tab is not somebody who is here.
-  useEffect(() => {
-    if (!pageId) return undefined
-    const beat = setInterval(() => {
-      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return
-      announce(true)
-    }, PRESENCE_HEARTBEAT_MS)
-    return () => clearInterval(beat)
-  }, [announce, pageId])
-
-  // A socket close is the only reliable signal that a pane went away, but it
-  // arrives when the server notices — `pagehide` is what makes a deliberate
-  // close instant. Both paths publish the same `leave`.
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined
-    const onHide = (): void => senderRef.current?.leave()
-    window.addEventListener('pagehide', onHide)
-    return () => window.removeEventListener('pagehide', onHide)
-  }, [])
+  const presence = useCollaborationPresence({
+    canWrite,
+    lane: 'external',
+    laneStatus: state.status,
+    location: place?.location ?? null,
+    resourceId: pageId,
+    surface: 'spreadsheet',
+    ...(place ? { detail: place.detail } : {}),
+  })
+  const { clientId, feed, rejoin } = presence
 
   // ── The ordering machine ──────────────────────────────────────────────────
   const rebootstrap = useCallback(() => {
@@ -206,8 +159,6 @@ export const useSpreadsheetLive = (input: {
     sessionRef.current = session
     syncRef.current?.dispose()
     syncRef.current = null
-    peersRef.current.clear()
-    publishPeers()
     if (!session || !pageId) return
 
     syncRef.current = createSpreadsheetSync(
@@ -262,10 +213,10 @@ export const useSpreadsheetLive = (input: {
     // The bootstrap stopped at the first gap it could not inline; those seqs
     // are fetched before anything else happens.
     if (session.missingSeqs.length > 0) void syncRef.current.resume()
-    announce(true)
+    announce()
     // `fetchOps` and `apiClient` are stable refs; `announce` closes over a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiClient, fetchOps, pageId, publishPeers, queryClient, rebootstrap])
+  }, [apiClient, fetchOps, pageId, queryClient, rebootstrap])
 
   const onFlush = useCallback((flush: BridgeFlush) => {
     if (flushMode.current === 'discard') return
@@ -297,38 +248,21 @@ export const useSpreadsheetLive = (input: {
       const view = session.model.getSelectedView()
       draftRef.current = { r: view.row, c: view.column, text: clipDraft(text) }
     }
-    // Not `sendNow`: a draft is one frame per keystroke, which is exactly what
-    // the throttle exists for. The *clearing* frame rides the same path, so a
-    // commit and the batch that follows it cannot arrive out of order.
+    // The clearing frame rides the same path as the draft, so a commit and
+    // the batch that follows it cannot arrive out of order.
     announce()
   }, [announce])
 
   // ── The lane ──────────────────────────────────────────────────────────────
-  const reannounce = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useSpreadsheetLiveLane({
+  useDocumentLiveLane({
     clientId,
     enabled: Boolean(pageId),
     onClose: () => { syncRef.current?.suspend() },
-    onOpen: () => { void syncRef.current?.resume(); announce(true) },
+    onOpen: () => { void syncRef.current?.resume(); rejoin() },
     onEvent: (event) => {
       switch (event.event) {
         case 'sheet.ops':
           syncRef.current?.receive(event.data)
-          break
-        case 'sheet.presence':
-          if (peersRef.current.receive(event.data)) publishPeers()
-          break
-        case 'sheet.presence.leave':
-          if (peersRef.current.leave(event.data.clientId)) publishPeers()
-          break
-        case 'sheet.presence.request':
-          // Spread over half a second so N panes on one page do not answer a
-          // join in lockstep — the same reason the retry ladder is jittered.
-          if (reannounce.current) clearTimeout(reannounce.current)
-          reannounce.current = setTimeout(
-            () => announce(true),
-            Math.random() * PRESENCE_REANNOUNCE_MS,
-          )
           break
         case 'sheet.snapshot':
           // A version list is the only page-level thing a batch can change, and
@@ -340,41 +274,20 @@ export const useSpreadsheetLive = (input: {
         case 'sheet.closed':
           rebootstrap()
           break
+        default:
+          // Presence, in its new and its one-release-old spelling.
+          feed(event)
       }
     },
     ...(pageId ? { pageId } : {}),
   })
 
-  // Expiry has to be driven by a clock, not by arrivals: a peer who closed a
-  // laptop lid sends nothing at all, and "nothing" is exactly the signal.
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (peersRef.current.expire()) publishPeers()
-    }, 5_000)
-    return () => clearInterval(timer)
-  }, [publishPeers])
-
   useEffect(() => () => {
     syncRef.current?.dispose()
     syncRef.current = null
-    if (reannounce.current) clearTimeout(reannounce.current)
   }, [])
 
-  const currentPeerFrames = useMemo(
-    () => resolvePresenceActorNames(peerFrames, resolveActor),
-    [peerFrames, resolveActor],
-  )
-  const peers: SpreadsheetPeer[] = useMemo(
-    () =>
-      currentPeerFrames.map((frame) => ({
-        actor: frame.actor,
-        cell: frame.cursor ? { c: frame.cursor.c, r: frame.cursor.r } : null,
-        sheetName: frame.sheetName,
-      })),
-    [currentPeerFrames],
-  )
-
-  return {
+  return useMemo(() => ({
     conflictNotice: state.notice,
     dismissConflictNotice: () => syncRef.current?.dismissNotice(),
     dismissLiveError: () => syncRef.current?.dismissError(),
@@ -385,12 +298,11 @@ export const useSpreadsheetLive = (input: {
     onFlush,
     onPresence,
     onSession,
-    peerFrames: currentPeerFrames,
-    peers,
+    presence,
     revision: state.appliedSeq,
     unsent: state.unsent,
     versionNotice,
-  }
+  }), [onDraft, onFlush, onPresence, onSession, presence, state, versionNotice])
 }
 
 /**

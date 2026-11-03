@@ -422,10 +422,12 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   exclusive migrated database); the worker publisher, run registry,
   `sectionAtOffset` and `kb_page_presence` against Postgres and a real
   LISTEN/NOTIFY lane; the admin store, renderer and anchor walk. Local only:
-  `pnpm --filter @nessie/admin test:ui` for the strip,
+  `pnpm --filter @nessie/admin test:ui:collab-presence` for the strip's states,
   `pnpm --filter @nessie/admin test:e2e:collab-presence` for the fixture states
-  and the two-person-plus-agent journey, and the existing
-  `test:e2e:spreadsheets` `two-browsers` and `agent-presence` cases.
+  (with `COLLAB_PRESENCE_EVIDENCE_DIR` outside the checkout) and the
+  two-person-plus-agent journey, and the existing `test:e2e:spreadsheets`
+  `two-browsers` and `agent-presence` cases. See
+  [collaboration presence verification](collab-presence.md).
 
 - Floating spreadsheet controls use local headless `@nessie/admin test:e2e:spreadsheet-shell`
   and local UI `node scripts/run-tests.mjs ui test/spreadsheet-pane.test.tsx` from `admin/`.

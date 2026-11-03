@@ -56,7 +56,7 @@ export const openSpreadsheet = async (page, { pageId, spaceId }) => {
   await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?pageId=${pageId}`, {
     waitUntil: 'domcontentloaded',
   })
-  await page.getByTestId('spreadsheet-action-bar').waitFor({ timeout: 90_000 })
+  await page.getByTestId('knowledge-detail-action-bar').waitFor({ timeout: 90_000 })
   await page.locator('.ic-worksheet-sheet-canvas').waitFor({ timeout: 90_000 })
   await page.locator('.ic-formula-bar-address').first().waitFor({ timeout: 90_000 })
 }
@@ -161,7 +161,7 @@ export const peersOnScreen = (page) =>
         const box = node.getBoundingClientRect()
         return { height: box.height, left: box.left, top: box.top, width: box.width }
       }),
-      strip: read('[data-testid="spreadsheet-presence-strip"] [title]').map(
+      strip: read('[data-testid="collab-presence-strip"] [title]').map(
         (node) => node.getAttribute('title') ?? '',
       ),
       tags: read('[data-testid="spreadsheet-peer-tag"]').map((node) => node.textContent?.trim() ?? ''),
