@@ -3360,6 +3360,11 @@ enum UserAlertKind {
   /// decision, for the person who submitted it. Written and read in the same deploy: no push or realtime frame
   /// carries it, and an older replica's visibility predicate has no arm for it.
   sms_application_decision
+  /// Folder sync on one private computer, for its pairing owner: a health
+  /// transition (one per `healthRevision`) or a conflict row the daemon
+  /// reported (one per row). Written before any bell arm reads it: an older
+  /// replica's visibility predicate has no arm for it, so it never surfaces there.
+  executor_folder_sync
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -3403,6 +3408,8 @@ model UserAlert {
   agentListingVersionId     String?                  @map("agent_listing_version_id") @db.Uuid
   /// The number application an `sms_application_decision` row is about.
   smsApplicationId          String?                  @map("sms_application_id") @db.Uuid
+  /// The computer an `executor_folder_sync` row is about; deleting it deletes the row.
+  executorId                String?                  @map("executor_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -3443,6 +3450,7 @@ model UserAlert {
   // deletes the version and with it the row.
   agentListingVersion       AgentListingVersion?     @relation("AgentStoreAlert", fields: [agentListingVersionId], references: [id], onDelete: Cascade)
   smsApplication            SmsApplication?          @relation("SmsApplicationDecisionAlert", fields: [smsApplicationId], references: [id], onDelete: Cascade)
+  executor                  Executor?                @relation("ExecutorFolderSyncAlert", fields: [executorId], references: [id], onDelete: Cascade)
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
 
@@ -3463,6 +3471,7 @@ model UserAlert {
   @@index([billingTeamId, userId, kind])
   @@index([agentListingVersionId])
   @@index([smsApplicationId])
+  @@index([executorId])
   @@map("user_alerts")
 }
 
@@ -7554,6 +7563,7 @@ model Executor {
   folderSyncConflicts    ExecutorFolderSyncConflict[]
   folderSyncUploads      ExecutorFolderSyncUpload[]
   folderSyncOperations   ExecutorFolderSyncOperation[]
+  folderSyncAlerts       UserAlert[]                     @relation("ExecutorFolderSyncAlert")
 
   @@unique([organizationId, id])
   @@index([organizationId, scopeKind, status])
