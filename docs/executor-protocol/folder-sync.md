@@ -168,7 +168,7 @@ the engine's `FolderSyncReport`, up to 200 `ConflictReport` rows upserted by
 daemon carried out. Accepted in every status; a `disabled` row stores nothing.
 The answer is `{ status, instructions: { heldDeletes, resolveConflicts } }`:
 the row status (`paused`, `disabled` and `needs_reauthorization` tell the
-daemon to stop writing), the person's held-delete decision `{ batchId,
+daemon to stop), the person's held-delete decision `{ batchId,
 decision }` while the daemon still holds that batch, and each pending
 `{ clientConflictId, resolution, expectedOccurredAt }` choice made in Nessie.
 
@@ -187,7 +187,7 @@ It updates an existing sync row only.
 | `EXECUTOR_FOLDER_SYNC_NOT_REQUESTED` | 409 | handshake |
 | `EXECUTOR_FOLDER_SYNC_NOT_CONFIRMED` | 409 | wait; console shows `waiting_for_confirmation` |
 | `EXECUTOR_FOLDER_SYNC_PRIVATE_ONLY` | 403 | stop; console shows `not_private` |
-| `EXECUTOR_FOLDER_SYNC_PAUSED` | 409 | stop writing until resumed |
+| `EXECUTOR_FOLDER_SYNC_PAUSED` | 409 | stop until resumed; every route but the handshake and the report answers it while paused |
 | `EXECUTOR_FOLDER_SYNC_DISABLED` | 409 | stop; files stay in place |
 | `EXECUTOR_FOLDER_SYNC_REAUTHORIZE` | 409 | stop; console shows `needs_reauthorization` |
 | `EXECUTOR_FOLDER_SYNC_UNAVAILABLE` | 503 | retry with backoff |

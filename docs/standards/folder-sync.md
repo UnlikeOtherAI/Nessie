@@ -93,7 +93,13 @@ The engine's own types, `SyncEntry` and the `ReconcileAction` union, are in
 Row statuses (`ExecutorFolderSync.status`): `requested` → `live` ⇄ `paused`;
 any → `disabled` (authority dropped; the daemon stops and leaves its files) and
 `needs_reauthorization` (cleared only by the owner's reauthorize). `paused`
-admits reads and refuses writes with `EXECUTOR_FOLDER_SYNC_PAUSED`. Each
+refuses reads (snapshot, changes, downloads) and writes alike with
+`EXECUTOR_FOLDER_SYNC_PAUSED`, so a pause stops downloads as promptly as
+uploads; the handshake and the report still answer, which is how the daemon
+learns of the resume. A long-poll in progress re-reads the row at each
+fallback poll (5 s) and answers `PAUSED` (or `DISABLED`, …) when it is no
+longer `live`, so an idle daemon learns within seconds rather than at its next
+write or ten-minute report. Each
 person transition is one conditional update on the status it starts from, so a
 stale screen answers `EXECUTOR_FOLDER_SYNC_STATE_INVALID`.
 
@@ -706,7 +712,7 @@ file settling (2 s), or the 10-minute full reconcile, every sixth of which
 takes a full snapshot. A watcher error or overflow asks for a full rescan.
 Failures back off from 1 s to 5 minutes. The server's long-poll wakes on the
 journal notification for a mirrored space, a listener reconnect or a 5 s
-fallback poll.
+fallback poll, which also ends the wait when the sync is no longer `live`.
 
 ## Security and disclosure
 
