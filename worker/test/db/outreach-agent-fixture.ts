@@ -39,8 +39,9 @@ export const withOutreachAgent = async (run: (fixture: OutreachAgentFixture) => 
     const project = await prisma.project.create({ data: { name: 'Front desk', organizationId: organization.id } })
     const team = await prisma.team.create({ data: { name: 'Front desk', projectId: project.id } })
     for (const person of people) {
-      await prisma.organizationMember.create({ data: { organizationId: organization.id, role: 'member',
-        userId: person.id } })
+      // An SMS channel's agent stands on a grantor who manages it and administers the team.
+      await prisma.organizationMember.create({ data: { organizationId: organization.id,
+        role: person.id === manager.id ? 'admin' : 'member', userId: person.id } })
       await prisma.teamMember.create({ data: { teamId: team.id, userId: person.id } })
     }
     const sms = await prisma.commsEndpoint.create({ data: {
