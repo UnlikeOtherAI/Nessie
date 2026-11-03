@@ -6,7 +6,9 @@ import { join } from 'node:path'
 import { parseProjectId } from '@nessie/schemas'
 import { runDatabaseTest } from './support.js'
 
-process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
+// A chat/completions service: the mock provider speaks chat, and Ledger's
+// `openai` service is reached over Responses (`ledgerAgentEndpoint`).
+process.env['NESSIE_MODEL_PROVIDER'] = 'deepseek'
 process.env['NESSIE_MODEL_API_KEY'] = 'mock-token'
 process.env['OPENAI_API_KEY'] = 'mock-token'
 process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
@@ -26,6 +28,7 @@ runDatabaseTest('physical channel projects reach paid headers and usage without 
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
   const scope = await seedScope(prisma, 'billing-project-routing')
+  await prisma.agent.update({ where: { id: scope.agentId }, data: { provider: 'deepseek' } })
   const runIds: string[] = []
   const subject = `fixture-owner-${randomUUID()}`
   const uoaIdentity = { organizationId: `fixture-org-${randomUUID()}`,
@@ -34,10 +37,10 @@ runDatabaseTest('physical channel projects reach paid headers and usage without 
   const wire = inferenceTransport.fetch.bind(inferenceTransport)
   t.mock.method(inferenceTransport, 'fetch', async (url: string, init: RequestInit) => {
     outgoing.push(new Headers(init.headers))
-    // The real mock provider speaks OpenAI directly; this transport seam removes
-    // only Ledger's service segment after recording the actual paid headers.
+    // The real mock provider speaks OpenAI chat directly; this transport seam
+    // removes only Ledger's service segment after recording the paid headers.
     const target = new URL(url)
-    target.pathname = target.pathname.replace('/v1/openai/', '/v1/')
+    target.pathname = target.pathname.replace('/v1/deepseek/', '/v1/')
     return wire(target.toString(), init)
   })
   // Signing is the hermetic seam: the actual immutable origin check still runs
