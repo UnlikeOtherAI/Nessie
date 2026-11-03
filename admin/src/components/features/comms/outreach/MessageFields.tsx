@@ -71,8 +71,8 @@ export const MessageFields = ({ channel, disabled = false, errors, onChange, tem
             label={t('message.body')}
             required
           >
-            <Textarea disabled={disabled} maxLength={limit} onChange={(event) => onChange({ ...value, body: event.target.value })}
-              placeholder={t('message.bodyPlaceholder', FIELD_EXAMPLE)} rows={5} value={value.body} />
+            <Textarea disabled={disabled} maxLength={limit}
+              onChange={(event) => onChange({ ...value, body: event.target.value })} placeholder={t('message.bodyPlaceholder', FIELD_EXAMPLE)} rows={5} value={value.body} />
           </FormField>
         </>
       ) : null}
