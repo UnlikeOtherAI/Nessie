@@ -166,7 +166,8 @@
     "loadingMore": "Wird geladen…",
     "more": "Mehr anzeigen",
     "newBatch": "Neue Aussendung",
-    "title": "Outreach"
+    "title": "Outreach",
+    "templatesTitle": "Vorlagen"
   },
   "message": {
     "body": "Nachricht",

@@ -166,7 +166,8 @@
     "loadingMore": "Cargando…",
     "more": "Mostrar más",
     "newBatch": "Nuevo envío",
-    "title": "Outreach"
+    "title": "Outreach",
+    "templatesTitle": "Plantillas"
   },
   "message": {
     "body": "Mensaje",

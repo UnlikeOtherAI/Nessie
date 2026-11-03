@@ -27,7 +27,8 @@
     "tasks": "Aufgaben",
     "outreach": "Outreach",
     "outreachRows": {
-      "batches": "Aussendungen"
+      "batches": "Aussendungen",
+      "templates": "Vorlagen"
     }
   },
   "accounts": {

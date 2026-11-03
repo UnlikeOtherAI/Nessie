@@ -27,9 +27,9 @@ export const FIELD_EXAMPLE = { field: '{{first_name}}' } as const
 
 /**
  * The home's tabs, one `tab` param, and the Outreach section's rows in the
- * Clients menu. Templates (`?tab=templates`) joins here beside Batches.
+ * Clients menu: the batches, and the team's message templates.
  */
-export const OUTREACH_HOME_TABS = ['batches'] as const
+export const OUTREACH_HOME_TABS = ['batches', 'templates'] as const
 export type OutreachHomeTab = (typeof OUTREACH_HOME_TABS)[number]
 
 export const outreachHomePath = (tab: OutreachHomeTab): string =>

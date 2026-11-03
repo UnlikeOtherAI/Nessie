@@ -39,7 +39,7 @@ const NEWSLETTER_ICONS: Record<CommsNewsletterRow, IconName> = {
   campaigns: 'newsletter', forms: 'checklist', performance: 'trendingUp', settings: 'settings',
 }
 
-const OUTREACH_ICONS: Record<CommsOutreachRow, IconName> = { batches: 'announcements' }
+const OUTREACH_ICONS: Record<CommsOutreachRow, IconName> = { batches: 'announcements', templates: 'list' }
 
 const VIEWS = ['all', 'mine', 'unassigned'] as const
 const VIEW_ICONS: Record<(typeof VIEWS)[number], IconName> = {

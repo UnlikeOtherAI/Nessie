@@ -27,7 +27,8 @@
     "tasks": "Attività",
     "outreach": "Outreach",
     "outreachRows": {
-      "batches": "Invii"
+      "batches": "Invii",
+      "templates": "Modelli"
     }
   },
   "accounts": {

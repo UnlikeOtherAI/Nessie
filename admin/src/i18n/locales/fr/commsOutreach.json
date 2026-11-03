@@ -166,7 +166,8 @@
     "loadingMore": "Chargement…",
     "more": "Afficher plus",
     "newBatch": "Nouvel envoi groupé",
-    "title": "Outreach"
+    "title": "Outreach",
+    "templatesTitle": "Modèles"
   },
   "message": {
     "body": "Message",

@@ -253,7 +253,13 @@ test('Outreach is a section of its own after Newsletter, and a batch keeps Batch
   const held = rows(build(), 'outreach')
   assert.deepEqual(held.map((row) => [row.label, row.to, row.leading]), [
     ['Batches', '/comms/outreach', { icon: 'announcements' }],
+    ['Templates', '/comms/outreach?tab=templates', { icon: 'list' }],
   ])
+  const templates = rows(build({ pathname: '/comms/outreach', search: '?tab=templates' }), 'outreach')
+  assert.equal(named(templates, 'outreach:templates').selection, 'current')
+  assert.equal(named(templates, 'outreach:batches').selection, undefined)
+  const template = rows(build({ pathname: '/comms/outreach/templates/t1', search: '' }), 'outreach')
+  assert.equal(named(template, 'outreach:templates').selection, 'current', 'a template keeps Templates current')
   assert.equal(named(held, 'outreach:batches').selection, undefined)
   const home = rows(build({ pathname: '/comms/outreach', search: '' }), 'outreach')
   assert.equal(named(home, 'outreach:batches').selection, 'current')
