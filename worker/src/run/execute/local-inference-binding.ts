@@ -25,7 +25,7 @@ export type RunLocalInferenceBinding = {
 export type RunLocalInferenceResolution =
   | { kind: 'not-local' }
   | { binding: RunLocalInferenceBinding; kind: 'local' }
-  | { kind: 'unavailable'; reason: string; remedy?: 'sign-in' }
+  | { kind: 'unavailable'; reason: string; remedy?: 'sign-in' | 'choose-again' }
 
 const localOutputCap = (snapshot: unknown): number | undefined => {
   const value = snapshot && typeof snapshot === 'object'
@@ -158,7 +158,7 @@ const resolveLocalInferenceBinding = async (
     if (code === 'PERSONAL_RUN_PROOF_REQUIRED') {
       return { kind: 'unavailable', reason: 'Your sign-in could not be verified', remedy: 'sign-in' }
     }
-    return { kind: 'unavailable', reason: 'The original local model authority cannot be verified' }
+    return { kind: 'unavailable', reason: 'The original local model authority cannot be verified', remedy: 'choose-again' }
   }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
     ownerUserId, policyVersion: binding.policyVersion, entitlements: original.entitlements,
@@ -242,11 +242,17 @@ export const persistRunLocalInferenceBinding = async (
 }
 
 export const localInferenceUnavailableNotice = (input: {
+  /** The agent whose Settings → Model the owner repairs it from. */
+  agentId: string
   isOwnerViewing: boolean
   reason: string
-  remedy?: 'sign-in'
-}): string => input.remedy === 'sign-in'
-  ? `${input.reason}. Sign out, sign in again, then send your message again.`
-  : input.isOwnerViewing
-  ? `${input.reason}. Repair it in Agent Designer → Model.`
-  : `${input.reason}. Ask this agent’s owner to repair its local model connection.`
+  remedy?: 'sign-in' | 'choose-again'
+}): string => {
+  const model = `[Settings → Model](/admin/agents/${input.agentId}?tab=settings)`
+  if (input.remedy === 'sign-in') return `${input.reason}. Sign out, sign in again, then send your message again.`
+  if (!input.isOwnerViewing) return `${input.reason}. Ask this agent’s owner to repair its local model connection.`
+  // The saved choice's proof never heals on its own: link the one control that renews it.
+  return input.remedy === 'choose-again'
+    ? `${input.reason}. Press Choose again in this agent’s ${model}. If that is refused, sign out and back in first.`
+    : `${input.reason}. Repair it in this agent’s ${model}.`
+}
