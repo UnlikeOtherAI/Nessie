@@ -70,6 +70,29 @@ export type SyncEntryDetail = {
   retryAt?: number
 }
 
+/**
+ * The conflict row an entry has open (amendment A4). While it is open, further
+ * local divergence of the canonical file goes to the copy page as new
+ * versions, never into a second copy. The copy's name is allocated once and
+ * stored here before the copy is made, so a retry never renames it. Cleared
+ * when the row is resolved; a later save then targets the canonical page.
+ */
+export type SyncEntryOpenConflict = {
+  clientConflictId: string
+  /** The sibling page R2 created; null until its `createRemote` succeeded. */
+  copyPageId: string | null
+  copyRelPath: string
+  /** The hash of the bytes the copy holds (the last generation sent to it). */
+  copyHash: string | null
+}
+
+/**
+ * An entry's state: the shared vocabulary plus `preserved` (A12.12) — the
+ * file's bytes are safe in Nessie as a conflicted copy, not as the shared
+ * version. T0.1 adds it to `FOLDER_SYNC_ENTRY_STATES`; until then it is local.
+ */
+export type SyncEntryState = FolderSyncEntryState | 'preserved'
+
 /** The reconciler's unit: one page and its file. */
 export type SyncEntry = {
   pageId: string
@@ -82,8 +105,10 @@ export type SyncEntry = {
   base: SyncEntryBase
   local: SyncEntryLocal | null
   remote: SyncEntryRemote | null
-  state: FolderSyncEntryState
+  state: SyncEntryState
   detail?: SyncEntryDetail
+  /** Set while a conflict row for this entry is open (A4). */
+  openConflict?: SyncEntryOpenConflict | null
 }
 
 /** The local side of an entry, against its base. */
@@ -148,6 +173,12 @@ export type ReconcileAction =
   | {
     type: 'upload'
     pageId: string
+    /**
+     * The write's receipt key (amendment A2): derived from the page, the
+     * base revision and the content, so a retry or a re-plan of the same
+     * write reuses it and a lost response replays instead of conflicting.
+     */
+    operationKey: string
     relPath: string
     kind: 'document' | 'file'
     changeComment: string
@@ -168,6 +199,8 @@ export type ReconcileAction =
   | {
     type: 'moveRemote'
     pageId: string
+    /** The write's receipt key (A2), as on `upload`. */
+    operationKey: string
     fromRelPath: string
     toRelPath: string
     spaceId: string
@@ -179,9 +212,13 @@ export type ReconcileAction =
   | {
     type: 'archiveRemote'
     pageId: string
+    /** The write's receipt key (A2), as on `upload`. */
+    operationKey: string
     relPath: string
     /** Set when a person released this delete from a held batch. */
     heldDeleteBatchId: string | null
+    /** Live descendants the manifest knows; the server refuses a changed subtree (A12.6). */
+    descendantCount: number
     expect: BasedExpectation
   }
   /** Move a local item: a remote rename, or a clash moved aside (C7). */
@@ -212,6 +249,8 @@ export type ReconcileAction =
   | {
     type: 'merge'
     pageId: string
+    /** The write's receipt key (A2), as on `upload`. */
+    operationKey: string
     relPath: string
     baseVersionId: string
     remoteVersionId: string
@@ -254,11 +293,20 @@ export type ReconcileAction =
     relPath: string
     base: SyncEntryBase
   }
+  /**
+   * No I/O: drop the entry. Its page is gone or replaced (C2 recreates it as
+   * a new page) and its file is gone, trashed, or about to be re-tracked.
+   */
+  | {
+    type: 'forgetEntry'
+    pageId: string
+    relPath: string
+  }
   /** No I/O: the entry waits, failed, or is held, with why. */
   | {
     type: 'setEntryState'
     pageId: string
-    state: FolderSyncEntryState
+    state: SyncEntryState
     detail: SyncEntryDetail | null
   }
 
