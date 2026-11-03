@@ -242,14 +242,17 @@ export const persistRunLocalInferenceBinding = async (
 }
 
 export const localInferenceUnavailableNotice = (input: {
+  /** The agent whose Settings → Model the owner repairs it from. */
+  agentId: string
   isOwnerViewing: boolean
   reason: string
   remedy?: 'sign-in' | 'choose-again'
-}): string => input.remedy === 'sign-in'
-  ? `${input.reason}. Sign out, sign in again, then send your message again.`
-  // The saved choice's proof never heals on its own: name the one control that renews it.
-  : input.remedy === 'choose-again' && input.isOwnerViewing
-    ? `${input.reason}. Sign out and back in, then open this agent’s Settings → Model and press Choose again.`
-  : input.isOwnerViewing
-  ? `${input.reason}. Repair it in Agent Designer → Model.`
-  : `${input.reason}. Ask this agent’s owner to repair its local model connection.`
+}): string => {
+  const model = `[Settings → Model](/admin/agents/${input.agentId}?tab=settings)`
+  if (input.remedy === 'sign-in') return `${input.reason}. Sign out, sign in again, then send your message again.`
+  if (!input.isOwnerViewing) return `${input.reason}. Ask this agent’s owner to repair its local model connection.`
+  // The saved choice's proof never heals on its own: link the one control that renews it.
+  return input.remedy === 'choose-again'
+    ? `${input.reason}. Press Choose again in this agent’s ${model}. If that is refused, sign out and back in first.`
+    : `${input.reason}. Repair it in this agent’s ${model}.`
+}

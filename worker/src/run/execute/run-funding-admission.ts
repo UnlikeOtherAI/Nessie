@@ -29,6 +29,7 @@ export const admitRunFunding = async (
       payload,
       context,
       localInferenceUnavailableNotice({
+        agentId: context.agent.id,
         isOwnerViewing:
           localOwnerUserId !== null && localOwnerUserId === payload.actorContext.actionContext.effectiveUserId,
         reason: localLane.reason,
