@@ -1,6 +1,6 @@
 import { FOLDER_SYNC_TIMING, type SyncPage } from '@nessie/schemas'
 
-import { PHASE, operationKeyFor, pageKeyFor, quarantineCopyName } from './reconcile-model.js'
+import { PHASE, operationKeyFor, pageKeyFor, quarantineCopyName, type LocalScanItem } from './reconcile-model.js'
 import { localUnchanged, type LocalState, type RemoteState } from './reconcile-classify.js'
 import { SYNC_COMMENT, openConflictOf, planBothChanged, planDivergeIntoCopy } from './reconcile-conflicts.js'
 import { readOnlyReasonCode, type ReconcileContext } from './reconcile-context.js'
@@ -55,12 +55,19 @@ export type ArchiveCandidate = {
 const isAncestorIn = (relPath: string, folders: readonly string[]): boolean =>
   folders.some((folder) => relPath !== folder && isWithin(relPath, folder))
 
+/** Strictly inside `ancestor`, comparing names as a case-insensitive disk does. */
+const below = (relPath: string, ancestor: string): boolean => nameKey(relPath).startsWith(`${nameKey(ancestor)}/`)
+
+type MoveExpect = Extract<ReconcileAction, { type: 'moveLocal' }>['expect']
+
 export class EntryPlanner {
   constructor(
     private readonly ctx: ReconcileContext,
     private readonly decisions: EntryDecisions,
     /** Entries this pass settled with nothing to do. */
     private readonly settled: Set<string>,
+    /** Page id → the item each entry stands for on disk now (classified L). */
+    private readonly items: ReadonlyMap<string, LocalScanItem | null> = new Map(),
   ) {}
 
   private get plan() { return this.ctx.plan }
@@ -378,6 +385,11 @@ export class EntryPlanner {
    * move. The executor's journal completes a parked move after a crash.
    */
   private moveLocal(entry: SyncEntry, cur: string, want: string, local: LocalState): string {
+    // Nessie put this folder inside one that is inside it here (a nesting
+    // inversion): that one lifts it into place (`liftOutOf`); until then it waits.
+    const newParent = this.ctx.pages.get(entry.pageId)!.parentPageId
+    const parentItem = newParent === null ? null : this.items.get(newParent) ?? null
+    if (parentItem && below(this.ctx.current(parentItem.relPath), cur)) return cur
     if (this.ctx.claim(this.ctx.pages.get(entry.pageId)!, want, false) === 'wait') return cur
     const expect = { base: entry.base, local: this.ctx.expectNow(local, entry) }
     const holderPath = this.ctx.raw(want)
@@ -396,6 +408,10 @@ export class EntryPlanner {
     // A holder whose page is gone is trashed before any local move runs,
     // unless an edit keeps it there as a new page (C2, C5b): then wait a pass.
     if (holder && !holderMapped && this.keptInPlace(holder)) return cur
+    if (holder && holderMapped && held && this.ctx.pages.get(holder.pageId)?.parentPageId === entry.pageId) {
+      const holderCur = this.ctx.current(held.relPath)
+      if (below(cur, holderCur)) return this.liftOutOf(entry, cur, want, expect, holder, held, holderMapped)
+    }
     // Into a path below its own name ("DOCS" into "Docs/DOCS" on a disk that ignores case): park it first.
     const intoItself = want.toLowerCase().startsWith(`${cur.toLowerCase()}/`)
     if ((holder && holderMapped) || intoItself) {
@@ -405,6 +421,31 @@ export class EntryPlanner {
     }
     this.plan.add(PHASE.localMoves, { type: 'moveLocal', pageId: entry.pageId, fromRelPath: from, toRelPath: want, expect }, want)
     this.ctx.movedLocally(cur, want)
+    return want
+  }
+
+  /**
+   * A nesting inversion: this folder sits inside `holder` here, while in
+   * Nessie `holder` sits inside it, at the place this one must take. The
+   * holder is parked beside where it is, this folder leaves it for its own
+   * place, then the holder goes inside. The runner journals all three legs
+   * before the first runs, so a crash finishes them.
+   */
+  private liftOutOf(
+    entry: SyncEntry, cur: string, want: string, expect: MoveExpect,
+    holder: SyncEntry, held: LocalScanItem, holderMapped: string,
+  ): string {
+    const holderCur = this.ctx.current(held.relPath)
+    const park = `${parentPath(holderCur)}/.nessie-sync-move-${idTag(holder.pageId)}`
+    const holderWant = this.ctx.wanted(holderMapped)
+    const holderExpect = { base: holder.base, local: this.ctx.expectItem(held, null) }
+    const step = (pageId: string, fromRelPath: string, toRelPath: string, moveExpect: MoveExpect) =>
+      ({ type: 'moveLocal' as const, pageId, fromRelPath, toRelPath, expect: moveExpect })
+    this.plan.add(PHASE.vacate, step(holder.pageId, holderCur, park, holderExpect), holderCur)
+    this.plan.add(PHASE.localMoves, step(entry.pageId, `${park}${cur.slice(holderCur.length)}`, want, expect), want)
+    this.plan.add(PHASE.localMoves, step(holder.pageId, park, holderWant, holderExpect), holderWant)
+    this.ctx.movedLocally(holderCur, holderWant)
+    this.ctx.movedLocally(`${holderWant}${cur.slice(holderCur.length)}`, want)
     return want
   }
 
