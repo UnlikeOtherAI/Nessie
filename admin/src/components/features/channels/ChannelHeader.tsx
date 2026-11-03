@@ -255,7 +255,7 @@ export const ChannelHeader = ({
       titleInput={conversationRename?.editing ?? undefined}
       titleAside={conversationAgent ? <AgentAvailability
         agentId={conversationAgent.id} canRepair={false} compact
-        localBindingId={conversationAgent.localInferenceBindingId} provider={conversationAgent.provider}
+        localBindingId={conversationAgent.localInferenceBindingId} provider={conversationAgent.provider} repairInCompact
         systemManaged={conversationAgent.systemManaged && activeChannel?.type === 'dm' && !activeChannel.isGroupDm}
       /> : undefined}
     />
