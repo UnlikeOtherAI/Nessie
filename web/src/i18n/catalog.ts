@@ -14,12 +14,18 @@
 import { use } from 'react'
 
 import type common from './locales/en-gb/common.json'
+import type executorSetup from './locales/en-gb/executorSetup.json'
+import type executors from './locales/en-gb/executors.json'
+import type mcp from './locales/en-gb/mcp.json'
 import type prompt from './locales/en-gb/prompt.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
   common: typeof common
+  executorSetup: typeof executorSetup
+  executors: typeof executors
+  mcp: typeof mcp
   prompt: typeof prompt
 }
 
