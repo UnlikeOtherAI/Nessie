@@ -2,7 +2,15 @@ import { createHash } from 'node:crypto'
 import type { Readable } from 'node:stream'
 import MarkdownIt from 'markdown-it'
 
-const markdown = new MarkdownIt({ html: false, linkify: true, breaks: false })
+/**
+ * The Markdown dialect Documents reads: CommonMark with GFM tables and
+ * strikethrough, raw HTML shown as text, bare URLs linked. Shared with folder
+ * sync (`sync-projection/sync-markdown.ts`) so both read a `.md` file alike.
+ */
+export const createDocumentMarkdownIt = (): MarkdownIt =>
+  new MarkdownIt({ html: false, linkify: true, breaks: false })
+
+const markdown = createDocumentMarkdownIt()
 
 export const MARKDOWN_IMPORT_MAX_BYTES = 5 * 1024 * 1024
 
