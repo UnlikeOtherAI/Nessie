@@ -47,7 +47,6 @@ const seed = async (t: TestContext) => {
   const manifestDigest = 'c'.repeat(64)
   const host = await prisma.localInferenceHost.create({ data: { organizationId, custodianUserId: ownerId,
     displayLabel: 'Maxis host', transport: 'executor', executorId: executor.id, inferenceResourceId: resource.id,
-    publicKey: `host-${organizationId}`, publicKeyFingerprint: `host-${organizationId}`,
     lastSeenAt: new Date(), inventoryObservedAt: new Date(),
     inventory: [{ capabilities: ['text'], manifestDigest, name: 'strata', numCtxCap: 8192,
       remoteHost: null, remoteModel: null, reportedAt: new Date().toISOString(), sizeBytes: 100 }] } })
@@ -123,7 +122,7 @@ dbTest('a teammate sees where a shared local model runs, when it is not shared, 
   assert.deepEqual([busy.availability, busy.reason], ['online', 'busy'])
 
   const app = Fastify()
-  registerLocalInferenceRoutes(app, { prisma: f.prisma,
+  registerLocalInferenceRoutes(app, { prisma: f.prisma, config: { mode: 'local' },
     requireActorContext: () => ({ actor: { actorType: 'user', actorId: f.ownerId },
       tenant: { organizationId: f.organizationId, teamId: f.a.team.id }, actionContext: {} }),
     requireUserActor: () => true,
