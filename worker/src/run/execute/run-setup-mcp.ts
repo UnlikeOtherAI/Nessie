@@ -66,6 +66,7 @@ export const buildRunMcpToolset = (
     deepWaterHandoffGuard: input.deepWaterHandoffGuard,
     deepWaterRunBinder: createRunDeepWaterBinder(deps, context, payload.actorContext),
     ledgerIdentity: deps.ledgerIdentity,
+    ...(deps.mcpDispatch ? { dispatchMcpTool: deps.mcpDispatch } : {}),
     secretResolver: deps.mcpSecrets?.resolver,
     deepCrm: {
       uoaAssuranceResolver: deps.uoaAssuranceResolver,

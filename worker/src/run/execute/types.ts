@@ -52,6 +52,13 @@ export type ExecutionDependencies = {
    */
   deepCrm?: DeepCrmConnection
   /**
+   * Test seam for the one MCP transport call (`buildMcpToolset`'s
+   * `dispatchMcpTool`). Absent in production. The learning evaluation harness
+   * answers its fixture-world connector in-process through it, so the real
+   * registry, grant, freshness and auto-review path runs without a socket.
+   */
+  mcpDispatch?: typeof import('../tool-dispatch.js').dispatchTool
+  /**
    * Jev on this installation's Ledger route, asked before a run's generative
    * utility judgements. Absent off Ledger; see `RunInference.decide`.
    */
