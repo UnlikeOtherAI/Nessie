@@ -68,9 +68,9 @@ import type { RouteDeps } from './types.js'
  * routes carry their signed envelope in headers; the part route takes the raw
  * part as `application/octet-stream`, parsed only inside its own scope.
  *
- * Rate limits: the global hook's `executorSyncIp` / `executorSyncBytesIp`
- * per IP before anything is parsed, then the per-executor windows after the
- * signature (`FOLDER_SYNC_RATE`).
+ * Rate limits: the global hook's `executorSyncIp` / `executorSyncDownloadIp` /
+ * `executorSyncBytesIp` per IP before anything is parsed, then the
+ * per-executor windows after the signature (`FOLDER_SYNC_RATE`).
  */
 
 const PART_BODY_LIMIT = FOLDER_SYNC_PART_BYTES + 1024

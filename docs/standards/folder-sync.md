@@ -737,9 +737,14 @@ fallback poll, which also ends the wait when the sync is no longer `live`.
   transitions as above, and every sync write under the existing
   `kb.page.created|updated|moved|archived` actions with
   `metadata: { via: 'folder_sync', executorId }`.
-- Rate limits: per IP `executorSyncIp` (300/min) and `executorSyncBytesIp`
-  (120/min) before parsing; per executor 600 calls/min and 60 parts/min after
-  the signature.
+- Rate limits: per IP before parsing, `executorSyncIp` (300/min) for the JSON
+  routes, `executorSyncDownloadIp` (1,200/min) for downloads and
+  `executorSyncBytesIp` (120/min) for upload parts; per executor after the
+  signature, 600 calls/min, 600 downloads/min (a window of their own) and 60
+  parts/min. An initial sync is one download per file, so 600 a minute brings
+  a team of 5,000 files down in about nine minutes; the per-IP download floor
+  is twice that so two computers behind one address sync at full rate. The
+  engine backs off on any 429.
 
 ## Retention
 

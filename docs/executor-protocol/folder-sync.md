@@ -218,8 +218,8 @@ operation key.
 | JSON body | 6 MiB |
 | Part body | 8 MiB + 1 KiB |
 | Envelope header | 2,048 bytes |
-| Per IP, before parsing | `executorSyncIp` 300 POSTs/min; `executorSyncBytesIp` 120 byte requests/min |
-| Per executor, after the signature | 600 calls/min (`executor.folder_sync.executor`); 60 parts/min (`executor.folder_sync.parts`) |
+| Per IP, before parsing | `executorSyncIp` 300 POSTs/min; `executorSyncDownloadIp` 1,200 downloads/min; `executorSyncBytesIp` 120 upload parts/min |
+| Per executor, after the signature | 600 calls/min (`executor.folder_sync.executor`); 600 downloads/min (`executor.folder_sync.downloads`, not counted as calls); 60 parts/min (`executor.folder_sync.parts`) |
 | Write transaction | 60 s |
 
 ## Person routes

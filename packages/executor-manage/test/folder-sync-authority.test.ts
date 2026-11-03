@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 
+import { rateLimitKeyHash } from '@nessie/db'
 import { canonicalExecutorPayload } from '@nessie/schemas'
 
 import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
 import { ExecutorError } from '../src/executor-errors.js'
-import { FolderSyncError } from '../src/folder-sync-errors.js'
+import { FOLDER_SYNC_RATE, FolderSyncError } from '../src/folder-sync-errors.js'
 import { folderSyncHealthEventKey } from '../src/folder-sync-health.js'
 import {
   disableFolderSync,
@@ -121,6 +122,44 @@ dbTest('paused refuses reads and writes; turned off refuses everything and drops
     assert.equal(asked.requested, true)
     assert.equal(asked.response.status, 'requested')
   } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('downloads spend a window of their own, per executor', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const doc = await world.page(world.spaces.project.id, { title: 'Plan', body: '<p>One</p>' })
+    // One instant for every call, so all of them land in the same window.
+    const now = new Date()
+    const head = (await snapshotFolderSync(prisma, world.deps, snapshotBody(world, now), now)).pages
+      .find((page) => page.id === doc.id)!.head!
+    const download = () => {
+      const sealed = world.envelope('download', { pageId: doc.id, versionId: head.versionId }, now)
+      return readFolderSyncVersionBytes(prisma, world.deps, {
+        pageId: doc.id, versionId: head.versionId, envelopeHeader: sealed.header, signatureHeader: sealed.signature,
+      }, now)
+    }
+    const countOf = async (bucket: string) => Number((await prisma.$queryRaw<{ count: number }[]>`
+      SELECT "count" FROM "rate_limit_buckets" WHERE "key_hash" = ${rateLimitKeyHash(bucket, world.executorId)}
+      ORDER BY "window_start" DESC LIMIT 1`)[0]?.count ?? 0)
+    const calls = await countOf(FOLDER_SYNC_RATE.calls.bucket)
+    await download()
+    assert.equal(await countOf(FOLDER_SYNC_RATE.downloads.bucket), 1)
+    assert.equal(await countOf(FOLDER_SYNC_RATE.calls.bucket), calls, 'a download spends no call')
+
+    // A spent download window refuses downloads and nothing else.
+    await prisma.$executeRaw`UPDATE "rate_limit_buckets" SET "count" = ${FOLDER_SYNC_RATE.downloads.max}
+      WHERE "key_hash" = ${rateLimitKeyHash(FOLDER_SYNC_RATE.downloads.bucket, world.executorId)}`
+    await assert.rejects(download(), code('EXECUTOR_FOLDER_SYNC_RATE_LIMITED'))
+    await snapshotFolderSync(prisma, world.deps, snapshotBody(world, now), now)
+  } finally {
+    await prisma.$executeRaw`DELETE FROM "rate_limit_buckets" WHERE "key_hash" IN (
+      ${rateLimitKeyHash(FOLDER_SYNC_RATE.downloads.bucket, world.executorId)},
+      ${rateLimitKeyHash(FOLDER_SYNC_RATE.calls.bucket, world.executorId)})`
     await world.teardown()
     await prisma.$disconnect()
   }

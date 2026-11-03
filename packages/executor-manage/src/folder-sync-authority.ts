@@ -116,11 +116,13 @@ export const admitFolderSyncSignature = async (
   if (admitted.executor.scopeKind !== 'private') {
     throw folderSyncError('PRIVATE_ONLY', 'Folder sync runs only on a private computer.')
   }
+  // The signed operation picks the window, so only a real download spends the downloads one.
+  const window = signed.operation === 'download' ? FOLDER_SYNC_RATE.downloads : FOLDER_SYNC_RATE.calls
   const hit = await countRateLimitHit(prisma, {
-    bucket: FOLDER_SYNC_RATE.calls.bucket,
-    keyHash: rateLimitKeyHash(FOLDER_SYNC_RATE.calls.bucket, signed.executorId),
+    bucket: window.bucket,
+    keyHash: rateLimitKeyHash(window.bucket, signed.executorId),
     nowMs: now.getTime(),
-    rule: { max: FOLDER_SYNC_RATE.calls.max, windowMs: FOLDER_SYNC_RATE.windowMs },
+    rule: { max: window.max, windowMs: FOLDER_SYNC_RATE.windowMs },
   })
   if (hit.limited) throw folderSyncError('RATE_LIMITED', 'This computer is syncing faster than Nessie accepts.')
   return admitted

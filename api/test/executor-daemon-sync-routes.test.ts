@@ -196,14 +196,18 @@ test('the sync routes pair with their own per-IP buckets', () => {
   assert.equal(resolveGlobalRateLimitBucket({
     isPublic: true, method: 'POST', routePath: '/api/executor-daemon/sync/report',
   }), 'executorSyncIp')
+  // A download is one GET per file and has no body: an initial sync of
+  // thousands of files must not stall at the upload part's 120 a minute.
   assert.equal(resolveGlobalRateLimitBucket({
     isPublic: true, method: 'GET', routePath: '/api/executor-daemon/sync/pages/:pageId/versions/:versionId/bytes',
-  }), 'executorSyncBytesIp')
+  }), 'executorSyncDownloadIp')
   assert.equal(resolveGlobalRateLimitBucket({
     isPublic: true, method: 'PUT', routePath: '/api/executor-daemon/sync/uploads/:uploadId/parts/:partNumber',
   }), 'executorSyncBytesIp')
   assert.deepEqual(rateLimitFor(config, 'executorSyncIp').rule, { max: 300, windowMs: 60_000 })
+  assert.deepEqual(rateLimitFor(config, 'executorSyncDownloadIp').rule, { max: 1_200, windowMs: 60_000 })
   assert.deepEqual(rateLimitFor(config, 'executorSyncBytesIp').rule, { max: 120, windowMs: 60_000 })
+  assert.equal(rateLimitFor(config, 'executorSyncDownloadIp').bucket, 'executor.sync_download.ip')
   // Nothing else moves: the daemon session routes keep their floor.
   assert.equal(resolveGlobalRateLimitBucket({
     isPublic: true, method: 'POST', routePath: '/api/executor-daemon/heartbeat',
