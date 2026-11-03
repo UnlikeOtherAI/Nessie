@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { type AgentModelOption, AgentModelOptionSchema } from '@nessie/schemas'
 import {
   attributionFromActorContext,
+  ledgerAgentEndpoint,
   type LedgerIdentityService,
   type PinnedFetch,
 } from '@nessie/runtime'
@@ -168,7 +169,7 @@ const toAgentModelOptions = (
       || !serviceId
       || !serviceName
       || !model
-      || !entry.endpoints?.includes('chat/completions')
+      || !entry.endpoints?.includes(ledgerAgentEndpoint(serviceId))
     ) {
       continue
     }
@@ -296,9 +297,10 @@ export const listLedgerModelServicePrices = async (
 }
 
 /**
- * Load only models that can power the agentic loop. Ledger also lists models
- * for embeddings, images, and incompatible protocols; those cannot service
- * Nessie's OpenAI chat-completions loop and are intentionally excluded.
+ * Load only models that can power the agentic loop: those whose service grants
+ * the endpoint agent turns are sent to (`ledgerAgentEndpoint` — Responses for
+ * OpenAI, chat/completions elsewhere). Ledger also lists models for
+ * embeddings, images, and incompatible protocols; those are excluded.
  */
 export const listLedgerAgentModels = async (
   input: ListLedgerAgentModelsOptions,
