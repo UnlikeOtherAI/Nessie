@@ -5,6 +5,16 @@ below distinguishes compiled/native and mock-provider evidence from signed
 installed activation. Hosted use remains disabled pending official approval.
 No real OpenAI quota was spent and no authentication override was installed.
 
+"Official approval" is OpenAI granting a hosted integration and its contract
+(the interest application is unsubmitted), not an internal review or signing
+step. Until then `personalChatgptDeploymentAvailable` (`@nessie/team-admin`) is
+the one predicate: the delegation routes refuse with
+`CHATGPT_DEPLOYMENT_UNAVAILABLE`, and `GET /api/local-inference/hosts` returns
+`chatgptAvailable: false`, so the ChatGPT section on Connected accounts › AI
+plans and on a computer's page says ChatGPT plans can't be connected to this
+service instead of offering setup. The admin render check is
+`node scripts/run-tests.mjs ui test/personal-chatgpt-section.test.tsx` in `admin/`.
+
 ## Reachable controls
 
 The shared computer console's selected-team **AI accounts** section owns local

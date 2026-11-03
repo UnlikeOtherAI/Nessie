@@ -1,4 +1,4 @@
-import { personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
+import { personalChatgptDeploymentAvailable, personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import { authorizeExecutorDaemonControlCall, verifyExecutorDaemonSignature } from '@nessie/executor-manage'
 import { ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegationConfirmSchema,
   ExecutorChatgptDisconnectSchema } from '@nessie/schemas'
@@ -31,7 +31,7 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
   app.post('/api/local-inference/daemon/personal-challenge', { config: { public: true } }, async (request, reply) => {
     const body = parseInput(ExecutorChatgptDelegationChallengeRequestSchema, request.body, reply)
     if (!body) return reply
-    if (deps.config.mode === 'hosted') {
+    if (!personalChatgptDeploymentAvailable(deps.config)) {
       return sendApiError(reply, 403, 'CHATGPT_DEPLOYMENT_UNAVAILABLE', 'ChatGPT is unavailable here.')
     }
     const { signature, ...payload } = body
@@ -62,7 +62,7 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
   app.post('/api/local-inference/daemon/personal-delegation', { config: { public: true } }, async (request, reply) => {
     const body = parseInput(ExecutorChatgptDelegationConfirmSchema, request.body, reply)
     if (!body) return reply
-    if (deps.config.mode === 'hosted') {
+    if (!personalChatgptDeploymentAvailable(deps.config)) {
       return sendApiError(reply, 403, 'CHATGPT_DEPLOYMENT_UNAVAILABLE', 'ChatGPT is unavailable here.')
     }
     const { signature, ...payload } = body
