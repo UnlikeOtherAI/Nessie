@@ -1,5 +1,7 @@
 // Fail the admin build when the JavaScript a browser must download before the
-// first render outgrows its budget. Runs as the last step of
+// first render outgrows its budget, or when a locale chunk imports the entry
+// (which awaits the starting language, so the page would never render). Runs
+// as the last step of
 // `pnpm --filter @nessie/admin build`, so CI's Build check and the admin
 // Production Image enforce it wherever the admin bundle is built.
 //
@@ -13,13 +15,13 @@
 // entry once reached 10.5 MB because every language's catalog rode in it.
 //
 //   node scripts/check-bundle-budget.mjs [distDir]
-import { readFile, stat } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { readdir, readFile, stat } from 'node:fs/promises'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { precompressedPath } from './precompress-dist.mjs'
+import { ASSETS_DIR, precompressedPath } from './precompress-dist.mjs'
 
 export const BUDGETS = {
-  // 2026-11-03: entry 3,849,802 raw / 1,167,995 gzip; initial 4,382,293 raw / 1,328,914 gzip.
+  // 2026-11-03: entry 3,733,264 raw / 1,127,992 gzip; initial 4,383,987 raw / 1,328,824 gzip.
   entry: { raw: 4_200_000, gzip: 1_280_000 },
   initial: { raw: 4_800_000, gzip: 1_460_000 },
 }
@@ -50,6 +52,24 @@ const sum = (sizes) => sizes.reduce((total, size) => ({
   raw: total.raw + size.raw, gzip: total.gzip + size.gzip, brotli: total.brotli + size.brotli,
 }), { raw: 0, gzip: 0, brotli: 0 })
 
+/**
+ * main.tsx awaits the starting language's chunk before it renders, so a
+ * locale chunk that imports the entry waits on the entry forever: a blank page.
+ */
+const localeChunksImportingEntry = async (distDir, entry) => {
+  const assets = join(distDir, ASSETS_DIR)
+  const locales = (await readdir(assets)).filter((name) => /^locale-.+\.js$/.test(name) && !/\.(br|gz)\.js$/.test(name))
+  if (!locales.length) return ['no locale-<code> chunks found; the per-language catalog split is missing']
+  const entryImport = `./${basename(entry)}`
+  const failures = []
+  for (const name of locales) {
+    if ((await readFile(join(assets, name), 'utf8')).includes(entryImport)) {
+      failures.push(`${name} imports the entry ${basename(entry)}, which awaits it before rendering`)
+    }
+  }
+  return failures
+}
+
 export const checkBundleBudget = async (distDir, budgets = BUDGETS) => {
   const { entry, preloads } = initialScripts(await readFile(join(distDir, 'index.html'), 'utf8'))
   const entrySize = await sizeOf(distDir, entry)
@@ -57,7 +77,7 @@ export const checkBundleBudget = async (distDir, budgets = BUDGETS) => {
     entry: entrySize,
     initial: sum([entrySize, ...await Promise.all(preloads.map((path) => sizeOf(distDir, path)))]),
   }
-  const failures = []
+  const failures = await localeChunksImportingEntry(distDir, entry)
   for (const [name, size] of Object.entries(measured)) {
     for (const kind of ['raw', 'gzip']) {
       if (size[kind] > budgets[name][kind]) {
@@ -77,7 +97,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       + ` (budget ${BUDGETS[name].raw} raw, ${BUDGETS[name].gzip} gzip)`)
   }
   if (failures.length) {
-    console.error(`Admin bundle budget exceeded:\n  ${failures.join('\n  ')}`)
+    console.error(`Admin bundle check failed:\n  ${failures.join('\n  ')}`)
     process.exit(1)
   }
 }
