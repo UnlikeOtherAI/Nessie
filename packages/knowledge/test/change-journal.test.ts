@@ -301,7 +301,9 @@ dbTest('an archive\'s planned descendant count is of live pages: a child archive
   await provider.createPage({ ...scope, body: '<p>Live</p>', parentPageId: folder.id, title: 'Live' })
   const earlier = await provider.createPage({ ...scope, body: '<p>Old</p>', parentPageId: folder.id, title: 'Old' })
   await provider.archivePage(s.organization.id, earlier.id)
-  const earlierOperation = (await prisma.knowledgePage.findUniqueOrThrow({ where: { id: earlier.id } })).archiveOperationId
+  const earlierOperation = (await prisma.knowledgePage.findUniqueOrThrow({
+    where: { id: earlier.id },
+  })).archiveOperationId
   const archive = (expectedDescendantCount: number) => prisma.$transaction((tx) =>
     archivePageInTransaction(tx, s.organization.id, folder.id, { expectedDescendantCount }))
   await assert.rejects(archive(2), KnowledgeArchiveSubtreeChangedError, 'the earlier archive is not counted')
