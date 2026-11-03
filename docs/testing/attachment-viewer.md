@@ -18,7 +18,10 @@ reader. Unknown binary formats keep the same shell with an explanation and
 Download. File bytes are requested only when a preview is opened, except for
 existing feed image thumbnails and media previews.
 
-PDFs have 44 px Zoom in, Zoom out, Fit to width, and page controls. Zoomed pages
+PDFs have 44 px Zoom in, Zoom out and Fit to width controls, with pages in one
+continuous scrolling column. Each page keeps its measured height even while its
+offscreen canvas is unmounted; flex shrinking must not change the document's
+scroll geometry as canvases enter and leave the viewport. Zoomed pages
 scroll within the preview rather than widening the overlay or chat. Download
 errors remain visible and retryable from the same header button.
 
@@ -29,7 +32,9 @@ controlled authorized bytes. It runs at desktop 1280 px, touch tablet 768 px and
 phone 390 px. Set `ATTACHMENT_VIEWER_EVIDENCE_DIR` outside the checkout to preserve
 screenshots. It verifies whole-pill activation, no eager text requests, 4,500
 lines as inert text, JSON/code preview, exact download bytes, visible failed
-download, PDF zoom/page controls, focus restoration, and shared mail/fallback
+download, PDF zoom and stable scrolling through a 20-page document in both Docs
+and the attachment viewer (including canvas recycling and returning to page 1),
+focus restoration, and shared mail/fallback
 shells. `attachment-preview-kind.test.ts` covers safe file classification in the
 ordinary admin unit suite. Existing `test:e2e:mail-reader` covers provider-owned
 file paths through the same header Download action.

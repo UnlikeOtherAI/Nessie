@@ -9,6 +9,7 @@ import { TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { launchConversationScope } from '../executor-host-output.js'
 import { runHasSocialReach } from '../social-comment-reach.js'
 import { newsletterRunAccess } from '../pa-tools/newsletter-access.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 import { buildRunMcpToolset } from './run-setup-mcp.js'
 import { hasPersonalAgentTodoScope, loadAgentTodoPromptFacts } from '@nessie/team-admin'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../tool-policy.js'
@@ -105,11 +106,13 @@ export const admitRunToolset = async (
       prepareTicketWorkRun(deps.prisma, { context, payload }),
       agentHoldsClientsChannel(deps.prisma, {
         agentId: context.agent.id, organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
       }),
       // No run is offered the public-comment tools without a channel in its
       // reach: a comment's wake its own, a person's the channels they manage.
       runHasSocialReach(deps.prisma, {
         actorContext: payload.actorContext, agentId: context.agent.id, organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
       }),
       // The third arm: an ordinary agent holding `project_operator`, on a live
       // requester's turn in a channel it is bound to. Never on a trigger, a

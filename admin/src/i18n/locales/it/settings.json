@@ -687,7 +687,8 @@
       "clientsRead": "Leggere Clienti",
       "clientsWrite": "Lavorare in Clienti",
       "clientsSend": "Scrivere ai clienti",
-      "separator": ", "
+      "separator": ", ",
+      "websiteTools": "strumenti dei siti web"
     },
     "pair": "Associa un agente",
     "title": "Agenti associati",
@@ -766,6 +767,10 @@
       "clients_send": {
         "label": "Scrivere ai clienti",
         "detail": "Rispondere ai clienti e avviare conversazioni via email o SMS a tuo nome. I clienti le ricevono. Disattivato finché non lo attivi."
+      },
+      "website_tools": {
+        "label": "Usare gli strumenti dei siti web",
+        "detail": "Leggere e usare i siti registrati tramite browser ospitati che puoi controllare. Le azioni possono modificare o eliminare i dati del sito. Questo non concede un browser né un accesso."
       }
     },
     "revokedAt": "revocato il {{date}}",

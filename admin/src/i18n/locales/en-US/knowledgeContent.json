@@ -275,5 +275,23 @@
     "space": "{{label}} space",
     "spaceRoot": "Space root",
     "chooseFile": "Choose a file"
+  },
+  "readablePreview": {
+    "title": "Readable preview",
+    "layoutNote": "Text preview. The original layout may differ.",
+    "searchLabel": "Search this file",
+    "search": "Search",
+    "part": "Part",
+    "go": "Go",
+    "preparing": "Preparing this file… More content will appear here.",
+    "failed": "We couldn’t finish preparing this preview. Completed parts are still available.",
+    "retry": "Retry preparation",
+    "noMatches": "No matches in the prepared text.",
+    "noText": "No readable text was found. You can download the original file.",
+    "loadFailed": "Couldn’t load the preview.",
+    "tooLarge": "This file is larger than {{limit}} MiB. Download it to view the original.",
+    "matchCount": "Matches: {{count}}",
+    "openPart": "Read part {{number}}",
+    "partPosition": "Part {{number}} of {{count}}"
   }
 }

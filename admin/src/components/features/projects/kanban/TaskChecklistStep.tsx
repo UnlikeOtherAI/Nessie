@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TaskChecklistRecord } from '@nessie/schemas'
-import { MessageMarkdown } from '../../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../../shared/MessageMarkdown'
 import { FormField } from '../../../shared/FormField'
 import { Input, Textarea } from '../../../shared/FormControls'
 

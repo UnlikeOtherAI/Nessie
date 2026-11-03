@@ -1,0 +1,466 @@
+[
+  {
+    "width": 1280,
+    "state": "loading",
+    "file": "before-1280-loading.png",
+    "side": "before",
+    "path": "before/before-1280-loading.png",
+    "sha256": "b45668c16e042f0b85623bb091a273b17a1d71c5e51916c0306f54919291631d"
+  },
+  {
+    "width": 1280,
+    "state": "required-file",
+    "file": "before-1280-required-file.png",
+    "side": "before",
+    "path": "before/before-1280-required-file.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "about",
+    "file": "before-1280-about.png",
+    "side": "before",
+    "path": "before/before-1280-about.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "memories",
+    "file": "before-1280-memories.png",
+    "side": "before",
+    "path": "before/before-1280-memories.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "skills",
+    "file": "before-1280-skills.png",
+    "side": "before",
+    "path": "before/before-1280-skills.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "access",
+    "file": "before-1280-access.png",
+    "side": "before",
+    "path": "before/before-1280-access.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "todos",
+    "file": "before-1280-todos.png",
+    "side": "before",
+    "path": "before/before-1280-todos.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "sub-agents",
+    "file": "before-1280-sub-agents.png",
+    "side": "before",
+    "path": "before/before-1280-sub-agents.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "schedule",
+    "file": "before-1280-schedule.png",
+    "side": "before",
+    "path": "before/before-1280-schedule.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "settings",
+    "file": "before-1280-settings.png",
+    "side": "before",
+    "path": "before/before-1280-settings.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "activity",
+    "file": "before-1280-activity.png",
+    "side": "before",
+    "path": "before/before-1280-activity.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 1280,
+    "state": "restore-unavailable",
+    "file": "before-1280-restore-unavailable.png",
+    "side": "before",
+    "path": "before/before-1280-restore-unavailable.png",
+    "sha256": "390d7a1c7907c2274ebb31eae02a41b759215ad8d1d926ae541a818a45af1154"
+  },
+  {
+    "width": 390,
+    "state": "loading",
+    "file": "before-390-loading.png",
+    "side": "before",
+    "path": "before/before-390-loading.png",
+    "sha256": "ceeab695760d8f2d214cdbe1b175a4d803c1e6eb7488b1fdae3f96bd8e84240f"
+  },
+  {
+    "width": 390,
+    "state": "required-file",
+    "file": "before-390-required-file.png",
+    "side": "before",
+    "path": "before/before-390-required-file.png",
+    "sha256": "1ad8a914dae12be6feb5a72b4613ad72beeeee9bfb6ef2d79a3c46cf8d4b0e8b"
+  },
+  {
+    "width": 390,
+    "state": "about",
+    "file": "before-390-about.png",
+    "side": "before",
+    "path": "before/before-390-about.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 390,
+    "state": "memories",
+    "file": "before-390-memories.png",
+    "side": "before",
+    "path": "before/before-390-memories.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 390,
+    "state": "skills",
+    "file": "before-390-skills.png",
+    "side": "before",
+    "path": "before/before-390-skills.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 390,
+    "state": "access",
+    "file": "before-390-access.png",
+    "side": "before",
+    "path": "before/before-390-access.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 390,
+    "state": "todos",
+    "file": "before-390-todos.png",
+    "side": "before",
+    "path": "before/before-390-todos.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 390,
+    "state": "sub-agents",
+    "file": "before-390-sub-agents.png",
+    "side": "before",
+    "path": "before/before-390-sub-agents.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 390,
+    "state": "schedule",
+    "file": "before-390-schedule.png",
+    "side": "before",
+    "path": "before/before-390-schedule.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 390,
+    "state": "settings",
+    "file": "before-390-settings.png",
+    "side": "before",
+    "path": "before/before-390-settings.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 390,
+    "state": "activity",
+    "file": "before-390-activity.png",
+    "side": "before",
+    "path": "before/before-390-activity.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 390,
+    "state": "restore-unavailable",
+    "file": "before-390-restore-unavailable.png",
+    "side": "before",
+    "path": "before/before-390-restore-unavailable.png",
+    "sha256": "7e5b18eaf97befa9480ea92fb53bea9b4cf02e52009485c1f0c2423bb3114068"
+  },
+  {
+    "width": 1280,
+    "state": "loading",
+    "file": "after-1280-loading.png",
+    "side": "after",
+    "path": "after/after-1280-loading.png",
+    "sha256": "9cd02fac4562ec81dcaadf744e085f655e52dbe489670dc7922376307590d943"
+  },
+  {
+    "width": 1280,
+    "state": "required-file",
+    "file": "after-1280-required-file.png",
+    "side": "after",
+    "path": "after/after-1280-required-file.png",
+    "sha256": "17fe6fdd5ec1f71d314b6b54b011c6d890dd68e445d67de838f8bb15ec92ff1a"
+  },
+  {
+    "width": 1280,
+    "state": "about",
+    "file": "after-1280-about.png",
+    "side": "after",
+    "path": "after/after-1280-about.png",
+    "sha256": "bcafc899f5a8b95cffea5a878a6248444d653e80d927e502577b49ceae041309"
+  },
+  {
+    "width": 1280,
+    "state": "memories",
+    "file": "after-1280-memories.png",
+    "side": "after",
+    "path": "after/after-1280-memories.png",
+    "sha256": "23c08824c25df8b03ec60185947607d40153f416be459ff9c1426123b7bded93"
+  },
+  {
+    "width": 1280,
+    "state": "skills",
+    "file": "after-1280-skills.png",
+    "side": "after",
+    "path": "after/after-1280-skills.png",
+    "sha256": "7780ec497fd981882a822698ecd2becf9b8c21bbf33a61a4dccd55853c5ff282"
+  },
+  {
+    "width": 1280,
+    "state": "access",
+    "file": "after-1280-access.png",
+    "side": "after",
+    "path": "after/after-1280-access.png",
+    "sha256": "a1bba753f6f5e5b8f8229d4ebd6c1164691695e91fd291d224608283dca5dab2"
+  },
+  {
+    "width": 1280,
+    "state": "todos",
+    "file": "after-1280-todos.png",
+    "side": "after",
+    "path": "after/after-1280-todos.png",
+    "sha256": "d49d3d72a78278893da9689d40414f072cce5c0d88f4dd800ef0d1508eed8aea"
+  },
+  {
+    "width": 1280,
+    "state": "sub-agents",
+    "file": "after-1280-sub-agents.png",
+    "side": "after",
+    "path": "after/after-1280-sub-agents.png",
+    "sha256": "8c754586784b92e3f59de05c5b37db810f59ce417a5e7d96d71beaa4b26ad766"
+  },
+  {
+    "width": 1280,
+    "state": "schedule",
+    "file": "after-1280-schedule.png",
+    "side": "after",
+    "path": "after/after-1280-schedule.png",
+    "sha256": "175249f0e63288ba729fbfc2319345217f673107e401ecc793e9cfb7b72dbb35"
+  },
+  {
+    "width": 1280,
+    "state": "settings",
+    "file": "after-1280-settings.png",
+    "side": "after",
+    "path": "after/after-1280-settings.png",
+    "sha256": "9140359674d11841815a3145ee694308affbd7f2935ca4558e0214f76122306f"
+  },
+  {
+    "width": 1280,
+    "state": "activity",
+    "file": "after-1280-activity.png",
+    "side": "after",
+    "path": "after/after-1280-activity.png",
+    "sha256": "0413281d67ae4f9aef312d8df0dcbcf8ef22fab8c9699634ea5170bee4a901cf"
+  },
+  {
+    "width": 1280,
+    "state": "reader",
+    "file": "after-1280-reader.png",
+    "side": "after",
+    "path": "after/after-1280-reader.png",
+    "sha256": "3bd8b0e20ddfb24089d248d9d3bd93f18252f844352cca5fd7dbb8ca1a09c8f8"
+  },
+  {
+    "width": 1280,
+    "state": "read-error",
+    "file": "after-1280-read-error.png",
+    "side": "after",
+    "path": "after/after-1280-read-error.png",
+    "sha256": "7c46dd2ad57e69051c56cf093166ea636d8ed09ed9e39c0788e02075c9a849f8"
+  },
+  {
+    "width": 1280,
+    "state": "restore-error",
+    "file": "after-1280-restore-error.png",
+    "side": "after",
+    "path": "after/after-1280-restore-error.png",
+    "sha256": "78d83dbcbc9b37dc4d0367ae085bd9198dc6a378475448331ef129388fed72c9"
+  },
+  {
+    "width": 1280,
+    "state": "restoring",
+    "file": "after-1280-restoring.png",
+    "side": "after",
+    "path": "after/after-1280-restoring.png",
+    "sha256": "db05c6cd1db60838f94d9c4033022e17e62ba1d1f7c0a1710f3b5f19890b264e"
+  },
+  {
+    "width": 1280,
+    "state": "restored",
+    "file": "after-1280-restored.png",
+    "side": "after",
+    "path": "after/after-1280-restored.png",
+    "sha256": "a72a7a351ea970a43d49720db5efc0c4b04a17cdb68f6f836e206e52595cafaa"
+  },
+  {
+    "width": 1280,
+    "state": "published",
+    "file": "after-1280-published.png",
+    "side": "after",
+    "path": "after/after-1280-published.png",
+    "sha256": "48f67b0bf35c6f0b32d1c82b5691e2031f4850e9c7963096e223b6d9db0aceae"
+  },
+  {
+    "width": 390,
+    "state": "loading",
+    "file": "after-390-loading.png",
+    "side": "after",
+    "path": "after/after-390-loading.png",
+    "sha256": "41bdf62002f51a079e80fc079f246846ec318b5cab5e4479c7240731b0786422"
+  },
+  {
+    "width": 390,
+    "state": "required-file",
+    "file": "after-390-required-file.png",
+    "side": "after",
+    "path": "after/after-390-required-file.png",
+    "sha256": "121a1df69b8ce68b889ffcb1fc77ef4a45acb6ba6884e03363998e2eb160d9d4"
+  },
+  {
+    "width": 390,
+    "state": "about",
+    "file": "after-390-about.png",
+    "side": "after",
+    "path": "after/after-390-about.png",
+    "sha256": "8e037ac53aa5e0a0cd1eee540671e92ccfca53403e20dd1e014ba28c7a48b5e4"
+  },
+  {
+    "width": 390,
+    "state": "memories",
+    "file": "after-390-memories.png",
+    "side": "after",
+    "path": "after/after-390-memories.png",
+    "sha256": "162ce487eb148a610993f6f27cd34881b43f29b2f5a9d01b713dbe62c0466a15"
+  },
+  {
+    "width": 390,
+    "state": "skills",
+    "file": "after-390-skills.png",
+    "side": "after",
+    "path": "after/after-390-skills.png",
+    "sha256": "27d7504c0e54c19888f2f3d0d192a01f8268a450cfe7f3f90c1cb7dd0ea3d0b8"
+  },
+  {
+    "width": 390,
+    "state": "access",
+    "file": "after-390-access.png",
+    "side": "after",
+    "path": "after/after-390-access.png",
+    "sha256": "fdc0d40ae7e4cff9a71675009c5b26aec1b1089a83d378aca73c58c81ba31db2"
+  },
+  {
+    "width": 390,
+    "state": "todos",
+    "file": "after-390-todos.png",
+    "side": "after",
+    "path": "after/after-390-todos.png",
+    "sha256": "adaf5c01be794943945770c7bf431b7ee1c0e412e7bb7bf2f2ed9c852597a480"
+  },
+  {
+    "width": 390,
+    "state": "sub-agents",
+    "file": "after-390-sub-agents.png",
+    "side": "after",
+    "path": "after/after-390-sub-agents.png",
+    "sha256": "af1465f83514207aa174bd101fc5268405a70d5ea35cde0bb184c09c2bcd52b4"
+  },
+  {
+    "width": 390,
+    "state": "schedule",
+    "file": "after-390-schedule.png",
+    "side": "after",
+    "path": "after/after-390-schedule.png",
+    "sha256": "89760b556af1b539b52e8ef531b52208a8d86a02ddf881eacfb03f269bd9f277"
+  },
+  {
+    "width": 390,
+    "state": "settings",
+    "file": "after-390-settings.png",
+    "side": "after",
+    "path": "after/after-390-settings.png",
+    "sha256": "5ba14b872cd80a051b796261d4fc8d4da535924a8d53fad12d5e2475b853b081"
+  },
+  {
+    "width": 390,
+    "state": "activity",
+    "file": "after-390-activity.png",
+    "side": "after",
+    "path": "after/after-390-activity.png",
+    "sha256": "8e8e37c9e5a750623473180353a533c23e202bfafa066b290e84f3c183075a4f"
+  },
+  {
+    "width": 390,
+    "state": "reader",
+    "file": "after-390-reader.png",
+    "side": "after",
+    "path": "after/after-390-reader.png",
+    "sha256": "b0305ab781a058f0f0a748fda2f57e869c65d2fa87d855f73dc30b8baefcc82a"
+  },
+  {
+    "width": 390,
+    "state": "read-error",
+    "file": "after-390-read-error.png",
+    "side": "after",
+    "path": "after/after-390-read-error.png",
+    "sha256": "1a7f76263647dfa4b94d225064ea1109c4ec29f76bb24cb8420d2d8d07a32dd1"
+  },
+  {
+    "width": 390,
+    "state": "restore-error",
+    "file": "after-390-restore-error.png",
+    "side": "after",
+    "path": "after/after-390-restore-error.png",
+    "sha256": "cb2e138aad4b19509553416dc7637ae957b41aaf3411db1e0500baff69588711"
+  },
+  {
+    "width": 390,
+    "state": "restoring",
+    "file": "after-390-restoring.png",
+    "side": "after",
+    "path": "after/after-390-restoring.png",
+    "sha256": "10c85ac7af83249eb12ed7ef9e810321897cf32d16e488e462faaff4e7e049b6"
+  },
+  {
+    "width": 390,
+    "state": "restored",
+    "file": "after-390-restored.png",
+    "side": "after",
+    "path": "after/after-390-restored.png",
+    "sha256": "6248fb801263c374ae1e83f1dd21c79abab7cb4872a7129a7fb9a8d20bd377ac"
+  },
+  {
+    "width": 390,
+    "state": "published",
+    "file": "after-390-published.png",
+    "side": "after",
+    "path": "after/after-390-published.png",
+    "sha256": "e8ca6a953acbb6e67ec392b5e0b8f476dc4f8d41b25661c12cc0a3ec5d64abf5"
+  }
+]

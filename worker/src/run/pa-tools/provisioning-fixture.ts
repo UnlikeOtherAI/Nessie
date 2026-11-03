@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 export const ORG_ID = '4f7d1c00-0e64-4d10-a517-0d0b69c1d001'
@@ -18,6 +19,28 @@ export const UOA_IDENTITY = {
 }
 
 export type PrismaStub = Record<string, unknown>
+
+/** A complete published pair, including the exact empty sources recovery checks. */
+export const completedCoreDocuments = () => {
+  const rows = (['identity', 'working_rules'] as const).map(role => ({ role, page: {
+    deletedAt: null, id: `page-${role}`, parentPageId: null, projectId: PROJECT_ID,
+    kind: 'file', documentRole: role, title: role === 'identity' ? 'AGENTS.md' : 'personality.md',
+    sensitivityTier: 'normal', visibility: 'private',
+    space: { deletedAt: null, id: 'agent-documents', organizationId: ORG_ID, ownerAgentId: AGENT_ID,
+      projectId: PROJECT_ID, sensitivityTier: 'normal', visibility: 'private' },
+    publishedVersion: { attachmentId: `source-${role}`, id: `version-${role}`, versionNumber: 1,
+      sourceContentHash: createHash('sha256').update('').digest('hex'), basisScopes: [], disclosureSources: [] },
+  } }))
+  return {
+    agentCoreDocumentMigration: { findUnique: async () => ({ documentCount: rows.length }) },
+    agentCoreDocument: { findMany: async ({ where }: {
+      where: { agentId: string; agent: { organizationId: string } }
+    }) => where.agentId === AGENT_ID && where.agent.organizationId === ORG_ID ? rows : [] },
+    attachment: { findMany: async ({ where }: { where: { id: { in: string[] }; organizationId: string } }) =>
+      where.organizationId === ORG_ID ? rows.map(row => ({ id: row.page.publishedVersion.attachmentId }))
+        .filter(source => where.id.in.includes(source.id)) : [] },
+  }
+}
 
 export const buildContext = (
   role: 'owner' | 'admin' | 'member',

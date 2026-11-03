@@ -158,6 +158,8 @@ const ChipsBlockSchema = z
   })
   .strict()
 
+export const AgentCardSummaryBlockSchema = z.union([TextBlockSchema, FieldsBlockSchema, ChipsBlockSchema])
+
 /**
  * Detail the reader asked for, closed until they do.
  *

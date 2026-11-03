@@ -1,4 +1,5 @@
 import type { PresentedAgentCardBlock } from '@nessie/schemas'
+import { AgentCardSummaryBlock } from '../../shared/AgentCardSummaryBlock'
 import { useId } from 'react'
 import { fieldErrorAria, renderFieldError } from '../../shared/FormFieldError'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,7 @@ import { Link } from 'react-router-dom'
 import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
-import { MessageMarkdown } from './MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import {
   AgentCardChoice,
   choiceAnswerText,
@@ -148,30 +149,9 @@ const settledValueText = (
 const CardStaticBlock = ({ block }: {
   block: Extract<PresentedAgentCardBlock, { type: 'text' | 'fields' | 'chips' | 'details' | 'image' | 'link' }>
 }) => {
-  if (block.type === 'text') {
-    return <AgentCardProse className="agent-card-text" markdown={block.markdown} />
-  }
-  if (block.type === 'fields') {
-    return (
-      <dl className="agent-card-fields">
-        {block.items.map((item) => (
-          <div className="contents" key={item.label}>
-            <dt>{item.label}</dt>
-            <dd>{item.value}</dd>
-          </div>
-        ))}
-      </dl>
-    )
-  }
-  if (block.type === 'chips') {
-    return (
-      <div className="agent-card-chips">
-        {block.label ? <span className="agent-card-chips-label">{block.label}</span> : null}
-        <ul>
-          {block.items.map((item) => <li key={item}>{item}</li>)}
-        </ul>
-      </div>
-    )
+  if (block.type === 'text' || block.type === 'fields' || block.type === 'chips') {
+    return <AgentCardSummaryBlock block={block} renderText={(markdown) =>
+      <AgentCardProse className="agent-card-text" markdown={markdown} />} />
   }
   if (block.type === 'details') {
     // Native <details>, closed on load: it is keyboard- and screen-reader-

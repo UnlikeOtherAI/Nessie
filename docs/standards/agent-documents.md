@@ -4,15 +4,18 @@ Authoritative standard, routed from [`AGENTS.md`](../../AGENTS.md). Read this
 before changing agent creation, cloning, run admission, knowledge access, the
 Documents Finder, or any editor/tool that can mutate an agent-owned space.
 
-An agent's Documents share their place with its Memories (Documents |
-Memories, at the agent page and its Knowledge doorway): what it learned is
-kept by the memory service, not in this home, and follows
-[agent memories](agent-memories.md).
+An agent's documents live in its Instructions tab and the Knowledge Finder.
+What it learned has its own Memories tab on the agent profile in Admin →
+Agents, backed by the memory service; see [agent memories](agent-memories.md).
 
 ## The durable shape
 
 Every ordinary root agent owns one private `<Agent> — Documents` Knowledge
 space. `packages/knowledge/src/provisioning.ts` is the only home provisioner.
+Its displayed name always comes from the current owning agent, including in
+the Finder directory, breadcrumbs, document information and recent documents.
+The stored creation-time caption is not a second naming authority: renaming an
+agent preserves its home, document IDs, version history and access rules.
 Knowledge rows require a project-shaped storage envelope, but that envelope is
 not the home's audience: the resolver keeps an existing home's project, then
 prefers the agent's creation project, then an invisible channel root. The
@@ -63,34 +66,51 @@ Authorship is truthful: human creation/editing records `user`; run-time repair
 records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
 
-Saved file-version sources are not removable drawer attachments. The drawer
-omits them, and ordinary attachment deletion holds the same attachment row lock
-as version creation before refusing any saved-version reference. Permanent page
-purge and cleanup of unreferenced staged files keep their existing lifecycle.
+A complete migration marker does not prove that its attachment still exists.
+When a mapped published source is missing and its immutable SHA-256 proves it
+contained zero bytes, the same provisioner publishes those exact empty bytes as
+a new version through the canonical compare-and-swap writer. It retains the
+page, broken historical version, disclosure lineage and pinned run snapshots.
+Missing nonempty text is never reconstructed from rendered HTML. Referenced
+version sources are excluded from attachment drawers and their download/delete
+routes; human attachment deletion and staged-core cleanup use the shared
+attachment ownership lock and refuse sources still named by a version.
+Upload, ticket-file and spreadsheet snapshot rollback use that same guard:
+a lost publication acknowledgement must not free a committed source. Explicit
+whole-page purge and compensating transfer/archive removal retain their owned
+page/version cleanup semantics.
+An instruction-read failure fences only the Instructions editor, with an
+explicit Retry. Navigation, Activity and other tabs remain reachable, and
+settings saves cannot send instruction fields until the canonical pair is read.
+A retained historical archive is a distinct `restore_required` state. The
+Instructions tab offers **Restore required file** only after the ordinary home
+and exact published-version read checks and canonical human field authority.
+`POST /api/agents/:id/core-documents/restore` accepts the role, page ID and
+expected published version. It rechecks the original human authority under
+canonical source-policy/page locks, restores only that archived mapped page,
+and retains its IDs, versions, disclosure lineage and snapshots. Same-version
+repeats are idempotent; stale references conflict. Reads never unarchive a page,
+and soft-deleted pages are not restorable through this action. A subsequent
+normal read can repair a provably empty missing source as described above.
 
-A historical missing instruction source can be repaired automatically only when
-its immutable SHA-256 digest proves it contained zero bytes. The provisioner
-stores those exact empty bytes through FileService and publishes a new version
-with the existing CAS writer and inherited disclosure. The damaged version stays
-in history. A concurrent later edit wins; nonempty sources are never rebuilt
-from HTML, a model, or legacy text. Instruction admission runs inside the run
-job's normal failure boundary before any model or tool dispatch, so an
-unrecoverable source produces a failed run and its normal notice.
-
-The existing worker pending-thread sweep readmits each historical pending run once when its
-original `run.execute` job died on a missing Markdown attachment before any
-executor claim or core snapshot. It keeps the dead job, original payload,
-authority and model lane. Existing live jobs, started runs, Stop requests and
-terminal runs are excluded; ordinary admission rechecks current authority.
-
+Worker instruction admission runs inside the execution failure boundary, before
+dispatch, and preserves the run's existing source provenance. An unrecoverable
+nonempty source fails the run and task visibly without calling a model. Older
+releases could instead leave a never-started pending run beside a dead execution
+job. The existing worker progress sweep admits one normal execution job for
+that exact missing-Markdown error, only when the run has no start, executor,
+admitted core, Stop request or live starter. It locks and rechecks the run,
+preserves the original dead job and typed request, and uses a deterministic
+recovery key. Archived/deleted mapped pages and deleted homes, including a
+child’s parent source, leave the recovery key unused until human repair. Normal admission revalidates the original author's current
+authority; the sweep grants none. It does not retry work with possible effects.
 
 An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's Instructions tab. On that tab the
 instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —
-when typing rests or the field is left — through the agent's existing PUT, so
-each of those writes appends a version today; collapsing a quiet stretch of
-them into one version is the server's part of
-[the simplification plan](../plans/2026-10-15-clients-ui-simplification.md#7b-agents-channels-projects-triggers-tranche-s2).
+when typing rests or the field is left — through the agent's existing PUT.
+The quiet-session collapse, pinned-version protection and explicit sealing
+rules above apply to both fields.
 What the Design Assistant writes into them is a proposal on the fields until
 the person applies it. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home. The
@@ -218,6 +238,12 @@ An explicit human [published-body share](document-body-sharing.md) releases only
 the reviewed derived text to its named project, retaining raw lineage/history.
 Seeing an agent is not permission to edit it, and a
 session's ambient project is never an entitlement filter.
+
+The existing channel Agent card reads the same authorized published identity
+file through `useAgentDocuments`; ordinary agents never use the retired inline
+prompt column for this summary. Loading, failed reads, cross-agent placeholder
+data and denied sources cannot masquerade as empty instructions or disclose an
+older agent's text. Built-in cards retain their code-owned record projection.
 
 ## Human surfaces and navigation
 

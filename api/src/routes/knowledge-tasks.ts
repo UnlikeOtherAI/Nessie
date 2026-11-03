@@ -280,6 +280,8 @@ export const registerKnowledgeTaskRoutes = (
           attachmentId,
           actorContext.tenant.organizationId,
           attributionFromActorContext(actorContext),
+          undefined,
+          { onlyUnreferenced: true },
         )
         sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
         return reply
@@ -315,7 +317,8 @@ export const registerKnowledgeTaskRoutes = (
       return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
     } catch (error) {
       await fileService
-        .delete(attachmentId, actorContext.tenant.organizationId, attributionFromActorContext(actorContext))
+        .delete(attachmentId, actorContext.tenant.organizationId, attributionFromActorContext(actorContext),
+          undefined, { onlyUnreferenced: true })
         .catch(() => undefined)
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_PAGE_INVALID',

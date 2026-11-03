@@ -42,3 +42,11 @@ export const customerCommsKeys = {
     ['customer-comms', 'overview', 'lifecycle', teamId, ...(identity === undefined ? [] : [identity])] as const,
   stages: (teamId: string, identity: string) => ['customer-comms', 'overview', 'stages', teamId, identity] as const,
 }
+
+// Canonical Task events refresh every Clients Task projection, including the live people picker.
+export const clientTaskKeys = {
+  all: ['tasks', 'clients'] as const,
+  list: (identity: string, query: string) => ['tasks', 'clients', 'list', identity, query] as const,
+  detail: (identity: string, id: string) => ['tasks', 'clients', 'detail', identity, id] as const,
+  people: (identity: string) => ['tasks', 'clients', 'people', identity] as const,
+}

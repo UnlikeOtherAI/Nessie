@@ -31,6 +31,7 @@ export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =
  * attribution. Only the model id and the streaming callbacks differ.
  */
 export type RunInference = {
+  documentUtility?: { configured: boolean; run: RunInference['runUtility'] }
   /** The lane every call of this run takes; the completion review's form follows it. */
   lane: WorkerModelSnapshot['lane']
   workerModelSnapshot: WorkerModelSnapshot

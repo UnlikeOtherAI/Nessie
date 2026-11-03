@@ -1806,6 +1806,9 @@ model Organization {
   // by 20260530170100_reinstate_inference_org_fkeys.
   inferenceProviders               InferenceProvider[]
   inferenceModels                  InferenceModel[]
+  toolGroupEvaluationTrials        ToolGroupEvaluationTrial[]
+  toolGroupEvaluationCampaigns     ToolGroupEvaluationCampaign[]
+  toolGroupEvaluationAttempts      ToolGroupEvaluationAttempt[]
   inferenceCredentialBindings      InferenceCredentialBinding[]
   inferenceRoutingProfiles         InferenceRoutingProfile[]
   mcpCatalogEntries                McpCatalogEntry[]
@@ -3061,6 +3064,9 @@ model Team {
   outgoingResourceShares   ResourceShare[]           @relation("ResourceShareSourceTeam")
   incomingResourceShares   ResourceShare[]           @relation("ResourceShareRecipientTeam")
   inferenceModelAvailability TeamInferenceModelAvailability[]
+  toolGroupEvaluationTrials ToolGroupEvaluationTrial[]
+  toolGroupEvaluationCampaigns ToolGroupEvaluationCampaign[]
+  toolGroupEvaluationAttempts ToolGroupEvaluationAttempt[]
   dashboardDataSources       DashboardDataSource[]
   enteredSessions            AuthSession[]             @relation("AuthSessionOrganizationWideTeam")
 
@@ -3285,6 +3291,7 @@ enum UserAlertKind {
   task_set_health
   mention
   task_assigned
+  task_due
   knowledge_published
   // A scheduled trigger stopped being runnable. Durable rather than push-only
   // because the whole defect this fixes was a failure nobody could see: a push
@@ -4243,6 +4250,7 @@ model AgentTelephoneVoice {
 /// separate from ordinary Agent lists and tools; activation requires an
 /// installation-bound UOA entitlement and authenticated browser grant.
 model SiteAgentInstallation {
+  hostConversations SiteAgentHostConversation[]
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   teamId          String   @map("team_id") @db.Uuid
@@ -4251,6 +4259,7 @@ model SiteAgentInstallation {
   name            String
   frontendOrigin  String   @map("frontend_origin")
   instructions    String   @default("") @db.Text
+  conversationEnabled Boolean @default(false) @map("conversation_enabled")
   state           String   @default("draft")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
@@ -4262,6 +4271,7 @@ model SiteAgentInstallation {
   procedures   SiteAgentProcedure[]
   observations SiteAgentPageObservation[]
   sessionQuotas SiteAgentSessionQuota[]
+  hostAuthorization SiteAgentHostAuthorization?
 
   @@unique([organizationId, agentId])
   @@index([organizationId, teamId, state])
@@ -4291,8 +4301,9 @@ model SiteAgentPageObservation {
   instanceId     String   @map("instance_id") @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   teamId         String   @map("team_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  tokenVersion   Int      @map("token_version")
+  userId         String?  @map("user_id") @db.Uuid
+  tokenVersion   Int?     @map("token_version")
+  externalSubjectRef String? @map("external_subject_ref")
   pageEpoch      String   @map("page_epoch") @db.Uuid
   routeTemplate  String   @map("route_template")
   snapshotHash   String   @map("snapshot_hash")
@@ -4583,6 +4594,117 @@ model OutcomeJobArtifact {
   @@unique([outcomeJobId, kind, resourceId])
   @@index([organizationId, resourceId])
   @@map("outcome_job_artifacts")
+}
+
+/// Product-owned fixed-fixture receipts. No caller-authored prompts, endpoints, credentials or identity/profile copies.
+model ToolGroupEvaluationTrial {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  trialId         String   @map("trial_id") @db.Uuid
+  bankHash        String   @map("bank_hash")
+  caseId          String   @map("case_id")
+  variantId       String   @map("variant_id")
+  modelPreset     String   @map("model_preset")
+  repeat          Int
+  state           String   @default("started")
+  sourceRevision  String?  @map("source_revision")
+  journal         Json     @default("[]")
+  result          Json?
+  failureCode     String?  @map("failure_code")
+  meteringStatus  String   @default("not_recorded") @map("metering_status")
+  invocationIds   String[] @default([]) @map("invocation_ids")
+  usageEventIds   String[] @default([]) @map("usage_event_ids")
+  startedAt       DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz(6)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, teamId, trialId])
+  @@unique([id, organizationId, teamId, createdByUserId], map: "tool_group_evaluation_trials_scope_key")
+  @@index([organizationId, teamId, createdByUserId, startedAt], map: "tool_group_evaluation_trials_owner_started_idx")
+  @@map("tool_group_evaluation_trials")
+}
+
+/// An explicitly admitted experiment; its code-owned plan is immutable after creation.
+model ToolGroupEvaluationCampaign {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  suiteId         String   @map("suite_id")
+  bankHash        String   @map("bank_hash")
+  lineage         Json
+  manifest        Json
+  plannedSelectors Json    @map("planned_selectors")
+  sourceRevision  String?  @map("source_revision")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  creditBudgetIntent Json? @map("credit_budget_intent")
+  fundingState String @default("held") @map("funding_state")
+  fundingReceipt Json? @map("funding_receipt")
+  fundingFailureCode String? @map("funding_failure_code")
+  fundingPreparationId String? @map("funding_preparation_id") @db.Uuid
+  attempts        ToolGroupEvaluationAttempt[]
+
+  @@unique([id, organizationId, teamId, createdByUserId], map: "tool_group_evaluation_campaigns_scope_key")
+  @@index([organizationId, teamId, createdByUserId, createdAt], map: "tool_group_evaluation_campaigns_owner_created_idx")
+  @@map("tool_group_evaluation_campaigns")
+}
+
+/// One permanent before-spend claim for a logical trial in an admitted campaign.
+model ToolGroupEvaluationAttempt {
+  id              String   @id @default(uuid()) @db.Uuid
+  campaignId      String   @map("campaign_id") @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  trialId         String   @map("trial_id") @db.Uuid
+  selector        Json
+  state           String   @default("started")
+  sourceRevision  String?  @map("source_revision")
+  journal         Json     @default("[]")
+  result          Json?
+  failureCode     String?  @map("failure_code")
+  meteringStatus  String   @default("not_recorded") @map("metering_status")
+  invocationIds   String[] @default([]) @map("invocation_ids")
+  usageEventIds   String[] @default([]) @map("usage_event_ids")
+  startedAt       DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz(6)
+  campaign        ToolGroupEvaluationCampaign @relation(fields: [campaignId, organizationId, teamId, createdByUserId], references: [id, organizationId, teamId, createdByUserId], onDelete: Cascade)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, trialId])
+  @@unique([id, organizationId, teamId, createdByUserId], map: "tool_group_evaluation_attempts_scope_key")
+  @@index([organizationId, teamId, createdByUserId, startedAt], map: "tool_group_evaluation_attempts_owner_started_idx")
+  @@map("tool_group_evaluation_attempts")
+}
+
+/// Retained content-free financial evidence, with scalar source IDs and no content FK.
+/// The trusted writer locks the exact live source; deletion prevents new reconciliation.
+/// Original trial and usage receipts remain unchanged; these observations are append-only.
+model ToolGroupEvaluationUsageEvidence {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  legacyTrialId   String?  @map("legacy_trial_id") @db.Uuid
+  attemptId       String?  @map("attempt_id") @db.Uuid
+  invocationId    String   @map("invocation_id")
+  source          String
+  evidenceSha256  String   @map("evidence_sha256") @db.Char(64)
+  resolution      String
+  proof           Json
+  observedAt      DateTime @map("observed_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([source, evidenceSha256])
+  @@index([legacyTrialId])
+  @@index([attemptId])
+  @@map("tool_group_evaluation_usage_evidence")
 }
 
 model InferenceProvider {
@@ -7136,6 +7258,9 @@ model Task {
   status                  TaskStatus               @default(inbox)
   priority                TaskPriority             @default(medium)
   dueDate                 DateTime?                @map("due_date")
+  clientReference         Json?                    @map("client_reference")
+  remindAt                DateTime?                @map("remind_at")
+  reminderGeneration      Int                      @default(0) @map("reminder_generation")
   archivedAt              DateTime?                @map("archived_at")
   title                   String?
   purpose                 String?
@@ -9371,6 +9496,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  documentExtractions DocumentExtraction[]
   emailSignatureImages EmailSignatureImage[]
   smsDocuments SmsDocument[]
   id                 String   @id @default(uuid()) @db.Uuid
@@ -9460,6 +9586,81 @@ model Attachment {
   @@index([organizationId, createdAt])
   @@unique([executorCommandId, contentDigest])
   @@map("attachments")
+}
+
+// Derived, version-pinned text. These rows never grant access to their source;
+// every viewer/tool rechecks the attachment or exact Knowledge version first.
+model DocumentExtraction {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  attachmentId String @map("attachment_id") @db.Uuid
+  sourceKey String @map("source_key")
+  revision String
+  status String @default("queued")
+  error String? @db.Text
+  claimToken String? @map("claim_token")
+  totalPages Int? @map("total_pages")
+  processedPages Int @default(0) @map("processed_pages")
+  totalSections Int @default(0) @map("total_sections")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  sections DocumentSection[]
+  researches DocumentResearch[]
+  @@unique([attachmentId, sourceKey, revision])
+  @@index([organizationId, attachmentId])
+  @@map("document_extractions")
+}
+
+model DocumentSection {
+  extractionId String @map("extraction_id") @db.Uuid
+  sectionIndex Int @map("section_index")
+  pageNumber Int? @map("page_number")
+  startOffset Int @map("start_offset")
+  endOffset Int @map("end_offset")
+  content String @db.Text
+  contentHash String @map("content_hash")
+  extraction DocumentExtraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+  @@id([extractionId, sectionIndex])
+  @@map("document_sections")
+}
+
+model DocumentResearch {
+  id String @id @default(uuid()) @db.Uuid
+  extractionId String @map("extraction_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  threadId String @map("thread_id") @db.Uuid
+  ownerAgentId String @map("owner_agent_id") @db.Uuid
+  principalUserId String? @map("principal_user_id") @db.Uuid
+  question String @db.Text
+  status String @default("reading")
+  nextSection Int @default(0) @map("next_section")
+  reduceLevel Int @default(1) @map("reduce_level")
+  reduceIndex Int @default(0) @map("reduce_index")
+  claimToken String? @map("claim_token")
+  claimExpiresAt DateTime? @map("claim_expires_at")
+  summary String? @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  extraction DocumentExtraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+  notes DocumentResearchNote[]
+  @@index([organizationId, threadId])
+  @@map("document_research")
+}
+
+model DocumentResearchNote {
+  researchId String @map("research_id") @db.Uuid
+  level Int
+  noteIndex Int @map("note_index")
+  firstSection Int @map("first_section")
+  lastSection Int @map("last_section")
+  content String @db.Text
+  model String
+  provider String?
+  runId String @map("run_id") @db.Uuid
+  research DocumentResearch @relation(fields: [researchId], references: [id], onDelete: Cascade)
+  @@id([researchId, level, noteIndex])
+  @@map("document_research_notes")
 }
 
 // In-app user feedback. Each row is one submission; when GitHub is configured
@@ -12272,6 +12473,8 @@ enum AgentAccessScope {
   /// Messages a customer: replies and new email or SMS conversations. Never
   /// granted unless the person ticks it (docs/standards/paired-agents.md).
   clients_send
+  /// Drives registered site tools in an already-authorized hosted browser.
+  website_tools
 }
 
 enum AgentAuthorizationStatus {
@@ -15431,4 +15634,90 @@ model MailboxSignatureSetting {
   @@unique([mailboxKind, mailboxId])
   @@index([organizationId])
   @@map("mailbox_signature_settings")
+}
+
+/// Product authorization metadata only. The sponsor remains a UOA-backed human; visitors are not Nessie users.
+model SiteAgentHostAuthorization {
+  id String @id @default(uuid()) @db.Uuid
+  installationId String @unique @map("installation_id") @db.Uuid
+  revision Int @default(1)
+  enabled Boolean @default(true)
+  issuer String
+  externalTenantRef String @map("external_tenant_ref")
+  publicKey Json @map("public_key")
+  sponsorOrigin Json @map("sponsor_origin")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  handoffs SiteAgentHostHandoff[]
+  @@map("site_agent_host_authorizations")
+}
+
+/// One request, no browser session, user account, raw page content or provider credential.
+model SiteAgentHostHandoff {
+  id String @id @default(uuid()) @db.Uuid
+  authorizationId String @map("authorization_id") @db.Uuid
+  authorizationRevision Int @map("authorization_revision")
+  assertionDigest String @unique @map("assertion_digest")
+  tokenDigest String @unique @map("token_digest")
+  externalSubjectRef String @map("external_subject_ref")
+  hostSessionRef String @map("host_session_ref")
+  redeemBefore DateTime @map("redeem_before")
+  expiresAt DateTime @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  authorization SiteAgentHostAuthorization @relation(fields: [authorizationId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+  @@map("site_agent_host_handoffs")
+}
+
+/// Visitor conversations belong to an installation and opaque product subject, never a Nessie human.
+model SiteAgentHostConversation {
+  id String @id @default(uuid()) @db.Uuid
+  installationId String @map("installation_id") @db.Uuid
+  externalSubjectRef String @map("external_subject_ref")
+  title String
+  activityVersion Int @default(0) @map("activity_version")
+  readVersion Int @default(0) @map("read_version")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  turns SiteAgentHostTurn[]
+  @@index([installationId, externalSubjectRef, updatedAt])
+  @@map("site_agent_host_conversations")
+}
+
+/// Accepted user text and execution ownership. Reopening history never resumes a turn.
+model SiteAgentHostTurn {
+  id String @id @default(uuid()) @db.Uuid
+  conversationId String @map("conversation_id") @db.Uuid
+  clientTurnId String @unique @map("client_turn_id") @db.Uuid
+  inputDigest String @map("input_digest")
+  userText String @map("user_text") @db.Text
+  status String @default("running")
+  instanceId String @map("instance_id") @db.Uuid
+  sessionRef String @map("session_ref")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  conversation SiteAgentHostConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  rounds SiteAgentHostRound[]
+  @@index([conversationId, createdAt])
+  @@map("site_agent_host_turns")
+}
+
+/// Only generated text and action digests persist. DOM snapshots, screenshots and executable refs do not.
+model SiteAgentHostRound {
+  id String @id @default(uuid()) @db.Uuid
+  turnId String @map("turn_id") @db.Uuid
+  roundIndex Int @map("round_index")
+  inputDigest String @map("input_digest")
+  status String @default("processing")
+  reply String @default("") @db.Text
+  actionDigest String? @map("action_digest")
+  actionName String? @map("action_name")
+  cards Json @default("[]")
+  actionClaimedAt DateTime? @map("action_claimed_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  turn SiteAgentHostTurn @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  @@unique([turnId, roundIndex])
+  @@map("site_agent_host_rounds")
 }

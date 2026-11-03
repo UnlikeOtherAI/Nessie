@@ -1,5 +1,39 @@
 # SMS production provider boundary
 
+## Inbound delivery audit — 2026-10-26
+
+PR #1480 merged at 22:39 UTC. Its parser and regional recovery captured two
+Apple callbacks as processed denied receipts but did not create inbox rows.
+The matching IE1 IDs are `SM0019f6fee6372a067d4dad194e6da085` and
+`SM6f686e38afe8d84a352383af71c53e0f`; Twilio retains their original 11200
+delivery errors. The audit never prints provider text or verification codes.
+
+Regional inventory contains one acquired number, `+447863754949`. The routing
+API selects IE1; its number callback is POST to the public inbound endpoint
+with allocation `7f5608e4-f5c9-49cb-8b2d-7a7f65fb15ac`. The messaging service
+uses that number callback and includes that exact number. US1 has no inbound
+history. IE1 has six inbound IDs: the two missing Apple messages above and
+four ordinary-number messages already present once each in the allocated
+team's Clients inbox. Both Apple receipts lack a sender subject. Their team
+allocation is active and has no personal owner.
+
+The other configured database numbers, `+447463595266` and `+447782222459`,
+are unacquired, have no provider SID or allocation, are absent from both
+regional acquired-number inventories and have zero inbound provider records.
+They cannot receive SMS until acquisition and allocation complete.
+
+UOA checks were also signing local tenant UUIDs instead of the team's bound
+UOA references. The shared SMS admission client now signs the UOA scope and
+validates it before returning local routing evidence. Previously denied IDs
+remain denied; recovery grants no identity or responder authority.
+
+The [inbox delivery contract](sms-inbox-delivery.md) defines the automatic
+projection repair and the focused gates. After deployment, compare all six
+IE1 IDs against one readable message per ID at the original endpoint, then
+repeat after another sweep. Check denied sender status, null human identity,
+and absence of automatic dispatch or agent execution for the Apple IDs.
+The delivery PR records the deployment revision and final per-number counts.
+
 ## Live setup diagnosis — 2026-10-14
 
 The UK number ending 4949 was acquired through the customer journey for

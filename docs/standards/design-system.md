@@ -191,6 +191,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
   the component promises, and `test:e2e:sidebar-menus` sets a menu beside
   what it was.
+  Measured document and folder names fill the available label cell, so
+  narrowing shortens them and widening reveals the name again. Their own
+  shortened text must never determine the next available width.
 - **One icon library.** Those marks come from
   `admin/src/components/primitives/icons`: `<Icon name="…" />` over one
   registry of names (`registry.ts`), drawn from lucide. A caller names the
@@ -380,7 +383,11 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   for its kind; a call site says what it depicts and never assembles a tile. Its
   radius is proportional (`identityTileRadius`) because the `--radius-*` tokens
   are re-declared on `:root`, so `rounded-md` was a flat 10px at every size — a
-  96px portrait read as a square, an 18px tile a circle. An agent's picture
+  96px portrait read as a square, an 18px tile a circle. Rings around identity
+  tiles use `identityRingRadius`, including the rail's team switcher, so the
+  outline follows the picture instead of forming a circle behind it. Identity
+  wrappers use flex layout so inline baseline space cannot offset the picture
+  inside its ring. An agent's picture
   resolves from its **id** through `providers/AgentIdentityProvider.tsx`, since
   `GET /api/agents` omits `systemManaged` agents — which is why the Personal
   Assistant was a portrait in the sidebar and a `⚡` in the thread panel; see
@@ -609,18 +616,18 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   preference, and letting a personal pick through repainted it (Sandstone gave
   a brown bar and brown buttons where the website has navy and blue). Geometry,
   motion and the body face still come from the host.
-  The surface is the marketing homepage's hero, not a floating card: a brand
-  bar in the icon's navy carrying the mark and the wordmark, the site's water
-  edge hanging off it, then a full-bleed hero that runs from white into foam,
-  with the copy and controls left-aligned and the showcase band on the right
-  from `lg` up. Desktop hosts set `reserveWindowControls` to keep the wordmark at
-  least 100 CSS pixels from the left edge, beyond macOS's native traffic lights
-  and the shared Windows/Linux frame controls. Browser and mobile hosts keep
-  the ordinary brand-bar gutter. Its display face is Geist, self-hosted by the
-  package (`@fontsource-variable/geist`) so the doorway does not depend on a
-  host's theme fonts. The showcase band is the same navy, and everything drawn on its white thread card takes its
-  colour from the card (`currentColor`), never from the host's text tokens,
-  which on a dark theme left pale type on white.
+  The sign-in doorway uses a white header with the existing product mark and
+  wordmark on the left and the language picker on the right. The headline and
+  short description lead to a full-width blue sign-in button; the private-beta
+  note follows the action. Desktop, Linux and Android downloads use compact
+  neutral buttons below a divider. Mac architecture choices expand inline;
+  More discloses the separate Mac executor and release archive. Unavailable
+  platforms are omitted. These download and disclosure controls remain in
+  `AppDownloads`, shared by every consumer, with geometry in `downloads.css`.
+  The navy showcase remains on wide screens (`showcase.css`). Desktop hosts
+  preserve `reserveWindowControls` and its 100 CSS pixel leading clearance.
+  The display face is the package's self-hosted Geist. The signed-out surface
+  retains its brand palette independently of the signed-in app theme.
   The landing's sign-in link is `/login?launch=sso`: the PKCE verifier is
   minted on the admin origin. The landing hands off to the admin sign-in
   screen, where a person can choose a language before opening the provider.
@@ -902,7 +909,8 @@ content as a drawer with a scrim. Closing it is remembered per page
 the local doorway to `ScreenHeader`, which owns exactly one Help/chat action
 at the far right of its title row. The measured overflow can move it into More
 on narrow bars. Never render another Help button in the body or tabs.
-With the site agent enabled every screen offers Chat; the shared rail shows
+Every admitted application screen offers Chat, including while its helper is
+connecting or needs a retry; availability must never remove the doorway. The shared rail shows
 the Help/Chat switch only when that page supplies written guidance. Pages
 without guidance open Chat directly, without an empty Help panel. The rail is rendered once, in
 whichever home the viewport gives it, so its heading exists a single time in

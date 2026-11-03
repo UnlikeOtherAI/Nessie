@@ -1,5 +1,6 @@
 import { createWorkerPersonReader } from '../person-displays.js'
 import { loadRunAlwaysSkills } from './run-skill-admission.js'
+import { loadRunSkillIndex } from './run-skill-index.js'
 import { isUnattendedMailAutomation } from './mail-automation-outcome.js'
 import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
 import { privateTodoRecallScopeForTools } from './agent-todo-disclosure.js'
@@ -110,6 +111,10 @@ export const prepareRunExecution = async (
     executorToolset, explicitGoalIntent, liveRequester, mcpToolset, projectDelegatedToolIds, projectOperatorToolIds,
     resolvedToolIds, ticketWork, todoScope,
   } = admission
+  const hasPlatformSkills = resolvedToolIds.has('skills_list') && resolvedToolIds.has('skill_read')
+    && (!context.workerAssignment || context.workerAssignment.capabilityIds.includes('knowledge'))
+    && !context.emailTriggerReply
+  await loadRunSkillIndex(deps.prisma, context, hasPlatformSkills)
   // Stays after every toolset: which turns add a restriction is judged against
   // what the sink already holds, and the toolsets and reach facts write to it.
   // The same reader reads what arrives while the run works (`run-arrivals.ts`).
@@ -160,7 +165,7 @@ export const prepareRunExecution = async (
   // what it answers from is what it reads through the tools it is allowed.
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
     && !admission.clientsReply && !admission.confined && !context.emailTriggerReply
-  const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds)
+  const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)
   // Mail is not a Message row, so a run woken by email would otherwise see only
   // the one-line reference. This is also where its disclosure scope is fed.
   const emailContext =
@@ -328,8 +333,7 @@ export const prepareRunExecution = async (
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
       hasIntegrationGuide: true,
-      hasPlatformSkills: resolvedToolIds.has('skills_list') && resolvedToolIds.has('skill_read')
-        && (!context.workerAssignment || context.workerAssignment.capabilityIds.includes('knowledge')),
+      hasPlatformSkills,
       hasCapabilityWorkers: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),
       todoFacts: admission.todoFacts,
       memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search') },

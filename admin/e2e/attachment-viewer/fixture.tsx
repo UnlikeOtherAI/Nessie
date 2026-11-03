@@ -8,7 +8,9 @@ import { MessageAttachments } from '../../src/components/shared/MessageAttachmen
 import { EmailMessageAttachments } from '../../src/components/features/mailbox/EmailMessageAttachments'
 import { useAttachmentViewer } from '../../src/components/shared/AttachmentViewer'
 import { ChannelMessageRow } from '../../src/components/features/channels/ChannelMessageRow'
+import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
 import { FileNodeViewer } from '../../src/components/features/knowledge/FileNodeViewer'
+import { FinderRow } from '../../src/components/features/knowledge/finder/FinderRow'
 import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
@@ -44,7 +46,7 @@ activateTeamContent({ apiOrigin: location.origin, userId: 'viewer', organization
 
 const documentPage: KnowledgePageRecord = {
   id: '10000000-0000-4000-8000-000000000020', spaceId: '10000000-0000-4000-8000-000000000021',
-  title: 'report.pdf', summary: null, kind: 'file', metadata: null, parentPageId: null,
+  title: new URLSearchParams(location.search).get('filename') ?? 'report.pdf', summary: null, kind: 'file', metadata: null, parentPageId: null,
   position: 0, status: 'published', labels: [], publishedVersionId: '10000000-0000-4000-8000-000000000022',
   latestVersion: {
     id: '10000000-0000-4000-8000-000000000022', pageId: '10000000-0000-4000-8000-000000000020',
@@ -60,9 +62,17 @@ const Fixture = () => {
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const [activeActions, setActiveActions] = useState<string | null>(null)
   if (workbookMode) return <WorkbookFixture />
+  if (new URLSearchParams(location.search).has('indexing')) return (
+    <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
+      <h1 className="mb-4 text-xl">Documents</h1>
+      <FinderRow columnActive id={documentPage.id} kind="file" title="report.docx" variant="item"
+        indexing={{ state: 'not_indexed', reason: 'too_large' }} indexingFamilyLabel="Word document"
+        meta="160 MB" onOpen={() => { location.search = '?documents=1&filename=report.docx' }} />
+    </main>
+  )
   if (new URLSearchParams(location.search).has('documents')) return (
-    <div className="h-screen"><FileNodeViewer canWrite={false} onOpenHistory={() => undefined}
-      onUploadVersion={() => undefined} page={documentPage} /></div>
+    <KnowledgeProvider spaceId={documentPage.spaceId}><div className="h-screen"><FileNodeViewer screen canWrite={false} onOpenHistory={() => undefined}
+      onUploadVersion={() => undefined} page={documentPage} /></div></KnowledgeProvider>
   )
   return (
     <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">

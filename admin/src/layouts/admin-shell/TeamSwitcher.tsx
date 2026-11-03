@@ -18,6 +18,8 @@ import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
 import { useTeamAvatarUrl } from '../../hooks/useTeamAvatarUrl'
+import { teamDirectoryImageUrl } from '../../lib/team-avatar'
+import { identityRingRadius } from '../../lib/identity-shape'
 import { CreateTeamDialog } from './CreateTeamDialog'
 import { TeamMenu } from './TeamMenu'
 import { useTeamSelect } from './useTeamSelect'
@@ -188,7 +190,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     const bridge = (window as NativeTeamWindow).ReactNativeWebView
     const name = active?.label ?? null
     const avatarImageUrl = nativeAvatarUrl?.startsWith('data:image/png;base64,')
-      ? nativeAvatarUrl : active?.avatarImageUrl ?? null
+      ? nativeAvatarUrl : teamDirectoryImageUrl(active?.avatarImageUrl, avatarRevision)
     // An upload keeps the avatar's URL, so the revision is what tells the native
     // chrome to reload the picture instead of keeping its cached copy.
     bridge?.postMessage(JSON.stringify({
@@ -213,21 +215,18 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
           aria-haspopup="menu"
           aria-label={t('teams.switch')}
           className={[
-            'mt-2 mb-2 flex h-9 w-9 items-center justify-center rounded-xl transition-shadow',
+            'mt-2 mb-2 flex h-9 w-9 items-center justify-center transition-shadow',
             open ? 'ring-2 ring-[color:var(--accent)]' : 'hover:ring-2 hover:ring-[color:var(--overlay)]',
           ].join(' ')}
           onClick={toggleMenu}
           ref={buttonRef}
+          style={{ borderRadius: identityRingRadius(36) }}
           title={active ? t('teams.named', { name: active.label }) : t('teams.switch')}
           type="button"
         >
-          <span className="relative">
-            {/*
-              An uploaded picture comes through the current-team relay, so
-              it never waits on UOA's public cache; a generated one keeps the
-              directory image the menu row and native chrome draw. After an
-              upload, avatarRevision makes the relay fetch the new bytes.
-            */}
+          <span className="relative flex">
+            {/* One fresh public image for the trigger, picker rows and native chrome.
+                Explicit upload revisions still refresh through the current-team relay. */}
             <TeamAvatar
               themeLogo={brand?.logos?.team}
               directoryImageFirst

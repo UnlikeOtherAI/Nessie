@@ -1,6 +1,6 @@
 # Personal SMS runtime
 
-Personal SMS belongs to a separate SMS thread in the owner's selected-team PA
+Verified personal SMS belongs to a separate SMS thread in the owner's selected-team PA
 home. Each allocation, owner, verified sender and selected responder gets its
 own thread. Replies use a private prepaid dispatcher; no Clients conversation,
 contact, CRM suggestion or media-import job is created. The PA home is the
@@ -9,6 +9,9 @@ PA sidebar row (Tree) opens `/channels/:homeId/threads/:threadId`. The owning
 thread remains in the PA list even when a specialist authors the SMS reply;
 `personalSmsResponderId` records that separate responder. The SMS recipient sees
 only the SMS exchange. Web messages in this thread are not forwarded as SMS.
+
+Passive messages use a sender-labelled private thread without a responder or
+human author identity; see [SMS inbox delivery](sms-inbox-delivery.md).
 
 ## Authority and payment
 
@@ -117,7 +120,11 @@ history proof remain required integration checks.
 
 ## Unverified sender refusal
 
-A denied receipt never reaches a model, owner context or Clients.
+A denied sender never starts a model run. Provider-authenticated delivery remains
+visible in the allocated team's Clients inbox or, for a personal number, an
+inert sender-labelled conversation in the owner's private PA home. The sender
+has no human author identity; [SMS inbox delivery](sms-inbox-delivery.md) defines
+the delivery, recovery and privacy boundaries.
 When the team or personal number has an active prepaid responder grant, the private dispatcher
 sends one fixed verification-guidance SMS per sender/allocation/UTC day. The
 ordinary reserve, claim, opt-out, readiness and receipt lifecycle still applies;
@@ -126,7 +133,8 @@ outbound message. STOP/START/HELP and recovered historical receipts do not send
 this notice. The generic text reveals no owner identity or verification status
 beyond this number's admission policy.
 
-The webhook acknowledges denials with empty TwiML. Its former `<Message>`
+Branded senders and short codes receive no verification notice or other automatic
+reply. The webhook acknowledges denials with empty TwiML. Its former `<Message>`
 response bypassed prepaid admission; refusal delivery now uses the same durable
 financial path as every other SMS. Worker kickoff, tools, calendar reads and delivery reissue the exact MessageSid,
 number, owner and selected-team service assertion through the shared team-admin

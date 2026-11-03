@@ -5,7 +5,7 @@ import { useAgentTodoById } from '../../../facades/agent-todos/hooks'
 import type { AgentTodoRecord, AgentTodoStepRecord } from '@nessie/schemas'
 import { TodoStepMark } from '../agents/todos/TodoStepMark'
 import { Pill } from '../../primitives/Pill'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 
 const TodoRefSchema = z.object({ todoId: z.string().uuid() })
 

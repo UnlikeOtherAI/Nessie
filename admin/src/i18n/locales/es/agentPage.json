@@ -85,7 +85,8 @@
       "settings": "Su nombre, rol, modelo, esfuerzo, presupuestos de créditos, voz, propiedad y tareas pendientes.",
       "subAgents": "examinar la estructura de especialistas; continuar en el chat para diseñar y guardar un equipo",
       "todos": "Crea, revisa y administra las tareas y plantillas reutilizables de este agente.",
-      "skills": "elegir las habilidades que puede usar este agente"
+      "skills": "elegir las habilidades que puede usar este agente",
+      "memories": "Lo que este agente recuerda de su trabajo contigo o para el equipo."
     },
     "continueFailedBody": "El borrador se queda aquí; intentar otra vez.",
     "continueFailedTitle": "No se pudo continuar en el chat",
@@ -161,6 +162,7 @@
     "openConversationFailed": "No se pudo iniciar una conversación con este agente."
   },
   "instructions": {
+    "loadError": "No se pudieron cargar las instrucciones de este agente.",
     "allowed": "permitido",
     "checklists": "Listas de verificación",
     "checklistsDescription": "Tareas pendientes reutilizables con las que este agente puede trabajar; uno puede repetir en un horario.",
@@ -170,7 +172,13 @@
     "overTokenLimit": "Estas instrucciones son demasiado largas para este modelo. Acórtalas antes de iniciar o reanudar el trabajo.",
     "todosOff": "Las tareas pendientes están canceladas para este agente.",
     "turnOnTodos": "Actívalos en Configuración",
-    "openTodos": "Abrir tareas"
+    "openTodos": "Abrir tareas",
+    "restoreTitle": "Restaurar instrucciones obligatorias",
+    "restoreDescription": "Se archivó un archivo obligatorio. Restáurelo para leer o editar estas instrucciones. Se conservará su historial.",
+    "restoring": "Restaurando…",
+    "restoreFile": "Restaurar archivo obligatorio",
+    "restoreOwner": "Pida a la persona que gestiona este agente que restaure el archivo obligatorio.",
+    "restoreFailed": "No se pudo restaurar el archivo. Vuelva a cargar las instrucciones e inténtelo de nuevo."
   },
   "save": {
     "discard": "Descartar cambios",
@@ -214,7 +222,8 @@
     "settings": "Ajustes",
     "subAgents": "Subagentes",
     "todos": "Tareas",
-    "skills": "Habilidades"
+    "skills": "Habilidades",
+    "memories": "Recuerdos"
   },
   "proposal": {
     "body": "El asistente cambió: {{fields}}. No se guarda nada hasta que lo apliques.",

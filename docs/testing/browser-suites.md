@@ -602,12 +602,18 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Team switcher avatar coverage:** run
   `pnpm --filter @nessie/admin test:e2e:team-avatar-switcher`. A pure fixture
   suite over the sidebar-menus organisation with a UnlikeOtherAI sign-in, so it
-  needs the admin server only. UOA's public team URL keeps answering the
-  generated picture a browser cached before an upload; the suite pins that the
-  selected team's trigger and menu row draw the relay's uploaded picture in its
-  place, that a generated relay answer leaves the public picture alone, and that
-  another team's row keeps its public URL. Pictures land in
+  needs the admin server only. The old public image address answers with a
+  generated pattern, while a fresh supported `v` answers with the uploaded logo.
+  Both selected and inactive Hugo_org render yellow at 1280 and 390 px without
+  CORS headers. A mutation observer checks that opening and reopening the menu
+  neither swaps the trigger image nor removes it. A held team switch verifies that
+  the loading card uses the selected row’s exact image URL. Pictures land in
   `e2e/screenshots/team-avatar-switcher`.
+  The 2026-10-30 repair was checked headlessly at both widths with explicit
+  permission to use the local Mac because Minis was unavailable. The Opus
+  screenshot review confirmed the six expected avatar states; its blue rail
+  edge finding is the existing open-menu accent ring, not another avatar
+  source, so that intentional menu-state indicator was retained.
 - **Organisation address coverage:** run
   `pnpm --filter @nessie/admin test:e2e:tenant-org-address`. A pure fixture
   suite — the real admin on `acme.localhost` over answered HTTP, the
@@ -711,6 +717,19 @@ Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:fi
 Hosted agent email’s canonical human Send/Cancel and failed-preview refusal use
 local headless `test:e2e:agent-email-review`; see
 [agent email UI](agent-email-ui.md). Its screenshots stay outside the worktree.
+
+Agent Documents naming uses local headless `test:e2e:agent-document-names` with
+an exclusive migrated `DATABASE_URL` and `AGENT_DOCUMENT_NAMES_EVIDENCE_DIR`
+outside the checkout. It renames a synthetic agent through Prisma, reads the
+actual Knowledge provider, and drives the directory, home, Tree and document
+journey at 1280 and 390 px. Canonical recovery, editor publication, source
+attachment protection and channel summaries use the actual FileService,
+Knowledge writer and Fastify route owners. The suite includes loading,
+no-access and failed-read/Retry states, plus a committed PostgreSQL rename
+notification delivered through the activity socket. Each run writes a revision
+manifest beside its screenshots. `AGENT_DOCUMENT_NAMES_BASELINE=1` captures the
+same harness against the base revision; it expects the historical stale
+caption there. The fixture replaces only HTTP and never touches live data.
 
 - **Chat virtualization:** `test:e2e:chat-virtualization` checks a 2,000-message
   transcript at 1280 and 390 px, including reading anchors, loaded offscreen

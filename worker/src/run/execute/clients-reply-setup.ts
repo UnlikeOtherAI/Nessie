@@ -41,7 +41,7 @@ const DEFINITIONS = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, too
 export const clientsReplyRunHolds = (toolName: string): boolean => {
   if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   // Texting someone first acts on another conversation: a customer's message never reaches it.
-  if (toolName === CLIENTS_TEXT_TOOL_ID || toolName === CLIENTS_IDENTITY_ASSIGN_TOOL_ID
+  if (toolName === 'clients_tasks' || toolName === CLIENTS_TEXT_TOOL_ID || toolName === CLIENTS_IDENTITY_ASSIGN_TOOL_ID
     || toolName === CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID || toolName === CLIENTS_IDENTITY_LOOKUP_TOOL_ID
     || toolName === CLIENTS_AFFILIATION_PREPARE_TOOL_ID || toolName === CLIENTS_AFFILIATION_CREATE_TOOL_ID
     || toolName === CLIENTS_AFFILIATION_CONFIRM_TOOL_ID
@@ -116,7 +116,7 @@ export const clientsReplyRunRefusal = (
  */
 export const agentHoldsClientsChannel = (
   prisma: PrismaClient,
-  input: { organizationId: string; agentId: string },
+  input: { organizationId: string; teamId: string; agentId: string },
 ): Promise<boolean> => agentHasClientChannel(prisma, input)
 
 /**

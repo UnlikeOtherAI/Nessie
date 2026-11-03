@@ -72,6 +72,7 @@ export const createRunInference = (
     local?: { binding: RunLocalInferenceBinding; runFence: string } | null
     thinkingRecorder: ThinkingRecorder
     utilityModel: UtilityModel | null
+    resolveDocumentResearchModel?: () => Promise<UtilityModel | null>
   },
 ): RunInference => {
   let currentTurnStreamed = false
@@ -105,7 +106,8 @@ export const createRunInference = (
 
   const subscription = options.subscription ? {
     epoch: options.subscription.epoch, ownerUserId: options.subscription.ownerUserId,
-    fundingPin: options.subscription.fundingPin, secretStore: deps.subscriptionSecrets ?? null,
+    funding: { pin: options.subscription.fundingPin, ownerAuthority: options.subscription.ownerAuthority },
+    secretStore: deps.subscriptionSecrets ?? null,
     subscriptionId: options.subscription.subscriptionId,
   } : null
 
@@ -402,7 +404,25 @@ export const createRunInference = (
       throw error
     }
   }
+  let documentModel: Promise<UtilityModel | null> | undefined
   return {
+    documentUtility: {
+      configured: Boolean(options.resolveDocumentResearchModel || options.local || options.subscription),
+      run: async (messages, tools, utilityOptions) => {
+        documentModel ??= options.resolveDocumentResearchModel?.() ?? Promise.resolve(null)
+        const model = options.local || options.subscription ? runModel : await documentModel.catch(error => {
+          documentModel = undefined
+          throw error
+        })
+        if (!model) throw new Error('No priced document helper is available within this team’s model permissions.')
+        return call(
+          { ...utilityOptions, utilityPurpose: 'utility', invocationMetadata: () => ({ work: 'document-research' }) },
+          options.local ? coverGeneratedUtilityInput(messages) : messages,
+          tools.length ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
+          model, false, false, undefined, utilityOptions?.signal,
+        )
+      },
+    },
     lane: workerModelSnapshot.lane,
     workerModelSnapshot,
     decide: decisionClient

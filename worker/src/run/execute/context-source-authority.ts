@@ -14,6 +14,7 @@ import { authorizeGoalRevisionReceipt } from './context-goal-archive.js'
 import { contextSourceReceiptHash, sourceReceiptFromSink } from './context-source-receipt.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { buildSpaceViewerPrincipal, resolveEffectiveUserId } from '../pa-tools/access.js'
+import { authorizeRunSkillMetadata } from './run-skill-index.js'
 
 export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
   sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
@@ -71,6 +72,10 @@ export const authorizeContextSources = async (
       throw new Error('A retained context source was revoked or cannot be traced')
     }
     for (const source of receipt.versions ?? []) {
+      if (source.kind === 'platform_skill_release') {
+        await authorizeRunSkillMetadata(deps.prisma, context, source)
+        continue
+      }
       if (source.kind === 'email_message') {
         await authorizeEmailSourceReceipt(deps.prisma, payload, context, source)
         continue

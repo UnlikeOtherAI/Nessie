@@ -60,6 +60,9 @@ import {
 } from '@nessie/knowledge'
 import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
 import type { DecisionModelClient } from '@nessie/runtime'
+import { DOCUMENT_EXTRACT_TOPIC, DOCUMENT_INDEX_TOPIC, DocumentExtractJobPayloadSchema } from '@nessie/schemas'
+import { executeDocumentExtractJob } from './control/document-extract.js'
+import { executeDocumentIndexJob } from './control/document-index.js'
 
 /** Content indexing and workbook housekeeping share one process-local cache. */
 export const registerContentIndexingSubscriptions = (
@@ -67,6 +70,14 @@ export const registerContentIndexingSubscriptions = (
   decisionClient?: DecisionModelClient,
 ): void => {
   const { abortSignal, fileService, ledgerIdentity, modelClient, pool, prisma, realtimeTransport, subscribe } = deps
+  subscribe(DOCUMENT_EXTRACT_TOPIC, async job => {
+    await executeDocumentExtractJob({ prisma, fileService, ledgerIdentity, signal: abortSignal },
+      DocumentExtractJobPayloadSchema.parse(job.payload))
+  }, { signal: abortSignal, concurrency: 1 })
+  subscribe(DOCUMENT_INDEX_TOPIC, async job => {
+    await executeDocumentIndexJob({ prisma, modelClient, signal: abortSignal, jobId: job.id },
+      KnowledgeExtractJobPayloadSchema.parse(job.payload))
+  }, { signal: abortSignal })
   subscribe(SYSTEM_TOOL_FEEDBACK_EMBED_TOPIC, async (job) => {
     if (!modelClient) throw new Error('Feedback embeddings require a configured model client.')
     await executeSystemToolFeedbackEmbed({ modelClient, prisma },

@@ -80,10 +80,9 @@ export const createPageInTransaction = async (
       metadata: input.metadata as Prisma.InputJsonValue,
       documentRole: input.documentRole ?? 'knowledge',
       kind: input.kind ?? 'document',
-      // A folder is never a draft: there is nothing to publish, so `draft`
-      // would put every folder in the "unpublished" bucket of any status
-      // read for the rest of its life.
-      ...(isFolder ? { status: 'published' as const } : {}),
+      // Folders have no publish step; spreadsheets are live workbooks whose
+      // snapshots are recovery versions, not drafts awaiting publication.
+      ...(isFolder || input.kind === 'spreadsheet' ? { status: 'published' as const } : {}),
       spaceId: input.spaceId,
       parentPageId: input.parentPageId ?? null,
       position,

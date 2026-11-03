@@ -32,7 +32,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
   // A soft-deleted agent is invisible to everybody, including its owner: the
   // row survives for audit history and nothing else.
   deletedAt: null,
-  siteAgentInstallation: { is: null },
+  siteAgentInstallation: { isNot: { conversationEnabled: false } },
   AND: [
     { teamId },
     {
@@ -60,7 +60,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
       ],
     },
     {
-      siteAgentInstallation: { is: null },
+      siteAgentInstallation: { isNot: { conversationEnabled: false } },
       OR: [
         { visibility: 'team' },
         {
@@ -138,6 +138,7 @@ const coreRow = (
 ) => ({
   page: {
     deletedAt: null,
+    status: 'published',
     documentRole: role,
     id: pageId,
     kind: 'file',
@@ -188,7 +189,8 @@ const makeApp = (input: {
   }
   const audienceRow = {
     id: agentId, organizationId, teamId, systemManaged: input.systemManaged ?? false,
-    deletedAt: null, siteAgentInstallation: input.installationOwned ? { id: 'installation-1' } : null,
+    deletedAt: null, siteAgentInstallation: input.installationOwned
+      ? { id: 'installation-1', conversationEnabled: false } : null,
     visibility: 'team', ownerUserId: userId, ownerMembership: { deactivatedAt: null }, parentAgentId: null,
     bindings: [{ channel: { organizationId, projectId, teamId, visibility: 'public', systemChannelType: null,
       project: { id: projectId, teamId, organizationId, teams: [] }, members: [] } }],
@@ -228,6 +230,10 @@ const makeApp = (input: {
     agentCoreDocumentMigration: {
       findUnique: async () => ({ documentCount: 2, id: 'migration-1' }),
     },
+    // Both published empty sources exist. Recovery must not restage them.
+    attachment: { findMany: async () => [
+      { id: 'attachment-identity' }, { id: 'attachment-working_rules' },
+    ] },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
       create: async () => {

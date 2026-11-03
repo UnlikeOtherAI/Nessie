@@ -75,6 +75,10 @@ export const makeApp = (
   initialAgents: AgentRow[],
 ) => {
   const agents = new Map(initialAgents.map((agent) => [agent.id, agent]))
+  const homeFor = (agent: AgentRow) => ({ id: agent.id, ownerAgentId: agent.id,
+    organizationId: agent.organizationId, projectId: agent.projectId,
+    deletedAt: null, name: `${agent.name} — Documents` })
+  const agentHomes = new Map(initialAgents.map(agent => [agent.id, homeFor(agent)]))
   const skillPolicies = new Map<string, SkillPolicyRow>()
   let createCalls = 0
   let pausedPrivateCountReads = 0
@@ -131,6 +135,7 @@ export const makeApp = (
           toolPolicy: (data.toolPolicy ?? {}) as Record<string, boolean>,
         }
         agents.set(id, row)
+        agentHomes.set(id, homeFor(row))
         return row
       },
       findFirst: async ({
@@ -192,10 +197,22 @@ export const makeApp = (
     agentCoreDocumentMigration: { findUnique: async () => null },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
-      findFirst: async () => ({
-        id: '00000000-0000-4000-8000-000000000040',
-        projectId,
-      }),
+      findFirst: async ({ where }: { where: { ownerAgentId?: string; organizationId?: string } }) =>
+        [...agentHomes.values()].find(home => (!where.ownerAgentId || home.ownerAgentId === where.ownerAgentId)
+          && (!where.organizationId || home.organizationId === where.organizationId)) ?? null,
+      updateMany: async ({ where, data }: {
+        where: { ownerAgentId: string; organizationId: string; deletedAt: null }
+        data: { name: string }
+      }) => {
+        let count = 0
+        for (const home of agentHomes.values()) {
+          if (home.ownerAgentId !== where.ownerAgentId || home.organizationId !== where.organizationId
+            || home.deletedAt !== where.deletedAt) continue
+          home.name = data.name
+          count += 1
+        }
+        return { count }
+      },
     },
     knowledgeSpaceMember: { findMany: async () => [] },
     project: {
@@ -315,6 +332,7 @@ export const makeApp = (
   return {
     app,
     agents,
+    agentHomes,
     skillPolicies,
     get createCalls() {
       return createCalls

@@ -2,6 +2,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { AgentMessagePageSchema, AgentRunFailuresResponseSchema } from '@nessie/schemas'
+import { isAgentAccessibleToActor as isAgentReachable, resolveOriginalActorEntitlements } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   loadAgentActivity,
@@ -78,10 +79,13 @@ export const registerAgentActivityRoutes = (
     // A person's system-managed assistant is absent from the ordinary agent
     // predicate, but its own DM admits the same reader to its conversations.
     // Availability projects only this reader's selected-team inference grant.
-    const visible = await isAgentAccessibleToActor(actorContext, agentId)
+    // Both checks decide for the person asking, from the request's own admitted authority.
+    const liveEntitlements = await resolveOriginalActorEntitlements(prisma, actorContext)
+    const visible = await isAgentReachable(prisma, actorContext, agentId, liveEntitlements)
       || (actorContext.actor.actorType === 'user'
         && await isAgentVisibleForConversations(prisma, {
           agentId,
+          liveEntitlements,
           organizationId: actorContext.tenant.organizationId,
           teamId: selectedTeamIdOf(actorContext.tenant),
           uoaIdentity: actorContext.actionContext.uoaIdentity,

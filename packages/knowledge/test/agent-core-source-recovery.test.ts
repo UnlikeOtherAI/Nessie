@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { collectStream, createFileService, ReferencedAttachmentError, type Storage } from '@nessie/runtime'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import { ensureCanonicalAgentCore, readCanonicalAgentCore } from '../src/agent-core-write.js'
+import { createSpreadsheetPage, createSpreadsheetService, createSpreadsheetSnapshot } from '../src/spreadsheet/index.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -17,8 +18,9 @@ const fixture = async (t: TestContext) => {
     await prisma.$disconnect()
   })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Research' } })
+  const team = await prisma.team.create({ data: { name: 'Research', projectId: project.id } })
   const agent = await prisma.agent.create({ data: { organizationId: org.id, projectId: project.id,
-    name: 'Investigator', systemPrompt: 'Use verified sources.', speakingStyle: '' } })
+    teamId: team.id, name: 'Investigator', systemPrompt: 'Use verified sources.', speakingStyle: '' } })
   const blobs = new Map<string, Buffer>()
   const storage: Storage = {
     put: async (key, bytes) => { blobs.set(key, bytes) },
@@ -43,11 +45,17 @@ const fixture = async (t: TestContext) => {
   const empty = initial.documents.find(document => document.role === 'working_rules')!
   const version = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: empty.versionId } })
   assert.ok(version.attachmentId)
-  return { prisma, org, project, agent, files, provider, input, initial, empty, version }
+  return { prisma, org, project, team, agent, files, provider, input, initial, empty, version }
 }
 
 dbTest('a missing empty instruction is restored exactly as a new canonical version with its lineage', async t => {
   const f = await fixture(t)
+  const channel = await f.prisma.channel.create({ data: { label: 'Research', slug: `core-${randomUUID()}`,
+    organizationId: f.org.id, projectId: f.project.id, teamId: f.team.id, visibility: 'public' } })
+  const thread = await f.prisma.thread.create({ data: { channelId: channel.id } })
+  const run = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: thread.id, status: 'running' } })
+  const pinned = await f.prisma.runCoreDocumentSnapshot.create({ data: {
+    role: 'working_rules', runId: run.id, versionId: f.version.id } })
   await f.prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: f.org.id,
     versionId: f.version.id, scopeType: 'project', scopeId: f.project.id } })
   await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
@@ -56,11 +64,14 @@ dbTest('a missing empty instruction is restored exactly as a new canonical versi
   assert.equal(restored?.systemPrompt, 'Use verified sources.')
   assert.equal(restored?.speakingStyle, '')
   const repaired = restored!.documents.find(document => document.role === 'working_rules')!
+  assert.equal(repaired.pageId, f.empty.pageId, 'recovery keeps the typed page identity')
   assert.equal(repaired.versionNumber, 2)
   assert.notEqual(repaired.versionId, f.version.id)
   assert.deepEqual(repaired.basisScopes, [{ scopeType: 'project', scopeId: f.project.id }])
   const retained = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: f.version.id } })
   assert.equal(retained.attachmentId, f.version.attachmentId, 'broken history is retained as evidence')
+  assert.deepEqual(await f.prisma.runCoreDocumentSnapshot.findUnique({ where: { id: pinned.id } }), pinned,
+    'existing admitted runs keep their exact old snapshot')
   const current = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: repaired.versionId } })
   assert.equal(current.sourceContentHash, retained.sourceContentHash)
   assert.equal((await f.prisma.attachment.findUniqueOrThrow({ where: { id: current.attachmentId! } })).sizeBytes, 0n)
@@ -125,4 +136,32 @@ dbTest('normal attachment deletion preserves saved version sources while ordinar
   assert.equal(await f.files.openStream(drawer.attachment.id, f.org.id), null)
   assert.equal(await f.files.delete(drawer.attachment.id, f.org.id, f.input.attribution,
     undefined, { onlyUnreferenced: true }), false)
+})
+
+dbTest('spreadsheet snapshot rollback retains a committed source after a lost or empty acknowledgement', async t => {
+  const f = await fixture(t)
+  for (const acknowledgement of ['lost', 'empty']) {
+    const service = createSpreadsheetService({ prisma: f.prisma, fileService: f.files,
+      createPage: input => f.provider.createPage(input),
+      addFileVersion: async input => {
+        const version = await f.provider.addFileVersion(input)
+        assert.ok(version)
+        if (acknowledgement === 'lost') throw new Error('Snapshot acknowledgement was lost')
+        return null
+      } })
+    const page = await createSpreadsheetPage(service, { organizationId: f.org.id,
+      projectId: f.project.id, spaceId: f.empty.spaceId, title: `Research ${acknowledgement}`,
+      authorId: f.agent.id, authorType: 'agent', createdBy: f.agent.id })
+    await assert.rejects(createSpreadsheetSnapshot(service, { organizationId: f.org.id,
+      pageId: page.id, actor: { type: 'agent', id: f.agent.id, displayName: null },
+      attribution: f.input.attribution, reason: 'named', changeComment: 'Verified research' }),
+    acknowledgement === 'lost' ? /acknowledgement was lost/ : /version could not be written/)
+    const saved = await f.prisma.knowledgePageVersion.findFirstOrThrow({
+      where: { pageId: page.id, attachmentId: { not: null } },
+    })
+    assert.ok(saved.attachmentId)
+    const source = await f.files.openStream(saved.attachmentId, f.org.id)
+    assert.ok(source, 'the committed version keeps its downloadable source')
+    assert.ok((await collectStream(source.stream)).length > 0)
+  }
 })

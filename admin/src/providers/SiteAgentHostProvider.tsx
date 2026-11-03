@@ -29,7 +29,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const pilot = useSiteAgentPilot()
   const content = useTeamContentContext()
   const config = pilot.data as typeof pilot.data & { installationPublicId?: string; apiOrigin?: string }
-  const enabled = config?.enabled === true && Boolean(config.installationPublicId) && content.key !== null
+  const enabled = content.key !== null
+  const admitted = enabled && config?.enabled === true && Boolean(config.installationPublicId)
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
@@ -74,7 +75,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     return dispose
   }, [store])
   useLayoutEffect(() => {
-    if (!enabled || !config?.installationPublicId) return
+    if (!admitted || !config?.installationPublicId) return
     mount.setAttribute('data-nessie-expected-team-scope', content.key!)
     const current = loadSiteAgentHost({ installationId: config.installationPublicId,
       apiOrigin: config.apiOrigin || getBaseUrl() || window.location.origin,
@@ -111,11 +112,18 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     content.signal.addEventListener('abort', dispose, { once: true })
     if (content.signal.aborted) dispose()
     return () => { content.signal.removeEventListener('abort', dispose); dispose() }
-  }, [config?.apiOrigin, config?.installationPublicId, content, currentRail, enabled, mount, show])
+  }, [admitted, config?.apiOrigin, config?.installationPublicId, content, currentRail, mount, show])
   useLayoutEffect(() => { handle.current?.notifyRoute() }, [pageAddress])
+  const suspend = () => {
+    // Dismissal belongs to the host even when admission has not created an SDK handle.
+    setChatOpen(false)
+    setActionHidden(false)
+    handle.current?.close()
+  }
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
-    registerRail, mount, suspend: () => handle.current?.close(), chatOpen, actionHidden, globalRail: true,
-    railStore: store }
+    registerRail, mount, suspend, chatOpen, actionHidden, globalRail: true,
+    railStore: store,
+    connection: admitted ? undefined : { loading: pilot.isFetching, retry: () => { void pilot.refetch() } } }
   return <SiteAgentDrawerContext.Provider value={value}>
     {children}
   </SiteAgentDrawerContext.Provider>

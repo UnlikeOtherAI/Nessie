@@ -275,5 +275,23 @@
     "space": "Prostor {{label}}",
     "spaceRoot": "Kořen prostoru",
     "chooseFile": "Vyberte soubor"
+  },
+  "readablePreview": {
+    "title": "Náhled obsahu",
+    "layoutNote": "Textový náhled. Původní rozvržení se může lišit.",
+    "searchLabel": "Hledat v souboru",
+    "search": "Hledat",
+    "part": "Část",
+    "go": "Přejít",
+    "preparing": "Připravujeme soubor… Další obsah se zobrazí zde.",
+    "failed": "Náhled se nepodařilo dokončit. Hotové části jsou stále dostupné.",
+    "retry": "Zkusit přípravu znovu",
+    "noMatches": "V připraveném textu nejsou žádné shody.",
+    "noText": "Nebyl nalezen čitelný text. Původní soubor si můžete stáhnout.",
+    "loadFailed": "Náhled se nepodařilo načíst.",
+    "tooLarge": "Soubor je větší než {{limit}} MiB. Pro zobrazení originálu si ho stáhněte.",
+    "matchCount": "Počet shod: {{count}}",
+    "openPart": "Číst část {{number}}",
+    "partPosition": "Část {{number}} z {{count}}"
   }
 }

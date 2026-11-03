@@ -256,7 +256,7 @@ export const registerCreateThreadMessageRoute = (
               uoaIdentity: actorContext.actionContext.uoaIdentity,userId:actorContext.actor.actorId,
             }),
           ),
-          pendingAgentInvites: [],
+          pendingAgentInvites: result.pendingAgentInvites,
         }),
       )
     }

@@ -79,6 +79,29 @@ common operation is available. The shared schema is filtered to backend methods
 and uses the compact catalogue projection, so unsupported Playwright locator grammar
 does not enter Nessie's model schema.
 
+Browser connection discovery uses the requesting person's original admitted
+authority in both the API and conversational account discovery. Reconstructing
+that authority from identity fields loses its private custody resolver and can
+hide the connection form behind a failed account read. The directory checks the
+person, organisation and selected team before consuming that authority; copied
+or revoked custody cannot disclose the accounts. Team keys are connected from
+Company connections with that team selected. An agent receives browser access
+through its existing Access → Browser switch.
+
+The agent's browser-status and session-viewer reads use the same original
+admitted authority through the shared agent-access predicate. They consume its
+current receipt rather than reconstructing a UOA read from identity fields.
+Revoked access is refused; unavailable or expired custody returns a retryable
+503. Unbound local installations retain their live local membership check.
+
+Manual team-browser sign-in lives in the person's conversation with themselves:
+Browser → Team. Opening, viewing and claiming its controls consume that person's
+original UOA authority for the selected team, including the locked sign-in
+recording step. They never require a local copy of UOA team membership. The
+existing explicit confirmation that saved sign-ins are shared with the whole
+team remains required before control is granted. An agent conversation remains
+an observation surface; it does not acquire personal browser controls.
+
 Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-control
 --filter=@nessie/worker --filter=@nessie/runtime --filter=@nessie/browser-cloud
 --filter=@nessie/executor --concurrency=1`. It builds the dependency closure and

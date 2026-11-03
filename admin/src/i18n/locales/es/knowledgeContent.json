@@ -275,5 +275,23 @@
     "space": "Espacio {{label}}",
     "spaceRoot": "raíz espacial",
     "chooseFile": "Elige un archivo"
+  },
+  "readablePreview": {
+    "title": "Vista previa legible",
+    "layoutNote": "Vista previa del texto. El diseño original puede ser diferente.",
+    "searchLabel": "Buscar en este archivo",
+    "search": "Buscar",
+    "part": "Parte",
+    "go": "Ir",
+    "preparing": "Preparando el archivo… Aquí aparecerá más contenido.",
+    "failed": "No se pudo terminar de preparar la vista previa. Las partes completadas siguen disponibles.",
+    "retry": "Reintentar la preparación",
+    "noMatches": "No hay coincidencias en el texto preparado.",
+    "noText": "No se encontró texto legible. Puedes descargar el archivo original.",
+    "loadFailed": "No se pudo cargar la vista previa.",
+    "tooLarge": "Este archivo supera los {{limit}} MiB. Descárgalo para ver el original.",
+    "matchCount": "Coincidencias: {{count}}",
+    "openPart": "Leer la parte {{number}}",
+    "partPosition": "Parte {{number}} de {{count}}"
   }
 }

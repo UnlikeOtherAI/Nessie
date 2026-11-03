@@ -24,7 +24,9 @@ import { lockSpreadsheetPage, loadHead } from './head.js'
 import { createSpreadsheetSnapshot } from './snapshot.js'
 import { toSpreadsheetActor, type SpreadsheetServiceDeps, type SpreadsheetWriteActor } from './deps.js'
 import type { KnowledgePageRecord } from '../types.js'
-import { captureSpreadsheetInferenceOrigin, readSpreadsheetInferenceOrigin } from './inference-origin.js'
+import {
+  captureSpreadsheetInferenceOrigin, readSpreadsheetInferenceOrigin, spreadsheetInferenceScope,
+} from './inference-origin.js'
 import { Prisma } from '@prisma/client'
 
 /**
@@ -177,14 +179,14 @@ export const stageSpreadsheetImport = async (
 
   const workbook = createEmptyWorkbook('Sheet1')
   try {
-    await deps.prisma.$transaction((tx) =>
+    await deps.prisma.$transaction(async (tx) =>
       writeSpreadsheetHead(tx, {
         pageId: page.id,
         organizationId: input.organizationId,
         workbook,
         inferenceOrigin: captureSpreadsheetInferenceOrigin({
           attribution: input.attribution, actor: input.actor,
-          page: { organizationId: page.organizationId, teamId: page.teamId ?? null },
+          page: await spreadsheetInferenceScope(tx, page),
           seq: 0,
         }),
       }),
@@ -253,9 +255,11 @@ export const completeSpreadsheetImport = async (
     const next = Number(head.headSeq) + 1
     const page = await tx.knowledgePage.findFirstOrThrow({
       where: { id: input.pageId, organizationId: input.organizationId },
-      select: { organizationId: true, teamId: true },
+      select: { organizationId: true, spaceId: true },
     })
-    const stagedOrigin = readSpreadsheetInferenceOrigin(head.inferenceOrigin, page, Number(head.headSeq))
+    const stagedOrigin = readSpreadsheetInferenceOrigin(
+      head.inferenceOrigin, await spreadsheetInferenceScope(tx, page), Number(head.headSeq),
+    )
     if (stagedOrigin && (input.actor.type === 'user' ? stagedOrigin.userId !== input.actor.id
       : stagedOrigin.agentId !== input.actor.id)) {
       throw new Error('Spreadsheet import origin does not match its admitted author')

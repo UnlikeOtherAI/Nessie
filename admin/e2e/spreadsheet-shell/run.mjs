@@ -15,7 +15,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT, VIEWPORTS } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-const output = resolve(REPO_ROOT, 'e2e/screenshots/spreadsheets')
+const output = process.env.SPREADSHEET_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/spreadsheets')
 const url = `${ADMIN_URL}/e2e/spreadsheet-shell/index.html`
 
 const setTheme = (page, theme) =>
@@ -51,7 +51,7 @@ try {
     )
 
     await page.getByTestId('open-spreadsheet').click()
-    await page.getByTestId('spreadsheet-action-bar').waitFor()
+    await page.getByRole('toolbar', { name: 'Spreadsheet actions' }).waitFor()
     // IronCalc's own chrome: the toolbar, the formula bar and the sheet tabs.
     await page.locator('.ic-toolbar-container').waitFor()
     await page.locator('.ic-formula-bar-root').waitFor()
@@ -123,9 +123,9 @@ try {
     assert.deepEqual(selected, [1, 1, 5, 3], `the drag selected ${selected.join(':')}`)
 
     // Sort.
-    await page.getByTestId('spreadsheet-action-sort').click()
+    await page.locator('[data-page-header-action="sort"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-sort-dialog').waitFor()
-    await page.getByRole('heading', { name: 'Sort range' }).waitFor()
+    await page.getByRole('heading', { name: 'Sort a range' }).waitFor()
     // The header row is on by default, so the key dropdown is named by the
     // header text rather than by "Column A" — the Sheets behaviour.
     await page.getByLabel('Sort by column').waitFor()
@@ -151,7 +151,7 @@ try {
     await page.getByTestId('spreadsheet-filter-popover').waitFor({ state: 'detached' })
 
     // Find & replace, and its live count.
-    await page.getByTestId('spreadsheet-action-find').click()
+    await page.locator('[data-page-header-action="find"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-find-popover').waitFor()
     await page.getByLabel('Find', { exact: true }).fill('Dana')
     await page.getByTestId('spreadsheet-find-count').filter({ hasText: '1 of 2' }).waitFor()
@@ -185,7 +185,7 @@ try {
     await page.getByTestId('spreadsheet-find-popover').waitFor({ state: 'detached' })
 
     // History, with the agent badge and Restore in two places.
-    await page.getByTestId('spreadsheet-action-history').click()
+    await page.locator('[data-page-header-action="history"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-history').waitFor()
     await page.getByTestId('spreadsheet-version-3').getByText('agent').waitFor()
     await page.getByTestId('spreadsheet-restore-3').waitFor()
@@ -199,20 +199,20 @@ try {
     await page.getByRole('button', { name: 'Close' }).click()
 
     // Export, and the sentence a filtered workbook owes its reader.
-    await page.getByTestId('spreadsheet-action-export').click()
+    await page.locator('[data-page-header-action="export"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-export-dialog').waitFor()
-    await page.getByText('the filter itself is not written', { exact: false }).waitFor()
+    await page.getByText('the filter itself is not saved', { exact: false }).waitFor()
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-export-dialog').waitFor({ state: 'detached' })
 
     // Save version.
-    await page.getByTestId('spreadsheet-action-save-version').click()
+    await page.locator('[data-page-header-action="save-version"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-save-version-dialog').waitFor()
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-save-version-dialog').waitFor({ state: 'detached' })
 
     // Fullscreen is an overlay, and Escape closes it.
-    await page.getByTestId('spreadsheet-action-fullscreen').click()
+    await page.locator('[data-page-header-action="fullscreen"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-fullscreen').waitFor()
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-fullscreen').waitFor({ state: 'detached' })
@@ -276,13 +276,12 @@ try {
     await page.goto(`${url}?open=1`)
     await page.locator('.ic-worksheet-sheet-canvas').waitFor()
 
-    // The bar collapses to icons; every label survives in `aria-label`.
-    const sortLabel = await page.getByTestId('spreadsheet-action-sort').innerText()
-    assert.equal(sortLabel.trim(), '', 'the phone bar is icon-only')
+    const fullscreen = page.locator('[data-page-header-action="fullscreen"]').filter({ visible: true })
+    assert.equal(await fullscreen.innerText(), 'Fullscreen', 'fullscreen keeps its label on phone')
     // IronCalc's own toolbar costs grid height a phone cannot spare, so the
     // pane parks it behind "Format" and starts closed. The formula bar and the
     // sheet tabs stay: those are how a value is typed and a sheet is switched.
-    await page.getByTestId('spreadsheet-action-format-bar').waitFor()
+
     assert.equal(
       await page.locator('.ic-toolbar-wrapper').isVisible(),
       false,
@@ -299,9 +298,11 @@ try {
       return area.getBoundingClientRect().top - container.getBoundingClientRect().top
     })
     assert.equal(gridTop, 0, `the collapsed toolbar still reserves ${gridTop}px`)
-    await page.getByTestId('spreadsheet-action-format-bar').click()
+    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+    await page.getByRole('menuitem', { name: /Format/ }).click()
     assert.equal(await page.locator('.ic-toolbar-wrapper').isVisible(), true, '"Format" reveals it')
-    await page.getByTestId('spreadsheet-action-format-bar').click()
+    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+    await page.getByRole('menuitem', { name: /Format/ }).click()
     await page.locator('.ic-formula-bar-root').waitFor()
     await page.locator('.ic-sheet-tab-bar-container').waitFor()
 

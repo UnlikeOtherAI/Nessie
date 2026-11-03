@@ -4,6 +4,16 @@ import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 const RECOVERY_PREFIX = 'run-core-source-recovery:'
 
+// Canonical pages cannot normally be archived. Retained legacy archives and
+// deletions require an explicit human repair before this one-shot is consumed.
+const coreHomeAvailable = Prisma.sql`NOT EXISTS (
+  SELECT 1 FROM agents source_agent
+  JOIN agent_core_documents core ON core.agent_id = COALESCE(source_agent.parent_agent_id, source_agent.id)
+  JOIN knowledge_pages page ON page.id = core.page_id
+  JOIN knowledge_spaces home ON home.id = page.space_id
+  WHERE source_agent.id = r.agent_id
+    AND (page.status = 'archived' OR page.deleted_at IS NOT NULL OR home.deleted_at IS NOT NULL))`
+
 /**
  * Older releases loaded instructions outside the execution failure boundary.
  * Their dead setup jobs left pending runs with no executor and no dispatch.
@@ -16,6 +26,7 @@ export const recoverUnstartedCoreRuns = async (prisma: PrismaClient, limit = 20)
     WHERE r.status = 'pending' AND r.started_at IS NULL AND r.executor_token IS NULL
       AND r.core_documents_admitted_at IS NULL AND r.cancel_requested_at IS NULL
       AND ${runOrphanedSql('r')}
+      AND ${coreHomeAvailable}
       AND EXISTS (SELECT 1 FROM queue_jobs q WHERE q.run_id = r.id
         AND q.topic = 'run.execute' AND q.status = 'dead'
         AND q.error_message = 'Markdown attachment bytes not found')
@@ -33,6 +44,7 @@ export const recoverUnstartedCoreRuns = async (prisma: PrismaClient, limit = 20)
           AND r.started_at IS NULL AND r.executor_token IS NULL
           AND r.core_documents_admitted_at IS NULL AND r.cancel_requested_at IS NULL
           AND ${runOrphanedSql('r')}
+          AND ${coreHomeAvailable}
           AND q.topic = 'run.execute' AND q.status = 'dead'
           AND q.error_message = 'Markdown attachment bytes not found'
         ORDER BY q.enqueued_at DESC, q.id DESC LIMIT 1

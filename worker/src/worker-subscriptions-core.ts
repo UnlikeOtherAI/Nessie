@@ -1,5 +1,7 @@
 import { registerMessageDeliverySubscriptions } from './worker-subscriptions-message-delivery.js'
 import { registerContentIndexingSubscriptions } from './worker-subscriptions-content-indexing.js'
+import { deliverClientTaskReminder } from '@nessie/team-admin'
+import { CLIENT_TASK_REMINDER_TOPIC, ClientTaskReminderJobSchema } from '@nessie/schemas'
 import { GOAL_DISPATCH_TOPIC } from '@nessie/team-admin'
 import { dispatchGoalContinuation } from './run/outcome-jobs/goal-dispatch.js'
 import {
@@ -258,6 +260,9 @@ subscribe(
   },
   { signal: abortSignal },
 )
+subscribe(CLIENT_TASK_REMINDER_TOPIC, async job => {
+  await deliverClientTaskReminder(prisma, ClientTaskReminderJobSchema.parse(job.payload))
+}, { signal: abortSignal })
 subscribe(
   'attention.dispatch',
   async (job) => {

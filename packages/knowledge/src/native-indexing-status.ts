@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  DOCUMENT_INDEX_TOPIC,
   KNOWLEDGE_EMBED_TOPIC,
   KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES,
   KNOWLEDGE_EXTRACT_TOPIC,
@@ -92,7 +93,7 @@ export const latestKnowledgeExtractJob = async (
   const rows = await prisma.$queryRaw<Array<{ status: string; attempt: number }>>(Prisma.sql`
     SELECT j.status, j.attempt
     FROM queue_jobs j
-    WHERE j.topic = ${KNOWLEDGE_EXTRACT_TOPIC}
+    WHERE j.topic IN (${KNOWLEDGE_EXTRACT_TOPIC}, ${DOCUMENT_INDEX_TOPIC})
       AND j.idempotency_key LIKE ${`${knowledgeExtractJobKey(pageId, versionId)}%`}
     ORDER BY j.enqueued_at DESC, j.id DESC
     LIMIT 1
@@ -105,7 +106,7 @@ export const latestKnowledgeExtractJob = async (
 // from anything a caller supplies.
 const jobStatusByPrefix = async (
   prisma: PrismaClient,
-  topic: string,
+  topic: string | string[],
   prefixes: string[],
 ): Promise<Map<string, string>> => {
   if (prefixes.length === 0) return new Map()
@@ -113,7 +114,7 @@ const jobStatusByPrefix = async (
     SELECT DISTINCT ON (k.prefix) k.prefix AS "prefix", j.status AS "status"
     FROM unnest(${prefixes}::text[]) AS k(prefix)
     JOIN queue_jobs j
-      ON j.topic = ${topic}
+      ON j.topic = ANY(${Array.isArray(topic) ? topic : [topic]}::text[])
      AND j.idempotency_key LIKE k.prefix || '%'
     ORDER BY k.prefix, j.enqueued_at DESC, j.id DESC
   `)
@@ -219,9 +220,8 @@ const stateFromChunks = (
  *   every spreadsheet in the building as "Not indexed — unsupported" — and the
  *   text it would have been judging is not in the attachment anyway.
  * - `documentState` gates on `status === 'published'`, because a document is
- *   chunked on publish. Nothing publishes a spreadsheet: it stays `draft` and
- *   is searchable regardless, so that arm would report "Not indexed — draft"
- *   about a page whose chunks are embedded.
+ *   chunked on publish. A spreadsheet is always published and its latest
+ *   snapshot is indexed directly, so it does not wait for a publication act.
  *
  * What is left is the part both share: the chunks of the newest saved version.
  * Search is honestly stale between versions (docs/standards/spreadsheets.md →
@@ -284,7 +284,7 @@ const fileState = (
   if (extract === 'pending' || extract === 'processing') {
     return { state: 'pending', stage: 'extract' }
   }
-  if (extract === 'dead') return { state: 'failed', stage: 'extract' }
+  if (extract === 'dead' && !chunks.get(version.versionId)?.total) return { state: 'failed', stage: 'extract' }
   return stateFromChunks(
     version.versionId,
     chunks.get(version.versionId),
@@ -333,12 +333,10 @@ export const indexingStatesFor = async (
           publishedVersionIds.push(page.publishedVersionId)
         }
         continue
-      // Both are judged on their newest version rather than a published one: a
-      // file has no draft state, and nothing publishes a spreadsheet. They part
-      // company at the state function — see `spreadsheetState`.
+      // Files and live spreadsheets index their newest saved version without
+      // a separate publication step. Their indexing pipelines differ; see
+      // `spreadsheetState` for the workbook projection path.
       case 'file':
-      // A spreadsheet is judged on its latest saved version, like a file node
-      // — there is no `publishedVersionId` on this kind at all.
       case 'spreadsheet':
         considered.push(page)
         latestForPageIds.push(page.id)
@@ -385,7 +383,7 @@ export const indexingStatesFor = async (
     }
   }
   const [extractJobs, embedJobs] = await Promise.all([
-    jobStatusByPrefix(prisma, KNOWLEDGE_EXTRACT_TOPIC, extractPrefixes),
+    jobStatusByPrefix(prisma, [KNOWLEDGE_EXTRACT_TOPIC, DOCUMENT_INDEX_TOPIC], extractPrefixes),
     jobStatusByPrefix(prisma, KNOWLEDGE_EMBED_TOPIC, embedPrefixes),
   ])
 

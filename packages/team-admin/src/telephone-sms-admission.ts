@@ -1,5 +1,6 @@
 import { createHash, createPrivateKey, randomUUID, sign as signBytes, type KeyObject } from 'node:crypto'
 import { z } from 'zod'
+import { getPrismaClient } from '@nessie/db'
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
 import { SmsDomainError } from './sms-domain.js'
 
@@ -32,8 +33,8 @@ export const loadTelephoneRoutingSettings = (env: NodeJS.ProcessEnv = process.en
 const SmsAdmission = z.union([
   z.object({ status: z.literal('admitted'), authentication: z.literal('none'),
     eligibility: z.literal('verified_team_number'), subject: z.string().min(1),
-    tokenVersion: z.number().int().nonnegative(), organisationId: z.string().uuid(),
-    teamId: z.string().uuid(), accountSid: z.string().regex(/^AC[a-fA-F0-9]{32}$/),
+    tokenVersion: z.number().int().nonnegative(), organisationId: z.string().min(1).max(256),
+    teamId: z.string().min(1).max(256), accountSid: z.string().regex(/^AC[a-fA-F0-9]{32}$/),
     messageSid: z.string().regex(/^SM[a-fA-F0-9]{32}$/), issuedAt: z.string().datetime(),
     expiresAt: z.string().datetime(), ownerActive: z.literal(true).optional() }).strict(),
   z.object({ status: z.enum(['pending', 'ambiguous', 'no_match', 'invalid', 'owner_inactive']),
@@ -67,8 +68,18 @@ export const signTelephoneSmsServiceAssertion = (
 
 
 export type TelephoneSmsAdmission = z.infer<typeof SmsAdmission>
+type SmsTeamScope = { organizationId: string; teamId: string }
+export type ResolveSmsAdmissionScope = (input: SmsTeamScope) => Promise<SmsTeamScope | null>
+const resolveSmsAdmissionScope: ResolveSmsAdmissionScope = async (input) => {
+  const team = await getPrismaClient().team.findFirst({ where: {
+    id: input.teamId, project: { organizationId: input.organizationId },
+  }, select: { externalOrgId: true, externalTeamId: true } })
+  return team?.externalOrgId && team.externalTeamId
+    ? { organizationId: team.externalOrgId, teamId: team.externalTeamId } : null
+}
 export const createTelephoneSmsAdmission = (settings: TelephoneRoutingSettings, deps: {
   fetchImpl?: PinnedFetch; resolveHost?: ResolveHost; now?: () => number; randomId?: () => string
+  resolveSmsScope?: ResolveSmsAdmissionScope
 } = {}) => async (input: { organizationId: string; teamId: string;
   accountSid: string; messageSid: string; number: string; ownerSubject?: string | null
 }): Promise<TelephoneSmsAdmission> => {
@@ -77,13 +88,15 @@ export const createTelephoneSmsAdmission = (settings: TelephoneRoutingSettings, 
       const messageSid = z.string().regex(/^SM[a-fA-F0-9]{32}$/).parse(input.messageSid)
       const organizationId = z.string().uuid().parse(input.organizationId)
       const teamId = z.string().uuid().parse(input.teamId)
+      const scope = await (deps.resolveSmsScope ?? resolveSmsAdmissionScope)({ organizationId, teamId })
+      if (!scope) throw new SmsDomainError('UOA_SMS_ADMISSION_SCOPE_UNAVAILABLE', 503)
       const path = '/apps/v1/nessie/phone-profile/sms-admission'
       const url = new URL(path, `${settings.baseUrl}/`)
       if (url.origin !== settings.baseUrl || url.pathname !== path || url.search || url.hash) {
         throw new SmsDomainError('UOA_SMS_ADMISSION_INVALID', 502)
       }
       const assertion = signTelephoneSmsServiceAssertion(settings, {
-        audience: url.toString(), organizationId, teamId, accountSid, messageSid, number,
+        audience: url.toString(), ...scope, accountSid, messageSid, number,
         ownerSubject: input.ownerSubject, nowSeconds: deps.now?.() ?? Math.floor(Date.now() / 1000),
         jti: deps.randomId?.() ?? randomUUID(),
       })
@@ -102,8 +115,8 @@ export const createTelephoneSmsAdmission = (settings: TelephoneRoutingSettings, 
       const parsed = SmsAdmission.safeParse(await response.json())
       if (!parsed.success) throw new SmsDomainError('UOA_SMS_ADMISSION_INVALID', 502)
       const result = parsed.data
-      if (result.status === 'admitted' && (result.organisationId !== organizationId
-        || result.teamId !== teamId
+      if (result.status === 'admitted' && (result.organisationId !== scope.organizationId
+        || result.teamId !== scope.teamId
         || result.accountSid.toLowerCase() !== accountSid.toLowerCase()
         || result.messageSid.toLowerCase() !== messageSid.toLowerCase()
         || (input.ownerSubject && result.ownerActive !== true)
@@ -112,5 +125,6 @@ export const createTelephoneSmsAdmission = (settings: TelephoneRoutingSettings, 
         || Date.parse(result.expiresAt) > Date.now() + 60_000)) {
         throw new SmsDomainError('UOA_SMS_ADMISSION_INVALID', 502)
       }
-      return result
+      // Only a response bound to the UOA scope can become local routing evidence.
+      return result.status === 'admitted' ? { ...result, organisationId: organizationId, teamId } : result
 }

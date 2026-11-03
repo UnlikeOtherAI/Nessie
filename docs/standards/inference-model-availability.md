@@ -322,6 +322,10 @@ the generic route, which validates the list.
 
 ## The test button
 
+The machine-only [fixed-bank evaluation transport](../testing/tool-group-evaluation-transport.md)
+shares this page's authenticated context, with durable scoped claims and
+readback; it does not change the greeting test or expose arbitrary inference.
+
 `POST /api/inference/models/test` sends `Hi` as the only message to one exact
 pair and reports the reply verbatim, the latency, or a structured failure
 carrying the provider's own words.

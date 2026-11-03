@@ -5,6 +5,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
+import { listNativeLatestPages } from '../src/native-latest-pages.js'
+import type { SpaceViewer } from '../src/access.js'
 import {
   ensureAgentDocsSpace,
   ensureProjectDocumentsSpace,
@@ -71,6 +73,51 @@ dbTest('ensureAgentDocsSpace serializes concurrent provisioning into one valid h
     privateToAgentId: null,
     visibility: 'private',
   })
+})
+
+dbTest('agent home readers use the current agent name while retaining documents and team boundaries', async (t) => {
+  const prisma = new PrismaClient()
+  const { agent, organization, project } = await createAgentHomeFixture(prisma, randomUUID())
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.$disconnect()
+  })
+  const team = await prisma.team.create({ data: { name: 'Sales', projectId: project.id } })
+  await prisma.agent.update({ where: { id: agent.id }, data: { teamId: team.id } })
+  const { spaceId } = await ensureAgentDocsSpace(prisma, {
+    agentId: agent.id, agentName: agent.name, organizationId: organization.id, projectId: project.id,
+  })
+  const provider = createNativeKnowledgeProvider(prisma)
+  const original = await provider.getSpace(organization.id, spaceId)
+  const page = await provider.createPage({
+    authorId: agent.id, authorType: 'agent', body: '# Research workflow', createdBy: agent.id,
+    organizationId: organization.id, projectId: project.id, spaceId, title: 'Workflow',
+  })
+  const viewer: SpaceViewer = {
+    agent: { id: agent.id, parentAgentId: null, orgBound: false, channelIds: new Set(),
+      teamIds: new Set([team.id]), projectIds: new Set([project.id]), memberSpaceIds: new Set() },
+    baseEntitled: true, bypass: false, organizationRole: 'member', projectIds: new Set([project.id]),
+    team: { agentIds: new Set([agent.id]), projectIds: new Set([project.id]), teamId: team.id },
+    uoaMembershipVerified: false, userId: null, visibleAgentIds: new Set([agent.id]),
+  }
+  const nextName = 'The Sales Guy'
+  await prisma.agent.update({ where: { id: agent.id }, data: { name: nextName } })
+  const expectedName = `${nextName} — Documents`
+  const renamed = await provider.getSpace(organization.id, spaceId)
+  assert.deepEqual(renamed, { ...original, name: expectedName })
+  assert.equal((await provider.listSpaces({ organizationId: organization.id, viewer })).data[0]?.name, expectedName)
+  assert.equal((await provider.listRecentPages({ organizationId: organization.id,
+    projectId: project.id, viewer }))[0]?.spaceName, expectedName)
+  assert.equal((await listNativeLatestPages(prisma, { organizationId: organization.id,
+    viewer })).data[0]?.home.spaceName, expectedName)
+  assert.deepEqual(await provider.getPage(organization.id, page.id), page,
+    'a rename preserves the existing document, versions and links')
+  const otherTeamViewer = { ...viewer, team: { agentIds: new Set<string>(),
+    projectIds: new Set<string>(), teamId: randomUUID() } }
+  assert.deepEqual((await provider.listSpaces({ organizationId: organization.id,
+    viewer: otherTeamViewer })).data, [])
+  assert.deepEqual((await listNativeLatestPages(prisma, { organizationId: organization.id,
+    viewer: otherTeamViewer })).data, [])
 })
 
 dbTest('ensureAgentDocsSpace refuses a system-managed agent', async (t) => {

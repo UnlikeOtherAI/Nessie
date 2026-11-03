@@ -28,6 +28,8 @@ import { enqueueKnowledgeExtract } from './knowledge-base-file-extract.js'
 import { sendAttachmentDownload, sendFileServiceError } from './uploads.js'
 import { registerKnowledgeBaseAttachmentRoutes } from './knowledge-base-attachments.js'
 import { registerKnowledgeStorageUsageRoutes } from './knowledge-storage-usage.js'
+import { canReadKnowledgeFileVersion } from './knowledge-base-file-access.js'
+import { registerKnowledgeDocumentContentRoutes } from './knowledge-document-content.js'
 
 const CreateFileNodeQuerySchema = z.object({
   parentPageId: z.string().uuid().optional(),
@@ -42,6 +44,7 @@ export const registerKnowledgeBaseFileRoutes = (
 ): void => {
   registerKnowledgeBaseAttachmentRoutes(app, deps)
   registerKnowledgeStorageUsageRoutes(app, deps)
+  registerKnowledgeDocumentContentRoutes(app, deps)
   const { prisma, requireActorContext, fileService } = deps
   const { provider, buildViewer, accessSpace, accessPageSpace, canReadVersion } = createKnowledgeAccess(deps)
 
@@ -51,9 +54,7 @@ export const registerKnowledgeBaseFileRoutes = (
     pageId: string,
     versionId: string,
   ): Promise<boolean> => {
-    const version = (await provider.listVersions(organizationId, pageId))
-      .find((candidate) => candidate.id === versionId)
-    return version !== undefined && canReadVersion(viewer, version)
+    return canReadKnowledgeFileVersion({ provider, canReadVersion }, organizationId, viewer, pageId, versionId)
   }
 
   const requireFilePart = async (request: FastifyRequest, reply: FastifyReply) => {
@@ -334,7 +335,7 @@ export const registerKnowledgeBaseFileRoutes = (
     // or this upload's own when it matched the page — leave through FileService.
     if (releasedAttachmentId) {
       await fileService.delete(releasedAttachmentId, actorContext.tenant.organizationId,
-        attributionFromActorContext(actorContext))
+        attributionFromActorContext(actorContext), undefined, { onlyUnreferenced: true })
         .catch((error: unknown) => request.log.warn({ err: error, releasedAttachmentId }, 'released file bytes stayed'))
     }
     if (!markdownUpload && written.attachmentId === attachmentId) {

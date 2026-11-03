@@ -479,6 +479,7 @@
     },
     "chatgpt": {
       "setup": "Přihlaste se k ChatGPT místně na podporovaném připojeném počítači a pak jej vyberte pro své soukromé agenty.",
+      "unavailableHere": "Plány ChatGPT nelze k této službě Nessie připojit. Agenti zde používají modely AI týmu nebo vaše další plány AI.",
       "terminationUncertain": "Předchozí požadavek může u OpenAI stále běžet. Před obnovením jej zkontrolujte na tomto počítači.",
       "actionFailed": "Připojení ChatGPT se nepodařilo změnit. Zkuste to znovu.",
       "loadFailed": "Počítače s ChatGPT se nepodařilo načíst.",

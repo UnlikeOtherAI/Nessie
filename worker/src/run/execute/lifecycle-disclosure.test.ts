@@ -14,9 +14,8 @@ const contextPayload = RunExecuteJobPayloadSchema.parse({
     actionContext: { requestId: 'captured-context-reader' } },
 })
 
-// This is structural context loading. Instruction admission happens inside the
-// job's failure boundary, before dispatch; these fixtures cover bindings and
-// mailboxes without opening any instruction bytes.
+// Structural loading does not open instructions. Run execution admits those
+// inside its failure boundary; these fixtures cover bindings and mailboxes.
 const coreDocumentAdmissionDelegates = {
   // Context projection reads the run's captured source; it does not prepare a new execution grant.
   $queryRaw: async (query: { values: unknown[] }) => {
@@ -89,6 +88,7 @@ test('loadRunContext resolves channel bindings once', async () => {
   )
 
   assert.deepEqual(context?.boundAgentIds, ['00000000-0000-4000-8000-000000000067', '00000000-0000-4000-8000-000000000068'])
+  assert.deepEqual(context?.coreDocuments, [], 'structural loading leaves instruction admission to execution')
   assert.equal(context?.commsConversationId, 'comms-conversation-1', 'a Clients agent thread knows its conversation')
   assert.equal(context?.websiteChatAnswerSpaceIds, null, 'only a customer\'s wake can be a website visitor\'s')
   assert.deepEqual(bindingQueries, [{

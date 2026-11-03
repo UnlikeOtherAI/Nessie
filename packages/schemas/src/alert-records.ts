@@ -16,6 +16,7 @@ import { TimestampSchema } from './schema-primitives.js'
 export const UserAlertKindSchema = z.enum([
   'mention',
   'task_assigned',
+  'task_due',
   'knowledge_published',
   // A scheduled trigger became non-runnable. Durable rather than push-only: the
   // failure this surfaces was previously invisible unless somebody opened the

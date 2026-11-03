@@ -1,0 +1,48 @@
+[
+  {
+    "width": 1280,
+    "baseline": true,
+    "dialog": {
+      "x": 128,
+      "y": 331.5,
+      "width": 1024,
+      "height": 237
+    },
+    "field": {
+      "x": 153,
+      "y": 428.5,
+      "width": 974,
+      "height": 58
+    },
+    "doneBottom": 543.5,
+    "scrollHeight": 5656,
+    "clientHeight": 56,
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  {
+    "width": 390,
+    "baseline": true,
+    "dialog": {
+      "x": 16,
+      "y": 327.5,
+      "width": 358,
+      "height": 245
+    },
+    "field": {
+      "x": 41,
+      "y": 424.5,
+      "width": 308,
+      "height": 58
+    },
+    "doneBottom": 547.5,
+    "scrollHeight": 7056,
+    "clientHeight": 56,
+    "viewport": {
+      "width": 390,
+      "height": 900
+    }
+  }
+]

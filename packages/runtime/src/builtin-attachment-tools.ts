@@ -1,4 +1,5 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+import { DOCUMENT_READ_CONTROL_DESCRIPTION, DOCUMENT_READ_CONTROL_PROPERTIES } from './builtin-document-controls.js'
 
 export const ATTACHMENT_UPLOAD_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'attachment_upload',
@@ -59,11 +60,12 @@ export const ATTACHMENT_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
     'pages, saying where it stopped. Scanned or partly unreadable PDFs use Mistral OCR 4.1. ' +
     'Word, Excel, PowerPoint, Pages, Numbers, Keynote, OpenDocument, RTF and EPUB are extracted locally. ' +
     'An incomplete OCR read is marked explicitly; retry before relying on the whole document. ' +
-    'Images and unsupported files return details only.',
+    'Images and unsupported files return details only.' + DOCUMENT_READ_CONTROL_DESCRIPTION,
   parameters: {
     type: 'object',
     properties: {
       id: { type: 'string', description: 'The attachment id to read' },
+      ...DOCUMENT_READ_CONTROL_PROPERTIES,
       offset: { type: 'integer', minimum: 0,
         description: 'Text and Office documents: zero-based Unicode character offset (default 0)' },
       limit: { type: 'integer', minimum: 1, maximum: 12000,

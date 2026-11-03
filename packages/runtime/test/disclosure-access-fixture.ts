@@ -10,10 +10,14 @@ const matchesInstallationFence = (where: unknown, installed: boolean): boolean =
       if (installed) return false
     } else if (relation && typeof relation === 'object') {
       const nullable = relation as Record<string, unknown>
+      if ('isNot' in nullable && JSON.stringify(nullable.isNot) === '{"conversationEnabled":false}') {
+        if (installed) return false
+      } else {
       if (Object.keys(nullable).length !== 1
         || (!('is' in nullable) && !('isNot' in nullable))
         || Object.values(nullable)[0] !== null) throw new Error('Unsupported installation relation')
       if (('is' in nullable && installed) || ('isNot' in nullable && !installed)) return false
+      }
     } else throw new Error('Unsupported installation relation')
   }
   const clauses = (value: unknown) => Array.isArray(value) ? value : [value]

@@ -108,6 +108,7 @@
       "auto_top_up_paused": "Le rechargement automatique est arrêté",
       "unknown": "La facturation de l’équipe nécessite votre attention"
     },
-    "billingFundingRequest": "Un membre de l’équipe a demandé une vérification de la facturation"
+    "billingFundingRequest": "Un membre de l’équipe a demandé une vérification de la facturation",
+    "taskDue": "Un rappel de tâche est arrivé à échéance"
   }
 }

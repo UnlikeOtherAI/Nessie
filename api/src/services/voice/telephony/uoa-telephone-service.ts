@@ -2,7 +2,7 @@ import { createTelephoneCallAdmission } from '@nessie/team-admin/telephone-call-
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
-import { createTelephoneSmsAdmission, type SmsDispatchBinding } from '@nessie/team-admin'
+import { createTelephoneSmsAdmission, type SmsDispatchBinding, type ResolveSmsAdmissionScope } from '@nessie/team-admin'
 export type { TelephoneSmsAdmission } from '@nessie/team-admin'
 import { signTelephoneServiceAssertion } from '../../uoa-billing-actor.js'
 import { loadUoaTelephoneServiceSettings, invalidUoaBillingResponse,
@@ -43,6 +43,7 @@ export type TelephoneServiceDeps = {
   resolveHost?: ResolveHost
   now?: () => number
   randomId?: () => string
+  resolveSmsScope?: ResolveSmsAdmissionScope
 }
 
 /** UOA service operations are available only after a signed Twilio call is bound to an owned number. */

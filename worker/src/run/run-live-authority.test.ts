@@ -23,10 +23,12 @@ test('a temporary UOA failure blocks disclosure, then a fresh check admits the s
       { action: 'fail_run' })
     return true
   })
+  assert.equal(f.state.requests, 3, 'the outage exhausts only the bounded GET attempts')
+  const failedRequests = f.state.requests
   f.state.httpStatus = 200
   assert.deepEqual(await check(), { kind: 'uoa', organizationId: f.organizationId,
     organizationRole: 'member', teamIds: [f.teamId], teamRoles: { [f.externalTeamId]: 'member' }, userId: f.userId })
-  assert.equal(f.state.requests, 2, 'a failed check is not cached as authority')
+  assert.equal(f.state.requests, failedRequests + 1, 'recovery checks authority afresh exactly once')
 })
 
 test('UOA authentication and permission refusals remain denials, not retryable outages', async () => {
@@ -34,6 +36,7 @@ test('UOA authentication and permission refusals remain denials, not retryable o
     const f = createBoundWorkerAuthorityFixture()
     f.state.httpStatus = status
     assert.deepEqual(await resolveRunLiveEntitlements(f.prisma, inputOf(f), f.deps), { kind: 'denied' })
+    assert.equal(f.state.requests, 1, 'definitive denials never retry')
   }
 })
 

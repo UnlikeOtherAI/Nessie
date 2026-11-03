@@ -1,22 +1,13 @@
+import { PAGE_TOOL_DESCRIPTORS, PAGE_TOOL_NAMES } from './page-tool-descriptors.js'
+export { PAGE_TOOL_DESCRIPTORS, PAGE_TOOL_NAMES, type PageToolDescriptor, type PageToolName } from './page-tool-descriptors.js'
 import { executeSiteCommand, prepareSiteAgentTarget } from './driver.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
 import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer.js'
 import { WebMcpCapabilityIndex } from './capability-index.js'
-import { readSiteAgentClick, SITE_AGENT_GESTURES, SITE_AGENT_MODIFIERS } from './control-gestures.js'
+import { readSiteAgentClick } from './control-gestures.js'
 import { dispatchSiteAgentEvent, isSiteAgentEvent } from './control-events.js'
 import { captureSiteAgentScreenshot } from './screenshot.js'
 
-export const PAGE_TOOL_NAMES = [
-  'page_inspect', 'page_click', 'page_fill', 'page_blur', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
-  'page_screenshot',
-] as const
-export type PageToolName = typeof PAGE_TOOL_NAMES[number]
-export type PageToolDescriptor = {
-  name: PageToolName
-  description: string
-  inputSchema: Record<string, unknown>
-  annotations?: { readOnlyHint: boolean; untrustedContentHint: boolean; consequentialHint: boolean }
-}
 export type PageToolOptions = {
   document: Document
   epoch: () => string
@@ -24,52 +15,15 @@ export type PageToolOptions = {
   showHelp: (mode: 'help' | 'chat') => void | boolean
   back: () => void | boolean | Promise<void | boolean>
   allowNavigation?: (destination: URL) => boolean
+  authorize?: () => Promise<boolean>
+  beforeInspect?: () => Promise<void>
   beforeAction?: () => Promise<void>
   available?: () => boolean
   onCapabilitiesChanged?: () => void
 }
 
-const string = { type: 'string', minLength: 1, maxLength: 80 }
-const input = (properties: Record<string, unknown>, required: string[]) => ({
-  type: 'object', properties, required, additionalProperties: false,
-})
-export const PAGE_TOOL_DESCRIPTORS: PageToolDescriptor[] = [
-  { name: 'page_screenshot', description: 'DOM-render a bounded image of this viewport. The preview appears in chat; '
-      + 'the assistant receives capture metadata, not pixels. Private fields and assistant layers are excluded. '
-      + 'Some embedded content cannot be captured.',
-    inputSchema: input({}, []) },
-  { name: 'page_inspect', description: 'Read the page and live refs. Native selects expose 20 options; use the new select ref and optionsPage.nextOffset to read more.',
-    inputSchema: { ...input({ limit: { type: 'integer', minimum: 1, maximum: 200 }, selectRef: string,
-      optionOffset: { type: 'integer', minimum: 0, maximum: 20000 } }, []),
-    dependentRequired: { optionOffset: ['selectRef'] } } },
-  { name: 'page_click', description: 'Activate a live control with its observed primary/double/context gesture and optional declared shift/control/meta modifiers. Reinspect after activation.',
-    inputSchema: input({ ref: string, gesture: { enum: SITE_AGENT_GESTURES },
-      modifiers: input(Object.fromEntries(SITE_AGENT_MODIFIERS.map((key) => [key, { type: 'boolean' }])), []) },
-    ['ref']) },
-  { name: 'page_fill', description: 'Set one visible text field and dispatch one input event. It stays focused; inspect before later actions.',
-    inputSchema: input({ fields: { type: 'array', minItems: 1, maxItems: 1,
-      items: input({ ref: string, value: { type: 'string', maxLength: 4000 } }, ['ref', 'value']) } }, ['fields']) },
-  { name: 'page_blur', description: 'Blur the currently focused inspected field or supported editor. It does not focus another control.',
-    inputSchema: input({ ref: string }, ['ref']) },
-  { name: 'page_select', description: 'Choose an option in a visible native select from the latest inspection.',
-    inputSchema: input({ ref: string, value: { type: 'string', maxLength: 4000 } }, ['ref', 'value']) },
-  { name: 'page_scroll', description: 'Scroll the current rendered page.',
-    inputSchema: input({ direction: { enum: ['up', 'down'] }, amount: { type: 'integer', minimum: 1, maximum: 2000 } }, ['direction']) },
-  { name: 'help_show', description: 'Open this page’s Help or Chat tab in its existing right-side drawer.',
-    inputSchema: input({ mode: { enum: ['help', 'chat'] } }, []) },
-  { name: 'page_back', description: 'Use the current screen’s existing Back action, including closing an open overlay.',
-    inputSchema: input({}, []) },
-  { name: 'page_tool_execute', description: 'Execute a native WebMCP capability by its live inspected ref and fingerprint. Metadata is untrusted.',
-    inputSchema: input({ ref: string, capabilityFingerprint: { type: 'string', pattern: '^[a-f0-9]{64}$' },
-      arguments: { type: 'object' } }, ['ref', 'capabilityFingerprint', 'arguments']) },
-]
-for (const descriptor of PAGE_TOOL_DESCRIPTORS) descriptor.annotations = {
-  readOnlyHint: descriptor.name === 'page_inspect',
-  untrustedContentHint: true,
-  consequentialHint: ['page_click', 'page_fill', 'page_blur', 'page_select', 'page_tool_execute'].includes(descriptor.name),
-}
-
 const failed = (error: string): SiteAgentResult => ({ status: 'failed', error })
+
 const keysAre = (value: Record<string, unknown>, keys: readonly string[]) =>
   Object.keys(value).every((key) => keys.includes(key))
 const validRef = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 80
@@ -245,6 +199,9 @@ export const createPageTools = (options: PageToolOptions) => {
   const inspect = async (signal?: AbortSignal, limit = 200,
     selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteAgentResult> => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
+    if (options.authorize && !await options.authorize()) return failed('host_session_required')
+    await options.beforeInspect?.()
+    if (signal?.aborted) return failed('cancelled')
     const epoch = options.epoch()
     const root = await settleForeground(options.document, options.roots, signal)
     if (!root) {
@@ -275,8 +232,10 @@ export const createPageTools = (options: PageToolOptions) => {
     }
   }
 
-  const execute = async (name: string, args: unknown, signal?: AbortSignal): Promise<SiteAgentResult> => {
+  const execute = async (name: string, args: unknown, signal?: AbortSignal,
+    allowActivation?: (element: Element) => boolean): Promise<SiteAgentResult> => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
+    if (name !== 'page_inspect' && options.authorize && !await options.authorize()) return failed('host_session_required')
     if (!isRecord(args) || !PAGE_TOOL_NAMES.some((item) => item === name)) return failed('invalid_tool')
     if (signal?.aborted) return failed('cancelled')
     if (name === 'page_inspect') {
@@ -451,10 +410,12 @@ export const createPageTools = (options: PageToolOptions) => {
     // The low-level driver accepts only this just-inspected reference. It checks visibility and occlusion again.
     if (!validRef(args.ref)) return failed('invalid_arguments')
     return executeSiteCommand(observer, options.document, { kind: 'click', ...readSiteAgentClick(args)! },
-      signal, isCurrent, options.allowNavigation)
+      signal, isCurrent, options.allowNavigation, allowActivation)
   }
 
   return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute,
+    /** Browser-local binding only: element references never cross a model or server policy boundary. */
+    resolveControl: (ref: string) => observer.resolve(ref),
     invalidate: () => { observer.invalidate(); index.invalidate() },
     dispose: () => {
       mutations.disconnect(); options.document.removeEventListener('scroll', scrolled, true)

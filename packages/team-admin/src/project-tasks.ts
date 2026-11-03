@@ -1,3 +1,5 @@
+import { enqueueClientTaskReminder } from './client-task-reminders.js'
+import type { ClientTaskReference } from '@nessie/schemas'
 import type { Prisma, PrismaClient, TaskPriority, TaskStatus } from '@prisma/client'
 import { claimTaskEmbeddingInTransaction } from '@nessie/db'
 import {
@@ -123,6 +125,7 @@ export const getProjectTask = async (
 }
 
 export type CreateProjectTaskInput = {
+  id?: string
   actorContext: AuthorizedActionContext
   organizationId: string
   createdByUserId: string
@@ -140,6 +143,10 @@ export type CreateProjectTaskInput = {
   iterationId?: string
   storyPoints?: number
   priority?: TaskPriority
+  clientReference?: ClientTaskReference
+  remindAt?: Date | null
+  /** Current selected-team people, resolved by the authenticated caller. */
+  assignmentMember?: (userId: string) => Promise<boolean>
   dueDate?: Date | null
   assigneeUserId?: string
   assigneeAgentId?: string
@@ -196,7 +203,8 @@ export const createProjectTask = async (
     projectId: input.projectId ?? null, boardId: input.boardId ?? null })
   if (landingBoard && (await prisma.board.findUnique({ where: { id: landingBoard.id },
     select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' }
-  if (input.assigneeUserId && !(await isOrganizationMember(prisma, input.organizationId, input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
+  if (input.assigneeUserId && !(await (input.assignmentMember ? input.assignmentMember(input.assigneeUserId)
+    : isOrganizationMember(prisma, input.organizationId, input.assigneeUserId)))) return { error: 'ASSIGNEE_NOT_MEMBER' }
   if (input.assigneeAgentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
   if (input.ownerUserId && !(await isOrganizationMember(prisma, input.organizationId, input.ownerUserId))) return { error: 'OWNER_NOT_MEMBER' }
   const labelIds = [...new Set(input.labelIds ?? [])]
@@ -261,11 +269,14 @@ export const createProjectTask = async (
     }
     const created = await tx.task.create({
       data: {
+        ...(input.id ? { id: input.id } : {}),
         organizationId: input.organizationId, projectId: input.projectId ?? null,
         teamId: input.projectId ? null : input.teamId ?? input.actorContext.tenant.teamId ?? null,
         boardId: input.boardId ?? null, typeId: input.typeId ?? null, parentTaskId: input.parentTaskId ?? null,
         iterationId: input.iterationId ?? null, storyPoints: input.storyPoints ?? null,
         priority: input.priority ?? 'medium', dueDate: input.dueDate ?? null,
+        ...(input.clientReference ? { clientReference: input.clientReference } : {}),
+        remindAt: input.remindAt ?? null, reminderGeneration: input.remindAt ? 1 : 0,
         createdByUserId: input.createdByUserId, title: input.title,
         purpose: input.purpose ?? null, detail: input.detail ?? null,
         assigneeUserId: input.assigneeUserId ?? null, assigneeAgentId: input.assigneeAgentId ?? pickup?.agentId ?? null,
@@ -273,6 +284,7 @@ export const createProjectTask = async (
       },
       include: projectTaskInclude,
     })
+    if (created.remindAt) await enqueueClientTaskReminder(tx, created)
     // The insert holds the project row now, so the board the type was checked
     // against is still the one the ticket landed on.
     if (input.typeId) await lockTaskForTypeChange(tx, created.id, input.typeId)
@@ -344,6 +356,7 @@ export const transitionProjectTask = async (
     organizationId: string
     status: TaskStatus
     /** Null for an agent with no person behind it; see `moveProjectTaskToColumn`. */
+    reason?: string
     actorId: string | null
     /** Set when an agent changes the status; see `TaskActor`. */
     agentId?: string | null
@@ -402,7 +415,8 @@ export const transitionProjectTask = async (
     await recordTaskEvent(tx, {
       taskId: input.taskId,
       eventType: 'status_changed',
-      payload: { ...authorship, from: existing.status, to: input.status },
+      payload: { ...authorship, from: existing.status, to: input.status,
+        ...(input.reason ? { reason: input.reason } : {}) },
       scope,
     })
     // A new status is a new column on the ticket's board — the move a person

@@ -85,6 +85,8 @@ export const dispatchKbTool = (
     case 'kb_page_read':
       return wrapTool(inputSummary, () =>
         runKbPageReadTool(context, {
+          action: args.action, section: args.section, query: args.query, question: args.question,
+          researchId: args.researchId, retry: args.retry,
           publishedOnly: args.publishedOnly === true,
           pageId: String(args.pageId ?? ''),
           versionId: typeof args.versionId === 'string' ? args.versionId : undefined,

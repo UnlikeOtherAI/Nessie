@@ -19,6 +19,56 @@ import { AGENTS_ROUTE, ORIGIN, fixture } from './site-agent-pilot-fixture.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 assert.ok((SITE_AGENT_ROUTE_TEMPLATES as readonly string[]).includes(AGENTS_ROUTE))
 
+dbTest('a helper registered before the address move admits canonical and tenant pages through the same frame', async () => {
+  const f = await fixture()
+  const app = Fastify()
+  const canonical = 'https://example.test'
+  const consumer = f.actors[1]!
+  try {
+    const deps: Parameters<typeof registerSiteAgentEmbedRoutes>[1] = {
+      prisma: f.prisma, siteAgentPilot: { installationId: f.installation.id, origin: canonical },
+      siteAgentFrameOrigin: canonical, teamHostBaseDomain: 'example.test',
+      siteAgentDecisionClient: f.deps.siteAgentDecisionClient,
+      sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentEmbedRoutes>[1]['sharedModelClient'],
+      ledgerIdentity: f.deps.ledgerIdentity, decisionClient: f.decisionClient,
+      config: { mode: 'hosted', api: {}, model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' } } as
+        Parameters<typeof registerSiteAgentEmbedRoutes>[1]['config'],
+      requireActorContext: () => consumer,
+      requireUserActor: (actor): actor is AuthorizedActionContext & {
+        actor: AuthorizedActionContext['actor'] & { actorType: 'user' }
+      } => actor.actor.actorType === 'user',
+      isJsonContentType: (request) => request.headers['content-type']?.includes('application/json') ?? false,
+    }
+    registerSiteAgentPilotRoutes(app, deps, { authorize: f.deps.authorize })
+    registerSiteAgentEmbedRoutes(app, deps, { authorize: f.deps.authorize })
+    for (const hostOrigin of [canonical, 'https://acme.example.test', 'https://design.acme.example.test']) {
+      const pilot = await app.inject({ method: 'GET', url: '/api/site-agent/pilot', headers: { origin: hostOrigin } })
+      assert.equal(pilot.statusCode, 200, pilot.body)
+      assert.equal(pilot.json().data.enabled, true)
+      assert.equal(pilot.json().data.installationPublicId, f.installation.publicId)
+      const prefix = `/api/site-agent/embed/${f.installation.publicId}`
+      const config = await app.inject({ method: 'GET', url: `${prefix}/config?origin=${encodeURIComponent(hostOrigin)}`,
+        headers: { origin: canonical } })
+      assert.equal(config.statusCode, 200, config.body)
+      assert.equal(config.json().data.hostOrigin, hostOrigin)
+      assert.equal(config.json().data.canTeach, false)
+      const input = f.input()
+      input.page.instanceId = randomUUID()
+      const chat = await app.inject({ method: 'POST', url: `${prefix}/chat`,
+        headers: { origin: canonical, 'x-nessie-site-origin': hostOrigin }, payload: input })
+      assert.equal(chat.statusCode, 200, chat.body)
+      assert.equal(f.modelCalls.at(-1)!.usage!.teamId, consumer.tenant.teamId)
+    }
+    const row = await f.prisma.siteAgentInstallation.findUniqueOrThrow({ where: { id: f.installation.id } })
+    assert.equal(row.frontendOrigin, ORIGIN, 'Recovery never rewrites the live registration')
+    assert.equal((await app.inject({ method: 'GET', url: '/api/site-agent/pilot',
+      headers: { origin: 'https://attacker.test' } })).statusCode, 403)
+    f.revoke()
+    const revoked = await app.inject({ method: 'GET', url: '/api/site-agent/pilot', headers: { origin: canonical } })
+    assert.equal(revoked.statusCode, 403)
+  } finally { await app.close(); await f.close() }
+})
+
 dbTest('the selected consumer team pays while only approved product guidance crosses teams', async () => {
   const f = await fixture()
   try {
@@ -226,7 +276,8 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
   let requestActor = f.actors[0]!
   try {
     const routeDeps: Parameters<typeof registerSiteAgentPilotRoutes>[1] = {
-      prisma: f.prisma, sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentPilotRoutes>[1]['sharedModelClient'],
+      prisma: f.prisma, siteAgentDecisionClient: f.deps.siteAgentDecisionClient,
+      sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentPilotRoutes>[1]['sharedModelClient'],
       ledgerIdentity: f.deps.ledgerIdentity, decisionClient: f.decisionClient, siteAgentPilot: f.deps.pilot,
       config: { mode: 'local', api: {},
         model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' },
@@ -257,7 +308,7 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     assert.equal(teacher.canTeach, true)
     assert.equal(teacher.procedureCandidate, 'Use the New agent control.')
     assert.equal(teacher.reply, 'Open the visible control.')
-    assert.deepEqual(teacher.action, { name: 'page_click', arguments: { ref: 'r1' } })
+    assert.equal(teacher.action, undefined)
     const modelMessages = f.modelCalls.at(-1)!.messages
     assert.deepEqual(modelMessages.slice(1, -1), turn.messages)
     const context = JSON.parse(modelMessages.at(-1)!.content)
@@ -334,6 +385,7 @@ dbTest('drop-in bootstrap admits one registered origin and frame calls reuse con
     await app.register(cors, createApiCorsOptions({ allowedOrigins: new Set([ORIGIN]), mode: 'hosted' }))
     const deps: Parameters<typeof registerSiteAgentEmbedRoutes>[1] = {
       prisma: f.prisma,
+      siteAgentDecisionClient: f.deps.siteAgentDecisionClient,
       sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentEmbedRoutes>[1]['sharedModelClient'],
       ledgerIdentity: f.deps.ledgerIdentity, decisionClient: f.decisionClient, siteAgentFrameOrigin: ORIGIN,
       config: { mode: 'hosted', api: {},

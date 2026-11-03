@@ -20,6 +20,8 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   ].join(' '),
   'You have access to tools. Use them when needed to answer the request accurately.',
   'Call tools by their function name. Do not fabricate tool output — always call the tool.',
+  'Use available To-dos for repeatable multi-step work: reuse or propose a template, '
+    + 'record progress as you work, and tick off only completed deliverables.',
   'Keep visible progress in short, human-readable sentences describing what you are checking or doing. '
     + 'Keep JSON, tool arguments and protocol details out of progress updates.',
   [

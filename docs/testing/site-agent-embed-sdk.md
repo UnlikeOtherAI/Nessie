@@ -57,9 +57,19 @@ notifies Nessie's existing rail owner through `onState('closed')`. It cannot
 navigate the host; hidden, retired or stale-page dismissal requests have no effect.
 
 The public handle is `window.NessieSiteAgent`, with `open`, `close`, `dispose`,
-`notifyRoute`, the iframe element and a `ready` promise. Ready becomes true
+`notifyRoute`, `registerCapabilities`, the iframe element and a `ready` promise. Ready becomes true
 only after the protected frame has accepted the page channel. Showing a
 launcher or loading an iframe does not report a successful connection.
+
+`registerCapabilities(rootElement, definitions)` is the drop-in script's door to
+the explicit capability registry: a host that cannot import the SDK offers its
+own functions with the same definition shape, root scoping, schema validation
+and leases as `registerSiteAgentCapabilities`. It returns the unregister function;
+`dispose()` unregisters everything the handle registered, and a disposed handle
+registers nothing. It installs no `document.modelContext`, so browsers without
+native WebMCP get host functions without a fake native API. The embed browser
+check covers discovery, execution, schema refusal and unregistration on a page
+without `modelContext`.
 
 ## Page boundary
 
@@ -174,7 +184,10 @@ purpose-specific grant, never a bearer, refresh credential or profile. No grant
 is placed in a URL. The API verifies registration and envelope expiry, redeems
 the UOA one-use code, then checks its exact subject, organisation and team before
 creating a frame session. UOA rechecks live membership, epoch and source-family
-revocation and prevents replay. The resulting bearer and rotating opaque refresh handle stay in frame memory;
+revocation. The encrypted envelope retains the issuing family's verified config
+URL, including organisation scope; redemption and renewal never substitute the
+default config for that scope. UOA also
+prevents replay. The resulting bearer and rotating opaque refresh handle stay in frame memory;
 no refresh cookie or account-menu slot is created, so they cannot overwrite
 another tab’s selected team. A reload
 requests a fresh handoff. Host team retirement disposes the frame and cancels
@@ -215,3 +228,49 @@ Normal renewal retains the same admitted content and conversation. Only a real
 page or entitlement change retires model history; retrying a failed page sync
 preserves follow-up context. Relative link checks resolve against `document.baseURI`
 and are repeated after focus handlers, immediately before dispatch.
+
+## Named agents and formatted chat
+
+Site Agents → Edit → **Available in Nessie** opts the installation's existing
+agent into normal team agent access, conversations, tools and schedules. **Open
+agent** links to that agent's ordinary settings. Disabling the option restores
+website-only visibility. Existing installations default to disabled. There is
+one agent id for both surfaces; normal binding, ownership and selected-team rules
+still apply. The website receives only its configured name, never its private
+Nessie instructions, conversations, documents or memories. Editing public setup
+notes after opt-in cannot overwrite private agent instructions.
+
+An offline agent can instead use the host's direct business MCP endpoint with
+its browser permission disabled. KiloMayo's `/v1/agents/mcp` and the WebMCP
+business catalog use the same backend tool server, so inventory reads,
+statistics and the proposal workflow require no local or hosted browser. Keep
+that connection separate from the optional hosted page-control adapter in
+Nessie's inbound MCP server: it is not a prerequisite for direct business tools.
+
+Website chat uses the shared Markdown renderer for headings, emphasis, lists,
+tables, links and fenced code. Embedded chat does not load remote or private
+attachment images and renders diagram fences as code rather than interactive
+team-editing controls. Rich resource cards remain separate from Markdown.
+
+`page-mcp.test.ts` and `mcp-site-pages.test.ts` cover catalog parity, scope refusal,
+fixed origin-bound dispatch and browser-authority changes while waiting for the
+control lock. `site-agent-installations-db.test.ts` and the runtime's
+`site-agent-visibility-db.test.ts` prove opt-in, unchanged agent id, ordinary access,
+and wrong-team refusal against PostgreSQL. The admin Markdown render tests cover
+GFM plus inert HTML, images and diagram fences. Run these through the repository's
+Turbo dependency/test gate with a dedicated migrated database; hosted-provider and
+signed-in website journeys remain separate evidence.
+
+The focused chat gate is `test:ui:your-guy` on `@nessie/admin` through Turbo.
+For matching desktop/phone before-and-after render evidence, set
+`YOUR_GUY_EVIDENCE_DIR` outside the worktree and run the admin's
+`test:e2e:your-guy` command (`--before` on the actual base with the identical
+fixture). It covers Markdown, inert images and HTML, wide output, expanded
+tables, setup opt-in and its agent doorway, plus the optional website MCP scope.
+
+## Attended website learning
+
+Hosts can use the local `learning({ classify, signal })` facade for guarded
+inspection and primary navigation, and pass cancellation to `mcp.call`. The
+[learning contract](site-agent-learning.md) defines target ownership, dispatch
+fences and coverage limits. This grants no remote browser permission.

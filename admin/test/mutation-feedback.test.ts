@@ -61,6 +61,9 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/agents/page/AgentCoreRestore.tsx':
+    'The restore action renders restore.isError in its own inline alert. The real-stack agent-core-restore browser journey '
+    + 'verifies the failure beside the action and successful retry without a duplicate fallback toast.',
   'pages/admin/OrganizationSsoPage.tsx':
     'The UOA continuation renders open.isError through the existing FormError, with distinct reauthentication and unavailable messages.',
   'components/features/comms/contact-forms/ContactFormScreen.tsx':

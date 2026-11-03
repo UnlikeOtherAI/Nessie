@@ -37,6 +37,6 @@ export const hasNativeAppReach = async (prisma: PrismaClient, input: {
       || (mailbox.basis.scopeType === 'team' && mailbox.basis.scopeId === teamId))) return true
   }
   return tools.some(tool => tool.category === 'social') && runHasSocialReach(prisma, {
-    actorContext, agentId: context.agent.id, organizationId,
+    actorContext, agentId: context.agent.id, organizationId, teamId,
   })
 }
