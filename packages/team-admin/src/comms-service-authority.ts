@@ -1,76 +1,22 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { CLIENTS_REPLY_PURPOSE, isAdminRole } from '@nessie/schemas'
+import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 
-import { commsAgentRoleAuthorized } from './comms-channel-responder.js'
+import { prepareCommsServiceGrantAuthority } from './comms-endpoint-service-records.js'
 import { prepareCommsQuestionReplyAuthority, type CommsQuestionReplyReceipt } from './comms-question-reply-authority.js'
-import { CommsSourceAuthorityError, prepareCommsSourceAuthority, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
+import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
 
 /*
  * Who a customer service acts for (docs/standards/clients-services.md → "The
  * service run"). An `automatic` service runs under the standing grant of the
- * person who saved it, and that grant holds only while they still manage the
- * channel — a `manager` grant on it, or the organisation's owner/admin role —
- * re-read under the caller's locks at every start and every released reply,
- * exactly as an `auto` reply's role is in `clients-send-gate.ts` rule 1. An
- * `ask` service runs as the manager who pressed Approve.
+ * person who saved it (`prepareCommsServiceGrantAuthority`, the writer's own
+ * predicate: still the channel's manager, the service at the pinned revision,
+ * the channel connected), re-read under the caller's locks at every start and
+ * every released reply, exactly as an `auto` reply's role is in
+ * `clients-send-gate.ts` rule 1. An `ask` service runs as the person who
+ * pressed Approve.
  */
 
 type Tx = Prisma.TransactionClient
-const deny = async (): Promise<boolean> => false
-
-export type CommsServiceGrantSubject = {
-  id: string
-  organizationId: string
-  teamId: string
-  endpointId: string
-  grantedByUserId: string
-  authorizationOrigin: Prisma.JsonValue | null
-}
-
-/**
- * Prepare the service grantor's saved authority outside the caller's
- * transaction (the UOA read is remote), then consume it under its locks.
- * Denied resolves to a check that always answers false; unavailable throws
- * `CommsSourceAuthorityError('unavailable')`, so a queued start retries.
- */
-export const prepareCommsServiceGrantAuthority = async (
-  prisma: PrismaClient,
-  service: CommsServiceGrantSubject,
-  deps: CommsSourceAuthorityDeps = {},
-): Promise<(tx: Tx) => Promise<boolean>> => {
-  const scope = { organizationId: service.organizationId, teamId: service.teamId, userId: service.grantedByUserId }
-  let consume: Awaited<ReturnType<typeof prepareCommsSourceAuthority>>
-  try {
-    consume = await prepareCommsSourceAuthority(prisma, scope, service.authorizationOrigin, deps)
-  } catch (error) {
-    if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return deny
-    throw error
-  }
-  return async (tx) => {
-    const current = await tx.commsEndpointService.findFirst({ where: { id: service.id,
-      organizationId: service.organizationId, teamId: service.teamId, endpointId: service.endpointId,
-      grantedByUserId: service.grantedByUserId }, select: { authorizationOrigin: true } })
-    if (!current) return false
-    let decision
-    try {
-      decision = (await consume(tx, current.authorizationOrigin)).decision
-    } catch (error) {
-      if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return false
-      throw error
-    }
-    const grant = await tx.commsEndpointGrant.findUnique({ where: { endpointId_userId: {
-      endpointId: service.endpointId, userId: service.grantedByUserId } }, select: { role: true } })
-    if (decision.entitlements.kind === 'uoa') {
-      return decision.entitlements.teamIds.includes(service.teamId)
-        && (grant?.role === 'manager' || isAdminRole(decision.entitlements.organizationRole))
-    }
-    if (await commsAgentRoleAuthorized(tx, { endpointId: service.endpointId,
-      grantedByUserId: service.grantedByUserId, organizationId: service.organizationId })) return true
-    const member = await tx.organizationMember.findFirst({ where: { organizationId: service.organizationId,
-      userId: service.grantedByUserId, deactivatedAt: null }, select: { role: true } })
-    return isAdminRole(member?.role)
-  }
-}
 
 /** Whether the manager who pressed Approve on a request's card still stands behind it. */
 export const commsServiceApprovalStands = async (
@@ -110,10 +56,10 @@ export const prepareCommsServiceReplyAuthority = async (
   const request = await prisma.commsServiceRequest.findFirst({ where: {
     replyKickoffMessageId: run.triggerMessageId, agentId: input.agentId, conversationId: token.c,
     organizationId: input.organizationId, status: { in: ['done', 'not_possible'] }, resultNoteId: { not: null },
-  }, include: { service: true } })
+  } })
   if (!request?.resultNoteId) return null
-  const grant = request.approvalRequestId ? null
-    : await prepareCommsServiceGrantAuthority(prisma, request.service, deps)
+  const grant = request.approvalRequestId ? null : await prepareCommsServiceGrantAuthority(prisma, {
+    organizationId: input.organizationId, serviceId: request.serviceId, revision: request.serviceRevision }, deps)
   const triggerMessageId = run.triggerMessageId
   return async (tx) => {
     const [current, boundRun, service, conversation] = await Promise.all([

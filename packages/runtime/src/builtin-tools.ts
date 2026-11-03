@@ -35,7 +35,7 @@ import { COMMS_TOOL_DEFINITIONS } from './builtin-comms-tools.js'
 import { CLIENTS_TOOL_DEFINITIONS } from './builtin-clients-tools.js'
 import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
 import { NEWSLETTER_TOOL_DEFINITIONS } from './builtin-newsletter-tools.js'
-import { EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
+import { CLIENTS_SERVICE_TOOL_DEFINITIONS, EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
 import { EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS } from './builtin-email-trigger-tools.js'
 import { EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS } from './builtin-email-trigger-setup-tools.js'
 import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
@@ -456,6 +456,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...INTEGRATION_TOOL_DEFINITIONS,
   ...COMMS_TOOL_DEFINITIONS,
   ...EMAIL_ACCOUNT_TOOL_DEFINITIONS,
+  ...CLIENTS_SERVICE_TOOL_DEFINITIONS,
   ...EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS,
   ...EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS,
   ...EMAIL_TOOL_DEFINITIONS,
