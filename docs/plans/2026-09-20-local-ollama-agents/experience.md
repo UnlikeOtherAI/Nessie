@@ -95,6 +95,7 @@ details rather than the main flow.
 | Policy/custodian identity revoked | “Access needs to be restored.” Only the entitled administrator/custodian gets the exact repair; signing in alone does not resume. |
 | Prompt source denied | “This computer isn't allowed to process this conversation's context.” An editor may explicitly choose their own eligible host/model; do not reveal the withheld source or offer a bypass. |
 | Viewer realtime disconnected | “Connection lost”; no stale online dot. Restore from the normal reconnect path. |
+| Saved selection's original proof refused (its sign-in ended, it was saved in another team, a forced sign-out) | “Local model needs choosing again.” The owner's Agent Designer → Model shows “Choose again”, which prepares and saves a new binding under their current session; signing in alone does not resume. |
 | UOA authority unavailable | “Availability can't be verified right now.” Show Unknown, wait/retry; do not claim revocation or green availability. |
 
 “Install/help” opens official documentation; this feature does not execute an

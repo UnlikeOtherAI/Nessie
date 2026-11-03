@@ -150,6 +150,9 @@ const resolveLocalInferenceBinding = async (
       policyVersion: binding.policyVersion, editorWasBound: Boolean(binding.preparedEditorUoaSubject) })
   } catch (error) {
     deferUnavailablePersonalAuthority(error)
+    // Only a closed refusal code is logged, never an arbitrary error's text.
+    const code = error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : 'UNEXPECTED'
+    console.warn(`[worker] run ${context.run.id} local binding ${binding.id} authority refused: ${code}`)
     return { kind: 'unavailable', reason: 'The original local model authority cannot be verified' }
   }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {

@@ -93,15 +93,18 @@ const personalOption: AgentModelOption = {
 
 let teamEnabled = false
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-type AvailabilityMode = 'online' | 'offline' | 'unknown' | 'expired' | 'short-lived' | 'unavailable'
+type AvailabilityMode = 'online' | 'offline' | 'unknown' | 'expired' | 'short-lived' | 'unavailable' | 'reselect'
 let availabilityMode: AvailabilityMode = 'online'
 const calls: Array<{ body?: unknown; method: string; path: string }> = []
 
 const availability = (agentId: string) => ({
   availability: agentId === AGENT_ONLINE || agentId === AGENT_BUILTIN
-    ? ['expired', 'short-lived', 'unavailable'].includes(availabilityMode) ? 'online' : availabilityMode
+    ? ['expired', 'short-lived', 'unavailable'].includes(availabilityMode) ? 'online'
+      : availabilityMode === 'reselect' ? 'offline' : availabilityMode
     : agentId === AGENT_OFFLINE ? 'offline' : 'unknown',
-  reason: agentId === AGENT_ONLINE ? 'ready' : agentId === AGENT_OFFLINE ? 'host_offline' : 'authority_unavailable',
+  // A saved choice whose original proof was refused is chosen again, not shown as unknown.
+  reason: agentId === AGENT_ONLINE && availabilityMode === 'reselect' ? 'needs_reauthorization'
+    : agentId === AGENT_ONLINE ? 'ready' : agentId === AGENT_OFFLINE ? 'host_offline' : 'authority_unavailable',
   revision: 1,
   ...(agentId === AGENT_BUILTIN ? { inference: {
     provider: 'executor/chatgpt', source: personalOption.inferenceSource, hostId: HOST_CHATGPT,
@@ -176,11 +179,12 @@ window.localOllamaFixtureCalls = calls
 const Designer = () => {
   const [savedBinding, setSavedBinding] = useState<string | null>(null)
   const [selected, setSelected] = useState<AgentModelOption>(localOption)
+  const [needsReselect, setNeedsReselect] = useState(false)
   const prepare = usePrepareLocalInferenceBinding()
-  const save = async () => {
+  const save = async (option = selected) => {
     const prepared = await prepare.mutateAsync({
-      agentId: 'agent-exact', hostId: selected.localInferenceHostId ?? '',
-      manifestDigest: selected.localManifestDigest ?? '', modelName: selected.model,
+      agentId: 'agent-exact', hostId: option.localInferenceHostId ?? '',
+      manifestDigest: option.localManifestDigest ?? '', modelName: option.model,
     })
     await client.patch('/api/agents/agent-exact', { localInferenceBindingId: prepared.bindingId })
     setSavedBinding(prepared.bindingId)
@@ -194,7 +198,16 @@ const Designer = () => {
         error={undefined}
         loading={false}
         model={selected.model}
-        onSelect={(option) => { setSavedBinding(null); setSelected(option) }}
+        needsReselect={needsReselect}
+        onSelect={(option) => {
+          setSavedBinding(null)
+          setSelected(option)
+          // Choosing the stored model again is itself the Save that prepares a new binding.
+          if (needsReselect) {
+            setNeedsReselect(false)
+            void save(option)
+          }
+        }}
         options={[localOption, openAiOption, personalOption]}
         provider={selected.provider}
         selected={selected}
@@ -202,6 +215,9 @@ const Designer = () => {
       />
       <button className="admin-button admin-button-primary w-fit" onClick={() => void save()} type="button">
         Save agent
+      </button>
+      <button className="admin-button admin-button-secondary w-fit" onClick={() => setNeedsReselect(true)} type="button">
+        End the saving sign-in
       </button>
       {savedBinding ? <p>Saved on {savedBinding}</p> : null}
     </section>
@@ -251,7 +267,8 @@ const AvailabilitySurfaces = () => {
     <div className="w-72" data-testid="local-channels-menu"><SidebarMenu expansion={nothingFolds}
       model={{ frame: 'aside', id: 'channels', label: 'Channels', groups: [{ id: 'dms', items: { status: 'ready', items: [row] } }] }}
     /></div>
-    <div className="flex flex-wrap gap-2">{(['online', 'offline', 'unknown', 'expired', 'short-lived', 'unavailable'] as const)
+    <div className="flex flex-wrap gap-2">{(['online', 'offline', 'unknown', 'expired', 'short-lived', 'unavailable',
+      'reselect'] as const)
       .map(mode => <button className="admin-button admin-button-secondary" key={mode} type="button"
         onClick={() => { availabilityMode = mode; void queryClient.invalidateQueries() }}>
         Set model {mode}</button>)}</div>
