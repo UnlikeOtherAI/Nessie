@@ -698,7 +698,8 @@ first paint from the snapshot with `/me` held, a refused `/me` withdrawing it,
 an expired bearer renewing with no `/me`, imported sessions, a peer tab's
 bearer change and renewal on `online`/`pageshow`. The local headless
 `test:e2e:startup-snapshot` (never CI) drives the real admin on a synthetic
-tenant origin: `/api/hosts/team` asked while `/me` is held, the shell painting
+tenant origin: `/api/auth/me` started while `/api/hosts/resolve` is held,
+`/api/hosts/team` asked while `/me` is held, the shell painting
 on a cold return before `/me` answers, and an expired bearer sending nothing
 before its renewal. Screenshots go to `admin/tmp/startup-snapshot-ui/`. See
 [authentication](../deployment-modes-and-auth-spec/authentication.md#token-lifecycle).

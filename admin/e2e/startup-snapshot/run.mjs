@@ -38,6 +38,9 @@ const run = async (browser, scenario, width) => {
   // Every held /me waits here; the dev build's StrictMode can send two.
   const heldMe = new Set()
   const releaseMe = () => { for (const done of heldMe) done(); heldMe.clear() }
+  let holdResolve = false
+  const heldResolve = new Set()
+  const releaseResolve = () => { holdResolve = false; for (const done of heldResolve) done(); heldResolve.clear() }
   let closing = false
   const cors = (request) => ({
     'access-control-allow-origin': request.headers().origin ?? TENANT,
@@ -75,6 +78,7 @@ const run = async (browser, scenario, width) => {
         return answer(route, entry, { me: fixture.me(), token: renewedToken, accountSlot: SLOT })
       }
       if (path === '/api/hosts/resolve') {
+        if (holdResolve) await new Promise((done) => { heldResolve.add(done) })
         return answer(route, entry, { kind: 'organisation', signInOrigin: TENANT,
           organisation: { externalOrgId: TEAM.organizationId, name: 'Acme', slug: 'acme' } })
       }
@@ -118,12 +122,17 @@ const run = async (browser, scenario, width) => {
       return
     }
 
-    // First visit: nothing remembered. The address check runs beside /me.
+    // First visit: nothing remembered. /me starts while the host lookup is
+    // still unanswered, and the address check then runs beside /me.
     holdMe = true
+    holdResolve = true
     await page.goto(`${TENANT}/design/channels`)
     const deadline = Date.now() + 300_000
     while (!first('/api/auth/me') && Date.now() < deadline) await page.waitForTimeout(100)
     assert.ok(first('/api/auth/me'), 'the first visit reads /me')
+    assert.ok(first('/api/hosts/resolve'), 'the host lookup is in flight')
+    assert.equal(first('/api/hosts/resolve').answeredAt, null, '/api/auth/me started before /api/hosts/resolve answered')
+    releaseResolve()
     while (!first('/api/hosts/team') && Date.now() < deadline && Date.now() - first('/api/auth/me').startedAt < 20_000) {
       await page.waitForTimeout(100)
     }
@@ -173,6 +182,7 @@ const run = async (browser, scenario, width) => {
   } finally {
     closing = true
     releaseMe()
+    releaseResolve()
     await context.unrouteAll({ behavior: 'ignoreErrors' })
     await context.close()
   }

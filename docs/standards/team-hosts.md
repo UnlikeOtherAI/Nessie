@@ -80,7 +80,14 @@ the migration; new browser links never emit it.
 ## The address bar follows the switch — in a browser only
 
 `TenantRouterBootstrap` resolves the host before creating React Router with
-the selected team as its basename. `TenantHostGate` holds content until the
+the selected team as its basename. Only the router waits for it:
+`AuthSessionProvider` mounts above the bootstrap (`AppProvider.tsx`), so the
+session's startup `/api/auth/me`, snapshot paint or renewal runs in parallel
+with `/api/hosts/resolve`; an incoming handoff consumed before the router
+exists cleans the address with `history.replaceState`. `/api/hosts/resolve`
+and `/api/organizations/current` live in the session's QueryClient
+(`providers/session-query-client.ts`), never in a team generation's own, so
+each is fetched once per document. `TenantHostGate` holds content until the
 session and address agree. Missing membership, failed switches and unavailable
 lookups fail closed. A stalled public read offers retry after 30 seconds.
 

@@ -34,17 +34,14 @@ export const restoreSessionSnapshot = async ({
     currentImportedToken: importedSessionTokenRef.current, currentToken: tokenRef.current, expected,
   })
   if (!isCurrent()) return
-  // The bearer's own `exp` already answers a `/me` sent with it. An expired
-  // one is a known unproved session: withheld, as its 401 would have been,
-  // then renewed (an imported one, which cannot renew, ends there). A
-  // renewable one inside the renewal leeway is still valid and is simply
-  // renewed first. Either way the doomed or short-lived read is not sent.
+  // The bearer's own `exp` already answers a `/me` sent with it, so the
+  // doomed read is not sent: an expired bearer, or a renewable one inside the
+  // renewal leeway, is renewed first (an imported one, which cannot renew,
+  // ends there). Expiry is not a refusal — nothing was refused, so nothing is
+  // withheld and no read snapshot is retired; the renewal's own answer is
+  // what admits or ends the session.
   const timing = expected.token ? accessTokenTiming(expected.token) : 'unknown'
   if (timing === 'expired' || (timing === 'due' && expected.mode === 'renewable')) {
-    if (timing === 'expired') {
-      await withholdSelectedContext(expected.token)
-      if (!isCurrent()) return
-    }
     await refreshAccessToken(expected)
     return
   }

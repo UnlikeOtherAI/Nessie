@@ -255,12 +255,13 @@ Claims:
   completes, except on a return visit that paints from its session snapshot (below)
 - **startup restoration reads the bearer's own `exp` first** (`accessTokenTiming`,
   `admin/src/lib/access-token-timing.ts`; never trusted as admission). An
-  expired bearer is a known unproved session: its content is withheld and its
-  disk read snapshot retired exactly as a `401` from `/me` would have done, and
-  startup goes straight to `POST /api/auth/refresh` — the `/me` that was known
-  to fail is not sent. A renewable bearer inside the two-minute renewal leeway
-  is renewed first too, without the withhold. Only a fresh or opaque bearer is
-  checked with `GET /api/auth/me`
+  expired bearer, or a renewable one inside the two-minute renewal leeway, goes
+  straight to `POST /api/auth/refresh` — the `/me` that was known to fail is
+  not sent. Expiry is not a refusal: nothing is withheld and the disk read
+  snapshot is not retired, so a renewal into the same entitlements opens on the
+  device's cached reads; the renewal's answer admits or ends the session. Only
+  a refusal — a `401` or `403` answer to a bearer that was sent — withholds and
+  retires. A fresh or opaque bearer is checked with `GET /api/auth/me`
 - **a return visit paints from its session snapshot.** After every applied
   session and every admitted `/me`, the browser keeps that `me` in
   `localStorage` (`nessie.admin.session-snapshot`,
