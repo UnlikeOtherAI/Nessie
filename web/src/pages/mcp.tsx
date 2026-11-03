@@ -134,8 +134,8 @@ export const McpPage = () => (
       organisation-wide one.
     </p>
     <p>
-      Who may install where follows the same shape: an owner manages installs at any
-      scope; an admin manages the shared scopes and their own; everyone else installs
+      Who may install where follows the same shape: organisation owners and admins
+      manage installs at any scope; everyone else installs
       connectors at their own <code>user</code> scope, and can see shared installs they
       are entitled to reach.
     </p>
@@ -369,6 +369,13 @@ export const McpPage = () => (
           <td><code>clients_send</code></td>
           <td>
             Anything a customer receives: a reply, a first email or a text. Never ticked unless the person ticks it
+          </td>
+        </tr>
+        <tr>
+          <td><code>website_tools</code></td>
+          <td>
+            The page tools of your team&rsquo;s registered website, operated in a hosted browser you may control.
+            Never ticked unless the person ticks it
           </td>
         </tr>
       </tbody>

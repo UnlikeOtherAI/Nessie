@@ -12,6 +12,7 @@ import type { ComponentType } from 'react'
 import { industries, industryPath } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
 import { ApiPage } from './api'
+import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
@@ -76,6 +77,14 @@ export const pages: Page[] = [
     path: '/employees',
     summary: 'One snippet puts a Nessie agent inside the web application or admin panel your team already uses.',
     title: 'Digital employees, inside your own software',
+  },
+  {
+    Component: BrowsersPage,
+    group: 'solutions',
+    navLabel: 'Agents with browsers',
+    path: '/browsers',
+    summary: 'Sign an account in once, and agents work in any website your business uses, connector or not.',
+    title: 'Agents that use a browser like anyone else',
   },
   ...industries.map((industry): Page => ({
     Component: industryComponent(industry),
