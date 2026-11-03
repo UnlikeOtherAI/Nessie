@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { refreshedEntries } from '../src/folder-sync/engine-entries.js'
+import { isIgnoredPath } from '../src/folder-sync/ignore.js'
+import { mapTree } from '../src/folder-sync/path-mapping.js'
 import {
   NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, effects, entryOf, moveLocalItem, ofType, page,
   pageId, reasons, run, space, syncedWorld, updateRemote,
@@ -174,4 +176,33 @@ test('Keep mine interrupted inside its replace: the replay puts the canonical fi
   assert.equal(h.server.conflicts.get(row.clientConflictId)!.state, 'resolved')
   const { readdir } = await import('node:fs/promises')
   assert.deepEqual((await readdir(h.path('Projects'))).filter((name) => name.startsWith('.nessie-sync-')), [])
+})
+
+test('a page named like a file the folder ignores is mirrored under a name it syncs, so its edits go back', () => {
+  const pages = [
+    page({ n: 1, title: 'x.tmp', kind: 'file', extension: 'tmp' }),
+    page({ n: 2, title: '~$deck.docx', kind: 'file', extension: 'docx' }),
+    page({ n: 3, title: 'Thumbs.db', kind: 'file', extension: 'db' }),
+    page({ n: 4, title: 'Drafts.part', kind: 'folder' }),
+    page({ n: 5, title: 'x', kind: 'file', extension: null }),
+  ]
+  const paths = mapTree([space()], pages).paths
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => paths.get(pageId(n))), [
+    'Space/x_tmp', 'Space/_~$deck.docx', 'Space/_Thumbs.db', 'Space/Drafts_part', 'Space/x',
+  ])
+  for (const path of paths.values()) assert.equal(isIgnoredPath(path), false, path)
+})
+
+test('a local edit of a page named x.tmp reaches Nessie', async (t) => {
+  const h = await createSyncHarness()
+  t.after(h.cleanup)
+  const doc = h.server.actor.create({ spaceId: h.space.id, parentPageId: null, kind: 'file', title: 'x.tmp', content: 'base' })
+  await h.enable()
+  await h.settle()
+  assert.equal(await h.read('Projects/x_tmp'), 'base')
+  await h.write('Projects/x_tmp', 'edited here')
+  h.advance(10_000)
+  await h.settle()
+  assert.equal(h.server.text(h.server.pages.get(doc.id)), 'edited here')
+  assert.equal((await h.state()).state, 'up_to_date')
 })
