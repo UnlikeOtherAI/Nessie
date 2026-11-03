@@ -108,8 +108,10 @@ export const EXECUTOR_FOLDER_SYNC_ERROR_CODES = {
   REAUTHORIZE: 'EXECUTOR_FOLDER_SYNC_REAUTHORIZE',
   /** Authority could not be decided now; retry with backoff (503). */
   UNAVAILABLE: 'EXECUTOR_FOLDER_SYNC_UNAVAILABLE',
-  /** The base revision is stale; `details` carries the head (409). */
+  /** The base revision is stale; `details` carries the head and why (409). */
   CONFLICT: 'EXECUTOR_FOLDER_SYNC_CONFLICT',
+  /** An `operationKey` already names a different request (409). */
+  OPERATION_MISMATCH: 'EXECUTOR_FOLDER_SYNC_OPERATION_MISMATCH',
   /** A snapshot paging cursor is unknown or too old: start the snapshot again. */
   CURSOR_EXPIRED: 'EXECUTOR_FOLDER_SYNC_CURSOR_EXPIRED',
   /** The owner may read the page but not write it (R1). */
@@ -234,9 +236,15 @@ export const FOLDER_SYNC_ENGINE_STATES = [
 export const FolderSyncEngineStateSchema = z.enum(FOLDER_SYNC_ENGINE_STATES)
 export type FolderSyncEngineState = z.infer<typeof FolderSyncEngineStateSchema>
 
-/** A local entry's state (`SyncEntry.state`). */
+/**
+ * A local entry's state (`SyncEntry.state`). `synced` only after a write
+ * answered `written`, `created` or `already_current` and the file re-hashed to
+ * what was sent; `preserved` means the local bytes are safe in Nessie as a
+ * conflicted copy (or were answered `remote_only`), not as the shared version.
+ */
 export const FOLDER_SYNC_ENTRY_STATES = [
   'synced',
+  'preserved',
   'pending_upload',
   'pending_download',
   'pending_move',
@@ -298,6 +306,14 @@ export const FolderSyncCountsSchema = z
   })
   .strict()
 export type FolderSyncCounts = z.infer<typeof FolderSyncCountsSchema>
+
+/**
+ * Whether counts allow `up_to_date`: nothing pending or waiting and no open
+ * conflict. The engine picks its state with this, and the admin derives its
+ * Sync tab from the report's counts with it, never from a 2xx.
+ */
+export const folderSyncCountsAreSettled = (counts: FolderSyncCounts): boolean =>
+  counts.pendingUploads + counts.pendingDownloads + counts.waiting === 0 && counts.openConflicts === 0
 
 /**
  * Deletions the mass-delete brake is holding. `batchId` names this held set;

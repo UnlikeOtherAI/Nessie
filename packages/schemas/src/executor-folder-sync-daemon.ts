@@ -34,6 +34,7 @@ import {
 import {
   ConflictReportSchema,
   FolderSyncConflictResolutionSchema,
+  FolderSyncExpectedOccurredAtSchema,
 } from './executor-folder-sync-conflicts.js'
 import { TimestampSchema } from './schema-primitives.js'
 
@@ -82,6 +83,15 @@ const signedRequest = <TOperation extends FolderSyncOperation, TShape extends z.
 
 const BaseRevisionSchema = z.number().int().nonnegative()
 const PageKeySchema = z.string().uuid()
+/**
+ * The operation receipt key of a write (`write_document`, a `new_version`
+ * upload, `move`, `archive`): minted once when the action is planned and
+ * reused by every retry of it. The server answers a known key with the
+ * original result, or `EXECUTOR_FOLDER_SYNC_OPERATION_MISMATCH` when the
+ * request differs. Required on `move`; optional on the other three only so
+ * earlier bodies parse — the daemon always sends it and the server requires it.
+ */
+export const FolderSyncOperationKeySchema = z.string().uuid()
 
 // ── Header envelope (byte routes) ──────────────────────────────────────────
 
@@ -241,12 +251,47 @@ export type FolderSyncChangesResponse = z.infer<typeof FolderSyncChangesResponse
 
 // ── Writes ─────────────────────────────────────────────────────────────────
 
-/** Every write answers with the page as it now is. */
-export const FolderSyncPageResponseSchema = z.object({ page: SyncPageSchema }).strict()
+/**
+ * What a write did, decided by hash on the server:
+ * - `written` — a new version (or a move) was stored.
+ * - `already_current` — the bytes equal the head's; nothing was stored.
+ * - `remote_only` — the bytes equal the base's while the head moved on;
+ *   nothing was stored and the client downloads the head (no 409).
+ * - `created` — a page was created (`create_page`, a `new_page` upload).
+ * A receipt replay answers the original outcome.
+ */
+export const FOLDER_SYNC_WRITE_OUTCOMES = ['written', 'already_current', 'remote_only', 'created'] as const
+export const FolderSyncWriteOutcomeSchema = z.enum(FOLDER_SYNC_WRITE_OUTCOMES)
+export type FolderSyncWriteOutcome = z.infer<typeof FolderSyncWriteOutcomeSchema>
+
+/** Every write answers with what it did and the page as it now is. */
+export const FolderSyncPageResponseSchema = z
+  .object({ outcome: FolderSyncWriteOutcomeSchema, page: SyncPageSchema })
+  .strict()
 export type FolderSyncPageResponse = z.infer<typeof FolderSyncPageResponseSchema>
 
-/** The `details` of a 409 `EXECUTOR_FOLDER_SYNC_CONFLICT`: the head that won. */
-export const FolderSyncConflictErrorDetailsSchema = z.object({ page: SyncPageSchema }).strict()
+/**
+ * Why a write lost its base:
+ * - `base_unknown` — `baseVersionId` is not a version of this page (it was
+ *   collapsed, or never was); the client keeps its bytes and takes R2.
+ * - `head_changed` — a content or placement write moved the revision on.
+ * - `lifecycle_changed` — an archive, restore or publish moved it on.
+ * - `subtree_changed` — an archive's `descendantCount` no longer matches the
+ *   live descendants.
+ */
+export const FOLDER_SYNC_CONFLICT_ERROR_REASONS = [
+  'base_unknown',
+  'head_changed',
+  'lifecycle_changed',
+  'subtree_changed',
+] as const
+export const FolderSyncConflictErrorReasonSchema = z.enum(FOLDER_SYNC_CONFLICT_ERROR_REASONS)
+export type FolderSyncConflictErrorReason = z.infer<typeof FolderSyncConflictErrorReasonSchema>
+
+/** The `details` of a 409 `EXECUTOR_FOLDER_SYNC_CONFLICT`: the head that won, and why. */
+export const FolderSyncConflictErrorDetailsSchema = z
+  .object({ page: SyncPageSchema, reason: FolderSyncConflictErrorReasonSchema })
+  .strict()
 export type FolderSyncConflictErrorDetails = z.infer<typeof FolderSyncConflictErrorDetailsSchema>
 
 const createShape = {
@@ -274,6 +319,7 @@ export type FolderSyncCreatePageRequest = z.infer<typeof FolderSyncCreatePageReq
  * (only if the file is still what it uploaded), so the two sides converge.
  */
 export const FolderSyncWriteDocumentRequestSchema = signedRequest('write_document', {
+  operationKey: FolderSyncOperationKeySchema.optional(),
   pageId: FolderSyncPageIdSchema,
   baseRevision: BaseRevisionSchema,
   baseVersionId: FolderSyncVersionIdSchema.nullable(),
@@ -287,6 +333,7 @@ export const FolderSyncUploadIntentSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('new_version'),
+      operationKey: FolderSyncOperationKeySchema.optional(),
       pageId: FolderSyncPageIdSchema,
       baseRevision: BaseRevisionSchema,
       baseVersionId: FolderSyncVersionIdSchema.nullable(),
@@ -340,6 +387,7 @@ export type FolderSyncUploadCompleteRequest = z.infer<typeof FolderSyncUploadCom
 
 /** `POST …/sync/pages/:pageId/move`: parent, space and title in one write. */
 export const FolderSyncMoveRequestSchema = signedRequest('move', {
+  operationKey: FolderSyncOperationKeySchema,
   pageId: FolderSyncPageIdSchema,
   baseRevision: BaseRevisionSchema,
   spaceId: FolderSyncSpaceIdSchema,
@@ -350,8 +398,15 @@ export type FolderSyncMoveRequest = z.infer<typeof FolderSyncMoveRequestSchema>
 
 /** `POST …/sync/pages/:pageId/archive`: archived without purging its bytes. */
 export const FolderSyncArchiveRequestSchema = signedRequest('archive', {
+  operationKey: FolderSyncOperationKeySchema.optional(),
   pageId: FolderSyncPageIdSchema,
   baseRevision: BaseRevisionSchema,
+  /**
+   * The live descendants the plan saw. The server counts them under the tree
+   * lock and answers 409 `subtree_changed` on a difference. Optional only so
+   * earlier bodies parse; the daemon always sends it.
+   */
+  descendantCount: z.number().int().nonnegative().optional(),
   /** Set when a person released this delete from a held batch (audited). */
   heldDeleteBatchId: z.string().uuid().nullable(),
 })
@@ -404,6 +459,13 @@ export const FolderSyncReportResponseSchema = z
             .object({
               clientConflictId: z.string().uuid(),
               resolution: FolderSyncConflictResolutionSchema.exclude(['dismiss']),
+              /**
+               * The row's `occurredAt` the person saw. The daemon applies the
+               * choice only while it, the head version and the copy hash
+               * still match; otherwise it re-reports the row as `open`.
+               * Optional only so earlier answers parse; the server always sends it.
+               */
+              expectedOccurredAt: FolderSyncExpectedOccurredAtSchema.optional(),
             })
             .strict(),
         ),
