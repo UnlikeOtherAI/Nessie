@@ -20,7 +20,8 @@ runDatabaseTest("a marketing email leaves with the newsletter's footer and one-c
     const f = await outreachWorkerFixture(t)
     const endpoint = await f.emailChannel(encryptionSecret)
     const batch = await f.sendingBatch(['jana@firma.example', 'kunde@beispiel.de'],
-      { body: 'Ahoj {{first_name}}, tento víkend máme slevu 20 %.', endpointId: endpoint.id, subject: 'Víkendová akce' })
+      { body: 'Ahoj {{first_name}}, tento víkend máme slevu 20 %.', endpointId: endpoint.id, sourceLanguage: 'cs',
+        subject: 'Víkendová akce' })
     // Approved as marketing: the CRM's consent is not what is under test here, the email's way out is.
     await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { purpose: 'marketing' } })
     // The German reader, with the German text the approver saw.
