@@ -55,8 +55,8 @@ export const ServiceFieldsEditor = ({ fields, issues, onChange }: {
                 </span>
                 <button aria-label={t('services.dialog.removeField', { name: label })}
                   className="admin-button admin-button-secondary admin-button-compact !px-2"
-                  disabled={fields.length === 1} onClick={() => onChange(fields.filter((item) => item.key !== field.key))}
-                  type="button">
+                  disabled={fields.length === 1}
+                  onClick={() => onChange(fields.filter((item) => item.key !== field.key))} type="button">
                   <Icon name="x" size="sm" />
                 </button>
               </div>
