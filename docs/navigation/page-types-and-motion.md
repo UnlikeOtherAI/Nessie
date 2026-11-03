@@ -80,8 +80,12 @@ names but the viewer may not open, so `useTabParam` also returns what the
 address itself names — its third element, `null` when it names nothing — and
 the switch treats a value it does not offer as an error on screen. Where the
 organisation is not the viewer's, the team they land on is written into the
-address with a replacing redirect before anything is shown under it. The rules
-are in [`docs/standards/scoped-settings.md`](../standards/scoped-settings.md).
+address with a replacing redirect before anything is shown under it. A page
+may hand over its choices before all of them have loaded (`complete: false`):
+People's organisation choice needs only the organisation summary, so its roster
+does not wait for the team list; only a usable choice the address names
+resolves early, and a landing or an unknown team waits for the full list. The
+rules are in [`docs/standards/scoped-settings.md`](../standards/scoped-settings.md).
 
 The exception is a strip that is a **form field** rather than a section of a
 screen. Six today: the app-connect and app-secret scope choosers, and the
