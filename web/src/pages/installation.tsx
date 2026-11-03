@@ -104,10 +104,12 @@ export const InstallationPage = () => (
 
     <h3>Ports</h3>
     <p>
-      In local development the API is on <code>5454</code> and the admin on <code>5455</code>. Those two
-      are fixed and non-negotiable: other tooling in the repository, including the browser test suites,
-      assumes them, and starting either service somewhere else to dodge a conflict breaks that tooling
-      rather than working around it.
+      In local development the API is on <code>5454</code> and the admin on <code>5455</code> by default.
+      A checkout can take its own pair by setting <code>NESSIE_API_PORT</code> and{' '}
+      <code>NESSIE_ADMIN_PORT</code>, in the environment or in the repository&rsquo;s <code>.env</code>; every
+      tool in the repository, the browser test suites included, reads the same two values. Pick the pair
+      before starting and keep it: moving a running service to another port leaves the admin talking to the
+      wrong API.
     </p>
     <p>
       Production is a different matter and is unchanged by that rule. The API container listens

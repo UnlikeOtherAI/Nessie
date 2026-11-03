@@ -92,9 +92,12 @@ export const PrivacyPage = () => (
     <ul>
       <li>
         <strong>Connected mailboxes.</strong> If someone connects a mailbox — their own, or a team’s shared
-        address — an agent can read and reply to it. Mail from a connected account is read <em>live</em> from your
-        provider: Nessie holds the credential and an audit record, does not import the messages, and leaves no
-        copied correspondence behind when you disconnect. But while an agent works on a message, that message’s
+        address — an agent can read it and send from it on their behalf. Mail from a connected account is read{' '}
+        <em>live</em> from your provider: Nessie holds the credential and an audit record, does not import the
+        messages, and leaves no copied correspondence behind when you disconnect. The exception is a mailbox you
+        connect to the Clients inbox, such as <code>sales@</code> or <code>support@</code>: there you are asking
+        for the conversations to be kept with each customer’s record, so Nessie copies that mailbox’s messages in,
+        with a bounded amount of earlier history. Either way, while an agent works on a message, that message’s
         content is in Nessie and is sent to a model. Everyone who writes to that mailbox is affected by this, and
         they never agreed to it.
       </li>
@@ -154,8 +157,8 @@ export const PrivacyPage = () => (
 
     <h3>This website</h3>
     <p>
-      See section 9 for preference cookies and the local country lookup used for the homepage headline.
-      There is no analytics tool loaded on nessie.works today.
+      See section 9 for preference cookies, analytics and the local country lookup used for the homepage
+      headline.
     </p>
 
     <h2>4. Why we process it, and on what lawful basis</h2>
@@ -222,20 +225,22 @@ export const PrivacyPage = () => (
       and deep research go through the same gateway.
     </p>
     <p>
-      <strong>Some model tiers are cheaper because the upstream provider is allowed to train on the traffic.</strong>{' '}
-      This is a real trade-off that the choice of model makes, and it applies to customer content. The
-      configuration shipped in this repository today selects such a tier for the hosted product. We are flagging
-      it rather than burying it, because nobody should discover it by reading a config file.
+      Nessie Cloud uses several inference providers, for chat and for embeddings, and picks between them for
+      cost and quality. Some of them are outside the EU. An organisation will be able to choose in Admin which
+      providers its agents may use: Western providers only, European providers only, Chinese providers only, or
+      no preference, in which case Nessie picks the most efficient provider for each job.
     </p>
     <p className="n-placeholder">
-      Missing, and required before launch: exactly which model and tier Nessie Cloud runs by default, whether the
-      upstream provider may use that traffic for training, and how a customer opts out or chooses a tier that is
-      not training-eligible.
+      Missing, and required before launch: the providers in each group, whether any of them may use traffic for
+      training, and the date the regional choice is available in Admin.
     </p>
 
     <h3>Other people we rely on</h3>
     <ul>
-      <li><strong>Hosting</strong> — Hetzner, in Germany or France. See section 6.</li>
+      <li>
+        <strong>Hosting</strong> — European hosting providers such as Scaleway and Hetzner, chosen service by
+        service. See section 6.
+      </li>
       <li>
         <strong>Identity</strong> — UnlikeOtherAI SSO, which holds your account, profile and organisation
         membership.
@@ -246,10 +251,13 @@ export const PrivacyPage = () => (
       </li>
       <li>
         <strong>The services a feature needs.</strong> Hosted agent mailboxes send and receive through Amazon SES.
-        Cloud browser sessions run on a third-party browser provider. Voice calls to your assistant open a direct
-        audio connection between your device and Google. Meeting links are minted with the provider your
-        organisation chose — Google Meet, Jitsi or Microsoft Teams. Mobile notifications go through Apple and
-        Google’s push services, carrying an internal reference rather than message content.
+        Agents’ telephone numbers, calls and text messages run through Twilio. Facebook and Instagram messages and
+        comments arrive through Meta’s official API. Cloud browser sessions run on Browserbase. Voice calls to your
+        assistant in the app open a direct audio connection between your device and Google; dictated messages are
+        transcribed by Google Speech-to-Text through our gateway. Agent memory is kept by remember.ninja, a memory
+        service we operate ourselves. Meeting links are minted with the provider your organisation chose — Google
+        Meet, Jitsi or Microsoft Teams. Mobile notifications go through Apple and Google’s push services, carrying
+        an internal reference rather than message content.
       </li>
       <li>
         <strong>Fault reporting.</strong> Sanitized hosted-app JavaScript errors go to Sentry's EU data region.
@@ -258,8 +266,16 @@ export const PrivacyPage = () => (
         conversation content to those reports.
       </li>
       <li>
+        <strong>Usage measurement.</strong> The Nessie apps count, per day, which areas are opened and whether a
+        few actions succeed, with no content attached; the country is read from the connection and discarded, and
+        the daily totals go to Google Analytics. You can switch this off under Your settings → Profile → Help
+        improve Nessie. To choose your language on first visit, the app asks GeoJS for the country of your
+        connection.
+      </li>
+      <li>
         <strong>Anything you connect yourself</strong> — your mail provider, your MCP servers, your own AI
-        accounts. Those are your relationships and your providers’ policies apply.
+        accounts, and services such as HubSpot, Mailchimp, LinkedIn or Xero. Those are your relationships and
+        your providers’ policies apply.
       </li>
     </ul>
     <p className="n-placeholder">
@@ -274,8 +290,9 @@ export const PrivacyPage = () => (
 
     <h2>6. Where your data is, and transfers out of the EU</h2>
     <p>
-      Nessie Cloud runs on <strong>Hetzner</strong> infrastructure in <strong>Germany or France</strong>. Both are
-      in the EU. We may move to another EU provider later.
+      Nessie Cloud runs on <strong>European hosting providers</strong> — Scaleway, Hetzner and others. We pick
+      the best service each of them offers, so different parts of the product may run with different providers,
+      all of them in Europe.
     </p>
     <p>
       Your content does not stay inside that boundary in one important case: when an agent runs, the request goes
@@ -310,7 +327,10 @@ export const PrivacyPage = () => (
         Firebase says Crashlytics keeps crash traces and associated installation identifiers for 90 days
         before beginning removal. Sentry's event retention follows the plan configured for our EU organisation.
       </li>
-      <li>Disconnecting a connected mailbox leaves no copied correspondence behind, because none was kept.</li>
+      <li>
+        Disconnecting a connected mailbox leaves no copied correspondence behind, because none was kept. Mail from
+        a mailbox connected to the Clients inbox stays as conversation history until it is deleted.
+      </li>
     </ul>
     <p className="n-placeholder">
       Missing: actual retention periods for content, audit entries, ledger entries, session records and backups,
@@ -387,17 +407,17 @@ export const PrivacyPage = () => (
       </li>
       <li>
         <strong>Analytics are off unless you switch them on.</strong> The bar offers the choice, we remember your
-        answer, and refusing costs you nothing.
+        answer, and refusing costs you nothing. Our analytics tool is Google Analytics, and on this website it
+        runs only after you allow it.
       </li>
     </ul>
     <p>
-      <strong>There is no analytics tool on this website at the moment</strong> — no tracking script, no
-      advertising pixel, no third-party tag of any kind. The consent control exists so that the answer is already
-      recorded if we ever add one. You can reopen the bar and change your mind from the cookie link in the footer.
+      Without your permission there is no tracking script, no advertising pixel and no third-party tag of any
+      kind. You can reopen the bar and change your mind from the cookie link in the footer. The usage counts the
+      Nessie apps send are described in section 5.
     </p>
     <p className="n-placeholder">
-      Missing: which analytics tool we intend to use, what it stores and for how long. This section must be
-      updated on the day one is added.
+      Missing: what Google Analytics stores for this website and for how long.
     </p>
     <p>
       Signing in to the product sets cookies and stores tokens that are strictly necessary to keep you signed in.
