@@ -37,13 +37,19 @@ const callbacks = () => ({
   onToolCallStart: async () => undefined,
 })
 
+/** A collab.presence frame, read in the spreadsheet surface's terms. */
 type PresenceFrame = {
   clientId: string
-  sheet: number
-  selection: { r0: number; c0: number; r1: number; c1: number }
-  draft: { r: number; c: number; text: string } | null
-  actor: { type: string; displayName: string; color: string; agentId?: string }
+  location: {
+    surface: string
+    mode: string
+    anchor: { kind: 'cells'; sheet: number; selection: { r0: number; c0: number; r1: number; c1: number } }
+  }
+  detail?: { draft: { r: number; c: number; text: string } | null }
+  participant: { type: string; id: string; runId?: string; displayName: string | null; color: string }
 }
+
+const draftOf = (frame: PresenceFrame) => frame.detail?.draft ?? null
 
 runDatabaseTest('the scripted spreadsheet run edits, regrets it, and restores', async (t) => {
   const fixture = await seedSpreadsheetRun('sheet-run')
@@ -143,37 +149,40 @@ runDatabaseTest('an agent announces where it is working before it writes there',
   )
 
   const presence = fixture.published
-    .filter((frame) => frame.event === 'sheet.presence')
+    .filter((frame) => frame.event === 'collab.presence')
     .map((frame) => frame.data as PresenceFrame)
   assert.ok(presence.length >= 4, `expected an arrival, two drafts and a settle, got ${presence.length}`)
 
   // Its own identity and its own colour — the same palette entry its avatar
   // uses everywhere else, so a person recognises who is in their document.
   const first = presence[0]!
-  assert.equal(first.actor.type, 'agent')
-  assert.equal(first.actor.agentId, fixture.agentId)
-  assert.match(first.actor.color, /^#[0-9A-Fa-f]{6}$/)
+  assert.equal(first.participant.type, 'agent')
+  assert.equal(first.participant.id, fixture.agentId)
+  assert.equal(first.participant.runId, fixture.runId)
+  assert.match(first.participant.color, /^#[0-9A-Fa-f]{6}$/)
+  assert.equal(first.location.surface, 'spreadsheet')
+  assert.equal(first.location.mode, 'writing')
   assert.equal(first.clientId, `run:${fixture.runId}`)
 
   // The arrival names the range and carries no draft: "the agent is looking at
   // B2:C2" comes before anything changes.
-  assert.deepEqual(first.selection, { r0: 2, c0: 2, r1: 2, c1: 2 })
-  assert.equal(first.draft, null)
+  assert.deepEqual(first.location.anchor.selection, { r0: 2, c0: 2, r1: 2, c1: 2 })
+  assert.equal(draftOf(first), null)
 
-  const drafts = presence.filter((frame) => frame.draft !== null)
+  const drafts = presence.filter((frame) => draftOf(frame) !== null)
   assert.deepEqual(
-    drafts.map((frame) => frame.draft?.text),
+    drafts.map((frame) => draftOf(frame)?.text),
     ['hello', 'there'],
   )
   // Every draft is published before the batch lands, which is the whole point:
   // a person sees what is about to arrive, not a summary of what already did.
   const firstBatchAt = fixture.published.findIndex((frame) => frame.event === 'sheet.ops')
   const lastDraftAt = fixture.published.findLastIndex(
-    (frame) => frame.event === 'sheet.presence' && (frame.data as PresenceFrame).draft !== null,
+    (frame) => frame.event === 'collab.presence' && draftOf(frame.data as PresenceFrame) !== null,
   )
   assert.ok(firstBatchAt > lastDraftAt, 'the drafts should precede the applied batch')
 
-  assert.equal(presence[presence.length - 1]?.draft, null, 'the last frame clears the draft')
+  assert.equal(draftOf(presence[presence.length - 1]!), null, 'the last frame clears the draft')
 })
 
 runDatabaseTest('a read announces its range too, and drafts nothing', async (t) => {
@@ -200,11 +209,12 @@ runDatabaseTest('a read announces its range too, and drafts nothing', async (t) 
   )
 
   const presence = fixture.published
-    .filter((frame) => frame.event === 'sheet.presence')
+    .filter((frame) => frame.event === 'collab.presence')
     .map((frame) => frame.data as PresenceFrame)
   assert.ok(presence.length >= 1)
-  assert.deepEqual(presence[0]?.selection, { r0: 1, c0: 1, r1: 2, c1: 2 })
-  assert.ok(presence.every((frame) => frame.draft === null))
+  assert.deepEqual(presence[0]?.location.anchor.selection, { r0: 1, c0: 1, r1: 2, c1: 2 })
+  assert.equal(presence[0]?.location.mode, 'reading')
+  assert.ok(presence.every((frame) => draftOf(frame) === null))
 })
 
 runDatabaseTest('filters, replace and tabs all land through the same write door', async (t) => {

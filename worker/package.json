@@ -18,6 +18,7 @@
     }
   },
   "scripts": {
+    "test:collab-presence": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/pa-tools/collaboration-presence.test.ts src/run/pa-tools/spreadsheet-presence.test.ts test/db/knowledge-presence-tool.test.ts test/db/spreadsheet-agent-run.test.ts",
     "test:core-run-recovery": "node --test --test-concurrency=1 --import tsx test/db/core-instruction-recovery.test.ts test/db/run-thread-serialization.test.ts test/db/run-completion-recovery.test.ts src/run/execute/lifecycle-disclosure.test.ts",
     "test:client-tasks-chat": "tsx test-harness/client-tasks.ts",
     "test:client-tasks": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/clients-identity-tool.test.ts test/clients-reply-toolset.test.ts src/run/execute/operator-write-gate.test.ts src/run/project-operator-admission.test.ts",
