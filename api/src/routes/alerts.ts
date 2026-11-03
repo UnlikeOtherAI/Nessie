@@ -15,11 +15,11 @@ import { admitAlertReader, AlertReaderMembershipUnavailableError,
   type AlertReader } from '../services/alert-reader-authority.js'
 import { AnnouncementMembershipUnavailableError,
   currentAnnouncementTeamIds, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
-
-const isTrue = (value: string | undefined): boolean => value === 'true' || value === '1'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import { projectInvitationAlertDisplay, type InvitationAlertDisplayDeps } from '../services/invitation-alert-display.js'
 import type { RouteDeps } from './types.js'
+
+const isTrue = (value: string | undefined): boolean => value === 'true' || value === '1'
 
 // User alerts (#246): the durable alerts surface. Every read is pinned to the
 // caller's organization AND user id; `alert.read` realtime events fan out per
