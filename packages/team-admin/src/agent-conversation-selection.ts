@@ -106,7 +106,7 @@ export const selectAgentConversationPage = async (
     where: { AND: [viewerWhere, arm, ...narrowing] },
     orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
     take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
-    select: { ...conversationThreadSelect, updatedAt: true },
+    select: { id: true, agentId: true, createdAt: true, updatedAt: true },
   })))
   const found = newestCandidates(arms.flat())
 
@@ -147,7 +147,7 @@ export const selectAgentConversationPage = async (
 
   // A silent General row — the only row here with no activity — sorts by its
   // own creation. The record still reports `lastActivityAt: null`.
-  const sortKeyOf = (row: ConversationThreadRow): number =>
+  const sortKeyOf = (row: { id: string; createdAt: Date }): number =>
     new Date(lastActivityByThread.get(row.id) ?? row.createdAt.toISOString()).getTime()
 
   const ordered = [...candidates].sort(
@@ -174,7 +174,13 @@ export const selectAgentConversationPage = async (
       .map((row) => ({ id: row.id, createdAt: new Date(sortKeyOf(row)) })),
   })
 
-  const rowsById = new Map(candidates.map((row) => [row.id, row]))
+  // The candidates were chosen on their keys alone; only the page's rows carry
+  // their room, bindings and project into the record.
+  const pageRows = await prisma.thread.findMany({
+    where: { id: { in: page.data.map((row) => row.id) } },
+    select: conversationThreadSelect,
+  })
+  const rowsById = new Map(pageRows.map((row) => [row.id, row]))
   return {
     rows: page.data.flatMap((row) => {
       const original = rowsById.get(row.id)
