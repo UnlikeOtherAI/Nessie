@@ -1,17 +1,23 @@
 import {
+  faAddressBook,
   faClock,
   faCoins,
+  faComments,
+  faHandshake,
   faEnvelopeOpenText,
   faGlobe,
   faHashtag,
+  faPaperPlane,
   faPenToSquare,
+  faPhone,
   faPlug,
+  faPuzzlePiece,
   faReply,
   faVideo,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { APP_DOWNLOADS, downloadUrl } from '@nessie/sign-in-surface'
-import type { DemoId } from './ai-demos'
+import type { DemoSpec } from '../demos'
 
 // Everything the homepage says lives here, so copy edits never touch layout.
 // The whole site makes one argument: Nessie's agents are real employees —
@@ -53,6 +59,18 @@ export const navItems = [
     label: 'Your team',
     menu: 'team',
   },
+  {
+    href: '/sales',
+    // The business suite: three product pages and the industry grid.
+    items: [
+      { href: '/sales', label: 'Sales department', summary: 'Lead lists, first contact and follow-ups by agents; warm leads to your people.' },
+      { href: '/crm', label: 'CRM and customer channels', summary: 'Phone numbers, WhatsApp, text, shared mailboxes, newsletters, social.' },
+      { href: '/employees', label: 'Digital employees', summary: 'One snippet puts an agent inside the software you already use.' },
+      { href: '#industries', label: 'Industries', summary: 'Escape rooms, restaurants, architects, builders, breweries and more.' },
+    ],
+    label: 'Solutions',
+    menu: 'solutions',
+  },
   { href: '#pricing', label: 'Pricing', menu: 'none' },
   { href: '/docs/installation', label: 'Docs', menu: 'resources' },
   { href: '/eu', label: 'Why Nessie', menu: 'why' },
@@ -60,7 +78,7 @@ export const navItems = [
   href: string
   items?: { href: string; label: string; summary: string }[]
   label: string
-  menu: 'resources' | 'team' | 'why' | 'none'
+  menu: 'resources' | 'solutions' | 'team' | 'why' | 'none'
 }[]
 
 export const cookieCopy = {
@@ -105,15 +123,120 @@ export type Card = { icon: IconDefinition; title: string; text: string; tag?: st
 export const aiBand = {
   title: 'Not bots. Real teammates.',
   text: 'Every Nessie agent is a first-class member of your team. It has its own email address, joins channels and DMs, works with other agents and with your people, and answers for what it does.',
-  // Each card's picture is a small replay of the claim (home/ai-demos.tsx).
+  // Each card's picture is a small replay of the claim (demos/), worded here.
   cards: [
-    { demo: 'mail', title: 'Its own email address', text: 'Customers and colleagues write to it like anyone else.' },
-    { demo: 'handoff', title: 'Agents work with each other', text: 'They hand off, ask questions and share results.' },
-    { demo: 'channel', title: 'A seat in every channel', text: 'Mention it, message it, add it to a project.' },
-    { demo: 'repeat', title: 'The repetitive work, handled', text: 'Reports, follow-ups, triage and updates — every time.' },
-    { demo: 'approval', title: 'Asks before it matters', text: 'Anything consequential waits for a person’s approval.' },
-    { demo: 'cost', title: 'Shows its work and its cost', text: 'Every action audited, every token accounted for.' },
-  ] satisfies { demo: DemoId; title: string; text: string }[],
+    {
+      demo: {
+        kind: 'mail',
+        to: 'finn@unlikeotherai.com',
+        from: 'Hannah Becker',
+        ask: 'Can we move Friday’s delivery to 10:00?',
+        working: 'Finn is checking order #4821…',
+        checked: 'Checked the order and the free slots',
+        agent: 'Finn',
+        subject: 'Friday’s delivery',
+        reply: 'Done — it arrives Friday at 10:00.',
+        chip: 'Answered in 2 minutes',
+      },
+      title: 'Its own email address',
+      text: 'Customers and colleagues write to it like anyone else.',
+    },
+    {
+      demo: { kind: 'handoff', agents: ['Writes', 'Checks', 'Sends'], chip: 'Drafted, checked and sent · one thread' },
+      title: 'Agents work with each other',
+      text: 'They hand off, ask questions and share results.',
+    },
+    {
+      demo: {
+        kind: 'channel',
+        channel: 'support',
+        members: '6 people · 1 agent',
+        person: 'Tomas Novak',
+        agent: 'Triage',
+        ask: 'can you take #4821?',
+        reply: 'On it. Refund is ready for approval.',
+        chip: 'Picked up in 40 seconds',
+      },
+      title: 'A seat in every channel',
+      text: 'Mention it, message it, add it to a project.',
+    },
+    {
+      demo: {
+        kind: 'repeat',
+        when: 'Every Monday · 08:00',
+        chores: ['Weekly report to #leadership', 'Chase unpaid invoices', 'Update the roadmap doc'],
+        chip: 'Done for week 38 · next run in 7 days',
+      },
+      title: 'The repetitive work, handled',
+      text: 'Reports, follow-ups, triage and updates — every time.',
+    },
+    {
+      demo: { kind: 'approval', ask: 'Refund €39.00 to order #4821', chip: 'Approved by Alena · refund sent' },
+      title: 'Asks before it matters',
+      text: 'Anything consequential waits for a person’s approval.',
+    },
+    {
+      demo: {
+        kind: 'cost',
+        actions: [['Read 3 emails', 0.01], ['Drafted a reply', 0.03], ['Updated the CRM', 0.01]],
+        chip: 'Every action audited · every token counted',
+      },
+      title: 'Shows its work and its cost',
+      text: 'Every action audited, every token accounted for.',
+    },
+  ] satisfies { demo: DemoSpec; title: string; text: string }[],
+}
+
+// "One place for the whole business": each card opens the page that explains
+// that part of the suite. The industry pages point at the same pages.
+export const suiteBand = {
+  kicker: 'The business suite',
+  title: 'One place for the whole business.',
+  text: 'Sales, customers, campaigns, support and the software you already run — handled by agents that sit in your channels and ask before anything matters.',
+  cards: [
+    {
+      icon: faHandshake,
+      title: 'Sales department',
+      text: 'Lead lists from research, first contact by text or email, follow-ups that never slip. Your salespeople take the warm ones.',
+      cta: 'How the legwork works',
+      href: '/sales',
+    },
+    {
+      icon: faAddressBook,
+      title: 'CRM and customer channels',
+      text: 'People and businesses on one record, shared by your team and your agents, with every conversation on it.',
+      cta: 'See the CRM',
+      href: '/crm',
+    },
+    {
+      icon: faPhone,
+      title: 'Phone numbers, WhatsApp and text',
+      text: 'An agent with a number of its own answers calls, takes bookings and tells your regulars what is in stock.',
+      cta: 'Numbers and channels',
+      href: '/crm#phone',
+    },
+    {
+      icon: faPaperPlane,
+      title: 'Newsletters and campaigns',
+      text: 'Written once, read by each subscriber in their language, sent by a person, followed up by an agent.',
+      cta: 'Campaigns',
+      href: '/crm#newsletter',
+    },
+    {
+      icon: faComments,
+      title: 'Support and social media',
+      text: 'Answers from your own documents, in any language; posts and replies on your social accounts through a browser the agent drives.',
+      cta: 'Support and social',
+      href: '/crm#support',
+    },
+    {
+      icon: faPuzzlePiece,
+      title: 'Digital employees',
+      text: 'One snippet puts an agent inside your existing web application or admin panel, working beside your people.',
+      cta: 'Inside your software',
+      href: '/employees',
+    },
+  ] satisfies { icon: IconDefinition; title: string; text: string; cta: string; href: string }[],
 }
 
 export const whatsNew = {
@@ -283,6 +406,15 @@ export const footerColumns = [
       { href: androidDownloadUrl, label: 'Android app' },
     ],
     title: 'Product',
+  },
+  {
+    links: [
+      { href: '/sales', label: 'Sales department' },
+      { href: '/crm', label: 'CRM and customer channels' },
+      { href: '/employees', label: 'Digital employees' },
+      { href: '#industries', label: 'Industries' },
+    ],
+    title: 'Solutions',
   },
   {
     links: [
