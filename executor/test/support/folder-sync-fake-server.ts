@@ -140,7 +140,9 @@ export class FolderSyncFakeServer {
    * it `resolving`, and every report answer relays it until the daemon
    * reports it resolved or re-reports it with a new `occurredAt`.
    */
-  resolveInNessie(clientConflictId: string, resolution: FolderSyncConflictResolution, expectedOccurredAt: string): boolean {
+  resolveInNessie(
+    clientConflictId: string, resolution: FolderSyncConflictResolution, expectedOccurredAt: string,
+  ): boolean {
     const row = this.conflicts.get(clientConflictId)
     if (!row || row.state !== 'open' || row.occurredAt !== expectedOccurredAt) return false
     this.conflicts.set(clientConflictId, { ...row, state: resolution === 'dismiss' ? 'resolved' : 'resolving', resolution })

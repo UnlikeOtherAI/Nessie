@@ -128,3 +128,22 @@ export const refreshedEntries = (
   }
   return changed
 }
+
+/**
+ * Space id → the directory that holds it here after a pass: its mapped
+ * directory once that exists, else the one it had (a rename still to come),
+ * else none. `present` is the team folder's top-level directory names.
+ */
+export const spaceDirsNow = (
+  manifest: RemoteManifest, previous: Readonly<Record<string, string>>, present: ReadonlySet<string>,
+): Record<string, string> => {
+  const mapped = mapTree(manifest.spaces, manifest.pages).spaceDirs
+  const next: Record<string, string> = {}
+  for (const spaceId of new Set([...Object.keys(previous), ...mapped.keys()])) {
+    const now = mapped.get(spaceId)
+    const before = previous[spaceId]
+    if (now !== undefined && present.has(now)) next[spaceId] = now
+    else if (before !== undefined && present.has(before)) next[spaceId] = before
+  }
+  return next
+}

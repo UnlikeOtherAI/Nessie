@@ -86,6 +86,8 @@ export type ReconcileInput = {
   mergeBases: ReadonlySet<string>
   /** The person's answer to the held deletes, relayed by the report. */
   heldDecision: HeldDeleteDecision | null
+  /** Space id → the directory that last held it here (renamed or removed even with no entries in it). */
+  spaceDirs?: Readonly<Record<string, string>>
 }
 
 export type ReconcilePlan = {

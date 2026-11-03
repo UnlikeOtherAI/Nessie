@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  NOW, deleteRemote, editLocal, effects, moveLocalItem, ofType, page, pageId, reasons, run, syncedWorld, updateRemote,
+  NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, effects, moveLocalItem, ofType, page, pageId,
+  reasons, run, space, syncedWorld, updateRemote,
 } from './folder-sync-fixtures.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 
@@ -80,4 +81,21 @@ test('seeds 2357, 2360: Keep mine picked in Nessie survives a lost answer, is ca
   assert.equal(h.server.text(h.server.pages.get(doc.id)), 'mine')
   assert.equal(h.server.pages.get(row.copy!.pageId!)!.status, 'archived')
   assert.equal((await h.state()).state, 'up_to_date')
+})
+
+test('seed 3694: a renamed space whose directory holds nothing tracked is still renamed', () => {
+  const world = syncedWorld([])
+  world.spaces = [space({ name: 'Team Space' })]
+  const plan = run(world, { spaceDirs: { [SPACE_ID]: 'Space' } })
+  const [move] = ofType(plan, 'moveLocal')
+  assert.deepEqual([move?.fromRelPath, move?.toRelPath], ['Space', 'Team Space'])
+})
+
+test('a lost space whose directory holds nothing tracked still leaves the disk', () => {
+  const world = syncedWorld([])
+  world.items.push(dirItem('Old'))
+  const plan = run(world, { spaceDirs: { [SPACE_ID]: 'Space', [OTHER_SPACE_ID]: 'Old' } })
+  assert.deepEqual(effects(plan), ['trashLocal'])
+  assert.equal(ofType(plan, 'trashLocal')[0]!.relPath, 'Old')
+  assert.deepEqual(ofType(plan, 'recordConflict').map((action) => action.conflict.reason), ['access_removed'])
 })

@@ -24,7 +24,7 @@ import {
   type FolderSyncConfig,
 } from './config.js'
 import { EMPTY_COUNTS, notSyncedItems, readStatusFile, writeStatusFile, type FolderSyncStatusFile } from './console-state.js'
-import { refreshedEntries } from './engine-entries.js'
+import { refreshedEntries, spaceDirsNow } from './engine-entries.js'
 import { foldChanges, hasNews, manifestWith, pullRemote } from './engine-pull.js'
 import { applyResolution } from './engine-resolve.js'
 import { StopPassError, type BusyLedger } from './engine-failures.js'
@@ -243,6 +243,7 @@ export class FolderSyncEngine {
       ]),
       mergeBases: store.mergeBases(),
       heldDecision: this.heldDecision,
+      spaceDirs: store.index.spaceDirs,
     })
     const effects = plan.actions.filter((action) => action.type !== 'recordConflict' && action.type !== 'setEntryState')
     await this.writeStatus({
@@ -257,6 +258,9 @@ export class FolderSyncEngine {
     this.diskFull = runner.diskFull
     if (runner.executed > 0 || runner.replanNeeded) more = true
     await this.persistPages(store, ctx)
+    const top = await readdir(teamDir, { withFileTypes: true }).catch(() => [])
+    const topDirs = new Set(top.filter((item) => item.isDirectory()).map((item) => item.name))
+    await store.setSpaceDirs(spaceDirsNow(store.index.manifest, store.index.spaceDirs, topDirs))
 
     // Rows raised last (A12.9): this pass's copies, then any open conflict
     // whose copy page exists but whose row was never raised (a replayed chain).
