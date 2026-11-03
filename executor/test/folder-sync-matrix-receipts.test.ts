@@ -264,3 +264,21 @@ test('C36 a save of the head is already_current; a save of the old base while th
   await a.settle()
   assert.equal(await a.read('Projects/Same.md'), 'newer\n')
 })
+
+test('C31 Keep Nessie\'s after the canonical file diverged into the copy: Nessie\'s head stays, the file shows it, the edit stays in the copy', async (t) => {
+  const { w, page, row, copyPage } = await conflictOn('deck.bin')
+  t.after(w.cleanup)
+  await w.pc.write('Projects/deck.bin', 'mine 2')
+  await w.pc.settle()
+  assert.equal(w.server.text(copyPage), 'mine 2')
+  // The copy moved on since the row was raised: the first choice re-reports it (C32), the second applies.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await w.pc.command({ command: 'resolve', clientConflictId: row.clientConflictId, resolution: 'keep_nessie' })
+    await w.pc.settle()
+  }
+  await w.pc.settle()
+  assert.equal(w.pc.view.conflicts.get(row.clientConflictId)?.state, 'resolved')
+  assert.equal(w.server.text(page), 'theirs', 'Keep Nessie\'s never sends the edit as the canonical page')
+  assert.equal(await w.pc.read('Projects/deck.bin'), 'theirs')
+  assert.ok(texts(copyPage).includes('mine 2'), 'the edit is still in Nessie')
+})
