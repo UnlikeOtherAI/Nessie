@@ -243,5 +243,10 @@
     "seed": 5386,
     "steps": 12,
     "found": "the same nesting inversion, the names differing only in case"
+  },
+  {
+    "seed": 6648,
+    "steps": 12,
+    "found": "a new file in a folder renamed in Nessie was moved aside before the rename carried it there, failing every pass"
   }
 ]

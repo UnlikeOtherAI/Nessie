@@ -5,8 +5,8 @@ import { refreshedEntries } from '../src/folder-sync/engine-entries.js'
 import { isIgnoredPath } from '../src/folder-sync/ignore.js'
 import { mapTree } from '../src/folder-sync/path-mapping.js'
 import {
-  NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, effects, entryOf, moveLocalItem, ofType, page,
-  pageId, reasons, run, space, syncedWorld, updateRemote,
+  NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, effects, entryOf, fileItem, moveLocalItem, ofType,
+  page, pageId, reasons, run, space, syncedWorld, updateRemote,
 } from './folder-sync-fixtures.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 import { SimulatedCrash, armRenameCrash, disarmRenameCrash } from './support/folder-sync-sim/fs-hooks.js'
@@ -224,4 +224,19 @@ test('seeds 863, 5386: a folder Nessie put inside its own subfolder is lifted: p
     [pageId(1), park, 'Space/docs/docs'],
   ])
   assert.deepEqual(ofType(plan, 'createRemote'), [])
+})
+
+test('seed 6648: a new file in its way is moved aside only once its folder\'s rename has carried it there', () => {
+  // Nessie renamed docs to Work and made Work/Plan; here a different docs/Plan.md was written meanwhile.
+  const world = syncedWorld([{ n: 1, title: 'docs', kind: 'folder' }])
+  updateRemote(world, 1, { title: 'Work' })
+  world.pages.push(page({ n: 2, title: 'Plan', parent: 1, content: 'theirs' }))
+  world.items.push(fileItem('Space/docs/Plan.md', 'mine'))
+  const first = run(world)
+  assert.deepEqual(effects(first), ['moveLocal'])
+  assert.deepEqual(ofType(first, 'moveLocal').map((move) => [move.fromRelPath, move.toRelPath]), [['Space/docs', 'Space/Work']])
+  // Next pass, from where the rename put it, it is the ordinary C6: kept as a conflicted copy.
+  moveLocalItem(world, 'Space/docs', 'Space/Work')
+  world.entries = world.entries.map((entry) => ({ ...entry, relPath: 'Space/Work', title: 'Work' }))
+  assert.deepEqual(reasons(run(world)), ['created_on_both_sides'])
 })
