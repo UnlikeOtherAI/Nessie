@@ -109,7 +109,7 @@ dbTest('review reads the audience as the person asking, and its preview is the a
   // The preview is what the approval card is made from, in any language the approver reads.
   const scope = { organizationId: f.seed.organizationId, teamId: f.seed.teamA }
   const stored = await outreachBatchPreview(f.prisma, scope, batch.id)
-  assert.deepEqual(outreachBatchCardBlocks(last.preview, 'en'), outreachBatchCardBlocks(stored, 'en'))
+  assert.deepEqual(outreachBatchCardBlocks(last.preview, 'en-GB'), outreachBatchCardBlocks(stored, 'en-GB'))
   assert.deepEqual(outreachBatchCardBlocks(last.preview, 'cs'), outreachBatchCardBlocks(stored, 'cs'))
 
   // A colleague who may send from the mailbox reviews it as themselves, from the start.

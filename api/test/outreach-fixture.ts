@@ -171,7 +171,7 @@ export const outreachWorld = async (t: test.TestContext) => {
     batch: async (id: string): Promise<OutreachBatch> =>
       OutreachBatchSchema.parse((await get(`${ROOT}/batches/${id}`)).json().data),
     /** An agent of team A, to propose batches. */
-    agent: () => prisma.agent.create({ data: { name: 'Shop helper', organizationId: seed.organizationId,
+    agent: () => prisma.agent.create({ data: { name: `Shop helper ${randomUUID().slice(0, 8)}`, organizationId: seed.organizationId,
       ownerUserId: seed.manager.id, teamId: seed.teamA, visibility: 'team' } as never, select: { id: true } }),
   }
 
