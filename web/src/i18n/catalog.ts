@@ -13,18 +13,24 @@
 
 import { use } from 'react'
 
+import type api from './locales/en-gb/api.json'
 import type common from './locales/en-gb/common.json'
-import type executorSetup from './locales/en-gb/executorSetup.json'
+import type connect from './locales/en-gb/connect.json'
 import type executors from './locales/en-gb/executors.json'
+import type executorSetup from './locales/en-gb/executorSetup.json'
+import type installation from './locales/en-gb/installation.json'
 import type mcp from './locales/en-gb/mcp.json'
 import type prompt from './locales/en-gb/prompt.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
+  api: typeof api
   common: typeof common
-  executorSetup: typeof executorSetup
+  connect: typeof connect
   executors: typeof executors
+  executorSetup: typeof executorSetup
+  installation: typeof installation
   mcp: typeof mcp
   prompt: typeof prompt
 }
