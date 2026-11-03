@@ -118,11 +118,23 @@ export const createDocumentLane = (input: {
     return gate(connection.pageId)
   }
 
+  /**
+   * Server-side listeners on the lane — the presence snapshot route's bounded
+   * listen. Closure state of this lane, never module scope. A collector is
+   * not a socket: it sits behind a route that already authorized its caller
+   * for the page, so it is called before (and regardless of) the per-socket
+   * entitlement loop, and one that throws never stops delivery.
+   */
+  const collectors = new Set<(document: DocumentNotification['document']) => void>()
+
   const deliverDocumentNotification = async (
     notification: DocumentNotification,
   ): Promise<void> => {
     const document = documentOf(notification)
     if (!document) return
+    for (const collector of collectors) {
+      try { collector(document) } catch { /* A collector's own failure is its route's to report. */ }
+    }
     for (const connection of documentConnections) {
       if (connection.pageId !== document.pageId) continue
       // Dropped before the entitlement query, not after: a saturated socket
@@ -139,7 +151,19 @@ export const createDocumentLane = (input: {
     }
   }
 
-  return { deliverDocumentNotification, documentConnections }
+  /** Listen to one page's lane events until the returned function is called. */
+  const subscribeDocumentEvents = (
+    pageId: string,
+    handler: (document: DocumentNotification['document']) => void,
+  ): (() => void) => {
+    const collector = (document: DocumentNotification['document']): void => {
+      if (document.pageId === pageId) handler(document)
+    }
+    collectors.add(collector)
+    return () => { collectors.delete(collector) }
+  }
+
+  return { deliverDocumentNotification, documentConnections, subscribeDocumentEvents }
 }
 
 export type DocumentLane = ReturnType<typeof createDocumentLane>

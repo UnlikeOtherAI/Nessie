@@ -104,7 +104,7 @@ try {
     }
     const tags=page.getByTestId('spreadsheet-peer-tag')
     const expectName=async name=>{
-      await page.getByTestId('spreadsheet-presence-strip').getByTitle(name).first().waitFor()
+      await page.getByTestId('collab-presence-strip').getByTitle(name).first().waitFor()
       await tags.filter({hasText:name}).waitFor()
     }
     try {
@@ -177,7 +177,7 @@ try {
       await writeFile(resolve(output,`${revision}-${width}-failure.json`),JSON.stringify({
         error:String(error),stack:error.stack,
         errors,consoleErrors,tags:await tags.allTextContents(),
-        tiles:await page.getByTestId('spreadsheet-presence-strip').locator('[title]')
+        tiles:await page.getByTestId('collab-presence-strip').locator('[title]')
           .evaluateAll(rows=>rows.map(row=>row.title)),
         body:await page.locator('body').innerText(),reads},null,2))
       throw error

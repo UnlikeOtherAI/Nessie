@@ -602,6 +602,7 @@ when one changes, the same turn updates it, not this section.
   worker import/export, agent resize/format/export, live publication and the
   `test:spreadsheet-publication` gate follow [the spreadsheet standard](docs/standards/spreadsheets.md).
   Read it before writing code here.
+- Who is in a document or spreadsheet — people and agents, the `collab.*` lane events, `kb_page_presence` — is one stateless layer; read [collaboration presence](docs/standards/collaboration-presence.md) before changing it.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
   transport onto servers the reviewed policy names, never a capability of their
   own; only a server's name travels, so its launch spec stays on the host and

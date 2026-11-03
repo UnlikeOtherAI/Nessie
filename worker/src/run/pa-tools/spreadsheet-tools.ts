@@ -29,7 +29,8 @@ import {
   spreadsheetAttributionFor,
   spreadsheetServiceFor,
 } from './spreadsheet-access.js'
-import { createAgentPresencePublisher } from './spreadsheet-presence.js'
+import { createAgentPresencePublisher } from './collaboration-presence.js'
+import { createSpreadsheetPresence } from './spreadsheet-presence.js'
 import { truncate } from './tool-output.js'
 
 /**
@@ -86,13 +87,6 @@ const presenceTarget = async (
   }
 }
 
-/**
- * A run is one presence participant on a page's lane. Not `runId:pageId`:
- * `SpreadsheetPresenceFrameSchema` caps `clientId` at 64 characters, two uuids
- * and a colon are 73, and the frame was dropped without a word.
- */
-export const agentPresenceClientId = (runId: string): string => `run:${runId}`
-
 const rowsOf = (value: unknown): (string | number | boolean | null)[][] | undefined => {
   if (!Array.isArray(value)) return undefined
   return value.map((row) =>
@@ -125,12 +119,12 @@ export const runSheetTool = async (
   const actor = await spreadsheetActorFor(context)
   const ref = { organizationId: String(context.channel.organizationId), pageId }
 
-  const presence = createAgentPresencePublisher(service, {
-    ...ref,
-    actor,
-    clientId: agentPresenceClientId(context.run.id),
-    canWrite: opened.canWrite,
-  })
+  // The shared collaboration publisher carries the frames; the spreadsheet's
+  // own plan decides them. A read tool reads, a write tool writes.
+  const presence = createSpreadsheetPresence(
+    createAgentPresencePublisher(context, { resourceId: pageId, surface: 'spreadsheet', canWrite: opened.canWrite }),
+    { mode: reads ? 'reading' : 'writing' },
+  )
 
   const target = await presenceTarget(service, ref, args)
   if (target) {

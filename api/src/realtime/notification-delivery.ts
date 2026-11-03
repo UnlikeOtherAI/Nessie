@@ -467,6 +467,7 @@ export const createWsNotificationDelivery = (input: {
   return {
     deliverNotification,
     documentConnections: documentLane.documentConnections,
+    subscribeDocumentEvents: documentLane.subscribeDocumentEvents,
     threadSseConnections,
     userSseConnections,
     wsConnections,

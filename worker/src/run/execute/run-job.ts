@@ -98,7 +98,7 @@ const runJobUnderFence = async (
   // Both live recorders, created before the `try` and closed in its `finally`:
   // they must exist before the first provider chunk, and every exit path —
   // completion, classified stop, crash, drain — has to settle them.
-  const { documentStream, executionDeps, thinkingRecorder } = createRunRecorders(
+  const { documentStream, executionDeps, presence, thinkingRecorder } = createRunRecorders(
     deps,
     context,
     payload.actorContext,
@@ -214,17 +214,17 @@ const runJobUnderFence = async (
       claimToken: claim.token, resumeState,
       recoverDurableView: claim.priorStatus === 'running' && !resumeState,
       ...(options.signal ? { signal: options.signal } : {}),
-      invocations, streamStarted: state.streamStarted, documentStream, executionDeps, thinkingRecorder,
+      invocations, streamStarted: state.streamStarted, documentStream, executionDeps, presence, thinkingRecorder,
       steeringRequesterUserId: claim.steeringRequesterUserId,
       onLoopResult: (result) => { state.loopResult = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {
     await settleRunJobError(deps, payload, context, state, {
-      caughtError, documentStream, handoffLocator, invocations, queueAttempt, thinkingRecorder,
+      caughtError, documentStream, handoffLocator, invocations, presence, queueAttempt, thinkingRecorder,
     })
   } finally {
     await finishRunJob(deps, context, state, {
-      documentStream, stageClock, thinkingRecorder, triggerMessageAt: message.createdAt,
+      documentStream, presence, stageClock, thinkingRecorder, triggerMessageAt: message.createdAt,
     })
   }
 }

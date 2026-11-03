@@ -46,6 +46,11 @@ file is the rule**.
   in `EFFECTFUL_TOOL_CATEGORY_IDS`, because a draft is something the team acts
   on, and a run holds the tools only with somebody to act for — a person, or
   a follow-up wake's reads of its own campaign.
+- **`kb_page_presence` is `knowledge`, and serves spreadsheets too.** Who is in
+  a page is asked where a person would look for it — beside `kb_page_read` —
+  and one tool answers for a document or a spreadsheet by `pageId`; there is
+  no `sheet_*` twin. The `knowledge` operating guide names it before an edit
+  ([collaboration presence](collaboration-presence.md#agents)).
 - **`spreadsheets` is its own category, not a corner of `knowledge`.**
   The twelve `sheet_*` builtins (`sheet_describe`, `sheet_read_range`,
   `sheet_find`, `sheet_replace`, `sheet_write_range`, `sheet_format_range`,

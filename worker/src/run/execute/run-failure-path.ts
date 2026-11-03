@@ -17,6 +17,7 @@ import {
   type QueueAttempt,
 } from '../tool-execution-errors.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
+import type { AgentPresenceRegistry } from '../pa-tools/collaboration-presence-registry.js'
 import { handleRunExecutionFailure } from './failure.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { RunFencedError } from './lifecycle.js'
@@ -39,6 +40,7 @@ export const handleRunFailurePath = async (
     handoffLocator: DeepWaterHandoffRunLocator | null
     invocations: InvocationRecord[]
     planContext: RunPlanContext | null
+    presence: AgentPresenceRegistry
     queueAttempt: QueueAttempt
     streamStarted: boolean
     thinkingRecorder: ThinkingRecorder
@@ -67,6 +69,7 @@ export const handleRunFailurePath = async (
   await input.thinkingRecorder.close()
   await input.documentStream.finalizeOutstanding('run_failed')
   await input.documentStream.close()
+  await input.presence.leaveAll()
   const error = promoteUnresolvedDeepWaterHandoffError(
     input.caughtError,
     input.deepWaterHandoffGuard,
