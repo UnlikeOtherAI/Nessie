@@ -21,11 +21,12 @@ import type { OutreachServices } from './comms/outreach/services.js'
 
 /**
  * The API services an effect needs beyond the database: the ones only a
- * process that holds the CRM reader and the translation can offer. Absent, an
- * effect that needs one is retried by a process that has it.
+ * process that holds the CRM reader and the translation can offer, made the
+ * first time an effect asks. Absent, an effect that needs one is retried by a
+ * process that has it.
  */
 export type ApprovalEffectServices = {
-  outreach?: OutreachServices
+  outreach?: () => OutreachServices
 }
 
 // The minimal shape runApprovalEffect needs from an approval row — matches
@@ -208,7 +209,7 @@ export const runApprovalEffect = async (
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:
       return runAgentTodoTemplatePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.clientsBatchSend:
-      return runOutreachBatchSendEffect(services.outreach, approval, actorContext)
+      return runOutreachBatchSendEffect(services.outreach?.(), approval, actorContext)
     default: {
       if ((EFFECT_FREE_APPROVAL_ACTIONS as readonly string[]).includes(approval.action)) {
         return {}
