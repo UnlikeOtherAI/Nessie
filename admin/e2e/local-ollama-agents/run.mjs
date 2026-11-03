@@ -81,6 +81,18 @@ try {
     { localInferenceBindingId: 'binding-exact' })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'binding-save-direct.png') })
 
+  // On a team agent the picker says whether teammates can use this computer,
+  // and the doorway to share it is the computer's own People tab.
+  const teamShare = designer.getByTestId('local-model-team-share')
+  await teamShare.getByText('Only you can talk to this agent on Paired computer.', { exact: false }).waitFor()
+  assert.equal(await teamShare.getByRole('link', { name: 'Share Paired computer', exact: true }).getAttribute('href'),
+    '/admin/computers/executor-ollama?tab=people')
+  await teamShare.screenshot({ path: resolve(screenshots, 'team-share-picker-not-shared.png') })
+  await designer.getByRole('button', { name: 'Share the computer with the team', exact: true }).click()
+  await teamShare.getByText('Paired computer is shared with everyone in this team', { exact: false }).waitFor()
+  assert.equal(await teamShare.getByRole('link').count(), 0)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'team-share-picker-shared.png') })
+
   // An owner-configured OpenAI-compatible model on the same computer saves the
   // same way, with a fresh binding for its own manifest.
   await designer.getByRole('combobox').fill('Qwen')
@@ -200,6 +212,25 @@ try {
   await surfaces.getByRole('button', { name: 'Set model short-lived', exact: true }).click()
   await assertMarkers('online')
   await assertMarkers('unknown')
+  await surfaces.getByRole('button', { name: 'Set model online', exact: true }).click()
+  await assertMarkers('online')
+
+  // A teammate is told where a shared computer runs the model, when it is not
+  // shared with them, and when its one slot is busy.
+  const agentList = page.getByTestId('agent-list')
+  await surfaces.getByRole('button', { name: 'Set model shared', exact: true }).click()
+  await assertMarkers('online')
+  await agentList.getByText('Runs on Maxis, shared with your team').first().waitFor()
+  assert.equal(await surfaces.locator('[title="Runs on Maxis, shared with your team"]').count() > 0, true)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'teammate-shared-computer.png') })
+  await surfaces.getByRole('button', { name: 'Set model busy', exact: true }).click()
+  await assertMarkers('online')
+  await agentList.getByText('Local model busy — new messages wait their turn').first().waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'teammate-shared-computer-busy.png') })
+  await surfaces.getByRole('button', { name: 'Set model not-shared', exact: true }).click()
+  await assertMarkers('offline')
+  await agentList.getByText('Local model not shared with your team').first().waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'teammate-computer-not-shared.png') })
   await surfaces.getByRole('button', { name: 'Set model online', exact: true }).click()
   await assertMarkers('online')
 
