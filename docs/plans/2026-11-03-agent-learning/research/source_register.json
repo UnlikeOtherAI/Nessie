@@ -1,0 +1,2215 @@
+{
+  "title": "Agent learning research source register",
+  "as_of": "2026-11-03",
+  "recency_cutoff_inclusive": "2026-05-03",
+  "input_record_count": 62,
+  "distinct_source_count": 58,
+  "merged_alias_groups": [
+    {
+      "canonical_id": "M01",
+      "aliases": [
+        "M01",
+        "E01"
+      ]
+    },
+    {
+      "canonical_id": "M02",
+      "aliases": [
+        "M02",
+        "E03"
+      ]
+    },
+    {
+      "canonical_id": "M03",
+      "aliases": [
+        "M03",
+        "E02"
+      ]
+    },
+    {
+      "canonical_id": "M04",
+      "aliases": [
+        "M04",
+        "E07"
+      ]
+    }
+  ],
+  "date_policy": [
+    "First-public dates distinguish original release from later revisions and conference publication.",
+    "Month-only dates retain month precision. Recency is assigned only when the entire possible date interval falls on one side of the cutoff.",
+    "Latest dated version/publication means the latest dated artifact established within this review, not a claim that no later uninspected version exists.",
+    "Conference publication months count as dated public editions but do not resolve unknown first release dates.",
+    "Repository access dates are not treated as revision dates. The 2025 tau2 lineage does not establish the inspected repository release date.",
+    "Contribution and essential limitation together contain at most 25 whitespace-delimited words per distinct source."
+  ],
+  "aggregate_counts": {
+    "first_public_release": {
+      "since_cutoff": {
+        "count": 31,
+        "ids": [
+          "M01",
+          "M02",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M18",
+          "T01",
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T07",
+          "T08",
+          "T09",
+          "T12",
+          "T16",
+          "E04",
+          "E05",
+          "E06",
+          "E08",
+          "E09",
+          "E17",
+          "E18",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06"
+        ]
+      },
+      "older": {
+        "count": 22,
+        "ids": [
+          "M08",
+          "M09",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "T11",
+          "T13",
+          "T14",
+          "T15",
+          "E11",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E19",
+          "E20",
+          "E21"
+        ]
+      },
+      "unknown": {
+        "count": 5,
+        "ids": [
+          "T06",
+          "T10",
+          "E10",
+          "E12",
+          "E22"
+        ]
+      }
+    },
+    "inspected_paper_revision_or_article_release": {
+      "since_cutoff": {
+        "count": 38,
+        "ids": [
+          "M01",
+          "M02",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M18",
+          "T01",
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T07",
+          "T08",
+          "T09",
+          "T11",
+          "T12",
+          "T13",
+          "T16",
+          "E04",
+          "E05",
+          "E06",
+          "E08",
+          "E09",
+          "E11",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E18",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06"
+        ]
+      },
+      "older": {
+        "count": 14,
+        "ids": [
+          "M09",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "T14",
+          "T15",
+          "E13",
+          "E19",
+          "E20"
+        ]
+      },
+      "unknown": {
+        "count": 6,
+        "ids": [
+          "T06",
+          "T10",
+          "E10",
+          "E12",
+          "E21",
+          "E22"
+        ]
+      }
+    },
+    "latest_dated_version_or_conference_publication_in_review": {
+      "since_cutoff": {
+        "count": 44,
+        "ids": [
+          "M01",
+          "M02",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M18",
+          "T01",
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "T13",
+          "T16",
+          "E04",
+          "E05",
+          "E06",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E18",
+          "E21",
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06"
+        ]
+      },
+      "older": {
+        "count": 13,
+        "ids": [
+          "M09",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "T14",
+          "T15",
+          "E19",
+          "E20"
+        ]
+      },
+      "unknown": {
+        "count": 1,
+        "ids": [
+          "E22"
+        ]
+      }
+    },
+    "first_public_date_precision": {
+      "day": 51,
+      "month": 2
+    },
+    "max_annotation_words": 19
+  },
+  "sources": [
+    {
+      "id": "M01",
+      "aliases": [
+        "M01",
+        "E01"
+      ],
+      "title": "Memory Tax: Dissecting the Net Value of Agent Memory",
+      "first_public_date": "2026-10-25",
+      "inspected_version_date": "2026-10-25",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint; independent comparison of other methods",
+      "primary_url": "https://arxiv.org/abs/2610.34073",
+      "fulltext_url": "https://arxiv.org/html/2610.34073v1",
+      "web_ref_ids": [
+        "turn6view0",
+        "turn13view2",
+        "turn15view1"
+      ],
+      "contribution": "Independent comparison exposes memory costs versus strong raw-history retrieval.",
+      "essential_limitation": "Subset sampling and judge dependence limit universal conclusions.",
+      "evidence_type": "independent comparison, author-reported benchmark results",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-25",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M02",
+      "aliases": [
+        "M02",
+        "E03"
+      ],
+      "title": "Memory-Centric Continual Learning for AI Agents",
+      "first_public_date": "2026-10-21",
+      "inspected_version_date": "2026-10-21",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Conceptual framework preprint",
+      "primary_url": "https://arxiv.org/abs/2610.29357",
+      "fulltext_url": "https://arxiv.org/html/2610.29357v1",
+      "web_ref_ids": [
+        "turn1view0",
+        "turn3view0",
+        "turn20view5"
+      ],
+      "contribution": "Separates memory substrates, assets and learning policies.",
+      "essential_limitation": "Conceptual taxonomy; no validated universal algorithm.",
+      "evidence_type": "conceptual proposal",
+      "annotation_word_count": 13,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-21",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M03",
+      "aliases": [
+        "M03",
+        "E02"
+      ],
+      "title": "AgentCL: Toward Rigorous Evaluation of Continual Learning in Language Agents",
+      "first_public_date": "2026-06-01",
+      "inspected_version_date": "2026-09-26",
+      "inspected_version_label": "v3",
+      "publication_date": null,
+      "evidence_status": "Empirical benchmark preprint",
+      "primary_url": "https://arxiv.org/abs/2606.02461",
+      "fulltext_url": "https://arxiv.org/html/2606.02461v3",
+      "web_ref_ids": [
+        "turn1view2",
+        "turn3view2",
+        "turn13view4",
+        "turn20view1"
+      ],
+      "contribution": "Tests adaptation, retention and generalization with controlled task streams.",
+      "essential_limitation": "Repeated-task retention does not establish unseen-instance transfer.",
+      "evidence_type": "independent comparison, author-reported benchmark results",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-09-26",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v3"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M04",
+      "aliases": [
+        "M04",
+        "E07"
+      ],
+      "title": "Managing Procedural Memory in LLM Agents: Control, Adaptation, and Evaluation",
+      "first_public_date": "2026-06-22",
+      "inspected_version_date": "2026-06-22",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical benchmark preprint",
+      "primary_url": "https://arxiv.org/abs/2606.23127",
+      "fulltext_url": "https://arxiv.org/html/2606.23127v1",
+      "web_ref_ids": [
+        "turn6view1",
+        "turn41view3",
+        "turn50view4",
+        "turn25view2"
+      ],
+      "contribution": "Evaluates procedural adaptation and cross-role skill transfer.",
+      "essential_limitation": "Fixed skill annotations simplify retrieval; narrow evolution can overfit.",
+      "evidence_type": "independent comparison, author-reported benchmark results",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-06-22",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M05",
+      "aliases": [
+        "M05"
+      ],
+      "title": "Agent Memory Distillation: Empowering Small LLM Agents with Hierarchical Teacher Memory",
+      "first_public_date": "2026-08-07",
+      "inspected_version_date": "2026-08-07",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2608.07169",
+      "fulltext_url": "https://arxiv.org/html/2608.07169v1",
+      "web_ref_ids": [
+        "turn18view0",
+        "turn29view0",
+        "turn29view1"
+      ],
+      "contribution": "Transfers teacher workflows, subtasks and functions to small actors.",
+      "essential_limitation": "Disjoint-task evidence is narrower than headline experiments.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-08-07",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M06",
+      "aliases": [
+        "M06"
+      ],
+      "title": "FlexA-Mem: Budget-Adaptive Agentic Memory for LLM Agents",
+      "first_public_date": "2026-10-23",
+      "inspected_version_date": "2026-10-23",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2610.33274",
+      "fulltext_url": "https://arxiv.org/html/2610.33274v1",
+      "web_ref_ids": [
+        "turn23view1",
+        "turn26view2",
+        "turn39view4"
+      ],
+      "contribution": "Builds budget-adaptive memory from immutable history at retrieval time.",
+      "essential_limitation": "Recent author study; workload and budget dependence remain.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-23",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M07",
+      "aliases": [
+        "M07"
+      ],
+      "title": "Harnessing LLM Agents with Skill Programs",
+      "first_public_date": "2026-05-18",
+      "inspected_version_date": "2026-09-28",
+      "publication_date": "2026-10",
+      "publication_date_label": "EMNLP 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed EMNLP 2026",
+      "primary_url": "https://aclanthology.org/2026.emnlp-main.2086/",
+      "fulltext_url": "https://aclanthology.org/2026.emnlp-main.2086.pdf",
+      "web_ref_ids": [
+        "turn26view0",
+        "turn29view4",
+        "turn39view1",
+        "turn50view0"
+      ],
+      "contribution": "Compiles reusable procedures into executable skill programs.",
+      "essential_limitation": "Teacher-assisted selection must be separated from autonomous performance.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10",
+        "kind": "conference_publication",
+        "label": "EMNLP 2026 proceedings publication month"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M08",
+      "aliases": [
+        "M08"
+      ],
+      "title": "Retrieval-Augmented LLM Agents: Learning to Learn from Experience",
+      "first_public_date": "2026-03-18",
+      "inspected_version_date": "2026-08-31",
+      "publication_date": "2026-10",
+      "publication_date_label": "EMNLP 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed EMNLP 2026",
+      "primary_url": "https://aclanthology.org/2026.emnlp-main.57/",
+      "fulltext_url": "https://aclanthology.org/2026.emnlp-main.57.pdf",
+      "web_ref_ids": [
+        "turn26view1",
+        "turn29view5",
+        "turn41view0",
+        "turn50view1"
+      ],
+      "contribution": "Trains retrieval-aware agents to exploit prior experience.",
+      "essential_limitation": "Matched task references and capability floors constrain transfer claims.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10",
+        "kind": "conference_publication",
+        "label": "EMNLP 2026 proceedings publication month"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M09",
+      "aliases": [
+        "M09"
+      ],
+      "title": "When Continual Learning Moves to Memory: A Study of Experience Reuse in LLM Agents",
+      "first_public_date": "2026-04-29",
+      "inspected_version_date": "2026-04-29",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Work-in-progress empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2604.27003",
+      "fulltext_url": "https://arxiv.org/html/2604.27003v1",
+      "web_ref_ids": [
+        "turn1view1",
+        "turn3view1",
+        "turn13view5"
+      ],
+      "contribution": "Studies abstraction and retrieval in sequential experience reuse.",
+      "essential_limitation": "Few task pairs and runs limit generality.",
+      "evidence_type": "independent comparison, author-reported benchmark results",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-04-29",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M10",
+      "aliases": [
+        "M10"
+      ],
+      "title": "Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models",
+      "first_public_date": "2025-10-06",
+      "inspected_version_date": "2026-03-29",
+      "inspected_version_label": "v3",
+      "publication_date": null,
+      "evidence_status": "Peer-reviewed ICLR 2026",
+      "primary_url": "https://arxiv.org/abs/2510.04618",
+      "fulltext_url": "https://arxiv.org/html/2510.04618v3",
+      "web_ref_ids": [
+        "turn1view3",
+        "turn3view3",
+        "turn13view3"
+      ],
+      "contribution": "Updates contextual playbooks through structured incremental edits.",
+      "essential_limitation": "Older evidence; tested actors do not establish tiny-model effectiveness.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-03-29",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v3"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M11",
+      "aliases": [
+        "M11"
+      ],
+      "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+      "first_public_date": "2025-09-29",
+      "inspected_version_date": "2026-03-16",
+      "inspected_version_label": "v2",
+      "publication_date": null,
+      "evidence_status": "Peer-reviewed ICLR 2026",
+      "primary_url": "https://arxiv.org/abs/2509.25140",
+      "fulltext_url": "https://arxiv.org/html/2509.25140v2",
+      "web_ref_ids": [
+        "turn23view2",
+        "turn26view3",
+        "turn32view2",
+        "turn50view2"
+      ],
+      "contribution": "Extracts reusable lessons from successful and failed trajectories.",
+      "essential_limitation": "Judge errors and additional exploration costs require accounting.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-03-16",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v2"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M12",
+      "aliases": [
+        "M12"
+      ],
+      "title": "MemSkill: Learning and Evolving Memory Skills for Self-Evolving Agents",
+      "first_public_date": "2026-02-02",
+      "inspected_version_date": "2026-02-02",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2602.02474",
+      "fulltext_url": "https://arxiv.org/html/2602.02474v1",
+      "web_ref_ids": [
+        "turn18view1",
+        "turn23view6",
+        "turn29view2"
+      ],
+      "contribution": "Learns a controller over evolving memory skills.",
+      "essential_limitation": "Small controller does not imply a small actor.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-02-02",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M13",
+      "aliases": [
+        "M13"
+      ],
+      "title": "Lightweight LLM Agent Memory with Small Language Models",
+      "first_public_date": "2026-04-09",
+      "inspected_version_date": "2026-04-09",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2604.07798",
+      "fulltext_url": "https://arxiv.org/html/2604.07798v1",
+      "web_ref_ids": [
+        "turn18view2",
+        "turn37view3"
+      ],
+      "contribution": "Uses a small memory controller with stronger generators.",
+      "essential_limitation": "Offline teacher and reranker costs remain part of the system.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 18,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-04-09",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M14",
+      "aliases": [
+        "M14"
+      ],
+      "title": "SimpleMem: Efficient Lifelong Memory for LLM Agents",
+      "first_public_date": "2026-01-05",
+      "inspected_version_date": "2026-01-29",
+      "inspected_version_label": "v3",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2601.02553",
+      "fulltext_url": "https://arxiv.org/html/2601.02553v3",
+      "web_ref_ids": [
+        "turn44view3",
+        "turn45view5",
+        "turn50view3"
+      ],
+      "contribution": "Combines compressed memory with hybrid retrieval.",
+      "essential_limitation": "Conversational QA does not establish procedural learning.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 13,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-01-29",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v3"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M15",
+      "aliases": [
+        "M15"
+      ],
+      "title": "A-MEM: Agentic Memory for LLM Agents",
+      "first_public_date": "2025-02-17",
+      "inspected_version_date": "2025-10-08",
+      "inspected_version_label": "v11",
+      "publication_date": null,
+      "evidence_status": "Peer-reviewed NeurIPS 2025",
+      "primary_url": "https://arxiv.org/abs/2502.12110",
+      "fulltext_url": "https://arxiv.org/html/2502.12110v11",
+      "web_ref_ids": [
+        "turn44view0",
+        "turn45view2"
+      ],
+      "contribution": "Organizes linked, evolving memory notes.",
+      "essential_limitation": "Historical QA results do not establish continual action learning.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 14,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2025-10-08",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v11"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M16",
+      "aliases": [
+        "M16"
+      ],
+      "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+      "first_public_date": "2025-04-28",
+      "inspected_version_date": "2025-04-28",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Original preprint inspected; later ECAI record not independently inspected",
+      "primary_url": "https://arxiv.org/abs/2504.19413",
+      "fulltext_url": "https://arxiv.org/html/2504.19413v1",
+      "web_ref_ids": [
+        "turn44view1",
+        "turn45view3",
+        "turn48view2"
+      ],
+      "contribution": "Extracts and updates persistent conversational memories.",
+      "essential_limitation": "Baseline and ingestion choices limit headline comparisons.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 13,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2025-04-28",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M17",
+      "aliases": [
+        "M17"
+      ],
+      "title": "From RAG to Memory: Non-Parametric Continual Learning for Large Language Models",
+      "first_public_date": "2025-02-20",
+      "inspected_version_date": "2025-06-19",
+      "inspected_version_label": "v2",
+      "publication_date": null,
+      "evidence_status": "Peer-reviewed ICML 2025",
+      "primary_url": "https://arxiv.org/abs/2502.14802",
+      "fulltext_url": "https://arxiv.org/html/2502.14802v2",
+      "web_ref_ids": [
+        "turn44view2",
+        "turn45view4",
+        "turn48view1"
+      ],
+      "contribution": "Combines graph associations with retrieval.",
+      "essential_limitation": "Associative QA is narrower than continual agent learning.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 13,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2025-06-19",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v2"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "M18",
+      "aliases": [
+        "M18"
+      ],
+      "title": "Evaluating Memory in Production Agents",
+      "first_public_date": "2026-07-28",
+      "inspected_version_date": "2026-07-28",
+      "publication_date": null,
+      "evidence_status": "Official engineering article",
+      "primary_url": "https://www.letta.com/blog/evaluating-memory-in-production-agents/",
+      "fulltext_url": "https://www.letta.com/blog/evaluating-memory-in-production-agents/",
+      "web_ref_ids": [
+        "turn32search1"
+      ],
+      "contribution": "Separates memory generation from memory use in production-style evaluation.",
+      "essential_limitation": "Vendor study uses private tasks and model judging.",
+      "evidence_type": "official vendor study, private benchmark",
+      "date_note": "Article publication date independently verified by root on the official page.",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-07-28",
+        "kind": "inspected_revision_or_article_release",
+        "label": null
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T01",
+      "aliases": [
+        "T01"
+      ],
+      "title": "More Methods, Better Agents? A Reality Check on Self-Distillation in Agentic Reinforcement Learning",
+      "first_public_date": "2026-10-14",
+      "inspected_version_date": "2026-10-14",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint; independent comparative study",
+      "primary_url": "https://arxiv.org/abs/2610.19789",
+      "fulltext_url": "https://arxiv.org/pdf/2610.19789",
+      "web_ref_ids": [
+        "turn19view0",
+        "turn24view0",
+        "turn35view5"
+      ],
+      "contribution": "Compares self-distillation approaches against agentic reinforcement learning.",
+      "essential_limitation": "Equal steps do not equal compute; training-seed replication is limited.",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-14",
+        "kind": "inspected_revision_or_article_release",
+        "label": null
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T02",
+      "aliases": [
+        "T02"
+      ],
+      "title": "Are Self-Evolving Agents Continual Learners?",
+      "first_public_date": "2026-10-19",
+      "inspected_version_date": "2026-10-19",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint",
+      "primary_url": "https://arxiv.org/abs/2610.25858",
+      "fulltext_url": "https://arxiv.org/html/2610.25858v1",
+      "web_ref_ids": [
+        "turn4view3",
+        "turn7view3",
+        "turn24view5",
+        "turn46view7"
+      ],
+      "contribution": "Shows forgetting and interference despite aggregate self-evolution gains.",
+      "essential_limitation": "Selected methods and streams do not establish impossibility.",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-19",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T03",
+      "aliases": [
+        "T03"
+      ],
+      "title": "ASCENT: Online Test-Time Training of Long-Horizon Agents via Self-Distillation of Verified Experience",
+      "first_public_date": "2026-10-04",
+      "inspected_version_date": "2026-10-04",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint",
+      "primary_url": "https://arxiv.org/abs/2610.05303",
+      "fulltext_url": "https://arxiv.org/html/2610.05303v1",
+      "web_ref_ids": [
+        "turn19view1",
+        "turn21view0",
+        "turn35view1",
+        "turn46view6"
+      ],
+      "contribution": "Updates agent weights online using verified experience.",
+      "essential_limitation": "Requires initial successes and trustworthy verification; long-run retention remains uncertain.",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-04",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T04",
+      "aliases": [
+        "T04"
+      ],
+      "title": "Progress-Aware Distillation for Mitigating Stagnation in Small Language Model Agents",
+      "first_public_date": "2026-10-14",
+      "inspected_version_date": "2026-10-17",
+      "publication_date": null,
+      "evidence_status": "Accepted NeurIPS 2026, according to primary metadata",
+      "primary_url": "https://arxiv.org/abs/2610.19439",
+      "fulltext_url": "https://arxiv.org/pdf/2610.19439",
+      "web_ref_ids": [
+        "turn38view1",
+        "turn24view1",
+        "turn35view6",
+        "turn14search1"
+      ],
+      "contribution": "Distills progress-aware recovery behavior into small agents.",
+      "essential_limitation": "Requires stronger teachers and task-specific training.",
+      "annotation_word_count": 13,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-17",
+        "kind": "inspected_revision_or_article_release",
+        "label": null
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T05",
+      "aliases": [
+        "T05"
+      ],
+      "title": "Continually Post-training Small Models via Synthetic Self-distillation",
+      "first_public_date": "2026-10-09",
+      "inspected_version_date": "2026-10-09",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint",
+      "primary_url": "https://arxiv.org/abs/2610.13113",
+      "fulltext_url": "https://arxiv.org/html/2610.13113v1",
+      "web_ref_ids": [
+        "turn19academia36",
+        "turn21view1",
+        "turn35view2"
+      ],
+      "contribution": "Uses compatible stronger-model rewrites for small-model continual post-training.",
+      "essential_limitation": "Single-family results retain residual forgetting and teacher costs.",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-09",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T06",
+      "aliases": [
+        "T06"
+      ],
+      "title": "APEx: Distillation of Agent Procedural Experience for Adaptive Deep Research Question Answering",
+      "first_public_date": null,
+      "inspected_version_date": null,
+      "publication_date": "2026-10",
+      "publication_date_label": "EMNLP 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed EMNLP 2026",
+      "primary_url": "https://aclanthology.org/2026.emnlp-main.1105/",
+      "fulltext_url": "https://aclanthology.org/2026.emnlp-main.1105.pdf",
+      "web_ref_ids": [
+        "turn38view7",
+        "turn40view2",
+        "turn43view1"
+      ],
+      "contribution": "Combines procedural memory, reinforcement learning and test-time planner adaptation.",
+      "essential_limitation": "Pseudo-rewards remain vulnerable to judge errors.",
+      "date_note": "Conference publication date is established; earliest public release is not established.",
+      "publication_date_range": [
+        "2026-10-24",
+        "2026-10-29"
+      ],
+      "annotation_word_count": 15,
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10",
+        "kind": "conference_publication",
+        "label": "EMNLP 2026 proceedings publication month"
+      },
+      "first_public_recency": "unknown",
+      "inspected_revision_recency": "unknown",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T07",
+      "aliases": [
+        "T07"
+      ],
+      "title": "ACLArena: Agent Continual Learning in Multi-stage Post-training",
+      "first_public_date": "2026-09-21",
+      "inspected_version_date": "2026-09-21",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint; under review",
+      "primary_url": "https://arxiv.org/abs/2609.23989",
+      "fulltext_url": "https://arxiv.org/html/2609.23989v1",
+      "web_ref_ids": [
+        "turn19view2",
+        "turn21view3",
+        "turn46view5"
+      ],
+      "contribution": "Studies sequential training interference and routed specialized adapters.",
+      "essential_limitation": "Fixed curriculum and router reliability limit generality.",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-09-21",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T08",
+      "aliases": [
+        "T08"
+      ],
+      "title": "Agent Lightning v1.0: Towards Harnessed Agentic RL",
+      "first_public_date": "2026-08-18",
+      "inspected_version_date": "2026-08-18",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Systems and empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2608.17528",
+      "fulltext_url": "https://arxiv.org/html/2608.17528v1",
+      "web_ref_ids": [
+        "turn38view2",
+        "turn21view5",
+        "turn35view4",
+        "turn46view0"
+      ],
+      "contribution": "Connects agent harnesses with reinforcement-learning infrastructure.",
+      "essential_limitation": "Enabling infrastructure does not establish autonomous production learning.",
+      "annotation_word_count": 14,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-08-18",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T09",
+      "aliases": [
+        "T09"
+      ],
+      "title": "SOD: Step-wise On-policy Distillation for Small Language Model Agents",
+      "first_public_date": "2026-05-08",
+      "inspected_version_date": "2026-08-18",
+      "inspected_version_label": "v3",
+      "publication_date": null,
+      "evidence_status": "Preprint, v3",
+      "primary_url": "https://arxiv.org/abs/2605.07725",
+      "fulltext_url": "https://arxiv.org/html/2605.07725v3",
+      "web_ref_ids": [
+        "turn19view3",
+        "turn21view4",
+        "turn24view10"
+      ],
+      "contribution": "Adjusts teacher supervision when student trajectories diverge.",
+      "essential_limitation": "Training costs and limited task families constrain conclusions.",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-08-18",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v3"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T10",
+      "aliases": [
+        "T10"
+      ],
+      "title": "SmartAD: Capacity-Aligned Agent Distillation for Small Language Models",
+      "first_public_date": null,
+      "inspected_version_date": null,
+      "publication_date": "2026-07",
+      "publication_date_label": "Findings of ACL 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed Findings of ACL 2026",
+      "primary_url": "https://aclanthology.org/2026.findings-acl.1349/",
+      "fulltext_url": "https://aclanthology.org/2026.findings-acl.1349.pdf",
+      "web_ref_ids": [
+        "turn19view4",
+        "turn40view3",
+        "turn46view3"
+      ],
+      "contribution": "Selects correct teacher trajectories aligned with student capacity.",
+      "essential_limitation": "Offline transfer does not establish longitudinal self-improvement.",
+      "date_note": "Conference publication date is established; earliest public release is not established.",
+      "publication_date_range": [
+        "2026-07-02",
+        "2026-07-07"
+      ],
+      "annotation_word_count": 15,
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-07",
+        "kind": "conference_publication",
+        "label": "Findings of ACL 2026 proceedings publication month"
+      },
+      "first_public_recency": "unknown",
+      "inspected_revision_recency": "unknown",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T11",
+      "aliases": [
+        "T11"
+      ],
+      "title": "Self-Distillation Enables Continual Learning",
+      "first_public_date": "2026-01-27",
+      "inspected_version_date": "2026-08-07",
+      "inspected_version_label": "v2",
+      "publication_date": "2026-07",
+      "publication_date_label": "ICML 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed ICML 2026",
+      "primary_url": "https://proceedings.mlr.press/v306/shenfeld26a.html",
+      "fulltext_url": "https://arxiv.org/html/2601.19897v2",
+      "web_ref_ids": [
+        "turn2search3",
+        "turn7view4",
+        "turn24view6",
+        "turn31view3"
+      ],
+      "contribution": "Uses demonstration-conditioned self-distillation to reduce forgetting.",
+      "essential_limitation": "Weak self-teaching can underperform supervised training at small scales.",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-08-07",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v2"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T12",
+      "aliases": [
+        "T12"
+      ],
+      "title": "Evolving-RL: End-to-End Optimization of Experience-Driven Self-Evolving Capability within Agents",
+      "first_public_date": "2026-05-11",
+      "inspected_version_date": "2026-05-11",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint",
+      "primary_url": "https://arxiv.org/abs/2605.10663",
+      "fulltext_url": "https://arxiv.org/html/2605.10663v1",
+      "web_ref_ids": [
+        "turn7view0",
+        "turn31view0",
+        "turn27view0",
+        "turn43view6"
+      ],
+      "contribution": "Jointly learns skill extraction and experience-conditioned solving.",
+      "essential_limitation": "Action-level gains need not imply reliable complete tasks.",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-05-11",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T13",
+      "aliases": [
+        "T13"
+      ],
+      "title": "Complementary RL: Towards Efficient Experience-Driven Agent Learning",
+      "first_public_date": "2026-03-18",
+      "inspected_version_date": "2026-06-27",
+      "inspected_version_label": "v2",
+      "publication_date": null,
+      "evidence_status": "Preprint, v2",
+      "primary_url": "https://arxiv.org/abs/2603.17621",
+      "fulltext_url": "https://arxiv.org/html/2603.17621v2",
+      "web_ref_ids": [
+        "turn7view1",
+        "turn35view0"
+      ],
+      "contribution": "Co-trains experience extraction and acting through downstream utility.",
+      "essential_limitation": "Synchronization and stale-memory costs complicate deployment.",
+      "annotation_word_count": 14,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-06-27",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v2"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T14",
+      "aliases": [
+        "T14"
+      ],
+      "title": "Learning to Self-Evolve",
+      "first_public_date": "2026-03-19",
+      "inspected_version_date": "2026-03-19",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint; older than six-month priority window, included for direct small-model evidence",
+      "primary_url": "https://arxiv.org/abs/2603.18620",
+      "fulltext_url": "https://arxiv.org/html/2603.18620v1",
+      "web_ref_ids": [
+        "turn7view2",
+        "turn31view2"
+      ],
+      "contribution": "Trains a small context optimizer using downstream rewards.",
+      "essential_limitation": "Optimizer comparisons do not establish general actor equivalence.",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-03-19",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T15",
+      "aliases": [
+        "T15"
+      ],
+      "title": "Self-Adapting Language Models",
+      "first_public_date": "2025-06-12",
+      "inspected_version_date": "2025-09-18",
+      "inspected_version_label": "v2",
+      "publication_date": null,
+      "evidence_status": "Peer-reviewed NeurIPS 2025",
+      "primary_url": "https://papers.neurips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+      "fulltext_url": "https://arxiv.org/html/2506.10943v2",
+      "web_ref_ids": [
+        "turn2search4",
+        "turn40view1",
+        "turn46view2",
+        "turn43view4"
+      ],
+      "contribution": "Learns how to generate adaptation data and weight updates.",
+      "essential_limitation": "Small selected task sets and forgetting limit generalization.",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2025-09-18",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v2"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "T16",
+      "aliases": [
+        "T16"
+      ],
+      "title": "Next-Generation Agentic Reinforcement Learning Systems Enable Self-Evolving Agents",
+      "first_public_date": "2026-07-01",
+      "inspected_version_date": "2026-07-02",
+      "publication_date": null,
+      "evidence_status": "Position and systems architecture preprint; abstract inspected",
+      "primary_url": "https://arxiv.org/abs/2607.01120",
+      "fulltext_url": null,
+      "web_ref_ids": [
+        "turn4view4"
+      ],
+      "contribution": "Proposes trajectory protocols and an agent evolution control plane.",
+      "essential_limitation": "Architecture position; complete always-learning operation is unproven.",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-07-02",
+        "kind": "inspected_revision_or_article_release",
+        "label": null
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E04",
+      "aliases": [
+        "E04"
+      ],
+      "title": "LongMemEval-V2: Evaluating Long-Term Agent Memory Toward Experienced Colleagues",
+      "first_public_date": "2026-05-12",
+      "inspected_version_date": "2026-05-12",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint; marked work in progress",
+      "primary_url": "https://arxiv.org/abs/2605.12493",
+      "fulltext_url": "https://arxiv.org/html/2605.12493v1",
+      "web_ref_ids": [
+        "turn15view3"
+      ],
+      "contribution": "Tests recall, workflows and changing state from stored agent trajectories.",
+      "essential_limitation": "QA and fixed-reader evaluation do not establish live adaptation.",
+      "version_metadata_note": "2026-05-12 v1",
+      "annotation_word_count": 19,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-05-12",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E05",
+      "aliases": [
+        "E05"
+      ],
+      "title": "MEME: Multi-entity & Evolving Memory Evaluation",
+      "first_public_date": "2026-05-12",
+      "inspected_version_date": "2026-05-12",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2605.12477",
+      "fulltext_url": "https://arxiv.org/html/2605.12477v1",
+      "web_ref_ids": [
+        "turn15view2"
+      ],
+      "contribution": "Tests entity changes, deletion and dependency cascades.",
+      "essential_limitation": "Two synthetic graph domains limit breadth.",
+      "version_metadata_note": "2026-05-12 v1",
+      "annotation_word_count": 13,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-05-12",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E06",
+      "aliases": [
+        "E06"
+      ],
+      "title": "MINTEval: Evaluating Memory under Multi-Target Interference in Long-Horizon Agent Systems",
+      "first_public_date": "2026-05-18",
+      "inspected_version_date": "2026-05-19",
+      "inspected_version_label": "v2",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2605.18565",
+      "fulltext_url": "https://arxiv.org/html/2605.18565v2",
+      "web_ref_ids": [
+        "turn25view1"
+      ],
+      "contribution": "Tests multi-target aggregation and memory interference in long histories.",
+      "essential_limitation": "QA diagnostics are not complete online-action evaluation.",
+      "version_metadata_note": "2026-05-19 v2",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-05-19",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v2"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E08",
+      "aliases": [
+        "E08"
+      ],
+      "title": "FrontierMemory 1.0",
+      "first_public_date": "2026-10",
+      "inspected_version_date": "2026-10",
+      "publication_date": null,
+      "evidence_status": "Vendor-authored benchmark release",
+      "primary_url": "https://www.frontiermemory.com/blog/v1/",
+      "fulltext_url": "https://www.frontiermemory.com/blog/v1/",
+      "web_ref_ids": [
+        "turn25view0"
+      ],
+      "contribution": "Separates memory generation and execution on knowledge-work tasks.",
+      "essential_limitation": "Small vendor benchmark; headline costs omit dreaming.",
+      "version_metadata_note": "October 2026 release",
+      "date_note": "Release month established; day not stated.",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "month",
+      "inspected_version_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10",
+        "kind": "inspected_revision_or_article_release",
+        "label": null
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E09",
+      "aliases": [
+        "E09"
+      ],
+      "title": "MemForm: Benchmarking Memory Formation Poisoning in LLM Agents",
+      "first_public_date": "2026-10-10",
+      "inspected_version_date": "2026-10-10",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Empirical security preprint",
+      "primary_url": "https://arxiv.org/abs/2610.14431",
+      "fulltext_url": "https://arxiv.org/html/2610.14431v1",
+      "web_ref_ids": [
+        "turn15view4"
+      ],
+      "contribution": "Tests poisoning at memory-formation interfaces.",
+      "essential_limitation": "Synthetic, model-filtered cases do not support direct cross-model risk rankings.",
+      "version_metadata_note": "2026-10-10 v1",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-10",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E10",
+      "aliases": [
+        "E10"
+      ],
+      "title": "After the Attacker Leaves: Benchmarking Carryover Attacks on LLM Agents (CarryoverBench)",
+      "first_public_date": null,
+      "inspected_version_date": null,
+      "publication_date": "2026-10",
+      "publication_date_label": "EMNLP 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed EMNLP 2026",
+      "primary_url": "https://aclanthology.org/2026.emnlp-main.1996/",
+      "fulltext_url": null,
+      "web_ref_ids": [
+        "turn25view3"
+      ],
+      "contribution": "Measures attack planting and delayed memory-triggered effects.",
+      "essential_limitation": "Finite runtimes and conditional success rates limit deployment-risk estimates.",
+      "version_metadata_note": "EMNLP 2026",
+      "date_note": "Conference publication date is established; earliest public release is not established.",
+      "annotation_word_count": 16,
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10",
+        "kind": "conference_publication",
+        "label": "EMNLP 2026 proceedings publication month"
+      },
+      "first_public_recency": "unknown",
+      "inspected_revision_recency": "unknown",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E11",
+      "aliases": [
+        "E11"
+      ],
+      "title": "MemEvoBench: Benchmarking Safety Risks from Memory Misevolution in LLM Agents",
+      "first_public_date": "2026-04-17",
+      "inspected_version_date": "2026-05-21",
+      "inspected_version_label": "v2",
+      "publication_date": null,
+      "evidence_status": "Empirical security preprint",
+      "primary_url": "https://arxiv.org/abs/2604.15774",
+      "fulltext_url": null,
+      "web_ref_ids": [
+        "turn42view1"
+      ],
+      "contribution": "Tracks safety drift from adversarial memory and noisy feedback.",
+      "essential_limitation": "Adapted scenarios do not establish production safety guarantees.",
+      "version_metadata_note": "2026-05-21 v2",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-05-21",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v2"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E12",
+      "aliases": [
+        "E12"
+      ],
+      "title": "TAME: A Trustworthy Test-Time Evolution of Agent Memory with Systematic Benchmarking",
+      "first_public_date": null,
+      "inspected_version_date": null,
+      "publication_date": "2026-10",
+      "publication_date_label": "EMNLP 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed EMNLP 2026",
+      "primary_url": "https://aclanthology.org/2026.emnlp-main.2100/",
+      "fulltext_url": null,
+      "web_ref_ids": [
+        "turn25view4"
+      ],
+      "contribution": "Evaluates trustworthiness during memory evolution and feedback-based correction.",
+      "essential_limitation": "Model evaluators require independent calibration.",
+      "version_metadata_note": "EMNLP 2026",
+      "date_note": "Conference publication date is established; earliest public release is not established.",
+      "annotation_word_count": 13,
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10",
+        "kind": "conference_publication",
+        "label": "EMNLP 2026 proceedings publication month"
+      },
+      "first_public_recency": "unknown",
+      "inspected_revision_recency": "unknown",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E13",
+      "aliases": [
+        "E13"
+      ],
+      "title": "Benchmarking Agent Memory in Interdependent Multi-Session Agentic Tasks (MemoryArena)",
+      "first_public_date": "2026-02-18",
+      "inspected_version_date": "2026-02-18",
+      "inspected_version_label": "v1",
+      "publication_date": "2026-07",
+      "publication_date_label": "ICML 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed ICML 2026; original preprint inspected",
+      "primary_url": "https://arxiv.org/abs/2602.16313",
+      "fulltext_url": "https://arxiv.org/html/2602.16313v1",
+      "web_ref_ids": [
+        "turn22view1"
+      ],
+      "contribution": "Tests actions across interdependent multi-session tasks.",
+      "essential_limitation": "Designed dependencies and benchmark performance do not establish broad transfer.",
+      "version_metadata_note": "ICML July 2026 proceedings available",
+      "date_note": "Original full preprint inspected; later proceedings publication is separately dated.",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-07",
+        "kind": "conference_publication",
+        "label": "ICML 2026 proceedings publication month"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E14",
+      "aliases": [
+        "E14"
+      ],
+      "title": "MemoryBench: A Benchmark for Memory and Continual Learning in LLM Systems",
+      "first_public_date": "2025-10-20",
+      "inspected_version_date": "2026-06-03",
+      "inspected_version_label": "v7",
+      "publication_date": "2026-07",
+      "publication_date_label": "ICML 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed ICML 2026; updated paper and repository inspected",
+      "primary_url": "https://arxiv.org/abs/2510.17281",
+      "fulltext_url": "https://arxiv.org/html/2510.17281v7",
+      "web_ref_ids": [
+        "turn58view5"
+      ],
+      "contribution": "Evaluates learning from accumulated simulated user feedback.",
+      "essential_limitation": "Judge branch and feedback realism materially affect results.",
+      "version_metadata_note": "2026-06-03 v7; repository judge branch 2026-09-07",
+      "related_artifact_update": {
+        "date": "2026-09-07",
+        "kind": "Official repository judge branch announcement; not a paper revision"
+      },
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-07",
+        "kind": "conference_publication",
+        "label": "ICML 2026 proceedings publication month"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E15",
+      "aliases": [
+        "E15"
+      ],
+      "title": "Evaluating Memory in LLM Agents via Incremental Multi-Turn Interactions (MemoryAgentBench)",
+      "first_public_date": "2025-07-07",
+      "inspected_version_date": "2026-06-28",
+      "inspected_version_label": "v4",
+      "publication_date": null,
+      "evidence_status": "Peer-reviewed ICLR 2026; updated preprint inspected",
+      "primary_url": "https://arxiv.org/abs/2507.05257",
+      "fulltext_url": "https://arxiv.org/html/2507.05257v4",
+      "web_ref_ids": [
+        "turn58view4"
+      ],
+      "contribution": "Tests incremental retrieval, induction, understanding and selective forgetting.",
+      "essential_limitation": "Component tasks do not establish persistent production adaptation.",
+      "version_metadata_note": "2026-06-28 v4",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-06-28",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v4"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E16",
+      "aliases": [
+        "E16"
+      ],
+      "title": "Towards a Science of AI Agent Reliability",
+      "first_public_date": "2026-02-18",
+      "inspected_version_date": "2026-06-02",
+      "inspected_version_label": "v3",
+      "publication_date": "2026-07",
+      "publication_date_label": "ICML 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed ICML 2026",
+      "primary_url": "https://arxiv.org/abs/2602.16666",
+      "fulltext_url": "https://arxiv.org/html/2602.16666v3",
+      "web_ref_ids": [
+        "turn42view0"
+      ],
+      "contribution": "Measures consistency, robustness, predictability and safety beyond average success.",
+      "essential_limitation": "Not specifically a memory-learning benchmark.",
+      "version_metadata_note": "2026-06-02 v3; ICML July 2026",
+      "annotation_word_count": 14,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-07",
+        "kind": "conference_publication",
+        "label": "ICML 2026 proceedings publication month"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E17",
+      "aliases": [
+        "E17"
+      ],
+      "title": "SWE-Bench Pro Verified: A Reliable Benchmark for Software Engineering Agents",
+      "first_public_date": "2026-09-08",
+      "inspected_version_date": "2026-10-09",
+      "inspected_version_label": "v3",
+      "publication_date": null,
+      "evidence_status": "Empirical preprint",
+      "primary_url": "https://arxiv.org/abs/2609.08149",
+      "fulltext_url": null,
+      "web_ref_ids": [
+        "turn36view1"
+      ],
+      "contribution": "Audits coding-task leakage and introduces corrected verification.",
+      "essential_limitation": "Benchmark remediation does not eliminate all leakage channels.",
+      "version_metadata_note": "2026-10-09 v3",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-09",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v3"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E18",
+      "aliases": [
+        "E18"
+      ],
+      "title": "Separating signal from noise in coding evaluations",
+      "first_public_date": "2026-07-08",
+      "inspected_version_date": "2026-07-08",
+      "publication_date": null,
+      "evidence_status": "Primary lab research audit",
+      "primary_url": "https://openai.com/index/separating-signal-from-noise-coding-evaluations/",
+      "fulltext_url": "https://openai.com/index/separating-signal-from-noise-coding-evaluations/",
+      "web_ref_ids": [
+        "turn36view2"
+      ],
+      "contribution": "Audits coding benchmark specifications and test quality.",
+      "essential_limitation": "Lab-specific defect estimates are not universal rates.",
+      "version_metadata_note": "2026-07-08",
+      "annotation_word_count": 14,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-07-08",
+        "kind": "inspected_revision_or_article_release",
+        "label": null
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E19",
+      "aliases": [
+        "E19"
+      ],
+      "title": "LifelongAgentBench: Evaluating LLM Agents as Lifelong Learners",
+      "first_public_date": "2025-05-17",
+      "inspected_version_date": "2025-05-30",
+      "inspected_version_label": "v3",
+      "publication_date": null,
+      "evidence_status": "Older foundational benchmark",
+      "primary_url": "https://arxiv.org/abs/2505.11942",
+      "fulltext_url": null,
+      "web_ref_ids": [
+        "turn36view0"
+      ],
+      "contribution": "Provides verifiable, skill-dependent tasks across sequential agent workloads.",
+      "essential_limitation": "Older benchmark lineage; task order affects transfer.",
+      "version_metadata_note": "2025-05-30 v3",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2025-05-30",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v3"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E20",
+      "aliases": [
+        "E20"
+      ],
+      "title": "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory",
+      "first_public_date": "2024-10-14",
+      "inspected_version_date": "2025-03-04",
+      "inspected_version_label": "v2",
+      "publication_date": null,
+      "evidence_status": "Peer-reviewed ICLR 2025; older foundational benchmark",
+      "primary_url": "https://arxiv.org/abs/2410.10813",
+      "fulltext_url": null,
+      "web_ref_ids": [
+        "turn36academia9"
+      ],
+      "contribution": "Tests conversational recall, temporal updates and abstention.",
+      "essential_limitation": "Recall alone cannot establish procedural learning or improved actions.",
+      "version_metadata_note": "Original 2024-10-14; latest arXiv revision verified by root: 2025-03-04 v2.",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2025-03-04",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v2"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "older",
+      "latest_version_or_publication_recency": "older",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E21",
+      "aliases": [
+        "E21"
+      ],
+      "title": "AMA-Bench: Evaluating Long-Horizon Memory for Agentic Applications",
+      "first_public_date": "2026-02",
+      "inspected_version_date": null,
+      "publication_date": "2026-07",
+      "publication_date_label": "ICML 2026 proceedings publication month",
+      "evidence_status": "Peer-reviewed ICML 2026; primary abstract inspected",
+      "primary_url": "https://proceedings.mlr.press/v306/zhao26bs.html",
+      "fulltext_url": null,
+      "web_ref_ids": [
+        "turn9search2"
+      ],
+      "contribution": "Evaluates memory over real and synthetic agent trajectories.",
+      "essential_limitation": "Primarily QA; only the primary abstract was inspected.",
+      "version_metadata_note": "ICML July 2026 proceedings",
+      "date_note": "Month-only preprint lineage; exact first-public day not established.",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "month",
+      "publication_date_precision": "month",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-07",
+        "kind": "conference_publication",
+        "label": "ICML 2026 proceedings publication month"
+      },
+      "first_public_recency": "older",
+      "inspected_revision_recency": "unknown",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "E22",
+      "aliases": [
+        "E22"
+      ],
+      "title": "Sierra Research tau2-bench official repository",
+      "first_public_date": null,
+      "inspected_version_date": null,
+      "publication_date": null,
+      "evidence_status": "Official benchmark repository and documentation",
+      "primary_url": "https://github.com/sierra-research/tau2-bench",
+      "fulltext_url": "https://github.com/sierra-research/tau2-bench",
+      "web_ref_ids": [
+        "turn36view3"
+      ],
+      "contribution": "Provides interactive tool-agent-user environments and outcome checks.",
+      "essential_limitation": "Pin repository version; learning requires a controlled experience protocol.",
+      "version_metadata_note": "Living repository accessed 2026-11-03",
+      "date_note": "2025 describes original tau2 lineage, not a verified first release of the inspected repository. Access date is not a revision date.",
+      "lineage_year": "2025",
+      "annotation_word_count": 16,
+      "latest_dated_version_or_publication_in_review": null,
+      "first_public_recency": "unknown",
+      "inspected_revision_recency": "unknown",
+      "latest_version_or_publication_recency": "unknown",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "R01",
+      "aliases": [
+        "R01"
+      ],
+      "title": "SkillOpt: Executive Strategy for Self-Evolving Agent Skills",
+      "first_public_date": "2026-05-22",
+      "inspected_version_date": "2026-05-22",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint v1; official Microsoft Research implementation",
+      "primary_url": "https://arxiv.org/abs/2605.23904",
+      "fulltext_url": "https://arxiv.org/html/2605.23904v1",
+      "web_ref_ids": [
+        "turn51view0",
+        "turn52view1",
+        "turn53view2"
+      ],
+      "contribution": "Optimizes skill text through scored rollouts, bounded edits and validation.",
+      "essential_limitation": "Teacher costs and selection overfitting remain material.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-05-22",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "R02",
+      "aliases": [
+        "R02"
+      ],
+      "title": "Skill∞: Recursive Self-Improvement for Agent Skill Optimization",
+      "first_public_date": "2026-10-26",
+      "inspected_version_date": "2026-10-26",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint v1",
+      "primary_url": "https://arxiv.org/abs/2610.35434",
+      "fulltext_url": "https://arxiv.org/html/2610.35434v1",
+      "web_ref_ids": [
+        "turn51view1",
+        "turn52view3",
+        "turn53view0",
+        "turn53view1"
+      ],
+      "contribution": "Recursively optimizes an editable skill optimizer.",
+      "essential_limitation": "Expensive task-specific optimization does not establish unbounded transferable improvement.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 15,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-26",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "R03",
+      "aliases": [
+        "R03"
+      ],
+      "title": "Toward Knowledge-Centric AI: Discovering, Internalizing, and Using Explicit Knowledge Across Agents and Generations",
+      "first_public_date": "2026-11-02",
+      "inspected_version_date": "2026-11-02",
+      "publication_date": null,
+      "evidence_status": "Position paper and research agenda preprint",
+      "primary_url": "https://arxiv.org/abs/2611.03157",
+      "fulltext_url": "https://arxiv.org/abs/2611.03157",
+      "web_ref_ids": [
+        "turn51view2"
+      ],
+      "contribution": "Proposes explicit knowledge shared across agents and generations.",
+      "essential_limitation": "Research agenda, not validated universal transfer.",
+      "evidence_type": "conceptual proposal",
+      "annotation_word_count": 14,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-11-02",
+        "kind": "inspected_revision_or_article_release",
+        "label": null
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "R04",
+      "aliases": [
+        "R04"
+      ],
+      "title": "VeriCUA: Verification as Agentic Exploration for Computer-Using Agents",
+      "first_public_date": "2026-10-29",
+      "inspected_version_date": "2026-10-29",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint v1",
+      "primary_url": "https://arxiv.org/abs/2610.40578",
+      "fulltext_url": "https://arxiv.org/html/2610.40578v1",
+      "web_ref_ids": [
+        "turn51view3",
+        "turn52view5"
+      ],
+      "contribution": "Verifies GUI outcomes through additional exploration and state evidence.",
+      "essential_limitation": "Abstention, label quality and verification costs constrain interpretation.",
+      "evidence_type": "author-reported empirical results",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-10-29",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "R05",
+      "aliases": [
+        "R05"
+      ],
+      "title": "Continual Learning Bench: Evaluating Frontier AI Systems in Real-World Stateful Environments",
+      "first_public_date": "2026-06-04",
+      "inspected_version_date": "2026-06-04",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint v1",
+      "primary_url": "https://arxiv.org/abs/2606.05661",
+      "fulltext_url": "https://arxiv.org/html/2606.05661v1",
+      "web_ref_ids": [
+        "turn57view2"
+      ],
+      "contribution": "Measures sequential learning in stateful environments with shared latent structure.",
+      "essential_limitation": "Architecture and budget findings remain benchmark-specific.",
+      "evidence_type": "benchmark and author-reported comparisons",
+      "annotation_word_count": 16,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-06-04",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    },
+    {
+      "id": "R06",
+      "aliases": [
+        "R06"
+      ],
+      "title": "From Interaction Traces to Persistent Skills: Online Evolution for Computer-Use Agents",
+      "first_public_date": "2026-09-04",
+      "inspected_version_date": "2026-09-04",
+      "inspected_version_label": "v1",
+      "publication_date": null,
+      "evidence_status": "Preprint v1",
+      "primary_url": "https://arxiv.org/abs/2609.04869",
+      "fulltext_url": "https://arxiv.org/html/2609.04869v1",
+      "web_ref_ids": [
+        "turn28view2"
+      ],
+      "contribution": "Evolves versioned procedural skills from computer-use trajectories.",
+      "essential_limitation": "Repeated-task gains and revision counts do not establish novel-task generalization.",
+      "evidence_type": "author-reported longitudinal experiment",
+      "annotation_word_count": 17,
+      "first_public_date_precision": "day",
+      "inspected_version_date_precision": "day",
+      "latest_dated_version_or_publication_in_review": {
+        "date": "2026-09-04",
+        "kind": "inspected_revision_or_article_release",
+        "label": "v1"
+      },
+      "first_public_recency": "since_cutoff",
+      "inspected_revision_recency": "since_cutoff",
+      "latest_version_or_publication_recency": "since_cutoff",
+      "accessed_date": "2026-11-03"
+    }
+  ]
+}
