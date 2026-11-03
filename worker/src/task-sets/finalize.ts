@@ -58,7 +58,7 @@ async function* resultRows(
     await authorize(deps, claim.set, actor)
     const page = await deps.prisma.taskSetItem.findMany({
       where: { taskSetId: claim.set.id, sequence: { gt: after } }, orderBy: { sequence: 'asc' }, take: 200,
-      select: { id: true, sequence: true, input: true, result: true, status: true,
+      select: { id: true, sequence: true, input: true, result: true, status: true, sourceLocator: true,
         disclosure: true, resultDisclosure: true },
     })
     if (!page.length) return
@@ -77,7 +77,8 @@ async function* resultRows(
     all.add(disclosure)
     for (const row of page) {
       after = row.sequence
-      yield { id: row.id, sequence: row.sequence, input: row.input, result: row.result, disclosure }
+      yield { id: row.id, sequence: row.sequence, input: row.input, result: row.result, disclosure,
+        sourceLocator: row.sourceLocator, status: row.status }
     }
   }
 }
@@ -112,6 +113,17 @@ export const finalizeTaskSet = async (deps: Deps, id: string): Promise<void> => 
       const saved = await finalizeTaskSetArtifact({
         prisma: deps.prisma, fileService: deps.fileService, provider: createNativeKnowledgeProvider(deps.prisma),
         authorizeDestination,
+        openOriginalWorkbook: async () => {
+          await authorize(deps, set, actor)
+          const source = TaskSetSourceSchema.parse(set.source)
+          const resolved = await authorizeTaskSetSource(deps.prisma, actor, source, {
+            processingAgentId: set.executionAgentId,
+          })
+          if (resolved.attachmentId !== set.sourceAttachmentId) throw new TaskSetBlocked('source_revision_changed')
+          const opened = await deps.fileService.openStream(resolved.attachmentId, set.organizationId)
+          if (!opened) throw new TaskSetBlocked('source_unavailable')
+          return { source, stream: opened.stream, disclosure: resolved.disclosure }
+        },
         recordReceipt: (receipt) => updateTaskSetFinalization(deps.prisma, claim, { receipt }),
       }, {
         organizationId: set.organizationId, operationKey: `task-set:${set.id}`, title: set.name, output,

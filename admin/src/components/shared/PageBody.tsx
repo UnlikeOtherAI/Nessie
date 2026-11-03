@@ -45,11 +45,11 @@ export const PageBody = ({ children, className }: PageBodyProps) => {
 }
 
 /** Closing row outside the owning surface's content scroller. */
-export const PageFooter = ({ children }: { children: ReactNode }) => {
+export const PageFooter = ({ children, className = '' }: { children: ReactNode; className?: string }) => {
   const { pathname } = useLocation()
   const isAdminOwnedRoute = useAdminContentFrame().owns(pathname)
   return (
-    <div className={`admin-page-footer shrink-0 ${isAdminOwnedRoute ? 'admin-content-page-footer px-0' : 'px-[var(--page-gutter)]'}`}>
+    <div className={`admin-page-footer shrink-0 ${isAdminOwnedRoute ? 'admin-content-page-footer px-0' : 'px-[var(--page-gutter)]'} ${className}`}>
       {isAdminOwnedRoute
         ? <div className="admin-content-page-stack">{children}</div>
         : children}

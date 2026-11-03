@@ -17,6 +17,7 @@ import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
 import { isArchiveFilename, isMarkdownFilename, isSpreadsheetSourceFilename, previewKindForFilename } from '../../shared/file-icons'
 import { KnowledgePane } from './KnowledgePane'
+import { useWorkbookFilePreview } from './WorkbookFilePreview'
 import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
 import { ArchiveContentsDialog } from './ArchiveContentsDialog'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
@@ -71,13 +72,18 @@ export const FileNodeViewer = ({
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const version = page.latestVersion
+  const workbookFile = /\.xlsx$/i.test(page.title) && !version?.sourceContentHash
+  const workbookPreview = useWorkbookFilePreview(workbookFile ? page.id : undefined,
+    workbookFile ? version?.id : undefined, { page, canWrite })
   const titlePreviewKind = previewKindForFilename(page.title)
   // A verified canonical projection is authoritative even after the display
   // title is renamed to another extension (or has no extension).
   const previewKind = version?.sourceContentHash ? 'text' : titlePreviewKind
   const documentKind = classifyUpload(page.title, 'application/octet-stream')
-  const documentPreview = !version?.sourceContentHash && (documentKind === 'docx' || documentKind === 'document'
-    || previewKind === null && !isArchiveFilename(page.title))
+  // An original workbook has its own sheet preview; the readable-text pager is for everything else.
+  const documentPreview = !workbookFile && !version?.sourceContentHash
+    && (documentKind === 'docx' || documentKind === 'document'
+      || previewKind === null && !isArchiveFilename(page.title))
   const readableFile = useDocumentContentController(page.id, version?.id, documentPreview)
   // A `.md` file node is a document that happens to be stored as a file — a
   // streamed document saves exactly this way — so it renders as markdown
@@ -199,7 +205,16 @@ export const FileNodeViewer = ({
           title: t('editTextFile'),
         } satisfies PageHeaderAction]
       : []),
-    ...(version && taskSetSourceFormat(page.title)
+    ...(version && workbookFile
+      ? [{
+          icon: 'spreadsheet',
+          id: 'process-workbook',
+          label: t('workbook.process'),
+          onSelect: () => navigate(taskSetCreatePath({ pageId: page.id, versionId: version.id, format: 'xlsx' })),
+          priority: 90,
+        } satisfies PageHeaderAction]
+      : []),
+    ...(version && !workbookFile && taskSetSourceFormat(page.title)
       ? [{
           compact: true,
           icon: 'ellipsis',
@@ -230,10 +245,11 @@ export const FileNodeViewer = ({
 
   return (
     <KnowledgePane
-      footer={documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
       hideNavigation={hideNavigation}
+      footer={workbookFile ? workbookPreview.footer
+        : documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}
       onBack={onBack}
       screen={screen}
       title={page.title}
@@ -248,7 +264,7 @@ export const FileNodeViewer = ({
             <PdfPreview title={page.title} url={previewUrl} />
           </div>
         ) : (
-        <div className="mx-auto my-8 w-full max-w-4xl px-4">
+        <div className={`mx-auto my-8 w-full px-4 ${workbookFile ? '' : 'max-w-4xl'}`}>
         {version ? (
           <p className="mb-4 text-xs text-[color:var(--tx3)]">{t('versionNumber', { number: version.versionNumber })}</p>
         ) : null}
@@ -256,7 +272,7 @@ export const FileNodeViewer = ({
         <div className="mt-6">
           {!version?.attachmentId ? (
             <EmptyState>{t('fileNoContent')}</EmptyState>
-          ) : documentPreview ? (
+          ) : workbookFile ? workbookPreview.body : documentPreview ? (
             <ReadableFilePreview controller={readableFile} fallback={unavailablePreview} />
           ) : previewKind === 'image' && previewUrl ? (
             <img

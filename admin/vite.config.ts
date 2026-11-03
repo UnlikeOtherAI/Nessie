@@ -86,7 +86,28 @@ export default defineConfig(({ command, mode }) => {
         ),
       },
     } : {}),
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), ...(includeAttachmentViewerFixture ? [{
+    name: 'attachment-workbook-download-fixture',
+    configureServer(server: import('vite').ViteDevServer) {
+      server.middlewares.use((request, response, next) => {
+        const path = '/api/knowledge-base/pages/10000000-0000-4000-8000-000000000020'
+          + '/versions/10000000-0000-4000-8000-000000000022/workbook-progress/download'
+        if (request.method !== 'GET' || request.url?.split('?')[0] !== path
+          || request.headers.authorization !== 'Bearer attachment-viewer-fixture') return next()
+        const referer = new URL(request.headers.referer ?? '/', 'http://fixture.invalid')
+        const scene = referer.searchParams.get('scene')
+        if (!referer.pathname.endsWith('/e2e/attachment-viewer/index.html')
+          || !['download-pending', 'download-error'].includes(scene ?? '')) return next()
+        const timer = setTimeout(() => {
+          response.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+          response.end(JSON.stringify({ error: {
+            code: 'FIXTURE_DOWNLOAD_REFUSED', message: 'Fixture download refusal',
+          } }))
+        }, scene === 'download-pending' ? 10_000 : 0)
+        response.once('close', () => clearTimeout(timer))
+      })
+    },
+  }] : [])],
   build: { assetsDir: 'admin-assets' },
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),

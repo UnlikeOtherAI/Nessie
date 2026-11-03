@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import type { TaskSetOutput } from '@nessie/schemas'
+import type { TaskSetOutput, TaskSetSource } from '@nessie/schemas'
 import { FormField } from '../../shared/FormField'
 import { Select, Textarea } from '../../shared/FormControls'
-import { TaskSetDocumentPicker } from './TaskSetDocumentPicker'
+import { KnowledgeDocumentPicker } from '../knowledge/KnowledgeDocumentPicker'
+import { SwitchRow } from '../../shared/SwitchRow'
 
-export const TaskSetOutputFields = ({ value, onChange, columnsText, onColumnsTextChange }: {
+export const TaskSetOutputFields = ({ value, source, onChange, columnsText, onColumnsTextChange }: {
   columnsText: string
   onColumnsTextChange: (text: string) => void
+  source?: TaskSetSource | null
   value: TaskSetOutput
   onChange: (output: TaskSetOutput) => void
 }) => {
@@ -25,7 +27,7 @@ export const TaskSetOutputFields = ({ value, onChange, columnsText, onColumnsTex
         <option value="spreadsheet">{t('output.spreadsheet')}</option>
       </Select>
     </FormField>
-    {value.kind !== 'journal' ? <TaskSetDocumentPicker label={t('output.folder')} mode="folder"
+    {value.kind !== 'journal' ? <KnowledgeDocumentPicker label={t('output.folder')} mode="folder"
       onSelect={({ spaceId, page }) => onChange({ ...value, spaceId, parentId: page?.id })}
       selectedId={value.parentId} selectedSpaceId={value.spaceId} /> : null}
     {value.kind === 'documents' ? <FormField label={t('output.format')}>
@@ -35,6 +37,10 @@ export const TaskSetOutputFields = ({ value, onChange, columnsText, onColumnsTex
         <option value="jsonl">{t('output.jsonl')}</option>
       </Select>
     </FormField> : null}
+    {value.kind === 'spreadsheet' ? <SwitchRow checked={Boolean(value.appendToSource)}
+      description={t('output.originalHelp')}
+      disabled={!value.appendToSource && !(source?.format === 'xlsx' && source.selection.sheet && source.selection.headerRow)}
+      label={t('output.originalColumns')} onChange={appendToSource => onChange({ ...value, appendToSource })} /> : null}
     {value.kind === 'spreadsheet' ? <FormField help={t('output.columnsHelp')}
       label={t('output.resultColumns')}>
       <Textarea onChange={(event) => onColumnsTextChange(event.target.value)}

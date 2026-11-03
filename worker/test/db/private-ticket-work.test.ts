@@ -235,7 +235,12 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const viewer = await resolveDisclosureViewer(prisma, s.organizationId, s.editorId, { teamId: s.teamId })
   const kickoffBasis = basis.map(row => ({ scopeId: row.scopeId, scopeType: row.scopeType }))
   assert.equal(viewerSatisfiesBasis(kickoffBasis, viewer), false)
-  assert.equal(await canUserReadRunDerivedRecord(prisma, { organizationId: s.organizationId,
-    runId: auto.id, userId: s.editorId, uoaIdentity: undefined }), false)
+  const derivedReadable = () => canUserReadRunDerivedRecord(prisma, { organizationId: s.organizationId,
+    runId: auto.id, userId: s.editorId, uoaIdentity: undefined })
+  // A public project's content stays readable to its team without joining,
+  // so only a protected project makes the removed membership the read boundary.
+  assert.equal(await derivedReadable(), true, 'public project content does not require membership')
+  await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'protected' } })
+  assert.equal(await derivedReadable(), false, 'a removed member cannot read protected project content')
 
 })
