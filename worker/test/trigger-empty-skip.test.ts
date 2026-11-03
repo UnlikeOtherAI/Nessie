@@ -210,8 +210,10 @@ const makeSweepPrisma = (opts: {
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
       if (query.strings?.join('').includes('SELECT r.authorization_origin')) {
         return [{ authorization_origin: authorizationOrigin, external_org_id: null,
-          organization_id: ORGANIZATION_ID }]
+          organization_id: ORGANIZATION_ID, team_id: null, project_id: null,
+          agent_id: AGENT_ID, thread_id: THREAD_ID }]
       }
+      if (query.strings?.join('').includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
       const healthReason = query.values?.find((value) =>
         value === 'agent_channel_access_lost' || value === 'channel_access_lost')
       if (typeof healthReason === 'string') calls.healthReasons.push(healthReason)

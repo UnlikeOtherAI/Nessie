@@ -108,7 +108,13 @@ export const resolveAgentReadEntitlements = async (
   return decision.status === 'allowed' ? decision.entitlements : { kind: 'denied' }
 }
 
-const originalAgentReadEntitlements = async (
+/**
+ * The request actor's own live entitlements, consumed from its original
+ * admitted authority. A UOA read rebuilt from the session's identity fields
+ * loses the app's private assurance resolver and always reads as an outage, so
+ * every surface deciding for the person asking takes its answer from here.
+ */
+export const resolveOriginalActorEntitlements = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
 ): Promise<LiveEntitlements> => {
@@ -144,7 +150,7 @@ export const isAgentAccessibleToActor = async (
 ): Promise<boolean> => {
   const teamId = actorContext.tenant.teamId ?? null
   if (!teamId) return false
-  const entitlements = verifiedEntitlements ?? await originalAgentReadEntitlements(prisma, actorContext)
+  const entitlements = verifiedEntitlements ?? await resolveOriginalActorEntitlements(prisma, actorContext)
   if (
     entitlements.kind === 'denied'
     || entitlements.organizationId !== actorContext.tenant.organizationId

@@ -140,6 +140,7 @@ export const registerPeopleRoutes = (
       ? await memberships.membershipsBySubject({
           externalOrgId,
           identity,
+          rosterDeps,
           teams: await (async () => {
             const names = new Map((await listTeamsForOrganization(prisma, {
               organizationId, selectedTeamId: selectedTeamIdOf(actorContext.tenant),

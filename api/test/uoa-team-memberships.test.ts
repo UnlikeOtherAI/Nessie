@@ -44,6 +44,7 @@ test('each person carries every team they are in, with their role there', async 
   const memberships = await directory.membershipsBySubject({
     externalOrgId: 'org_acme',
     identity,
+    rosterDeps: {},
     teams: [SALES, DESIGN],
   })
   assert.deepEqual(memberships.get('usr_ada'), [{ id: DESIGN.id, name: 'Design', role: 'admin' }])
@@ -64,8 +65,26 @@ test('a team the asker may not read adds nothing and fails nothing', async () =>
     },
   })
 
-  const memberships = await directory.membershipsBySubject({ externalOrgId: 'org_acme', identity, teams: [DESIGN, SALES] })
+  const memberships = await directory.membershipsBySubject({
+    externalOrgId: 'org_acme', identity, rosterDeps: {}, teams: [DESIGN, SALES],
+  })
   assert.deepEqual(memberships.get('usr_grace'), [{ id: DESIGN.id, name: 'Design', role: 'member' }])
+})
+
+test('every team read asserts with the asking route’s relay dependencies', async () => {
+  // The route's dependencies carry its assurance resolver; a directory that
+  // asserted with defaults of its own failed every proof-bearing session.
+  const rosterDeps = { assuranceResolver: async () => 'assurance-ref' }
+  const seen: unknown[] = []
+  const directory = createUoaTeamMembershipDirectory({
+    loadPage: async (input) => {
+      seen.push(input.rosterDeps)
+      return page(rosters[input.externalTeamId] ?? [])
+    },
+  })
+
+  await directory.membershipsBySubject({ externalOrgId: 'org_acme', identity, rosterDeps, teams: [DESIGN, SALES] })
+  assert.deepEqual(seen, [rosterDeps, rosterDeps])
 })
 
 test('an outage is an error, never a shorter list of teams', async () => {
@@ -77,7 +96,7 @@ test('an outage is an error, never a shorter list of teams', async () => {
   })
 
   await assert.rejects(
-    directory.membershipsBySubject({ externalOrgId: 'org_acme', identity, teams: [DESIGN, SALES] }),
+    directory.membershipsBySubject({ externalOrgId: 'org_acme', identity, rosterDeps: {}, teams: [DESIGN, SALES] }),
     UoaRosterUnavailableError,
   )
 })
@@ -88,7 +107,7 @@ test('every page of a team is read, and an incomplete cursor fails', async () =>
       ? page([{ teamRole: 'member', uoaSub: 'usr_second_page' }])
       : page([{ teamRole: 'member', uoaSub: 'usr_first_page' }], 'next')),
   })
-  const memberships = await directory.membershipsBySubject({ externalOrgId: 'org_acme', identity, teams: [DESIGN] })
+  const memberships = await directory.membershipsBySubject({ externalOrgId: 'org_acme', identity, rosterDeps: {}, teams: [DESIGN] })
   assert.ok(memberships.has('usr_first_page'))
   assert.ok(memberships.has('usr_second_page'))
 
@@ -96,7 +115,7 @@ test('every page of a team is read, and an incomplete cursor fails', async () =>
     loadPage: async () => ({ ...page([]), meta: { hasMore: true, nextCursor: null, prevCursor: null } }),
   })
   await assert.rejects(
-    broken.membershipsBySubject({ externalOrgId: 'org_acme', identity, teams: [DESIGN] }),
+    broken.membershipsBySubject({ externalOrgId: 'org_acme', identity, rosterDeps: {}, teams: [DESIGN] }),
     /incomplete page cursor/,
   )
 })
@@ -112,7 +131,7 @@ test('the answer is held for the asker, and a roster write or a new epoch reads 
     now: () => clock,
     ttlMs: 50,
   })
-  const input = { externalOrgId: 'org_acme', identity, teams: [DESIGN] }
+  const input = { externalOrgId: 'org_acme', identity, rosterDeps: {}, teams: [DESIGN] }
 
   await directory.membershipsBySubject(input)
   await directory.membershipsBySubject(input)
@@ -137,7 +156,7 @@ test('a caller cannot change what the next caller is served', async () => {
   const directory = createUoaTeamMembershipDirectory({
     loadPage: async (input) => page(rosters[input.externalTeamId] ?? []),
   })
-  const input = { externalOrgId: 'org_acme', identity, teams: [DESIGN] }
+  const input = { externalOrgId: 'org_acme', identity, rosterDeps: {}, teams: [DESIGN] }
   const first = await directory.membershipsBySubject(input)
   first.get('usr_ada')?.push({ id: 'forged', name: 'Forged' })
   first.delete('usr_grace')
