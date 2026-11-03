@@ -277,6 +277,7 @@ export const FOLDER_SYNC_CONSOLE_REFUSALS = [
   'root_not_writable',
   'root_overlaps_workspace_folder',
   'root_inside_state_directory',
+  'root_inside_other_sync',
   'not_private',
   'conflict_not_found',
   'held_deletes_changed',

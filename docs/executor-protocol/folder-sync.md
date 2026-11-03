@@ -125,10 +125,17 @@ The daemon verifies the SHA-256 against the `SyncPage` head before installing.
 - `POST …/pages/:pageId/archive`: `{ operationKey, pageId, baseRevision,
   descendantCount, heldDeleteBatchId }`. Archives the subtree without purging
   its bytes and answers `{ archivedPageIds }`. `heldDeleteBatchId` is set when
-  a person released this delete from a held batch.
+  a person released this delete from a held batch. `descendantCount` is
+  required: an archive that would take a live page the mirror does not show
+  (restricted, agent-private, excluded as sensitive, undisclosed) is refused
+  with `EXECUTOR_FOLDER_SYNC_READ_ONLY`, and the rest are counted against it
+  under the tree lock.
+- A move or an archive of a page that is read-only on the computer (a
+  spreadsheet, a lossy document, a published-only page) is refused with
+  `EXECUTOR_FOLDER_SYNC_READ_ONLY`, as its content write is.
 
-`operationKey` and `descendantCount` are optional in the schema only so
-earlier bodies parse; the server refuses a write without an operation key.
+`operationKey` is optional in the schema only so earlier bodies parse; the
+server refuses a write without one.
 
 ### Uploads
 

@@ -117,6 +117,12 @@ export type ArchivePageInTransactionOptions = Omit<ArchivePageOptions, 'purgeFil
    * transaction archives nothing.
    */
   expectedDescendantCount?: number
+  /**
+   * Called under the tree lock with the live pages this archive would take,
+   * the root among them; throwing refuses the archive. Folder sync passes its
+   * mirror's view, so an archive never takes a page the computer never showed.
+   */
+  admitLivePages?: (pageIds: readonly string[]) => Promise<void>
 }
 
 /**
@@ -159,13 +165,18 @@ const archiveLockedSubtree = async (
   await lockKnowledgeTreeMoves(tx, root.spaceId)
   // Read again under the tree lock: a page moved in since the plan goes too.
   const pageIds = await archivablePageIds(tx, organizationId, pageId)
-  if (options.expectedDescendantCount !== undefined) {
-    // Live descendants only: a child archived earlier is in the subtree walk
-    // but in no caller's plan, and this archive leaves it as it is.
-    const live = await tx.knowledgePage.count({
-      where: { id: { in: pageIds.filter((id) => id !== pageId) }, status: { not: 'archived' } },
-    })
-    if (live !== options.expectedDescendantCount) throw new KnowledgeArchiveSubtreeChangedError(live)
+  if (options.expectedDescendantCount !== undefined || options.admitLivePages) {
+    // Live pages only: a child archived earlier is in the subtree walk but in
+    // no caller's plan, and this archive leaves it as it is.
+    const live = (await tx.knowledgePage.findMany({
+      where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
+      select: { id: true },
+    })).map((row) => row.id)
+    await options.admitLivePages?.(live)
+    const descendants = live.filter((id) => id !== pageId).length
+    if (options.expectedDescendantCount !== undefined && descendants !== options.expectedDescendantCount) {
+      throw new KnowledgeArchiveSubtreeChangedError(descendants)
+    }
   }
   const archived = await tx.knowledgePage.updateMany({
     where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },

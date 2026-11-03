@@ -9,8 +9,9 @@ import { installSyncHost, syncCases, syncIds, syncState, syncTrash } from './syn
 
 const LOCALES = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
 const REFUSALS = ['root_not_absolute', 'root_missing', 'root_not_a_directory', 'root_is_link', 'root_not_writable',
-  'root_overlaps_workspace_folder', 'root_inside_state_directory', 'not_private', 'conflict_not_found', 'held_deletes_changed']
-const FOLDER_REFUSALS = REFUSALS.slice(0, 8)
+  'root_overlaps_workspace_folder', 'root_inside_state_directory', 'root_inside_other_sync', 'not_private',
+  'conflict_not_found', 'held_deletes_changed']
+const FOLDER_REFUSALS = REFUSALS.slice(0, 9)
 
 // Tall enough that a screenshot shows the whole tab, which scrolls inside the window.
 const openConsole = async (browser, ui, files, { host, locale, width, fixture }) => {
