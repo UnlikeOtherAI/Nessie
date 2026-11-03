@@ -224,7 +224,8 @@ databaseTest('an ask service opens one approval, carded in the request thread an
   await withServices(async (fixture) => {
     const { prisma } = fixture
     const assistant = await prisma.agent.create({ data: { name: 'Assistant', organizationId: fixture.organizationId,
-      agentKind: 'personal_assistant', ownerUserId: fixture.memberId, visibility: 'team' }, select: { id: true } })
+      agentKind: 'personal_assistant', systemManaged: true, surfacePolicy: 'dm_only',
+      delegationMode: 'act_as_requesting_user' }, select: { id: true } })
     const service = await addService(fixture, { name: 'Book a table', approval: 'ask' })
     const { conversationId } = await openConversation(fixture, 'こんにちは、金曜日の19時半に4人で予約できますか？')
     const token = await readToken(fixture, conversationId)
