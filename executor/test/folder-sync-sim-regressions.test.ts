@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  NOW, deleteRemote, effects, moveLocalItem, ofType, page, reasons, run, syncedWorld, updateRemote,
+  NOW, deleteRemote, editLocal, effects, moveLocalItem, ofType, page, pageId, reasons, run, syncedWorld, updateRemote,
 } from './folder-sync-fixtures.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 
@@ -31,6 +31,18 @@ test('renamed on both sides to the same name — the entry takes the new place, 
   assert.deepEqual(effects(plan), ['adopt'])
   assert.deepEqual(reasons(plan), [])
   assert.equal(ofType(plan, 'adopt')[0]!.relPath, 'Space/Plan.md')
+})
+
+test('seed 2566: a file edited and then carried along by its folder\'s rename keeps its page', () => {
+  for (const to of ['Space/DOCS', 'Space/Papers']) {
+    const world = syncedWorld([{ n: 1, title: 'docs', kind: 'folder' }, { n: 2, title: 'Plan', parent: 1 }])
+    editLocal(world, 'Space/docs/Plan.md', 'edited before the rename')
+    moveLocalItem(world, 'Space/docs', to)
+    const plan = run(world)
+    assert.deepEqual(effects(plan), ['moveRemote', 'upload'], to)
+    const [upload] = ofType(plan, 'upload')
+    assert.deepEqual([upload!.pageId, upload!.relPath], [pageId(2), `${to}/Plan.md`])
+  }
 })
 
 test('seed 1063: a new page waits while its parent folder cannot land, rather than make the directory for another entry', () => {
