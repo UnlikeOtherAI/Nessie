@@ -28,6 +28,7 @@ runDatabaseTest('physical channel projects reach paid headers and usage without 
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
   const scope = await seedScope(prisma, 'billing-project-routing')
+  await prisma.agent.update({ where: { id: scope.agentId }, data: { provider: 'deepseek' } })
   const runIds: string[] = []
   const subject = `fixture-owner-${randomUUID()}`
   const uoaIdentity = { organizationId: `fixture-org-${randomUUID()}`,
