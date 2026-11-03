@@ -9,7 +9,7 @@ import type {
 } from '@nessie/schemas'
 import type { BrowserCookieImportOffer } from './browser-cookie-import-bridge.js'
 
-type ApiError = { error?: { code?: string; message?: string } }
+type ApiError = { error?: { code?: string; details?: unknown; message?: string } }
 
 /** Every daemon request's deadline, unless the request carries its own. */
 export const EXECUTOR_API_REQUEST_TIMEOUT_MS = 15_000
@@ -20,14 +20,23 @@ const normalizeUrl = (baseUrl: string, path: string): string =>
 export class ExecutorApiError extends Error {
   readonly code?: string
   readonly status?: number
+  /** The error envelope's `details`, unparsed (folder sync's 409 carries the head). */
+  readonly details?: unknown
 
-  constructor(message: string, options: { code?: string; status?: number } = {}) {
+  constructor(message: string, options: { code?: string; details?: unknown; status?: number } = {}) {
     super(message)
     this.name = 'ExecutorApiError'
     this.code = options.code
     this.status = options.status
+    this.details = options.details
   }
 }
+
+/** Per-request options of the folder sync calls. */
+export type ExecutorSyncRequestOptions = { signal?: AbortSignal; timeoutMs?: number }
+
+/** A byte answer: the status, its headers and the streamed body. */
+export type ExecutorSyncBytes = { body: ReadableStream<Uint8Array> | null; headers: Headers; status: number }
 
 export type ExecutorApiClient = {
   exchangeSessionViews: (baseUrl: string, input: ExecutorSessionViewExchange) =>
@@ -86,6 +95,17 @@ export type ExecutorApiClient = {
     baseUrl: string,
     input: { connectionEpoch: string; executorId: string; observedAt: string; signature: string },
   ) => Promise<{ offer: BrowserCookieImportOffer | null }>
+  /** Folder sync: a signed JSON route under `/api/executor-daemon/sync/`. */
+  syncPost: <T>(baseUrl: string, path: string, body: unknown, options?: ExecutorSyncRequestOptions) => Promise<T>
+  /** Folder sync: a byte download; the envelope and `Range` travel in `headers`. */
+  syncGetBytes: (
+    baseUrl: string, path: string, headers: Record<string, string>, options?: ExecutorSyncRequestOptions,
+  ) => Promise<ExecutorSyncBytes>
+  /** Folder sync: one raw upload part; the envelope travels in `headers`. */
+  syncPutBytes: <T>(
+    baseUrl: string, path: string, headers: Record<string, string>, bytes: Uint8Array,
+    options?: ExecutorSyncRequestOptions,
+  ) => Promise<T>
   submitDescriptor: (
     baseUrl: string,
     input: { connectionEpoch: string; descriptor: unknown; executorId: string },
@@ -120,37 +140,25 @@ export const createExecutorApi = (options: {
   }
   const pending = new Set<AbortController>()
 
-  const post = async <T>(
-    baseUrl: string,
-    path: string,
-    body: unknown,
-    timeoutMs = requestTimeoutMs,
+  /**
+   * One request with its deadline, cancellable by `cancelPending` and by the
+   * caller's own signal. Answers the raw response; the caller reads it.
+   */
+  const request = async <T>(
+    url: string,
+    init: RequestInit,
+    timeoutMs: number,
+    read: (response: Response) => Promise<T>,
+    signal?: AbortSignal,
   ): Promise<T> => {
     const controller = new AbortController()
     pending.add(controller)
     const timeout = setTimeout(() => controller.abort('deadline'), timeoutMs)
+    const forward = () => controller.abort('cancelled')
+    signal?.addEventListener('abort', forward, { once: true })
+    if (signal?.aborted) controller.abort('cancelled')
     try {
-      const response = await fetchImpl(normalizeUrl(baseUrl, path), {
-        body: JSON.stringify(body),
-        headers: { 'content-type': 'application/json' },
-        method: 'POST',
-        signal: controller.signal,
-      })
-      let payload: { data?: T } & ApiError
-      try {
-        payload = await response.json() as { data?: T } & ApiError
-      } catch {
-        throw new ExecutorApiError(`Executor API returned an invalid response (${response.status}).`, {
-          status: response.status,
-        })
-      }
-      if (!response.ok || payload.data === undefined) {
-        throw new ExecutorApiError(
-          payload.error?.message ?? `Executor API request failed (${response.status}).`,
-          { code: payload.error?.code, status: response.status },
-        )
-      }
-      return payload.data
+      return await read(await fetchImpl(url, { ...init, signal: controller.signal }))
     } catch (error) {
       if (controller.signal.aborted) {
         const timedOut = controller.signal.reason === 'deadline'
@@ -162,9 +170,40 @@ export const createExecutorApi = (options: {
       throw error
     } finally {
       clearTimeout(timeout)
+      signal?.removeEventListener('abort', forward)
       pending.delete(controller)
     }
   }
+
+  const readData = async <T>(response: Response): Promise<T> => {
+    let payload: { data?: T } & ApiError
+    try {
+      payload = await response.json() as { data?: T } & ApiError
+    } catch {
+      throw new ExecutorApiError(`Executor API returned an invalid response (${response.status}).`, {
+        status: response.status,
+      })
+    }
+    if (!response.ok || payload.data === undefined) {
+      throw new ExecutorApiError(
+        payload.error?.message ?? `Executor API request failed (${response.status}).`,
+        { code: payload.error?.code, details: payload.error?.details, status: response.status },
+      )
+    }
+    return payload.data
+  }
+
+  const post = <T>(
+    baseUrl: string,
+    path: string,
+    body: unknown,
+    timeoutMs = requestTimeoutMs,
+    signal?: AbortSignal,
+  ): Promise<T> => request(normalizeUrl(baseUrl, path), {
+    body: JSON.stringify(body),
+    headers: { 'content-type': 'application/json' },
+    method: 'POST',
+  }, timeoutMs, readData<T>, signal)
 
   return {
     exchangeSessionViews: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/session-views', input),
@@ -189,6 +228,21 @@ export const createExecutorApi = (options: {
       post(baseUrl, '/api/local-inference/daemon/executor-host', input),
     pollBrowserCookieImport: (baseUrl, input) =>
       post(baseUrl, '/api/executor-daemon/browser-cookie-imports/pending', input),
+    syncPost: (baseUrl, path, body, options = {}) =>
+      post(baseUrl, path, body, options.timeoutMs ?? requestTimeoutMs, options.signal),
+    syncGetBytes: (baseUrl, path, headers, options = {}) => request(normalizeUrl(baseUrl, path), {
+      headers, method: 'GET',
+    }, options.timeoutMs ?? requestTimeoutMs, async (response) => {
+      if (response.ok) return { body: response.body, headers: response.headers, status: response.status }
+      return readData<never>(response)
+    }, options.signal),
+    syncPutBytes: <T>(
+      baseUrl: string, path: string, headers: Record<string, string>, bytes: Uint8Array,
+      options: ExecutorSyncRequestOptions = {},
+    ) => request(normalizeUrl(baseUrl, path), {
+      body: bytes as Uint8Array<ArrayBuffer>, headers: { ...headers, 'content-type': 'application/octet-stream' },
+      method: 'PUT',
+    }, options.timeoutMs ?? requestTimeoutMs, readData<T>, options.signal),
     submitDescriptor: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/descriptor', input),
     submitEnrollment: (baseUrl, input) => post(baseUrl, '/api/executor-enrollments/submit', input),
     uploadBrowserCookieImport: (baseUrl, input) =>
