@@ -10,7 +10,10 @@
     "offline": "Modelo local sin conexión",
     "unknown": "Disponibilidad del modelo local desconocida",
     "repair": "Reparar",
-    "reselect": "Hay que volver a elegir el modelo local"
+    "reselect": "Hay que volver a elegir el modelo local",
+    "busy": "Modelo local ocupado: los mensajes nuevos esperan su turno",
+    "shared": "Se ejecuta en {{computer}}, compartido con tu equipo",
+    "notShared": "Modelo local no compartido con tu equipo"
   },
   "ownership": {
     "providedByNessie": "Proporcionado por Nessie",

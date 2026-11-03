@@ -31,6 +31,8 @@ type AgentModelFieldProps = {
   provider: string
   selected: AgentModelOption | null
   streaming: boolean
+  /** A team agent, which teammates can use on its owner's computer once that is shared. */
+  teamAgent?: boolean
   /** The organisation's simple choices in force; null or omitted lists every model. */
   tiers?: readonly ModelTier[] | null
 }
@@ -86,7 +88,7 @@ const SelectionDetail = ({ profiles, selected, tiers }: {
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
   disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options, profiles = null,
-  provider, selected, streaming, tiers = null,
+  provider, selected, streaming, teamAgent = false, tiers = null,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const navigate = useOpenRoute()
@@ -115,7 +117,7 @@ export const AgentModelField = ({
       {unavailable ? <ModelUnavailableNotice model={model} provider={provider} /> : null}
       {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
       {selected && modelOptionUsesExecutor(selected)
-        ? <LocalModelNotice option={selected} /> : null}
+        ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
       {selected && needsReselect ? (
         <Notice data-testid="local-model-reselect" tone="warning">
           <span className="grid justify-items-start gap-2">

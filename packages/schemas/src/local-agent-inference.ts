@@ -103,6 +103,8 @@ export const LocalInferenceAvailabilityReasonSchema = z.enum([
   'revoked',
   'ready',
   'busy',
+  /** A teammate's view of a team agent whose computer is not shared with their team. */
+  'not_shared',
 ])
 export type LocalInferenceAvailabilityReason = z.infer<
   typeof LocalInferenceAvailabilityReasonSchema
@@ -171,6 +173,8 @@ export const LocalInferenceHostSchema = z.object({
   lastSeenAt: TimestampSchema.nullable(),
   models: z.array(ObservedLocalModelSchema).max(100),
   paused: z.boolean(),
+  /** A local-weights computer shared for use with everyone in the selected team. */
+  sharedWithTeam: z.boolean().optional(),
   resource: LocalInferenceResourceControlSchema.optional(),
   status: LocalInferenceBindingStatusSchema.or(z.literal('unconfigured')),
   transport: LocalInferenceTransportSchema,
@@ -385,10 +389,13 @@ export const assertLocalInferenceSerializedSize = (
 }
 
 export const AgentAvailabilityProjectionSchema = z.object({
-  /** Source/computer detail is returned only to its exact custodian in the selected team. */
+  /**
+   * Source/computer detail is returned to its exact custodian in the selected team, and to a
+   * teammate while that computer is shared with everyone in it (`sharedWithTeam`).
+   */
   inference: z.object({ provider: z.enum(['local/ollama', 'executor/chatgpt']), source: ExecutorInferenceSourceSchema,
     hostId: z.string().uuid(), executorId: z.string().uuid().nullable(), computerLabel: NonEmptyStringSchema,
-    modelName: NonEmptyStringSchema,
+    modelName: NonEmptyStringSchema, sharedWithTeam: z.boolean().optional(),
   }).strict().optional(),
   availability: AgentAvailabilitySchema,
   reason: LocalInferenceAvailabilityReasonSchema,

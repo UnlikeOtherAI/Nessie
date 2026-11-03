@@ -494,7 +494,12 @@
     },
     "openComputer": "Open computer",
     "advanced": "Advanced",
-    "requestsAtOnce": "Requests at once"
+    "requestsAtOnce": "Requests at once",
+    "teamShare": {
+      "shared": "{{computer}} is shared with everyone in this team, so they can talk to this agent on it. It answers one message at a time; others wait their turn.",
+      "notShared": "Only you can talk to this agent on {{computer}}. To let your team use it, share the computer with everyone in the team.",
+      "share": "Share {{computer}}"
+    }
   },
   "accountsPresentation": {
     "statusConnected": "Connected",

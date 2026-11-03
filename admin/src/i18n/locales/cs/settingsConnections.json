@@ -494,7 +494,12 @@
     },
     "openComputer": "Otevřít počítač",
     "advanced": "Pokročilé",
-    "requestsAtOnce": "Požadavky najednou"
+    "requestsAtOnce": "Požadavky najednou",
+    "teamShare": {
+      "shared": "Počítač {{computer}} je sdílený s celým týmem, takže s tímto agentem na něm může mluvit každý. Odpovídá vždy na jednu zprávu; ostatní počkají, až na ně přijde řada.",
+      "notShared": "Na počítači {{computer}} můžete s tímto agentem mluvit jen vy. Aby ho mohl používat i tým, sdílejte počítač s celým týmem.",
+      "share": "Sdílet {{computer}}"
+    }
   },
   "accountsPresentation": {
     "statusConnected": "Připojeno",
