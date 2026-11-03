@@ -330,6 +330,7 @@
       "folder_deleted_here_child_restored": "Son dossier a été supprimé sur {{name}}, mais ce fichier a changé dans Nessie, donc les deux ont été remis.",
       "folder_deleted_in_nessie_child_recreated": "Son dossier a été supprimé dans Nessie pendant que vous modifiiez ce fichier. Les deux ont été recréés.",
       "renamed_in_nessie": "Renommé ou déplacé dans Nessie pendant que vous le renommiez. Le nom de Nessie a été gardé.",
+      "moved_to_other_space": "Sur {{name}}, les fichiers ne peuvent pas changer d’espace, il a donc été remis à sa place. Déplacez-le vers l’autre espace dans Nessie.",
       "type_changed": "Un fichier et un dossier portaient le même nom. Celui sur {{name}} a été renommé.",
       "read_only_document_formatting": "Ce document a une mise en forme qu’un fichier ne peut pas conserver ; il est donc en lecture seule sur {{name}}. Votre modification est gardée à côté.",
       "read_only_spreadsheet": "Les feuilles de calcul sont en lecture seule sur {{name}} ; modifiez-les dans Nessie. Votre modification est gardée à côté.",

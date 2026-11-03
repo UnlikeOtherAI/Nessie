@@ -426,8 +426,11 @@ when they touch different pages and paths.
   planned afresh (C31).
 - **Local moves.** A path that disappears while an untracked path appears with
   the same file id is a move, not a delete and a create. A move to a folder in
-  another space is refused by the server (`EXECUTOR_FOLDER_SYNC_READ_ONLY`,
-  `details.reason: other_space`); move a page between spaces in Nessie.
+  another space is never sent: the item is moved back and one
+  `moved_to_other_space` row says files cannot move between spaces here and to
+  move it in Nessie. The server refuses such a move anyway
+  (`EXECUTOR_FOLDER_SYNC_READ_ONLY`, `details.reason: other_space`); the
+  engine replans on that answer without marking the page read-only.
 - **Snapshots never trash dirty work.** A page absent from a complete
   snapshot whose local file is dirty is C2, not a delete. Access loss is never
   a delete in Nessie.
@@ -485,7 +488,9 @@ Rules, in priority order:
 - **R5 Deletes are soft.** Local → server is an archive that keeps file bytes
   30 days; server → local is a move to the local trash, kept 30 days.
 - **R6 Names are structural.** Server wins the name; the local name is
-  reported. A create–create at one path with different content is R2.
+  reported. A local move into another space's folder is put back
+  (`moved_to_other_space`). A create–create at one path with different
+  content is R2.
 - **R7 Everything is told once.** Every row is one `ExecutorFolderSyncConflict`
   (unique per executor and `clientConflictId`), one alert to the owner, and one
   line in the console.
@@ -503,7 +508,7 @@ beside the file, or none when the edit went to the trash), `info`, and
 |---|---|
 | `edited_on_both_sides`, `created_on_both_sides` | `conflicted_copy` |
 | `read_only_document_formatting`, `read_only_spreadsheet`, `read_only_published`, `read_only_no_write_access`, `access_removed_edit_kept` | `quarantined` |
-| `deleted_in_nessie_edit_kept`, `deleted_here_restored`, `folder_deleted_here_child_restored`, `folder_deleted_in_nessie_child_recreated`, `renamed_in_nessie`, `type_changed`, `access_removed`, `link_not_synced` | `info` |
+| `deleted_in_nessie_edit_kept`, `deleted_here_restored`, `folder_deleted_here_child_restored`, `folder_deleted_in_nessie_child_recreated`, `renamed_in_nessie`, `moved_to_other_space`, `type_changed`, `access_removed`, `link_not_synced` | `info` |
 | `too_large`, `storage_full`, `file_in_use`, `name_not_supported` | `error` |
 
 The admin and the console translate each one (`sync-reasons-words.js` in the
@@ -774,8 +779,8 @@ once and is unchanged.
 - Pages reachable only through a per-page share are not mirrored.
 - Agent homes and agent-private spaces are not mirrored, and there is no
   per-space selection.
-- A local move into another space's folder is refused; move between spaces in
-  Nessie.
+- A local move into another space's folder is put back, with a row saying so;
+  move between spaces in Nessie.
 - Lossy documents are read-only; there is no HTML mirror.
 - Bandwidth is not shaped; package directories and live SQLite files are not
   coordinated beyond the editor-held rule.
@@ -794,8 +799,6 @@ once and is unchanged.
   audited (the confirmed archives carry `heldDeleteBatchId`, which is).
 - A non-owner administrator's view of a computer's sync refreshes only on
   their next read; realtime frames go to the owner alone.
-- A local move into another space's folder is refused as read-only with
-  reason `no_write_access` shown, which does not say why.
 - Not journaled: the hard-delete rollbacks and agent ownership changes listed
   under the change journal.
 

@@ -330,6 +330,7 @@
       "folder_deleted_here_child_restored": "Su carpeta se eliminó en {{name}}, pero este archivo cambió en Nessie, así que se devolvieron ambos.",
       "folder_deleted_in_nessie_child_recreated": "Su carpeta se eliminó en Nessie mientras editabas este archivo. Se volvieron a crear ambos.",
       "renamed_in_nessie": "Renombrado o movido en Nessie mientras lo renombrabas. Se mantuvo el nombre de Nessie.",
+      "moved_to_other_space": "En {{name}} no se pueden mover archivos entre espacios, así que se devolvió a su sitio. Muévelo al otro espacio en Nessie.",
       "type_changed": "Un archivo y una carpeta tenían el mismo nombre. Se renombró el de {{name}}.",
       "read_only_document_formatting": "Este documento tiene un formato que un archivo no puede conservar, así que en {{name}} es de solo lectura. Tu cambio se guarda al lado.",
       "read_only_spreadsheet": "Las hojas de cálculo son de solo lectura en {{name}}; edítalas en Nessie. Tu cambio se guarda al lado.",

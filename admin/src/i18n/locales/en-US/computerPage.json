@@ -330,6 +330,7 @@
       "folder_deleted_here_child_restored": "Its folder was deleted on {{name}}, but this file changed in Nessie, so both were put back.",
       "folder_deleted_in_nessie_child_recreated": "Its folder was deleted in Nessie while you edited this file. Both were created again.",
       "renamed_in_nessie": "Renamed or moved in Nessie while you renamed it. Nessie’s name was kept.",
+      "moved_to_other_space": "Files can’t move between spaces on {{name}}, so it was put back. Move it to the other space in Nessie.",
       "type_changed": "A file and a folder had the same name. The one on {{name}} was renamed.",
       "read_only_document_formatting": "This document has formatting a file cannot hold, so it is read-only on {{name}}. Your edit is kept beside it.",
       "read_only_spreadsheet": "Spreadsheets are read-only on {{name}}; edit them in Nessie. Your edit is kept beside it.",

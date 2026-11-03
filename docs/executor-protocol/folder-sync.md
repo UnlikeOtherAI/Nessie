@@ -195,7 +195,7 @@ It updates an existing sync row only.
 | `EXECUTOR_FOLDER_SYNC_CONFLICT` | 409 | replan with `details.page` as the head, by `details.reason` |
 | `EXECUTOR_FOLDER_SYNC_OPERATION_MISMATCH` | 409 | a client defect: drop the key and replan |
 | `EXECUTOR_FOLDER_SYNC_CURSOR_EXPIRED` | 410 | restart the snapshot |
-| `EXECUTOR_FOLDER_SYNC_READ_ONLY` | 403 | quarantine (R1); treat the page as read-only |
+| `EXECUTOR_FOLDER_SYNC_READ_ONLY` | 403 | quarantine (R1); treat the page as read-only — except `details.reason: other_space` (a move into another space), which leaves the page writable and puts the item back (`moved_to_other_space`) |
 | `EXECUTOR_FOLDER_SYNC_NOT_FOUND` | 404 | treat the page as gone |
 | `EXECUTOR_FOLDER_SYNC_TOO_LARGE` | 413 | error entry `too_large`, retried hourly |
 | `EXECUTOR_FOLDER_SYNC_QUOTA_EXCEEDED` | 507 | error entry `storage_full`, retried hourly |
