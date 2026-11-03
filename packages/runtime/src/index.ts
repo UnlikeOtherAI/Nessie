@@ -125,6 +125,7 @@ export * from './disclosure-grants.js'
 
 export * from './inference/connectors/provider-model-list.js'
 export * from './inference/connectors/kimi-model-catalog.js'
+export { ledgerAgentEndpoint } from './inference/connectors/ledger-openai.js'
 export * from './capability-purpose.js'
 export * from './private-ticket-work-authority.js'
 
