@@ -37,7 +37,7 @@ const seedPerson = async (prisma: PrismaClient) => {
     const sessionId = randomUUID()
     const familyId = randomUUID()
     const { rawToken } = await issueRefreshToken(prisma, { userId: user.id, organizationId: organization.id,
-      sessionId, familyId, providerId: 'local', providerType: 'local', ttlSeconds: 3600 })
+      sessionId, familyId, providerId: 'local', providerType: 'local-bootstrap', ttlSeconds: 3600 })
     return { familyId, rawToken, sessionId }
   }
   const cleanup = async () => {
@@ -54,7 +54,7 @@ const depsFor = (prisma: PrismaClient) => {
     allowedCorsOrigins: new Set<string>(), teamHostBaseDomain: 'nessie.test',
     parseHeaderValue: (value: string | undefined) => value,
     rateLimiter: { guard: async () => ({ allowed: true }) },
-    ...createSessionIssuers({ authSecret: SECRET, defaultProviderType: 'local', prisma, tokenTtlSeconds: 600 }),
+    ...createSessionIssuers({ authSecret: SECRET, defaultProviderType: 'local-bootstrap', prisma, tokenTtlSeconds: 600 }),
   } as unknown as RouteDeps
 }
 
