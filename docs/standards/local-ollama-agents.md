@@ -239,7 +239,9 @@ offers **Choose again**, and choosing the stored local model again (the button
 or the picker) prepares and saves a new binding under the current session; this
 is the one case where the same model is prepared twice. A built-in's private
 choice is repaired the same way, by its own person, and is never moved to a
-cloud model in the meantime.
+cloud model in the meantime. The requesting run's own proof is checked first:
+when UOA refuses the requester's current session (`PERSONAL_RUN_PROOF_REQUIRED`)
+the notice says to sign out and sign in again rather than to repair the model.
 
 ## Presence and surfaces
 

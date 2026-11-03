@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
 import test from 'node:test'
 
-import { persistRunLocalInferenceBinding } from './local-inference-binding.js'
+import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding } from './local-inference-binding.js'
 
 const binding = {
   bindingId: 'binding-id',
@@ -63,4 +63,13 @@ test('a changed local run pin fails closed', async () => {
     } as never, { binding, runId: 'run-id' }),
     /run pin changed/,
   )
+})
+
+test('a refused requester sign-in says to sign in again, not to repair the model choice', () => {
+  const signIn = localInferenceUnavailableNotice({ isOwnerViewing: true,
+    reason: 'Your sign-in could not be verified', remedy: 'sign-in' })
+  assert.match(signIn, /Sign out, sign in again/)
+  assert.doesNotMatch(signIn, /Agent Designer/)
+  assert.match(localInferenceUnavailableNotice({ isOwnerViewing: true,
+    reason: 'The original local model authority cannot be verified' }), /Repair it in Agent Designer → Model\.$/)
 })

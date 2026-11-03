@@ -3,7 +3,8 @@
     "chatgpt": {
       "online": "ChatGPT ready",
       "offline": "ChatGPT computer offline",
-      "unknown": "ChatGPT availability unknown"
+      "unknown": "ChatGPT availability unknown",
+      "reselect": "ChatGPT needs choosing again"
     },
     "online": "Local model online",
     "offline": "Local model offline",

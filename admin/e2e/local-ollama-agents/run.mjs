@@ -195,6 +195,7 @@ try {
   await assertMarkers('offline')
   await surfaces.getByText('Local model needs choosing again', { exact: true }).first().waitFor({ state: 'attached' })
   await page.getByTestId('agent-list').getByText('Local model needs choosing again').first().waitFor()
+  await page.getByTestId('agent-list').getByText('ChatGPT needs choosing again').first().waitFor()
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-needs-choosing-again.png') })
   await surfaces.getByRole('button', { name: 'Set model short-lived', exact: true }).click()
   await assertMarkers('online')
