@@ -424,8 +424,9 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   LISTEN/NOTIFY lane; the admin store, renderer and anchor walk. Local only:
   `pnpm --filter @nessie/admin test:ui:collab-presence` for the strip's states,
   `pnpm --filter @nessie/admin test:e2e:collab-presence` for the fixture states
-  (with `COLLAB_PRESENCE_EVIDENCE_DIR` outside the checkout) and the
-  two-person-plus-agent journey, and the existing `test:e2e:spreadsheets`
+  (with `COLLAB_PRESENCE_EVIDENCE_DIR` outside the checkout),
+  `test:e2e:collab-presence-journey` for the real two-person-plus-agent
+  journey on a fresh database, and the existing `test:e2e:spreadsheets`
   `two-browsers` and `agent-presence` cases. See
   [collaboration presence verification](collab-presence.md).
 
