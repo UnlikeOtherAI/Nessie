@@ -13,6 +13,7 @@ import {
   alertFolderSyncConflictInTransaction,
   transitionFolderSyncHealthInTransaction,
 } from './folder-sync-health.js'
+import { writeTransaction } from './folder-sync-write-support.js'
 
 /**
  * `POST /api/executor-daemon/sync/report`: the engine's state, its conflict
@@ -112,7 +113,7 @@ export const reportFolderSync = async (
   const report: FolderSyncReport = {
     state: body.state, counts: body.counts, lastReconcileAt: body.lastReconcileAt, heldDeletes: body.heldDeletes,
   }
-  return prisma.$transaction(async (tx) => {
+  return writeTransaction(prisma, async (tx) => {
     // One report at a time per computer: the health claim and the relay read one row.
     await tx.$queryRaw`SELECT executor_id FROM executor_folder_syncs WHERE executor_id = ${executor.id}::uuid FOR UPDATE`
     let sync = await tx.executorFolderSync.findUniqueOrThrow({ where: { executorId: executor.id } })
