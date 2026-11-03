@@ -350,7 +350,8 @@ export const writeNewFile = async (absolute: string, bytes: Uint8Array): Promise
   }
 }
 
-const EXCLUSIVE_LOCK = (constants as unknown as { UV_FS_O_EXLOCK?: number }).UV_FS_O_EXLOCK ?? 0
+/** libuv's `UV_FS_O_EXLOCK` on Windows (share mode 0); Node passes it through but does not export it. */
+const EXCLUSIVE_LOCK = 0x1000_0000
 
 /**
  * Open a file to upload it (A9). On Windows no other program may write it while
