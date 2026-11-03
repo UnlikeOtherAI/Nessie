@@ -332,7 +332,7 @@ export const CLIENTS_SERVICE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     // Deliberately not the `clients` category: a customer's wake holds that
     // whole category (`clientsReplyRunHolds`), and this is a manager's verb.
     id: CLIENTS_SERVICE_CONFIGURE_TOOL_ID, category: 'channels', label: 'Configure Clients Services',
-    summary: 'List, add, change, pause or delete what customers may ask a Clients channel to do.',
+    summary: 'Define, pause or delete what customers may ask a Clients channel to do.',
     description: 'Mirror a Clients channel’s Services section for the requesting person, who must manage the channel '
       + 'or be an organisation owner or admin. Without endpointId, read lists the channels they may configure; '
       + 'with it, read lists its services. save creates (omit serviceId) or replaces a service and bumps its '
