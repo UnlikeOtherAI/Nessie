@@ -118,6 +118,14 @@ export const settleFolderSyncReceiptInTransaction = async (
 }
 
 /**
+ * A sync write's transaction: indexing a version and the journal can outlast
+ * Prisma's 5 s default on a busy database.
+ */
+export const writeTransaction = <T>(
+  prisma: PrismaClient, effect: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> => prisma.$transaction(effect, { maxWait: 10_000, timeout: 60_000 })
+
+/**
  * Runs `effect` as one receipted write; a duplicate that committed first is
  * answered from its receipt.
  */
@@ -127,12 +135,12 @@ export const runReceiptedWrite = async <T extends FolderSyncReceiptResult>(
   effect: (tx: Prisma.TransactionClient) => Promise<T>,
 ): Promise<FolderSyncReceiptResult> => {
   try {
-    return await prisma.$transaction(async (tx) => {
+    return await writeTransaction(prisma, async (tx) => {
       await claimFolderSyncReceiptInTransaction(tx, key)
       const result = await effect(tx)
       await settleFolderSyncReceiptInTransaction(tx, { ...key, result })
       return result
-    }, { timeout: 60_000 })
+    })
   } catch (error) {
     if (!(error instanceof FolderSyncReceiptRaced)) throw error
     const stored = await readFolderSyncReceipt(prisma, key)

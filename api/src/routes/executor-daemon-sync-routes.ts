@@ -110,7 +110,8 @@ export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: Rou
     knowledgeOptions,
     createPageWithReceipt: (tx, actor, key, body, input, onCreated) =>
       createKnowledgePageWithReceiptInTransaction(tx, provider, actor, key, body, input, onCreated),
-    renderSpreadsheet: (input) => spreadsheetRendition((spreadsheets ??= createSpreadsheetRouteContext(deps)).service, input),
+    renderSpreadsheet: (input) =>
+      spreadsheetRendition((spreadsheets ??= createSpreadsheetRouteContext(deps)).service, input),
     digests: createFolderSyncDigestCache(),
     maxUploadBytes: deps.config.storage.maxUploadBytes,
     get listener() { return listener ??= createPgListener(deps.config.database.url) },

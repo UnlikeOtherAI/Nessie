@@ -40,6 +40,7 @@ import {
   revisionChangeReason,
   runReceiptedWrite,
   settleFolderSyncReceiptInTransaction,
+  writeTransaction,
   type FolderSyncReceiptResult,
   type FolderSyncWriteDeps,
 } from './folder-sync-write-support.js'
@@ -196,14 +197,15 @@ export const createFolderSyncPage = async (
   const request = signedPayloadOf(body) as Record<string, unknown>
   delete request.connectionEpoch
   delete request.observedAt
-  const created = await prisma.$transaction((tx) => deps.createPageWithReceipt(tx, admission.actorContext, body.pageKey,
-    request, {
-      organizationId: admission.executor.organizationId, projectId: space.projectId, spaceId: body.spaceId,
-      parentPageId: body.parentPageId, kind: body.kind, title: body.title,
-      ...(body.kind === 'document' ? { body: markdownToDocumentHtml(body.markdown) } : {}),
-      authorType: 'user', authorId: admission.sync.ownerUserId, createdBy: admission.sync.ownerUserId,
-      actorExecutorId: admission.executor.id,
-    }, async () => undefined))
+  const input = {
+    organizationId: admission.executor.organizationId, projectId: space.projectId, spaceId: body.spaceId,
+    parentPageId: body.parentPageId, kind: body.kind, title: body.title,
+    ...(body.kind === 'document' ? { body: markdownToDocumentHtml(body.markdown) } : {}),
+    authorType: 'user' as const, authorId: admission.sync.ownerUserId, createdBy: admission.sync.ownerUserId,
+    actorExecutorId: admission.executor.id,
+  }
+  const created = await writeTransaction(prisma, (tx) =>
+    deps.createPageWithReceipt(tx, admission.actorContext, body.pageKey, request, input, async () => undefined))
   if (created.kind === 'conflict') throw folderSyncError('OPERATION_MISMATCH', 'This page key names another request.')
   const pageId = created.receipt.pageId
   const mirroredNow = await loadMirrored(prisma, admission)
@@ -286,7 +288,7 @@ export const moveFolderSyncPage = async (
     if (stored === null) return answerOf(await runReceiptedWrite(prisma, key, move))
     // The rename claimed the receipt: lock it, so a duplicate of this request
     // waits here and then finds it answered, and continue from its revision.
-    return answerOf(await prisma.$transaction(async (tx) => {
+    return answerOf(await writeTransaction(prisma, async (tx) => {
       const [receipt] = await tx.$queryRaw<Array<{ result: FolderSyncReceiptResult }>>`
         SELECT result FROM executor_folder_sync_operations
         WHERE executor_id = ${key.executorId}::uuid AND operation_key = ${key.operationKey}::uuid FOR UPDATE`

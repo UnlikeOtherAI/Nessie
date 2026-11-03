@@ -50,6 +50,7 @@ import {
   requireMirroredPage,
   revisionChangeReason,
   settleFolderSyncReceiptInTransaction,
+  writeTransaction,
   type FolderSyncWriteDeps,
 } from './folder-sync-write-support.js'
 
@@ -344,7 +345,7 @@ const completeSession = async (
       && (await renderVersion(prisma, deps, target.page.record, base)).contentHash === session.digest) outcome = 'remote_only'
     if (outcome) {
       const settled = outcome
-      return prisma.$transaction(async (tx) => {
+      return writeTransaction(prisma, async (tx) => {
         await lockOpenSession(tx, session.id)
         await claimFolderSyncReceiptInTransaction(tx, receiptKey!)
         await lockNativePage(tx, organizationId, intent.pageId, 'update')
@@ -381,7 +382,7 @@ const completeSession = async (
     const projection = await markdownProjectionForAttachment(
       prisma, deps.knowledgeOptions, organizationId, attachmentId,
     )
-    return await prisma.$transaction(async (tx) => {
+    return await writeTransaction(prisma, async (tx) => {
       await lockOpenSession(tx, session.id)
       let result: SessionResult
       if (intent.kind === 'new_version') {
