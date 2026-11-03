@@ -99,3 +99,18 @@ test('a lost space whose directory holds nothing tracked still leaves the disk',
   assert.equal(ofType(plan, 'trashLocal')[0]!.relPath, 'Old')
   assert.deepEqual(ofType(plan, 'recordConflict').map((action) => action.conflict.reason), ['access_removed'])
 })
+
+test('seed 797: a folder moved here into another space becomes new pages there; nothing asks Nessie to move it', () => {
+  const world = syncedWorld([
+    { n: 1, title: 'Work', kind: 'folder' },
+    { n: 2, title: 'logo.bin', kind: 'file', parent: 1, extension: 'bin' },
+  ], [space(), space({ id: OTHER_SPACE_ID, name: 'Other' })])
+  world.items.push(dirItem('Other'))
+  moveLocalItem(world, 'Space/Work', 'Other/Work')
+  const plan = run(world)
+  assert.deepEqual(ofType(plan, 'moveRemote'), [])
+  assert.deepEqual(ofType(plan, 'archiveRemote').map((action) => action.pageId), [pageId(1)])
+  assert.deepEqual(ofType(plan, 'createRemote').map((action) => [action.relPath, action.spaceId]), [
+    ['Other/Work', OTHER_SPACE_ID], ['Other/Work/logo.bin', OTHER_SPACE_ID],
+  ])
+})

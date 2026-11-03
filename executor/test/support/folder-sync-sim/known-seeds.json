@@ -155,6 +155,11 @@
     "found": "a page downloaded onto a file a person had moved there"
   },
   {
+    "seed": 797,
+    "steps": 25,
+    "found": "a folder moved into another space was sent as a cross-space move the real server refuses; a file moved into it in Nessie was planned into the folder's old place"
+  },
+  {
     "seed": 955,
     "steps": 25,
     "found": "canonical file holding a copy's bytes (A4)"
