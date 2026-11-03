@@ -66,6 +66,7 @@ test('handshake asks with a basename and is answered with fixed limits', () => {
   const answer = {
     status: 'requested',
     teamLabel: 'UnlikeOtherAI',
+    computerLabel: 'Ondrej PC',
     includeSensitive: false,
     manageUrl: 'https://unlikeotherai.nessie.works/team/computers/x?tab=sync',
     limits: {
@@ -80,6 +81,10 @@ test('handshake asks with a basename and is answered with fixed limits', () => {
     ...answer, limits: { ...answer.limits, partBytes: 4 * 1024 * 1024 },
   }).success, false)
   assert.equal(FolderSyncHandshakeResponseSchema.safeParse({ ...answer, status: 'confirmed' }).success, false)
+  // The computer's own label names conflicted copies; it is never optional.
+  const unnamed: Record<string, unknown> = { ...answer }
+  delete unnamed.computerLabel
+  assert.equal(FolderSyncHandshakeResponseSchema.safeParse(unnamed).success, false)
 })
 
 test('a snapshot page carries the cursors read before it began', () => {

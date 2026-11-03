@@ -73,6 +73,8 @@ dbTest('a shared computer is refused; a private one asks once and waits for its 
     assert.equal(first.requested, true)
     assert.equal(first.response.status, 'requested')
     assert.equal(first.response.teamLabel, 'UnlikeOtherAI')
+    // The label Nessie shows, for conflicted copies: never the host name.
+    assert.equal(first.response.computerLabel, 'Ondrej PC')
     assert.equal(first.response.manageUrl, `https://acme.nessie.test/admin/computers/${world.executorId}?tab=sync`)
     assert.equal(first.sync.teamId, world.team.id)
     const again = await handshakeFolderSync(prisma, handshakeDeps,

@@ -419,7 +419,7 @@ when they touch different pages and paths.
   overlap is R2. A missing base is R2, never a fabricated ancestor. The base
   advances to the merged version only after the merged text is the file on
   disk. Change comments: `Synced from <computer>`, `Merged edits from
-  <computer>`.
+  <computer>`, with the computer's label from the handshake.
 - **Open conflict (A4).** While an entry's conflict row is open, further local
   divergence of the canonical file is uploaded as new versions of the copy
   page, never as another copy. Once the row is resolved the next divergence is
@@ -471,9 +471,12 @@ Rules, in priority order:
 - **R2 Server is the arbiter.** When both sides changed, the server's head
   keeps the canonical path; the local version becomes a conflicted copy on
   disk, `<name> (conflicted copy – <computer label> – <yyyy-mm-dd HHmm>).<ext>`,
-  and a sibling page of that name in Nessie. The name is allocated once at
-  planning, checked against index and disk, stored in `openConflict.copyRelPath`
-  and never renamed by a retry. The steps are local move, receipted create,
+  and a sibling page of that name in Nessie. The computer label is the
+  computer's name as Nessie shows it (the handshake's `computerLabel`, never
+  the host name, so two computers on one host differ), cleaned like a title
+  and cut to 64 bytes so the file's own name and extension survive. The name
+  is allocated once at planning, checked against index and disk, stored in
+  `openConflict.copyRelPath` and never renamed by a retry. The steps are local move, receipted create,
   head download, row — each journaled. Exception R3.
 - **R3 Clean three-way merge for text.** See the merge rule above; the
   pre-merge local text stays in the local trash for 30 days.
