@@ -15,13 +15,13 @@ for them.
 Confirm each; do not assume them.
 
 1. The server side is live where the team's documents are: the change journal
-   migration, the daemon sync routes, the person routes and the admin's Sync
-   tab are merged and promoted by Deploy (`https://api.nessie.works`, admin at
-   `https://<organisation>.nessie.works/<team>/…`). Until the admin Sync tab
-   change lands nobody can allow sync from Nessie, so rehearse every step
-   against the local stack (`pnpm dev`, a local Postgres per
+   migration, the daemon and person sync routes and the admin's Sync tab are
+   promoted by Deploy (`https://api.nessie.works`, admin at
+   `https://<organisation>.nessie.works/<team>/…`). Until they are, rehearse
+   every step against the local stack (`pnpm dev`, a local Postgres per
    [local state](../standards/local-state.md)) with a seeded team of the same
-   name.
+   name. The admin half can be rehearsed alone with the headless
+   `test:e2e:folder-sync` journey ([focused gates](focused-gates.md#folder-sync)).
 2. The owner is signed in to Nessie in their browser as a member of the
    UnlikeOtherAI team.
 3. The executor's `pairingTeamId` after pairing names that team (a local
@@ -52,9 +52,11 @@ Confirm each; do not assume them.
 3. **Turn sync on** with
    `nessie-executor sync --executor <id> --root "$env:USERPROFILE\Documents\Nessie" on`
    (or the tray's Sync tab). The status shows `waiting_for_confirmation`.
-   **[person]** opens the computer's Sync tab in Nessie (the console's **Open
-   Nessie** goes there) and allows sync; the confirmation states that the
-   documents will be stored unencrypted on this computer's disk.
+   **[person]** opens the computer's Sync tab in Nessie — the console's **Open
+   Nessie**, the notice on the computer's Overview, or the "Sync requested …
+   Allow" chip under Documents all go there — and allows sync; the step states
+   that the documents will be stored unencrypted on this computer's disk.
+   Nessie's Documents chip then reads "Synced to <computer>".
 
 4. **Wait for the first sync.** Poll `nessie-executor sync --executor <id>
    status --json` until `state` is `up_to_date` (minutes for large spaces).
@@ -94,9 +96,12 @@ Confirm each; do not assume them.
      beside the original, which holds Nessie's text;
    - a sibling page of that name in the Finder;
    - one conflict row (`edited_on_both_sides`) in Nessie's Sync tab and in the
-     console, and one alert to the owner;
+     console, and one bell row for the owner that names neither the computer
+     nor the file and opens the Sync tab;
    - resolving it from the console (Use my version, Use Nessie's version or
-     Keep both) closes the row in both places.
+     Keep both) closes the row in both places and the bell row stops showing.
+     Repeat once resolving from Nessie's Sync tab (Keep mine, Keep Nessie's or
+     Dismiss); the daemon applies it on its next report.
 
    Repeat with changes to different lines: one merged version (`Merged edits
    from <computer>`), no conflicted copy, no row.

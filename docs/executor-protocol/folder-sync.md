@@ -224,14 +224,20 @@ operation key.
 
 ## Person routes
 
-Session-authenticated, for the admin's Sync tab, under
-`/api/executors/:executorId/folder-sync`: `GET` (`FolderSyncStatusResponse`),
-`POST …/confirm` (`FolderSyncConfirmRequest`), `…/pause`, `…/resume`,
-`…/disable`, `…/reauthorize` (`FolderSyncTransitionRequest`),
-`…/held-deletes/confirm` and `…/restore` (`FolderSyncHeldDeletesDecisionRequest`),
-`…/conflicts/:id/resolve` (`FolderSyncResolveConflictRequest`, naming the
-row's `expectedOccurredAt`), and `GET /api/executors/folder-sync`
-(`FolderSyncComputersResponse`). Realtime updates are
-`FolderSyncRealtimeUpdate` on the executor status channel. The services exist
-in `packages/executor-manage/src/folder-sync-person.ts`; the HTTP routes ship
-with the admin Sync tab change.
+Session-authenticated, for the admin's Sync tab
+(`api/src/routes/executor-folder-sync.ts`), under
+`/api/executors/:executorId/folder-sync`: `GET` (`FolderSyncStatusResponse`,
+`?conflictsCursor=` for the next 50 rows), `POST …/confirm`
+(`FolderSyncConfirmRequest`), `…/pause`, `…/resume`, `…/disable`,
+`…/reauthorize` (an empty `FolderSyncTransitionRequest`),
+`…/held-deletes/confirm` and `…/held-deletes/restore` (`{ batchId }`), and
+`…/conflicts/:conflictId/resolve` (`{ resolution, expectedOccurredAt }`,
+answering `{ conflict }`); plus `GET /api/executors/folder-sync`
+(`FolderSyncComputersResponse`, the caller's own computers in the selected
+team). Who may call which is in
+[the standard](../standards/folder-sync.md#person-routes-and-nessies-surfaces).
+
+Every person change and every daemon handshake and report publishes the
+realtime event `executor.folder_sync` (`FolderSyncRealtimeUpdate`:
+`{ type, executorId, status, openConflicts }`) to the owner's sockets in the
+sync's team. A failed announcement never fails the request.

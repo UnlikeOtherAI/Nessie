@@ -263,8 +263,11 @@ folder with **Choose folder…** (suggested `~/Documents/Nessie`), **Pause**,
 **Open folder**, **Deleted files…** (30 days, each with **Restore**), the
 honest status line, **Files to check** (Use my version, Use Nessie's version,
 Keep both, Show in folder) and held deletions. It is offered only on a
-computer that is the owner's alone; the person then allows it in Nessie
-(**Open Nessie**), and nothing is copied before that. Every change autosaves
+computer that is the owner's alone; the owner then allows it on the
+computer's Sync tab in Nessie, which **Open Nessie** opens (the request also
+shows on the computer's Overview and under Documents), and nothing is copied
+before that. Conflicts and held deletions can be decided here or in Nessie;
+either way the daemon carries the choice out. Every change autosaves
 through `sync --input-stdin`, so no path travels on a command line, and the
 switch is not a permission: it never restarts the connection or changes the
 signed descriptor. The sync folder is never a file-tool folder, and it may not
