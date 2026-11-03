@@ -51,40 +51,30 @@ export const navItems = [
     // separate top-level links they read as unrelated destinations and
     // crowded out the two menus beside them.
     items: [
-      { href: '#tour-compliance', label: 'AI employees', summary: 'Watch them research, reply and report back.' },
-      { href: '#tour-gatePlan', label: 'Teamwork', summary: 'A team of agents that works like a team.' },
-      { href: '#people', label: 'Your people', summary: 'More time for customers, focus and creative work.' },
-      { href: '#control', label: 'Control', summary: 'A bigger team. Full control.' },
+      { href: '#tour-compliance', key: 'employees' },
+      { href: '#tour-gatePlan', key: 'teamwork' },
+      { href: '#people', key: 'people' },
+      { href: '#control', key: 'control' },
     ],
-    label: 'Your team',
+    key: 'team',
     menu: 'team',
   },
   {
     href: '/sales',
     // The business suite: three product pages and the industry grid.
     items: [
-      { href: '/sales', label: 'Sales department', summary: 'Lead lists, first contact and follow-ups by agents; warm leads to your people.' },
-      { href: '/crm', label: 'CRM and customer channels', summary: 'Phone numbers, WhatsApp, text, shared mailboxes, newsletters, social.' },
-      { href: '/employees', label: 'Digital employees', summary: 'One snippet puts an agent inside the software you already use.' },
-      { href: '#industries', label: 'Industries', summary: 'Escape rooms, restaurants, architects, builders, breweries and more.' },
+      { href: '/sales', key: 'sales' },
+      { href: '/crm', key: 'crm' },
+      { href: '/employees', key: 'employees' },
+      { href: '#industries', key: 'industries' },
     ],
-    label: 'Solutions',
+    key: 'solutions',
     menu: 'solutions',
   },
-  { href: '#pricing', label: 'Pricing', menu: 'none' },
-  { href: '/docs/installation', label: 'Docs', menu: 'resources' },
-  { href: '/eu', label: 'Why Nessie', menu: 'why' },
-] satisfies {
-  href: string
-  items?: { href: string; label: string; summary: string }[]
-  label: string
-  menu: 'resources' | 'solutions' | 'team' | 'why' | 'none'
-}[]
-
-export const cookieCopy = {
-  text: 'We use essential cookies to run this site. With your permission we also use analytics cookies to learn which pages help people.',
-  policy: 'Cookie policy',
-}
+  { href: '#pricing', key: 'pricing', menu: 'none' },
+  { href: '/docs/installation', key: 'docs', menu: 'resources' },
+  { href: '/eu', key: 'why', menu: 'why' },
+] as const
 
 // Straight after the hero: every person gets an assistant that works like
 // them, and any AI employee can be called like a colleague.
@@ -395,46 +385,47 @@ export const finalCta = { title: 'Your team is about to get a lot bigger.' }
  * nobody has written is worse than no link, and the columns shrank to what is
  * real rather than keeping four tidy rows of `#top`.
  */
+/** Footer columns; each key names its title and labels in `common.footer`. */
 export const footerColumns = [
   {
+    key: 'product',
     links: [
-      { href: '#tour-compliance', label: 'AI employees' },
-      { href: '#tour-gatePlan', label: 'Teamwork' },
-      { href: '#people', label: 'Your people' },
-      { href: '#control', label: 'Control' },
-      { href: '#pricing', label: 'Pricing' },
-      { href: androidDownloadUrl, label: 'Android app' },
+      { href: '#tour-compliance', key: 'employees' },
+      { href: '#tour-gatePlan', key: 'teamwork' },
+      { href: '#people', key: 'people' },
+      { href: '#control', key: 'control' },
+      { href: '#pricing', key: 'pricing' },
+      { href: androidDownloadUrl, key: 'android' },
     ],
-    title: 'Product',
   },
   {
+    key: 'solutions',
     links: [
-      { href: '/sales', label: 'Sales department' },
-      { href: '/crm', label: 'CRM and customer channels' },
-      { href: '/employees', label: 'Digital employees' },
-      { href: '#industries', label: 'Industries' },
+      { href: '/sales', key: 'sales' },
+      { href: '/crm', key: 'crm' },
+      { href: '/employees', key: 'employees' },
+      { href: '#industries', key: 'industries' },
     ],
-    title: 'Solutions',
   },
   {
+    key: 'documentation',
     links: [
-      { href: '/docs/installation', label: 'Installation' },
-      { href: '/docs/api', label: 'API' },
-      { href: '/docs/mcp', label: 'MCP' },
-      { href: '/docs/executors', label: 'Remote executors' },
+      { href: '/docs/installation', key: 'installation' },
+      { href: '/docs/api', key: 'api' },
+      { href: '/docs/mcp', key: 'mcp' },
+      { href: '/docs/executors', key: 'executors' },
     ],
-    title: 'Documentation',
   },
   {
+    key: 'why',
     links: [
-      { href: '/eu', label: 'EU made and data residency' },
-      { href: contactUrl, label: 'Contact' },
+      { href: '/eu', key: 'eu' },
+      { href: contactUrl, key: 'contact' },
     ],
-    title: 'Why Nessie',
   },
-] satisfies { links: { href: string; label: string }[]; title: string }[]
+] as const
 
 export const legalLinks = [
-  { href: '/privacy', label: 'Privacy' },
-  { href: '/terms', label: 'Terms' },
-]
+  { href: '/privacy', key: 'privacy' },
+  { href: '/terms', key: 'terms' },
+] as const

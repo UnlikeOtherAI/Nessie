@@ -1,0 +1,113 @@
+// The site's words, one JSON catalog per namespace per language.
+//
+// `locales/en-gb/*.json` is the source every other language is translated
+// from, and its shape is the type of every catalog: a component asks for a
+// namespace and gets a typed object, so a missing key is a compile error, not
+// a blank on the page. `pnpm lint:translations` holds the other languages to
+// the same shape.
+//
+// Each catalog is its own chunk, fetched only for the language being read.
+// The prerender loads every namespace before it renders; the browser loads
+// the ones the first page needs before it hydrates, and any other the moment
+// a component asks for it — `useCopy` suspends until it has arrived.
+
+import { use } from 'react'
+
+import type common from './locales/en-gb/common.json'
+import type prompt from './locales/en-gb/prompt.json'
+import { useLocale } from './locale-context'
+import type { LocaleCode } from './locales'
+
+export type Catalogs = {
+  common: typeof common
+  prompt: typeof prompt
+}
+
+export type Namespace = keyof Catalogs
+
+export type CatalogLoaders = Record<string, () => Promise<unknown>>
+
+// Filled by `sources.ts`, the one module that knows how the bundler finds the
+// catalogs, so this one also runs where there is no bundler — under a test.
+let loaders: CatalogLoaders = {}
+
+/** Keys are `./locales/<code>/<namespace>.json`. */
+export const registerCatalogs = (sources: CatalogLoaders) => {
+  loaders = sources
+}
+
+const loaded = new Map<string, unknown>()
+const loading = new Map<string, Promise<unknown>>()
+
+const keyFor = (locale: LocaleCode, namespace: string) => `./locales/${locale}/${namespace}.json`
+
+export const loadNamespace = <N extends Namespace>(locale: LocaleCode, namespace: N): Promise<Catalogs[N]> => {
+  const key = keyFor(locale, namespace)
+  if (loaded.has(key)) return Promise.resolve(loaded.get(key) as Catalogs[N])
+  let pending = loading.get(key)
+  if (!pending) {
+    const loader = loaders[key]
+    if (!loader) return Promise.reject(new Error(`No ${namespace} catalog for ${locale}`))
+    pending = loader().then((value) => {
+      loaded.set(key, value)
+      return value
+    })
+    loading.set(key, pending)
+  }
+  return pending as Promise<Catalogs[N]>
+}
+
+export const loadNamespaces = (locale: LocaleCode, namespaces: readonly Namespace[]) =>
+  Promise.all(namespaces.map((namespace) => loadNamespace(locale, namespace)))
+
+/** Every namespace a language has, for the prerender. */
+export const allNamespaces = (): Namespace[] => {
+  const names = new Set<string>()
+  for (const key of Object.keys(loaders)) {
+    const match = key.match(/^\.\/locales\/en-gb\/(.+)\.json$/)
+    if (match?.[1]) names.add(match[1])
+  }
+  return [...names] as Namespace[]
+}
+
+/** A namespace already in memory, or `null` — for code that must not suspend. */
+export const loadedNamespace = <N extends Namespace>(locale: LocaleCode, namespace: N): Catalogs[N] | null =>
+  (loaded.get(keyFor(locale, namespace)) as Catalogs[N] | undefined) ?? null
+
+/** The current language's copy for one namespace. Suspends until it has loaded. */
+export const useCopy = <N extends Namespace>(namespace: N): Catalogs[N] => {
+  const { code } = useLocale()
+  return loadedNamespace(code, namespace) ?? use(loadNamespace(code, namespace))
+}
+
+export type CopyGetter = <N extends Namespace>(namespace: N) => Catalogs[N]
+
+const batches = new Map<string, Promise<unknown>>()
+
+/**
+ * Several namespaces at once, for code that picks the namespace from data —
+ * a page's title lives in whichever catalog the page names. Suspends once
+ * until they have all loaded, then hands back a getter.
+ */
+export const useNamespaces = (namespaces: readonly Namespace[]): CopyGetter => {
+  const { code } = useLocale()
+  const missing = namespaces.filter((namespace) => !loadedNamespace(code, namespace))
+  if (missing.length) {
+    const key = `${code}:${[...missing].sort().join(',')}`
+    let batch = batches.get(key)
+    if (!batch) {
+      batch = loadNamespaces(code, missing)
+      batches.set(key, batch)
+    }
+    use(batch)
+  }
+  return <N extends Namespace>(namespace: N): Catalogs[N] => {
+    const copy = loadedNamespace(code, namespace)
+    if (!copy) throw new Error(`The ${namespace} catalog was read before it was requested`)
+    return copy
+  }
+}
+
+/** `{{name}}` placeholders filled from `values`; anything unmatched is left visible. */
+export const fill = (text: string, values: Record<string, string | number>): string =>
+  text.replace(/{{\s*(\w+)\s*}}/g, (whole, name: string) => (name in values ? String(values[name]) : whole))

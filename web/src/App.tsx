@@ -14,6 +14,10 @@ import { UnderTheHood } from './home/under-the-hood'
 import { Wave } from './home/wave'
 import { SignedInTeams } from './signed-in-teams/SignedInTeams'
 import { SupportChat } from './home/support-chat'
+import type { Namespace } from './i18n/catalog'
+
+/** The catalogs the homepage renders from. */
+export const homeNamespaces: Namespace[] = ['common']
 
 // Waves only ever sit on the bottom edge of a dark section; a dark section's
 // top edge is straight.
