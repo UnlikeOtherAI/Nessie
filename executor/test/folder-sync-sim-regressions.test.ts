@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { refreshedEntries } from '../src/folder-sync/engine-entries.js'
 import {
-  NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, effects, moveLocalItem, ofType, page, pageId,
-  reasons, run, space, syncedWorld, updateRemote,
+  NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, effects, entryOf, moveLocalItem, ofType, page,
+  pageId, reasons, run, space, syncedWorld, updateRemote,
 } from './folder-sync-fixtures.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 
@@ -113,4 +114,16 @@ test('seed 797: a folder moved here into another space becomes new pages there; 
   assert.deepEqual(ofType(plan, 'createRemote').map((action) => [action.relPath, action.spaceId]), [
     ['Other/Work', OTHER_SPACE_ID], ['Other/Work/logo.bin', OTHER_SPACE_ID],
   ])
+})
+
+test('seed 625: an entry whose folder left its path does not take the folder another entry moved there', () => {
+  // Work was renamed to Archive while the old Archive, moved by a person, still waited to settle.
+  const world = syncedWorld([{ n: 1, title: 'Work', kind: 'folder' }, { n: 2, title: 'Archive', kind: 'folder' }])
+  const work = { ...entryOf(world, 1), relPath: 'Space/Archive' }
+  const archive = entryOf(world, 2)
+  const manifest = { snapshotAt: 'x', spaces: world.spaces, excludedSpaceIds: [], pages: world.pages }
+  const scanned = new Map([['Space/Archive', dirItem('Space/Archive', { fileId: work.local!.fileId })]])
+  const changed = refreshedEntries([work, archive], manifest, scanned, () => true, NOW)
+  const refreshed = changed.find((entry) => entry.pageId === pageId(2))
+  assert.equal((refreshed ?? archive).local!.fileId, archive.local!.fileId)
 })

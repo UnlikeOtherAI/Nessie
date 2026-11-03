@@ -92,12 +92,19 @@ export const refreshedEntries = (
   const pages = new Map(manifest.pages.map((page) => [page.id, page]))
   const mapping = mapTree(manifest.spaces, manifest.pages)
   const changed: SyncEntry[] = []
+  // Two entries can name one path for a pass (one's item moved away first): the
+  // item there is the one whose file id it carries, and the other must not take it.
+  const othersOwn = (entry: SyncEntry, item: LocalScanItem) => item.fileId !== null
+    && item.fileId !== entry.local?.fileId
+    && entries.some((other) => other !== entry && other.relPath === entry.relPath
+      && other.local?.fileId === item.fileId)
   for (const entry of entries) {
     if (!untouched(entry.pageId)) continue
     const page = pages.get(entry.pageId)
     let next: SyncEntry = entry
     const item = scanned.get(entry.relPath)
-    if (item && (item.type === 'directory') === (entry.kind === 'folder') && item.type !== 'link') {
+    if (item && (item.type === 'directory') === (entry.kind === 'folder') && item.type !== 'link'
+      && !othersOwn(entry, item)) {
       const hash = entry.kind === 'folder' ? null
         : item.contentHash ?? (localUnchanged(entry.local, item) ? entry.local!.contentHash : undefined)
       if (hash !== undefined) {
