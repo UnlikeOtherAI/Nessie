@@ -3,10 +3,18 @@ import { BrowserSessionBindingSchema, readBrowserSessionProof, signBrowserSessio
 export { matchesLiveBrowserSession as matchesLiveTenantHandoff } from './browser-session-proof.js'
 
 const PREFIX = 'nessie-tenant-handoff-v1'
+const FRAGMENT_KEY = 'nessie-handoff'
 export const TENANT_HANDOFF_TTL_SECONDS = 60
+/** The UOA team a target address was verified for; absent for an organisation's portal. */
+export const HandoffTeamSchema = z.object({
+  externalOrgId: z.string().min(1).max(512),
+  externalTeamId: z.string().min(1).max(512),
+}).strict()
+export type HandoffTeam = z.infer<typeof HandoffTeamSchema>
 const ProofSchema = BrowserSessionBindingSchema.extend({
   expiresAt: z.number().int().positive(),
   targetOrigin: z.string().url(),
+  team: HandoffTeamSchema.optional(),
 }).strict()
 export type TenantSessionHandoff = z.infer<typeof ProofSchema>
 
@@ -35,4 +43,17 @@ export const verifyTenantSessionHandoff = (
   } catch {
     return null
   }
+}
+
+/**
+ * The address a browser opens to carry its sign-in across. Fragments never
+ * reach the static server or a Referer; an original hash rides as `fragment=`.
+ * The admin's `tenantHandoffUrl` builds the same shape and reads it back.
+ */
+export const tenantHandoffUrl = (href: string, proof: string): string => {
+  const target = new URL(href)
+  const fragment = new URLSearchParams({ [FRAGMENT_KEY]: proof })
+  if (target.hash) fragment.set('fragment', target.hash.slice(1))
+  target.hash = fragment.toString()
+  return target.href
 }
