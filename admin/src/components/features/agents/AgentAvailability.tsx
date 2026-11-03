@@ -52,7 +52,8 @@ export const AgentAvailability = ({
     : state === 'online' && value?.inference?.sharedWithTeam ? 'shared' : state
   const label = t(chatgpt ? `availability.chatgpt.${shown}` : `availability.${shown}`,
     { computer: value?.inference?.computerLabel })
-  const repair = !compact && state !== 'online' && canRepair
+  // Sharing is the computer owner's switch, not something the agent's settings can repair.
+  const repair = !compact && state !== 'online' && canRepair && shown !== 'notShared'
 
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[color:var(--tx3)]"
