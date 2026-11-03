@@ -1,0 +1,74 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import type { UoaOrgRequestDeps } from '@nessie/runtime'
+import { writeAuditEntryInTransaction } from '@nessie/db'
+import { ExecutorError, EXECUTOR_ERROR_CODES, lockExecutorMutation, requireHumanActor } from '@nessie/executor-manage'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { UoaSessionIdentitySchema } from '@nessie/schemas'
+import { pairingAuthorityForActor } from './executor-pairing-identity.js'
+
+type Database = PrismaClient | Prisma.TransactionClient
+type OwnerProofRow = { organizationId: string; pairingUoaIdentity: unknown }
+
+function notFound(): never { throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.') }
+function signInAgain(): never {
+  throw new ExecutorError(EXECUTOR_ERROR_CODES.FRESH_VERIFICATION_REQUIRED, 'Sign in to Nessie again, then confirm.')
+}
+
+/** A captured proof is usable while its encrypted custody is live; UOA still decides each use. */
+const liveProof = async (db: Database, value: unknown): Promise<boolean> => {
+  const identity = UoaSessionIdentitySchema.safeParse(value)
+  if (!identity.success || identity.data.tokenVersion === null || !identity.data.assuranceCredentialId) return false
+  const proof = await db.uoaAssuranceCredential.findUnique({ where: { id: identity.data.assuranceCredentialId },
+    select: { revokedAt: true, expiresAt: true } })
+  return Boolean(proof && !proof.revokedAt && proof.expiresAt.getTime() > Date.now())
+}
+
+/**
+ * Whether the computer's owner proof is missing or spent. Only a UOA-bound
+ * organisation captures one; computers paired before capture existed have none.
+ */
+export const executorOwnerConfirmationNeeded = async (db: Database, executor: OwnerProofRow): Promise<boolean> => {
+  const organization = await db.organization.findUnique({ where: { id: executor.organizationId },
+    select: { externalOrgId: true } })
+  return Boolean(organization?.externalOrgId) && !await liveProof(db, executor.pairingUoaIdentity)
+}
+
+/**
+ * The pairing owner attaches their current original proof to a computer whose
+ * captured proof is missing or spent. It is the owner's explicit act from a live
+ * session, verified like a pairing claim, never a later login reused silently;
+ * a live proof is never replaced, so delegations bound to it keep their source.
+ */
+export const confirmExecutorOwner = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string, deps: UoaOrgRequestDeps = {},
+): Promise<{ confirmed: true }> => {
+  const userId = requireHumanActor(actor) ?? notFound()
+  const executor = await prisma.executor.findFirst({ where: {
+    id: executorId, organizationId: actor.tenant.organizationId, pairingOwnerUserId: userId,
+    removedAt: null, status: { not: 'revoked' },
+  } }) ?? notFound()
+  if (!await executorOwnerConfirmationNeeded(prisma, executor)) return { confirmed: true }
+  const identity = actor.actionContext.uoaIdentity
+  if (!identity || !await liveProof(prisma, identity)) signInAgain()
+  // The same live UOA read a pairing claim makes, scoped to the selected team.
+  const authority = await pairingAuthorityForActor(prisma, actor, deps)
+  if (executor.pairingTeamId && !authority.options.teams.some((team) => team.id === executor.pairingTeamId)) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
+      'Switch to the team this computer is paired to, then confirm.')
+  }
+  await prisma.$transaction(async (tx) => {
+    await lockExecutorMutation(tx, executorId)
+    const current = await tx.executor.findUnique({ where: { id: executorId } })
+    if (!current || current.pairingOwnerUserId !== userId || current.removedAt || current.status === 'revoked') {
+      notFound()
+    }
+    if (!await executorOwnerConfirmationNeeded(tx, current)) return
+    await tx.executor.update({ where: { id: executorId }, data: { pairingUoaIdentity: identity } })
+    await writeAuditEntryInTransaction(tx, {
+      action: 'executor.owner_confirmed', actorId: userId, actorType: 'user',
+      organizationId: actor.tenant.organizationId, outcome: 'success',
+      requestId: actor.actionContext.requestId, resourceType: 'executor', resourceId: executorId,
+    })
+  })
+  return { confirmed: true }
+}
