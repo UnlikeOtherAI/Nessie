@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { buildViewerThreadWhere, type PrismaLike } from './agent-conversation-access.js'
 import { DEFAULT_CONVERSATION_TITLE } from './agent-conversation-records.js'
@@ -27,6 +28,7 @@ export const startAgentConversation = async (
   prisma: PrismaLike,
   input: {
     agentId: string
+    sourceActor?: AuthorizedActionContext
     channelId?: string | undefined
     /**
      * Used only to derive a title when none was given; never written as a
@@ -49,6 +51,10 @@ export const startAgentConversation = async (
     select: { id: true },
   })
   if (!agent) return { kind: 'agent_not_found' }
+  if (!await isAgentVisibleForConversations(prisma, {
+    agentId: input.agentId, sourceActor: input.sourceActor,
+    organizationId: input.organizationId, teamId: input.teamId, userId: input.startedByUserId,
+  })) return { kind: 'agent_not_found' }
 
   const channelId = input.channelId
     ? await resolveNamedRoom(prisma, { ...input, channelId: input.channelId })
@@ -60,14 +66,6 @@ export const startAgentConversation = async (
     // thing `listAgentConversationsForUser` refuses to say. Visible is the
     // list's own question, so a person with a DM with the assistant keeps the
     // room-shaped answer for a room-shaped mistake.
-    const visible = await isAgentVisibleForConversations(prisma, {
-      agentId: input.agentId,
-      organizationId: input.organizationId,
-      teamId: input.teamId,
-      userId: input.startedByUserId,
-    })
-
-    if (!visible) return { kind: 'agent_not_found' }
     return input.channelId ? { kind: 'channel_not_allowed' } : { kind: 'no_room' }
   }
 

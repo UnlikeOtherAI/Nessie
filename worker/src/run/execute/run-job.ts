@@ -5,7 +5,7 @@ import { admitRunFunding } from './run-funding-admission.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
 import { admitReplyCheckpoint } from './reply-checkpoint-admission.js'
 import { completeModelReplacementProbe } from './model-replacement-probe.js'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { parseProjectId, type RunExecuteJobPayload } from '@nessie/schemas'
 import {
   createDeepWaterHandoffGuard,
   DeepWaterHandoffInvariantError,
@@ -74,6 +74,13 @@ const runJobUnderFence = async (
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
   const { context, message } = admitted
+  // Project routes this physical turn; it is not part of the human authority
+  // receipt. Keep the actor (and its opaque receipt) while replacing only the
+  // ambient session project before funding, provider headers and usage writes.
+  payload.actorContext.tenant = {
+    ...payload.actorContext.tenant,
+    projectId: context.channel.projectId ? parseProjectId(context.channel.projectId) : undefined,
+  }
   context.assertHumanAuthority = assertHumanAuthority
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
 

@@ -96,6 +96,22 @@ access-controlled run/tool/artifact evidence stores and are not injected into th
 parent's result. A receipt confirms the recorded operation; browser/form acceptance
 must independently check the actual persisted fields.
 
+The physical worker prompt supplies its exact own-run citation and the required
+`worker_report.evidence` array. Successful tool results expose their persisted
+`ToolCall.id` after recording, separately from the provider call id that pairs
+the transcript. Reports accept only successful ended calls from that physical
+run; invalid references return the current-run citation and correction guidance.
+This is an agent-facing evidence doorway, not a new member telemetry surface.
+The existing run citation remains valid for a research trace or answer and does
+not certify an external effect.
+
+Completion review keeps strict JSON validation and one protocol repair. Both
+prompts state the exact boolean keys and the 800-character reason limit. Before
+discarding malformed output, the worker records only fixed schema issue paths
+and codes and passes those diagnostics to the repair. Model-written unknown
+keys, values and raw reasoning never enter those diagnostics; valid JSON with
+the wrong schema still fails closed after the second attempt.
+
 Compact receipts carry at most sixteen archive hints. `context_view` can page an
 `evidence_directory` inside that returned assignment, then read exact bounded
 ranges through `evidence`. Earlier originals remain reachable after many tool

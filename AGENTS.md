@@ -626,7 +626,7 @@ when one changes, the same turn updates it, not this section.
 - **Sequential task sets** use deterministic import, scheduling and output;
   native agent tools share the UI's authority, and configured Ollama search
   stays on the selected executor. Read
-  [docs/standards/task-sets.md](docs/standards/task-sets.md) before changing them.
+  [docs/standards/task-sets.md](docs/standards/task-sets.md) before changing them. Original workbook previews, agent `kb_workbook_read` (`test:workbook-read`), linked progress ledgers, `appendToSource` outputs and opt-in `test:workbook-file` checks follow [task-set artifacts](docs/standards/task-set-artifacts.md).
 - **A capability that can stop working owns the way a person finds out.**
   Classify the failure into a state that names its remedy, persist the reason,
   and alert exactly once per transition; recovery is explicit, never
@@ -847,7 +847,7 @@ Read [DeepTest native adapters](docs/standards/deeptest-native-adapter.md) befor
 
 Every ordinary agent has canonical `AGENTS.md` and `personality.md` versions
 in its one `@nessie/knowledge` home; run admission pins and authorizes them,
-while the remaining files stay available through the ordinary read tools.
+while the remaining files and idempotent `kb_folder_create` use the ordinary tools.
 Read [agent documents](docs/standards/agent-documents.md) before changing this boundary;
 [repair verification](docs/testing/agent-core-restore.md) covers explicit restore and recovery.
 

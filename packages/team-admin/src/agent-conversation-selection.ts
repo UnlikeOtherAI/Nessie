@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   buildPage, decodeKeysetCursor, resolvePageLimit,
-  type PaginationMeta, type UoaSessionIdentity,
+  type PaginationMeta, type UoaSessionIdentity, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { buildConversationSearchWhere, normalizeConversationSearch } from './agent-conversation-search.js'
 import { buildAgentConversationWhere, AGENT_CONVERSATION_CANDIDATE_LIMIT } from './agent-conversation-access.js'
@@ -16,6 +16,7 @@ import { resolveAgentReadEntitlements, type LiveEntitlements, type ResolveLiveEn
 /** Shared selection: the sidebar and full browser use identical reachability, ordering and cursors. */
 export type AgentConversationListInput = {
     agentId: string
+    sourceActor?: AuthorizedActionContext
     uoaReadScope?: UoaOrgMeRequestScope
     /** The admitting request's UOA transport, including its assurance resolver. */
     uoaReadDeps?: ResolveLiveEntitlementsDeps

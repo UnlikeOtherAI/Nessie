@@ -12,7 +12,20 @@ process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 runDatabaseTest('generic worker executes a real effect and returns its scoped receipt to the parent', async () => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let scenario: MockScenario = parseScenario({ name: 'idle', turns: [{ text: 'Ready.' }] })
-  const server = await createMockLlmServer({ scenario, mainScenarioResolver: () => scenario })
+  let reportedToolId: string | undefined
+  let scheduledProviderCallId: string | undefined
+  const server = await createMockLlmServer({ scenario, mainScenarioResolver: ({ messages, isMain }) => {
+    if (isMain) {
+      const result = messages.find(message => message.role === 'tool' && message.toolCallId === scheduledProviderCallId)
+      const receipt = result?.content?.match(/\[Persisted successful tool_call id: ([a-f0-9-]+)\]/)?.[1]
+      const report = scenario.turns.flatMap(turn => turn.toolCalls ?? []).find(call => call.toolName === 'worker_report')
+      if (receipt && report) {
+        reportedToolId = receipt
+        report.arguments['evidence'] = [{ kind: 'tool_call', id: receipt }]
+      }
+    }
+    return scenario
+  } })
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
@@ -63,13 +76,15 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     assert.equal(admitted.task, 'Nastav přesně jednu připomínku na 2031-01-01 a vrať doklad.')
     await prisma.agent.update({ where: { id: assignment.targetAgentId },
       data: { model: 'edited-after-admission', provider: 'openai', effort: 'none', contextStrategy: 'standard' } })
+    const scheduleCall = call('schedule_task', { name: 'Generic worker reminder', instructions: 'Post the fixture reminder.',
+      schedule: { at: '2031-01-01T09:00:00Z', kind: 'once' } })
+    scheduledProviderCallId = scheduleCall.toolCalls[0]!.toolCallId
     await execute(assignment.targetRunId, [call('tool_catalog', { action: 'list' }),
       { ...call('tool_catalog', { action: 'list' }), toolCalls: Array.from({ length: 20 }, (_, cursor) =>
         call('tool_catalog', { action: 'list', cursor, limit: 1 }).toolCalls[0]) },
       call('tool_catalog', { action: 'open', capabilityId: 'conversation' }),
       call('tool_catalog', { action: 'load', operationIds: ['schedule_task', 'worker_report'] }),
-      call('schedule_task', { name: 'Generic worker reminder', instructions: 'Post the fixture reminder.',
-        schedule: { at: '2031-01-01T09:00:00Z', kind: 'once' } }),
+      scheduleCall,
       call('worker_report', { version: 1, state: 'complete', summary: 'One reminder persisted.',
         evidence: [{ kind: 'run', id: assignment.targetRunId }] }), ...answer('One reminder persisted.')])
     const discovery = await prisma.toolCall.findFirstOrThrow({ where: { runId: assignment.targetRunId,
@@ -89,12 +104,15 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     const effects = await prisma.agentTrigger.findMany({ where: { agentId: assignment.targetAgentId } })
     assert.equal(effects.length, 1, 'the worker must create exactly one actual fixture reminder')
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
-    const receipt = stored.workerResult as { state: string; summary: string; evidence: Array<{ kind: string; id: string }>;
+    const receipt = stored.workerResult as { state: string; summary: string;
+      evidence: Array<{ kind: string; id: string }>;
       provenance: { runId: string };
       usage: Array<{ invocationCount: number }> }
     assert.equal(receipt.state, 'complete')
     assert.equal(receipt.summary, 'One reminder persisted.')
-    assert.deepEqual(receipt.evidence, [{ kind: 'run', id: assignment.targetRunId }])
+    assert.ok(reportedToolId, 'the provider must receive a successful persisted receipt without a database lookup')
+    assert.deepEqual(receipt.evidence, [{ kind: 'tool_call', id: reportedToolId }])
+    assert.equal((await prisma.toolCall.findUniqueOrThrow({ where: { id: reportedToolId } })).toolName, 'schedule_task')
     assert.equal(receipt.provenance.runId, assignment.targetRunId)
     assert(receipt.usage.length > 0, 'usage must come from physical provider ledger rows')
     await sweepAgentDelegations(prisma)

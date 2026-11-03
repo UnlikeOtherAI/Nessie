@@ -88,7 +88,7 @@ export const registerKnowledgeBaseFileRoutes = (
     // reads those stored bytes back through FileService to derive the rendered
     // body/chunks in the same version write.
     if (isMarkdownAttachment({ filename, mime })) {
-      const buffer = await readStreamCapped(file.file, MARKDOWN_IMPORT_MAX_BYTES)
+      const buffer = await readStreamCapped(file.file, MARKDOWN_IMPORT_MAX_BYTES, { drain: true })
       if (!buffer) {
         sendApiError(reply, 413, 'FILE_TOO_LARGE', 'Markdown document exceeds the import limit')
         return reply
@@ -263,7 +263,7 @@ export const registerKnowledgeBaseFileRoutes = (
       )
     }
     const markdownBuffer = markdownUpload
-      ? await readStreamCapped(file.file, MARKDOWN_IMPORT_MAX_BYTES)
+      ? await readStreamCapped(file.file, MARKDOWN_IMPORT_MAX_BYTES, { drain: true })
       : null
     if (markdownUpload && !markdownBuffer) {
       sendApiError(reply, 413, 'FILE_TOO_LARGE', 'Markdown document exceeds the import limit')
