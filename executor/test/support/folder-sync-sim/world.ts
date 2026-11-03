@@ -15,7 +15,7 @@ import { SimServer } from './sim-server.js'
  * is left to do; the oracles then judge what is left.
  */
 
-export type WorldOptions = { replicas: number; seedPages: number; skew: boolean }
+export type WorldOptions = { replicas: number; seedPages: number; skew: boolean; serial?: boolean }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const FAULT_OPERATIONS = [
@@ -63,7 +63,7 @@ export class SimWorld {
       const skewMs = n === skewed ? (this.rng.chance(0.5) ? DAY_MS : -DAY_MS) : 0
       const label = `PC${n + 1}`
       const replica = await SimReplica.create(label, this.server.view(label), () => this.clock, skewMs,
-        (who, operation, pageId) => this.duringTransfer(who, operation, pageId))
+        (who, operation, pageId) => this.duringTransfer(who, operation, pageId), options.serial === true)
       this.replicas.push(replica)
       if (skewMs !== 0) this.log(`${label} clock is ${skewMs > 0 ? '+' : '-'}1 day`)
     }

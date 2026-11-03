@@ -63,6 +63,8 @@ export type RunnerContext = {
   /** Ask for another pass soon (something changed under the plan). */
   replan: () => void
   security: StateSecurityDeps
+  /** How many downloads and uploads of one batch run at once. */
+  concurrency: { downloads: number; uploads: number }
 }
 
 /** The download's bytes did not hash to what the server announced. */

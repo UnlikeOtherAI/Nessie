@@ -5,6 +5,7 @@ import { join } from 'node:path'
 
 import {
   EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES,
+  FOLDER_SYNC_CONCURRENCY,
   FOLDER_SYNC_MAX_FILE_BYTES,
   FOLDER_SYNC_STABLE_MS,
   FOLDER_SYNC_TIMING,
@@ -57,6 +58,11 @@ export type FolderSyncEngineOptions = {
   now?: () => number
   computerLabel?: string
   utcOffsetMinutes?: () => number
+  /**
+   * Downloads and uploads run at once (default `FOLDER_SYNC_CONCURRENCY`). The
+   * simulator runs one at a time where a replay must repeat every detail.
+   */
+  transferConcurrency?: { downloads: number; uploads: number }
 }
 
 export type PassOptions = {
@@ -335,6 +341,7 @@ export class FolderSyncEngine {
       copiesCreated: new Map(),
       replan: () => undefined,
       security: this.options.security ?? {},
+      concurrency: this.options.transferConcurrency ?? FOLDER_SYNC_CONCURRENCY,
     }
   }
 

@@ -45,6 +45,8 @@ export class SimReplica {
     private readonly clock: () => number,
     readonly skewMs: number,
     hook: TransferHook,
+    /** One transfer at a time: the order transfers finish in is then the plan's, not the disk's. */
+    private readonly serial: boolean,
   ) {
     const signed = createFolderSyncTransport(() => view.connection(), createExecutorApi({ fetchImpl: view.fetch }))
     this.transport = this.wrap(signed, hook)
@@ -54,6 +56,7 @@ export class SimReplica {
 
   static async create(
     label: string, view: FolderSyncFakeServer, clock: () => number, skewMs: number, hook: TransferHook,
+    serial = false,
   ): Promise<SimReplica> {
     const tmp = await mkdtemp(join(tmpdir(), `nsim-${label}-`))
     const home = join(tmp, 'home')
@@ -61,7 +64,7 @@ export class SimReplica {
     const root = join(home, 'Documents', 'Nessie')
     await mkdir(stateDir, { recursive: true, mode: 0o700 })
     await mkdir(root, { recursive: true })
-    return new SimReplica(label, view, tmp, root, stateDir, home, clock, skewMs, hook)
+    return new SimReplica(label, view, tmp, root, stateDir, home, clock, skewMs, hook, serial)
   }
 
   now(): number {
@@ -77,6 +80,7 @@ export class SimReplica {
     return new FolderSyncEngine({
       stateDir: this.stateDir, executorId: this.view.executorId, transport: this.transport, security: testSecurity,
       now: () => this.now(), computerLabel: this.label, utcOffsetMinutes: () => 0,
+      ...(this.serial ? { transferConcurrency: { downloads: 1, uploads: 1 } } : {}),
     })
   }
 
