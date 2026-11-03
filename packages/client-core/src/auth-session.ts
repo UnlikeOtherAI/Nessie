@@ -44,6 +44,12 @@ export type ExternalLoginInput = {
   redirectUri: string
   organizationId?: string
   theme?: string
+  /**
+   * Where the browser goes once signed in. A UOA exchange whose directory holds
+   * the team this address names answers `tenantHandoff`; otherwise the field is
+   * absent and the caller takes its existing path.
+   */
+  browserHandoff?: { targetUrl: string }
 }
 
 export type LoginInput =
@@ -73,6 +79,7 @@ export type RecoverTeamSessionInput = {
   redirectUri: string
   organizationId?: string
   theme?: string
+  browserHandoff?: { targetUrl: string }
 }
 
 // Persists the bearer token across reloads. On web this is backed by
@@ -94,6 +101,10 @@ export type SessionPayload = {
   localeWriteFailed?: boolean
   me: MeResponse
   token: string
+  /** Where the browser goes next, when the server already verified the team address (team-hosts.md). */
+  tenantHandoff?: { url: string }
+  /** The team a redeemed handoff or landing entry was verified for; seeds the tenant team read. */
+  tenantTeam?: { externalOrgId: string; externalTeamId: string }
 }
 
 /**
@@ -265,4 +276,6 @@ export type SwitchContextInput = {
 export type SwitchUoaTeamInput = {
   organizationId: string
   teamId: string
+  /** Answer the switched team's address with its handoff (`tenantHandoff`) when it has one. */
+  browserHandoff?: boolean
 }

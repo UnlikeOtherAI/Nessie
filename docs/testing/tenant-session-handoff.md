@@ -35,6 +35,22 @@ the verified descendant's user, session and provider, and tenant membership is
 checked as before. Issuance neither rotates nor extends replay protection or
 revokes a family; outside-grace and invalid chains receive no handoff.
 
+Handoffs answered inside the sign-in chain have their own cases in the same
+gate. `browser-handoff.test.ts` covers the shared service: a held team path,
+team host, sole-team root and portal root, each proof naming exactly what was
+verified; an original anchor preserved as `fragment=`; and no answer — never an
+error — for unheld, malformed, foreign, credential-bearing, `http:`,
+unaddressable or UOA-unavailable targets and non-UOA sessions. It also proves a
+switched team's `/channels` address and that a proof for session A does not
+match session B. `auth-login-browser-handoff.test.ts` runs the real UOA
+exchange route: its `tenantHandoff` proof carries the exchanged session, the
+exact family the exchange chose, the slot and the verified team; every refused
+target leaves an otherwise identical sign-in. `tenant-handoff-redemption-postgres.test.ts`
+redeems proofs through `POST /api/auth/refresh` against the database: the proof's
+team comes back as `tenantTeam`, a portal proof answers none, B's cookie cannot
+redeem A's proof, and a completion asked for `tenantHandoff` binds it to the
+family and session it rotated.
+
 The local headless browser journey is:
 
 ```sh
