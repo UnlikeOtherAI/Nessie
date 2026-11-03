@@ -91,7 +91,7 @@ export const KB_PAGE_PRESENCE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_page_presence',
   category: 'knowledge',
   label: 'Who is in a document',
-  summary: 'Lists the people and agents currently in a document or spreadsheet, and where each one is.',
+  summary: 'List who is in a document or spreadsheet now, and where each one is.',
   description:
     'Call before editing a page somebody may be working in. Returns one line per participant: name, '
     + 'person or agent, and their location (section, sheet and cells) as text. Nothing is stored; the '
