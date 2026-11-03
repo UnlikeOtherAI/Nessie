@@ -109,6 +109,15 @@
       "unknown": "Fakturace týmu vyžaduje pozornost"
     },
     "billingFundingRequest": "Člen týmu požádal správce fakturace o kontrolu plateb",
-    "taskDue": "Nastal čas připomínky úkolu"
+    "taskDue": "Nastal čas připomínky úkolu",
+    "folderSyncConflict": "Synchronizovaný soubor se změnil na dvou místech a čeká na vaše rozhodnutí.",
+    "folderSyncAttention": "Synchronizace dokumentů na jednom z vašich počítačů potřebuje pozornost.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "Synchronizace dokumentů na jednom z vašich počítačů se zastavila. Povolte ji znovu.",
+      "root_missing": "Jeden z vašich počítačů už nemůže najít svou synchronizační složku.",
+      "disk_full": "Jednomu z vašich počítačů došlo místo na disku pro synchronizované dokumenty.",
+      "held_deletes": "Jeden z vašich počítačů zadržuje mazání, dokud nerozhodnete.",
+      "engine_error": "Synchronizace dokumentů na jednom z vašich počítačů narazila na problém."
+    }
   }
 }
