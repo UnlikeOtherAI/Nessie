@@ -14,12 +14,24 @@
 import { use } from 'react'
 
 import type common from './locales/en-gb/common.json'
+import type contact from './locales/en-gb/contact.json'
+import type crm from './locales/en-gb/crm.json'
+import type employees from './locales/en-gb/employees.json'
+import type eu from './locales/en-gb/eu.json'
+import type sales from './locales/en-gb/sales.json'
+import type siteAgents from './locales/en-gb/siteAgents.json'
 import type prompt from './locales/en-gb/prompt.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
   common: typeof common
+  contact: typeof contact
+  crm: typeof crm
+  employees: typeof employees
+  eu: typeof eu
+  sales: typeof sales
+  siteAgents: typeof siteAgents
   prompt: typeof prompt
 }
 
