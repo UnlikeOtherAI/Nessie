@@ -220,6 +220,8 @@ export const runDownload = async (
  */
 export const afterWrite = async (
   ctx: RunnerContext, answer: FolderSyncPageResponse, sentHash: string, relPath: string,
+  /** The action's journal id: names the hidden siblings of a replace so a replay can recover them. */
+  tag?: string,
 ): Promise<void> => {
   const page = answer.page
   ctx.pages.set(page.id, page)
@@ -249,7 +251,7 @@ export const afterWrite = async (
   if (head && head.contentHash !== sentHash && nowHash === sentHash) {
     try {
       const part = await fetchVerified(ctx, page.id, head.versionId, head.contentHash, head.byteLength)
-      await installFile(ctx.teamDir, part, absolute, { expectHash: sentHash, readOnly: page.readOnly })
+      await installFile(ctx.teamDir, part, absolute, { expectHash: sentHash, readOnly: page.readOnly, ...(tag ? { tag } : {}) })
       await recordOnDisk(ctx, page, relPath, { ...base, contentHash: head.contentHash })
       return
     } catch (error) {
@@ -263,7 +265,7 @@ const baseRevisionFor = (ctx: RunnerContext, pageId: string, planned: number): n
   ctx.ownRevisions.get(pageId) ?? planned
 
 export const runUpload = async (
-  ctx: RunnerContext, action: Extract<ReconcileAction, { type: 'upload' }>,
+  ctx: RunnerContext, action: Extract<ReconcileAction, { type: 'upload' }>, tag?: string,
 ): Promise<void> => {
   const absolute = confinedPath(ctx.teamDir, action.relPath)
   const baseRevision = baseRevisionFor(ctx, action.pageId, action.expect.base.revision)
@@ -282,7 +284,7 @@ export const runUpload = async (
       filename: baseName(action.relPath),
       mime: mimeFor(action.relPath),
     }, source))
-  await afterWrite(ctx, answer, action.expect.local!.contentHash!, action.relPath)
+  await afterWrite(ctx, answer, action.expect.local!.contentHash!, action.relPath, tag)
 }
 
 /** The page a pending parent stands for: made earlier this pass, or the folder entry at the parent path. */
@@ -295,7 +297,7 @@ export const resolveParent = (ctx: RunnerContext, parent: RemoteParent, relPath:
 }
 
 export const runCreate = async (
-  ctx: RunnerContext, action: Extract<ReconcileAction, { type: 'createRemote' }>,
+  ctx: RunnerContext, action: Extract<ReconcileAction, { type: 'createRemote' }>, tag?: string,
 ): Promise<void> => {
   const parentPageId = resolveParent(ctx, action.parent, action.relPath)
   if (parentPageId === undefined) throw new FolderSyncLocalDriftError('The parent folder was not created.')
@@ -333,7 +335,7 @@ export const runCreate = async (
     ctx.ownRevisions.set(page.id, page.revision)
     await recordOnDisk(ctx, page, action.relPath, { versionId: null, revision: page.revision, contentHash: null })
   } else {
-    await afterWrite(ctx, answer, sentHash!, action.relPath)
+    await afterWrite(ctx, answer, sentHash!, action.relPath, tag)
   }
   // The entry this create replaces (its page is gone: C2, C5b) leaves with it,
   // not at the end of the pass: a crash in between would leave it to be
@@ -353,7 +355,7 @@ export const runCreate = async (
  * the keep-both fallback instead. Answers whether it merged.
  */
 export const runMerge = async (
-  ctx: RunnerContext, action: Extract<ReconcileAction, { type: 'merge' }>,
+  ctx: RunnerContext, action: Extract<ReconcileAction, { type: 'merge' }>, tag?: string,
 ): Promise<boolean> => {
   const entry = ctx.store.entry(action.pageId)
   const page = ctx.pages.get(action.pageId)
@@ -375,7 +377,9 @@ export const runMerge = async (
   const staged = join(ctx.paths.pending, `${page.id}.merged`)
   await rm(fsPath(staged), { force: true })
   await writeNewFile(staged, result.bytes)
-  await installFile(ctx.teamDir, staged, absolute, { expectHash: action.expect.local.contentHash, readOnly: false })
+  await installFile(ctx.teamDir, staged, absolute, {
+    expectHash: action.expect.local.contentHash, readOnly: false, ...(tag ? { tag } : {}),
+  })
   const mergedHash = sha256(result.bytes)
   const baseRevision = baseRevisionFor(ctx, page.id, page.revision)
   const answer = entry.kind === 'document'
@@ -393,7 +397,7 @@ export const runMerge = async (
       mime: mimeFor(action.relPath),
     }, memorySource(result.bytes, mergedHash))
   await rm(fsPath(part), { force: true })
-  await afterWrite(ctx, answer, mergedHash, action.relPath)
+  await afterWrite(ctx, answer, mergedHash, action.relPath, tag)
   return true
 }
 

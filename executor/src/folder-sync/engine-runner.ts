@@ -147,6 +147,23 @@ export class ActionRunner {
     return settled
   }
 
+  /**
+   * A crash inside a replace (a merge, a re-rendered file) can leave the
+   * person's file renamed aside under the action's id: put it back, or drop
+   * the leftover, before the action replays.
+   */
+  async recoverReplaces(pending: ReadonlyArray<{ actionId: string; action: ReconcileAction }>): Promise<void> {
+    for (const { actionId, action } of pending) {
+      for (const relPath of pathsOf(action)) {
+        try {
+          await recoverInstall(confinedPath(this.ctx.teamDir, relPath), actionId)
+        } catch {
+          // A refused or held path: the replayed action re-checks it anyway.
+        }
+      }
+    }
+  }
+
   /** The conflicted-copy rows of this pass, raised last (A12.9). */
   copyReports(occurredAt: string): ConflictReport[] {
     return this.copyRows.map(({ action, headVersionId }) => {
@@ -215,13 +232,13 @@ export class ActionRunner {
     const { ctx } = this
     switch (action.type) {
       case 'download': return runDownload(ctx, action, id)
-      case 'upload': return runUpload(ctx, action)
-      case 'createRemote': return runCreate(ctx, action)
+      case 'upload': return runUpload(ctx, action, id)
+      case 'createRemote': return runCreate(ctx, action, id)
       case 'merge':
         // The keep-both steps that follow a merge are journaled with it, so a
         // replayed merge that falls back resumes the whole chain (A12.9).
         await this.preBegin(all, index, this.followsCopy(action.fallback))
-        if (!await runMerge(ctx, action)) await this.conflictCopy(action.fallback, all, index)
+        if (!await runMerge(ctx, action, id)) await this.conflictCopy(action.fallback, all, index)
         return
       case 'conflictCopy': return this.conflictCopy(action, all, index)
       case 'quarantine': return this.quarantine(action)

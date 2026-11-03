@@ -206,6 +206,7 @@ export class FolderSyncEngine {
     const settled = await replayer.settleInstalls()
     const pending = store.index.pending.filter((item) => !settled.has(item.actionId))
     if (pending.length > 0) {
+      await replayer.recoverReplaces(pending)
       const ids = new Map(pending.map((item) => [item.action, item.actionId]))
       await replayer.run(pending.map((item) => item.action), ids)
       await this.persistPages(store, ctx)
