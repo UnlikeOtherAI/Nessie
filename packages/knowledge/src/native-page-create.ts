@@ -1,5 +1,4 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
-import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { admitCreationSpace } from './native-create-space.js'
 import { KnowledgeConflictError } from './errors.js'
 import { assertFolderHasNoContent } from './document-primitives.js'
@@ -53,12 +52,6 @@ export const createPageInTransaction = async (
     )
   }
   const space = await admitCreationSpace(tx, input)
-  // Older project-owned spaces can have no direct team reference. Their
-  // project still owns a team, which a new spreadsheet must retain for its
-  // inference origin instead of treating the admitted team write as unscoped.
-  const teamId = input.teamId ?? space.teamId ?? await resolveKnowledgeSpaceTeamId(tx, {
-    organizationId: input.organizationId, spaceId: space.id,
-  })
   await assertTaskBelongsToSpaceProject(tx, input.organizationId, space.projectId, input.taskId)
   if (input.parentPageId) {
     const parent = await tx.knowledgePage.findFirst({
@@ -88,7 +81,7 @@ export const createPageInTransaction = async (
       position,
       organizationId: input.organizationId,
       projectId: space.projectId,
-      teamId,
+      teamId: input.teamId ?? space.teamId,
       channelId: input.channelId ?? space.channelId,
       threadId: input.threadId ?? space.threadId,
       userId: input.userId ?? space.userId,

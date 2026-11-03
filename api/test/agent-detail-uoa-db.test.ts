@@ -6,12 +6,13 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import {
   createUoaAssuranceResolver, createUoaHumanAdmission, encryptWithKeyRing,
-  prepareActorHumanAuthority, toEncryptionKeyRing,
+  prepareActorHumanAuthority, toEncryptionKeyRing, AgentAccessUnavailableError,
   resolveDisclosureViewer, viewerSatisfiesBasis, isAgentAccessibleToActor,
 } from '@nessie/runtime'
 import { createAgentRecord, listAgentsPage, listAgentConversationsForUser,
   loadConversationForUser, startAgentConversation } from '@nessie/team-admin'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
+import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { registerAgentIndexRoutes } from '../src/routes/agent-index.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -92,7 +93,11 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
     organizationId: organization.id, projectId: project.id, spaceId: space.id,
     title: 'Research progress', kind: 'spreadsheet', authorType: 'user', authorId: user.id, createdBy: user.id,
   })
-  assert.equal(progress.teamId, team.id)
+  // A legacy project space keeps its visibility fields; its owning team comes
+  // from the project, which is what spreadsheet inference origins resolve.
+  assert.equal(progress.teamId, null)
+  assert.equal(await resolveKnowledgeSpaceTeamId(prisma, { organizationId: organization.id, spaceId: space.id }),
+    team.id)
   const agent = await createAgentRecord(prisma, {
     name: 'The Sales Guy', role: 'researcher', organizationId: organization.id, teamId: team.id,
     ownerUserId: user.id, sourceActor: originalActor,
@@ -171,12 +176,19 @@ databaseTest('the UOA agent offered by the list opens with original custody and 
   assert.equal(viewerSatisfiesBasis([basis[2]!], memberViewer), true, 'public content does not require joining')
   assert.equal((await app.inject({ url: `/api/agents/${foreignAgent.id}` })).statusCode, 404)
   actor = JSON.parse(JSON.stringify(originalActor))
-  await refuseSystemConversation(actor)
-  assert.equal(await isAgentAccessibleToActor(prisma, actor, agent.id), false)
-  assert.equal(await listAgentConversationsForUser(prisma, {
+  // Serializing an actor cannot recreate its admission receipt. Missing custody
+  // is unavailable rather than a refusal, so no read answers from the copy.
+  const unavailable = (error: unknown) => error instanceof AgentAccessUnavailableError
+  await assert.rejects(listAgentConversationsForUser(prisma, { ...systemReader, sourceActor: actor }), unavailable)
+  await assert.rejects(loadConversationForUser(prisma, { ...systemReader, sourceActor: actor,
+    threadId: homeThread.id }), unavailable)
+  await assert.rejects(startAgentConversation(prisma, { ...systemReader, sourceActor: actor,
+    startedByUserId: user.id, channelId: home.id }), unavailable)
+  await assert.rejects(isAgentAccessibleToActor(prisma, actor, agent.id), unavailable)
+  await assert.rejects(listAgentConversationsForUser(prisma, {
     agentId: agent.id, organizationId: organization.id, teamId: team.id, userId: user.id,
     sourceActor: actor, uoaIdentity: identity,
-  }), null, 'serializing an actor cannot recreate its admission receipt')
+  }), unavailable)
   assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
   actor = originalActor
   await prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: new Date() } })
