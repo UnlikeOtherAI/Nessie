@@ -348,6 +348,10 @@ export const OUTREACH_ERROR_CODES = [
   'OUTREACH_TEMPLATE_NAME_TAKEN',
   'OUTREACH_VARIANT_NOT_FOUND',
   'OUTREACH_VARIANT_NOT_SUBMITTABLE',
+  /** This deployment has no WhatsApp provider set up, so nothing can be submitted for approval. */
+  'OUTREACH_WHATSAPP_UNAVAILABLE',
+  /** The provider would not take the template; the variant stays a draft. */
+  'OUTREACH_WHATSAPP_SUBMIT_FAILED',
   'OUTREACH_BODY_TOO_LONG',
   /** A `{{…}}` that is not a field key, or a key the template does not declare. */
   'OUTREACH_MERGE_FIELD_INVALID',

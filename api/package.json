@@ -85,6 +85,7 @@
     "test:executor-sessions": "node --test --test-concurrency=2 --import tsx \"test/executor-*.test.ts\" test/standing-policy-routes.test.ts test/agent-card-executor-review.test.ts test/growing-index-pagination.test.ts",
     "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/comms-contact-lists-db.test.ts test/at-rest-secret-rotation.test.ts test/team-context-roles.test.ts test/team-name-heal.test.ts test/external-organization.test.ts test/local-provider-profile.test.ts test/uoa-directory-refresh.test.ts test/uoa-session-context.test.ts test/uoa-account-link-sync.test.ts test/tenant-host-team-membership.test.ts test/tenant-host-sole-team.test.ts test/tenant-host-team-path.test.ts test/uoa-membership-revocation-postgres.test.ts",
     "test:newsletter": "node --test --test-concurrency=2 --import tsx \"test/newsletter-*.test.ts\"",
+    "test:outreach": "node --test --test-concurrency=1 --import tsx \"test/outreach-*.test.ts\"",
     "test:contact-forms": "node --test --test-concurrency=2 --import tsx \"test/contact-form*.test.ts\" test/newsletter-consent-audience-db.test.ts",
     "test:newsletter-embed": "node --test --import tsx \"test/newsletter-embed-*.test.ts\"",
     "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",
@@ -154,6 +155,8 @@
     "test:team-rename": "node --test --test-concurrency=1 --import tsx test/workspace-rename-uoa.test.ts test/project-team-rename-uoa.test.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-sns": "^3.1124.0",
+    "@aws-sdk/client-socialmessaging": "^3.1124.0",
     "@fastify/cookie": "^11.0.2",
     "@fastify/cors": "^11.2.0",
     "@fastify/multipart": "^9.0.3",
