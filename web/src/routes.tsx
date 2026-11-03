@@ -6,7 +6,7 @@
 // reads the words without running anything. The browser then adopts the
 // markup and the router takes over for moves within the same language; a
 // move to another language is a fresh page with its own `<html lang>`.
-import { Suspense, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Route, Routes } from 'react-router-dom'
 
 import { App, homeNamespaces } from './App'
@@ -54,19 +54,22 @@ export const SiteRoutes = ({ locale }: { locale: LocaleCode }) => (
   <LocaleProvider code={locale}>
     <LandingTeamsProvider apiOrigin={apiOrigin}>
       <ScrollToLocation />
-      <Suspense fallback={null}>
-        <Routes>
-          <Route element={<Located path="/"><App apiOrigin={apiOrigin} /></Located>} path={localizePath('/', locale)} />
-          {pages.map((page) => (
-            <Route
-              element={<Located path={page.path}><PageShell page={page} /></Located>}
-              key={page.path}
-              path={localizePath(page.path, locale)}
-            />
-          ))}
-          <Route element={<Located path={null}><NotFound /></Located>} path="*" />
-        </Routes>
-      </Suspense>
+      {/* No Suspense boundary: a boundary would hydrate its content in a later
+          pass, after the provider's effects have run, and the header would no
+          longer match its prerendered markup. Everything the first render needs
+          is loaded before hydration; a later move between pages runs in a
+          router transition, which keeps the old page up while a catalog loads. */}
+      <Routes>
+        <Route element={<Located path="/"><App apiOrigin={apiOrigin} /></Located>} path={localizePath('/', locale)} />
+        {pages.map((page) => (
+          <Route
+            element={<Located path={page.path}><PageShell page={page} /></Located>}
+            key={page.path}
+            path={localizePath(page.path, locale)}
+          />
+        ))}
+        <Route element={<Located path={null}><NotFound /></Located>} path="*" />
+      </Routes>
     </LandingTeamsProvider>
   </LocaleProvider>
 )
