@@ -119,6 +119,25 @@ try {
     { localInferenceBindingId: 'binding-chatgpt' })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-computer-binding-desktop.png') })
 
+  // A saved choice whose original proof was refused says so in the Model
+  // field, and Choose again prepares a new binding for the same model.
+  await designer.getByRole('button', { name: 'End the saving sign-in', exact: true }).click()
+  const reselect = designer.getByTestId('local-model-reselect')
+  await reselect.getByText('The agent can’t answer on this model until you choose it again.', { exact: true }).waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-choose-again-desktop.png') })
+  const preparesBefore = (await page.evaluate(() => window.localOllamaFixtureCalls))
+    .filter((call) => call.path.endsWith('/local-inference/prepare')).length
+  await reselect.getByRole('button', { name: 'Choose again', exact: true }).click()
+  await designer.getByText('Saved on binding-chatgpt', { exact: true }).waitFor()
+  assert.equal(await designer.getByTestId('local-model-reselect').count(), 0)
+  const reselectCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
+  const prepares = reselectCalls.filter((call) => call.path.endsWith('/local-inference/prepare'))
+  assert.equal(prepares.length, preparesBefore + 1)
+  assert.deepEqual(prepares.at(-1)?.body, {
+    hostId: '00000000-0000-4000-8000-0000000000f2', manifestDigest: 'd'.repeat(64),
+    modelName: 'chatgpt:opaque-profile:gpt-6.1-sol',
+  })
+
   const personalComputer = page.getByTestId('personal-computer')
   await personalComputer.getByText('Study computer · Online', { exact: true }).waitFor()
   assert.equal(await personalComputer.getByRole('button', { name: 'Pause ChatGPT', exact: true }).count(), 1)
@@ -172,6 +191,11 @@ try {
     await surfaces.getByRole('button', { name: `Set model ${mode}`, exact: true }).click()
     await assertMarkers('unknown')
   }
+  await surfaces.getByRole('button', { name: 'Set model reselect', exact: true }).click()
+  await assertMarkers('offline')
+  await surfaces.getByText('Local model needs choosing again', { exact: true }).first().waitFor({ state: 'attached' })
+  await page.getByTestId('agent-list').getByText('Local model needs choosing again').first().waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-needs-choosing-again.png') })
   await surfaces.getByRole('button', { name: 'Set model short-lived', exact: true }).click()
   await assertMarkers('online')
   await assertMarkers('unknown')

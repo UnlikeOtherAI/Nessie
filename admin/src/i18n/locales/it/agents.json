@@ -8,7 +8,8 @@
     "online": "Modello locale online",
     "offline": "Modello locale offline",
     "unknown": "Disponibilità del modello locale sconosciuta",
-    "repair": "Ripara"
+    "repair": "Ripara",
+    "reselect": "Il modello locale va scelto di nuovo"
   },
   "ownership": {
     "providedByNessie": "Fornito da Nessie",
@@ -470,7 +471,9 @@
         "model": "Scegli un modello per creare questo agente."
       }
     },
-    "localOllamaPrefix": "Per eseguire questo agente in locale, collega Ollama sul tuo computer in"
+    "localOllamaPrefix": "Per eseguire questo agente in locale, collega Ollama sul tuo computer in",
+    "localReselect": "L’agente non può rispondere con questo modello finché non lo scegli di nuovo.",
+    "localReselectAction": "Scegli di nuovo"
   },
   "email": {
     "loading": "Caricamento e-mail…",
