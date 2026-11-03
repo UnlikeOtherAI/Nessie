@@ -23,15 +23,18 @@ import type employees from './locales/en-gb/employees.json'
 import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
+import type hero from './locales/en-gb/hero.json'
 import type home from './locales/en-gb/home.json'
 import type industries from './locales/en-gb/industries.json'
 import type industryIndex from './locales/en-gb/industryIndex.json'
 import type installation from './locales/en-gb/installation.json'
 import type mcp from './locales/en-gb/mcp.json'
+import type newsletter from './locales/en-gb/newsletter.json'
 import type privacy from './locales/en-gb/privacy.json'
-import type sales from './locales/en-gb/sales.json'
-import type siteAgents from './locales/en-gb/siteAgents.json'
 import type prompt from './locales/en-gb/prompt.json'
+import type sales from './locales/en-gb/sales.json'
+import type signedInTeams from './locales/en-gb/signedInTeams.json'
+import type siteAgents from './locales/en-gb/siteAgents.json'
 import type terms from './locales/en-gb/terms.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
@@ -47,15 +50,18 @@ export type Catalogs = {
   eu: typeof eu
   executors: typeof executors
   executorSetup: typeof executorSetup
+  hero: typeof hero
   home: typeof home
   industries: typeof industries
   industryIndex: typeof industryIndex
   installation: typeof installation
   mcp: typeof mcp
+  newsletter: typeof newsletter
   privacy: typeof privacy
-  sales: typeof sales
-  siteAgents: typeof siteAgents
   prompt: typeof prompt
+  sales: typeof sales
+  signedInTeams: typeof signedInTeams
+  siteAgents: typeof siteAgents
   terms: typeof terms
 }
 

@@ -4,7 +4,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { androidDownloadUrl, contactUrl } from './content'
 import {
-  SIGN_IN_COPY,
   ComplianceScene,
   CtoScene,
   GateBuildScene,
@@ -21,7 +20,7 @@ import {
   type SceneProps,
   type StoryId,
 } from '@nessie/sign-in-surface'
-import { hero } from './hero-content'
+import { useCopy } from '../i18n/catalog'
 import { HeroHeadline } from './hero-headline'
 import { Button } from './ui'
 
@@ -36,6 +35,7 @@ const scenes: Record<SceneId, ComponentType<SceneProps>> = {
   sales: SalesScene,
 }
 
+// The scenes' own beats, for their steps; the words are the catalog's.
 const beats: Record<StoryId, Beat[]> = {
   compliance: complianceBeats,
   gateBuild: gateBuildBeats,
@@ -121,9 +121,12 @@ const stackedQuery = '(max-width: 1100px)'
 const swapMs = 600
 
 function useStacked() {
-  const [stacked, setStacked] = useState(() => window.matchMedia(stackedQuery).matches)
+  // The server cannot know the width, so the first render is the wide layout
+  // on both sides and the effect corrects it.
+  const [stacked, setStacked] = useState(false)
   useEffect(() => {
     const query = window.matchMedia(stackedQuery)
+    setStacked(query.matches)
     const onChange = () => setStacked(query.matches)
     query.addEventListener('change', onChange)
     return () => query.removeEventListener('change', onChange)
@@ -173,6 +176,14 @@ export function Hero({ apiOrigin }: { apiOrigin: string }) {
     setView((current) => (current.active === scene ? current : { active: scene, leaving: current.active }))
   }
   const copy = useRef<HTMLDivElement>(null)
+  const words = useCopy('hero')
+  const callouts = useMemo(() => {
+    const entries = story.map(({ id }) => [
+      id,
+      beats[id].map((beat, i) => ({ ...beat, text: words.callouts[id][i] as string })),
+    ])
+    return Object.fromEntries(entries) as Record<StoryId, Beat[]>
+  }, [words])
   const [progress, setProgress] = useState<Partial<Record<SceneId, number>>>({})
   // One stable reporter per scene, so a scene's progress effect does not
   // re-run on every render of the hero.
@@ -221,12 +232,12 @@ export function Hero({ apiOrigin }: { apiOrigin: string }) {
             </div>
           )}
           <div className="n-tour-block n-tour-intro" data-scene="cto">
-            <p className="n-kicker">{SIGN_IN_COPY.badge}</p>
+            <p className="n-kicker">{words.badge}</p>
             <HeroHeadline apiOrigin={apiOrigin} />
-            <p className="n-hero-text">{hero.text}</p>
+            <p className="n-hero-text">{words.text}</p>
             <div className="n-actions">
-              <Button href={contactUrl}>Request an invitation</Button>
-              <Button ghost href={androidDownloadUrl} icon={faAndroid}>Download Android</Button>
+              <Button href={contactUrl}>{words.requestInvitation}</Button>
+              <Button ghost href={androidDownloadUrl} icon={faAndroid}>{words.downloadAndroid}</Button>
             </div>
             {stacked && <div className="n-tour-inline"><CtoScene playing /></div>}
           </div>
@@ -240,13 +251,13 @@ export function Hero({ apiOrigin }: { apiOrigin: string }) {
                 key={item.id}
               >
                 {stacked && <span aria-hidden="true" className="n-tour-bignum-static">{stepNumber(i)}</span>}
-                <p className="n-kicker">{item.kicker}</p>
-                <h2 className="n-tour-title">{item.title}</h2>
-                <p className="n-tour-text">{item.text}</p>
+                <p className="n-kicker">{words.steps[item.id].kicker}</p>
+                <h2 className="n-tour-title">{words.steps[item.id].title}</h2>
+                <p className="n-tour-text">{words.steps[item.id].text}</p>
                 {stacked && (
                   <div className="n-tour-inline">
                     <Scene onProgress={reporters[item.id]} playing />
-                    <Callouts done={progress[item.id] ?? 0} items={beats[item.id]} />
+                    <Callouts done={progress[item.id] ?? 0} items={callouts[item.id]} />
                   </div>
                 )}
               </div>
@@ -267,7 +278,7 @@ export function Hero({ apiOrigin }: { apiOrigin: string }) {
                     </div>
                   )
                 })}
-                {active !== 'cto' && <Callouts done={progress[active] ?? 0} items={beats[active]} key={`callouts-${active}`} />}
+                {active !== 'cto' && <Callouts done={progress[active] ?? 0} items={callouts[active]} key={`callouts-${active}`} />}
               </div>
             </div>
           </div>
