@@ -234,7 +234,7 @@ test('a list item carries today’s count and the last failure', () => {
       fields: [{ name: 'Datum', type: 'date', required: true }],
       capability: service.capability, effect: 'act', identity: 'sender', approval: 'ask',
       limits: COMMS_SERVICE_RATE_DEFAULTS, revision: 3, pausedAt: null, healthReason: null, authorized: true,
-      todayCount: 2,
+      originsWithoutTeamSignIn: [], todayCount: 2,
       lastFailure: { requestId: uuid(9), status: 'failed', reason: 'off_origin', at: '2026-11-03T10:00:00.000Z' },
       updatedAt: '2026-11-03T09:00:00.000Z',
     }],
