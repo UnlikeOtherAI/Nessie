@@ -23,7 +23,7 @@ import { Notice } from '../../components/primitives/Notice'
 import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { createApiClient } from '../../lib/api-client'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
-import { prepareTenantDocumentNavigation, readTenantHandoff } from '../../lib/tenant-session-handoff'
+import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 
 /**
  * An organisation root is its portal; /<team> selects a membership-checked
@@ -37,14 +37,18 @@ import { prepareTenantDocumentNavigation, readTenantHandoff } from '../../lib/te
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError: hostFailed } = useTenantHost()
-  const { me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token } = useAuthSession()
+  const { incomingEntry, me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token }
+    = useAuthSession()
   const { signInTheme } = useTheme()
   const switched = useRef<string | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
   const [waitExpired, setWaitExpired] = useState(false)
   const [focusGeneration, setFocusGeneration] = useState(0)
   const [addressFailed, setAddressFailed] = useState(false)
-  const [arrivingWithHandoff] = useState(() => Boolean(readTenantHandoff(window.location.href)))
+  // Read from the session provider, not the address: the handoff fragment is
+  // consumed before this gate mounts. While the entry is being redeemed the
+  // curtain shows no Sign in door; once it has failed, the door is the way in.
+  const arrivingWithHandoff = Boolean(incomingEntry?.isPending())
   const teamPrefix = currentTeamPath()
 
   useEffect(() => {

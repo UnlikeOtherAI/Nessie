@@ -253,6 +253,13 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   const incomingSession = useTenantHandoffRestoration({
     ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, queryClient, sessionMutations,
   })
+  // The address is cleaned before the router and its tenant gate mount, so
+  // they learn about an incoming entry from here rather than from the URL.
+  const incomingSessionPending = incomingSession?.isPending
+  const incomingEntry = useMemo(
+    () => incomingSessionPending ? { isPending: incomingSessionPending } : undefined,
+    [incomingSessionPending],
+  )
   useCrossTabSessionRecovery({ accountSlotRef, ambientRefreshGate, applySession, authApi,
     clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
     importedSessionTokenRef, invalidate: sessionMutations.invalidate,
@@ -436,6 +443,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       login,
       logout,
       me,
+      incomingEntry,
       readCurrentAccountSlot,
       readCurrentUserId,
       readCurrentToken,
@@ -464,6 +472,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       login,
       logout,
       me,
+      incomingEntry,
       readCurrentAccountSlot,
       readCurrentUserId,
       readCurrentToken,
