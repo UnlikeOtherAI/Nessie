@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaOrgRequestDeps } from '@nessie/runtime'
 import { writeAuditEntryInTransaction } from '@nessie/db'
-import { ExecutorError, EXECUTOR_ERROR_CODES, lockExecutorMutation, requireHumanActor } from '@nessie/executor-manage'
+import { ExecutorError, EXECUTOR_ERROR_CODES, lockExecutorMutation } from '@nessie/executor-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { pairingAuthorityForActor } from './executor-pairing-identity.js'
@@ -42,7 +42,7 @@ export const executorOwnerConfirmationNeeded = async (db: Database, executor: Ow
 export const confirmExecutorOwner = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string, deps: UoaOrgRequestDeps = {},
 ): Promise<{ confirmed: true }> => {
-  const userId = requireHumanActor(actor) ?? notFound()
+  const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : notFound()
   const executor = await prisma.executor.findFirst({ where: {
     id: executorId, organizationId: actor.tenant.organizationId, pairingOwnerUserId: userId,
     removedAt: null, status: { not: 'revoked' },
