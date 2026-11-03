@@ -13,9 +13,13 @@ other organisation capability.
 API management routes use `requireOrgAdmin`, after authentication resolves the
 live membership. In UOA-bound tenants this is the exact original subject,
 organisation, selected team and custody reference admitted by the application-owned
-human-authority factory with fresh admission. The same freshly observed role is
-attached to its private receipt; queued-source caching cannot retain an old role
-after HTTP admission observes demotion. Local membership copies grant nothing. Current canonical
+human-authority factory. Writes and upgrades are admitted freshly; a GET/HEAD may
+use the factory's decision until UOA's `recheck_by`, at most sixty seconds
+([session assurance](uoa-session-assurance.md#http-request-admission)), so a demoted
+admin can keep reading admin pages for that long but cannot change anything. The
+observed role is attached to its private receipt, and a fresh admission replaces the
+held decision, so queued-source caching cannot retain an old role after a write
+observes demotion. Local membership copies grant nothing. Current canonical
 roles also reach Me, so stale signed role claims cannot retain UI permissions.
 Organisation-only recovery routes receive no selected-team carrier or reusable
 content read scope. Assured service-access confirmation binds custody to the

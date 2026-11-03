@@ -1,10 +1,12 @@
-import type { NessieConfig } from '@nessie/config'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { PrismaClient, User } from '@prisma/client'
-import type {
-  AuthorizedActionContext,
-  MeResponse,
-} from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import {
+  createUoaOrgMeRequestScope,
+  prepareActorHumanAuthority,
+  retireUoaOrgMeRequestScope,
+  type HumanAuthorityAdmission,
+} from '@nessie/runtime'
 
 import {
   isSessionTokenRevoked,
@@ -12,38 +14,38 @@ import {
   type SessionTokenClaims,
 } from '../auth/session.js'
 import { sendApiError } from '../lib/api.js'
-import {
-  buildMeResponse,
-  createActorContextFromClaims,
-} from './auth.js'
+import { createActorContextFromClaims } from './auth.js'
 import { hasActiveUserSession } from './refresh-session-management.js'
 import {
   authorizeUoaRequest,
 } from './uoa-request-authorization.js'
-import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from './request-uoa-read.js'
-import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
+import { attachRequestUoaRead } from './request-uoa-read.js'
+import { mapUoaMemberRole } from './uoa-roles.js'
 import { admitsUoaSelectedTeam } from './uoa-selected-team-admission.js'
-import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityDecision } from '@nessie/runtime'
 
 export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext
   claims: SessionTokenClaims
   user: User
 } & (
-  | { authority: 'selected-team'; me: MeResponse }
-  | { authority: 'organization'; me: null; selectedTeamAdmitted: boolean }
+  | { authority: 'selected-team' }
+  | { authority: 'organization'; selectedTeamAdmitted: boolean }
 )
 
 type RequestAdmissionDependencies = {
   authSecret: string
-  config: NessieConfig
   getAuthorizationToken: (request: FastifyRequest) => string | null
   isSessionRevokedById: (sessionId: string) => Promise<boolean>
   prisma: PrismaClient
   authorizeUoaRequest?: typeof authorizeUoaRequest
-  uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
   humanAuthority?: HumanAuthorityAdmission
 }
+
+type Refusal = { ok: false; status: number; code: string; message: string }
+const UOA_UNAVAILABLE: Refusal = { ok: false, status: 503, code: 'UOA_AUTHORIZATION_UNAVAILABLE',
+  message: 'UnlikeOtherAI could not verify your access. Please retry.' }
+const UOA_REVOKED: Refusal = { ok: false, status: 403, code: 'UOA_ACCESS_REVOKED',
+  message: 'Sign in with UnlikeOtherAI to verify your current access.' }
 
 /**
  * Reads a bearer from the normal header, or from a WebSocket upgrade query
@@ -62,6 +64,42 @@ export const getAuthorizationToken = (request: FastifyRequest): string | null =>
   }
 
   return null
+}
+
+/**
+ * A UOA-bound selected team is admitted by one human-authority decision, which
+ * also supplies the live organisation role, team roles and team membership.
+ *
+ * A read (`reusable`: GET/HEAD without an Upgrade) may rely on a decision this
+ * instance already holds until UOA's own `recheck_by`, at most sixty seconds,
+ * so a person UOA revoked can keep reading for that long. Every other request
+ * asks UOA afresh, as do grants elsewhere. Local revocation never waits: the
+ * session, token version and encrypted custody row are checked on every
+ * request, and a UOA revocation signal drops the reusable decisions.
+ *
+ * A read's scope captures the admission's own `/org/me` answer when it had to
+ * ask, and is handed to the admitted actor so the handler's reads share it.
+ */
+const admitUoaSelectedTeam = async (
+  humanAuthority: HumanAuthorityAdmission, actor: AuthorizedActionContext, reusable: boolean,
+): Promise<{ ok: true; actorContext: AuthorizedActionContext } | Refusal> => {
+  const uoaReadScope = reusable ? createUoaOrgMeRequestScope() : undefined
+  let attached = false
+  try {
+    const prepared = await prepareActorHumanAuthority(humanAuthority, actor, { fresh: !reusable, uoaReadScope })
+    if (prepared.decision.status === 'unavailable') return UOA_UNAVAILABLE
+    const entitlements = prepared.decision.status === 'allowed' ? prepared.decision.entitlements : undefined
+    const role = entitlements?.kind === 'uoa' ? mapUoaMemberRole(entitlements.organizationRole) : null
+    if (!prepared.actorContext || entitlements?.kind !== 'uoa' || !role) return UOA_REVOKED
+    const actorContext = prepared.actorContext
+    actorContext.actor.roles = [role]
+    actorContext.actionContext.uoaTeamRoles = { ...entitlements.teamRoles }
+    if (uoaReadScope) attachRequestUoaRead(actorContext, uoaReadScope)
+    attached = true
+    return { ok: true, actorContext }
+  } finally {
+    if (uoaReadScope && !attached) retireUoaOrgMeRequestScope(uoaReadScope)
+  }
 }
 
 /**
@@ -106,7 +144,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     })
     if (!organization) return reject(403, 'NOT_A_MEMBER', 'This organisation is no longer available.')
     let localRole: string | undefined
-    if (organization?.externalOrgId) {
+    if (organization.externalOrgId) {
       const identity = verification.claims.uoaIdentity
       if (verification.claims.providerType !== 'uoa' || !identity?.assuranceCredentialId
         || !user.uoaSub || identity.subject !== user.uoaSub
@@ -132,75 +170,37 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     }
 
     let actorContext = createActorContextFromClaims(verification.claims)
-    const organizationAuthority = Boolean(organization?.externalOrgId
-      && request.routeOptions.config.sessionAuthority === 'organization')
-    let selectedAuthority: Extract<HumanAuthorityDecision, { status: 'allowed' }> | undefined
-    let selectedTeamAdmitted = true
-    if (organizationAuthority) actorContext.tenant = { organizationId: actorContext.tenant.organizationId }
-    if (organization?.externalOrgId && !organizationAuthority) {
-      if (!deps.humanAuthority) return reject(503, 'UOA_AUTHORIZATION_UNAVAILABLE',
-        'UnlikeOtherAI could not verify your access. Please retry.')
-      const prepared = await prepareActorHumanAuthority(deps.humanAuthority, actorContext, { fresh: true })
-      if (prepared.decision.status === 'unavailable') return reject(503, 'UOA_AUTHORIZATION_UNAVAILABLE',
-        'UnlikeOtherAI could not verify your access. Please retry.')
-      if (!prepared.actorContext) return reject(403, 'UOA_ACCESS_REVOKED',
-        'Sign in with UnlikeOtherAI to verify your current access.')
-      actorContext = prepared.actorContext
-      if (prepared.decision.status === 'allowed') selectedAuthority = prepared.decision
-    }
     if (localRole) actorContext.actor.roles = [localRole]
-    if (organization?.externalOrgId) {
-      const uoaReadScope = !organizationAuthority && request.routeOptions.config.reuseUoaRead === true
-        && !request.headers.upgrade && (request.method === 'GET' || request.method === 'HEAD')
-        ? beginRequestUoaRead(actorContext) : undefined
-      let authorization: Awaited<ReturnType<typeof authorize>>
-      try {
-        authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity, { uoaReadScope })
-        if (authorization.status === 'allowed' && selectedAuthority?.entitlements.kind === 'uoa'
-          && (selectedAuthority.entitlements.organizationRole !== authorization.role
-            || selectedAuthority.entitlements.teamRoles[verification.claims.uoaIdentity!.teamId]
-              !== authorization.teamRoles?.[verification.claims.uoaIdentity!.teamId])) {
-          retireRequestUoaRead(actorContext)
-          return reject(503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI access changed during admission. Please retry.')
-        }
-        selectedTeamAdmitted = authorization.status === 'allowed' && await admitsUoaSelectedTeam(deps.prisma, {
-          organizationId: verification.claims.org, externalOrganizationId: organization.externalOrgId,
-          teamId: verification.claims.team,
-        }, authorization)
-        if (authorization.status === 'allowed' && !selectedTeamAdmitted && !organizationAuthority) {
-          retireRequestUoaRead(actorContext)
-          return reject(403, 'UOA_SELECTED_TEAM_REQUIRED', 'Renew your session to verify your current team access.')
-        }
-      } catch (error) {
-        retireRequestUoaRead(actorContext)
-        throw error
-      }
+    const organizationAuthority = Boolean(organization.externalOrgId
+      && request.routeOptions.config.sessionAuthority === 'organization')
+    let selectedTeamAdmitted = true
+    if (organization.externalOrgId && organizationAuthority) {
+      // Organisation-only recovery: no selected-team carrier and no reusable read scope.
+      actorContext.tenant = { organizationId: actorContext.tenant.organizationId }
+      const authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity)
       if (authorization.status === 'unavailable') {
-        retireRequestUoaRead(actorContext)
-        return reject(503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI could not verify your access. Please retry.')
+        return reject(UOA_UNAVAILABLE.status, UOA_UNAVAILABLE.code, UOA_UNAVAILABLE.message)
       }
       if (authorization.status === 'forbidden') {
-        retireRequestUoaRead(actorContext)
-        return reject(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
+        return reject(UOA_REVOKED.status, UOA_REVOKED.code, UOA_REVOKED.message)
       }
+      selectedTeamAdmitted = await admitsUoaSelectedTeam(deps.prisma, {
+        organizationId: verification.claims.org, externalOrganizationId: organization.externalOrgId,
+        teamId: verification.claims.team,
+      }, authorization)
       actorContext.actor.roles = [authorization.role]
       actorContext.actionContext.uoaTeamRoles = authorization.teamRoles ?? {}
+    } else if (organization.externalOrgId) {
+      if (!deps.humanAuthority) return reject(UOA_UNAVAILABLE.status, UOA_UNAVAILABLE.code, UOA_UNAVAILABLE.message)
+      const admitted = await admitUoaSelectedTeam(deps.humanAuthority, actorContext,
+        !request.headers.upgrade && (request.method === 'GET' || request.method === 'HEAD'))
+      if (!admitted.ok) return reject(admitted.status, admitted.code, admitted.message)
+      actorContext = admitted.actorContext
     }
     request.actorContext = actorContext
 
-    if (organizationAuthority) return {
-      authority: 'organization', actorContext, claims: verification.claims, user, me: null, selectedTeamAdmitted,
-    }
-
-    return {
-      authority: 'selected-team',
-      actorContext,
-      claims: verification.claims,
-      user,
-      me: await buildMeResponse(deps.prisma, user, verification.claims, deps.config, {
-        ...deps.uoaDirectoryRefreshDeps, uoaReadScope: requestUoaReadOf(actorContext),
-        admittedActor: organization?.externalOrgId ? actorContext : undefined,
-      }),
-    }
+    return organizationAuthority
+      ? { authority: 'organization', actorContext, claims: verification.claims, user, selectedTeamAdmitted }
+      : { authority: 'selected-team', actorContext, claims: verification.claims, user }
   }
 }
