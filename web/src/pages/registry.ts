@@ -9,24 +9,31 @@
 
 import type { ComponentType } from 'react'
 
+import { industries, industryPath } from '../industries'
+import { industryComponent } from '../industries/UseCasePage'
 import { ApiPage } from './api'
+import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
+import { CrmPage } from './crm'
+import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
 import { InstallationPage } from './installation'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
+import { SalesPage } from './sales'
 import { SiteAgentsPage } from './site-agents'
 import { TermsPage } from './terms'
 
 /**
  * Which header menu a page hangs under. `none` keeps a page out of the top
  * nav entirely — the legal pages live in the footer, where people look for
- * them, and cluttering the main nav with them helps nobody.
+ * them, and cluttering the main nav with them helps nobody. `industries`
+ * pages are reached from the homepage grid and from each other.
  */
-export type PageGroup = 'resources' | 'why' | 'none'
+export type PageGroup = 'solutions' | 'industries' | 'resources' | 'why' | 'none'
 
 export type Page = {
   /** Rendered as the `<h1>` and the browser tab title. */
@@ -38,16 +45,62 @@ export type Page = {
   group: PageGroup
   /** Shown in the docs sidebar and the footer; defaults to `title`. */
   navLabel?: string
+  /**
+   * A wide page owns its whole body, sections and all, including its `<h1>`;
+   * the shell gives it the header, the footer and the tab title only.
+   */
+  wide?: boolean
   Component: ComponentType
 }
 
 export const pages: Page[] = [
   {
+    Component: SalesPage,
+    group: 'solutions',
+    navLabel: 'Sales department',
+    path: '/sales',
+    summary: 'Agents do the lead lists, the first contact and every follow-up. Your salespeople talk to the warm ones.',
+    title: 'Your sales department, with agents doing the legwork',
+  },
+  {
+    Component: CrmPage,
+    group: 'solutions',
+    navLabel: 'CRM and customer channels',
+    path: '/crm',
+    summary: 'One CRM for people and agents, with phone numbers, WhatsApp, text, shared mailboxes, newsletters and social media.',
+    title: 'CRM, phone numbers and every customer channel',
+  },
+  {
+    Component: EmployeesPage,
+    group: 'solutions',
+    navLabel: 'Digital employees',
+    path: '/employees',
+    summary: 'One snippet puts a Nessie agent inside the web application or admin panel your team already uses.',
+    title: 'Digital employees, inside your own software',
+  },
+  {
+    Component: BrowsersPage,
+    group: 'solutions',
+    navLabel: 'Agents with browsers',
+    path: '/browsers',
+    summary: 'Sign an account in once, and agents work in any website your business uses, connector or not.',
+    title: 'Agents that use a browser like anyone else',
+  },
+  ...industries.map((industry): Page => ({
+    Component: industryComponent(industry),
+    group: 'industries',
+    navLabel: industry.label,
+    path: industryPath(industry),
+    summary: industry.summary,
+    title: industry.title,
+    wide: true,
+  })),
+  {
     Component: SiteAgentsPage,
     group: 'why',
-    navLabel: 'Site agents',
+    navLabel: 'Site agent setup',
     path: '/site-agents',
-    summary: 'Connect a dedicated Nessie agent to each web product your team uses.',
+    summary: 'How a digital employee is installed: the origin, the script, what it may do and who pays for its AI usage.',
     title: 'Site Agent Toolbox',
   },
   {

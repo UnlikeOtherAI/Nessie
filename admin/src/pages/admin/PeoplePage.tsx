@@ -43,20 +43,24 @@ export const PeoplePage = () => {
   // `nameManagedExternally` is the organisation's binding to the provider
   // (`externalOrgId`), which is what decides whose roster this is.
   const bound = organization.data?.nameManagedExternally === true
-  const settled = teams.isFetched && organization.isFetched
+  const teamsSettled = teams.isFetched && teams.data !== undefined
 
   // Whose the organisation's roster is — the provider's roster to the
   // administration standing, the local roster to its owner — and which teams
-  // are the viewer's to read, are decided in `scope-entitlements.ts`.
+  // are the viewer's to read, are decided in `scope-entitlements.ts`. The
+  // organisation's choice needs only the organisation summary, so its roster
+  // starts loading without waiting for the team list, which on a bound
+  // organisation is a provider read per team; a team's choice waits for it.
   const options = useMemo(
-    () => (settled && teams.data
-      ? peopleScopeOptions({ administration, bound, isOrganizationAdmin }, teams.data)
+    () => (organization.isFetched
+      ? peopleScopeOptions({ administration, bound, isOrganizationAdmin }, teams.data ?? [])
       : null),
-    [administration, bound, isOrganizationAdmin, settled, teams.data],
+    [administration, bound, isOrganizationAdmin, organization.isFetched, teams.data],
   )
   const { resolution, strip } = useAdminScope({
     ariaLabel: t('adminPages.whosePeople'),
     clears: SCOPE_OWNED_PARAMS,
+    complete: teamsSettled,
     failed: teams.isError || organization.isError,
     options,
     // With no scope in the address, somebody who does not administer the

@@ -14,6 +14,8 @@ import {
 
 type UseAdminScopeInput = {
   ariaLabel: string
+  /** False while some of `options` are still loading; see `resolveAdminScope`. */
+  complete?: boolean
   /**
    * Params that belong to one scope's content rather than to the page — a
    * list's page, a roster's status strip. They leave in the same replace as a
@@ -52,6 +54,7 @@ const stripValue = (resolution: AdminScopeResolution): string =>
 export const useAdminScope = ({
   ariaLabel,
   clears,
+  complete = true,
   failed = false,
   options,
   preferredTeamId = null,
@@ -60,7 +63,7 @@ export const useAdminScope = ({
   const { t: shellT } = useTranslation('shell')
   const values = useMemo(() => (options ?? []).map((option) => option.value), [options])
   const [, select, requested] = useTabParam('scope', values, ORGANISATION_SCOPE, { clears })
-  const resolution = resolveAdminScope({ failed, options, preferredTeamId, requested })
+  const resolution = resolveAdminScope({ complete, failed, options, preferredTeamId, requested })
 
   const redirect = useRedirect()
   const location = useLocation()

@@ -228,6 +228,24 @@ Settings edits that retain the selected local binding (for example, changing
 effort) omit the activation field. Only a newly chosen local model submits a
 binding for activation; an active binding is never prepared again.
 
+A binding keeps the proof of the session that saved it, and every run and
+availability read re-proves it; a later login never restores it. When that
+proof is refused — the saving sign-in ended or was signed out, the choice was
+saved in another team, a forced sign-out — the run refuses and tells the owner
+to sign in again and press Choose again in the agent's Settings → Model (the
+worker logs the closed refusal code), and availability is
+`offline` with `needs_reauthorization`, shown as "Local model needs choosing
+again". Only a UOA outage is `unknown`. The model read behind that field treats its
+UOA display names as optional, so a refused name lookup never blanks the
+stored choice and hides the control. The agent page's Settings → Model then
+offers **Choose again**, and choosing the stored local model again (the button
+or the picker) prepares and saves a new binding under the current session; this
+is the one case where the same model is prepared twice. A built-in's private
+choice is repaired the same way, by its own person, and is never moved to a
+cloud model in the meantime. The requesting run's own proof is checked first:
+when UOA refuses the requester's current session (`PERSONAL_RUN_PROOF_REQUIRED`)
+the notice says to sign out and sign in again rather than to repair the model.
+
 ## Presence and surfaces
 
 - Desktop and paired executors under the same OS account use one owner-private

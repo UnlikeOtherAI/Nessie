@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
+import { resolveOriginalActorEntitlements } from '@nessie/runtime'
 import { isAgentVisibleForConversations } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -36,6 +37,7 @@ export const resolveVoiceAgentTarget = async (
   }
   if (!await isAgentVisibleForConversations(prisma, {
     agentId, organizationId, teamId, userId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+    liveEntitlements: await resolveOriginalActorEntitlements(prisma, actorContext),
   })) {
     throw new VoiceSessionError('VOICE_CONVERSATION_NOT_FOUND', 'Conversation not found.', 404)
   }

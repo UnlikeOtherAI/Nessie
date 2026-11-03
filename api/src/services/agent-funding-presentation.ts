@@ -42,6 +42,14 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
   return { fundingOwnerName: supplier?.displayName ?? undefined, fundingTeamName: team?.name ?? undefined }
 }
 
+/**
+ * The names are display-only attribution. A refused or unavailable UOA read
+ * leaves them off; it must never hide the reader's own model choice, which is
+ * the doorway a broken local or personal choice is repaired from.
+ */
+const optionalDisplayNames = (...args: Parameters<typeof fundingDisplayNames>) =>
+  fundingDisplayNames(...args).catch(() => ({}))
+
 export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { agentId: string; systemManaged: boolean; teamId: string | null;
     modelConfig: Pick<ModelConfig, 'provider' | 'serviceId' | 'modelName'>;
@@ -54,7 +62,7 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
       organizationId, agentId: input.agentId, scopeUserId: input.systemManaged ? userId : '',
     } } }),
     listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
-    fundingDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps),
+    optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps),
     input.systemManaged ? prisma.agent.findUnique({ where: { id: input.agentId },
       select: { model: true, provider: true } }) : null,
   ])
@@ -93,7 +101,7 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     source: 'subscription', selectionDisabled: !options.some((option) =>
       option.modelSubscriptionId === subscriptionId && option.model === grant.model),
     modelSubscriptionId: subscriptionId,
-    ...await fundingDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }, deps),
+    ...await optionalDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }, deps),
   } : null
   return { current, currentLocalBindingId: localBinding?.id ?? null, sharedDefault, version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,

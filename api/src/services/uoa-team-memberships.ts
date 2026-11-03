@@ -45,6 +45,12 @@ export type BoundTeam = {
 export type UoaTeamMembershipInput = {
   externalOrgId: string
   identity: UoaSessionIdentity
+  /**
+   * The asking route's own relay dependencies, assurance resolver included: a
+   * proof-bearing session cannot assert itself without it, so the directory
+   * never builds a credential from defaults of its own.
+   */
+  rosterDeps: UoaRosterDeps
   teams: readonly BoundTeam[]
 }
 
@@ -52,14 +58,13 @@ type TeamPage = UoaRosterPage<TeamMemberRecord, unknown>
 
 export type UoaTeamMembershipOptions = {
   loadPage?: (
-    input: { externalOrgId: string; externalTeamId: string; identity: UoaSessionIdentity },
+    input: { externalOrgId: string; externalTeamId: string; identity: UoaSessionIdentity; rosterDeps: UoaRosterDeps },
     query: UoaRosterListQuery,
   ) => Promise<TeamPage>
   maxEntries?: number
   maxInFlight?: number
   maxMemberships?: number
   now?: () => number
-  rosterDeps?: UoaRosterDeps
   ttlMs?: number
 }
 
@@ -84,7 +89,6 @@ const isRefusal = (error: unknown): boolean =>
 export const createUoaTeamMembershipDirectory = (
   options: UoaTeamMembershipOptions = {},
 ): UoaTeamMembershipDirectory => {
-  const rosterDeps = options.rosterDeps ?? {}
   const loadPage = options.loadPage ?? (async (input, query) =>
     listTeamMembers(
       { externalOrgId: input.externalOrgId, externalTeamId: input.externalTeamId },
@@ -92,7 +96,7 @@ export const createUoaTeamMembershipDirectory = (
       await withUoaRosterSubjectAssertion(
         { externalOrgId: input.externalOrgId, externalTeamId: input.externalTeamId },
         input.identity,
-        rosterDeps,
+        input.rosterDeps,
       ),
     ))
   const cache = createLiveOrganizationCache<Memberships>({
@@ -119,7 +123,8 @@ export const createUoaTeamMembershipDirectory = (
     try {
       for (let pageNumber = 0; pageNumber < MAX_PAGES_PER_TEAM; pageNumber += 1) {
         const page = await loadPage(
-          { externalOrgId: input.externalOrgId, externalTeamId: team.externalTeamId, identity: input.identity },
+          { externalOrgId: input.externalOrgId, externalTeamId: team.externalTeamId, identity: input.identity,
+            rosterDeps: input.rosterDeps },
           // Every lifecycle but removed: a deactivated person's teams still
           // show on the Deactivated roster, where reactivating is decided.
           { limit: PAGE_SIZE, status: 'all', ...(cursor ? { cursor } : {}) },

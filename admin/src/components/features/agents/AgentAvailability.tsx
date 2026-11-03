@@ -42,8 +42,12 @@ export const AgentAvailability = ({
   const state = availability.isError || !Number.isFinite(expiresAt) || expiresAt <= Math.max(now, Date.now())
     ? 'unknown' : value?.availability ?? 'unknown'
   const effectiveProvider = value?.inference?.provider ?? provider
-  const label = t(effectiveProvider === 'executor/chatgpt' ? `availability.chatgpt.${state}` : `availability.${state}`)
-  const repair = !compact && state !== 'online' && canRepair
+  // A binding whose saved proof no longer holds is not offline: the person chooses the model again.
+  const shown = state === 'offline' && value?.reason === 'needs_reauthorization' ? 'reselect' : state
+  const label = t(effectiveProvider === 'executor/chatgpt' ? `availability.chatgpt.${shown}` : `availability.${shown}`)
+  // A built-in's local model is the reader's own private choice (the read is
+  // scoped to them), so they repair it even though they cannot edit the agent.
+  const repair = !compact && state !== 'online' && (canRepair || systemManaged)
 
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[color:var(--tx3)]"

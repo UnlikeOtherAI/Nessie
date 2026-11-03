@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
 import test from 'node:test'
 
-import { persistRunLocalInferenceBinding } from './local-inference-binding.js'
+import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding } from './local-inference-binding.js'
 
 const binding = {
   bindingId: 'binding-id',
@@ -63,4 +63,25 @@ test('a changed local run pin fails closed', async () => {
     } as never, { binding, runId: 'run-id' }),
     /run pin changed/,
   )
+})
+
+test('a refused requester sign-in says to sign in again, not to repair the model choice', () => {
+  const signIn = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: true,
+    reason: 'Your sign-in could not be verified', remedy: 'sign-in' })
+  assert.match(signIn, /Sign out, sign in again/)
+  assert.doesNotMatch(signIn, /Settings → Model/)
+})
+
+test('the owner is linked straight to the agent’s Settings → Model; others are told to ask the owner', () => {
+  const reason = 'The original local model authority cannot be verified'
+  const link = '[Settings → Model](/admin/agents/agent-1?tab=settings)'
+  const chooseAgain = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: true, reason,
+    remedy: 'choose-again' })
+  assert.ok(chooseAgain.includes(`Press Choose again in this agent’s ${link}.`))
+  assert.ok(localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: true,
+    reason: 'The selected local host is offline' }).includes(`Repair it in this agent’s ${link}.`))
+  const other = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: false, reason,
+    remedy: 'choose-again' })
+  assert.match(other, /Ask this agent’s owner/)
+  assert.doesNotMatch(other, /admin\/agents/)
 })
