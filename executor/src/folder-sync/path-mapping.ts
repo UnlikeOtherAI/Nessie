@@ -59,8 +59,12 @@ const ID_TAG_LENGTH = 6
 const encoder = new TextEncoder()
 export const utf8Bytes = (value: string): number => encoder.encode(value).length
 
-/** The key two sibling names collide on: NFC, then case-folded. */
-export const nameKey = (name: string): string => name.normalize('NFC').toLowerCase()
+/**
+ * The key two sibling names collide on: NFC, then case-folded through upper
+ * case, as NTFS and APFS compare — `ς`/`σ`, `ſ`/`s`, `ı`/`i` and `µ`/`μ` name
+ * one file there although their plain lower cases differ.
+ */
+export const nameKey = (name: string): string => name.normalize('NFC').toUpperCase().toLowerCase()
 
 /** The `~<6 hex>` tag a truncated name carries: the page id's first hex digits. */
 export const idTag = (id: string): string => id.replace(/[^0-9a-f]/giu, '').slice(0, ID_TAG_LENGTH).toLowerCase()

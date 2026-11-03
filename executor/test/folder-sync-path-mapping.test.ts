@@ -53,6 +53,22 @@ test('documents get .md, spreadsheets .xlsx, files their attachment extension on
   assert.equal(tree.get(folder.id), 'Projects/Archive')
 })
 
+test('names a case-insensitive file system folds together are told apart', () => {
+  // NTFS and APFS compare by upper case: final and medial sigma, the long s and
+  // dotless i, the micro sign and Greek mu name one file there, though their
+  // plain lower cases differ. Each pair must take its own name, or two pages
+  // would be written to one file.
+  const pairs: Array<[string, string]> = [['Ας', 'Ασ'], ['ſtatus', 'status'], ['ıd', 'id'], ['µm', 'μm']]
+  for (const [first, second] of pairs) {
+    const a = page({ title: first })
+    const b = page({ title: second })
+    const tree = mapTree([SPACE], [a, b]).paths
+    const names = [tree.get(a.id), tree.get(b.id)]
+    assert.ok(names.every(Boolean), `${first} / ${second} both mapped`)
+    assert.notEqual(names[0]!.toUpperCase(), names[1]!.toUpperCase(), `${first} / ${second}`)
+  }
+})
+
 test('illegal characters, control characters and trailing dots and spaces are cleaned', () => {
   assert.equal(nameParts({ id: 'a', kind: 'folder', title: 'a<b>c:d"e/f\\g|h?i*j', head: null }).base, 'a_b_c_d_e_f_g_h_i_j')
   assert.equal(nameParts({ id: 'a', kind: 'folder', title: 'bell\u0007\u0000tab\u0009', head: null }).base, 'belltab')
