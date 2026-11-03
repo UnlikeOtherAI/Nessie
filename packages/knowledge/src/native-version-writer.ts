@@ -150,99 +150,113 @@ export const addFileVersion = async (
       input.organizationId,
       input.attachmentId,
     )
-    return prisma.$transaction(async (tx) => {
-      const page = await getMutablePage(tx, input.organizationId, input.pageId)
-      if (!page) return null
-      if (page.coreDocumentFor) {
-        if (input.authorType !== 'user') {
-          throw new KnowledgeConflictError('Only an authorized person may edit required agent instructions')
-        }
-        if (!projection) {
-          throw new KnowledgeConflictError('Required agent instructions must remain Markdown files')
-        }
-        const attachment = await tx.attachment.findUnique({
-          where: { id: input.attachmentId },
-          select: { filename: true },
-        })
-        if (attachment?.filename !== coreDocumentFilename(page.coreDocumentFor.role)) {
-          throw new KnowledgeConflictError(
-            `Required agent instructions must keep the filename ${coreDocumentFilename(page.coreDocumentFor.role)}`,
-          )
-        }
-      }
-      // A spreadsheet's body is a projection of the engine's workbook, which
-      // the stored xlsx cannot reproduce here, and its identity is that
-      // projection's hash rather than a hash of the bytes. Every other kind
-      // keeps the rule that FileService bytes are the only authority.
-      if ((input.body !== undefined || input.sourceContentHash !== undefined)
-        && page.kind !== 'spreadsheet') {
-        throw new KnowledgeConflictError(
-          'File versions must derive their body from the attachment bytes',
-        )
-      }
-      const latest = await tx.knowledgePageVersion.findFirst({
-        where: { pageId: input.pageId },
-        orderBy: { versionNumber: 'desc' },
-        include: versionInclude,
-      })
-      if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
-        throw new KnowledgeConflictError('The file changed after this Markdown editor opened')
-      }
-      const intent = input.versionIntent
-      const author = { id: input.authorId, type: input.authorType }
-      const contentHash = projection?.sourceContentHash ?? input.sourceContentHash ?? null
-      // An autosaving editor resends the whole file; the same bytes write no version.
-      if (intent !== undefined && latest && contentHash !== null && latest.sourceContentHash === contentHash
-        && !(intent === 'version' && input.changeComment)) {
-        if (intent === 'version' && page.openVersionId) {
-          await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null } })
-        }
-        return { ...mapVersion(latest)!, releasedAttachmentId: input.attachmentId }
-      }
-      const collapses = intent !== undefined
-        && await isCollapsibleVersion(tx, { author, latest, page })
-      await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
-      const versionNumber = collapses && latest
-        ? await releaseCollapsedVersion(tx, latest)
-        : await nextVersionNumber(tx, input.pageId)
-      const version = await tx.knowledgePageVersion.create({
-        data: {
-          pageId: input.pageId,
-          versionNumber,
-          body: projection?.body ?? input.body ?? null,
-          attachmentId: input.attachmentId,
-          sourceContentHash: projection?.sourceContentHash ?? input.sourceContentHash ?? null,
-          authorType: input.authorType,
-          authorId: input.authorId,
-          changeComment: input.changeComment ?? null,
-          origin: input.origin ?? 'user_authored',
-          trust: input.trust ?? 'unverified_import',
-        },
-        include: versionInclude,
-      })
-      await persistVersionDisclosure(tx, {
-        disclosure: mergeVersionDisclosure(latest ?? undefined, input),
-        organizationId: input.organizationId, versionId: version.id,
-      })
-      await tx.knowledgePage.update({
-        where: { id: input.pageId },
-        data: {
-          openVersionId: intent === 'autosave' ? version.id : null,
-          revision: { increment: 1 },
-          // A workbook snapshot seals the already-live content; it is not
-          // a human publication approval or a change to disclosure grants.
-          ...(page.kind === 'spreadsheet' ? { status: 'published', publishedVersionId: version.id } : {}),
-        },
-      })
-      await indexVersionChunks(tx, options, page, version, input.inferenceOrigin)
-      await announceVersionCreated(tx, options, page, version)
-      const releasedAttachmentId = collapses && latest
-        ? await supersededAttachment(tx, latest.attachmentId)
-        : null
-      await journalVersion(tx, input, page, version.id, page.revision + 1)
-      return { ...mapVersion(version)!, releasedAttachmentId }
-    })
+    return prisma.$transaction((tx) => addFileVersionInTransaction(tx, options, input, projection))
   })
+
+/**
+ * `addFileVersion` inside a caller's transaction — a folder-sync upload stores
+ * the bytes, the version and its operation receipt in one. The caller reads the
+ * Markdown projection first (`markdownProjectionForAttachment`), because the
+ * attachment row it names may not be visible outside this transaction yet, and
+ * retries a version-number collision itself (`withVersionNumberRetry`).
+ */
+export const addFileVersionInTransaction = async (
+  tx: Prisma.TransactionClient,
+  options: NativeKnowledgeProviderOptions,
+  input: AddFileVersionInput,
+  projection: Awaited<ReturnType<typeof markdownProjectionForAttachment>>,
+): Promise<AddedFileVersion | null> => {
+  const page = await getMutablePage(tx, input.organizationId, input.pageId)
+  if (!page) return null
+  if (page.coreDocumentFor) {
+    if (input.authorType !== 'user') {
+      throw new KnowledgeConflictError('Only an authorized person may edit required agent instructions')
+    }
+    if (!projection) {
+      throw new KnowledgeConflictError('Required agent instructions must remain Markdown files')
+    }
+    const attachment = await tx.attachment.findUnique({
+      where: { id: input.attachmentId },
+      select: { filename: true },
+    })
+    if (attachment?.filename !== coreDocumentFilename(page.coreDocumentFor.role)) {
+      throw new KnowledgeConflictError(
+        `Required agent instructions must keep the filename ${coreDocumentFilename(page.coreDocumentFor.role)}`,
+      )
+    }
+  }
+  // A spreadsheet's body is a projection of the engine's workbook, which
+  // the stored xlsx cannot reproduce here, and its identity is that
+  // projection's hash rather than a hash of the bytes. Every other kind
+  // keeps the rule that FileService bytes are the only authority.
+  if ((input.body !== undefined || input.sourceContentHash !== undefined)
+    && page.kind !== 'spreadsheet') {
+    throw new KnowledgeConflictError(
+      'File versions must derive their body from the attachment bytes',
+    )
+  }
+  const latest = await tx.knowledgePageVersion.findFirst({
+    where: { pageId: input.pageId },
+    orderBy: { versionNumber: 'desc' },
+    include: versionInclude,
+  })
+  if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
+    throw new KnowledgeConflictError('The file changed after this Markdown editor opened')
+  }
+  const intent = input.versionIntent
+  const author = { id: input.authorId, type: input.authorType }
+  const contentHash = projection?.sourceContentHash ?? input.sourceContentHash ?? null
+  // An autosaving editor resends the whole file; the same bytes write no version.
+  if (intent !== undefined && latest && contentHash !== null && latest.sourceContentHash === contentHash
+    && !(intent === 'version' && input.changeComment)) {
+    if (intent === 'version' && page.openVersionId) {
+      await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null } })
+    }
+    return { ...mapVersion(latest)!, releasedAttachmentId: input.attachmentId }
+  }
+  const collapses = intent !== undefined
+    && await isCollapsibleVersion(tx, { author, latest, page })
+  await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
+  const versionNumber = collapses && latest
+    ? await releaseCollapsedVersion(tx, latest)
+    : await nextVersionNumber(tx, input.pageId)
+  const version = await tx.knowledgePageVersion.create({
+    data: {
+      pageId: input.pageId,
+      versionNumber,
+      body: projection?.body ?? input.body ?? null,
+      attachmentId: input.attachmentId,
+      sourceContentHash: projection?.sourceContentHash ?? input.sourceContentHash ?? null,
+      authorType: input.authorType,
+      authorId: input.authorId,
+      changeComment: input.changeComment ?? null,
+      origin: input.origin ?? 'user_authored',
+      trust: input.trust ?? 'unverified_import',
+    },
+    include: versionInclude,
+  })
+  await persistVersionDisclosure(tx, {
+    disclosure: mergeVersionDisclosure(latest ?? undefined, input),
+    organizationId: input.organizationId, versionId: version.id,
+  })
+  await tx.knowledgePage.update({
+    where: { id: input.pageId },
+    data: {
+      openVersionId: intent === 'autosave' ? version.id : null,
+      revision: { increment: 1 },
+      // A workbook snapshot seals the already-live content; it is not
+      // a human publication approval or a change to disclosure grants.
+      ...(page.kind === 'spreadsheet' ? { status: 'published', publishedVersionId: version.id } : {}),
+    },
+  })
+  await indexVersionChunks(tx, options, page, version, input.inferenceOrigin)
+  await announceVersionCreated(tx, options, page, version)
+  const releasedAttachmentId = collapses && latest
+    ? await supersededAttachment(tx, latest.attachmentId)
+    : null
+  await journalVersion(tx, input, page, version.id, page.revision + 1)
+  return { ...mapVersion(version)!, releasedAttachmentId }
+}
 
 export const updatePage = async (
   prisma: PrismaClient,
@@ -250,164 +264,176 @@ export const updatePage = async (
   pageId: string,
   input: UpdatePageInput,
 ) =>
-  withVersionNumberRetry(() => prisma.$transaction(async (tx) => {
-    const existing = await getMutablePage(tx, input.organizationId, pageId)
-    if (!existing) return null
-    if (existing.coreDocumentFor) {
-      if (input.authorType !== 'user') {
-        throw new KnowledgeConflictError('Only an authorized person may edit required agent instructions')
-      }
-      const filename = coreDocumentFilename(existing.coreDocumentFor.role)
-      if (input.title !== undefined && input.title !== filename) {
-        throw new KnowledgeConflictError(`Required agent instructions must keep the filename ${filename}`)
-      }
-      if (input.visibility !== undefined || input.sensitivityTier !== undefined) {
-        throw new KnowledgeConflictError('Required agent instructions inherit the document home access scope')
-      }
+  withVersionNumberRetry(() => prisma.$transaction((tx) => updatePageInTransaction(tx, options, pageId, input)))
+
+/**
+ * `updatePage` inside a caller's transaction, so a folder-sync write and its
+ * operation receipt commit together. Like every writer it journals last; the
+ * caller takes no lock after it returns.
+ */
+export const updatePageInTransaction = async (
+  tx: Prisma.TransactionClient,
+  options: NativeKnowledgeProviderOptions,
+  pageId: string,
+  input: UpdatePageInput,
+) => {
+  const existing = await getMutablePage(tx, input.organizationId, pageId)
+  if (!existing) return null
+  if (existing.coreDocumentFor) {
+    if (input.authorType !== 'user') {
+      throw new KnowledgeConflictError('Only an authorized person may edit required agent instructions')
     }
-    if (existing.kind === 'file' && (input.body !== undefined || input.bodyRef !== undefined)) {
-      throw new KnowledgeConflictError('File versions must be created from their attachment bytes')
+    const filename = coreDocumentFilename(existing.coreDocumentFor.role)
+    if (input.title !== undefined && input.title !== filename) {
+      throw new KnowledgeConflictError(`Required agent instructions must keep the filename ${filename}`)
     }
-    // A spreadsheet's body is written by `createSpreadsheetSnapshot` from the
-    // engine's own projection. Letting the generic page editor set it would
-    // put a second author on the text that feeds search, with no workbook
-    // behind it — and the editor is not the doorway to a spreadsheet anyway.
-    if (existing.kind === 'spreadsheet' && (input.body !== undefined || input.bodyRef !== undefined)) {
-      throw new KnowledgeConflictError(
-        'Spreadsheet versions are written by saving a version of the workbook',
-      )
+    if (input.visibility !== undefined || input.sensitivityTier !== undefined) {
+      throw new KnowledgeConflictError('Required agent instructions inherit the document home access scope')
     }
-    if (input.expectedRevision !== undefined && existing.revision !== input.expectedRevision) {
-      throw new KnowledgePageRevisionConflictError(existing.revision)
-    }
-    // A folder has no content, so nothing done to one creates a version.
-    //
-    // Without this arm a rename wrote a version row and, through the
-    // `status: 'draft'` below, quietly unpublished the folder — and
-    // `publishPage` refuses a folder outright, so there was no way back: one
-    // rename turned a published folder into a permanent draft. `createPage`
-    // has refused content on a folder since folders became a kind; this is the
-    // same rule on the update path, which it was missing.
-    const contentChanged = input.body !== undefined || input.bodyRef !== undefined
-      || input.baseVersionId !== undefined
-      || input.basisScopes !== undefined || input.disclosureSources !== undefined
-      || input.title !== undefined || input.summary !== undefined || input.labels !== undefined
-    if (existing.kind === 'folder'
-      && (input.body !== undefined || input.bodyRef !== undefined)) {
-      throw new KnowledgeConflictError('A folder page cannot carry content')
-    }
-    const createsVersion = existing.kind !== 'folder' && contentChanged
-    const publishOnSave = input.publishOnSave && existing.status === 'published'
-      && existing.kind === 'document' && input.authorType === 'user'
-    const intent = input.versionIntent
-    const author = { id: input.authorId, type: input.authorType }
-    let written: Parameters<typeof announceVersionCreated>[3] | null = null
-    // The person's own open version a `version` save closes without rewriting.
-    let sealed: { id: string } | null = null
-    const previous = createsVersion ? await loadAmendmentBase(tx, existing, input) : null
-    // An autosaving editor sends the whole object, so presence is not change.
-    const differs = intent === undefined
-      || await autosaveChangesContent(tx, { latest: previous, page: existing, update: input })
-    if (createsVersion && !differs && intent === 'version' && isOwnOpenVersion(existing, previous, author)) {
-      sealed = previous
-    }
-    if (createsVersion && differs) {
-      const collapses = intent !== undefined && input.baseVersionId === undefined
-        && await isCollapsibleVersion(tx, { author, latest: previous, page: existing })
-      await admitVersionAttachmentInTransaction(tx, input.organizationId, previous?.attachmentId)
-      const versionNumber = collapses && previous
-        ? await releaseCollapsedVersion(tx, previous)
-        : await nextVersionNumber(tx, pageId)
-      const version = await tx.knowledgePageVersion.create({
-        data: {
-          pageId,
-          versionNumber,
-          body: input.body ?? previous?.body ?? null,
-          bodyRef: input.bodyRef ?? previous?.bodyRef ?? null,
-          attachmentId: previous?.attachmentId ?? null,
-          sourceContentHash: previous?.sourceContentHash ?? null,
-          authorType: input.authorType,
-          authorId: input.authorId,
-          changeComment: input.changeComment ?? null,
-          origin: input.origin ?? 'user_authored',
-          trust: input.trust ?? 'unverified_import',
-        },
-      })
-      await persistVersionDisclosure(tx, {
-        disclosure: mergeVersionDisclosure(previous ?? undefined, input),
-        organizationId: input.organizationId, versionId: version.id,
-      })
-      await indexVersionChunks(tx, options, existing, version)
-      written = version
-    }
-    // An autosave never publishes: the save that seals it does, so readers of
-    // an owner's published document keep the published text while they type.
-    const publishes = Boolean(publishOnSave && intent !== 'autosave' && (written ?? sealed))
-    const settledVersionId = written?.id ?? sealed?.id ?? null
-    const rowFieldsChange = input.metadata !== undefined || input.visibility !== undefined
-      || input.sensitivityTier !== undefined
-    if (intent !== undefined && !differs && !publishes && !rowFieldsChange) {
-      // Nothing the page shows changed, so its revision stays where every
-      // open editor read it; a `version` save only closes the open version.
-      if (intent === 'version' && existing.openVersionId) {
-        await tx.knowledgePage.update({ where: { id: pageId }, data: { openVersionId: null } })
-      }
-      return fetchPage(tx, input.organizationId, pageId)
-    }
-    const updated = await tx.knowledgePage.updateMany({
-      where: {
-        id: pageId,
-        organizationId: input.organizationId,
-        ...(input.expectedRevision !== undefined ? { revision: input.expectedRevision } : {}),
-      },
+  }
+  if (existing.kind === 'file' && (input.body !== undefined || input.bodyRef !== undefined)) {
+    throw new KnowledgeConflictError('File versions must be created from their attachment bytes')
+  }
+  // A spreadsheet's body is written by `createSpreadsheetSnapshot` from the
+  // engine's own projection. Letting the generic page editor set it would
+  // put a second author on the text that feeds search, with no workbook
+  // behind it — and the editor is not the doorway to a spreadsheet anyway.
+  if (existing.kind === 'spreadsheet' && (input.body !== undefined || input.bodyRef !== undefined)) {
+    throw new KnowledgeConflictError(
+      'Spreadsheet versions are written by saving a version of the workbook',
+    )
+  }
+  if (input.expectedRevision !== undefined && existing.revision !== input.expectedRevision) {
+    throw new KnowledgePageRevisionConflictError(existing.revision)
+  }
+  // A folder has no content, so nothing done to one creates a version.
+  //
+  // Without this arm a rename wrote a version row and, through the
+  // `status: 'draft'` below, quietly unpublished the folder — and
+  // `publishPage` refuses a folder outright, so there was no way back: one
+  // rename turned a published folder into a permanent draft. `createPage`
+  // has refused content on a folder since folders became a kind; this is the
+  // same rule on the update path, which it was missing.
+  const contentChanged = input.body !== undefined || input.bodyRef !== undefined
+    || input.baseVersionId !== undefined
+    || input.basisScopes !== undefined || input.disclosureSources !== undefined
+    || input.title !== undefined || input.summary !== undefined || input.labels !== undefined
+  if (existing.kind === 'folder'
+    && (input.body !== undefined || input.bodyRef !== undefined)) {
+    throw new KnowledgeConflictError('A folder page cannot carry content')
+  }
+  const createsVersion = existing.kind !== 'folder' && contentChanged
+  const publishOnSave = input.publishOnSave && existing.status === 'published'
+    && existing.kind === 'document' && input.authorType === 'user'
+  const intent = input.versionIntent
+  const author = { id: input.authorId, type: input.authorType }
+  let written: Parameters<typeof announceVersionCreated>[3] | null = null
+  // The person's own open version a `version` save closes without rewriting.
+  let sealed: { id: string } | null = null
+  const previous = createsVersion ? await loadAmendmentBase(tx, existing, input) : null
+  // An autosaving editor sends the whole object, so presence is not change.
+  const differs = intent === undefined
+    || await autosaveChangesContent(tx, { latest: previous, page: existing, update: input })
+  if (createsVersion && !differs && intent === 'version' && isOwnOpenVersion(existing, previous, author)) {
+    sealed = previous
+  }
+  if (createsVersion && differs) {
+    const collapses = intent !== undefined && input.baseVersionId === undefined
+      && await isCollapsibleVersion(tx, { author, latest: previous, page: existing })
+    await admitVersionAttachmentInTransaction(tx, input.organizationId, previous?.attachmentId)
+    const versionNumber = collapses && previous
+      ? await releaseCollapsedVersion(tx, previous)
+      : await nextVersionNumber(tx, pageId)
+    const version = await tx.knowledgePageVersion.create({
       data: {
-        ...(input.title !== undefined ? { title: input.title } : {}),
-        ...(input.summary !== undefined ? { summary: input.summary } : {}),
-        ...(input.metadata !== undefined ? { metadata: input.metadata as Prisma.InputJsonValue } : {}),
-        ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
-        ...(input.sensitivityTier !== undefined ? { sensitivityTier: input.sensitivityTier } : {}),
-        ...(written || publishes ? {
-          // An owner's autosave keeps a published page published; its newer
-          // head waits for the sealing save to publish it.
-          status: existing.kind === 'spreadsheet' || publishes || (publishOnSave && intent === 'autosave')
-            ? 'published' as const : 'draft' as const,
-          ...(publishes ? { publishedVersionId: settledVersionId } : {}),
-        } : {}),
-        ...(intent === 'autosave' && written ? { openVersionId: written.id } : {}),
-        ...(intent === 'version' || (intent === undefined && written) ? { openVersionId: null } : {}),
-        revision: { increment: 1 },
+        pageId,
+        versionNumber,
+        body: input.body ?? previous?.body ?? null,
+        bodyRef: input.bodyRef ?? previous?.bodyRef ?? null,
+        attachmentId: previous?.attachmentId ?? null,
+        sourceContentHash: previous?.sourceContentHash ?? null,
+        authorType: input.authorType,
+        authorId: input.authorId,
+        changeComment: input.changeComment ?? null,
+        origin: input.origin ?? 'user_authored',
+        trust: input.trust ?? 'unverified_import',
       },
     })
-    if (updated.count === 0 && input.expectedRevision !== undefined) {
-      const current = await getMutablePage(tx, input.organizationId, pageId)
-      if (!current) return null
-      throw new KnowledgePageRevisionConflictError(current.revision)
-    }
-    if (input.title !== undefined) {
-      await resolveLinksToPage(tx, { organizationId: input.organizationId, pageId, title: input.title })
-    }
-    await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId })
-    // Announced last, so a watcher reads the page's labels as this save leaves them.
-    if (written) await announceVersionCreated(tx, options, existing, written)
-    if (publishes && settledVersionId && options.onPagePublished) {
-      await options.onPagePublished(tx, {
-        actorUserId: input.authorId, organizationId: input.organizationId,
-        pageId, projectId: existing.projectId, spaceId: existing.spaceId,
-        versionId: settledVersionId,
-      })
-    }
-    // One row for the save: a new version, else a publication, else a change
-    // to the page row alone (its title, or its other row fields).
-    await recordKnowledgeChange(tx, {
-      organizationId: input.organizationId, spaceId: existing.spaceId, pageId,
-      kind: written ? 'version_created' : publishes ? 'page_published' : 'page_renamed',
-      versionId: written?.id ?? (publishes ? settledVersionId : null),
-      revision: existing.revision + 1, parentPageId: existing.parentPageId,
-      title: input.title ?? existing.title,
-      actor: knowledgeChangeAuthor(input.authorType, input.authorId, input.actorExecutorId),
+    await persistVersionDisclosure(tx, {
+      disclosure: mergeVersionDisclosure(previous ?? undefined, input),
+      organizationId: input.organizationId, versionId: version.id,
     })
+    await indexVersionChunks(tx, options, existing, version)
+    written = version
+  }
+  // An autosave never publishes: the save that seals it does, so readers of
+  // an owner's published document keep the published text while they type.
+  const publishes = Boolean(publishOnSave && intent !== 'autosave' && (written ?? sealed))
+  const settledVersionId = written?.id ?? sealed?.id ?? null
+  const rowFieldsChange = input.metadata !== undefined || input.visibility !== undefined
+    || input.sensitivityTier !== undefined
+  if (intent !== undefined && !differs && !publishes && !rowFieldsChange) {
+    // Nothing the page shows changed, so its revision stays where every
+    // open editor read it; a `version` save only closes the open version.
+    if (intent === 'version' && existing.openVersionId) {
+      await tx.knowledgePage.update({ where: { id: pageId }, data: { openVersionId: null } })
+    }
     return fetchPage(tx, input.organizationId, pageId)
-  }))
+  }
+  const updated = await tx.knowledgePage.updateMany({
+    where: {
+      id: pageId,
+      organizationId: input.organizationId,
+      ...(input.expectedRevision !== undefined ? { revision: input.expectedRevision } : {}),
+    },
+    data: {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.summary !== undefined ? { summary: input.summary } : {}),
+      ...(input.metadata !== undefined ? { metadata: input.metadata as Prisma.InputJsonValue } : {}),
+      ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
+      ...(input.sensitivityTier !== undefined ? { sensitivityTier: input.sensitivityTier } : {}),
+      ...(written || publishes ? {
+        // An owner's autosave keeps a published page published; its newer
+        // head waits for the sealing save to publish it.
+        status: existing.kind === 'spreadsheet' || publishes || (publishOnSave && intent === 'autosave')
+          ? 'published' as const : 'draft' as const,
+        ...(publishes ? { publishedVersionId: settledVersionId } : {}),
+      } : {}),
+      ...(intent === 'autosave' && written ? { openVersionId: written.id } : {}),
+      ...(intent === 'version' || (intent === undefined && written) ? { openVersionId: null } : {}),
+      revision: { increment: 1 },
+    },
+  })
+  if (updated.count === 0 && input.expectedRevision !== undefined) {
+    const current = await getMutablePage(tx, input.organizationId, pageId)
+    if (!current) return null
+    throw new KnowledgePageRevisionConflictError(current.revision)
+  }
+  if (input.title !== undefined) {
+    await resolveLinksToPage(tx, { organizationId: input.organizationId, pageId, title: input.title })
+  }
+  await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId })
+  // Announced last, so a watcher reads the page's labels as this save leaves them.
+  if (written) await announceVersionCreated(tx, options, existing, written)
+  if (publishes && settledVersionId && options.onPagePublished) {
+    await options.onPagePublished(tx, {
+      actorUserId: input.authorId, organizationId: input.organizationId,
+      pageId, projectId: existing.projectId, spaceId: existing.spaceId,
+      versionId: settledVersionId,
+    })
+  }
+  // One row for the save: a new version, else a publication, else a change
+  // to the page row alone (its title, or its other row fields).
+  await recordKnowledgeChange(tx, {
+    organizationId: input.organizationId, spaceId: existing.spaceId, pageId,
+    kind: written ? 'version_created' : publishes ? 'page_published' : 'page_renamed',
+    versionId: written?.id ?? (publishes ? settledVersionId : null),
+    revision: existing.revision + 1, parentPageId: existing.parentPageId,
+    title: input.title ?? existing.title,
+    actor: knowledgeChangeAuthor(input.authorType, input.authorId, input.actorExecutorId),
+  })
+  return fetchPage(tx, input.organizationId, pageId)
+}
 
 /** Journal one new version, as the writer's last lock. */
 const journalVersion = (

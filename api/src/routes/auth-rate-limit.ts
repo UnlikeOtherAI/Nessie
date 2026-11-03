@@ -55,6 +55,9 @@ export const RATE_LIMIT_BUCKETS = {
   // The one daemon route that carries bytes, with a body limit raised to a
   // 4 MiB image's base64: the session floor would let one IP send gigabytes.
   executorAttachmentIp: 'executor.attachment.ip',
+  // Folder sync: the signed JSON routes, and the two byte routes apart.
+  executorSyncIp: 'executor.sync.ip',
+  executorSyncBytesIp: 'executor.sync_bytes.ip',
   publicRouteIp: 'api.public.ip',
   // Dictation is handler-applied, not global: the transcription route is
   // authenticated, so it is limited per account as well as per IP.
@@ -248,6 +251,17 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
 ])
 
 /**
+ * Folder sync's routes (docs/standards/folder-sync.md → "Wire"). The byte
+ * routes are a GET and a PUT, so they are matched here by method and path
+ * rather than in the POST table.
+ */
+const EXECUTOR_SYNC_PREFIX = '/api/executor-daemon/sync/'
+const EXECUTOR_SYNC_BYTE_ROUTES = new Set([
+  'GET /api/executor-daemon/sync/pages/:pageId/versions/:versionId/bytes',
+  'PUT /api/executor-daemon/sync/uploads/:uploadId/parts/:partNumber',
+])
+
+/**
  * Which bucket governs this request, or null when nothing does.
  *
  * `isPublic` is the route's own `config.public` flag: every public route gets
@@ -260,6 +274,8 @@ export const resolveGlobalRateLimitBucket = (input: {
   routePath: string
 }): RateLimitBucketName | null => {
   const method = input.method.toUpperCase()
+  if (EXECUTOR_SYNC_BYTE_ROUTES.has(`${method} ${input.routePath}`)) return 'executorSyncBytesIp'
+  if (method === 'POST' && input.routePath.startsWith(EXECUTOR_SYNC_PREFIX)) return 'executorSyncIp'
   if (method === 'GET' && input.routePath === '/api/auth/me') return 'authMeIp'
   if (method === 'GET' && input.routePath === '/api/auth/landing-teams') return 'landingTeamsIp'
   // The one route that answers whether a team exists at a given address.

@@ -5,6 +5,7 @@ import type { StorageUsageScope } from '../ledger.js'
 import type { ThumbnailOps } from './attachment-thumbnails.js'
 import type { FileTransferOps } from './transfer.js'
 import type { PublicObjectOps } from './public-objects.js'
+import type { MultipartStoreOps } from './multipart-store.js'
 import type { AttachmentDownload } from './download.js'
 import type { Attachment } from '@prisma/client'
 import type { LedgerAttribution } from '../ledger.js'
@@ -81,20 +82,32 @@ export type StoreFileInput = {
   // several concurrent uploads holds exactly. Throwing refuses the upload and
   // discards its objects.
   admit?: (tx: AdmissionPrismaClient, attachmentId: string) => Promise<void>
-  /** Commit the stored attachment's owning domain rows with its bytes and ledger; a failure discards all of them. */
-  onStored?: (tx: AdmissionPrismaClient, attachment: Attachment) => Promise<void>
+  /**
+   * Commit the stored attachment's owning domain rows with its bytes and ledger; a failure discards all of them.
+   * `written.contentDigest` is set when `computeDigest` asked for it.
+   */
+  onStored?: (tx: AdmissionPrismaClient, attachment: Attachment, written: StoredFileDigest) => Promise<void>
+  /**
+   * Hash the bytes as they are written (after any metadata stripping), and
+   * hand the `sha256:<hex>` to `onStored` and back to the caller.
+   */
+  computeDigest?: boolean
   width?: number | null
   height?: number | null
   abortSignal?: AbortSignal
 }
+
+export type StoredFileDigest = { contentDigest?: string }
 
 // `FileTransferOps` (copy, reassignScope) is declared in ./transfer.ts and is
 // part of this service, not a second one: a transfer's bytes and its ledger
 // events belong at the same chokepoint as every other file operation.
 // `PublicObjectOps` (publishPublicObject, unpublishPublicObject) likewise lives
 // in ./public-objects.ts and is part of this service.
-export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & {
-  store(input: StoreFileInput): Promise<{ attachment: Attachment; bytesWritten: number }>
+// `MultipartStoreOps` (a file stored from numbered parts) lives in
+// ./multipart-store.ts and is part of this service too.
+export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & MultipartStoreOps & {
+  store(input: StoreFileInput): Promise<{ attachment: Attachment; bytesWritten: number } & StoredFileDigest>
   openStream(
     attachmentId: string,
     organizationId: string,

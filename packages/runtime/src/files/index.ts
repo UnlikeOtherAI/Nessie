@@ -32,6 +32,8 @@ import { isStrippableImageMime, prepareImageUpload } from './strip-image-metadat
 import type { GeneratedThumbnail } from './thumbnail.js'
 import { createFileTransferOps } from './transfer.js'
 import { createPublicObjectOps } from './public-objects.js'
+import { createMultipartStoreOps, sha256PassThrough } from './multipart-store.js'
+export { MultipartDigestMismatchError, MultipartPartMissingError, type MultipartStoreOps } from './multipart-store.js'
 export { assertPublicObjectKey, PUBLIC_OBJECT_CACHE_CONTROL, PublicObjectKeyError } from './public-objects.js'
 
 /**
@@ -188,9 +190,10 @@ export const createFileService = (deps: {
     }
 
     const storageKey = `${input.organizationId}/${randomUUID()}`
+    const hashed = input.computeDigest ? sha256PassThrough(body) : null
     let bytesWritten: number
     try {
-      const result = await storage.putStream(storageKey, body, {
+      const result = await storage.putStream(storageKey, hashed?.stream ?? body, {
         mime: input.mime,
         abortSignal: input.abortSignal,
       })
@@ -295,7 +298,7 @@ export const createFileService = (deps: {
               attachmentId: attachment.id,
             })
           }
-          await input.onStored?.(tx, attachment)
+          await input.onStored?.(tx, attachment, hashed ? { contentDigest: hashed.digest() } : {})
           return attachment
         },
       )
@@ -313,7 +316,7 @@ export const createFileService = (deps: {
       )
     }
 
-    return { attachment: admission.value, bytesWritten }
+    return { attachment: admission.value, bytesWritten, ...(hashed ? { contentDigest: hashed.digest() } : {}) }
   }
 
   // The tenancy gate both download entry points share: an attachment id that
@@ -461,6 +464,9 @@ export const createFileService = (deps: {
     ...createFileTransferOps({ prisma, storage, store: (input) => storeFile(input, true) }),
     // Public copies under the store's `public/` prefix, in ./public-objects.ts.
     ...createPublicObjectOps({ prisma, storage }),
+    // Numbered parts stored as one file, in ./multipart-store.ts, through this
+    // service's own `store` for the same reason `copy` is.
+    ...createMultipartStoreOps({ storage, store: (input) => storeFile(input) }),
     store: (input) => storeFile(input),
     openDownload,
     openStream,
