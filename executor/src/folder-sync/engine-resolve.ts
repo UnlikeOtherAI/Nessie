@@ -1,9 +1,11 @@
 import type { FolderSyncConflictResolution, SyncPage } from '@nessie/schemas'
 
+import type { StateSecurityDeps } from '../state-security.js'
 import type { EngineStore } from './engine-store.js'
 import { confinedPath, hashFile, installFile, lstatOrNull, trashItem } from './local-fs.js'
 import type { ConflictBook } from './report.js'
 import type { FolderSyncPaths } from './state-files.js'
+import { recordTrashed } from './trash-book.js'
 
 /**
  * A person's Keep mine / Keep Nessie's (A4, A12.2, C32). The choice acts on
@@ -29,6 +31,7 @@ export type ResolveContext = {
   pages: ReadonlyMap<string, SyncPage>
   book: ConflictBook
   now: () => number
+  security: StateSecurityDeps
 }
 
 export type ResolutionOutcome = 'resolved' | 'reopened' | 'not_found'
@@ -80,7 +83,10 @@ export const applyResolution = async (ctx: ResolveContext, request: ResolutionRe
   const discardCopy = report.copy && copyFound
     && (report.kind === 'conflicted_copy' || request.resolution === 'keep_nessie')
   if (discardCopy) {
-    await trashItem(ctx.paths.trash, ctx.teamDir, report.copy!.relPath, { fileId: copyFound!.fileId, contentHash: copyHash }, ctx.now())
+    const kept = await trashItem(
+      ctx.paths.trash, ctx.teamDir, report.copy!.relPath, { fileId: copyFound!.fileId, contentHash: copyHash }, ctx.now(),
+    )
+    await recordTrashed(ctx.paths, report.copy!.relPath, kept, ctx.now(), ctx.security)
   }
   await clearOpenConflict()
   await ctx.book.resolve(report.clientConflictId, request.resolution)

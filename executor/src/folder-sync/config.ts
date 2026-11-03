@@ -166,7 +166,13 @@ export const countExistingFiles = async (root: string, limit = 100_000): Promise
   return count
 }
 
-/** Make the default root on first use; any other root must already exist. */
+/**
+ * Make the default root on first use — the switch turned on with no folder
+ * chosen sends it. Only a missing folder is created; whatever already holds
+ * the name (a file, a link) is left alone for the root rule to refuse. Any
+ * other root must already exist.
+ */
 export const prepareDefaultRoot = async (root: string, home = homedir()): Promise<void> => {
-  if (resolve(root) === resolve(defaultFolderSyncRoot(home))) await mkdir(fsPath(root), { recursive: true })
+  if (resolve(root) !== resolve(defaultFolderSyncRoot(home)) || await lstatOrNull(root) !== null) return
+  await mkdir(fsPath(root), { recursive: true }).catch(() => undefined)
 }

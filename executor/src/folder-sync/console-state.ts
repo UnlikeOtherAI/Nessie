@@ -103,7 +103,8 @@ export const readConsoleState = async (
   const enabled = config.enabled && config.root !== null
   return FolderSyncConsoleStateSchema.parse({
     executorId,
-    teamLabel: status.teamLabel,
+    // The team folder's name on disk: the console finds a file at root/teamLabel/relPath.
+    teamLabel: config.teamFolder,
     enabled,
     paused: config.paused,
     root: config.root,

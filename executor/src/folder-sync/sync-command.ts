@@ -11,6 +11,8 @@ import {
   type FolderSyncVerifyReport,
 } from '@nessie/schemas'
 
+import { z } from 'zod'
+
 import type { StateSecurityDeps } from '../state-security.js'
 import type { ExecutorWorkspaceFolder } from '../workspace-folders.js'
 import {
@@ -26,6 +28,7 @@ import { readConsoleState, readStatusFile } from './console-state.js'
 import { ConflictBook } from './report.js'
 import { ensureFolderSyncDirectories, folderSyncPaths, queueConsoleRequest } from './state-files.js'
 import type { FolderSyncTransport } from './transport.js'
+import { restoreTrashed } from './trash-book.js'
 import { verifyFolderSync } from './verify.js'
 
 /**
@@ -92,12 +95,33 @@ const configure = async (
   return applied(context)
 }
 
+/**
+ * Put a Deleted files entry back (`{ command: 'restore_trash', entryId }`).
+ * Not in the shared console command schema: the console sends it and reads the
+ * same result shape, and an entry that is gone answers a refusal with the local
+ * reason `trash_entry_not_found` (the console shows its generic refusal text).
+ */
+export const RestoreTrashCommandSchema = z
+  .object({ command: z.literal('restore_trash'), entryId: z.string().min(1).max(4096) })
+  .strict()
+export type RestoreTrashCommand = z.infer<typeof RestoreTrashCommandSchema>
+export type SyncConsoleResult = FolderSyncConsoleCommandResult | { outcome: 'refused'; reason: 'trash_entry_not_found' }
+
 export const runConsoleCommand = async (
-  context: SyncCommandContext, input: FolderSyncConsoleCommand,
-): Promise<FolderSyncConsoleCommandResult> => {
-  const command = FolderSyncConsoleCommandSchema.parse(input)
+  context: SyncCommandContext, input: FolderSyncConsoleCommand | RestoreTrashCommand,
+): Promise<SyncConsoleResult> => {
   const paths = folderSyncPaths(context.stateDir)
   await ensureFolderSyncDirectories(paths, context.security)
+  const restore = RestoreTrashCommandSchema.safeParse(input)
+  if (restore.success) {
+    const config = await loadFolderSyncConfig(context.stateDir)
+    const teamDir = config.root && config.teamFolder ? join(config.root, config.teamFolder) : null
+    if (!teamDir || !await restoreTrashed(paths, teamDir, restore.data.entryId)) {
+      return { outcome: 'refused', reason: 'trash_entry_not_found' }
+    }
+    return applied(context)
+  }
+  const command = FolderSyncConsoleCommandSchema.parse(input)
   if (command.command === 'configure') return configure(context, command)
   if (command.command === 'pause') {
     const config = await loadFolderSyncConfig(context.stateDir)

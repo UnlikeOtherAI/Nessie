@@ -39,6 +39,7 @@ import {
 } from './service-linux.js'
 import { workspaceFoldersFromInput, type ExecutorWorkspaceFolder } from './workspace-folder-arguments.js'
 import { parseCommand } from './cli-arguments.js'
+import { describeFolderSync } from './folder-sync/console-state.js'
 import { runSyncCli } from './folder-sync/sync-cli.js'
 import { createFolderSyncTransport } from './folder-sync/transport.js'
 import { defaultPairingDirectory } from './pairing-code-directory.js'
@@ -259,6 +260,7 @@ export const run = async (args: string[]): Promise<void> => {
   }
   if (command.kind === 'describe') {
     process.stdout.write(`${JSON.stringify({ ...describeExecutor(state),
+      folderSync: await describeFolderSync(command.stateDir, state.executorId),
       existingCodingSessionsEnabled: await existingSessionsEnabled(command.stateDir),
       existingClaudeChannelConfiguration: existingClaudeChannelConfiguration(state, command.stateDir) }, undefined, 2)}\n`)
     return

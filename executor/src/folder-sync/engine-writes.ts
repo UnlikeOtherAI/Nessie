@@ -7,6 +7,7 @@ import {
   type SyncPage,
 } from '@nessie/schemas'
 
+import type { StateSecurityDeps } from '../state-security.js'
 import type { ConflictBook } from './report.js'
 import { entryFor, keepsBaseText, localOf } from './engine-entries.js'
 import type { EngineStore } from './engine-store.js'
@@ -30,6 +31,7 @@ import { uploadSessionKey } from './reconcile-model.js'
 import type { FolderSyncPaths } from './state-files.js'
 import type { FolderSyncTransport, FolderSyncUploadSource } from './transport.js'
 import { TornReadError } from './transport.js'
+import { recordTrashed } from './trash-book.js'
 import type { ReconcileAction, RemoteParent, SyncEntryBase } from './types.js'
 
 /**
@@ -60,6 +62,7 @@ export type RunnerContext = {
   copiesCreated: Map<string, string>
   /** Ask for another pass soon (something changed under the plan). */
   replan: () => void
+  security: StateSecurityDeps
 }
 
 /** The download's bytes did not hash to what the server announced. */
@@ -345,7 +348,8 @@ export const runMerge = async (
   const remote = new Uint8Array(await readFile(fsPath(part)))
   const result = mergeText(base, local, remote)
   if (result.type !== 'merged') return false
-  await keepCopyInTrash(ctx.paths.trash, action.relPath, local, ctx.now())
+  await recordTrashed(ctx.paths, action.relPath, await keepCopyInTrash(ctx.paths.trash, action.relPath, local, ctx.now()),
+    ctx.now(), ctx.security)
   const staged = join(ctx.paths.pending, `${page.id}.merged`)
   await rm(fsPath(staged), { force: true })
   await writeNewFile(staged, result.bytes)

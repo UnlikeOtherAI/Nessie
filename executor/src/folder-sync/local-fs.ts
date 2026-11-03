@@ -319,6 +319,15 @@ export const keepCopyInTrash = async (trashDir: string, relPath: string, bytes: 
   return target
 }
 
+/** Move an item from outside the folder (the trash) to a free path inside it, across volumes if need be. */
+export const moveIntoFolder = async (root: string, source: string, target: string): Promise<void> => {
+  await assertLinkFreeParents(root, target, true)
+  if (await lstatOrNull(target) !== null) throw new FolderSyncLocalDriftError(`${basename(target)} is taken.`)
+  const found = await lstatOrNull(source)
+  if (found === null || found.type === 'link') throw new FolderSyncLocalDriftError(`${basename(source)} is gone.`)
+  await moveAcrossVolumes(source, target, found.type === 'directory')
+}
+
 /** Remove trash days older than the retention (30 days). */
 export const sweepTrash = async (trashDir: string, now: number): Promise<void> => {
   const cutoff = dayStamp(now - FOLDER_SYNC_RETENTION_DAYS.localTrash * 24 * 60 * 60 * 1000)
