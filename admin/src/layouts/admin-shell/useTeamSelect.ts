@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
+import { readTenantHandoffUrl } from '../../lib/browser-handoff'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import type { Team } from '../../lib/teams'
 import { isNativeShell } from '../../lib/tenant-navigation'
@@ -41,7 +42,8 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
     readCurrentAccountSlot() === source.slot && readCurrentUserId() === source.userId,
   [readCurrentAccountSlot, readCurrentUserId])
 
-  const land = useCallback(async (team: Team, isCurrent: () => boolean): Promise<TeamDeparture | undefined> => {
+  const land = useCallback(async (team: Team, isCurrent: () => boolean,
+    tenantHandoffUrl: string | null = null): Promise<TeamDeparture | undefined> => {
     if (!isCurrent()) return
     // On a deployment that routes tenants by hostname the address bar has to
     // follow the switch, otherwise somebody lands in a different team while
@@ -49,7 +51,7 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
     // to the wrong place. A local session has no tenant address to follow and
     // cannot be on a tenant host, so it simply routes.
     if (team.uoaTeam) {
-      const departure = await landInTeam(team.teamId, undefined, isCurrent)
+      const departure = await landInTeam(team.teamId, undefined, isCurrent, tenantHandoffUrl)
       if (!departure || !isCurrent()) return
       onDone()
       return departure
@@ -65,8 +67,13 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
     const isCurrent = () => isAttemptCurrent(attempt) && sourceMatches(source)
     if (!isCurrent()) return
     try {
+      let tenantHandoffUrl: string | null = null
       if (team.uoaTeam) {
-        await switchUoaTeam({ organizationId: team.organizationId, teamId: team.teamId })
+        // The switch answers with the team's address and a ready handoff, so
+        // landing does not ask for either (lib/browser-handoff.ts).
+        tenantHandoffUrl = readTenantHandoffUrl(await switchUoaTeam({
+          organizationId: team.organizationId, teamId: team.teamId, browserHandoff: true,
+        }))
       } else {
         await switchContext({
           organizationId: team.organizationId,
@@ -75,7 +82,7 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         })
       }
       if (!isCurrent()) return
-      return await land(team, isCurrent)
+      return await land(team, isCurrent, tenantHandoffUrl)
     } catch (switchError) {
       if (!isCurrent()) return
       const recovery = await recoverTeamSwitchFailure({

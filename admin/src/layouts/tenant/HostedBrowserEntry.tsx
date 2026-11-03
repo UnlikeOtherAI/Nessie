@@ -8,6 +8,8 @@ import { readTenantReturn } from '../../lib/tenant-return'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import { teamAddressPath } from '../../lib/team-path'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
+import { openingTeamIdentity } from '../../lib/opening-team'
 
 /** Shared browser entry never becomes a second home for a hosted team. */
 export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
@@ -44,17 +46,20 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
     return () => { abandoned = true }
   }, [shared, teamId, token, returnPending, route, retry])
   if (!shared) return <>{children}</>
+  if (!failed && teamId) {
+    const opening = openingTeamIdentity({ me })
+    return <TeamOpeningCard name={opening.name} imageUrl={opening.imageUrl} message={t('tenantPortal.openingTeam')} />
+  }
+  // An unavailable address is a recovery state, not a waiting one.
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
-      <p role={failed || !teamId ? 'alert' : 'status'}>
-        {failed || !teamId ? t('tenantPortal.addressUnavailable') : t('loadingTeam')}
-      </p>
+      <p role="alert">{t('tenantPortal.addressUnavailable')}</p>
       {failed ? <button className="underline" onClick={() => setRetry((value) => value + 1)} type="button">
         {t('tenantPortal.tryAgain')}
       </button> : null}
-      {failed || !teamId ? <a className="underline" href={host?.signInOrigin ?? '/'}>
+      <a className="underline" href={host?.signInOrigin ?? '/'}>
         {t('tenantPortal.openNessie')}
-      </a> : null}
+      </a>
     </main>
   )
 }

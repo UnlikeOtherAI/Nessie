@@ -3,6 +3,7 @@ import type { MeResponse, SignedInAccount } from '@nessie/schemas'
 import type { AdmissionRecovery, AuthSessionState, BootstrapInput, BootstrapModeResponse, ExpectedTeamTarget,
   ExternalLoginInput, LoginInput, SessionPayload, SwitchContextInput, SwitchUoaTeamInput } from '@nessie/client-core'
 import type { StoredTokenMode } from '../lib/storage'
+import type { BrowserHandoffPayload } from '../lib/browser-handoff'
 import type { SessionCredentialSnapshot } from '../lib/imported-session-policy'
 import type { SignedOutReason } from './session-startup'
 import type { SignOutOutcome } from './useSessionLogout'
@@ -27,7 +28,8 @@ export type AuthSessionContextValue = {
   redeemLoginCode: (code: string, siteAgent?: { installationId: string; hostOrigin: string }) => Promise<void>
   /** Every account this device is signed into, the current one included. */
   listSignedInAccounts: () => Promise<SignedInAccount[]>
-  login: (input: LoginInput) => Promise<void>
+  /** Returns the applied payload, including any verified `tenantHandoff`. */
+  login: (input: LoginInput) => Promise<BrowserHandoffPayload>
   /** Sign out of the current account; with others here, continue as the next. */
   logout: () => Promise<SignOutOutcome>
   me: MeResponse | null
@@ -47,10 +49,10 @@ export type AuthSessionContextValue = {
    * Returns the applied payload.
    */
   recoveryExchange: (
-    input: ExternalLoginInput,
+    input: ExternalLoginInput & { browserHandoff?: { targetUrl: string } },
     expectedTeam: ExpectedTeamTarget,
     sourceUserId: string,
-  ) => Promise<SessionPayload>
+  ) => Promise<BrowserHandoffPayload>
   refreshAccessToken: (expected?: SessionCredentialSnapshot) => Promise<string | null>
   refreshSession: () => Promise<void>
   setUoaLocale: (locale: string) => Promise<void>
@@ -61,7 +63,11 @@ export type AuthSessionContextValue = {
   /** Make another of this device's sign-ins current (its refresh-cookie slot). */
   switchAccount: (slot: string | null) => Promise<void>
   switchContext: (input: SwitchContextInput) => Promise<void>
-  switchUoaTeam: (input: SwitchUoaTeamInput) => Promise<void>
+  /**
+   * `browserHandoff` asks the server for the new team's address with a ready
+   * handoff (`tenantHandoff`); it is never sent from a native shell.
+   */
+  switchUoaTeam: (input: SwitchUoaTeamInput & { browserHandoff?: boolean }) => Promise<BrowserHandoffPayload>
   token: string | null
 }
 

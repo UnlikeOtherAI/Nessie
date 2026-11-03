@@ -12,7 +12,7 @@ const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Pr
   })
 }
 
-test('web callbacks keep ordinary sign-in completion separate from continuous team opening', async () => {
+test('a web callback completes on /login behind the one waiting card', async () => {
   await initializeTestLocalization()
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
     pretendToBeVisual: true,
@@ -36,9 +36,6 @@ test('web callbacks keep ordinary sign-in completion separate from continuous te
   const { act, createElement: h } = React
   const { createRoot } = await import('react-dom/client')
   const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
-  const { ExternalAuthCompletionPage } = await import(
-    '../src/pages/ExternalAuthCompletionPage.js'
-  )
   const { LoginRoute } = await import('../src/pages/LoginRoute.js')
   const { beginExternalAuth, clearPendingExternalAuth } = await import('../src/lib/pkce.js')
   clearPendingExternalAuth()
@@ -47,7 +44,6 @@ test('web callbacks keep ordinary sign-in completion separate from continuous te
   const router = createMemoryRouter([
     { path: '/before', element: h('p', null, 'Before sign-in') },
     { path: '/login', element: h(LoginRoute) },
-    { path: '/login/completing', element: h(ExternalAuthCompletionPage) },
   ], {
     initialEntries: ['/before', '/login?code=flow&state=state'],
     initialIndex: 1,
@@ -68,10 +64,13 @@ test('web callbacks keep ordinary sign-in completion separate from continuous te
     ))
     await settle(act)
 
-    assert.equal(router.state.location.pathname, '/login/completing')
+    // No in-app redirect: the provider's /login callback stays where it is,
+    // and the form is not mounted while it completes.
+    assert.equal(router.state.location.pathname, '/login')
     assert.equal(router.state.location.search, '?code=flow&state=state')
-    assert.match(container.textContent ?? '', /Finishing sign-in…/)
-    assert.match(container.textContent ?? '', /Connecting to Nessie…/)
+    assert.match(container.textContent ?? '', /Opening your team…/)
+    assert.ok(container.querySelector('.team-opening__card'), 'the one waiting surface')
+    assert.equal(container.querySelector('.team-opening__card h1'), null, 'a plain sign-in names no team')
     assert.doesNotMatch(container.textContent ?? '', /The European Slack alternative for an AI world/)
     assert.doesNotMatch(container.textContent ?? '', /Sign in with SSO/)
 
@@ -84,9 +83,8 @@ test('web callbacks keep ordinary sign-in completion separate from continuous te
     dom.window.sessionStorage.setItem('nessie.tenant-return', 'https://acme.nessie.works/design/channels')
     await act(async () => { await router.navigate('/login?code=tenant-flow&state=tenant-state') })
     await settle(act)
-    assert.equal(router.state.location.pathname, '/login/completing')
+    assert.equal(router.state.location.pathname, '/login')
     assert.match(container.textContent ?? '', /Opening your team…/)
-    assert.doesNotMatch(container.textContent ?? '', /Finishing sign-in|Connecting to Nessie|Secure sign-in/)
     assert.equal(container.querySelectorAll('button').length, 0)
     assert.equal(container.querySelector('.team-opening__card h1'), null, 'a return alone supplies no team name')
 
@@ -98,7 +96,6 @@ test('web callbacks keep ordinary sign-in completion separate from continuous te
     await act(async () => { await router.navigate('/login?code=recovery-flow&state=recovery-state') })
     await settle(act)
     assert.match(container.textContent ?? '', /Opening your team…/)
-    assert.doesNotMatch(container.textContent ?? '', /Finishing sign-in|Connecting to Nessie/)
     assert.equal(container.querySelector('.team-opening__card h1')?.textContent, 'Design')
     assert.doesNotMatch(container.textContent ?? '', /Previous team|Wrong organisation/)
   } finally {
