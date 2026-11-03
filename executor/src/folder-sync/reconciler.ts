@@ -35,7 +35,7 @@ export const reconcile = (input: ReconcileInput): ReconcilePlan => {
   ))
   for (const state of ordered) planner.planEntry(state)
 
-  planRemoteOnly(ctx, new Set(entries.keys()))
+  planRemoteOnly(ctx, new Set([...entries.keys(), ...decisions.adoptedTwins]))
   planLocalOnly(ctx, lostSpaceDirs)
 
   const brake = brakeDeletes(decisions.archives, {
@@ -103,20 +103,39 @@ const planSpaceRenames = (ctx: ReconcileContext): void => {
     dirs.set(dir, (dirs.get(dir) ?? 0) + 1)
     oldDirs.set(entry.spaceId, dirs)
   }
+  const pending = new Map<string, { oldDir: string; wanted: string }>()
   for (const [spaceId, dirs] of oldDirs) {
     const wanted = ctx.mapping.spaceDirs.get(spaceId)
     const [oldDir] = [...dirs.entries()].sort((a, b) => b[1] - a[1])[0]!
-    if (!wanted || oldDir === wanted) continue
-    const item = ctx.local.byPath.get(oldDir)
-    if (item?.type !== 'directory' || ctx.local.byPath.has(wanted)) continue
-    ctx.plan.add(PHASE.spaceMoves, {
-      type: 'moveLocal',
-      pageId: null,
-      fromRelPath: oldDir,
-      toRelPath: wanted,
-      expect: { base: null, local: ctx.expectItem(item, null) },
-    }, wanted)
-    ctx.movedLocally(oldDir, wanted)
+    if (wanted && oldDir !== wanted) pending.set(spaceId, { oldDir, wanted })
+  }
+  // A directory this pass did not walk is still renamed whole (its entries say
+  // it is there; the move re-checks): moving its files one by one would leave
+  // the directory, and anything new in it, behind. A target another space's
+  // directory is leaving is free once that move is planned, so renames repeat
+  // until none can go.
+  const taken = (dir: string, leaving: string) => [...ctx.local.byPath.keys()]
+    .some((path) => !path.includes('/') && path !== leaving && nameKey(ctx.current(path)) === nameKey(dir))
+  for (let progress = true; progress;) {
+    progress = false
+    for (const [spaceId, { oldDir, wanted }] of pending) {
+      const item = ctx.local.byPath.get(oldDir)
+      if (ctx.local.inScope(oldDir) ? item?.type !== 'directory' : false) {
+        pending.delete(spaceId)
+        continue
+      }
+      if (taken(wanted, oldDir)) continue
+      ctx.plan.add(PHASE.spaceMoves, {
+        type: 'moveLocal',
+        pageId: null,
+        fromRelPath: oldDir,
+        toRelPath: wanted,
+        expect: { base: null, local: item ? ctx.expectItem(item, null) : { fileId: null, contentHash: null } },
+      }, wanted)
+      ctx.movedLocally(oldDir, wanted)
+      pending.delete(spaceId)
+      progress = true
+    }
   }
 }
 
@@ -134,6 +153,9 @@ const planLostSpaces = (ctx: ReconcileContext, states: readonly EntryPlanState[]
   const dirs: string[] = []
   for (const [spaceId, group] of lost) {
     const dir = ctx.current(firstSegment(group[0]!.entry.relPath))
+    // A directory this pass did not walk is not gone: forgetting its entries
+    // now would leave the mirror on disk with nothing to remove it later.
+    if (!ctx.local.inScope(ctx.raw(dir))) continue
     const dirItem = ctx.local.byPath.get(ctx.raw(dir))
     for (const { entry, L } of group) {
       if (L?.change === 'deleted' || !dirItem) {
@@ -254,6 +276,7 @@ const decide = (
     archivedFolders: [],
     trashedFolders: [],
     archives: [],
+    adoptedTwins: [],
   }
 }
 
