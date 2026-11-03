@@ -89,6 +89,11 @@ export const UserAlertKindSchema = z.enum([
   // (`sms-application-decision:<application>:<status>`). Written in the deploy
   // that adds it: no realtime frame carries it, only the recipient's next bell read.
   'sms_application_decision',
+  // Folder sync on a private computer, for its owner: a health transition
+  // (`folder-sync-health:<executor>:<revision>`) or a reported conflict row
+  // (`folder-sync-conflict:<row>`). Written before the bell has an arm for it,
+  // so no replica surfaces one until that arm lands with the Sync tab.
+  'executor_folder_sync',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 

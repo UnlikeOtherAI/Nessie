@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import test from 'node:test'
+
+import { loadConfig } from '@nessie/config'
+import { confirmFolderSync } from '@nessie/executor-manage'
+import Fastify from 'fastify'
+
+import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
+import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
+import { registerExecutorDaemonSyncRoutes } from '../src/routes/executor-daemon-sync-routes.js'
+import { seedSyncWorld, syncPrisma } from '../../packages/executor-manage/test/folder-sync-fixture.js'
+
+/**
+ * The daemon's folder-sync routes over HTTP (docs/standards/folder-sync.md →
+ * "Wire"): the `{ data }` envelope, refusals as `{ error: { code, details } }`
+ * with the contract's statuses, the header-envelope byte routes with Range,
+ * a raw upload part, and the per-IP buckets the global hook applies.
+ */
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+const digestOf = (bytes: Buffer) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
+
+dbTest('the sync routes answer the contract over HTTP', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  const app = Fastify({ logger: false })
+  registerRawBodyJsonParser(app)
+  registerExecutorDaemonSyncRoutes(app, {
+    prisma,
+    config: loadConfig({ argv: [], env: {} }),
+    fileService: world.fileService,
+    humanAuthority: world.deps.humanAuthority,
+    sharedModelClient: null,
+  } as never)
+  await app.ready()
+  try {
+    const post = (url: string, payload: unknown) => app.inject({ method: 'POST', url, payload: payload as object })
+    const handshake = await post('/api/executor-daemon/sync/handshake',
+      world.signed('handshake', { requested: { rootLabel: 'Nessie', includeSensitive: true } }))
+    assert.equal(handshake.statusCode, 200, handshake.body)
+    assert.equal(handshake.json().data.status, 'requested')
+    assert.equal(await prisma.auditLog.count({
+      where: { organizationId: world.organizationId, action: 'executor.folder_sync.requested' },
+    }), 1)
+    const waiting = await post('/api/executor-daemon/sync/snapshot', world.signed('snapshot', { cursor: null }))
+    assert.equal(waiting.statusCode, 409)
+    assert.equal(waiting.json().error.code, 'EXECUTOR_FOLDER_SYNC_NOT_CONFIRMED')
+
+    await confirmFolderSync(prisma, world.owner, world.executorId, { includeSensitive: true })
+    const doc = await world.page(world.spaces.project.id, { title: 'Plan', body: '<p>One</p>' })
+    const snapshot = await post('/api/executor-daemon/sync/snapshot', world.signed('snapshot', { cursor: null }))
+    assert.equal(snapshot.statusCode, 200, snapshot.body)
+    const page = snapshot.json().data.pages.find((entry: { id: string }) => entry.id === doc.id)
+    assert.ok(page)
+
+    // A write from a stale base answers 409 with the head and the reason.
+    await world.provider.updatePage(doc.id, {
+      organizationId: world.organizationId, body: '<p>Edited in Nessie</p>', authorType: 'user', authorId: world.colleagueId,
+    })
+    const stale = await post(`/api/executor-daemon/sync/pages/${doc.id}/document`, world.signed('write_document', {
+      operationKey: randomUUID(), pageId: doc.id, baseRevision: page.revision, baseVersionId: page.head.versionId,
+      markdown: 'Mine\n', changeComment: 'Synced from Ondrej PC',
+    }))
+    assert.equal(stale.statusCode, 409)
+    assert.equal(stale.json().error.code, 'EXECUTOR_FOLDER_SYNC_CONFLICT')
+    assert.equal(stale.json().error.details.reason, 'head_changed')
+    // The path and the signed body must name the same page.
+    const mismatched = await post(`/api/executor-daemon/sync/pages/${randomUUID()}/document`, world.signed('write_document', {
+      operationKey: randomUUID(), pageId: doc.id, baseRevision: 0, baseVersionId: null, markdown: 'x\n',
+      changeComment: 'x',
+    }))
+    assert.equal(mismatched.statusCode, 400)
+
+    // Bytes: the header envelope, Range and the ETag.
+    const head = (await post('/api/executor-daemon/sync/snapshot', world.signed('snapshot', { cursor: null })))
+      .json().data.pages.find((entry: { id: string }) => entry.id === doc.id).head
+    const sealed = world.envelope('download', { pageId: doc.id, versionId: head.versionId })
+    const bytes = await app.inject({
+      method: 'GET', url: `/api/executor-daemon/sync/pages/${doc.id}/versions/${head.versionId}/bytes`,
+      headers: { 'x-nessie-executor-sync': sealed.header, 'x-nessie-executor-signature': sealed.signature, range: 'bytes=0-3' },
+    })
+    assert.equal(bytes.statusCode, 206, bytes.body)
+    assert.equal(bytes.headers.etag, `"${head.versionId}-${head.contentHash}"`)
+    assert.equal(bytes.rawPayload.length, 4)
+    const unsigned = await app.inject({
+      method: 'GET', url: `/api/executor-daemon/sync/pages/${doc.id}/versions/${head.versionId}/bytes`,
+    })
+    assert.equal(unsigned.statusCode, 400)
+    assert.equal(unsigned.json().error.code, 'EXECUTOR_FOLDER_SYNC_ENVELOPE_INVALID')
+
+    // An upload: begin, one raw part, complete.
+    const file = randomBytes(300)
+    const begun = await post('/api/executor-daemon/sync/uploads', world.signed('upload_begin', {
+      sessionKey: randomUUID(),
+      intent: { kind: 'new_page', pageKey: randomUUID(), spaceId: world.spaces.project.id, parentPageId: null, title: 'a.bin' },
+      filename: 'a.bin', mime: 'application/octet-stream', byteLength: file.length, digest: digestOf(file), partCount: 1,
+    }))
+    assert.equal(begun.statusCode, 200, begun.body)
+    const uploadId = begun.json().data.uploadId
+    const partEnvelope = world.envelope('upload_part', { uploadId, partNumber: 1, byteLength: file.length, digest: digestOf(file) })
+    const sent = await app.inject({
+      method: 'PUT', url: `/api/executor-daemon/sync/uploads/${uploadId}/parts/1`, payload: file,
+      headers: {
+        'content-type': 'application/octet-stream',
+        'x-nessie-executor-sync': partEnvelope.header, 'x-nessie-executor-signature': partEnvelope.signature,
+      },
+    })
+    assert.equal(sent.statusCode, 200, sent.body)
+    assert.deepEqual(sent.json().data.partsReceived, [1])
+    const completed = await post(`/api/executor-daemon/sync/uploads/${uploadId}/complete`,
+      world.signed('upload_complete', { uploadId }))
+    assert.equal(completed.statusCode, 200, completed.body)
+    assert.equal(completed.json().data.outcome, 'created')
+    assert.equal(completed.json().data.page.head.contentHash, digestOf(file))
+    assert.ok(await prisma.auditLog.count({
+      where: { organizationId: world.organizationId, action: 'kb.page.created' },
+    }) >= 1)
+  } finally {
+    await app.close()
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+test('the sync routes pair with their own per-IP buckets', () => {
+  const config = loadConfig({ argv: [], env: {} })
+  assert.equal(resolveGlobalRateLimitBucket({
+    isPublic: true, method: 'POST', routePath: '/api/executor-daemon/sync/report',
+  }), 'executorSyncIp')
+  assert.equal(resolveGlobalRateLimitBucket({
+    isPublic: true, method: 'GET', routePath: '/api/executor-daemon/sync/pages/:pageId/versions/:versionId/bytes',
+  }), 'executorSyncBytesIp')
+  assert.equal(resolveGlobalRateLimitBucket({
+    isPublic: true, method: 'PUT', routePath: '/api/executor-daemon/sync/uploads/:uploadId/parts/:partNumber',
+  }), 'executorSyncBytesIp')
+  assert.deepEqual(rateLimitFor(config, 'executorSyncIp').rule, { max: 300, windowMs: 60_000 })
+  assert.deepEqual(rateLimitFor(config, 'executorSyncBytesIp').rule, { max: 120, windowMs: 60_000 })
+  // Nothing else moves: the daemon session routes keep their floor.
+  assert.equal(resolveGlobalRateLimitBucket({
+    isPublic: true, method: 'POST', routePath: '/api/executor-daemon/heartbeat',
+  }), 'executorDaemonSessionIp')
+})

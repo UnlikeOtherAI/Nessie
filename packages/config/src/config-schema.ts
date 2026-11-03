@@ -384,6 +384,12 @@ export const NessieConfigSchema = z.object({
       // `EXECUTOR_ATTACHMENT_RATE_MAXIMUM`), so two daemons behind one NAT
       // upload at full rate and an unsigned flood is bounded before it is read.
       executorAttachmentIp: RateLimitRuleSchema.default({ max: 120, windowMs: 60_000 }),
+      // Folder sync (docs/standards/folder-sync.md): the signed JSON routes,
+      // and the byte routes (a version's bytes, an 8 MiB upload part) apart,
+      // because a part is the expensive request. Per executor, after the
+      // signature, the service's own windows apply too (`FOLDER_SYNC_RATE`).
+      executorSyncIp: RateLimitRuleSchema.default({ max: 300, windowMs: 60_000 }),
+      executorSyncBytesIp: RateLimitRuleSchema.default({ max: 120, windowMs: 60_000 }),
       // Coverage-by-default floor for every route declaring `config.public`
       // that does not name a bucket above, so a new public route is limited
       // from the moment it exists instead of when somebody remembers
