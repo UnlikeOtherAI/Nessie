@@ -3,12 +3,14 @@
     "chatgpt": {
       "online": "ChatGPT ready",
       "offline": "ChatGPT computer offline",
-      "unknown": "ChatGPT availability unknown"
+      "unknown": "ChatGPT availability unknown",
+      "reselect": "ChatGPT needs choosing again"
     },
     "online": "Local model online",
     "offline": "Local model offline",
     "unknown": "Local model availability unknown",
-    "repair": "Repair"
+    "repair": "Repair",
+    "reselect": "Local model needs choosing again"
   },
   "ownership": {
     "providedByNessie": "Provided by Nessie",
@@ -470,7 +472,9 @@
         "model": "Pick a model to create this agent."
       }
     },
-    "localOllamaPrefix": "To run this agent locally, connect Ollama on your own computer in"
+    "localOllamaPrefix": "To run this agent locally, connect Ollama on your own computer in",
+    "localReselect": "The agent can’t answer on this model until you choose it again.",
+    "localReselectAction": "Choose again"
   },
   "email": {
     "loading": "Loading email…",

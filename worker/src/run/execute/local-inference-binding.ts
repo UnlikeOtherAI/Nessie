@@ -25,7 +25,7 @@ export type RunLocalInferenceBinding = {
 export type RunLocalInferenceResolution =
   | { kind: 'not-local' }
   | { binding: RunLocalInferenceBinding; kind: 'local' }
-  | { kind: 'unavailable'; reason: string }
+  | { kind: 'unavailable'; reason: string; remedy?: 'sign-in' }
 
 const localOutputCap = (snapshot: unknown): number | undefined => {
   const value = snapshot && typeof snapshot === 'object'
@@ -150,6 +150,14 @@ const resolveLocalInferenceBinding = async (
       policyVersion: binding.policyVersion, editorWasBound: Boolean(binding.preparedEditorUoaSubject) })
   } catch (error) {
     deferUnavailablePersonalAuthority(error)
+    // Only a closed refusal code is logged, never an arbitrary error's text.
+    const code = error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : 'UNEXPECTED'
+    console.warn(`[worker] run ${context.run.id} local binding ${binding.id} authority refused: ${code}`)
+    // The requester's own session proof is checked first; the model choice is
+    // fine, so sending them to repair it would be the wrong remedy.
+    if (code === 'PERSONAL_RUN_PROOF_REQUIRED') {
+      return { kind: 'unavailable', reason: 'Your sign-in could not be verified', remedy: 'sign-in' }
+    }
     return { kind: 'unavailable', reason: 'The original local model authority cannot be verified' }
   }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
@@ -236,6 +244,9 @@ export const persistRunLocalInferenceBinding = async (
 export const localInferenceUnavailableNotice = (input: {
   isOwnerViewing: boolean
   reason: string
-}): string => input.isOwnerViewing
+  remedy?: 'sign-in'
+}): string => input.remedy === 'sign-in'
+  ? `${input.reason}. Sign out, sign in again, then send your message again.`
+  : input.isOwnerViewing
   ? `${input.reason}. Repair it in Agent Designer → Model.`
   : `${input.reason}. Ask this agent’s owner to repair its local model connection.`
