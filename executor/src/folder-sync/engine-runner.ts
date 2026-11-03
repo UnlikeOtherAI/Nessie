@@ -4,6 +4,7 @@ import { FOLDER_SYNC_CONCURRENCY, type ConflictReport } from '@nessie/schemas'
 
 import { headBaseOf, remoteOf, rewritePaths } from './engine-entries.js'
 import { recordFailure, type BusyLedger } from './engine-failures.js'
+import { runKeepMine } from './engine-resolve.js'
 import {
   recordOnDisk,
   resolveParent,
@@ -51,7 +52,7 @@ const PARKING = '.nessie-sync-move-'
 const pathsOf = (action: ReconcileAction): string[] => {
   switch (action.type) {
     case 'moveLocal': case 'moveRemote': return [action.fromRelPath, action.toRelPath]
-    case 'conflictCopy': case 'quarantine': return [action.relPath, action.copyRelPath]
+    case 'conflictCopy': case 'quarantine': case 'keepMine': return [action.relPath, action.copyRelPath]
     case 'recordConflict': case 'setEntryState': return []
     default: return [action.relPath]
   }
@@ -247,6 +248,7 @@ export class ActionRunner {
       case 'mkdir': return this.mkdir(action)
       case 'moveRemote': return this.moveRemote(action)
       case 'archiveRemote': return this.archive(action)
+      case 'keepMine': return runKeepMine(ctx.teamDir, action, id)
       default: throw new Error(`Unexpected action ${action.type}.`)
     }
   }

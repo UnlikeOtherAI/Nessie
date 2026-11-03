@@ -7,6 +7,7 @@ import {
   pageId, reasons, run, space, syncedWorld, updateRemote,
 } from './folder-sync-fixtures.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
+import { SimulatedCrash, armRenameCrash, disarmRenameCrash } from './support/folder-sync-sim/fs-hooks.js'
 
 /**
  * Focused regressions for engine bugs the simulator found (each names its
@@ -145,4 +146,32 @@ test('seed 1092: a new file replanned after a refused create starts a new upload
   assert.ok(file, 'the file reached Nessie')
   assert.equal(h.server.text(file), 'bytes')
   assert.equal(h.server.uploads.size, 2)
+})
+
+test('Keep mine interrupted inside its replace: the replay puts the canonical file back and finishes', async (t) => {
+  const h = await createSyncHarness()
+  t.after(h.cleanup)
+  const doc = h.server.actor.create({ spaceId: h.space.id, parentPageId: null, kind: 'file', title: 'deck.bin', content: 'base' })
+  await h.enable()
+  await h.settle()
+  h.server.actor.edit(doc.id, 'theirs')
+  await h.write('Projects/deck.bin', 'mine')
+  await h.settle()
+  const [row] = [...h.server.conflicts.values()]
+  assert.ok(row?.copy)
+  assert.equal(h.server.resolveInNessie(row.clientConflictId, 'keep_mine', row.occurredAt), true)
+  // Windows renames the canonical file aside before the copy takes its place: crash between the two
+  // (elsewhere the copy is renamed straight over it: crash before that).
+  if (process.platform === 'win32') armRenameCrash(h.teamDir(), 'after', 1, () => undefined)
+  else armRenameCrash(h.teamDir(), 'before', 1, () => undefined)
+  t.after(() => disarmRenameCrash(h.teamDir()))
+  await assert.rejects(h.pass(), SimulatedCrash)
+  disarmRenameCrash(h.teamDir())
+  h.restart()
+  await h.settle()
+  assert.equal(await h.read('Projects/deck.bin'), 'mine')
+  assert.equal(h.server.text(h.server.pages.get(doc.id)), 'mine')
+  assert.equal(h.server.conflicts.get(row.clientConflictId)!.state, 'resolved')
+  const { readdir } = await import('node:fs/promises')
+  assert.deepEqual((await readdir(h.path('Projects'))).filter((name) => name.startsWith('.nessie-sync-')), [])
 })
