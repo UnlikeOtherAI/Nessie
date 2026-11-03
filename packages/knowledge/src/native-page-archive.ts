@@ -1,0 +1,171 @@
+import { randomUUID } from 'node:crypto'
+
+import { Prisma, type PrismaClient } from '@prisma/client'
+
+import { coreDocumentFilename } from './agent-core-contract.js'
+import { recordKnowledgeChange, SYSTEM_KNOWLEDGE_CHANGE_ACTOR, type KnowledgeChangeActor } from './change-journal.js'
+import { KnowledgeConflictError } from './errors.js'
+import { fetchPage } from './native-page-read.js'
+import { lockKnowledgeTreeMoves } from './native-tree-lock.js'
+import { collectTransferSubtree } from './transfer/collect.js'
+import { KnowledgePageRevisionConflictError, type ArchivePageOptions } from './types.js'
+
+/**
+ * Archiving a page with everything under it, and restoring exactly what one
+ * archive took.
+ *
+ * One `archivePage` call is one archive operation: it stamps one operation id
+ * and `archivedAt` on every page it archives, so `restoreArchivedPage` brings
+ * back those pages and no others — a child archived on its own before the
+ * folder stays archived. Both writers move the revision of every page they
+ * touch: the revision is the page's single guard for content, placement and
+ * lifecycle, so an edit planned before a delete cannot land after a restore.
+ *
+ * Lock order, matching `movePage` (page, then tree): the subtree's page rows in
+ * id order, then the space's tree lock (which stops a move into the subtree),
+ * then the journal lock last.
+ */
+
+type Client = PrismaClient | Prisma.TransactionClient
+
+type LockedPage = {
+  id: string
+  spaceId: string
+  parentPageId: string | null
+  title: string
+  revision: number
+  status: string
+  archiveOperationId: string | null
+}
+
+const uuidArray = (ids: readonly string[]) =>
+  Prisma.sql`ARRAY[${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))}]`
+
+/** Lock pages in id order (so two archives never wait on each other) and read them. */
+const lockPages = async (
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  where: Prisma.Sql,
+): Promise<LockedPage[]> => tx.$queryRaw<LockedPage[]>(Prisma.sql`
+  SELECT id::text AS id, space_id::text AS "spaceId", parent_page_id::text AS "parentPageId", title, revision,
+         status::text AS status, archive_operation_id::text AS "archiveOperationId"
+  FROM knowledge_pages
+  WHERE organization_id = ${organizationId}::uuid AND deleted_at IS NULL AND ${where}
+  ORDER BY id
+  FOR NO KEY UPDATE`)
+
+/**
+ * The page and every live page under it — what one Delete archives and whose
+ * stored files it purges. Required agent instructions are top-level by
+ * contract, so one found inside the subtree is refused like the page itself.
+ */
+export const archivablePageIds = async (
+  client: Client,
+  organizationId: string,
+  pageId: string,
+): Promise<string[]> => {
+  const subtree = await collectTransferSubtree(
+    client as Prisma.TransactionClient, { organizationId, pageIds: [pageId] },
+  )
+  const pageIds = subtree.length > 0 ? subtree.map((node) => node.id) : [pageId]
+  const core = await client.agentCoreDocument.findFirst({
+    where: { pageId: { in: pageIds } }, select: { role: true },
+  })
+  if (core) {
+    throw new KnowledgeConflictError(
+      `Required agent instructions cannot be archived; edit ${coreDocumentFilename(core.role)} instead`,
+    )
+  }
+  return pageIds
+}
+
+export const archivePage = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  pageId: string,
+  options: ArchivePageOptions = {},
+) => {
+  // A folder takes everything inside it along: archiving the folder row alone
+  // left its documents live under a parent nobody could open — still found by
+  // search, Latest and the agents' tools, and still holding storage.
+  const planned = await archivablePageIds(prisma, organizationId, pageId)
+  if (options.purgeFiles !== false && options.purgePageFiles) {
+    for (const id of planned) await options.purgePageFiles(id)
+  }
+  const operationId = options.operationId ?? randomUUID()
+  await prisma.$transaction(async (tx) => {
+    const locked = await lockPages(tx, organizationId, Prisma.sql`id = ANY(${uuidArray(planned)})`)
+    const root = locked.find((page) => page.id === pageId)
+    if (!root) return
+    if (options.expectedRevision !== undefined && root.revision !== options.expectedRevision) {
+      throw new KnowledgePageRevisionConflictError(root.revision)
+    }
+    await lockKnowledgeTreeMoves(tx, root.spaceId)
+    // Read again under the tree lock: a page moved in since the plan goes too.
+    const pageIds = await archivablePageIds(tx, organizationId, pageId)
+    const archived = await tx.knowledgePage.updateMany({
+      where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
+      data: { status: 'archived', revision: { increment: 1 }, archivedAt: new Date(), archiveOperationId: operationId },
+    })
+    if (archived.count === 0) return
+    // One row naming the subtree's root; its descendants went with it.
+    await recordKnowledgeChange(tx, {
+      organizationId, spaceId: root.spaceId, kind: 'page_archived', pageId,
+      revision: root.revision + 1, parentPageId: root.parentPageId, title: root.title,
+      actor: options.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+    })
+  })
+  return fetchPage(prisma, organizationId, pageId)
+}
+
+export type RestoreArchivedPageOptions = {
+  /** The archive operation to undo; a page archived by another one is left alone. */
+  operationId: string
+  actor?: KnowledgeChangeActor
+}
+
+/**
+ * Restore the pages one archive operation took, `pageId` among them. A page
+ * comes back `published` when it is a folder or spreadsheet, or when its
+ * newest version is the published one; otherwise `draft`. Restoring an
+ * operation that did not archive `pageId` (or that was already restored)
+ * changes nothing and journals nothing.
+ */
+export const restoreArchivedPage = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  pageId: string,
+  options: RestoreArchivedPageOptions,
+) => {
+  await prisma.$transaction(async (tx) => {
+    const [page] = await lockPages(tx, organizationId, Prisma.sql`id = ${pageId}::uuid`)
+    if (!page || page.status !== 'archived' || page.archiveOperationId !== options.operationId) return
+    const locked = await lockPages(tx, organizationId, Prisma.sql`
+      archive_operation_id = ${options.operationId}::uuid AND status = 'archived'`)
+    await lockKnowledgeTreeMoves(tx, page.spaceId)
+    const ids = new Set(locked.map((row) => row.id))
+    // The operation's root: the one page whose parent it did not archive.
+    const root = locked.find((row) => row.parentPageId === null || !ids.has(row.parentPageId)) ?? page
+    await tx.$executeRaw(Prisma.sql`
+      UPDATE knowledge_pages AS p
+      SET status = CASE
+            WHEN p.kind IN ('folder', 'spreadsheet') THEN 'published'::"KnowledgePageStatus"
+            WHEN p.published_version_id IS NOT NULL AND p.published_version_id = (
+              SELECT v.id FROM knowledge_page_versions v
+              WHERE v.page_id = p.id ORDER BY v.version_number DESC LIMIT 1
+            ) THEN 'published'::"KnowledgePageStatus"
+            ELSE 'draft'::"KnowledgePageStatus"
+          END,
+          revision = p.revision + 1,
+          archived_at = NULL,
+          archive_operation_id = NULL,
+          updated_at = now()
+      WHERE p.id = ANY(${uuidArray([...ids])})`)
+    await recordKnowledgeChange(tx, {
+      organizationId, spaceId: root.spaceId, kind: 'page_restored', pageId: root.id,
+      revision: root.revision + 1, parentPageId: root.parentPageId, title: root.title,
+      actor: options.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+    })
+  })
+  return fetchPage(prisma, organizationId, pageId)
+}

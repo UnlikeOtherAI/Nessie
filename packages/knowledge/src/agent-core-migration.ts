@@ -9,6 +9,7 @@ import { markdownProjectionForAttachment, indexVersionChunks, getMutablePage, ty
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
 import { isCollapsibleVersion, releaseCollapsedVersion, supersededAttachment } from './version-collapse.js'
+import { knowledgeChangeAuthor, recordKnowledgeChanges, type KnowledgeChangeInput } from './change-journal.js'
 import type {
   AgentCoreDocumentUpdateInput,
   AgentCoreDocumentUpdateResult,
@@ -142,6 +143,7 @@ export const migrateAgentCoreDocuments = async (
       tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId),
     )
     const pageIds: string[] = []
+    const changes: KnowledgeChangeInput[] = []
     for (const draft of projections) {
       const page = await tx.knowledgePage.create({
         data: {
@@ -203,6 +205,7 @@ export const migrateAgentCoreDocuments = async (
         })
       }
       pageIds.push(page.id)
+      changes.push(createdCoreChange(input, page, version.id))
     }
     const cutover = await tx.agent.updateMany({
       where: {
@@ -222,9 +225,21 @@ export const migrateAgentCoreDocuments = async (
         sourceHash: sourceHash(identity, workingRules),
       },
     })
+    await recordKnowledgeChanges(tx, changes)
     return { kind: 'migrated', pageIds }
   })
 }
+
+/** The journal row for a core document page this module created. */
+const createdCoreChange = (
+  input: { organizationId: string; authorType: string; authorId: string },
+  page: { id: string; spaceId: string; revision: number; parentPageId: string | null; title: string },
+  versionId: string,
+): KnowledgeChangeInput => ({
+  organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_created', pageId: page.id,
+  versionId, revision: page.revision, parentPageId: page.parentPageId, title: page.title,
+  actor: knowledgeChangeAuthor(input.authorType, input.authorId),
+})
 
 /**
  * The only writer for active core documents after cutover.  The attachment
@@ -313,6 +328,7 @@ export const updateAgentCoreDocuments = async (
       })
       if (!space) throw new KnowledgeConflictError('Agent document home is unavailable')
       const pageIds: string[] = []
+      const changes: KnowledgeChangeInput[] = []
       for (const draft of projections) {
         const page = await tx.knowledgePage.create({
           data: {
@@ -365,10 +381,12 @@ export const updateAgentCoreDocuments = async (
           })
         }
         pageIds.push(page.id)
+        changes.push(createdCoreChange(input, page, version.id))
       }
       await tx.agentCoreDocumentMigration.update({
         where: { agentId: input.agentId }, data: { documentCount: pageIds.length },
       })
+      await recordKnowledgeChanges(tx, changes)
       return { kind: 'updated', pageIds }
     }
     assertCompleteRoles(mappings.map((mapping) => mapping.role))
@@ -393,6 +411,7 @@ export const updateAgentCoreDocuments = async (
     if (prepared.some((entry) => entry === null)) return { kind: 'stale' }
     const pageIds: string[] = []
     const releasedAttachmentIds: string[] = []
+    const changes: KnowledgeChangeInput[] = []
     for (const entry of prepared) {
       if (!entry) continue
       const { draft, mapping, previous } = entry
@@ -453,7 +472,14 @@ export const updateAgentCoreDocuments = async (
         })
       }
       pageIds.push(mapping.pageId)
+      changes.push({
+        organizationId: input.organizationId, spaceId: mapping.page.spaceId, kind: 'version_created',
+        pageId: mapping.pageId, versionId: version.id, revision: mapping.page.revision + 1,
+        parentPageId: mapping.page.parentPageId, title: mapping.page.title,
+        actor: knowledgeChangeAuthor(input.authorType, input.authorId),
+      })
     }
+    await recordKnowledgeChanges(tx, changes)
     return { kind: 'updated', pageIds, releasedAttachmentIds }
   }).catch((error: unknown) => {
     if (error instanceof CoreDocumentStaleRollback) return { kind: 'stale' } as const
