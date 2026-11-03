@@ -32,7 +32,7 @@ for (const hidden of [
   { name: 'restricted', data: { sensitivityTier: 'restricted' } },
   { name: 'agent-private', data: {} as Record<string, unknown> },
 ]) {
-  dbTest(`a folder holding a ${hidden.name} child is not archived from a computer, whatever count it sends`, async () => {
+  dbTest(`a folder holding one ${hidden.name} child is not archived from a computer, whatever count it sends`, async () => {
     const prisma = syncPrisma()
     const world = await seedSyncWorld(prisma)
     try {
