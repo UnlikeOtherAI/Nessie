@@ -3,11 +3,9 @@ import { faPlay } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   androidDownloadUrl,
-  finalCta,
   footerColumns,
   legalLinks,
   contactUrl,
-  statsBand,
   stories,
 } from './content'
 import { fill, useCopy } from '../i18n/catalog'
@@ -36,6 +34,7 @@ export function Stories() {
 }
 
 export function StatsBand() {
+  const statsBand = useCopy('home').statsBand
   return (
     <section className="n-stats">
       <div className="n-container">
@@ -54,12 +53,13 @@ export function StatsBand() {
 }
 
 export function FinalCta() {
+  const finalCta = useCopy('home').finalCta
   return (
     <section className="n-final" id="final">
       <h2 className="n-h2">{finalCta.title}</h2>
       <div className="n-actions">
-        <Button href={contactUrl} light>Request an invitation</Button>
-        <Button ghost href={androidDownloadUrl} icon={faAndroid} light>Download Android</Button>
+        <Button href={contactUrl} light>{finalCta.request}</Button>
+        <Button ghost href={androidDownloadUrl} icon={faAndroid} light>{finalCta.android}</Button>
       </div>
     </section>
   )

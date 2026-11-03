@@ -18,10 +18,12 @@ import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
 import type contact from './locales/en-gb/contact.json'
 import type crm from './locales/en-gb/crm.json'
+import type demos from './locales/en-gb/demos.json'
 import type employees from './locales/en-gb/employees.json'
 import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
+import type home from './locales/en-gb/home.json'
 import type industries from './locales/en-gb/industries.json'
 import type industryIndex from './locales/en-gb/industryIndex.json'
 import type installation from './locales/en-gb/installation.json'
@@ -40,10 +42,12 @@ export type Catalogs = {
   connect: typeof connect
   contact: typeof contact
   crm: typeof crm
+  demos: typeof demos
   employees: typeof employees
   eu: typeof eu
   executors: typeof executors
   executorSetup: typeof executorSetup
+  home: typeof home
   industries: typeof industries
   industryIndex: typeof industryIndex
   installation: typeof installation
