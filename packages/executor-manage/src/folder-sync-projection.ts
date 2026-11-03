@@ -296,12 +296,17 @@ export const describePage = async (
     return { ...base, head: null, readOnly: reason !== null, readOnlyReason: reason, fidelity: 'exact', notSyncedReason: null }
   }
   const kindFidelity: FolderSyncFidelity = record.kind === 'spreadsheet' ? 'oneway' : 'exact'
-  if (!page.head) {
+  const noBytes = (): SyncPage => {
     const reason = readOnlyReasonOf(page, kindFidelity, space.writable)
     return { ...base, head: null, readOnly: reason !== null, readOnlyReason: reason, fidelity: kindFidelity,
       notSyncedReason: 'no_content_yet' }
   }
-  const rendered = await renderVersion(client, deps, record, page.head)
+  if (!page.head) return noBytes()
+  // A file whose stored bytes cannot be read, or a workbook that cannot be
+  // rendered, has nothing to put on disk yet; it is never described as gone,
+  // which would send the computer's copy to the trash.
+  const rendered = await renderVersion(client, deps, record, page.head).catch(() => null)
+  if (!rendered) return noBytes()
   const reason = readOnlyReasonOf(page, rendered.fidelity, space.writable)
   const head = {
     versionId: rendered.versionId, contentHash: rendered.contentHash, byteLength: rendered.byteLength,
