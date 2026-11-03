@@ -337,6 +337,7 @@
       "folder_deleted_here_child_restored": "Jeho složka byla na počítači {{name}} smazána, ale soubor se změnil v Nessie, takže se obojí vrátilo.",
       "folder_deleted_in_nessie_child_recreated": "Jeho složka byla smazána v Nessie, zatímco jste soubor upravovali. Obojí bylo vytvořeno znovu.",
       "renamed_in_nessie": "Přejmenováno nebo přesunuto v Nessie, zatímco jste to přejmenovali. Zůstal název z Nessie.",
+      "moved_to_other_space": "Na počítači {{name}} se soubory nedají přesouvat mezi prostory, proto se vrátil zpět. Do jiného prostoru ho přesuňte v Nessie.",
       "type_changed": "Soubor a složka měly stejný název. Ten na počítači {{name}} byl přejmenován.",
       "read_only_document_formatting": "Dokument má formátování, které soubor neudrží, proto je na počítači {{name}} jen pro čtení. Vaše úprava je uložena vedle.",
       "read_only_spreadsheet": "Tabulky jsou na počítači {{name}} jen pro čtení; upravujte je v Nessie. Vaše úprava je uložena vedle.",
