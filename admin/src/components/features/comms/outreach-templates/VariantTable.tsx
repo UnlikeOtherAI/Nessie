@@ -35,9 +35,9 @@ const RowMenu = ({ cell, canWrite, onAction, sourceLanguage }: {
           { id: 'edit', iconName: 'pencil', kind: 'item', label: t('grid.edit'),
             onSelect: () => onAction({ cell, kind: 'edit' }) },
           // Translate starts from the template's own language, so it is offered on that row.
-          ...(cell.language === sourceLanguage ? [{ id: 'translate', iconName: 'sparkles', kind: 'item' as const,
-            label: t('grid.translate'), onSelect: () => onAction({ cell, kind: 'translate' }) }] : []),
-          ...(canSubmit(cell.current) ? [{ id: 'submit', iconName: 'shieldCheck', kind: 'item' as const,
+          ...(cell.language === sourceLanguage ? [{ id: 'translate', iconName: 'sparkles' as const,
+            kind: 'item' as const, label: t('grid.translate'), onSelect: () => onAction({ cell, kind: 'translate' }) }] : []),
+          ...(canSubmit(cell.current) ? [{ id: 'submit', iconName: 'shieldCheck' as const, kind: 'item' as const,
             label: t('grid.submit'), onSelect: () => onAction({ cell, kind: 'submit' }) }] : []),
         ]}
         label={label}

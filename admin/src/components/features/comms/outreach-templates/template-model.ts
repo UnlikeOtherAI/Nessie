@@ -49,7 +49,8 @@ export const variantGrid = (template: Pick<MessageTemplate, 'variants'>):
 Array<{ channel: OutreachChannel; cells: VariantCell[] }> => {
   const cells = variantCells(template)
   return OUTREACH_CHANNELS.map((channel) => ({
-    cells: cells.filter((cell) => cell.channel === channel).sort((left, right) => left.language.localeCompare(right.language)),
+    cells: cells.filter((cell) => cell.channel === channel)
+      .sort((left, right) => left.language.localeCompare(right.language)),
     channel,
   }))
 }
