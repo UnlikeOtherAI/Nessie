@@ -109,6 +109,15 @@
       "unknown": "Die Teamabrechnung erfordert Aufmerksamkeit"
     },
     "billingFundingRequest": "Ein Teammitglied hat die Abrechnungsverantwortlichen um Prüfung gebeten",
-    "taskDue": "Eine Aufgabenerinnerung ist fällig"
+    "taskDue": "Eine Aufgabenerinnerung ist fällig",
+    "folderSyncConflict": "Eine synchronisierte Datei wurde an zwei Orten geändert und wartet auf Ihre Entscheidung.",
+    "folderSyncAttention": "Die Dokumentsynchronisierung auf einem Ihrer Computer braucht Aufmerksamkeit.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "Die Dokumentsynchronisierung auf einem Ihrer Computer wurde gestoppt. Erlauben Sie sie erneut.",
+      "root_missing": "Einer Ihrer Computer findet seinen Sync-Ordner nicht mehr.",
+      "disk_full": "Auf einem Ihrer Computer ist kein Platz mehr für synchronisierte Dokumente.",
+      "held_deletes": "Einer Ihrer Computer hält Löschungen zurück, bis Sie entscheiden.",
+      "engine_error": "Die Dokumentsynchronisierung auf einem Ihrer Computer hat ein Problem."
+    }
   }
 }

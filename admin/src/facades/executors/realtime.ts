@@ -15,12 +15,24 @@ export const patchExecutorStatus = (
   }
 }
 
-/** One shell subscription updates the inventory and every mounted detail view. */
-export const subscribeExecutorRealtime = (queryClient: QueryClient, token: string, organizationId: string) =>
+/**
+ * One shell subscription updates the inventory and every mounted detail view.
+ * With the reader's `userId` it also hears their own computers' folder sync
+ * (`executor.folder_sync`, addressed to the owner alone), which re-reads the
+ * computer's Sync tab and the Documents doorway.
+ */
+export const subscribeExecutorRealtime = (
+  queryClient: QueryClient, token: string, organizationId: string, userId?: string,
+) =>
   subscribeAgentActivity(token, {
-    scope: { channelIds: [], dashboardIds: [], organizationId, executorInventory: true },
+    scope: { channelIds: [], dashboardIds: [], organizationId, executorInventory: true, ...(userId ? { userId } : {}) },
     onState: () => undefined,
     onMessage: (message) => {
+      if (message.type === 'event' && message.event === 'executor.folder_sync') {
+        void queryClient.invalidateQueries({ queryKey: executorKeys.folderSync(message.data.executorId) })
+        void queryClient.invalidateQueries({ queryKey: executorKeys.folderSyncComputers })
+        return
+      }
       if (message.type === 'subscribed'
         || (message.type === 'event' && message.event === 'executor.inventory.changed')) {
         // Live-only presence has no replay log. Re-read after every handshake to
@@ -52,10 +64,12 @@ export const subscribeExecutorRealtime = (queryClient: QueryClient, token: strin
     },
   })
 
-export const useExecutorRealtime = (token: string | null, organizationId: string | undefined): void => {
+export const useExecutorRealtime = (
+  token: string | null, organizationId: string | undefined, userId?: string,
+): void => {
   const queryClient = useQueryClient()
   useEffect(() => {
     if (!token || !organizationId) return
-    return subscribeExecutorRealtime(queryClient, token, organizationId).unsubscribe
-  }, [organizationId, queryClient, token])
+    return subscribeExecutorRealtime(queryClient, token, organizationId, userId).unsubscribe
+  }, [organizationId, queryClient, token, userId])
 }

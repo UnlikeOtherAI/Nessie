@@ -24,7 +24,8 @@
     "agents": "Agenti",
     "people": "Lidé",
     "sessions": "Relace",
-    "activity": "Aktivita"
+    "activity": "Aktivita",
+    "sync": "Synchronizace"
   },
   "condition": {
     "disconnected": {
@@ -79,7 +80,9 @@
     "models": "AI, která běží na tomto počítači",
     "modelsNone": "Zatím na něm není připravený žádný model",
     "manageModels": "Vypnout nebo zapnout",
-    "renameHint": "Název změníte kliknutím na něj v záhlaví stránky."
+    "renameHint": "Název změníte kliknutím na něj v záhlaví stránky.",
+    "syncRequest": "{{name}} žádá o uložení kopie vašich dokumentů do své složky {{folder}}.",
+    "syncReview": "Zkontrolovat a povolit"
   },
   "agents": {
     "title": "Agenti, kteří ho smějí používat",
@@ -196,5 +199,161 @@
     "lifecycle": "Tuto změnu se nepodařilo zahájit. Zkuste to znovu.",
     "rename": "Počítač se nepodařilo přejmenovat. Zkuste to znovu.",
     "share": "Nepodařilo se změnit, kdo ho může používat. Zkuste to znovu."
+  },
+  "sync": {
+    "title": "Vaše dokumenty na tomto počítači",
+    "description": "Složka na počítači {{name}} drží kopii vašich dokumentů v tomto týmu. Změna v Nessie nebo ve složce se projeví i na druhé straně.",
+    "folderUnknown": "Nessie",
+    "syncingLine": "Zbývá srovnat {{count}} souborů.",
+    "syncingLine_one": "Zbývá srovnat jeden soubor.",
+    "syncingLine_few": "Zbývá srovnat {{count}} soubory.",
+    "syncingLine_other": "Zbývá srovnat {{count}} souborů.",
+    "checkingLine": "Hledají se změny.",
+    "state": {
+      "not_requested": {
+        "label": "Nenastaveno",
+        "line": "Otevřete Nessie Computer na počítači {{name}}, vyberte složku a zapněte Synchronizovat dokumenty. Žádost se objeví tady."
+      },
+      "requested": {
+        "label": "Čeká na vás",
+        "line": "Nessie Computer na počítači {{name}} žádá o uložení vašich dokumentů do složky {{folder}}."
+      },
+      "starting": {
+        "label": "Spouští se",
+        "line": "Povoleno. {{name}} zatím neposlal první zprávu."
+      },
+      "up_to_date": {
+        "label": "Aktuální",
+        "line": "Složka na počítači {{name}} odpovídá Nessie."
+      },
+      "syncing": {
+        "label": "Synchronizuje se"
+      },
+      "needs_attention": {
+        "label": "Čeká na vás",
+        "line": "Některé změny čekají níže na vaše rozhodnutí."
+      },
+      "paused": {
+        "label": "Pozastaveno",
+        "line": "Mezi Nessie a počítačem {{name}} se nic nepřenáší, dokud synchronizaci neobnovíte."
+      },
+      "needs_reauthorization": {
+        "label": "Zastaveno",
+        "line": "Synchronizace už nemůže jednat vaším jménem. Povolte ji znovu."
+      },
+      "error": {
+        "label": "Problém",
+        "line": "Synchronizace se na počítači {{name}} zastavila kvůli problému."
+      },
+      "disabled": {
+        "label": "Vypnuto",
+        "line": "Synchronizace je vypnutá. Soubory, které už na počítači {{name}} jsou, tam zůstanou. Znovu ji spustíte zapnutím Synchronizovat dokumenty v Nessie Computer."
+      },
+      "root_missing": {
+        "label": "Chybí složka",
+        "line": "{{name}} nemůže najít složku {{folder}}. Vyberte ji znovu v Nessie Computer; mezitím se nic nemaže."
+      },
+      "disk_full": {
+        "label": "Plný disk",
+        "line": "Na počítači {{name}} není místo pro nové soubory. Uvolněte místo a synchronizace bude pokračovat."
+      },
+      "offline": {
+        "label": "Offline",
+        "line": "{{name}} není připojený. Změny na obou stranách počkají, dokud se nepřipojí."
+      }
+    },
+    "health": {
+      "needs_reauthorization": "Synchronizace se zastavila, protože už nemůže jednat vaším jménem. Stiskněte Povolit znovu.",
+      "root_missing": "{{name}} nemůže najít svou synchronizační složku.",
+      "disk_full": "Na počítači {{name}} došlo místo na disku.",
+      "engine_error": "Synchronizace na počítači {{name}} narazila na problém. Podívejte se do Nessie Computer."
+    },
+    "allow": {
+      "disclosure": "Povolením uložíte kopie svých dokumentů nešifrovaně na disk počítače {{name}}, do složky {{folder}}, kde je může číst kdokoli, kdo používá tento účet počítače.",
+      "sensitive": "Zahrnout dokumenty označené jako citlivé",
+      "sensitiveHint": "Omezené dokumenty a vlastní prostory agentů se nikdy nekopírují.",
+      "button": "Povolit synchronizaci na tomto počítači"
+    },
+    "facts": {
+      "folder": "Složka",
+      "files": "Soubory a složky",
+      "lastReport": "Poslední zpráva",
+      "never": "Zatím ne",
+      "sensitive": "Citlivé dokumenty",
+      "sensitiveIncluded": "Zahrnuty",
+      "sensitiveExcluded": "Vynechány"
+    },
+    "notSynced": "{{count}} dokumentů zůstává jen v Nessie, například omezené.",
+    "notSynced_one": "Jeden dokument zůstává jen v Nessie, například omezený.",
+    "notSynced_few": "{{count}} dokumenty zůstávají jen v Nessie, například omezené.",
+    "notSynced_other": "{{count}} dokumentů zůstává jen v Nessie, například omezené.",
+    "controls": {
+      "pause": "Pozastavit",
+      "resume": "Obnovit",
+      "reauthorize": "Povolit znovu",
+      "turnOff": "Vypnout",
+      "decline": "Odmítnout",
+      "turnOffTitle": "Vypnout synchronizaci na počítači {{name}}?",
+      "turnOffBody": "Nessie přestane složku aktualizovat. Soubory, které už na počítači {{name}} jsou, tam zůstanou; nic se nesmaže."
+    },
+    "ownerOnly": "Názvy souborů vidí a o synchronizaci rozhoduje jen ten, kdo počítač {{name}} připojil. Vy ji můžete vypnout.",
+    "held": {
+      "title": "Mazání čeká na vás",
+      "reason": {
+        "mass_delete": "Na počítači {{name}} bylo najednou smazáno {{count}} souborů. Nessie je ponechá, dokud nerozhodnete.",
+        "mass_delete_one": "Na počítači {{name}} byl smazán jeden soubor. Nessie ho ponechá, dokud nerozhodnete.",
+        "mass_delete_few": "Na počítači {{name}} byly najednou smazány {{count}} soubory. Nessie je ponechá, dokud nerozhodnete.",
+        "mass_delete_other": "Na počítači {{name}} bylo najednou smazáno {{count}} souborů. Nessie je ponechá, dokud nerozhodnete.",
+        "space_folder_missing": "Z počítače {{name}} zmizela celá složka dokumentů. Nessie je ponechá, dokud nerozhodnete.",
+        "team_folder_missing": "Z počítače {{name}} zmizela složka tohoto týmu. Nessie ponechá všechny dokumenty, dokud nerozhodnete."
+      },
+      "restore": "Vrátit soubory zpět",
+      "delete": "Smazat i v Nessie",
+      "confirmTitle": "Smazat v Nessie {{count}} dokumentů?",
+      "confirmTitle_one": "Smazat v Nessie jeden dokument?",
+      "confirmTitle_few": "Smazat v Nessie {{count}} dokumenty?",
+      "confirmTitle_other": "Smazat v Nessie {{count}} dokumentů?",
+      "confirmBody": "V Nessie se archivují pro všechny. {{name}} si své kopie ponechá 30 dní v Smazaných souborech v Nessie Computer."
+    },
+    "conflicts": {
+      "title": "Čeká na vaše rozhodnutí",
+      "description": "Soubory, které synchronizace nedokázala vyřešit sama. Nic se neztratilo: obě verze zůstanou, dokud nevyberete.",
+      "list": "Soubory, které čekají na rozhodnutí",
+      "none": "Nic nečeká na vaše rozhodnutí.",
+      "more": "Další čekají; objeví se tady, až rozhodnete tyto.",
+      "keepMine": "Ponechat moji",
+      "keepMineHint": "Ponechat verzi z počítače {{name}}",
+      "keepNessie": "Ponechat z Nessie",
+      "keepNessieHint": "Ponechat verzi v Nessie",
+      "dismiss": "Zavřít",
+      "open": "Otevřít dokument",
+      "applying": "Vaše volba se provádí na počítači {{name}}…"
+    },
+    "reason": {
+      "edited_on_both_sides": "Změněno v Nessie i na počítači {{name}} zároveň. Obě verze zůstávají: vaše jako kopie ke kontrole.",
+      "created_on_both_sides": "Vytvořeno na obou místech se stejným názvem. Obě zůstávají: vaše jako kopie ke kontrole.",
+      "deleted_in_nessie_edit_kept": "Smazáno v Nessie, zatímco jste to upravovali na počítači {{name}}. Vaše úprava zůstala jako nový dokument.",
+      "deleted_here_restored": "Smazáno na počítači {{name}}, zatímco se to měnilo v Nessie. Verze z Nessie byla vrácena.",
+      "folder_deleted_here_child_restored": "Jeho složka byla na počítači {{name}} smazána, ale soubor se změnil v Nessie, takže se obojí vrátilo.",
+      "folder_deleted_in_nessie_child_recreated": "Jeho složka byla smazána v Nessie, zatímco jste soubor upravovali. Obojí bylo vytvořeno znovu.",
+      "renamed_in_nessie": "Přejmenováno nebo přesunuto v Nessie, zatímco jste to přejmenovali. Zůstal název z Nessie.",
+      "type_changed": "Soubor a složka měly stejný název. Ten na počítači {{name}} byl přejmenován.",
+      "read_only_document_formatting": "Dokument má formátování, které soubor neudrží, proto je na počítači {{name}} jen pro čtení. Vaše úprava je uložena vedle.",
+      "read_only_spreadsheet": "Tabulky jsou na počítači {{name}} jen pro čtení; upravujte je v Nessie. Vaše úprava je uložena vedle.",
+      "read_only_published": "Tento dokument můžete číst, ale ne měnit. Vaše úprava je uložena vedle.",
+      "read_only_no_write_access": "Tento dokument nemůžete měnit. Vaše úprava je uložena vedle.",
+      "access_removed": "K tomuto dokumentu už nemáte přístup, proto byl z počítače {{name}} odstraněn.",
+      "access_removed_edit_kept": "Přístup jste ztratili během úprav. Vaše úprava se nenahrála a zůstává na počítači {{name}}.",
+      "too_large": "Příliš velký na synchronizaci. Zůstává na počítači {{name}}.",
+      "storage_full": "Úložiště vaší organizace je plné. Synchronizace to zkusí znovu později.",
+      "link_not_synced": "Zástupce nebo odkaz. Odkazy se nikdy nesynchronizují.",
+      "file_in_use": "Je otevřený v jiné aplikaci. Synchronizuje se, jakmile ho aplikace uvolní.",
+      "name_not_supported": "Jeho název nejde na počítači {{name}} použít."
+    },
+    "cancel": "Zrušit",
+    "errors": {
+      "change": "Změnu se nepodařilo provést. Zkuste to znovu.",
+      "stale": "Mezitím se to změnilo. Obrazovka teď ukazuje aktuální stav; vyberte znovu."
+    }
   }
 }

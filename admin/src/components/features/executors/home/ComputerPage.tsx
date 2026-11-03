@@ -14,11 +14,13 @@ import { ComputerActivityTab } from './ComputerActivityTab'
 import { ComputerOverviewTab } from './ComputerOverviewTab'
 import { ComputerSessionsTab } from './ComputerSessionsTab'
 import { ComputerSharingTab } from './ComputerSharingTab'
+import { ComputerSyncTab } from './ComputerSyncTab'
 import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
 import { useComputerStatus } from './computer-page-words'
 import { useComputerWords } from './computer-presentation'
+import { computerSyncBadge, computerSyncVisible } from './computer-sync-state'
 
-export const COMPUTER_TABS = ['overview', 'agents', 'people', 'sessions', 'activity'] as const
+export const COMPUTER_TABS = ['overview', 'agents', 'people', 'sessions', 'activity', 'sync'] as const
 export type ComputerTab = (typeof COMPUTER_TABS)[number]
 
 export type ComputerPageProps = {
@@ -43,14 +45,19 @@ export type ComputerPageProps = {
  * One computer: what it is doing and what it may do, in the person's words.
  * Overview answers "can an agent use it, for what?"; Agents and People are
  * the two things decided here; Sessions is what is running or ran; Activity is
- * what waits for the person. The lifecycle lives in the header's menu, named
- * as actions a person would say: Turn off, Disconnect, Remove.
+ * what waits for the person; Sync is the owner's documents kept in a folder
+ * on it, shown only where sync is the reader's to see. The lifecycle lives in
+ * the header's menu, named as actions a person would say: Turn off,
+ * Disconnect, Remove.
  */
 export const ComputerPage = ({
   actions, computer, error = null, now = Date.now(), onBack, pending = false, slots = {}, teamName, users,
 }: ComputerPageProps) => {
   const { t } = useTranslation('computerPage')
-  const [tab, setTab] = useTabParam('tab', COMPUTER_TABS, 'overview')
+  const [requestedTab, setTab] = useTabParam('tab', COMPUTER_TABS, 'overview')
+  const sync = computerSyncVisible(computer.sync) ? computer.sync : null
+  // A link to Sync waits for the sync to load, and opens Overview where there is none to show.
+  const tab = requestedTab === 'sync' && !sync && computer.sync !== undefined ? 'overview' : requestedTab
   const words = useComputerWords()
   const status = useComputerStatus(computer)
   const menu: PageHeaderMenuItem[] = computer.lifecycle.flatMap((action): PageHeaderMenuItem[] => [
@@ -97,6 +104,7 @@ export const ComputerPage = ({
               { label: t('tabs.people'), value: 'people' },
               { ...count(computer.running), label: t('tabs.sessions'), value: 'sessions' },
               { ...count(computer.drafts.length), label: t('tabs.activity'), value: 'activity' },
+              ...(sync ? [{ ...count(computerSyncBadge(sync)), label: t('tabs.sync'), value: 'sync' as const }] : []),
             ]}
             onChange={setTab}
             value={tab}
@@ -118,6 +126,9 @@ export const ComputerPage = ({
           <ComputerActivityTab actions={actions} computer={computer} now={now} pending={pending}>
             {slots.activity}
           </ComputerActivityTab>
+        ) : null}
+        {tab === 'sync' && sync && actions.sync ? (
+          <ComputerSyncTab actions={actions.sync} name={computer.name} now={now} sync={sync} />
         ) : null}
       </div>
       {tab === 'sessions' ? slots.sessionsFooter : null}

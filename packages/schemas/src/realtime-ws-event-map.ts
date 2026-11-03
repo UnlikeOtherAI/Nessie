@@ -1,6 +1,7 @@
 import type { DirectoryUpdatedEvent } from './realtime-ws-payloads.js'
 import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
 import { type ExecutorStatusChanged } from './executor-realtime.js'
+import { type FolderSyncRealtimeUpdate } from './executor-folder-sync-person.js'
 import { type AgentId, type ChannelId, type RunId, type TaskId, type ThreadId, type UserId } from './ids.js'
 import { type AgentStatus, type RunStatus, type TaskStatus } from './lifecycle.js'
 import { type IntegrationProductUpdatedEvent, type IntegrationRunUpdatedEvent } from './integration-run-events.js'
@@ -13,6 +14,7 @@ export type WsEventMap = {
   'mail.changed': { accountId: string; source: 'mailbox' | 'gmail' | 'microsoft' }
   'executor.status.changed': ExecutorStatusChanged
   'executor.inventory.changed': Record<string, never>
+  'executor.folder_sync': FolderSyncRealtimeUpdate
   'agent.status': {
     agentId: AgentId
     status: AgentStatus

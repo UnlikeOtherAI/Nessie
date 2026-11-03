@@ -31,6 +31,8 @@ export type ComputerSummary = {
   lastSeenAt?: string
   /** Terminal or coding sessions the reader can open that are running on it now. */
   running: number
+  /** The reader's own documents are being kept in step with a folder on it (their computers only). */
+  syncing?: boolean
 }
 
 export type ComputersHomeData = {
