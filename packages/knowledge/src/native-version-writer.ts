@@ -16,6 +16,7 @@ import { coreDocumentFilename } from './agent-core-contract.js'
 import { loadAmendmentBase } from './native-amendment-base.js'
 import { getMutablePage } from './page-write-admission.js'
 export { getMutablePage } from './page-write-admission.js'
+import { knowledgeChangeAuthor, recordKnowledgeChange } from './change-journal.js'
 import {
   autosaveChangesContent,
   isCollapsibleVersion,
@@ -129,7 +130,11 @@ export const restoreVersion = async (
     })
     await indexVersionChunks(tx, options, page, restored)
     await announceVersionCreated(tx, options, page, restored)
-    await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null, status: 'draft' } })
+    // The revision is the page's one guard for content, placement and lifecycle.
+    await tx.knowledgePage.update({
+      where: { id: input.pageId }, data: { openVersionId: null, status: 'draft', revision: { increment: 1 } },
+    })
+    await journalVersion(tx, input, page, restored.id, page.revision + 1)
     return fetchPage(tx, input.organizationId, input.pageId)
   }))
 
@@ -223,6 +228,7 @@ export const addFileVersion = async (
         where: { id: input.pageId },
         data: {
           openVersionId: intent === 'autosave' ? version.id : null,
+          revision: { increment: 1 },
           // A workbook snapshot seals the already-live content; it is not
           // a human publication approval or a change to disclosure grants.
           ...(page.kind === 'spreadsheet' ? { status: 'published', publishedVersionId: version.id } : {}),
@@ -233,6 +239,7 @@ export const addFileVersion = async (
       const releasedAttachmentId = collapses && latest
         ? await supersededAttachment(tx, latest.attachmentId)
         : null
+      await journalVersion(tx, input, page, version.id, page.revision + 1)
       return { ...mapVersion(version)!, releasedAttachmentId }
     })
   })
@@ -389,5 +396,28 @@ export const updatePage = async (
         versionId: settledVersionId,
       })
     }
+    // One row for the save: a new version, else a publication, else a change
+    // to the page row alone (its title, or its other row fields).
+    await recordKnowledgeChange(tx, {
+      organizationId: input.organizationId, spaceId: existing.spaceId, pageId,
+      kind: written ? 'version_created' : publishes ? 'page_published' : 'page_renamed',
+      versionId: written?.id ?? (publishes ? settledVersionId : null),
+      revision: existing.revision + 1, parentPageId: existing.parentPageId,
+      title: input.title ?? existing.title,
+      actor: knowledgeChangeAuthor(input.authorType, input.authorId, input.actorExecutorId),
+    })
     return fetchPage(tx, input.organizationId, pageId)
   }))
+
+/** Journal one new version, as the writer's last lock. */
+const journalVersion = (
+  tx: Prisma.TransactionClient,
+  input: { organizationId: string; authorType: string; authorId: string; actorExecutorId?: string | null },
+  page: { id: string; spaceId: string; parentPageId: string | null; title: string },
+  versionId: string,
+  revision: number,
+) => recordKnowledgeChange(tx, {
+  organizationId: input.organizationId, spaceId: page.spaceId, kind: 'version_created', pageId: page.id,
+  versionId, revision, parentPageId: page.parentPageId, title: page.title,
+  actor: knowledgeChangeAuthor(input.authorType, input.authorId, input.actorExecutorId),
+})
