@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { formatDueDate, formatTaskDate } from '../src/components/features/projects/kanban/task-meta.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
 test('project task dates follow the selected language while staying on their UTC calendar day', async () => {
-  await initializeLocalization()
+  await loadAllTestLanguages()
   const previousLanguage = i18n.language
   try {
     await i18n.changeLanguage('en-GB')

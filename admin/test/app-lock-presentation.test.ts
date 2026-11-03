@@ -3,7 +3,8 @@ import test from 'node:test'
 
 import type { AppLockRecord, LockedAppRecord } from '@nessie/schemas'
 import { appText } from '../src/i18n/apps.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
 import {
   heldLockReason,
@@ -177,7 +178,7 @@ test('what is held and what is the viewer\'s never overlap', () => {
 })
 
 test('lock copy follows a language change without reloading the module', async () => {
-  await initializeLocalization()
+  await loadAllTestLanguages()
   const original = i18n.language
   const open = lockedApp({ locked: false, locks: [] })
   try {

@@ -14,10 +14,8 @@ async function fixture(t, { catalogs = {}, source = "const { t } = useTranslatio
   await mkdir(i18n, { recursive: true });
   await mkdir(sourceRoot, { recursive: true });
   await writeFile(join(i18n, 'namespaces.ts'), "export const translationNamespaces = ['accountMenu'] as const\n");
-  const registry = LOCALES.map((locale, index) =>
-    `import locale${index} from './locales/${locale}/catalog'\n`).join('')
-    + 'export const catalogs = {\n'
-    + LOCALES.map((locale, index) => `  '${locale}': locale${index},\n`).join('')
+  const registry = 'export const catalogLoaders = {\n'
+    + LOCALES.map((locale) => `  '${locale}': () => import('./locales/${locale}/catalog'),\n`).join('')
     + '}\n';
   await writeFile(join(i18n, 'catalogs.ts'), registry);
   await writeFile(join(sourceRoot, 'page.tsx'), source);
@@ -112,9 +110,20 @@ test('rejects missing or wrongly wired runtime locale catalogs', async (t) => {
 test('rejects an aggregate that maps one locale to another locale registry', async (t) => {
   const paths = await fixture(t);
   const path = join(paths.i18n, 'catalogs.ts');
-  await writeFile(path, (await readFile(path, 'utf8')).replace("'cs': locale2", "'cs': locale0"));
+  await writeFile(path, (await readFile(path, 'utf8')).replace("locales/cs/catalog", "locales/en-GB/catalog"));
   const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
   assert.ok(errors.some((error) => error.includes('missing runtime catalog map for cs')));
+});
+
+test('rejects a statically imported locale catalog, which would put every language in the entry bundle', async (t) => {
+  const paths = await fixture(t, {
+    source: "import cs from './i18n/locales/cs/catalog'\nconst { t } = useTranslation('accountMenu'); t('greeting');",
+  });
+  const registry = join(paths.i18n, 'catalogs.ts');
+  await writeFile(registry, `import enGB from './locales/en-GB/catalog'\n${await readFile(registry, 'utf8')}`);
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('catalogs.ts: locale catalogs must be loaded with a dynamic import')));
+  assert.ok(errors.some((error) => error.includes('page.tsx: statically imports a whole locale catalog')));
 });
 
 test('checks literal keys translated by a non-React presentation helper', async (t) => {

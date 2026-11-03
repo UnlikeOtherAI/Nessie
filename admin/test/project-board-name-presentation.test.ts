@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { projectBoardColumnName, projectBoardName } from '../src/components/features/projects/board-name-presentation.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 const previousLanguage = i18n.language
 
 test('built-in board labels follow the viewer locale while authored labels remain verbatim', async () => {

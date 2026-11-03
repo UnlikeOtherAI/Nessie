@@ -9,9 +9,10 @@ import {
   formatTokens,
   formatUsd,
 } from '../src/components/features/usage/usage-format'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 await i18n.changeLanguage('en-GB')
 
 test('the share is of everything read: input afresh and input from the cache', () => {

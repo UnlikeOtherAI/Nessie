@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { agentMessageDisplayText } from '../src/i18n/agent-failure-notice.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 import { LANGUAGES } from '../src/i18n/languages.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 
 test('hosted pending and expired reviews use human mail language in every supported locale', async () => {
   const previous = i18n.resolvedLanguage ?? i18n.language

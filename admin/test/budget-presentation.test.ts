@@ -12,9 +12,10 @@ import {
   describeBudgetSpend,
 } from '../src/components/features/usage/budget-presentation.js'
 import type { BudgetStatus } from '../src/facades/usage/types.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 await i18n.changeLanguage('en-GB')
 
 // Plan §8.6 and the build brief's decision: the stored modes keep their names,

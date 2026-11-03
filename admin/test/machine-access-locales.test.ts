@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import i18n, { initializeLocalization } from '../src/i18n/i18n'
+import i18n from '../src/i18n/i18n'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 
 // Exercise composed status/refusal copy with real interpolation in every catalog.
 test('machine access messages are translated and interpolate their composed parts in every locale', async () => {

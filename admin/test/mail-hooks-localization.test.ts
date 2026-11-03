@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { fetchConnectedMailConversation } from '../src/facades/mail/hooks.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 
 test('mail facade guard errors use the selected language', async () => {
   const previousLanguage = i18n.resolvedLanguage ?? i18n.language

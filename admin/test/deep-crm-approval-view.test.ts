@@ -4,7 +4,8 @@ import test from 'node:test'
 import { ApiClientError } from '@nessie/client-core'
 import type { DeepCrmApprovalContext } from '@nessie/schemas'
 
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 import {
   deepCrmApprovalStanding,
   deepCrmResolveFailure,
@@ -14,7 +15,7 @@ import {
   type DeepCrmApprovalViewer,
 } from '../src/components/features/deep-crm/deep-crm-approval-view.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 await i18n.changeLanguage('en-GB')
 
 /**

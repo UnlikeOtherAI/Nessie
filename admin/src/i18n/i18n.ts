@@ -1,8 +1,11 @@
-import i18n from 'i18next'
+import i18n, { type BackendModule, type ResourceKey } from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { catalogs, translationNamespaces } from './catalogs'
-import { DEFAULT_LANGUAGE, isLanguage, languageFromCountry, languageFromInterface, type Language } from './languages'
+import { catalogLoaders, translationNamespaces } from './catalogs'
+import {
+  DEFAULT_LANGUAGE, LANGUAGES, isLanguage, languageFromCountry, languageFromInterface, type Language,
+} from './languages'
 import { readPendingLanguage } from './locale-cookie'
+import type { TranslationNamespace } from './namespaces'
 
 export const LANGUAGE_STORAGE_KEY = 'nessie.language'
 
@@ -58,15 +61,42 @@ export const chooseInitialLanguage = async (
   return languageFromCountry(await countryLookup()) ?? DEFAULT_LANGUAGE
 }
 
+/**
+ * i18next asks this for each (language, namespace) it needs: at init for the
+ * starting language, and inside `changeLanguage` for the next one, which
+ * switches only once the catalogue has arrived. Every caller of
+ * `changeLanguage` therefore gets lazy loading without knowing about it.
+ */
+const localeCatalogBackend: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read: (language, namespace, callback) => {
+    if (!isLanguage(language)) {
+      callback(new Error(`No catalogue for language ${language}`), false)
+      return
+    }
+    catalogLoaders[language]().then(
+      ({ default: catalog }) => callback(null, catalog[namespace as TranslationNamespace] as ResourceKey),
+      (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), false),
+    )
+  },
+}
+
 export const initializeLocalization = async (): Promise<unknown> => {
   if (i18n.isInitialized) return
   const initial = await chooseInitialLanguage(
     readPendingLanguage(), readStoredLanguage(), interfaceLanguages(), lookupCountry,
   )
-  return i18n.use(initReactI18next).init({
-    resources: catalogs,
+  // Resolves once every namespace of the starting language is in the store, so
+  // the first render never shows a key. There is deliberately no fallback
+  // language: `pnpm lint:translations` rejects a catalogue missing any key, and
+  // a fallback would make every non-British reader download two catalogues.
+  return i18n.use(localeCatalogBackend).use(initReactI18next).init({
     lng: initial,
-    fallbackLng: DEFAULT_LANGUAGE,
+    supportedLngs: LANGUAGES.map(({ code }) => code),
+    // `en-GB` is a catalogue of its own; never also ask for a bare `en`.
+    load: 'currentOnly',
+    fallbackLng: false,
     defaultNS: 'accountMenu',
     ns: [...translationNamespaces],
     interpolation: { escapeValue: false },

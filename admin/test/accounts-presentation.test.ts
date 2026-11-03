@@ -10,7 +10,8 @@ import {
   ownerLine,
   statusWordLabel,
 } from '../src/components/features/accounts/account-presentation'
-import i18n, { initializeLocalization } from '../src/i18n/i18n'
+import i18n from '../src/i18n/i18n'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 import { INTEGRATIONS, integrationFor, integrationPath } from '../src/pages/admin/integrations/integrations'
 
 // How an account is said on screen, and the Integrations shelf's registry:
@@ -40,7 +41,7 @@ const account = (overrides: Partial<AccountRecord> = {}): AccountRecord => ({
   ...overrides,
 })
 
-await initializeLocalization()
+await loadAllTestLanguages()
 
 test('the five status words follow the viewer language', async () => {
   const previousLanguage = i18n.language

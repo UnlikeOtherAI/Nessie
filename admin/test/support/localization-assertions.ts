@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n.js'
-import { catalogs } from '../../src/i18n/catalogs.js'
+import { LANGUAGES } from '../../src/i18n/languages.js'
+import { catalogs } from './catalogs.js'
 
 type Namespace = keyof typeof catalogs['en-GB']
 
-export const initializeTestLocalization = async (): Promise<void> => {
+// The app loads one language at a time; tests compare several, so every
+// catalogue is made resident up front, as a bundle with all seven once was.
+export const loadAllTestLanguages = async (): Promise<void> => {
   await initializeLocalization()
+  await i18n.loadLanguages(LANGUAGES.map(({ code }) => code))
+}
+
+export const initializeTestLocalization = async (): Promise<void> => {
+  await loadAllTestLanguages()
   await i18n.changeLanguage('en-GB')
 }
 

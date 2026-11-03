@@ -31,6 +31,57 @@ export const resolveExecutorApiPublicUrl = (
   || env.VITE_API_BASE_URL?.trim()
   || (development ? `http://127.0.0.1:${port}` : undefined)
 
+// Third-party code the first screen needs is split off the entry into vendor
+// chunks whose hashes survive an app-only deploy. Only a module already
+// statically reachable from an entry is assigned: forcing a route-only module
+// (an editor, the email builder) into a chunk the entry imports would make it
+// eager. Route-only dependencies keep Rollup's own per-route chunks.
+//
+// `vendor-react` holds React, routing, queries and i18next with their own
+// dependencies, so it imports nothing from `vendor` and the two never cycle.
+const REACT_VENDOR_PACKAGES = [
+  'react', 'react-dom', 'scheduler', 'react-router', 'cookie', 'set-cookie-parser',
+  '@tanstack/react-query', '@tanstack/query-core', 'i18next', 'react-i18next',
+  'html-parse-stringify', 'void-elements', 'use-sync-external-store',
+]
+const REACT_VENDOR = new RegExp(`[\\\\/]node_modules[\\\\/](${REACT_VENDOR_PACKAGES
+  .map((name) => name.replace('/', '[\\\\/]')).join('|')})[\\\\/]`)
+const NODE_MODULES = /[\\/]node_modules[\\/]/
+const LOCALE_SOURCE = /[\\/]src[\\/]i18n[\\/]locales[\\/]/
+type ChunkMeta = {
+  getModuleIds: () => IterableIterator<string>
+  getModuleInfo: (id: string) => { isEntry: boolean; importedIds: readonly string[] } | null
+}
+
+export const createChunkGroups = () => {
+  // Every module an entry loads through static imports alone, walked once per
+  // build: the whole module graph is known by the time chunks are assigned.
+  let eager: Set<string> | null = null
+  const eagerModules = (meta: ChunkMeta): Set<string> => {
+    if (eager) return eager
+    const found = new Set<string>()
+    const pending = [...meta.getModuleIds()].filter((id) => meta.getModuleInfo(id)?.isEntry)
+    for (let id = pending.pop(); id !== undefined; id = pending.pop()) {
+      if (found.has(id)) continue
+      found.add(id)
+      pending.push(...meta.getModuleInfo(id)?.importedIds ?? [])
+    }
+    eager = found
+    return found
+  }
+  return (id: string, meta: ChunkMeta): string | undefined => {
+    // Stylesheets stay with the entry so the cascade keeps its import order.
+    if (/\.css(\?|$)/.test(id) || !eagerModules(meta).has(id)) return undefined
+    // The few British English namespaces that non-component helpers import as
+    // fallback text get a leaf chunk of their own. Left in the entry, they make
+    // the en-GB catalogue chunk import the entry, whose top-level await for that
+    // very catalogue then never resolves: the page stays blank.
+    if (LOCALE_SOURCE.test(id)) return 'locale-fallbacks'
+    if (!NODE_MODULES.test(id)) return undefined
+    return REACT_VENDOR.test(id) ? 'vendor-react' : 'vendor'
+  }
+}
+
 export default defineConfig(({ command, mode }) => {
   const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') }
   const executorApiPublicUrl = resolveExecutorApiPublicUrl(env, apiPort, command === 'serve')
@@ -108,7 +159,7 @@ export default defineConfig(({ command, mode }) => {
       })
     },
   }] : [])],
-  build: { assetsDir: 'admin-assets' },
+  build: { assetsDir: 'admin-assets', rollupOptions: { output: { manualChunks: createChunkGroups() } } },
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
   ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
@@ -159,6 +210,7 @@ export default defineConfig(({ command, mode }) => {
     build: {
       assetsDir: 'admin-assets',
       rollupOptions: {
+        output: { manualChunks: createChunkGroups() },
         input: {
           app: resolve(__dirname, 'index.html'),
           ...(includeMemberManagementFixture ? {

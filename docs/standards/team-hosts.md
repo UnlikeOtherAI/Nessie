@@ -143,7 +143,9 @@ from browser sign-in; returning from a tenant path strips its team prefix.
 The apex web nginx proxies login, authenticated routes and public forms to the
 admin container. Marketing stays at the homepage. Admin build assets live under
 `/admin-assets/`, separate from the website's `/assets/`; shared public scripts
-and icons are proxied too. Admin responses retain their own CSP. Build freshness
+and icons are proxied too. Admin responses retain their own CSP and their own
+gzip encoding, which the apex passes through, so an asset is compressed
+whichever host serves it ([admin bundle](build-and-release.md#admin-bundle-one-language-vendor-chunks-compression)). Build freshness
 checks fetch the current document, so apex login never compares itself to the
 marketing HTML.
 

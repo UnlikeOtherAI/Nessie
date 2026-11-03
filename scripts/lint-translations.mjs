@@ -130,18 +130,20 @@ async function checkCatalogRegistration(i18nRoot, namespaces) {
     throw error;
   }
 
-  const imports = new Map();
-  const importPattern = /import\s+(\w+)\s+from\s+['"]\.\/locales\/([^/]+)\/catalog['"]/g;
-  for (const match of source.matchAll(importPattern)) {
-    const [, identifier, locale] = match;
-    if (imports.has(locale)) errors.push(`catalogs.ts: duplicate import for ${locale}`);
-    imports.set(locale, identifier);
+  // Each language is one lazy loader, `'cs': () => import('./locales/cs/catalog')`,
+  // so the bundle carries one chunk per language instead of all seven.
+  if (/import\s+\w+\s+from\s+['"]\.\/locales\/[^/]+\/catalog['"]/.test(source)) {
+    errors.push('catalogs.ts: locale catalogs must be loaded with a dynamic import, not a static one');
+  }
+  const loaders = new Map();
+  const loaderPattern = /['"]([^'"]+)['"]\s*:\s*\(\)\s*=>\s*import\(\s*['"]\.\/locales\/([^/'"]+)\/catalog['"]\s*\)/g;
+  for (const [, locale, target] of source.matchAll(loaderPattern)) {
+    if (loaders.has(locale)) errors.push(`catalogs.ts: duplicate loader for ${locale}`);
+    loaders.set(locale, target);
   }
 
   for (const locale of LOCALES) {
-    const escapedLocale = locale.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const mapping = source.match(new RegExp(`['"]${escapedLocale}['"]\\s*:\\s*(\\w+)`))?.[1];
-    if (!mapping || !imports.has(locale) || mapping !== imports.get(locale)) {
+    if (loaders.get(locale) !== locale) {
       errors.push(`catalogs.ts: missing runtime catalog map for ${locale}`);
       continue;
     }
@@ -280,6 +282,10 @@ export async function checkTranslations(i18nRoot, sourceRoot, { advanced = false
   if (sourceRoot) {
     for (const file of await sourceFiles(sourceRoot)) {
       const source = await readFile(file, 'utf8');
+      if (/^\s*import\s[^;]*?from\s+['"][^'"]*\/locales\/[^/'"]+\/catalog(?:\.[jt]s)?['"]/m.test(source)) {
+        errors.push(`${relative(sourceRoot, file)}: statically imports a whole locale catalog; `
+          + 'languages load one at a time through i18n/catalogs.ts');
+      }
       for (const { namespace, key } of staticTranslationCalls(source)) {
         const namespaceCatalog = sourceCatalogs.get(namespace);
         const relativeFile = relative(sourceRoot, file);

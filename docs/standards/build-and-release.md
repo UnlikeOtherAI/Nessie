@@ -60,6 +60,57 @@ test pins it) and never replace it with React Router's default screen.
 `pnpm --filter @nessie/admin test:e2e:stale-build` proves both paths against a
 production build (`pnpm --filter @nessie/admin build` first).
 
+## Admin bundle: one language, vendor chunks, compression
+
+A browser sign-in loads the admin bundle twice (the canonical origin, then the
+tenant origin), so its first-screen size is a sign-in cost, not just a
+first-visit one. Three rules keep it down:
+
+- **One language per page.** `admin/src/i18n/catalogs.ts` maps each language
+  to a dynamic `import()`, and `initializeLocalization` loads only the starting
+  language through an i18next backend; `changeLanguage` fetches the next one
+  before switching. Nothing in the app may import a locale's `catalog.ts`
+  statically — `pnpm lint:translations` rejects it — because that puts every
+  language back into the entry. See
+  [the localization standard](localization.md#catalog-contract).
+- **Vendor chunks.** `createChunkGroups` in `admin/vite.config.ts` moves
+  third-party code that an entry already loads eagerly into `vendor-react`
+  (React, router, query, i18next) and `vendor`, whose hashes survive an
+  app-only deploy. It assigns only modules statically reachable from an entry,
+  so a route-only dependency (an editor, the email builder) keeps its per-route
+  chunk, and stylesheets stay with the entry so the cascade order is unchanged.
+  The few en-GB namespaces that non-component helpers import as fallback text
+  go into a leaf `locale-fallbacks` chunk. Left in the entry, they made the
+  en-GB catalogue chunk import the entry, whose top-level
+  `await initializeLocalization()` was waiting for that catalogue: a blank
+  page, with no error.
+- **Compression at the container.** `infrastructure/docker/admin-nginx.conf`
+  gzips text, JavaScript, JSON, SVG and WebAssembly (`gzip_proxied any`, level
+  6), whatever the edge proxy does; stock `nginx:alpine` has no brotli module.
+  Fingerprinted `/admin-assets/` stay `public, immutable` for a year.
+
+Vite's report for `pnpm --filter @nessie/admin build` (kB, gzip as Vite
+measures it), before and after this change on the same tree:
+
+| JavaScript a fresh `/login` loads | Before | After |
+| --- | --- | --- |
+| Entry `index-*.js` | 10,463.80 kB (gzip 3,172.97 kB) | 2,655.38 kB (gzip 793.70 kB) |
+| `vendor` | — | 1,232.70 kB (gzip 373.52 kB) |
+| `vendor-react` | — | 385.40 kB (gzip 123.03 kB) |
+| `locale-fallbacks` | — | 118.36 kB (gzip 37.16 kB) |
+| One language catalogue | in the entry (all seven) | 667–942 kB (gzip 209–284 kB) |
+| **Total, en-GB reader** | **10,463.80 kB (gzip 3,172.97 kB)** | **5,059.20 kB (gzip 1,536.18 kB)** |
+| **Total, French reader (largest)** | **10,463.80 kB (gzip 3,172.97 kB)** | **5,333.93 kB (gzip 1,605.07 kB)** |
+
+Per-language catalogue chunks: en-GB 667.36 kB (gzip 208.77), en-US 798.97
+(248.87), cs 892.30 (283.99), it 895.07 (268.32), es 900.44 (270.28), de
+930.41 (280.80), fr 942.09 (277.66). The en-GB chunk is the smallest because
+its fallback namespaces live in `locale-fallbacks`. The stylesheet is
+unchanged (`index-*.css`, 300.82 kB, same hash), and the total of all
+JavaScript across every route is unchanged at about 20.6 MB in 353 chunks.
+Catalogues grow about 0.7 MB a week across seven languages, so each language
+adds roughly a seventh of that to a first load instead of all of it.
+
 ## Android signing
 
 - Android uses `com.unlikeotherai.nessie`. Expo prebuild generates the native project locally; Gradle signs the release APK with the dedicated Nessie app signing key. The prebuild plugin refuses a release build without all four `NESSIE_ANDROID_*` signing variables. Never use Expo Cloud for Android builds or commit a keystore.

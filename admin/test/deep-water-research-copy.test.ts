@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
 import { ApiClientError } from '@nessie/client-core'
 
@@ -34,7 +35,7 @@ import {
   sourcesLabel,
 } from '../src/components/features/deep-water/research-presentation.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 await i18n.changeLanguage('en-GB')
 import {
   createIntentActionIds,

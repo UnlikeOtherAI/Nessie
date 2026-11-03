@@ -79,10 +79,24 @@ Catalogs live at
 feature, and its source catalog is British English in the `en-GB` directory.
 Every namespace must be registered in `admin/src/i18n/namespaces.ts` and each
 locale's JSON imported and mapped in `admin/src/i18n/locales/<language>/catalog.ts`.
-The small `admin/src/i18n/catalogs.ts` aggregate maps language codes to those
-typed registries. Translation lint checks both links, including wrong-locale
-wiring and missing namespace imports. Keep one readable import per line;
-locale ownership keeps the registry within the source-file limit.
+The small `admin/src/i18n/catalogs.ts` aggregate maps each language code to a
+dynamic `import()` of that registry, so the build emits one chunk per language
+and a page downloads only the language it shows. `initializeLocalization`
+(`admin/src/i18n/i18n.ts`) registers an i18next backend over those loaders and
+resolves once every namespace of the starting language is loaded, so the first
+render never shows a key; `changeLanguage` loads the next language before it
+switches, so every caller of it (the account menu, the sign-in picker, the
+staged-locale commit, the site-agent frame) gets lazy loading without a code
+path of its own. There is no fallback language: lint already rejects a
+catalogue missing any key, and a fallback would make every non-British reader
+download two catalogues. No app module may import a locale's `catalog.ts`
+statically — that would put it back into the entry bundle; tests that compare
+languages read every registry through `admin/test/support/catalogs.ts`, and a
+test that needs several languages resident loads them with
+`i18n.loadLanguages`. Translation lint checks both links, including
+wrong-locale wiring and missing namespace imports, from the source files rather
+than from what the bundle includes. Keep one readable import per line; locale
+ownership keeps the registry within the source-file limit.
 
 Catalogs are JSON objects whose leaf keys and value types match across all
 seven languages. Prefer short semantic keys, for example:

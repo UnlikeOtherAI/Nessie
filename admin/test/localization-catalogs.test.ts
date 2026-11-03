@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { catalogs } from '../src/i18n/catalogs'
+import { catalogs } from './support/catalogs'
 import { LANGUAGES } from '../src/i18n/languages'
 import { taskSetReasonCodes } from '../src/components/features/task-sets/presentation'
 

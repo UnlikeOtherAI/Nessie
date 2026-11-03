@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
 import {
   ORGANISATION_SCOPE,
@@ -25,7 +26,7 @@ import { connectedMailSettingsPath } from '../src/facades/mail/settings-path.js'
 import { accountKeys } from '../src/facades/accounts/keys.js'
 import type { ResolvedSetting } from '../src/facades/settings/hooks.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 await i18n.changeLanguage('en-GB')
 
 // The Organisation pages' scope switch (docs/plans/2026-09-26-admin-ux-overhaul.md
