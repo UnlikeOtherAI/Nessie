@@ -1,5 +1,5 @@
-import { AuthSessionApiError, type AuthSessionState } from '@nessie/client-core'
-import { readTenantHandoffUrl, type BrowserHandoffPayload } from './browser-handoff'
+import { AuthSessionApiError, type AuthSessionState, type SessionPayload } from '@nessie/client-core'
+import { readTenantHandoffUrl } from './browser-handoff'
 import { claimPendingExternalAuth, clearPendingExternalAuthMatching,
   clearTeamAuthorizationRetry, readPendingExternalAuth, rememberTeamAuthorizationRetry } from './pkce'
 import type {
@@ -41,14 +41,14 @@ export type ExternalAuthRecoveryExchange = (
   input: ExternalAuthExchangeInput,
   expectedTeam: { organizationId: string; teamId: string },
   sourceUserId: string,
-) => Promise<BrowserHandoffPayload>
+) => Promise<SessionPayload>
 
 /**
  * One terminal callback path for web, Tauri, iOS and Android. The callback hub
  * serializes process-local replays, while the pending record remains durable
  * until this completion clears it. A stale state does not consume a newer launch.
  */
-type ExternalAuthExchange = (input: ExternalAuthExchangeInput) => Promise<BrowserHandoffPayload | void>
+type ExternalAuthExchange = (input: ExternalAuthExchangeInput) => Promise<SessionPayload | void>
 
 export const completeExternalAuthCallback = async (input: {
   /** Signs the exchanged account in beside the current one ("Add another account"). */
@@ -143,7 +143,7 @@ export const completeExternalAuthCallback = async (input: {
   const handoffInput = handoffTarget
     ? { ...exchangeInput, browserHandoff: { targetUrl: handoffTarget } }
     : exchangeInput
-  let payload: BrowserHandoffPayload | void = undefined
+  let payload: SessionPayload | void = undefined
   try {
     if (pending.targetTeam) {
       // Restoration owns the source session proof. Never turn a targeted

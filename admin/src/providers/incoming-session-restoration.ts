@@ -1,8 +1,8 @@
-import { AuthSessionApiError, type SessionMutationCoordinator } from '@nessie/client-core'
+import { AuthSessionApiError, type SessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
 import type { QueryClient } from '@tanstack/react-query'
 
 import { tenantHostKeys } from '../facades/team/keys'
-import { readRedeemedTenantTeam, type BrowserHandoffPayload } from '../lib/browser-handoff'
+import { readRedeemedTenantTeam } from '../lib/browser-handoff'
 import { currentTeamPath } from '../lib/team-path'
 import {
   redeemLandingEntry, redeemTenantHandoff, renewTenantHandoff, type IncomingTenantSession,
@@ -23,7 +23,7 @@ export type RestoreHost = {
  * where `useTenantTeam` reads — before the session applies — lets the
  * destination mount without asking `GET /api/hosts/team` the same question.
  */
-const seedRedeemedTeam = (host: RestoreHost, payload: BrowserHandoffPayload): BrowserHandoffPayload => {
+const seedRedeemedTeam = (host: RestoreHost, payload: SessionPayload): SessionPayload => {
   const team = readRedeemedTenantTeam(payload)
   if (team) {
     host.queryClient.setQueryData(

@@ -6,17 +6,6 @@ import { isNativeShell } from './tenant-navigation'
 import { readTenantHandoff } from './tenant-session-handoff'
 
 /**
- * What the session routes add when the server already verified where the
- * browser goes next (docs/standards/team-hosts.md, "Handing a session to a
- * team address"). Both fields are optional: a server that does not send them
- * leaves every caller on its existing switch and handoff path.
- */
-export type BrowserHandoffPayload = SessionPayload & {
-  tenantHandoff?: { url: string }
-  tenantTeam?: TenantTeam
-}
-
-/**
  * The validated tenant address a browser sign-in should be handed to, if any.
  * A native shell never follows one (lib/tenant-navigation.ts), so it asks for
  * none.
@@ -31,7 +20,7 @@ export const browserHandoffTarget = (): string | null =>
  * caller keeps its existing path; it never navigates to an unexpected place.
  */
 export const readTenantHandoffUrl = (
-  payload: BrowserHandoffPayload | void | null | undefined,
+  payload: SessionPayload | void | null | undefined,
   expectedOrigin?: string,
 ): string | null => {
   const href = payload?.tenantHandoff?.url
@@ -62,7 +51,7 @@ export const tenantHandoffNavigation = (href: string): string => {
  * The redeemed proof's team, when the server named one; it answers the
  * destination's own team read before the gate asks.
  */
-export const readRedeemedTenantTeam = (payload: BrowserHandoffPayload): TenantTeam | null => {
+export const readRedeemedTenantTeam = (payload: SessionPayload): TenantTeam | null => {
   const team = payload.tenantTeam
   return team && typeof team.externalOrgId === 'string' && typeof team.externalTeamId === 'string'
     ? { externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId }
