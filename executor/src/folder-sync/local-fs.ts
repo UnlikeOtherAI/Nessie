@@ -216,8 +216,12 @@ export const installFile = async (
     restoreSource = false
     if (options.readOnly) await setReadOnly(target, true)
   } catch (error) {
-    if (restoreSource) await moveAcrossVolumes(staged, source, false).catch(() => undefined)
-    else await unlink(fsPath(staged)).catch(() => undefined)
+    // A moved source is always one the engine made (a download, a re-rendering,
+    // a merge) and can make again: one that cannot go back is dropped, never
+    // left beside the person's file under a hidden name.
+    const dropStaged = () => unlink(fsPath(staged)).catch(() => undefined)
+    if (restoreSource) await moveAcrossVolumes(staged, source, false).catch(dropStaged)
+    else await dropStaged()
     if (isBusyError(error)) throw new FolderSyncFileBusyError(`${basename(target)} is in use.`)
     throw error
   }

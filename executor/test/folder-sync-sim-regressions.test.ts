@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { refreshedEntries } from '../src/folder-sync/engine-entries.js'
 import { isIgnoredPath } from '../src/folder-sync/ignore.js'
+import { installFile } from '../src/folder-sync/local-fs.js'
 import { mapTree } from '../src/folder-sync/path-mapping.js'
 import {
   NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, effects, entryOf, fileItem, moveLocalItem, ofType,
@@ -239,4 +240,23 @@ test('seed 6648: a new file in its way is moved aside only once its folder\'s re
   moveLocalItem(world, 'Space/docs', 'Space/Work')
   world.entries = world.entries.map((entry) => ({ ...entry, relPath: 'Space/Work', title: 'Work' }))
   assert.deepEqual(reasons(run(world)), ['created_on_both_sides'])
+})
+
+test('seed 8886: an install that cannot put its engine-made source back leaves no hidden staged file', async (t) => {
+  const { mkdtemp, mkdir, readdir, rm, writeFile } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const root = await mkdtemp(join(tmpdir(), 'nessie-install-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await mkdir(join(root, 'Space'))
+  await mkdir(join(root, 'pending'))
+  await writeFile(join(root, 'Space', 'Plan.md'), 'the person typed this')
+  await writeFile(join(root, 'pending', 'part'), 'downloaded')
+  // The target changed (drift); putting the staged download back then fails.
+  armRenameCrash(root, 'before', 2, () => undefined)
+  t.after(() => disarmRenameCrash(root))
+  await assert.rejects(installFile(root, join(root, 'pending', 'part'), join(root, 'Space', 'Plan.md'), {
+    expectHash: 'sha256:not-what-is-there', readOnly: false,
+  }))
+  assert.deepEqual(await readdir(join(root, 'Space')), ['Plan.md'])
 })
