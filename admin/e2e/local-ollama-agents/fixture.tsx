@@ -1,7 +1,7 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import { initializeLocalization } from '../../src/i18n/i18n'
 
@@ -18,6 +18,8 @@ import { LocalOllamaSection } from '../../src/components/features/local-inferenc
 import { PersonalChatgptSection } from '../../src/components/features/local-inference/PersonalChatgptSection'
 import { AgentPersonalPlanUsage } from '../../src/components/features/local-inference/AgentPersonalPlanUsage'
 import { AgentModelChip } from '../../src/components/features/model-tiers/AgentModelChip'
+import { MessageMarkdown } from '../../src/components/shared/MessageMarkdown'
+import type { ChannelRecord } from '../../src/lib/api-client'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { usePrepareLocalInferenceBinding, type LocalInferenceHost } from '../../src/facades/local-inference/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
@@ -104,7 +106,8 @@ const availability = (agentId: string) => ({
       : availabilityMode === 'reselect' || availabilityMode === 'not-shared' ? 'offline' : availabilityMode
     : agentId === AGENT_OFFLINE ? 'offline' : 'unknown',
   // A saved choice whose original proof was refused is chosen again, not shown as unknown.
-  reason: agentId === AGENT_ONLINE && availabilityMode === 'reselect' ? 'needs_reauthorization'
+  reason: (agentId === AGENT_ONLINE || agentId === AGENT_BUILTIN) && availabilityMode === 'reselect'
+    ? 'needs_reauthorization'
     : agentId === AGENT_ONLINE && availabilityMode === 'not-shared' ? 'not_shared'
     : agentId === AGENT_ONLINE && availabilityMode === 'busy' ? 'busy'
     : agentId === AGENT_ONLINE ? 'ready' : agentId === AGENT_OFFLINE ? 'host_offline' : 'authority_unavailable',
@@ -290,6 +293,38 @@ const AvailabilitySurfaces = () => {
   </section>
 }
 
+const personalAssistant = {
+  id: AGENT_BUILTIN, name: 'Personal Assistant', role: 'assistant', provider: 'openrouter',
+  systemManaged: true, agentKind: 'personal_assistant', channelIds: ['pa-chat'],
+} as AgentRecord
+// The worker's own words (localInferenceUnavailableNotice), as the chat renders them.
+const REFUSAL = '⚠️ The original local model authority cannot be verified. Press Choose again in this agent’s '
+  + `[Settings → Model](/admin/agents/${AGENT_BUILTIN}?tab=settings). If that is refused, sign out and back in `
+  + 'first. — this request was not run.'
+const paChannel = { id: 'pa-chat', type: 'dm', isGroupDm: false, label: 'Personal Assistant' } as unknown as ChannelRecord
+
+/** What a person sees in their PA conversation when its saved local model needs choosing again. */
+const PersonalAssistantConversation = () => {
+  const location = useLocation()
+  return <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] p-4" data-testid="pa-conversation">
+    <ChannelHeader
+      activeCall={false} activeChannel={paChannel} boundAgents={[personalAssistant]}
+      chatToolAgents={[personalAssistant]}
+      callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
+      hideConversations conversation={{ eyebrow: 'Personal Assistant', title: 'New conversation' }}
+      conversationRename={null} externalAgentIdentity={null} isExternalAgentConversation={false}
+      isPersonalAssistantConversation personalAssistantPresenceCount={0} joinPending={false}
+      onCallButton={() => undefined} onJoin={() => undefined} onOpenChatTool={() => undefined}
+      onOpenDetails={() => undefined} onOpenMembers={() => undefined} onToggleSearch={() => undefined}
+      searchOpen={false} titleFavorite={null} voiceCallActive={false} voiceCallSupported={false}
+    />
+    <div className="admin-message-markdown" data-testid="pa-refusal">
+      <MessageMarkdown renderInlineText={(text) => text}>{REFUSAL}</MessageMarkdown>
+    </div>
+    <p data-testid="router-location">{location.pathname}{location.search}</p>
+  </section>
+}
+
 const Fixture = () => (
   <main className="mx-auto grid max-w-4xl gap-5 p-5 text-[color:var(--tx)]">
     <header>
@@ -315,6 +350,7 @@ const Fixture = () => (
     </section>
     <Presence />
     <AvailabilitySurfaces />
+    <PersonalAssistantConversation />
     <section className="grid gap-5 rounded-xl border border-[color:var(--sep)] p-4" data-testid="policy">
       <h2 className="text-lg font-semibold">Models · Local Ollama policy</h2>
       <LocalInferenceEnablement scope="team" teamId="team-design" />
@@ -330,7 +366,10 @@ activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'fixture-owner'
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>
-      <MemoryRouter><Fixture /></MemoryRouter>
+      {/* The team path is the router's basename, exactly as on a tenant host. */}
+      <MemoryRouter basename="/unlikeotherai" initialEntries={['/unlikeotherai/admin/channels/pa-chat']}>
+        <Fixture />
+      </MemoryRouter>
     </ApiClientProvider>
   </QueryClientProvider>,
 )
