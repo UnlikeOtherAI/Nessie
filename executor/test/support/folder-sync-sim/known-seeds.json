@@ -170,9 +170,19 @@
     "found": "a folder Nessie put inside its own subfolder was parked with that subfolder still inside it; the second leg made the missing parent, which became a new page every pass"
   },
   {
+    "seed": 901,
+    "steps": 25,
+    "found": "did not settle; fixed with seed 797 (entries planned after their mapped parents; no cross-space move sent)"
+  },
+  {
     "seed": 955,
     "steps": 25,
     "found": "canonical file holding a copy's bytes (A4)"
+  },
+  {
+    "seed": 961,
+    "steps": 25,
+    "found": "did not settle; fixed with seed 797 (entries planned after their mapped parents; no cross-space move sent)"
   },
   {
     "seed": 1026,
@@ -218,6 +228,11 @@
     "seed": 2566,
     "steps": 12,
     "found": "an edited file carried by its folder's rename was archived and created again; two entries then swapped one file forever"
+  },
+  {
+    "seed": 3133,
+    "steps": 12,
+    "found": "renamed on both sides in another case (as 2416); intermittent before the fix"
   },
   {
     "seed": 3694,
