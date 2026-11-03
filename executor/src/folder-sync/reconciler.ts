@@ -250,23 +250,26 @@ const decide = (
   for (const state of states) {
     if (state.entry.kind === 'folder' && state.L?.item) folderAtRaw.set(nameKey(state.L.item.relPath), state)
   }
+  // The folders around where an item is now: deleted in Nessie, they come back with it.
+  const recreateAround = (relPath: string, viaEntry: boolean) => {
+    for (let dir = parentPath(relPath); dir !== ''; dir = parentPath(dir)) {
+      const folder = folderAtRaw.get(nameKey(dir))
+      if (!folder) continue
+      if (folder.R.change === 'deleted') recreateFrom(folder.entry.pageId, viaEntry)
+      break
+    }
+  }
   for (const { entry, L, R } of states) {
     // Only once the kept child is settled: the folder and the child are then
     // recreated in one pass, and the row says why (C5b). Until then the folder
-    // is kept whole and waits with it.
-    if (R.change === 'deleted' && L && L.change !== 'deleted' && (L.contentChanged || L.change === 'moved')
-      && L.stable && !L.needsHash) {
-      recreateFrom(entry.parentPageId, true)
-    }
+    // is kept whole and waits with it. A child a person moved counts where it
+    // is now, not where its page last was.
+    if (!L || !L.stable || L.needsHash) continue
+    if (L.change === 'moved' && L.item) recreateAround(L.item.relPath, true)
+    else if (R.change === 'deleted' && L.change !== 'deleted' && L.contentChanged) recreateFrom(entry.parentPageId, true)
   }
   for (const { item, consumed } of ctx.untracked.values()) {
-    if (consumed || item.type === 'link') continue
-    for (let dir = parentPath(item.relPath); dir !== ''; dir = parentPath(dir)) {
-      const folder = folderAtRaw.get(nameKey(dir))
-      if (!folder) continue
-      if (folder.R.change === 'deleted') recreateFrom(folder.entry.pageId, false)
-      break
-    }
+    if (!consumed && item.type !== 'link') recreateAround(item.relPath, false)
   }
   const keepWhole = new Set<string>()
   for (const state of states) {
