@@ -1,4 +1,5 @@
 import { assertCurrentTeamContent, readTeamContentContext, runInTeamContent } from './team-content-context'
+import { accessTokenTiming } from './access-token-timing'
 import {
   createApiClient as createCoreApiClient,
   type AdmissionRecovery,
@@ -41,17 +42,59 @@ export const resolveExecutorApiOrigin = (configuredOrigin?: string): string => {
   }
 }
 
-export const getExecutorApiOrigin = (invitationApiBaseUrl?: string): string =>
+/**
+ * A client for the session's own reads that are not team content: today the
+ * tenant address check (`GET /api/hosts/team`), which runs beside the startup
+ * `/me` before any content is admitted. It is deliberately not bound to a
+ * content generation, so the activation `/me` triggers does not abort it; its
+ * answers are dropped at every session boundary instead, because
+ * `clearPrivateSessionQueries` removes every authenticated tenant-host query.
+ * Never use it for a read whose answer belongs to one team's content.
+ */
+export const createSessionReadClient = (
+  token: string | null,
+  onUnauthorized: () => Promise<string | null>,
+  admission: AdmissionRecovery,
+  renewBeforeRequest: (token: string | null) => Promise<string | null> | null,
+): Pick<ApiClient, 'get'> => {
+  const client = createCoreApiClient({ admission, baseUrl: getBaseUrl(), onUnauthorized, renewBeforeRequest, token })
+  return { get: client.get }
+}
+
+/**
+ * The pre-flight renewal every product request makes (`renewBeforeRequest`):
+ * a renewable bearer whose own `exp` has passed waits for the session
+ * coordinator's one in-flight refresh — started by the return-event renewal
+ * or by the first request to ask — instead of being sent to fail with a 401.
+ * Anything else is sent as it is; an opaque bearer is the server's to judge.
+ */
+export const renewExpiredBearer = (
+  mode: 'imported' | 'renewable',
+  refresh: () => Promise<string | null>,
+) => (current: string | null): Promise<string | null> | null =>
+  current && mode === 'renewable' && accessTokenTiming(current) === 'expired' ? refresh() : null
+
+export const getExecutorApiOrigin =(invitationApiBaseUrl?: string): string =>
   resolveExecutorApiOrigin(import.meta.env?.VITE_API_PUBLIC_URL || invitationApiBaseUrl)
 
 export const createApiClient = (
   token: string | null,
   onUnauthorized?: () => Promise<string | null>,
   admission?: AdmissionRecovery,
+  renewBeforeRequest?: (token: string | null) => Promise<string | null> | null,
 ): ApiClient => {
   const context = readTeamContentContext()
   const client = createCoreApiClient({
     baseUrl: getBaseUrl(), token,
+    renewBeforeRequest: renewBeforeRequest ? (current) => {
+      const renewal = renewBeforeRequest(current)
+      return renewal && (async () => {
+        assertCurrentTeamContent(context)
+        const renewed = await renewal
+        assertCurrentTeamContent(context)
+        return renewed
+      })()
+    } : undefined,
     onUnauthorized: onUnauthorized ? async () => {
       assertCurrentTeamContent(context)
       const renewed = await onUnauthorized()

@@ -242,7 +242,49 @@ Claims:
 - alongside the access token, every minting route sets a **rotating refresh token** in an httpOnly cookie (`nessie_refresh`, or the sign-in's own `nessie_refresh_<slot>` — see "Multiple signed-in accounts" below — scoped to `/api/auth`); the client silently renews via `POST /api/auth/refresh` on app start, before the access JWT expires, when a request receives a 401, and when a resumed app is already within its renewal window
 - app startup, API 401 recovery and request-admission `403`s ([admission recovery](admission-recovery.md))
   use one in-process single-flight coordinator, because a rotating refresh cookie may be
-  consumed only once. Authenticated data queries mount only after session restoration completes
+  consumed only once. Authenticated data queries mount only after session restoration
+  completes, except on a return visit that paints from its session snapshot (below)
+- **startup restoration reads the bearer's own `exp` first** (`accessTokenTiming`,
+  `admin/src/lib/access-token-timing.ts`; never trusted as admission). An
+  expired bearer, or a renewable one inside the two-minute renewal leeway, goes
+  straight to `POST /api/auth/refresh` — the `/me` that was known to fail is
+  not sent. Expiry is not a refusal: nothing is withheld and the disk read
+  snapshot is not retired, so a renewal into the same entitlements opens on the
+  device's cached reads; the renewal's answer admits or ends the session. Only
+  a refusal — a `401` or `403` answer to a bearer that was sent — withholds and
+  retires. A fresh or opaque bearer is checked with `GET /api/auth/me`
+- **a return visit paints from its session snapshot.** After every applied
+  session and every admitted `/me`, the browser keeps that `me` in
+  `localStorage` (`nessie.admin.session-snapshot`,
+  `admin/src/lib/session-snapshot-storage.ts`), bound by a SHA-256 digest of
+  the API origin, account slot and bearer — the bearer itself is not copied —
+  and without the per-read `detectedCountry`. A mount whose stored renewable
+  bearer has a readable `exp`, is not behind the sign-out marker, and has a
+  snapshot for exactly that bearer, slot and origin starts `authenticated` on
+  it, activates its content generation and paints the shell and the device's
+  read cache at once — whether that bearer is fresh, due or expired. Behind it
+  the startup restore re-reads `/me` for a fresh bearer, or renews a due or
+  expired one through the coordinator while the data reads wait on that one
+  renewal (below) and then run with the new bearer: no loading screen and no
+  doomed `/me`. The renewal still decides: a definitive `401` ends the session
+  as always, and a transient failure keeps the retry ladder with the snapshot
+  still painted. A changed `me` replaces the snapshot through the same query
+  boundary as a renewal (a changed team or entitlement retires the painted
+  content); `unauthenticated` and `refused` answers withhold it and recover as
+  any startup does. The snapshot is a display hint, never admission: every
+  request is still admitted by the server, a withheld or refused session and
+  first-run setup drop it, it is cleared with the bearer (`clearStoredToken`:
+  sign-out, account removal, a peer tab's sign-out), an account switch
+  replaces it, and an imported session or a site-agent frame never keeps one
+- **a tab coming back renews before it asks.** Background timers are throttled
+  or frozen, so `useAccessTokenRenewal` re-checks the bearer on `focus`,
+  `visibilitychange`→visible, `pageshow` and `online` and renews at once when it
+  is due. Every API request asks first (`renewBeforeRequest`, client-core's
+  API client): a renewable bearer already past its `exp` waits for the
+  coordinator's one in-flight refresh and sends the renewed bearer, so the
+  refetches a return triggers (React Query's refetch on focus and reconnect)
+  never pay a `401` first. A bearer that is due but still valid is sent while
+  the renewal runs
 - a production Tauri window is pinned to the top-level hosted admin origin
   `https://app.nessie.works`, rather than an embedded `tauri://localhost`
   bundle. The latter makes the API refresh cookie third-party in macOS WebKit,
