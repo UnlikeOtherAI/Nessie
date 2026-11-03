@@ -12,6 +12,8 @@ import test from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
+import './support/catalogs'
+
 import { Header } from '../src/home/header'
 import { accountUrl, signInUrl } from '../src/home/content'
 import { LandingTeamsContext } from '../src/signed-in-teams/use-landing-teams'

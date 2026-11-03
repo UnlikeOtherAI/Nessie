@@ -76,21 +76,21 @@ export const pages: Page[] = [
     Component: SalesPage,
     copy: commonCopy('sales'),
     group: 'solutions',
-    namespaces: ['sales'],
+    namespaces: ['demos', 'sales'],
     path: '/sales',
   },
   {
     Component: CrmPage,
     copy: commonCopy('crm'),
     group: 'solutions',
-    namespaces: ['crm'],
+    namespaces: ['crm', 'demos'],
     path: '/crm',
   },
   {
     Component: EmployeesPage,
     copy: commonCopy('employees'),
     group: 'solutions',
-    namespaces: ['employees'],
+    namespaces: ['demos', 'employees'],
     path: '/employees',
   },
   ...industryStructures.map((industry): Page => ({
@@ -100,7 +100,7 @@ export const pages: Page[] = [
       return { navLabel: label, summary, title }
     },
     group: 'industries',
-    namespaces: ['industryIndex', 'industries'],
+    namespaces: ['demos', 'industries', 'industryIndex'],
     path: industryPath(industry),
     wide: true,
   })),
