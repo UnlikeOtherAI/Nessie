@@ -34,3 +34,32 @@ for (const [code, state] of [[CODES.DISABLED, 'off'], [CODES.REAUTHORIZE, 'needs
     assert.equal(await h.read('Projects/a.txt'), 'a', 'files stay in place')
   })
 }
+
+test('turned off in Nessie switches sync off here: no new request until a person turns it on again', async (t) => {
+  let refuse = false
+  let handshakes = 0
+  const h = await createSyncHarness({
+    wrap: (transport) => ({
+      ...transport,
+      handshake: (...args) => { handshakes += 1; return transport.handshake(...args) },
+      changes: (...args) => (refuse
+        ? Promise.reject(new ExecutorApiError('Off.', { code: CODES.DISABLED, status: 409 })) : transport.changes(...args)),
+    }),
+  })
+  t.after(h.cleanup)
+  await h.enable()
+  await h.settle()
+  refuse = true
+  await h.pass({ scope: null })
+  const after = handshakes
+  await h.pass({ scope: null })
+  await h.pass({ scope: null })
+  assert.equal(handshakes, after, 'a daemon turned off in Nessie does not ask again by itself')
+  const state = await h.state()
+  assert.equal(state.enabled, false)
+  assert.equal(state.state, 'off')
+  refuse = false
+  await h.enable()
+  await h.pass({ scope: null })
+  assert.ok(handshakes > after, 'turning it on here asks Nessie again')
+})

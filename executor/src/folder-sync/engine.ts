@@ -19,6 +19,7 @@ import {
   loadFolderSyncConfig,
   readMarker,
   saveFolderSyncConfig,
+  switchFolderSyncOffHere,
   teamFoldersOfOtherSyncs,
   writeMarker,
   type FolderSyncConfig,
@@ -153,6 +154,7 @@ export class FolderSyncEngine {
       const stopCode = error instanceof StopPassError ? error.code : syncErrorCode(error)
       if (stopCode && STOP_STATUS[stopCode]) {
         this.serverStatus = STOP_STATUS[stopCode] ?? this.serverStatus
+        if (this.serverStatus === 'disabled') await switchFolderSyncOffHere(this.options.stateDir, this.options.security)
         this.handshake = this.serverStatus === 'live' ? this.handshake : null
         return this.settle({})
       }
@@ -408,6 +410,7 @@ export class FolderSyncEngine {
     this.lastReportKey = key
     this.lastReportAt = this.now()
     this.serverStatus = answer.status
+    if (answer.status === 'disabled') await switchFolderSyncOffHere(this.options.stateDir, this.options.security)
     if (answer.status !== 'live') this.handshake = null
     const held = answer.instructions.heldDeletes
     if (held && held.batchId === status.heldDeletes?.batchId) this.heldDecision = held
