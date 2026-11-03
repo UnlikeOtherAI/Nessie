@@ -17,14 +17,16 @@ remain mounted during a background refresh, including a transient failure.
 
 ## Request authority
 
-Only explicitly reviewed finite routes set `config.reuseUoaRead: true`;
-`GET /api/people` reuses it for its administration check and team directory.
-Admission creates a scope only for GET/HEAD without an Upgrade header. The
-scope captures that request's signed canonical `/org/me` response and also
-serves a cold UOA directory refresh in `buildMeResponse`. The conversation
+Selected-team admission creates a scope for every GET/HEAD without an Upgrade
+header. When admission had to ask UOA, the scope already holds that request's
+signed canonical `/org/me` response; otherwise the first handler read fills it.
+Either way one request makes at most one `/org/me`. `GET /api/people` reuses it
+for its administration check and team directory, and the conversation, Documents
+root/summary and host routes read through it the same way. The conversation
 reader still verifies the product link's subject/epoch and resolves current
 local team references before reusing the resulting live entitlements for
-agent visibility and message/run disclosure.
+agent visibility and message/run disclosure. A handler that outlives its
+response — a stream or socket — must not read through `requestUoaReadOf`.
 Admission and the conversation reader use the same server-owned assurance
 resolver and UOA transport. A different resolver on the second scoped read
 raises `UOA_REQUEST_SCOPE_IDENTITY_MISMATCH`, which made the Personal Assistant
@@ -35,8 +37,10 @@ The opaque scope stays outside response schemas, session claims and jobs.
 The actor binding includes actor type/id, effective user, organisation,
 selected team and exact UOA identity. Different identities/transports and
 retired scopes are refused. `onResponse` retires the scope. A following
-request checks UOA again, so it observes revocation. Writes, sockets, streams
-and unflagged reads retain their existing fresh-check behaviour.
+request's handler reads ask UOA again; its admission may rest on a decision
+held until UOA's `recheck_by`
+([session assurance](../standards/uoa-session-assurance.md#http-request-admission)).
+Writes and sockets get no scope and are admitted freshly.
 
 ## Verification
 

@@ -133,8 +133,9 @@ only for the configured UOA provider. Direct providers and unsupported native
 redirects refuse that flow. The intent grants no admission by itself.
 
 The shared display-cache implementation now lives in `@nessie/runtime`.
-`invalidateUoaLiveCaches` discards bounded display reuse after an authority event;
-it does not turn the cache into an authorization source. The exact-team person
+`invalidateUoaLiveCaches` discards bounded display reuse and the human-admission
+decisions held for reads after an authority event; it does not turn the display
+cache into an authorization source. The exact-team person
 hydrator reuses the existing roster's bounded `subject_ids` filter. Missing or
 unreadable identities remain null, never inferred as globally deleted and never
 replaced by durable profile columns.
@@ -168,7 +169,37 @@ organization/team bindings and checks local encrypted custody on every use.
 A bounded decision map retains only live role/team decisions and their absolute
 upstream deadline, capped at sixty seconds from the start of the authoritative
 read. A hop never slides that deadline forward. Expired decisions require a new
-UOA assurance and membership read; outages never reuse a prior allow.
+UOA assurance and membership read, asked concurrently; outages never reuse a
+prior allow. `prepare(scope, { fresh: true })` skips a held decision and
+replaces it with the new answer. The decision map registers with
+`invalidateUoaLiveCaches`, so a UOA revocation signal drops held decisions and
+orphans reads in flight.
+
+### HTTP request admission
+
+`api/src/services/request-admission.ts` admits a UOA-bound selected-team request
+from one human-admission decision, which also supplies the live organisation
+role, team roles and team membership; it does not read `/org/me` a second time.
+Every request first checks locally, uncached: the signed token, the person's
+token version, the session's revocation and live refresh row, the selected team's
+bindings and the encrypted custody row. Local revocation therefore refuses at
+once.
+
+A GET or HEAD without an Upgrade header may then rely on a decision this
+instance already holds, until UOA's `recheck_by` (at most sixty seconds from
+the read). A person whom UOA revoked or demoted can keep **reading** for that
+long. It ends sooner on every replica when a revocation event revokes the
+custody row, and on the receiving instance when a revocation receipt, roster
+change or directory webhook calls `invalidateUoaLiveCaches`. Every other
+method, every Upgrade, team switches, invitations, executor and credential
+grants and every caller that already passes `fresh: true` ask UOA afresh. Writes
+consume receipts from that fresh preparation. Inside the window a read makes no
+UOA call; outside it the assurance validation and one `/org/me` run together.
+The read's request scope carries that `/org/me` answer to the handler, so one
+request makes at most one `/org/me`. Organisation-only recovery routes
+(`sessionAuthority: 'organization'`) keep their own per-request `/org/me` read
+and no reusable scope. Admission builds no Me response; `GET /api/auth/me`
+builds it on request.
 
 `prepare(scope)` returns the decision and an opaque receipt for allowed work.
 `consume(transaction, scope, receipt)` performs no HTTP: it rechecks stable

@@ -12,21 +12,25 @@ const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
 const teamId = '00000000-0000-4000-8000-000000000003'
 
-const me = {
-  user: { id: userId, email: 'owner@example.com', displayName: 'Owner', roleIds: ['owner'], superAdmin: false },
-  session: { sessionId: 'session-1', issuedAt: '2026-10-12T00:00:00.000Z' },
-  context: { organizationId, projectId, teamId, bootstrapMode: false },
-  auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
-}
+const claims = { sub: userId, org: organizationId, proj: projectId, team: teamId, roles: ['owner'],
+  providerId: 'local', providerType: 'local-bootstrap', sid: 'session-1', iat: 1_700_000_000, exp: 1_700_086_400 }
+const user = { id: userId, email: 'owner@example.com', displayName: 'Owner', avatarUrl: null,
+  avatarAttachmentId: null, pronouns: null, superAdmin: false, preferences: null }
 
 /** The real GET /api/auth/me handler behind one trusted proxy hop, as production runs behind Caddy. */
 const makeApp = () => {
   const app = Fastify({ logger: false, trustProxy: 1 })
   registerAuthRoutes(app, {
-    prisma: {} as PrismaClient,
+    prisma: {
+      organizationMember: { findMany: async () => [] },
+      projectMember: { findMany: async () => [] },
+      teamMember: { findMany: async () => [] },
+    } as unknown as PrismaClient,
     config: { mode: 'hosted', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false } },
     getAuthorizationToken: () => 'token',
-    authenticateRequest: async () => ({ me, claims: { sub: userId } }),
+    authenticateRequest: async () => ({ authority: 'selected-team', user, claims,
+      actorContext: { actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
+        tenant: { organizationId, teamId }, actionContext: { requestId: 'detected-country' } } }),
   } as unknown as Parameters<typeof registerAuthRoutes>[1])
   return app
 }

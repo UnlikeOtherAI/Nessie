@@ -1,5 +1,5 @@
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { createUoaSubjectAssertion, type UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
+import { signUoaSubjectAssertion, type UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { resolveUoaAssuranceReference } from './uoa-assurance-custody.js'
 import { requestUoaOrganization, UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
   type UoaOrgRequestDeps } from './uoa-org-request.js'
@@ -22,11 +22,10 @@ export const validateUoaAssurance = async (
   try {
     const reference = await resolveUoaAssuranceReference(scoped, deps.assuranceResolver ?? settings.assuranceResolver)
     if (!reference) return { status: 'denied', interactionRequired: true }
+    // The assertion carries the reference just resolved; custody is not read a second time.
     const payload = await requestUoaOrganization(settings, '/org/assurance/validate', {
       method: 'POST', body: { assurance_ref: reference, org_id: identity.organizationId, team_id: identity.teamId },
-    }, { ...deps, subjectAssertion: await createUoaSubjectAssertion({ ...settings,
-      assuranceResolver: deps.assuranceResolver ?? settings.assuranceResolver }, scoped,
-        `${settings.authBaseUrl}/org`) })
+    }, { ...deps, subjectAssertion: signUoaSubjectAssertion(settings, scoped, `${settings.authBaseUrl}/org`, reference) })
     const row = payload && typeof payload === 'object' ? payload as Record<string, unknown> : undefined
     const expiresAt = new Date(typeof row?.expires_at === 'string' ? row.expires_at : '')
     const recheckBy = new Date(typeof row?.recheck_by === 'string' ? row.recheck_by : '')

@@ -18,9 +18,15 @@ export type UoaRequestAuthorization =
 /**
  * A local access JWT is not proof of current UOA membership. The signed
  * /org/me path rechecks credential epoch, organisation status and the active
- * team's membership before returning its live organisation role. Nothing is
- * persisted or reused across requests, including upstream failures; concurrent
+ * team's membership before returning its live organisation role. This read
+ * keeps nothing across requests, including upstream failures; concurrent
  * requests of one session only share the read already in flight.
+ *
+ * Selected-team HTTP admission does not call it: its roles come from the
+ * human-admission decision, which a GET/HEAD may reuse until UOA's
+ * `recheck_by` (at most sixty seconds) while writes and upgrades ask afresh
+ * (`request-admission.ts`). Organisation-only admission, session issuance and
+ * credential paths call this read on every use.
  */
 export const authorizeUoaRequest = async (
   organizationId: string,
