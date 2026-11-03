@@ -106,14 +106,18 @@ export const agentAddress = 'finn@unlikeotherai.com'
 
 export function useAiBandCopy() {
   const { cards, text, title } = useCopy('home').aiBand
-  const card = (words: { title: string; text: string }, demo: DemoSpec) => ({ demo, text: words.text, title: words.title })
+  const card = ({ text, title }: { title: string; text: string }, demo: DemoSpec) => ({ demo, text, title })
   const { agents } = cards.handoff.demo
   const { chores } = cards.repeat.demo
   const { actions } = cards.cost.demo
   return {
     cards: [
       card(cards.mail, { kind: 'mail', to: agentAddress, ...cards.mail.demo }),
-      card(cards.handoff, { kind: 'handoff', agents: [agents.writes, agents.checks, agents.sends], chip: cards.handoff.demo.chip }),
+      card(cards.handoff, {
+        kind: 'handoff',
+        agents: [agents.writes, agents.checks, agents.sends],
+        chip: cards.handoff.demo.chip,
+      }),
       card(cards.channel, { kind: 'channel', ...cards.channel.demo }),
       card(cards.repeat, {
         kind: 'repeat',
