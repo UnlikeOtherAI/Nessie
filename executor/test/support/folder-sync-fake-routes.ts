@@ -6,6 +6,7 @@ import {
   EXECUTOR_FOLDER_SYNC_SIGNATURE_HEADER,
   FOLDER_SYNC_MARKDOWN_MAX_BYTES,
   FOLDER_SYNC_PART_BYTES,
+  FOLDER_SYNC_SPACE_JOURNAL_KINDS,
   FolderSyncArchiveRequestSchema,
   FolderSyncArchiveResponseSchema,
   FolderSyncChangesRequestSchema,
@@ -38,7 +39,8 @@ import { sha, type FakePage, type FolderSyncFakeServer } from './folder-sync-fak
 
 /** The fake's HTTP surface: `/api/executor-daemon/sync/*`, as T2 serves it. */
 
-class Refusal extends Error {
+/** A refusal in the error envelope; exported so a subclassed fake (the simulator) refuses the same way. */
+export class Refusal extends Error {
   constructor(readonly status: number, readonly code: string, readonly details?: unknown) {
     super(code)
   }
@@ -114,9 +116,15 @@ const guarded = (
   throw new Refusal(refusal.status, refusal.code, details)
 }
 
-/** A3: decide by hash before writing — the head's bytes, the base's bytes, or a new version. */
+/**
+ * A3: decide by hash before writing — the head's bytes, the base's bytes, or a
+ * new version. The hash is decided before the revision CAS (C33, C36): a save
+ * of the head or of the old base from a stale revision is no write, and no 409;
+ * only new bytes must name the current revision.
+ */
 const contentWrite = (
-  server: FolderSyncFakeServer, page: FakePage, baseVersionId: string | null, bytes: Uint8Array, name: string,
+  server: FolderSyncFakeServer, page: FakePage, baseRevision: number, baseVersionId: string | null,
+  bytes: Uint8Array, name: string,
 ): FolderSyncPageResponse => {
   const hash = sha(bytes)
   const head = server.head(page)
@@ -125,6 +133,7 @@ const contentWrite = (
   if (base && head && base.versionId !== head.versionId && base.contentHash === hash) {
     return { outcome: 'remote_only', page: server.project(page) }
   }
+  guarded(server, page, baseRevision, baseVersionId)
   server.addVersion(page, bytes, name, server.executorId)
   return { outcome: 'written', page: server.project(page) }
 }
@@ -161,9 +170,10 @@ const completeUpload = (server: FolderSyncFakeServer, uploadId: string): FolderS
       spaceId: intent.spaceId, parentPageId: intent.parentPageId, kind: 'file', title: intent.title, content: stored,
     }, server.executorId))
     : receipted(server, intent.operationKey, digest, () => {
-      const page = guarded(server, server.pages.get(intent.pageId), intent.baseRevision, intent.baseVersionId)
+      const found = server.pages.get(intent.pageId)
+      const page = guarded(server, found, found?.revision ?? intent.baseRevision, intent.baseVersionId)
       writable(server, page)
-      return contentWrite(server, page, intent.baseVersionId, stored, request.filename)
+      return contentWrite(server, page, intent.baseRevision, intent.baseVersionId, stored, request.filename)
     })
   upload.completed = answer
   return answer
@@ -207,7 +217,9 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
       changes: rows.map(({ seqNumber: _n, ...row }) => row),
       pages: [...named].filter((id) => live.has(id)).map((id) => server.project(server.pages.get(id)!)),
       gonePageIds: [...named].filter((id) => !live.has(id)),
-      cursors, hasMore: false, spacesChanged: false, cursorExpired: [],
+      // A space-wide row (renamed, archived, access changed) sends the client to a snapshot.
+      cursors, hasMore: false, cursorExpired: [],
+      spacesChanged: rows.some((row) => (FOLDER_SYNC_SPACE_JOURNAL_KINDS as readonly string[]).includes(row.kind)),
     })
   } },
   { method: 'POST', path: /\/pages$/u, operation: 'create_page', handle: (server, body) => {
@@ -220,9 +232,11 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
   { method: 'POST', path: /\/pages\/([^/]+)\/document$/u, operation: 'write_document', handle: (server, body) => {
     const request = parseSigned(server, FolderSyncWriteDocumentRequestSchema, body)
     return receipted(server, request.operationKey, requestDigest(body), () => {
-      const page = guarded(server, server.pages.get(request.pageId), request.baseRevision, request.baseVersionId)
+      const found = server.pages.get(request.pageId)
+      const page = guarded(server, found, found?.revision ?? request.baseRevision, request.baseVersionId)
       writable(server, page)
-      return contentWrite(server, page, request.baseVersionId, markdownBytes(server, request.markdown), page.title)
+      const bytes = markdownBytes(server, request.markdown)
+      return contentWrite(server, page, request.baseRevision, request.baseVersionId, bytes, page.title)
     })
   } },
   { method: 'POST', path: /\/uploads$/u, operation: 'upload_begin', handle: (server, body) => {
