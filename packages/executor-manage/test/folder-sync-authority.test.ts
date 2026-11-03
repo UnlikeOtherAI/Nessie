@@ -13,6 +13,8 @@ import {
   reauthorizeFolderSync,
   resumeFolderSync,
 } from '../src/folder-sync-person.js'
+import { readFolderSyncVersionBytes } from '../src/folder-sync-bytes.js'
+import { pullFolderSyncChanges } from '../src/folder-sync-changes.js'
 import { handshakeFolderSync } from '../src/folder-sync-record.js'
 import { snapshotFolderSync } from '../src/folder-sync-snapshot.js'
 import { writeFolderSyncDocument } from '../src/folder-sync-writes.js'
@@ -83,19 +85,31 @@ dbTest('a shared computer is refused; a private one asks once and waits for its 
   }
 })
 
-dbTest('paused refuses writes but not reads; turned off refuses everything and drops the authority', async () => {
+dbTest('paused refuses reads and writes; turned off refuses everything and drops the authority', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)
   try {
     await goLive(prisma, world)
     const doc = await world.page(world.spaces.project.id, { title: 'Plan', body: '<p>One</p>' })
+    const head = (await snapshotFolderSync(prisma, world.deps, snapshotBody(world))).pages
+      .find((page) => page.id === doc.id)!.head!
     await pauseFolderSync(prisma, world.owner, world.executorId)
-    await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
+    // A pause stops downloads too, so the daemon's next pull tells it.
+    await assert.rejects(snapshotFolderSync(prisma, world.deps, snapshotBody(world)), code('EXECUTOR_FOLDER_SYNC_PAUSED'))
+    const sealed = world.envelope('download', { pageId: doc.id, versionId: head.versionId })
+    await assert.rejects(readFolderSyncVersionBytes(prisma, world.deps, {
+      pageId: doc.id, versionId: head.versionId, envelopeHeader: sealed.header, signatureHeader: sealed.signature,
+    }), code('EXECUTOR_FOLDER_SYNC_PAUSED'))
     await assert.rejects(writeFolderSyncDocument(prisma, world.deps, doc.id, world.signed('write_document', {
       operationKey: randomUUID(), pageId: doc.id, baseRevision: doc.revision,
       baseVersionId: doc.latestVersion!.id, markdown: 'Two\n', changeComment: 'Edited here',
     }) as never), code('EXECUTOR_FOLDER_SYNC_PAUSED'))
+    // The handshake still answers, which is how the daemon learns of the resume.
+    const asking = await handshakeFolderSync(prisma, handshakeDeps,
+      world.signed('handshake', { requested: { rootLabel: 'Nessie', includeSensitive: true } }) as never)
+    assert.equal(asking.response.status, 'paused')
     await resumeFolderSync(prisma, world.owner, world.executorId)
+    await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
     await disableFolderSync(prisma, world.colleague, world.executorId)
     const row = await prisma.executorFolderSync.findUniqueOrThrow({ where: { executorId: world.executorId } })
     assert.equal(row.status, 'disabled')
@@ -106,6 +120,26 @@ dbTest('paused refuses writes but not reads; turned off refuses everything and d
       world.signed('handshake', { requested: { rootLabel: 'Nessie', includeSensitive: true } }) as never)
     assert.equal(asked.requested, true)
     assert.equal(asked.response.status, 'requested')
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('an idle long-poll answers a pause within one fallback poll', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const { cursors } = await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
+    const started = Date.now()
+    // Nothing changes in Nessie, so only the pause can end this wait early.
+    const waiting = pullFolderSyncChanges(prisma, { ...world.deps, fallbackPollMs: 100 },
+      world.signed('changes', { cursors, wait: true }) as never)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await pauseFolderSync(prisma, world.owner, world.executorId)
+    await assert.rejects(waiting, code('EXECUTOR_FOLDER_SYNC_PAUSED'))
+    assert.ok(Date.now() - started < 10_000, 'well before the 25 s long-poll ends')
   } finally {
     await world.teardown()
     await prisma.$disconnect()

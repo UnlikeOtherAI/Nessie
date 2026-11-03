@@ -61,7 +61,7 @@ type Signed = { connectionEpoch: string; executorId: string; observedAt: string;
 
 const admitWrite = (
   prisma: PrismaClient, deps: FolderSyncWriteDeps, body: Signed & { operation: FolderSyncOperation }, now?: Date,
-) => admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, 'write', now)
+) => admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, now)
 
 const sha256 = (text: string): string => `sha256:${createHash('sha256').update(text, 'utf8').digest('hex')}`
 

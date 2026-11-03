@@ -141,7 +141,7 @@ export const beginFolderSyncUpload = async (
   body: FolderSyncUploadBeginRequest,
   now = new Date(),
 ): Promise<FolderSyncUploadBeginResponse> => {
-  const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, 'write', now)
+  const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, now)
   const where = { executorId_sessionKey: { executorId: admission.executor.id, sessionKey: body.sessionKey } }
   const existing = await prisma.executorFolderSyncUpload.findUnique({ where })
   if (existing) {
@@ -194,7 +194,7 @@ export const putFolderSyncUploadPart = async (
   if (envelope.uploadId !== input.uploadId || envelope.partNumber !== input.partNumber) {
     throw folderSyncError('ENVELOPE_INVALID', 'The envelope names another part.')
   }
-  const admission = await admitFolderSyncRequest(prisma, deps, { ...envelope, signature, payload: envelope }, 'write', now)
+  const admission = await admitFolderSyncRequest(prisma, deps, { ...envelope, signature, payload: envelope }, now)
   const hit = await countRateLimitHit(prisma, {
     bucket: FOLDER_SYNC_RATE.parts.bucket,
     keyHash: rateLimitKeyHash(FOLDER_SYNC_RATE.parts.bucket, admission.executor.id),
@@ -269,7 +269,7 @@ export const completeFolderSyncUpload = async (
   now = new Date(),
 ): Promise<FolderSyncPageResponse> => {
   if (pathUploadId !== body.uploadId) throw folderSyncError('ENVELOPE_INVALID', 'The body names another upload.')
-  const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, 'write', now)
+  const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, now)
   const session = await prisma.executorFolderSyncUpload.findFirst({
     where: { id: body.uploadId, executorId: admission.executor.id },
   })

@@ -24,7 +24,8 @@ import { transitionFolderSyncHealthInTransaction } from './folder-sync-health.js
  * 1. the signature under the `sync` domain, the connection lock, the epoch and
  *    `observedAt` freshness (`authorizeExecutorDaemonControlCall`);
  * 2. a private computer only (`EXECUTOR_FOLDER_SYNC_PRIVATE_ONLY`);
- * 3. the sync row's status (`live`, or `paused` for reads);
+ * 3. the sync row's status (`live` only; the handshake and the report admit
+ *    any status);
  * 4. the owner's captured authority, prepared live — `denied` moves the row to
  *    `needs_reauthorization` and rings the owner once; `unavailable` is a 503
  *    the daemon retries;
@@ -55,9 +56,6 @@ export type FolderSyncExecutor = {
   pairingTeamId: string | null
   label: string
 }
-
-/** What a mode admits: the handshake needs no row, a report no authority. */
-export type FolderSyncAdmissionMode = 'handshake' | 'report' | 'read' | 'write'
 
 export type FolderSyncAuthority = {
   actorContext: AuthorizedActionContext
@@ -180,13 +178,16 @@ export const prepareFolderSyncAuthority = async (
   return { actorContext: prepared.actorContext, entitlements, viewer: { ...viewer, disclosureViewer } }
 }
 
-/** The status gate of step 3, per mode. */
-const assertStatusAdmits = (sync: ExecutorFolderSync, mode: FolderSyncAdmissionMode): void => {
+/**
+ * The status gate of step 3. Only `live` reads or writes documents: a pause
+ * stops downloads as well as uploads, so the daemon's next pull — at most one
+ * long-poll fallback away — tells it to stop. The handshake and the report
+ * still answer, which is how it learns of the resume.
+ */
+export const assertFolderSyncStatusAdmits = (sync: Pick<ExecutorFolderSync, 'status'>): void => {
   switch (sync.status) {
     case 'live': return
-    case 'paused':
-      if (mode === 'write') throw folderSyncError('PAUSED', 'Sync is paused in Nessie.')
-      return
+    case 'paused': throw folderSyncError('PAUSED', 'Sync is paused in Nessie.')
     case 'requested': throw folderSyncError('NOT_CONFIRMED', 'Allow sync on this computer in Nessie first.')
     case 'disabled': throw folderSyncError('DISABLED', 'Sync was turned off in Nessie.')
     case 'needs_reauthorization': throw folderSyncError('REAUTHORIZE', 'Allow sync again in Nessie to continue.')
@@ -195,19 +196,18 @@ const assertStatusAdmits = (sync: ExecutorFolderSync, mode: FolderSyncAdmissionM
 }
 
 /**
- * A read or write request, admitted end to end. `handshake` and `report` use
- * `admitFolderSyncSignature` directly: neither reads documents.
+ * A read or write request, admitted end to end. The handshake and the report
+ * use `admitFolderSyncSignature` directly: neither reads documents.
  */
 export const admitFolderSyncRequest = async (
   prisma: PrismaClient,
   deps: FolderSyncDeps,
   signed: FolderSyncSignedFields & { signature: string; payload: Record<string, unknown> },
-  mode: Exclude<FolderSyncAdmissionMode, 'handshake' | 'report'>,
   now = new Date(),
 ): Promise<FolderSyncAdmission> => {
   const { executor, sync } = await admitFolderSyncSignature(prisma, signed, now)
   if (!sync) throw folderSyncError('NOT_REQUESTED', 'Turn sync on for this computer first.')
-  assertStatusAdmits(sync, mode)
+  assertFolderSyncStatusAdmits(sync)
   const authority = await prepareFolderSyncAuthority(prisma, deps, executor, sync)
   return { executor, sync, ...authority }
 }
