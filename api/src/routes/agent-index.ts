@@ -19,7 +19,6 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
     const params = parseInput(z.object({ agentId: z.string().uuid() }), request.params, reply, 'params')
     if (!params) return reply
     const agent = await findEntitledAgent(prisma, params.agentId, {
-      sourceActor: actorContext,
       userId: actorContext.actor.actorId,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
