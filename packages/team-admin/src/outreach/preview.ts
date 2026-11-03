@@ -30,7 +30,8 @@ export type OutreachQuotePort = (input: { recipients: Array<{ address: string; s
 
 type Pending = { address: string; fields: Prisma.JsonValue; id: string; language: string }
 
-const valuesOf = (fields: Prisma.JsonValue): Record<string, string> =>
+/** A recipient row's merge values: the preview shows and the worker sends what they fill. */
+export const outreachRecipientValues = (fields: Prisma.JsonValue): Record<string, string> =>
   fields && typeof fields === 'object' && !Array.isArray(fields)
     ? Object.fromEntries(Object.entries(fields)
       .flatMap(([key, value]) => typeof value === 'string' ? [[key, value]] : []))
@@ -49,7 +50,7 @@ const mergedMessages = async (db: OutreachDb, scope: OutreachTeamScope, batch: O
   const { smsOptOutLine } = await readOutreachSettings(db, scope)
   return (await pendingOf(db, batch.id)).map((recipient) => {
     const rendering = renderings.get(recipient.language)
-    return { message: rendering ? outreachMessageFor(batch, rendering, valuesOf(recipient.fields),
+    return { message: rendering ? outreachMessageFor(batch, rendering, outreachRecipientValues(recipient.fields),
       { language: recipient.language, lines: smsOptOutLine }) : null, recipient }
   })
 }
