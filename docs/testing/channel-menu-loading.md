@@ -17,7 +17,8 @@ remain mounted during a background refresh, including a transient failure.
 
 ## Request authority
 
-Only explicitly reviewed finite routes set `config.reuseUoaRead: true`.
+Only explicitly reviewed finite routes set `config.reuseUoaRead: true`;
+`GET /api/people` reuses it for its administration check and team directory.
 Admission creates a scope only for GET/HEAD without an Upgrade header. The
 scope captures that request's signed canonical `/org/me` response and also
 serves a cold UOA directory refresh in `buildMeResponse`. The conversation
