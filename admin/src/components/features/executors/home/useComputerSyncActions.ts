@@ -4,6 +4,7 @@ import {
   isStaleFolderSyncRefusal, useFolderSyncActions, useLocateSyncedDocument,
 } from '../../../../facades/executors/folder-sync'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { claimError } from '../../../../lib/claimed-errors'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useOpenDocument } from '../../knowledge/useOpenDocument'
 import type { ComputerSyncActions } from './computer-page-model'
@@ -25,8 +26,11 @@ export const useComputerSyncActions = (executorId: string) => {
   const [error, setError] = useState<string | null>(null)
   const run = (work: () => Promise<unknown>) => {
     setError(null)
-    work().catch((cause: unknown) => setError(isStaleFolderSyncRefusal(cause)
-      ? t('sync.errors.stale') : formErrorMessage(cause, t('sync.errors.change'))))
+    work().catch((cause: unknown) => {
+      // Said once, on the page's own error line, rather than also as a toast.
+      claimError(cause)
+      setError(isStaleFolderSyncRefusal(cause) ? t('sync.errors.stale') : formErrorMessage(cause, t('sync.errors.change')))
+    })
   }
   const actions: ComputerSyncActions = {
     onAllow: (includeSensitive) => run(() => sync.confirm.mutateAsync(includeSensitive)),

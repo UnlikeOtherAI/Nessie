@@ -44,7 +44,9 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
   const pendingFiles = computerSyncPending(sync)
   const line = state !== 'syncing' ? t(`sync.state.${state}.line`, { folder, name })
     : pendingFiles > 0 ? t('sync.syncingLine', { count: pendingFiles }) : t('sync.checkingLine')
-  const facts: KeyValueItem[] = state === 'not_requested' ? [] : [
+  const asking = state === 'requested' && owner
+  // Before it is allowed the folder is in the sentence and the choice is the checkbox; nothing else is known yet.
+  const facts: KeyValueItem[] = state === 'not_requested' || state === 'requested' ? [] : [
     { label: t('sync.facts.folder'), mono: true, value: folder },
     ...(counts ? [{ label: t('sync.facts.files'), value: String(counts.entries) }] : []),
     { label: t('sync.facts.lastReport'), value: sync.lastReportAt ? words.ago(sync.lastReportAt, now) : t('sync.facts.never') },
@@ -69,7 +71,7 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
         {sync.health && sync.health.reason !== 'held_deletes' ? (
           <Notice role="alert" tone="danger">{t(`sync.health.${sync.health.reason}`, { name })}</Notice>
         ) : null}
-        {state === 'requested' && owner ? (
+        {asking ? (
           <div className="grid gap-3" data-folder-sync-allow>
             <Notice tone="warning">{t('sync.allow.disclosure', { folder, name })}</Notice>
             <Checkbox
@@ -78,10 +80,6 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
               label={t('sync.allow.sensitive')}
               onChange={setIncludeSensitive}
             />
-            <div className="flex flex-wrap gap-2">
-              <button className={PRIMARY} disabled={actions.pending} onClick={() => actions.onAllow(includeSensitive)}
-                type="button">{t('sync.allow.button')}</button>
-            </div>
           </div>
         ) : null}
         {facts.length ? <KeyValueList items={facts} /> : null}
@@ -90,6 +88,10 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
         ) : null}
         {owner || turnOff ? (
           <div className="flex flex-wrap gap-2">
+            {asking ? (
+              <button className={PRIMARY} disabled={actions.pending} onClick={() => actions.onAllow(includeSensitive)}
+                type="button">{t('sync.allow.button')}</button>
+            ) : null}
             {owner && sync.status === 'needs_reauthorization' ? (
               <button className={PRIMARY} disabled={actions.pending} onClick={() => actions.onTransition('reauthorize')}
                 type="button">{t('sync.controls.reauthorize')}</button>
