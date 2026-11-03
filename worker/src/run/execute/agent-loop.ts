@@ -194,7 +194,8 @@ export const runExecutionAgentLoop = async (
             teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
           }),
         ]),
-        maySuspendForApproval: options.maySuspendForApproval ?? runMaySuspend(payload.actorContext, input.isHandoffTurn),
+        maySuspendForApproval: options.maySuspendForApproval
+          ?? runMaySuspend(payload.actorContext, input.isHandoffTurn),
         // The send-boundary judge. Inference the run paid for, so its
         // invocations count in the run's totals like compaction's do.
         runUtility: async (prompt: string) => {

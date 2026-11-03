@@ -81,7 +81,8 @@ export const runClientsServiceResultTool = async (
       result: reported, actor })) return 'ended' as const
     const note = await appendCommsConversationNote(tx, { conversationId: current.conversationId,
       authorAgentId: context.agentId,
-      body: clientsServiceResultNote({ serviceName: name, inboundMessageId: current.inboundMessageId, result: reported }) })
+      body: clientsServiceResultNote({ serviceName: name, inboundMessageId: current.inboundMessageId,
+        result: reported }) })
     await tx.commsServiceRequest.update({ where: { id: requestId }, data: { resultNoteId: note.id } })
     await enqueueQueueJob(tx, { topic: COMMS_AGENT_WAKE_TOPIC,
       payload: { conversationId: current.conversationId, serviceRequestId: requestId },
