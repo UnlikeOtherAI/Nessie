@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { verifySnsMessage, type SnsVerificationFailure } from '@nessie/agent-mail'
+import { verifySnsMessage, type CertificateFetch, type SnsVerificationFailure } from '@nessie/agent-mail'
 import { safeFetch } from '@nessie/runtime'
 import { MessageTemplateVariantResponseSchema, OutreachWhatsAppSubmitSchema } from '@nessie/schemas'
 import { OutreachError } from '@nessie/team-admin'
@@ -57,7 +57,8 @@ export const registerOutreachWhatsAppTemplateRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   runtime: WhatsAppTemplateRuntime | null,
-  options: { poll?: boolean } = {},
+  /** Tests turn the poll's timer off and answer for Amazon's signing certificate. */
+  options: { poll?: boolean; fetchCertificate?: CertificateFetch } = {},
 ): void => {
   const { prisma } = deps
   // Bounded by the SNS check itself (a handful of Amazon certificates), and per process, never shared state.
@@ -90,7 +91,7 @@ export const registerOutreachWhatsAppTemplateRoutes = (
       return sendApiError(reply, 413, 'PAYLOAD_TOO_LARGE', 'Request body exceeds the maximum allowed size.')
     }
     const verified = await verifySnsMessage({ certificateCache, expectedTopicArn: runtime.topicArn,
-      fetchCertificate, rawBody })
+      fetchCertificate: options.fetchCertificate ?? fetchCertificate, rawBody })
     if (!verified.ok) {
       request.log.warn({ reason: verified.reason }, 'whatsapp template events: SNS verification failed')
       return reply.code(statusForFailure(verified.reason)).send({ error: verified.reason })

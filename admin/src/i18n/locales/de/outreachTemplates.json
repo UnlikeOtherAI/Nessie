@@ -1,0 +1,185 @@
+{
+  "actions": {
+    "cancel": "Abbrechen"
+  },
+  "channels": {
+    "sms": "SMS",
+    "email": "E-Mail",
+    "whatsapp": "WhatsApp"
+  },
+  "purpose": {
+    "marketing": "Marketing",
+    "service": "Service"
+  },
+  "approval": {
+    "not_required": "Keine Freigabe nötig",
+    "draft": "Nicht eingereicht",
+    "submitted": "Wartet auf Meta",
+    "approved": "Freigegeben",
+    "rejected": "Abgelehnt",
+    "paused": "Von Meta pausiert",
+    "disabled": "Von Meta deaktiviert"
+  },
+  "list": {
+    "label": "Vorlagen",
+    "name": "Vorlage",
+    "wording": "Wortlaut",
+    "noWording": "Noch kein Wortlaut",
+    "waiting": "{{count, number}} wartet auf Meta",
+    "waiting_one": "{{count, number}} wartet auf Meta",
+    "waiting_other": "{{count, number}} warten auf Meta",
+    "open": "{{name}} öffnen",
+    "loading": "Vorlagen werden geladen…",
+    "loadFailed": "Die Vorlagen konnten nicht geladen werden.",
+    "new": "Neue Vorlage",
+    "firstTime": {
+      "title": "Einmal schreiben, oft versenden",
+      "body": "Eine Vorlage ist eine kurze Nachricht, die Ihr Team wiederverwendet – in einem Versand oder in einer einzelnen Unterhaltung. Sie kann einen Wortlaut für SMS, E-Mail und WhatsApp haben, in jeder Sprache Ihrer Kunden."
+    }
+  },
+  "new": {
+    "title": "Neue Vorlage",
+    "lead": "Geben Sie ihr einen Namen und sagen Sie, wofür sie ist. Den Text schreiben Sie auf der nächsten Seite.",
+    "name": "Name",
+    "nameHelp": "Nur Ihr Team sieht den Namen.",
+    "purpose": "Wofür sie ist",
+    "purposeHelp": {
+      "marketing": "Angebote und Neuigkeiten. Nur Kunden, die Marketing zugestimmt haben, erhalten sie.",
+      "service": "Buchungen, Änderungen und Schließungen. Alle Kunden erhalten sie, außer sie haben sich abgemeldet."
+    },
+    "language": "Zuerst geschrieben auf",
+    "languageHelp": "Weitere Sprachen lassen sich daraus übersetzen.",
+    "create": "Vorlage erstellen",
+    "failed": "Die Vorlage konnte nicht erstellt werden."
+  },
+  "page": {
+    "fallbackTitle": "Vorlage",
+    "loading": "Die Vorlage wird geladen…",
+    "loadFailed": "Die Vorlage konnte nicht geladen werden.",
+    "notFound": "Diese Vorlage gehört nicht zu Ihrem Team.",
+    "rename": "Name der Vorlage",
+    "renameFailed": "Der neue Name wurde nicht gespeichert.",
+    "writtenIn": "Zuerst geschrieben auf {{language}}",
+    "purposeLine": {
+      "marketing": "Geht nur an Kunden, die Marketing zugestimmt haben",
+      "service": "Geht an alle Kunden, die sich nicht abgemeldet haben"
+    }
+  },
+  "grid": {
+    "label": "Wortlaut für {{channel}}",
+    "language": "Sprache",
+    "wording": "Wortlaut",
+    "actions": "Aktionen",
+    "actionsFor": "Aktionen für {{language}}",
+    "open": "Wortlaut auf {{language}} bearbeiten",
+    "edit": "Bearbeiten",
+    "translate": "Übersetzen…",
+    "submit": "Zur Freigabe einreichen",
+    "write": "Wortlaut für {{channel}} schreiben",
+    "addLanguage": "Sprache hinzufügen",
+    "none": "Noch kein Wortlaut für {{channel}}.",
+    "rejected": "Meta schreibt: {{reason}}",
+    "stillSending": "Bis dieser Wortlaut freigegeben ist, wird der freigegebene weiter versendet.",
+    "waiting": "{{count, number}} Wortlaut wartet auf Meta. Die Antwort kommt meist innerhalb von Minuten.",
+    "waiting_one": "{{count, number}} Wortlaut wartet auf Meta. Die Antwort kommt meist innerhalb von Minuten.",
+    "waiting_other": "{{count, number}} Wortlaute warten auf Meta. Die Antwort kommt meist innerhalb von Minuten.",
+    "lead": {
+      "sms": "Bis zu 1.600 Zeichen. Lange Texte gehen als mehrere Nachrichten raus.",
+      "email": "Ein Betreff und eine Nachricht.",
+      "whatsapp": "Meta gibt jeden Wortlaut frei, bevor er einen Kunden später als 24 Stunden nach dessen letzter Nachricht erreichen darf."
+    }
+  },
+  "variant": {
+    "newTitle": "Wortlaut für {{channel}} schreiben",
+    "editTitle": "Wortlaut für {{channel}} auf {{language}}",
+    "lead": "Was der Kunde auf {{channel}} liest.",
+    "language": "Sprache",
+    "subject": "Betreff",
+    "body": "Nachricht",
+    "fieldsHelp": "Sie können {{fields}} verwenden. Jedes Feld wird für jeden Kunden ausgefüllt.",
+    "tooLong": "Höchstens {{max, number}} Zeichen.",
+    "newRevision": "Meta hat diesen Wortlaut bereits. Speichern erstellt einen neuen Entwurf, der erneut eingereicht werden muss; bis dahin wird der freigegebene Wortlaut versendet.",
+    "rejectedBecause": "Meta hat diesen Wortlaut abgelehnt: {{reason}}. Ändern Sie ihn und reichen Sie ihn erneut ein.",
+    "save": "Speichern",
+    "saveNewDraft": "Als neuen Entwurf speichern",
+    "failed": "Der Wortlaut wurde nicht gespeichert."
+  },
+  "submit": {
+    "title": "Wortlaut auf {{language}} bei Meta einreichen",
+    "lead": "Meta prüft jeden WhatsApp-Wortlaut, bevor ein Unternehmen ihn später als 24 Stunden nach der letzten Nachricht eines Kunden senden darf. Die Antwort kommt meist innerhalb von Minuten und erscheint hier von selbst.",
+    "category": "Art der Nachricht",
+    "categories": {
+      "utility": "Service-Mitteilung",
+      "marketing": "Marketing",
+      "authentication": "Anmeldecode"
+    },
+    "categoryHelp": {
+      "utility": "Zu etwas, das der Kunde angefragt oder gebucht hat. Werbung in dieser Art lehnt Meta ab.",
+      "marketing": "Angebote, Neuigkeiten und Einladungen. Meta berechnet dafür mehr.",
+      "authentication": "Ein Einmalcode und sonst nichts."
+    },
+    "channel": "WhatsApp-Nummer",
+    "channelHelp": "Meta führt die Freigabe beim Unternehmenskonto dieser Nummer.",
+    "send": "Einreichen",
+    "sending": "Wird eingereicht…",
+    "failed": "Der Wortlaut wurde nicht eingereicht."
+  },
+  "translate": {
+    "title": "Wortlaut auf {{language}} übersetzen",
+    "lead": "Die Übersetzung Ihres Teams schreibt den Wortlaut für {{channel}} in einer weiteren Sprache, ausgehend von {{language}}. Felder bleiben, wie sie sind. Lesen Sie ihn, bevor Sie ihn verwenden.",
+    "into": "Nach",
+    "go": "Übersetzen",
+    "working": "Wird übersetzt…",
+    "failed": "Der Wortlaut wurde nicht übersetzt."
+  },
+  "fields": {
+    "title": "Felder",
+    "lead": "Werte, die ein Wortlaut nennen kann. Jeder Kunde erhält seine eigenen.",
+    "builtin": {
+      "first_name": "Der Vorname des Kunden",
+      "name": "Der vollständige Name des Kunden"
+    },
+    "perBatch": "Bei jedem Versand festgelegt",
+    "crm": "Aus einem CRM-Feld",
+    "fromCrm": "Aus dem CRM-Feld {{attribute}}",
+    "name": "Feldname",
+    "source": "Ausgefüllt aus",
+    "attribute": "CRM-Feld",
+    "add": "Feld hinzufügen",
+    "addNamed": "{{key}} hinzufügen",
+    "remove": "Entfernen",
+    "failed": "Die Felder wurden nicht gespeichert."
+  },
+  "composer": {
+    "insert": "Vorlage einfügen",
+    "loading": "Vorlagen werden geladen…",
+    "loadFailed": "Die Vorlagen konnten nicht geladen werden.",
+    "empty": "Noch keine Vorlage hat einen Wortlaut für {{channel}}.",
+    "manage": "Eine schreiben"
+  },
+  "channelLine": {
+    "none": "Noch keine freigegebenen WhatsApp-Vorlagen. Später als 24 Stunden nach der letzten Nachricht eines Kunden kann diese Nummer nur freigegebene senden.",
+    "approved": "{{count, number}} freigegebene WhatsApp-Vorlage",
+    "approved_one": "{{count, number}} freigegebene WhatsApp-Vorlage",
+    "approved_other": "{{count, number}} freigegebene WhatsApp-Vorlagen",
+    "approvedAndWaiting": "{{approved}}, {{count, number}} wartet auf Meta",
+    "approvedAndWaiting_one": "{{approved}}, {{count, number}} wartet auf Meta",
+    "approvedAndWaiting_other": "{{approved}}, {{count, number}} warten auf Meta",
+    "open": "Vorlagen"
+  },
+  "errors": {
+    "OUTREACH_TEMPLATE_NOT_FOUND": "Diese Vorlage gehört nicht zu Ihrem Team.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "Ihr Team hat bereits eine Vorlage mit diesem Namen.",
+    "OUTREACH_VARIANT_NOT_FOUND": "Dieser Wortlaut existiert nicht mehr. Laden Sie die Seite neu.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Einreichen lässt sich nur ein Wortlaut, den Meta noch nicht kennt. Bearbeiten erstellt einen neuen Entwurf.",
+    "OUTREACH_BODY_TOO_LONG": "Die Nachricht ist für diesen Kanal zu lang.",
+    "OUTREACH_MERGE_FIELD_INVALID": "Der Wortlaut nennt ein Feld, das diese Vorlage nicht hat. Fügen Sie es unter Felder hinzu oder korrigieren Sie den Text zwischen den Klammern.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "Die Übersetzung hat ein Feld verloren oder geändert und wurde deshalb nicht behalten. Versuchen Sie es erneut.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "Ihr Team hat keine Übersetzung eingerichtet. Ein Organisationsadministrator kann sie in den Übersetzungseinstellungen einschalten.",
+    "OUTREACH_NOT_AUTHORIZED": "Nur die Verwalter der WhatsApp-Nummer oder ein Organisationsadministrator können ihre Vorlagen einreichen.",
+    "OUTREACH_SENDER_UNAVAILABLE": "Ihr Team hat keine verbundene WhatsApp-Nummer zum Einreichen.",
+    "OUTREACH_WHATSAPP_UNAVAILABLE": "WhatsApp ist in diesem Nessie noch nicht eingerichtet.",
+    "OUTREACH_WHATSAPP_SUBMIT_FAILED": "Meta hat den Wortlaut nicht angenommen. Prüfen Sie ihn und versuchen Sie es erneut.",
+    "OUTREACH_REVISION_CONFLICT": "Jemand hat die Vorlage inzwischen geändert. Laden Sie die Seite neu."
+  }
+}
