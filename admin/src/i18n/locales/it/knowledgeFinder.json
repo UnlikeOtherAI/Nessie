@@ -377,5 +377,12 @@
   "folderWelcomeEmptyReadOnly": "Puoi visualizzare questa cartella, ma non puoi aggiungere file.",
   "folderWelcomeTitle": "Nessun file per ora",
   "folderWelcomeEmptyTouch": "Seleziona i file dal tuo dispositivo per aggiungerli a questa cartella.",
-  "folderWelcomeRelease": "Rilascia i file per caricarli in questa cartella."
+  "folderWelcomeRelease": "Rilascia i file per caricarli in questa cartella.",
+  "syncRequested": "Sincronizzazione richiesta su {{name}} — Consenti",
+  "syncNeedsYou": "La sincronizzazione su {{name}} ti aspetta",
+  "syncedToOne": "Sincronizzato con {{name}}",
+  "syncedTo": "Sincronizzato con {{count}} computer",
+  "syncedTo_one": "Sincronizzato con {{count}} computer",
+  "syncedTo_other": "Sincronizzato con {{count}} computer",
+  "syncPaused": "Sincronizzazione in pausa su {{name}}"
 }

@@ -109,6 +109,15 @@
       "unknown": "La facturation de l’équipe nécessite votre attention"
     },
     "billingFundingRequest": "Un membre de l’équipe a demandé une vérification de la facturation",
-    "taskDue": "Un rappel de tâche est arrivé à échéance"
+    "taskDue": "Un rappel de tâche est arrivé à échéance",
+    "folderSyncConflict": "Un fichier synchronisé a changé à deux endroits et attend votre décision.",
+    "folderSyncAttention": "La synchronisation des documents sur l’un de vos ordinateurs demande votre attention.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "La synchronisation des documents s’est arrêtée sur l’un de vos ordinateurs. Autorisez-la à nouveau.",
+      "root_missing": "L’un de vos ordinateurs ne trouve plus son dossier de synchronisation.",
+      "disk_full": "L’un de vos ordinateurs n’a plus de place pour les documents synchronisés.",
+      "held_deletes": "L’un de vos ordinateurs retient des suppressions jusqu’à votre décision.",
+      "engine_error": "La synchronisation des documents a rencontré un problème sur l’un de vos ordinateurs."
+    }
   }
 }

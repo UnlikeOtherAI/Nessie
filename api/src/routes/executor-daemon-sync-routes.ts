@@ -12,6 +12,7 @@ import {
   FolderSyncError,
   handshakeFolderSync,
   moveFolderSyncPage,
+  publishFolderSyncStatus,
   pullFolderSyncChanges,
   putFolderSyncUploadPart,
   readFolderSyncVersionBytes,
@@ -130,6 +131,15 @@ export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: Rou
     })
   }
 
+  /** A new request or report reaches the owner's Sync tab; announcing never fails the call. */
+  const announce = async (request: FastifyRequest, executorId: string) => {
+    try {
+      await publishFolderSyncStatus(prisma, deps.realtimeHub, executorId)
+    } catch (error) {
+      request.log.warn({ err: error, executorId }, 'Folder sync notification failed')
+    }
+  }
+
   /** One signed JSON route: parse, run, answer through `schema`, map refusals. */
   const route = <TBody, TAnswer>(
     path: string,
@@ -154,7 +164,7 @@ export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: Rou
   }
 
   route('/api/executor-daemon/sync/handshake', FolderSyncHandshakeRequestSchema, FolderSyncHandshakeResponseSchema,
-    async (body) => {
+    async (body, request) => {
       const outcome = await handshakeFolderSync(prisma, {
         adminOrigin: resolveAdminOrigin(deps.config) ?? deps.config.api.publicUrl ?? 'http://localhost',
         maxUploadBytes: deps.config.storage.maxUploadBytes,
@@ -166,6 +176,7 @@ export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: Rou
           outcome: 'success', requestId: randomUUID(),
           metadata: { rootLabel: outcome.sync.rootLabel },
         })
+        await announce(request, outcome.executor.id)
       }
       return outcome.response
     })
@@ -229,7 +240,11 @@ export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: Rou
     })
 
   route('/api/executor-daemon/sync/report', FolderSyncReportRequestSchema, FolderSyncReportResponseSchema,
-    async (body) => (await reportFolderSync(prisma, body)).response)
+    async (body, request) => {
+      const answer = (await reportFolderSync(prisma, body)).response
+      await announce(request, body.executorId)
+      return answer
+    })
 
   app.get('/api/executor-daemon/sync/pages/:pageId/versions/:versionId/bytes', { config: { public: true } },
     async (request, reply) => {
