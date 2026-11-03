@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { love } from './content'
+import { ratingPlaceholder, useLoveCopy } from './content'
 
 // "What your people get back.": a hand-drawn bust with what it gains drawn
 // around it — time, focus, ideas and clients. The lines draw themselves in
@@ -7,10 +7,9 @@ import { love } from './content'
 // the clock runs, the bulb glows. The four gains take turns being pointed out.
 
 const turnMs = 3600
-// Which doodle belongs to which fact, by the fact's headline.
-const doodleFor: Record<string, string> = { Clients: 'clients', Focus: 'focus', Ideas: 'ideas', Time: 'time' }
 
 export function PeopleBack() {
+  const love = useLoveCopy()
   const [active, setActive] = useState(0)
   const [seen, setSeen] = useState(false)
   const [visible, setVisible] = useState(false)
@@ -34,20 +33,20 @@ export function PeopleBack() {
     return () => window.clearTimeout(timer)
   }, [active, visible])
 
-  const activeDoodle = doodleFor[love.facts[active]?.value ?? ''] ?? ''
+  const activeDoodle = love.facts[active]?.id ?? ''
   // Time and Focus on the left; Ideas (above the head) and Clients on the right.
   const left = [love.facts[0], love.facts[1]]
   const right = [love.facts[3], love.facts[2]]
 
   const fact = (item: (typeof love.facts)[number] | undefined) => item && (
     <button
-      className={item.value === love.facts[active]?.value ? 'n-pb-fact n-pb-fact-on' : 'n-pb-fact'}
-      key={item.value}
+      className={item.id === love.facts[active]?.id ? 'n-pb-fact n-pb-fact-on' : 'n-pb-fact'}
+      key={item.id}
       onMouseEnter={() => setActive(love.facts.indexOf(item))}
       onFocus={() => setActive(love.facts.indexOf(item))}
       type="button"
     >
-      <strong><span className={`n-pb-mark n-pb-mark-${doodleFor[item.value]}`} />{item.value}</strong>
+      <strong><span className={`n-pb-mark n-pb-mark-${item.id}`} />{item.value}</strong>
       <span>{item.label}</span>
     </button>
   )
@@ -58,16 +57,16 @@ export function PeopleBack() {
         <h2 className="n-h2 n-center">{love.title}</h2>
         <div className={seen ? 'n-pb-grid n-pb-seen' : 'n-pb-grid'} ref={root}>
           <div className="n-pb-side">{left.map(fact)}</div>
-          <Bust active={activeDoodle} />
+          <Bust active={activeDoodle} hoursBack={love.hoursBack} />
           <div className="n-pb-side n-pb-side-right">{right.map(fact)}</div>
         </div>
-        <p className="n-rating n-placeholder">{love.ratingPlaceholder}</p>
+        <p className="n-rating n-placeholder">{ratingPlaceholder}</p>
       </div>
     </section>
   )
 }
 
-function Bust({ active }: { active: string }) {
+function Bust({ active, hoursBack }: { active: string; hoursBack: string }) {
   const doodle = (id: string) => (active === id ? 'n-pb-doodle n-pb-doodle-on' : 'n-pb-doodle')
   return (
     <svg aria-hidden="true" className="n-pb-art" viewBox="0 0 400 360">
@@ -87,7 +86,7 @@ function Bust({ active }: { active: string }) {
           <circle className="n-pb-paper n-pb-ink n-pb-draw" cx="78" cy="96" r="25" />
           <path className="n-pb-ink n-pb-hand n-pb-hand-hour" d="M78 96 L78 82" />
           <path className="n-pb-ink n-pb-hand n-pb-hand-minute" d="M78 96 L92 96" />
-          <text className="n-pb-note" x="56" y="146">+2h</text>
+          <text className="n-pb-note" x="56" y="146">{hoursBack}</text>
         </g>
 
         {/* Ideas: a bulb above the head that glows */}

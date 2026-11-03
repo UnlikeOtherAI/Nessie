@@ -14,12 +14,16 @@
 import { use } from 'react'
 
 import type common from './locales/en-gb/common.json'
+import type demos from './locales/en-gb/demos.json'
+import type home from './locales/en-gb/home.json'
 import type prompt from './locales/en-gb/prompt.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
   common: typeof common
+  demos: typeof demos
+  home: typeof home
   prompt: typeof prompt
 }
 
