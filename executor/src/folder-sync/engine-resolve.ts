@@ -67,7 +67,11 @@ export const applyResolution = async (ctx: ResolveContext, request: ResolutionRe
       occurredAt: new Date(ctx.now()).toISOString(),
       headVersionId: head,
       ...(report.copy
-        ? { copy: { relPath: report.copy.relPath, pageId: report.copy.pageId, ...(copyHash ? { contentHash: copyHash } : {}) } }
+        ? {
+          copy: {
+            relPath: report.copy.relPath, pageId: report.copy.pageId, ...(copyHash ? { contentHash: copyHash } : {}),
+          },
+        }
         : {}),
     })
     return 'reopened'
@@ -84,7 +88,8 @@ export const applyResolution = async (ctx: ResolveContext, request: ResolutionRe
     && (report.kind === 'conflicted_copy' || request.resolution === 'keep_nessie')
   if (discardCopy) {
     const kept = await trashItem(
-      ctx.paths.trash, ctx.teamDir, report.copy!.relPath, { fileId: copyFound!.fileId, contentHash: copyHash }, ctx.now(),
+      ctx.paths.trash, ctx.teamDir, report.copy!.relPath,
+      { fileId: copyFound!.fileId, contentHash: copyHash }, ctx.now(),
     )
     await recordTrashed(ctx.paths, report.copy!.relPath, kept, ctx.now(), ctx.security)
   }

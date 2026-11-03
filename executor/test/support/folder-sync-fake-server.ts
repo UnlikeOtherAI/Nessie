@@ -28,7 +28,9 @@ import { handleFakeSyncRequest } from './folder-sync-fake-routes.js'
  * simulator builds on the same class.
  */
 
-export type FakeVersion = { versionId: string; bytes: Uint8Array; contentHash: string; mime: string; extension: string | null }
+export type FakeVersion = {
+  versionId: string; bytes: Uint8Array; contentHash: string; mime: string; extension: string | null
+}
 
 export type FakePage = {
   id: string
@@ -162,7 +164,8 @@ export class FolderSyncFakeServer {
     let parent: string | null = null
     let found: FakePage | undefined
     for (const title of titles) {
-      found = this.livePages().find((page) => page.spaceId === space?.id && page.parentPageId === parent && page.title === title)
+      found = this.livePages()
+        .find((page) => page.spaceId === space?.id && page.parentPageId === parent && page.title === title)
       if (!found) return undefined
       parent = found.id
     }
@@ -178,7 +181,9 @@ export class FolderSyncFakeServer {
 
   record(row: Omit<JournalRow, 'seq' | 'createdAt' | 'actorExecutorId'>, executorId: string | null): void {
     const seqNumber = this.journal.length + 1
-    this.journal.push({ ...row, seq: String(seqNumber), seqNumber, createdAt: this.tick(), actorExecutorId: executorId })
+    this.journal.push({
+      ...row, seq: String(seqNumber), seqNumber, createdAt: this.tick(), actorExecutorId: executorId,
+    })
   }
 
   cursorOf(spaceId: string): string {
@@ -255,7 +260,9 @@ export class FolderSyncFakeServer {
     return subtree.map((each) => each.id)
   }
 
-  moveRecord(page: FakePage, to: { parentPageId: string | null; spaceId: string; title: string }, executorId: string | null) {
+  moveRecord(
+    page: FakePage, to: { parentPageId: string | null; spaceId: string; title: string }, executorId: string | null,
+  ) {
     const renamed = page.title !== to.title && page.parentPageId === to.parentPageId && page.spaceId === to.spaceId
     page.parentPageId = to.parentPageId
     page.title = to.title
@@ -274,7 +281,9 @@ export class FolderSyncFakeServer {
     { status: number; code: string; reason?: FolderSyncConflictErrorReason } | null {
     if (!page || page.status !== 'live') return { status: 404, code: 'EXECUTOR_FOLDER_SYNC_NOT_FOUND' }
     if (baseVersionId !== undefined) {
-      const known = baseVersionId === null ? page.versions.length === 0 : page.versions.some((v) => v.versionId === baseVersionId)
+      const known = baseVersionId === null
+        ? page.versions.length === 0
+        : page.versions.some((v) => v.versionId === baseVersionId)
       if (!known) return { status: 409, code: 'EXECUTOR_FOLDER_SYNC_CONFLICT', reason: 'base_unknown' }
     }
     if (page.revision !== baseRevision) {

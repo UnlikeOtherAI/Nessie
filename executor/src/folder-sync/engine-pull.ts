@@ -44,7 +44,8 @@ export const takeSnapshot = async (transport: FolderSyncTransport): Promise<Fold
       } while (cursor !== null)
       return pages
     } catch (error) {
-      if (syncErrorCode(error) !== EXECUTOR_FOLDER_SYNC_ERROR_CODES.CURSOR_EXPIRED || attempt >= SNAPSHOT_ATTEMPTS) throw error
+      const expired = syncErrorCode(error) === EXECUTOR_FOLDER_SYNC_ERROR_CODES.CURSOR_EXPIRED
+      if (!expired || attempt >= SNAPSHOT_ATTEMPTS) throw error
     }
   }
 }

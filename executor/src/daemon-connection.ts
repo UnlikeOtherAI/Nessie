@@ -1,5 +1,6 @@
 import {
-  ExecutorDaemonHeartbeatWithFolderSyncRequestSchema,
+  FolderSyncHeartbeatSummarySchema,
+  type ExecutorDaemonHeartbeatWithFolderSyncRequest,
   type ExecutorLocalMcpReport,
   type FolderSyncHeartbeatSummary,
 } from '@nessie/schemas'
@@ -73,13 +74,14 @@ export const heartbeatExecutor = async (
   const signed = {
     connectionEpoch: state.connectionEpoch,
     executorId: state.executorId,
-    ...(folderSync === undefined ? {} : { folderSync }),
+    // Checked against its contract before it is signed.
+    ...(folderSync === undefined ? {} : { folderSync: FolderSyncHeartbeatSummarySchema.parse(folderSync) }),
     ...(localMcp === undefined ? {} : { localMcp }),
     observedAt,
   }
   const signature = signExecutorDaemonPayload(state.machinePrivateKey, 'heartbeat', signed)
-  // The request is checked against the heartbeat contract before it leaves.
-  const body = ExecutorDaemonHeartbeatWithFolderSyncRequestSchema.parse({ ...signed, signature })
+  type HeartbeatBody = Omit<ExecutorDaemonHeartbeatWithFolderSyncRequest, 'executorId'> & { executorId: string }
+  const body: HeartbeatBody = { ...signed, signature }
   const response = await api.heartbeat(state.apiBaseUrl, body)
   onExistingSessionAccess?.(response.existingSessionsAllowed === true)
   return response.codingSessionClose

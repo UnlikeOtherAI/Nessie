@@ -106,7 +106,8 @@ export const conflictDetails = (error: unknown): FolderSyncConflictErrorDetails 
  */
 export const isTransientSyncError = (error: unknown): boolean => {
   if (!(error instanceof ExecutorApiError)) return error instanceof TypeError
-  if (error.code !== undefined && (EXECUTOR_FOLDER_SYNC_RETRYABLE_ERROR_CODES as readonly string[]).includes(error.code)) {
+  const retryable = EXECUTOR_FOLDER_SYNC_RETRYABLE_ERROR_CODES as readonly string[]
+  if (error.code !== undefined && retryable.includes(error.code)) {
     return true
   }
   if (error.code === 'EXECUTOR_API_TIMEOUT' || error.code === 'EXECUTOR_API_CANCELLED') return true

@@ -79,7 +79,9 @@ export class ActionRunner {
   constructor(private readonly ctx: RunnerContext, private readonly busy: BusyLedger) {}
 
   /** Run a plan. Pending actions (replayed from the journal) keep their journal ids. */
-  async run(actions: readonly ReconcileAction[], pending: ReadonlyMap<ReconcileAction, string> = new Map()): Promise<void> {
+  async run(
+    actions: readonly ReconcileAction[], pending: ReadonlyMap<ReconcileAction, string> = new Map(),
+  ): Promise<void> {
     for (const [action, id] of pending) this.preBegun.set(action, id)
     for (let index = 0; index < actions.length;) {
       const action = actions[index]!
@@ -234,7 +236,8 @@ export class ActionRunner {
     } else if (action.type === 'holdDelete' || action.type === 'setEntryState') {
       const entry = ctx.store.entry(action.pageId)
       if (!entry) return
-      const { detail: _previous, ...rest } = entry
+      const rest: typeof entry = { ...entry }
+      delete rest.detail
       const state = action.type === 'holdDelete' ? 'held_delete' as const : action.state
       const detail = action.type === 'setEntryState' ? action.detail : null
       await ctx.store.put({ ...rest, state, ...(detail ? { detail } : {}) })
@@ -298,7 +301,8 @@ export class ActionRunner {
     await this.move(action.relPath, action.copyRelPath, action.expect.local)
     const current = action.pageId ? ctx.store.entry(action.pageId) : undefined
     if (current) await ctx.store.put({ ...current, local: null })
-    this.copyRows.push({ action, headVersionId: action.pageId ? ctx.pages.get(action.pageId)?.head?.versionId ?? null : null })
+    const headVersionId = action.pageId ? ctx.pages.get(action.pageId)?.head?.versionId ?? null : null
+    this.copyRows.push({ action, headVersionId })
   }
 
   /** R1: the edit moves aside, is never sent, and the row says why. */
@@ -381,7 +385,8 @@ export class ActionRunner {
     const page = answer.page
     ctx.pages.set(page.id, page)
     ctx.ownRevisions.set(page.id, page.revision)
-    for (const moved of rewritePaths(ctx.store.entriesWithin(action.fromRelPath), action.fromRelPath, action.toRelPath)) {
+    const below = ctx.store.entriesWithin(action.fromRelPath)
+    for (const moved of rewritePaths(below, action.fromRelPath, action.toRelPath)) {
       await ctx.store.put(moved)
     }
     const entry = ctx.store.entry(page.id)

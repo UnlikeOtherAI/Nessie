@@ -200,7 +200,8 @@ export class FolderSyncEngine {
     const settled = await replayer.settleInstalls()
     const pending = store.index.pending.filter((item) => !settled.has(item.actionId))
     if (pending.length > 0) {
-      await replayer.run(pending.map((item) => item.action), new Map(pending.map((item) => [item.action, item.actionId])))
+      const ids = new Map(pending.map((item) => [item.action, item.actionId]))
+      await replayer.run(pending.map((item) => item.action), ids)
       await this.persistPages(store, ctx)
       ctx.pages = new Map(store.index.manifest.pages.map((page) => [page.id, page]))
       more = true
@@ -230,7 +231,9 @@ export class FolderSyncEngine {
       entries: store.entries(),
       local: { rootPresent, teamFolderPresent, scope, items: scan.items },
       remote: store.index.manifest,
-      knownConflictIds: new Set([...store.index.knownConflictIds, ...book.open().map((row) => row.report.clientConflictId)]),
+      knownConflictIds: new Set([
+        ...store.index.knownConflictIds, ...book.open().map((row) => row.report.clientConflictId),
+      ]),
       mergeBases: store.mergeBases(),
       heldDecision: this.heldDecision,
     })
@@ -254,11 +257,14 @@ export class FolderSyncEngine {
     const rows = runner.copyReports(occurredAt)
     for (const entry of store.entries()) {
       const open = entry.openConflict
-      if (!open?.copyPageId || book.has(open.clientConflictId) || rows.some((row) => row.clientConflictId === open.clientConflictId)) continue
+      const raised = (id: string) => book.has(id) || rows.some((row) => row.clientConflictId === id)
+      if (!open?.copyPageId || raised(open.clientConflictId)) continue
       rows.push({
         clientConflictId: open.clientConflictId, kind: 'conflicted_copy', reason: 'edited_on_both_sides',
         relPath: entry.relPath, pageId: entry.pageId, occurredAt,
-        copy: { relPath: open.copyRelPath, pageId: open.copyPageId, ...(open.copyHash ? { contentHash: open.copyHash } : {}) },
+        copy: {
+          relPath: open.copyRelPath, pageId: open.copyPageId, ...(open.copyHash ? { contentHash: open.copyHash } : {}),
+        },
         headVersionId: ctx.pages.get(entry.pageId)?.head?.versionId ?? null,
       })
     }
@@ -274,13 +280,17 @@ export class FolderSyncEngine {
 
     const unsettled = scan.items.filter((item) => item.type === 'file'
       && (item.unopenableSinceMs !== null || now - item.stableSinceMs < FOLDER_SYNC_STABLE_MS))
-    const retryAts = store.entries().map((entry) => entry.detail?.retryAt).filter((at): at is number => at !== undefined && at > now)
+    const retryAts = store.entries()
+      .map((entry) => entry.detail?.retryAt)
+      .filter((at): at is number => at !== undefined && at > now)
     const retryInMs = unsettled.length > 0 ? FOLDER_SYNC_STABLE_MS
       : retryAts.length > 0 ? Math.max(FOLDER_SYNC_TIMING.backoffInitialMs, Math.min(...retryAts) - now) : null
     const retryScope = unsettled.length > 0 && retryAts.length === 0 ? unsettled.map((item) => item.relPath) : null
 
     const notSynced = notSyncedItems(store.index.manifest, this.status!.excludedSpaces, scan.links)
-    const counts = countEntries(store.entries(), runner.remainder, book.openNeedingAttention(), plan.heldDeletes, notSynced.count)
+    const counts = countEntries(
+      store.entries(), runner.remainder, book.openNeedingAttention(), plan.heldDeletes, notSynced.count,
+    )
     this.status = {
       ...this.status!,
       heldDeletes: plan.heldDeletes,

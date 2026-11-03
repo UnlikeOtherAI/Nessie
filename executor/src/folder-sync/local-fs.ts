@@ -309,7 +309,9 @@ export const trashItem = async (
 }
 
 /** Keep bytes that are about to be replaced (a pre-merge text, R3) in the trash. */
-export const keepCopyInTrash = async (trashDir: string, relPath: string, bytes: Uint8Array, now: number): Promise<string> => {
+export const keepCopyInTrash = async (
+  trashDir: string, relPath: string, bytes: Uint8Array, now: number,
+): Promise<string> => {
   let target = confinedPath(join(trashDir, dayStamp(now)), relPath)
   for (let n = 2; await lstatOrNull(target) !== null; n += 1) {
     target = confinedPath(join(trashDir, dayStamp(now)), `${relPath} (${n})`)

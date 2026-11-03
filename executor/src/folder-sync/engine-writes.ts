@@ -171,11 +171,13 @@ export const recordOnDisk = async (
   const found = await lstatOrNull(absolute)
   const localHash = found?.type === 'file' ? (state === 'synced' ? base.contentHash : await hashFile(absolute)) : null
   const previous = ctx.store.entry(page.id)
-  const entry = { ...entryFor(page, relPath, base, found ? localOf(found, localHash, ctx.now()) : null, previous), state }
+  const local = found ? localOf(found, localHash, ctx.now()) : null
+  const entry = { ...entryFor(page, relPath, base, local, previous), state }
   await ctx.store.put(entry)
   if (found) ctx.scanner.written(relPath, found, localHash)
   if (state === 'synced' && base.contentHash !== null && keepsBaseText(page) && found?.type === 'file') {
-    await ctx.store.setBase(page.id, { bytes: new Uint8Array(await readFile(fsPath(absolute))), contentHash: base.contentHash })
+    const bytes = new Uint8Array(await readFile(fsPath(absolute)))
+    await ctx.store.setBase(page.id, { bytes, contentHash: base.contentHash })
   } else if (state === 'synced') {
     await ctx.store.setBase(page.id, null)
   }
@@ -200,8 +202,12 @@ export const runDownload = async (
       hash: action.contentHash, relPath: action.relPath,
     }),
   })
-  const revision = page.head?.versionId === action.versionId ? page.revision : ctx.store.entry(page.id)?.base.revision ?? 0
-  await recordOnDisk(ctx, page, action.relPath, { versionId: action.versionId, revision, contentHash: action.contentHash })
+  const revision = page.head?.versionId === action.versionId
+    ? page.revision
+    : ctx.store.entry(page.id)?.base.revision ?? 0
+  await recordOnDisk(ctx, page, action.relPath, {
+    versionId: action.versionId, revision, contentHash: action.contentHash,
+  })
 }
 
 /**
@@ -355,7 +361,8 @@ export const runMerge = async (
   const remote = new Uint8Array(await readFile(fsPath(part)))
   const result = mergeText(base, local, remote)
   if (result.type !== 'merged') return false
-  await recordTrashed(ctx.paths, action.relPath, await keepCopyInTrash(ctx.paths.trash, action.relPath, local, ctx.now()),
+  const kept = await keepCopyInTrash(ctx.paths.trash, action.relPath, local, ctx.now())
+  await recordTrashed(ctx.paths, action.relPath, kept,
     ctx.now(), ctx.security)
   const staged = join(ctx.paths.pending, `${page.id}.merged`)
   await rm(fsPath(staged), { force: true })

@@ -62,7 +62,8 @@ export const recordFailure = async (
   const setError = async (detailCode: NonNullable<SyncEntry['detail']>['code'], message: string, retryAt: number) => {
     if (entry) await ctx.store.put({ ...entry, state: 'error', detail: { code: detailCode, message, retryAt } })
   }
-  if (error instanceof FolderSyncLocalDriftError || error instanceof TornReadError || error instanceof DownloadCorruptError) {
+  const replans = [FolderSyncLocalDriftError, TornReadError, DownloadCorruptError]
+  if (replans.some((kind) => error instanceof kind)) {
     return 'replan'
   }
   const details = conflictDetails(error)
@@ -76,7 +77,8 @@ export const recordFailure = async (
     const ledger = busy.get(key) ?? { since: now, attempts: 0 }
     ledger.attempts += 1
     busy.set(key, ledger)
-    const wait = Math.min(FOLDER_SYNC_TIMING.backoffMaxMs, FOLDER_SYNC_TIMING.backoffInitialMs * 2 ** (ledger.attempts - 1))
+    const { backoffInitialMs, backoffMaxMs } = FOLDER_SYNC_TIMING
+    const wait = Math.min(backoffMaxMs, backoffInitialMs * 2 ** (ledger.attempts - 1))
     const long = now - ledger.since >= FOLDER_SYNC_TIMING.waitingReportedAfterMs
     if (entry) {
       await ctx.store.put({
