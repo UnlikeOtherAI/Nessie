@@ -125,7 +125,8 @@ fn sync_cli(
     crate::user_runtime::run(&arguments, input)
 }
 
-fn sync_status(executor_id: &str) -> Result<serde_json::Value, String> {
+/// `FolderSyncConsoleState` for one team: what the Sync tab draws and the tray's Sync line reads.
+pub(crate) fn sync_status(executor_id: &str) -> Result<serde_json::Value, String> {
     sync_cli(executor_id, &["status", "--json"], None)
 }
 
