@@ -193,5 +193,10 @@
     "seed": 2416,
     "steps": 12,
     "found": "renamed on both sides to one name in another case; the folder kept the local spelling"
+  },
+  {
+    "seed": 2566,
+    "steps": 12,
+    "found": "an edited file carried by its folder's rename was archived and created again; two entries then swapped one file forever"
   }
 ]

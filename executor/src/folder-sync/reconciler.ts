@@ -84,14 +84,26 @@ const classifyAll = (ctx: ReconcileContext): EntryPlanState[] => {
   const heldByOther = (entry: SyncEntry, item: LocalScanItem) => item.fileId !== null
     && item.fileId !== entry.local?.fileId
     && (atPath.get(entry.relPath) ?? []).some((other) => other !== entry && other.local?.fileId === item.fileId)
-  const states = input.entries.map((entry): EntryPlanState => {
-    const L: LocalState | null = classifyLocal(entry, local, input.now, isUntracked, heldByOther)
+  // Folders before what they hold: an item whose folder moved is looked for where the folder took it.
+  const folderMoves: Array<{ from: string; to: string }> = []
+  const carriedTo = (relPath: string): string | null => {
+    const move = folderMoves.filter(({ from }) => relPath !== from && isWithin(relPath, from))
+      .sort((a, b) => b.from.length - a.from.length)[0]
+    return move ? `${move.to}${relPath.slice(move.from.length)}` : null
+  }
+  const byDepth = [...input.entries].sort((a, b) => depthOf(a.relPath) - depthOf(b.relPath))
+  const classified = new Map(byDepth.map((entry): [string, EntryPlanState] => {
+    const L: LocalState | null = classifyLocal(entry, local, input.now, isUntracked, heldByOther, carriedTo(entry.relPath))
     // First claim wins: a second entry with the same file id is a delete.
-    if (L?.change === 'moved' && L.item) movedTo.add(L.item.relPath)
+    if (L?.change === 'moved' && L.item) {
+      movedTo.add(L.item.relPath)
+      if (entry.kind === 'folder') folderMoves.push({ from: entry.relPath, to: L.item.relPath })
+    }
     const page = ctx.pages.get(entry.pageId) ?? null
     const mapped = page ? ctx.mapping.paths.get(page.id) ?? null : null
-    return { entry, L, R: classifyRemote(entry, page, mapped, input.remote), mapped }
-  })
+    return [entry.pageId, { entry, L, R: classifyRemote(entry, page, mapped, input.remote), mapped }]
+  }))
+  const states = input.entries.map((entry) => classified.get(entry.pageId)!)
   for (const item of input.local.items) {
     if (isUntracked(item) && (item.type === 'link' || !isIgnoredPath(item.relPath))) {
       ctx.untracked.set(item.relPath, { item, consumed: false })
