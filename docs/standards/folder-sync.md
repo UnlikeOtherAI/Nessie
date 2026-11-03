@@ -428,7 +428,11 @@ its expected hash, then the target is `lstat`-ed and re-hashed immediately
 before the rename (it must still equal what the plan saw, or be absent); an
 `install` record `{ pageId, versionId, hash, relPath }` is flushed to
 `journal.ndjson`; the `.part` is renamed into place (on Windows the old target
-is renamed aside first and put back on failure); the entry is marked. A
+is renamed aside first and put back on failure); the entry is marked. The
+mark hashes the file as it then is, never the hash just installed: a save
+that landed after the rename stays a local change and uploads, and the merge
+base is the verified version's bytes, not the file's (the same holds after a
+write's answer). A
 mismatch leaves the `.part` and replans (C1). On restart, install records
 whose bookkeeping never came are settled by hash, then every action left
 pending is replayed with its original operation key, each re-checking what it
