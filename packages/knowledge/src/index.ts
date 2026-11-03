@@ -186,6 +186,7 @@ export type { ChunkKnowledgePageBodyOptions, KnowledgePageChunkDraft } from './c
 export { replaceKnowledgePageVersionChunks } from './native-chunks.js'
 export { knowledgeEmbeddingJobKey } from './embedding-job.js'
 export type { ChunkablePage } from './native-chunks.js'
+export * from './sync-projection/index.js'
 export {
   isMarkdownAttachment,
   isMarkdownFilename,
