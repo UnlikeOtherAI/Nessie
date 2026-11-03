@@ -5,6 +5,7 @@ import {
   headingIndexAtLine,
   sectionAnchorAt,
 } from '../../../../lib/collaboration-presence/document-anchor'
+import { usePanePresent } from '../../../shared/presence/usePanePresent'
 import { findScrollParent, headingIndexBefore, readHeadings } from './document-headings'
 
 /**
@@ -32,9 +33,11 @@ export const useDocumentAnchor = ({ container, mode }: DocumentAnchorInput):
   const [anchor, setAnchor] = useState<CollabLocation['anchor'] | null>(null)
   const [idle, setIdle] = useState(false)
   const anchorKey = useRef<string>('')
+  // A detached copy or a covered layer is not where the person is.
+  const present = usePanePresent(container)
 
   useEffect(() => {
-    if (!container) return undefined
+    if (!container || !present) return undefined
     const scroller = findScrollParent(container)
     const viewportLine = (): number => {
       const bodyTop = container.getBoundingClientRect().top
@@ -78,7 +81,7 @@ export const useDocumentAnchor = ({ container, mode }: DocumentAnchorInput):
       doc.removeEventListener('selectionchange', schedule)
       mutations.disconnect()
     }
-  }, [container, mode])
+  }, [container, mode, present])
 
   useEffect(() => {
     if (!container || typeof document === 'undefined') return undefined
@@ -98,6 +101,6 @@ export const useDocumentAnchor = ({ container, mode }: DocumentAnchorInput):
     }
   }, [container])
 
-  if (!container) return null
+  if (!container || !present) return null
   return { mode: idle ? 'idle' : mode, anchor }
 }

@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { CollabLocation } from '@nessie/schemas'
 
 import { PresenceStrip, hasPresenceToShow } from '../src/components/shared/presence/PresenceStrip'
-import type { Participant } from '../src/hooks/useCollaborationPresence'
+import type { Participant } from '../src/components/shared/presence/useCollaborationPresence'
 import { AuthSessionContext } from '../src/providers/auth-session-context'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React

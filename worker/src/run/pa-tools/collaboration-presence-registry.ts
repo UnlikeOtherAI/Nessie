@@ -11,7 +11,13 @@ import { publishCollabPresenceLeave, type KnowledgePresenceDeps } from '@nessie/
  *
  * docs/standards/collaboration-presence.md
  */
-export type AgentPresenceEntry = { organizationId: string; resourceId: string; clientId: string }
+export type AgentPresenceEntry = {
+  organizationId: string
+  resourceId: string
+  clientId: string
+  /** `agent:<id>`: whose client the leave removes. */
+  participantKey: string
+}
 
 export type AgentPresenceRegistry = {
   remember: (entry: AgentPresenceEntry) => void

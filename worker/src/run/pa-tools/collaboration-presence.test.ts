@@ -161,7 +161,11 @@ describe('the run presence registry', () => {
     const leaves = sent.filter((entry) => entry.event === 'collab.presence.leave')
       .map((entry) => entry.data as CollabPresenceLeave)
     assert.deepEqual(leaves.map((leave) => leave.resourceId).sort(), [OTHER_PAGE, PAGE].sort())
-    for (const leave of leaves) assert.equal(leave.clientId, agentPresenceClientId(RUN))
+    for (const leave of leaves) {
+      assert.equal(leave.clientId, agentPresenceClientId(RUN))
+      // Stamped with the agent, so receivers drop only this run's own client.
+      assert.equal(leave.participantKey, `agent:${AGENT}`)
+    }
   })
 
   it('forgets a page the tool already left', async () => {
@@ -178,7 +182,7 @@ describe('the run presence registry', () => {
       prisma: {} as never,
       publish: async () => { throw new Error('down') },
     })
-    registry.remember({ organizationId: ORG, resourceId: PAGE, clientId: 'run:x' })
+    registry.remember({ organizationId: ORG, resourceId: PAGE, clientId: 'run:x', participantKey: 'agent:x' })
     await registry.leaveAll()
   })
 })

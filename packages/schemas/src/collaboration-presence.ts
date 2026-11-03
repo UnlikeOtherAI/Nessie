@@ -22,8 +22,13 @@ export const COLLAB_PRESENCE_LIMITS = {
   reannounceJitterMs: 500,
   /** Client: no input in a visible tab → mode 'idle'. */
   idleAfterMs: 60_000,
-  /** Collector: request + jitter + one hop of slack. */
-  snapshotWindowMs: 700,
+  /**
+   * Collector: the request's hop to every pane, up to `reannounceJitterMs` of
+   * spread, and each answer's POST, authorisation and NOTIFY back. 700 ms left
+   * 200 ms for all but the jitter, and a real two-person journey lost one of
+   * the two people from the agent's answer on two runs out of three.
+   */
+  snapshotWindowMs: 2_000,
   /** Per (participantKey, clientId), per replica. Over-budget frames are dropped. */
   maxFramesPerSecond: 10,
   maxClientIdChars: 64,
@@ -152,9 +157,15 @@ export const CollabPresenceEventSchema = CollabPresenceFrameSchema.extend({
 })
 export type CollabPresenceEvent = z.infer<typeof CollabPresenceEventSchema>
 
+/**
+ * Server → clients. `participantKey` is stamped by the server from whoever
+ * left, never taken from the request: every reader sees every client id on the
+ * lane, so a leave is honoured only for that participant's own client.
+ */
 export const CollabPresenceLeaveSchema = z.object({
   resourceId: z.string().uuid(),
   clientId: z.string().min(1).max(COLLAB_PRESENCE_LIMITS.maxClientIdChars),
+  participantKey: z.string().min(1).max(80),
 })
 export type CollabPresenceLeave = z.infer<typeof CollabPresenceLeaveSchema>
 

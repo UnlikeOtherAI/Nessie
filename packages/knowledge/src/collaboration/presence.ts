@@ -173,14 +173,19 @@ export const publishCollabPresence = async (
   return { published: true, event }
 }
 
+/**
+ * `participantKey` is the authenticated leaver's, from the caller's own actor —
+ * never from the request. Receivers drop only that participant's client, so
+ * a reader who saw somebody's client id on the lane cannot take them off it.
+ */
 export const publishCollabPresenceLeave = async (
   deps: KnowledgePresenceDeps,
-  input: { organizationId: string; resourceId: string; clientId: string },
+  input: { organizationId: string; resourceId: string; clientId: string; participantKey: string },
 ): Promise<void> => {
   await deps.publish?.('collab.presence.leave', {
     pageId: input.resourceId,
     organizationId: input.organizationId,
-    data: { resourceId: input.resourceId, clientId: input.clientId },
+    data: { resourceId: input.resourceId, clientId: input.clientId, participantKey: input.participantKey },
   })
 }
 

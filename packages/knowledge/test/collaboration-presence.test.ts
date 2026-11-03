@@ -24,6 +24,7 @@ const ORG = '00000000-0000-4000-8000-000000000001'
 const PAGE = '11111111-1111-4111-8111-111111111111'
 const OTHER_PAGE = '55555555-5555-4555-8555-555555555555'
 const USER = '22222222-2222-4222-8222-222222222222'
+const OTHER_USER = '66666666-6666-4666-8666-666666666666'
 
 const participant: CollabParticipant = { type: 'user', id: USER, displayName: 'Dana Rivera', color: '#2563eb' }
 
@@ -170,10 +171,12 @@ describe('the collaboration presence door', () => {
 
   it('publishes leave and request with the resource and the asking client', async () => {
     const deps = recorder()
-    await publishCollabPresenceLeave(deps, { organizationId: ORG, resourceId: PAGE, clientId: 'tab-1' })
+    await publishCollabPresenceLeave(deps, {
+      organizationId: ORG, resourceId: PAGE, clientId: 'tab-1', participantKey: `user:${USER}`,
+    })
     await requestCollabPresence(deps, { organizationId: ORG, resourceId: PAGE, fromClientId: 'tab-2' })
     assert.deepEqual(deps.published.map(({ event, data }) => ({ event, data })), [
-      { event: 'collab.presence.leave', data: { resourceId: PAGE, clientId: 'tab-1' } },
+      { event: 'collab.presence.leave', data: { resourceId: PAGE, clientId: 'tab-1', participantKey: `user:${USER}` } },
       { event: 'collab.presence.request', data: { resourceId: PAGE, fromClientId: 'tab-2' } },
     ])
   })
@@ -261,9 +264,21 @@ describe('the presence collector', () => {
   it('removes a client that leaves inside the window', async () => {
     const driver = lane((emit) => {
       emit(presenceEvent('tab-a', '2026-11-03T10:00:00.100Z'))
-      emit({ event: 'collab.presence.leave', data: { resourceId: PAGE, clientId: 'tab-a' } })
+      emit({ event: 'collab.presence.leave', data: { resourceId: PAGE, clientId: 'tab-a', participantKey: `user:${USER}` } })
     })
     assert.deepEqual((await collect(driver)).participants, [])
+  })
+
+  it('never lets somebody else replace or remove a client under its id', async () => {
+    const intruder: CollabParticipant = { type: 'user', id: OTHER_USER, displayName: 'Mira Patel', color: '#16a34a' }
+    const driver = lane((emit) => {
+      emit(presenceEvent('tab-a', '2026-11-03T10:00:00.100Z'))
+      emit({ event: 'collab.presence.leave', data: { resourceId: PAGE, clientId: 'tab-a', participantKey: `user:${OTHER_USER}` } })
+      const forged = presenceEvent('tab-a', '2026-11-03T10:00:00.200Z')
+      emit({ ...forged, data: { ...(forged.data as object), participant: intruder } })
+    })
+    const who = (await collect(driver)).participants.map((event) => [event.clientId, event.participant.id])
+    assert.deepEqual(who, [['tab-a', OTHER_USER], ['tab-a', USER]])
   })
 
   it('caps the answer at the snapshot limit', async () => {

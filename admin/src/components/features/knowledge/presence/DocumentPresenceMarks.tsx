@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { CollabLocation } from '@nessie/schemas'
 import { headingIndexFor, sectionBounds } from '../../../../lib/collaboration-presence/document-anchor'
 import { locationText } from '../../../../lib/collaboration-presence/location-text'
-import type { CollaborationPresence, Participant } from '../../../../hooks/useCollaborationPresence'
+import type { CollaborationPresence, Participant } from '../../../shared/presence/useCollaborationPresence'
 import { readHeadings } from './document-headings'
 import './presence-marks.css'
 

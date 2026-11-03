@@ -10,7 +10,7 @@ import {
   requestCollabPresence,
   type KnowledgePresenceService,
 } from '@nessie/knowledge'
-import type { CollabPresenceSnapshot } from '@nessie/schemas'
+import { participantKey, type CollabPresenceSnapshot } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -79,7 +79,7 @@ export const createKnowledgePresenceRouteContext = (
  */
 export const publishLeaveOnClose = async (
   presence: KnowledgePresenceService,
-  input: { organizationId: string; resourceId: string; clientId: string },
+  input: { organizationId: string; resourceId: string; clientId: string; participantKey: string },
 ): Promise<void> => {
   try {
     await publishCollabPresenceLeave(presence, input)
@@ -131,10 +131,13 @@ export const registerKnowledgePresenceRoutes = (
     const { clientId } = request.query as { clientId?: string }
     if (!clientId) return sendApiError(reply, 400, 'CLIENT_ID_REQUIRED', 'A clientId is required')
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
+    // Whose leave it is comes from the session, so it can only ever take the
+    // caller's own client off the page — the id alone is on everybody's lane.
     await publishCollabPresenceLeave(presence, {
       organizationId: actorContext.tenant.organizationId,
       resourceId: pageId,
       clientId,
+      participantKey: participantKey(await collabParticipantFor(deps, actorContext)),
     })
     return createApiResponse({ left: true })
   })

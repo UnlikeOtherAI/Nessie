@@ -72,10 +72,10 @@ export const LiveSpreadsheetPane = ({ canWrite, hideNavigation, onBack, page, sc
   // they can otherwise edit. The prop stands in only until the answer lands.
   const bootstrap = useSpreadsheetBootstrap(page.id).data
   const mayWrite = bootstrap ? bootstrap.viewer.canWrite : canWrite
-  const live = useSpreadsheetLive({ canWrite: mayWrite, pageId: page.id })
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  const live = useSpreadsheetLive({ canWrite: mayWrite, element: host, pageId: page.id })
   const rootRef = useRef<HTMLDivElement>(null)
   const [session, setSession] = useState<WorkbookSession | null>(null)
-  const [host, setHost] = useState<HTMLElement | null>(null)
   const [container, setContainer] = useState<HTMLElement | null>(null)
   const [sheet, setSheet] = useState(0)
   const layer = useOverlayLayer(host)

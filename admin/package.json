@@ -54,6 +54,7 @@
     "test:collab-presence": "node scripts/run-tests.mjs unit test/collab-presence-store.test.ts test/collab-location-text.test.ts test/document-anchor.test.ts",
     "test:ui:collab-presence": "node scripts/run-tests.mjs ui test/presence-strip.test.tsx",
     "test:e2e:collab-presence": "node e2e/collab-presence/run.mjs",
+    "test:e2e:collab-presence-journey": "node e2e/collab-presence/journey.mjs",
     "test:documents-draft-identity": "node --test --experimental-test-isolation=none --import tsx --test-name-pattern=\"^the knowledge page editor keeps its draft through useDraft, keyed by its entity$\" test/draft-surfaces.test.ts",
     "test:documents-recovery": "node scripts/run-tests.mjs unit test/recover-page-creation.test.ts test/page-creation-recovery-state.test.ts test/recoverable-page-save.test.ts test/knowledge-page-editor.test.ts test/knowledge-local-back.test.ts test/realtime-gap-bootstrap.test.ts",
     "test:ui:documents-recovery": "node scripts/run-tests.mjs ui test/use-draft.test.ts test/content-mutation-identity.test.ts test/documents-publication-consumer.test.tsx",
