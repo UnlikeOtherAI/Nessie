@@ -31,6 +31,10 @@
     "./telephone-call-admission": {
       "types": "./src/telephone-call-admission.ts",
       "default": "./dist/telephone-call-admission.js"
+    },
+    "./uoa-billing": {
+      "types": "./src/uoa-billing/index.ts",
+      "default": "./dist/uoa-billing/index.js"
     }
   },
   "scripts": {
