@@ -1,15 +1,18 @@
 // The local console is the same document on macOS and Windows. Only this
 // process-local transport differs. Neither host permits remote navigation.
+// A host event hands its handler the event's payload — a Tauri event's
+// `payload`, a macOS CustomEvent's `detail` — or null when it carries none.
 window.executorNative = window.__TAURI__ ? {
   platform: 'windows',
   invoke: (command, args) => window.__TAURI__.core.invoke(command === 'executor_describe' ? 'executor_console_describe' : command, args),
-  listen: (event, handler) => window.__TAURI__.event.listen(event, handler),
+  listen: (event, handler) => window.__TAURI__.event.listen(event, (message) => handler(message?.payload ?? null)),
 } : {
   platform: 'macos',
   invoke: (command, args = {}) => window.webkit.messageHandlers.executor.postMessage({ command, args }),
   listen: (event, handler) => {
-    window.addEventListener(event, handler)
-    return Promise.resolve(() => window.removeEventListener(event, handler))
+    const receive = (message) => handler(message.detail ?? null)
+    window.addEventListener(event, receive)
+    return Promise.resolve(() => window.removeEventListener(event, receive))
   },
 }
 

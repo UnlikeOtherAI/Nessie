@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { OsGlyph } from './computer-glyphs'
@@ -44,6 +45,11 @@ export const ComputersTable = ({
               <span className="flex items-center gap-2">
                 <span className="truncate font-medium text-[color:var(--tx)]">{computer.name}</span>
                 <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
+                {computer.syncing ? (
+                  <span className="shrink-0 text-[color:var(--tx3)]" data-computer-syncing>
+                    <Icon name="refresh" size="sm" title={t('table.syncing')} />
+                  </span>
+                ) : null}
               </span>
               <span className="whitespace-normal text-xs text-[color:var(--tx3)]">
                 {words.os(computer.os)}

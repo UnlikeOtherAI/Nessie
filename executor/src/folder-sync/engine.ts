@@ -20,6 +20,7 @@ import {
   loadFolderSyncConfig,
   readMarker,
   saveFolderSyncConfig,
+  switchFolderSyncOffHere,
   teamFoldersOfOtherSyncs,
   writeMarker,
   type FolderSyncConfig,
@@ -154,8 +155,12 @@ export class FolderSyncEngine {
     try {
       return await this.pass(config, options)
     } catch (error) {
-      if (error instanceof StopPassError) {
-        this.serverStatus = STOP_STATUS[error.code] ?? this.serverStatus
+      // Any call of the pass may be the one that learns Nessie stopped this
+      // computer: a pull refused as turned off is a stop, not a failure to retry.
+      const stopCode = error instanceof StopPassError ? error.code : syncErrorCode(error)
+      if (stopCode && STOP_STATUS[stopCode]) {
+        this.serverStatus = STOP_STATUS[stopCode] ?? this.serverStatus
+        if (this.serverStatus === 'disabled') await switchFolderSyncOffHere(this.options.stateDir, this.options.security)
         this.handshake = this.serverStatus === 'live' ? this.handshake : null
         return this.settle({})
       }
@@ -233,7 +238,11 @@ export class FolderSyncEngine {
     }
 
     const now = this.now()
-    const scope = options.scope ? await this.scanner.canonicalScope(teamDir, options.scope) : null
+    // While deletes are held, every pass walks the whole folder: a scoped pass
+    // (a watcher hint, journal news) sees none of them, so it dropped the held
+    // set — and any decision a person sent for it — until the next full reconcile.
+    const wanted = this.status?.heldDeletes ? null : options.scope
+    const scope = wanted ? await this.scanner.canonicalScope(teamDir, wanted) : null
     const scan = await this.scanner.scan(teamDir, store.entries(), scope, now)
     const plan = reconcile({
       now,
@@ -416,6 +425,7 @@ export class FolderSyncEngine {
     this.lastReportKey = key
     this.lastReportAt = this.now()
     this.serverStatus = answer.status
+    if (answer.status === 'disabled') await switchFolderSyncOffHere(this.options.stateDir, this.options.security)
     if (answer.status !== 'live') this.handshake = null
     let decided = false
     const held = answer.instructions.heldDeletes

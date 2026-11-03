@@ -1,6 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
 import type { PgRealtimeTransport } from '@nessie/runtime'
-import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
+import {
+  FolderSyncRealtimeUpdateSchema,
+  parseOrganizationId,
+  parseTeamId,
+  parseUserId,
+  type AuthorizedActionContext,
+} from '@nessie/schemas'
 import { canViewExecutor, resolveExecutorHumanAccess } from './executor-access.js'
 import { executorHeartbeatCutoff, expireStaleExecutorHeartbeats } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
@@ -45,6 +51,41 @@ export const publishExecutorStatus = async (
       lastSeenAt: executor.lastSeenAt?.toISOString() ?? null,
       updatedAt: executor.updatedAt.toISOString(), removed: executor.removedAt !== null,
     },
+  })
+}
+
+/**
+ * A computer's folder sync changed (docs/standards/folder-sync.md → "Person
+ * routes"): its status and open-conflict count, to its owner's sockets in the
+ * team the sync belongs to, so their Sync tab and the Documents doorway read
+ * it again without polling. Live-only, like presence: the frame names no file
+ * and no folder, and a reconnect re-reads the computer anyway. An
+ * organisation administrator who only sees the status reads it on demand.
+ */
+export const publishFolderSyncStatus = async (
+  prisma: PrismaClient,
+  transport: StatusTransport,
+  executorId: string,
+): Promise<void> => {
+  const sync = await prisma.executorFolderSync.findUnique({
+    where: { executorId },
+    select: {
+      organizationId: true, ownerUserId: true, status: true, teamId: true,
+      executor: { select: { scopeKind: true } },
+    },
+  })
+  if (!sync) return
+  const openConflicts = await prisma.executorFolderSyncConflict.count({ where: { executorId, state: 'open' } })
+  await transport.publishWs([{
+    kind: 'user', organizationId: parseOrganizationId(sync.organizationId),
+    userId: parseUserId(sync.ownerUserId), teamId: parseTeamId(sync.teamId),
+  }], {
+    event: 'executor.folder_sync',
+    data: FolderSyncRealtimeUpdateSchema.parse({
+      type: 'executor.folder_sync', executorId,
+      status: sync.executor.scopeKind === 'private' ? sync.status : 'not_private',
+      openConflicts,
+    }),
   })
 }
 

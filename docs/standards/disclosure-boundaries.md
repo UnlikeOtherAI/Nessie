@@ -968,15 +968,13 @@ Facts not restated there:
   window, at the cost of at most one extra membership query per window per
   connection.
 
+## Folder sync disk mirror
+
+Folder sync copies a person's documents onto their own computer, where no access check runs once a file lands, so the mirror holds only what that person may read now and leaves out what a disk copy would newly disclose: it runs only on a `private` computer and only for its pairing owner (a shared computer would hand one person's reach to everyone who uses it); `restricted` spaces and pages are never mirrored, being for people inside the app only; agent homes and agent-private spaces and pages are left out, being an agent's store rather than the person's; `sensitive` ones are left out when the owner chose so or the organisation or team locks `folderSync.includeSensitive` off; a page with any version whose disclosure basis the owner cannot satisfy is absent and never named, unless its released published body can be mirrored read-only; and pages reachable only through a per-page share are absent, because a share has no folder to live in. Losing access moves the mirror into the computer's owner-only sync trash on the next pull. The mirror is never an executor workspace folder, so agents cannot read documents through it around the knowledge tools and their source sink. See [the folder sync standard](folder-sync.md#what-is-mirrored).
+
 ## Agent queue history
 
-The legacy `/api/mailbox` operator read and its claim/deliver actions use the
-original thread's live conversation audience, selected team and both agents'
-current visibility before returning a body. Organisation administration does
-not grant private-conversation access. Persisted mailbox `basis` and
-`disclosureSources` are checked by the same disclosure predicate as replies;
-malformed provenance and records without an original readable thread are
-withheld. Queue delivery state is never a permission to read its contents.
+The legacy `/api/mailbox` operator read and its claim/deliver actions use the original thread's live conversation audience, selected team and both agents' current visibility before returning a body. Organisation administration does not grant private-conversation access. Persisted mailbox `basis` and `disclosureSources` are checked by the same disclosure predicate as replies; malformed provenance and records without an original readable thread are withheld. Queue delivery state is never a permission to read its contents.
 
 Agent Store memory seeds are published text filed under the installing agent,
 with no private conversation sources. A seeded experience may use its new

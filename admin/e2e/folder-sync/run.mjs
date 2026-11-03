@@ -1,0 +1,321 @@
+// The folder-sync journey in Nessie, headless, at 1280 and 390 px
+// (docs/standards/folder-sync.md → "Person routes"; T7 of
+// docs/plans/2026-11-03-nessie-folder-sync.md). Real API and admin over a
+// database of their own; the computer is a private executor row with a
+// generated machine key, which signs the daemon's handshake and reports the
+// same way Nessie Computer does — no real executor is needed.
+//
+// Per viewport: the request raises a banner on the computer's Overview and a
+// chip in Documents → Allow (after the disclosure) → live → a report brings a
+// conflict and the bell row, with no reload → Open document → Keep mine → a
+// stale choice is refused and the screen re-reads → held deletions → Put the
+// files back → Pause / Resume → Turn off. The Computers list marks a syncing
+// computer. Pictures land in .artifacts/folder-sync/ (never committed).
+//
+// Run: DATABASE_URL=<a fresh, migrated database> NESSIE_API_PORT=… NESSIE_ADMIN_PORT=…
+//   pnpm --filter @nessie/admin test:e2e:folder-sync
+// Exit: 0 passed, 1 a step failed, 2 a prerequisite is missing.
+import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+import { PrismaClient } from '@prisma/client'
+import { canonicalExecutorPayload } from '@nessie/schemas'
+
+import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, API_URL, REPO_ROOT, databaseUrl } from '../navigation/lib/config.mjs'
+import { call, seedKnowledgeNavigation, seedTeam } from '../navigation/lib/seed.mjs'
+import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
+
+const OUT = resolve(REPO_ROOT, '.artifacts', 'folder-sync')
+
+if (!databaseUrl()) {
+  console.error('folder-sync e2e: set DATABASE_URL to a fresh, migrated database of this run’s own.')
+  process.exit(2)
+}
+
+const keyPair = () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519')
+  return { privateKey, publicKey: publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64url') }
+}
+
+/**
+ * What Nessie Computer sends: a body signed under the `sync` domain. A real
+ * daemon heartbeats every 20 s and Nessie fences a computer that went quiet,
+ * so each call is preceded by the heartbeat's own effect on the row.
+ */
+const daemon = (executorId, privateKey, heartbeat) => {
+  const signed = (operation, fields) => {
+    const payload = { connectionEpoch: '1', executorId, observedAt: new Date().toISOString(), operation, ...fields }
+    const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.sync.v1', payload)),
+      privateKey).toString('base64url')
+    return { ...payload, signature }
+  }
+  const post = async (path, operation, fields) => {
+    await heartbeat()
+    const response = await fetch(`${API_URL}/api/executor-daemon/sync/${path}`, {
+      body: JSON.stringify(signed(operation, fields)), headers: { 'content-type': 'application/json' }, method: 'POST',
+    })
+    const text = await response.text()
+    if (!response.ok) throw new Error(`daemon ${path} → ${response.status} ${text.slice(0, 300)}`)
+    return JSON.parse(text).data
+  }
+  const counts = (patch = {}) => ({
+    entries: 42, pendingUploads: 0, pendingDownloads: 0, openConflicts: 0, waiting: 0, errors: 0, heldDeletes: 0,
+    notSynced: 0, ...patch,
+  })
+  return {
+    handshake: () => post('handshake', 'handshake', { requested: { rootLabel: 'Nessie', includeSensitive: true } }),
+    report: ({ counts: patch, ...fields }) => post('report', 'report', {
+      state: 'syncing', lastReconcileAt: new Date().toISOString(), heldDeletes: null, conflicts: [], resolved: [],
+      ...fields, counts: counts(patch),
+    }),
+  }
+}
+
+const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } })
+let api
+let admin
+let browser
+let failed = false
+try {
+  try {
+    api = await startApi({ reuseExisting: false })
+    admin = await startAdmin({ reuseExisting: false })
+    browser = await launchBrowser()
+  } catch (error) {
+    console.error(`folder-sync e2e: blocked — ${error instanceof Error ? error.message : String(error)}`)
+    process.exitCode = 2
+    throw error
+  }
+  const seed = await seedTeam(api)
+  const me = await call('/api/auth/me', { token: seed.token })
+  const ownerId = me.user.id
+  const organizationId = me.context.organizationId
+  const teamId = me.context.teamId
+  const [myDocs] = await seedKnowledgeNavigation(seed.token, seed.project.id)
+  await mkdir(OUT, { recursive: true })
+
+  /** A private computer of the owner's, in their selected team, with its own machine key. */
+  const computer = async (label) => {
+    const id = randomUUID()
+    const keys = keyPair()
+    await prisma.executor.create({ data: {
+      id, organizationId, pairingOwnerUserId: ownerId, pairingTeamId: teamId, label, scopeKind: 'private',
+      status: 'online', lastSeenAt: new Date(), activeConnectionEpoch: 1n, machinePublicKey: keys.publicKey,
+      privateAssignments: { create: [{ principalKind: 'user', role: 'admin', userId: ownerId }] },
+    } })
+    const heartbeat = () => prisma.executor.update({
+      where: { id }, data: { lastSeenAt: new Date(), status: 'online', statusDetail: null },
+    })
+    return { id, label, machine: daemon(id, keys.privateKey, heartbeat) }
+  }
+
+  for (const viewport of ['desktop', 'phone']) {
+    // The page body scrolls inside its own container, so a full-page picture
+    // is taken by growing the viewport to that container's height first.
+    const shot = async (page, name) => {
+      const size = page.viewportSize()
+      const extra = await page.evaluate(() => {
+        const body = document.querySelector('.admin-page-body')
+        return body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0
+      })
+      if (size && extra > 0) await page.setViewportSize({ width: size.width, height: size.height + extra })
+      await page.screenshot({ path: resolve(OUT, `${viewport}-${name}.png`) })
+      if (size && extra > 0) await page.setViewportSize(size)
+    }
+    const pc = await computer(viewport === 'desktop' ? 'Studio PC' : 'Ondrej’s Laptop with a long name')
+    await pc.machine.handshake()
+    const context = await openViewportContext(browser, { name: viewport, token: seed.token })
+    const { errors, page } = await context.newPage()
+    const pill = page.getByTestId('folder-sync-state')
+    // Every refused API call is named, so a stray failure is never just a toast in a picture.
+    const refused = []
+    page.on('response', (response) => {
+      if (response.url().includes('/api/') && response.status() >= 400) {
+        refused.push(`${response.request().method()} ${new URL(response.url()).pathname} ${response.status()}`)
+      }
+    })
+    const syncRow = () => prisma.executorFolderSync.findUniqueOrThrow({ where: { executorId: pc.id } })
+    try {
+      // 1. The request leads the computer's Overview.
+      await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}`)
+      const banner = page.locator('[data-folder-sync-request]')
+      await banner.waitFor()
+      await shot(page, '01-overview-request')
+
+      // 2. Documents points at it too (the strip shows on a wide screen only).
+      if (viewport === 'desktop') {
+        await page.goto(`${ADMIN_URL}/knowledge-base`)
+        const chip = page.locator('[data-folder-sync-chip]')
+        await chip.waitFor()
+        assert.match(await chip.innerText(), /Studio PC/)
+        await shot(page, '02-documents-chip-request')
+        await chip.click()
+        await page.waitForURL(/\/admin\/computers\/.+\?tab=sync/)
+        await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}`)
+        await banner.waitFor()
+      }
+
+      // 3. Allow, after the disclosure.
+      await banner.getByRole('button', { name: 'Review and allow' }).click()
+      await page.waitForURL(/tab=sync/)
+      const allow = page.locator('[data-folder-sync-allow]')
+      await allow.waitFor()
+      assert.match(await allow.innerText(), /unencrypted/)
+      await shot(page, '03-sync-request')
+      await page.getByRole('button', { name: 'Allow sync on this computer' }).click()
+      await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Starting')
+      assert.equal((await syncRow()).status, 'live')
+      await shot(page, '04-allowed')
+
+      // 4. A report arrives: the tab redraws from the owner's socket, no reload.
+      const firstConflict = randomUUID()
+      const occurredAt = new Date(Date.now() - 5 * 60_000).toISOString()
+      await pc.machine.report({
+        state: 'needs_attention', counts: { pendingUploads: 1, pendingDownloads: 2, openConflicts: 2, notSynced: 3 },
+        conflicts: [
+          { clientConflictId: firstConflict, kind: 'conflicted_copy', reason: 'edited_on_both_sides',
+            relPath: 'UnlikeOtherAI/My Documents/Quarterly plan for the board meeting.md', pageId: myDocs.page.id,
+            copy: { relPath: 'UnlikeOtherAI/My Documents/Quarterly plan (conflicted copy).md', pageId: null },
+            occurredAt, headVersionId: null },
+          { clientConflictId: randomUUID(), kind: 'quarantined', reason: 'read_only_spreadsheet',
+            relPath: 'UnlikeOtherAI/Specs/Budget.xlsx', pageId: null,
+            copy: { relPath: 'UnlikeOtherAI/Specs/Budget (your edit – not synced).xlsx', pageId: null },
+            occurredAt, headVersionId: null },
+        ],
+      })
+      await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Needs you',
+        undefined, { timeout: 30_000 })
+      assert.equal(await page.locator('[data-sync-conflict-path]').count(), 2)
+      await shot(page, '05-live-conflicts')
+
+      // 5. The bell names neither the computer nor the file and opens the Sync tab.
+      // A local-mode stack cannot admit an alert reader (`/api/alerts` answers
+      // 503 UOA_AUTHORIZATION_UNAVAILABLE for every kind); the step says so and
+      // the bell is covered by api/test/executor-folder-sync-alerts-db.test.ts.
+      const bell = await fetch(`${API_URL}/api/alerts/summary`, { headers: { authorization: `Bearer ${seed.token}` } })
+      if (viewport === 'desktop' && !bell.ok) {
+        console.log(`folder-sync e2e: bell step skipped — /api/alerts answers ${bell.status} on this stack`)
+      } else if (viewport === 'desktop') {
+        await page.goto(`${ADMIN_URL}/alerts`)
+        const row = page.getByText('A synced file changed in two places and needs your decision.').first()
+        await row.waitFor()
+        await shot(page, '06-alerts')
+        await row.click()
+        await page.waitForURL(new RegExp(`/admin/computers/${pc.id}\\?tab=sync`))
+        await page.locator('[data-sync-conflict-path]').first().waitFor()
+      }
+
+      // 6. Open document goes to the page in Documents.
+      await page.getByRole('button', { name: 'Open document' }).first().click()
+      await page.waitForURL(new RegExp(`pageId=${myDocs.page.id}`))
+      await page.goBack()
+      await page.locator('[data-sync-conflict-path]').first().waitFor()
+
+      // 7. Keep mine marks the row as being applied on the computer.
+      const first = page.locator('li', { has: page.getByText('Quarterly plan for the board meeting.md') })
+      await first.getByRole('button', { name: 'Keep mine' }).click()
+      await first.getByRole('status').waitFor()
+      const kept = await prisma.executorFolderSyncConflict.findFirstOrThrow({
+        where: { executorId: pc.id, clientConflictId: firstConflict },
+      })
+      assert.equal(kept.state, 'resolving')
+      assert.equal(kept.resolution, 'keep_mine')
+      await shot(page, '07-resolving')
+
+      // 8. A choice against a row that moved on is refused; the screen says so and re-reads.
+      const second = page.locator('li', { has: page.getByText('Budget.xlsx') })
+      await prisma.executorFolderSyncConflict.updateMany({
+        where: { executorId: pc.id, reason: 'read_only_spreadsheet' }, data: { occurredAt: new Date() },
+      })
+      await second.getByRole('button', { name: 'Dismiss' }).click()
+      await page.getByText('This changed while you were looking.', { exact: false }).waitFor()
+      // Said once: the app-wide error toast stays quiet about a refusal the page shows.
+      await page.waitForTimeout(500)
+      assert.equal(await page.getByText('Something went wrong', { exact: false }).count(), 0)
+      await shot(page, '08-stale-choice')
+      await second.getByRole('button', { name: 'Dismiss' }).click()
+      await second.waitFor({ state: 'detached' })
+
+      // 9. Held deletions: put the files back.
+      const batchId = randomUUID()
+      await pc.machine.report({
+        state: 'needs_attention', counts: { heldDeletes: 14 },
+        heldDeletes: { batchId, count: 14, reason: 'mass_delete', sample: [
+          'UnlikeOtherAI/Specs/Roadmap.md', 'UnlikeOtherAI/Specs/Launch checklist.md', 'UnlikeOtherAI/Specs/Pricing.md',
+        ] },
+      })
+      await page.getByRole('button', { name: 'Put the files back' }).waitFor({ timeout: 30_000 })
+      await shot(page, '09-held-deletes')
+      await page.getByRole('button', { name: 'Put the files back' }).click()
+      for (let attempt = 0; attempt < 30 && (await syncRow()).heldDeletesDecision !== 'restore'; attempt += 1) {
+        await page.waitForTimeout(250)
+      }
+      assert.equal((await syncRow()).heldDeletesDecision, 'restore')
+
+      // 10. A settled report reads Up to date; the Computers list marks it.
+      await pc.machine.report({ state: 'up_to_date', counts: {} })
+      await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Up to date',
+        undefined, { timeout: 30_000 })
+      await shot(page, '10-up-to-date')
+      if (viewport === 'desktop') {
+        await page.goto(`${ADMIN_URL}/admin/computers`)
+        await page.locator('[data-computer-syncing]').first().waitFor()
+        await shot(page, '11-computers-list')
+        // The admin follows the person's own theme, not the OS: switch it for one picture.
+        const theme = me.preferences?.theme ?? 'system'
+        await call('/api/auth/me/preferences', { body: { theme: 'midnight' }, method: 'PATCH', token: seed.token })
+        await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}?tab=sync`)
+        await pill.waitFor()
+        await shot(page, '12-up-to-date-dark')
+        await call('/api/auth/me/preferences', { body: { theme }, method: 'PATCH', token: seed.token })
+        await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}?tab=sync`)
+        await pill.waitFor()
+      }
+
+      // 11. Pause, resume, turn off.
+      await page.getByRole('button', { name: 'Pause' }).click()
+      await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Paused')
+      await shot(page, '13-paused')
+      await page.getByRole('button', { name: 'Resume' }).click()
+      await page.getByRole('button', { name: 'Pause' }).waitFor()
+      await page.getByRole('button', { name: 'Turn off', exact: true }).click()
+      await page.getByTestId('confirm-dialog-confirm').waitFor()
+      await shot(page, '14-turn-off-confirm')
+      await page.getByTestId('confirm-dialog-confirm').click()
+      await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Off')
+      assert.equal((await syncRow()).status, 'disabled')
+      await shot(page, '15-off')
+      assert.deepEqual(errors, [])
+      assert.equal(await page.getByText('Something went wrong', { exact: false }).count(), 0)
+      // No change the journey made was refused except the stale choice it
+      // provokes (step 8). Reads are left out: a local stack refuses some
+      // background reads of its own (alerts and billing 503, missing avatars 404).
+      const unexpected = refused.filter((line) => !line.startsWith('GET ')
+        && !/\/conflicts\/[^/]+\/resolve 409$/.test(line))
+      assert.deepEqual(unexpected, [])
+      console.log(`folder-sync e2e: ${viewport} passed`)
+    } catch (error) {
+      failed = true
+      await shot(page, '99-failure').catch(() => undefined)
+      console.error(`folder-sync e2e: ${viewport} failed — ${error instanceof Error ? error.stack : String(error)}`)
+      console.error(`folder-sync e2e: ${viewport} refused changes — ${
+        refused.filter((line) => !line.startsWith('GET ')).join('; ') || 'none'}`)
+    } finally {
+      await context.close()
+    }
+  }
+  if (failed) process.exitCode = 1
+} catch (error) {
+  if (!process.exitCode) {
+    process.exitCode = 1
+    console.error(error)
+  }
+} finally {
+  await browser?.close()
+  await prisma.$disconnect()
+  if (admin) await stopProcess(admin)
+  if (api) await stopProcess(api)
+}
