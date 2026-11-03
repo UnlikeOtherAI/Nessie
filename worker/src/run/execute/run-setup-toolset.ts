@@ -35,6 +35,10 @@ import { resolveRunMailboxTools } from './agent-mailbox-tools.js'
 import { emailReplyWithheldTools } from './email-trigger-reply-confinement.js'
 import { EMAIL_REPLY_SCOPE_REFUSAL } from './email-trigger-reply-confinement.js'
 import { confinedRunToolsets } from './confined-run-toolsets.js'
+import {
+  clientsServiceRequestIdOf, clientsServiceWithheldToolIds, isClientsServiceRun, loadClientsServiceRun,
+  runClientsServiceForeignToolsets,
+} from './clients-service-setup.js'
 
 /**
  * Awaits every one of `reads`, then fails with the earliest-listed failure.
@@ -99,7 +103,15 @@ export const admitRunToolset = async (
   // An internal event's wake holds what its entry allows, and only an untrusted
   // one is confined (`internal-event-run-setup.ts`).
   const internalEvent = internalEventEntryOfRun(payload.actorContext)
-  const confined = confinedInternalEventRun(payload.actorContext)
+  // A customer service's run holds its service's one capability and nothing
+  // else (`clients-service-setup.ts`); a request it cannot read holds nothing.
+  const clientsServiceRequestId = clientsServiceRequestIdOf(payload.actorContext)
+  const clientsService = !isClientsServiceRun(payload.actorContext) ? undefined : clientsServiceRequestId
+    ? (await loadClientsServiceRun(deps.prisma, { requestId: clientsServiceRequestId, runId: context.run.id }))?.service
+      ?? null
+    : null
+  // It recalls nothing, as an untrusted event's wake does not.
+  const confined = confinedInternalEventRun(payload.actorContext) || clientsService !== undefined
   const [ticketWork, clientsChannels, socialReach, projectOperatorToolIds, filesystemToolsWithoutRoots] =
     await joinInOrder(
       // Bound before any tool is resolved: a standing run is offered less.
@@ -180,7 +192,9 @@ export const admitRunToolset = async (
       }),
       withheldToolIds: new Set([...(emailReplyWithheld ? ['email_trigger_reply'] : []),
         ...emailReplyWithheldTools(context.emailTriggerReply),
-        ...mailboxTools.withheldToolIds, ...resolveWithheldRunToolIds({
+        ...mailboxTools.withheldToolIds,
+        ...(clientsService !== undefined ? clientsServiceWithheldToolIds(clientsService) : []),
+        ...resolveWithheldRunToolIds({
         isHandoffTurn: input.isHandoffTurn,
         outcomeDesign: designInvocation?.kind === 'design',
         todosEnabled: (agentRecord?.todosEnabled ?? false) && todoScope !== null,
@@ -191,6 +205,7 @@ export const admitRunToolset = async (
         clientsReply,
         websiteChat,
         internalEvent,
+        clientsService: clientsService !== undefined,
         socialReach,
         newsletterAccess: newsletterRunAccess(payload.actorContext),
         filesystemToolsWithoutRoots,
@@ -228,7 +243,9 @@ export const admitRunToolset = async (
   // catalogue event; any other run is confined by its internal event, if any.
   const foreignToolsets: typeof runForeignToolsets = context.emailTriggerReply
     ? async () => confinedRunToolsets(EMAIL_REPLY_SCOPE_REFUSAL)
-    : clientsReply ? (_actorContext, build) => runClientsReplyForeignToolsets(true, build) : runForeignToolsets
+    : clientsReply ? (_actorContext, build) => runClientsReplyForeignToolsets(true, build)
+    : clientsService !== undefined ? (_actorContext, build) => runClientsServiceForeignToolsets(clientsService, build)
+    : runForeignToolsets
   const [{ mcpToolset, executorToolset }, todoFacts, outcomeJobs] = await joinInOrder(
     foreignToolsets(payload.actorContext, {
       mcp: async () => ticketWorkStanding ? withoutMcpTools() : buildRunMcpToolset(deps, context, payload, {

@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { privateTicketOwnerGrantForActor, resolvePrivateTicketWorkAuthority, exponentialBackoffMs, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { inheritRunContextFields, runContinuationContextSelect } from '@nessie/team-admin'
 import {
+  CLIENTS_SERVICE_PURPOSE,
   parseAgentId,
   parseChannelId,
   parseRunId,
@@ -37,8 +38,10 @@ export const shouldAutoContinue = (input: {
   goalBound?: boolean
   payload: RunExecuteJobPayload
 }): boolean =>
-  input.goalBound === true || (!isInteractiveRun(input.payload)
-    && input.generation <= resolveAutoContinuations())
+  // A customer service's run has a fixed bound and never continues past it.
+  input.payload.actorContext?.actionContext.purpose !== CLIENTS_SERVICE_PURPOSE
+  && (input.goalBound === true || (!isInteractiveRun(input.payload)
+    && input.generation <= resolveAutoContinuations()))
 
 // How many times a continuation tries for a busy slot before it leaves the
 // stopped work to a person's Continue press or reply, and how long it waits

@@ -5,6 +5,8 @@ import { personalSmsRunAuthorized } from '../../control/personal-sms-run-authori
 import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
 import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
+import { clientsServiceRunRefusal } from './clients-service-confinement.js'
+import type { McpToolEntry } from '../mcp-toolset.js'
 import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
 import { isPersonalGuestBookingPurpose, personalGuestBookingKind, personalGuestBookingToolAllowed }
   from '@nessie/team-admin/personal-guest'
@@ -13,6 +15,8 @@ import { isPersonalGuestBookingPurpose, personalGuestBookingKind, personalGuestB
 export const runToolConfinement = async (prisma: PrismaClient, input: {
   context: RunContext; actorContext: AuthorizedActionContext; executorToolNames?: ReadonlySet<string>
   toolName: string; args: Record<string, unknown>
+  /** The run's connector tools, so a service run's named instance tools are told apart by entry. */
+  mcpEntries?: readonly Pick<McpToolEntry, 'exposedName' | 'instanceId' | 'originalToolName'>[]
 }) => {
   const { context, actorContext, toolName, args, executorToolNames } = input
   if (!await personalSmsRunAuthorized(prisma, { actorContext, runId: context.run.id,
@@ -38,5 +42,10 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   const clients = clientsReplyRunRefusal(toolName, actorContext, context.websiteChatAnswerSpaceIds != null)
   if (clients) return { message: clients, source: 'clients_reply_gate', reason: 'clients_reply_confined' as const }
   const event = internalEventRunRefusal(toolName, actorContext)
-  return event ? { message: event, source: 'internal_event_gate', reason: 'internal_event_confined' as const } : null
+  if (event) return { message: event, source: 'internal_event_gate', reason: 'internal_event_confined' as const }
+  const service = await clientsServiceRunRefusal(prisma, { context, actorContext, toolName, args,
+    mcpTool: input.mcpEntries?.find((entry) => entry.exposedName === toolName) ?? null,
+    effectiveUserId: actorContext.actionContext.effectiveUserId ?? null })
+  return service ? { message: service, source: 'clients_service_gate', reason: 'clients_service_confined' as const }
+    : null
 }
