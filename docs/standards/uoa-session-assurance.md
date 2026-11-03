@@ -110,6 +110,17 @@ source is never reconstructed from a later login. These additive columns are
 migration prerequisites; activation also requires the corresponding delivery,
 worker and revocation paths to pass their focused gates.
 
+A computer paired before its owner proof was captured, or whose proof has
+expired or been revoked, cannot resolve its team names or serve personal plans.
+Its page shows the pairing owner, and nobody else, a Confirm notice. Confirming
+is the owner's explicit act from a live session: `POST
+/api/executors/:executorId/owner-confirmation` requires that session's own live
+custody, verifies it against UOA exactly as a pairing claim does, and requires
+the computer's pairing team to be the selected one. It then stores that
+session's proof. It never replaces a proof that is still live, so delegations
+bound to it keep their source. This is a fresh capture by the owner, not a
+reconstruction.
+
 Invitation attention rows retain stable invitation, organisation and team IDs
 only. UOA provides their current names and invitation details at read time.
 
