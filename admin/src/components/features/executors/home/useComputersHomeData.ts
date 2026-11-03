@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { ExecutorStatus, ExecutorViewerAccess } from '@nessie/schemas'
 import { useOwnComputerCount, useRunningSessionCounts } from '../../../../facades/executors/computers'
+import { useFolderSyncComputers } from '../../../../facades/executors/folder-sync'
 import {
   useExecutorList, useExecutors, useMyExecutorWorkspaceReviews, type ExecutorListRecord,
 } from '../../../../facades/executors/hooks'
@@ -33,10 +34,17 @@ export const useComputerAccessWords = () => {
   }
 }
 
-/** One executor record as a row of the Computers table. */
+/**
+ * One executor record as a row of the Computers table. A computer that keeps
+ * the reader's own documents in step carries the sync mark; only the reader's
+ * own computers are ever asked about.
+ */
 export const useComputerSummaries = () => {
   const accessOf = useComputerAccessWords()
   const running = useRunningSessionCounts()
+  const synced = useFolderSyncComputers()
+  const live = new Set(synced.data?.computers
+    .filter((entry) => entry.status === 'live').map((entry) => entry.executorId))
   return (records: ExecutorListRecord[]): ComputerSummary[] => records.map((record) => ({
     access: accessOf(record.viewerAccess),
     id: record.id,
@@ -45,6 +53,7 @@ export const useComputerSummaries = () => {
     presence: PRESENCE[record.status],
     ...(record.lastSeenAt ? { lastSeenAt: record.lastSeenAt } : {}),
     running: running.data?.get(record.id) ?? 0,
+    ...(live.has(record.id) ? { syncing: true } : {}),
   }))
 }
 

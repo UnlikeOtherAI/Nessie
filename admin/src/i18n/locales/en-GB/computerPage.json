@@ -24,7 +24,8 @@
     "agents": "Agents",
     "people": "People",
     "sessions": "Sessions",
-    "activity": "Activity"
+    "activity": "Activity",
+    "sync": "Sync"
   },
   "condition": {
     "disconnected": {
@@ -78,7 +79,9 @@
     "models": "AI that runs on this computer",
     "modelsNone": "No model is ready on it yet",
     "manageModels": "Turn them off or on",
-    "renameHint": "Press the name at the top of the page to change it."
+    "renameHint": "Press the name at the top of the page to change it.",
+    "syncRequest": "{{name}} asks to keep a copy of your documents in its {{folder}} folder.",
+    "syncReview": "Review and allow"
   },
   "agents": {
     "title": "Agents that may use it",
@@ -193,5 +196,157 @@
     "lifecycle": "That change could not be started. Try again.",
     "rename": "The computer could not be renamed. Try again.",
     "share": "Who can use it could not be changed. Try again."
+  },
+  "sync": {
+    "title": "Your documents on this computer",
+    "description": "A folder on {{name}} holds a copy of your documents in this team. A change made in Nessie or in the folder reaches the other side.",
+    "folderUnknown": "Nessie",
+    "syncingLine": "{{count}} files to bring up to date.",
+    "syncingLine_one": "One file to bring up to date.",
+    "syncingLine_other": "{{count}} files to bring up to date.",
+    "checkingLine": "Checking for changes.",
+    "state": {
+      "not_requested": {
+        "label": "Not set up",
+        "line": "Open Nessie Computer on {{name}}, choose a folder and turn on Sync documents. Its request shows up here."
+      },
+      "requested": {
+        "label": "Waiting for you",
+        "line": "Nessie Computer on {{name}} asks to keep your documents in its {{folder}} folder."
+      },
+      "starting": {
+        "label": "Starting",
+        "line": "Allowed. {{name}} has not sent its first report yet."
+      },
+      "up_to_date": {
+        "label": "Up to date",
+        "line": "The folder on {{name}} matches Nessie."
+      },
+      "syncing": {
+        "label": "Syncing"
+      },
+      "needs_attention": {
+        "label": "Needs you",
+        "line": "Some changes wait for your decision below."
+      },
+      "paused": {
+        "label": "Paused",
+        "line": "Nothing moves between Nessie and {{name}} until you resume."
+      },
+      "needs_reauthorization": {
+        "label": "Stopped",
+        "line": "Sync can no longer act for you. Allow it again to continue."
+      },
+      "error": {
+        "label": "Problem",
+        "line": "Sync stopped with a problem on {{name}}."
+      },
+      "disabled": {
+        "label": "Off",
+        "line": "Sync is off. The files already on {{name}} stay there. To start again, turn on Sync documents in Nessie Computer."
+      },
+      "root_missing": {
+        "label": "Folder missing",
+        "line": "{{name}} cannot find the {{folder}} folder. Choose it again in Nessie Computer; nothing is deleted meanwhile."
+      },
+      "disk_full": {
+        "label": "Disk full",
+        "line": "{{name}} has no room for new files. Free some space and sync carries on."
+      },
+      "offline": {
+        "label": "Offline",
+        "line": "{{name}} is not connected. Changes wait on both sides until it is."
+      }
+    },
+    "health": {
+      "needs_reauthorization": "Sync stopped because it could no longer act for you. Press Allow again.",
+      "root_missing": "{{name}} cannot find its sync folder.",
+      "disk_full": "{{name}} ran out of disk space.",
+      "engine_error": "Sync on {{name}} hit a problem. Check Nessie Computer there."
+    },
+    "allow": {
+      "disclosure": "Allowing this stores copies of your documents unencrypted on {{name}}’s disk, in the {{folder}} folder, where anyone who can use that computer account can read them.",
+      "sensitive": "Include documents marked sensitive",
+      "sensitiveHint": "Restricted documents and agents’ own spaces are never copied.",
+      "button": "Allow sync on this computer"
+    },
+    "facts": {
+      "folder": "Folder",
+      "files": "Files and folders",
+      "lastReport": "Last report",
+      "never": "Not yet",
+      "sensitive": "Sensitive documents",
+      "sensitiveIncluded": "Included",
+      "sensitiveExcluded": "Left out"
+    },
+    "notSynced": "{{count}} documents stay in Nessie only, such as restricted ones.",
+    "notSynced_one": "One document stays in Nessie only, such as a restricted one.",
+    "notSynced_other": "{{count}} documents stay in Nessie only, such as restricted ones.",
+    "controls": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "reauthorize": "Allow again",
+      "turnOff": "Turn off",
+      "decline": "Decline",
+      "turnOffTitle": "Turn off sync on {{name}}?",
+      "turnOffBody": "Nessie stops updating the folder. The files already on {{name}} stay there; nothing is deleted."
+    },
+    "ownerOnly": "Only the person who connected {{name}} sees file names and decides what syncs. You can turn sync off.",
+    "held": {
+      "title": "Deletions waiting for you",
+      "reason": {
+        "mass_delete": "{{count}} files were deleted on {{name}} at once. Nessie keeps them until you decide.",
+        "mass_delete_one": "One file was deleted on {{name}}. Nessie keeps it until you decide.",
+        "mass_delete_other": "{{count}} files were deleted on {{name}} at once. Nessie keeps them until you decide.",
+        "space_folder_missing": "A whole folder of documents is gone from {{name}}. Nessie keeps them until you decide.",
+        "team_folder_missing": "This team’s folder is gone from {{name}}. Nessie keeps every document until you decide."
+      },
+      "restore": "Put the files back",
+      "delete": "Delete in Nessie too",
+      "confirmTitle": "Delete {{count}} documents in Nessie?",
+      "confirmTitle_one": "Delete one document in Nessie?",
+      "confirmTitle_other": "Delete {{count}} documents in Nessie?",
+      "confirmBody": "They are archived in Nessie for everyone. {{name}} keeps its own copies under Deleted files in Nessie Computer for 30 days."
+    },
+    "conflicts": {
+      "title": "Needs your decision",
+      "description": "Files sync could not settle by itself. Nothing is lost: both versions are kept until you choose.",
+      "list": "Files that need a decision",
+      "none": "Nothing needs your decision.",
+      "more": "More are waiting; they appear here as you decide these.",
+      "keepMine": "Keep mine",
+      "keepMineHint": "Keep the version from {{name}}",
+      "keepNessie": "Keep Nessie’s",
+      "keepNessieHint": "Keep the version in Nessie",
+      "dismiss": "Dismiss",
+      "open": "Open document",
+      "applying": "Applying your choice on {{name}}…"
+    },
+    "reason": {
+      "edited_on_both_sides": "Changed in Nessie and on {{name}} at the same time. Both versions are kept: yours as a conflicted copy.",
+      "created_on_both_sides": "Created in both places with the same name. Both are kept: yours as a conflicted copy.",
+      "deleted_in_nessie_edit_kept": "Deleted in Nessie while you edited it on {{name}}. Your edit was kept as a new document.",
+      "deleted_here_restored": "Deleted on {{name}} while it changed in Nessie. Nessie’s version was put back.",
+      "folder_deleted_here_child_restored": "Its folder was deleted on {{name}}, but this file changed in Nessie, so both were put back.",
+      "folder_deleted_in_nessie_child_recreated": "Its folder was deleted in Nessie while you edited this file. Both were created again.",
+      "renamed_in_nessie": "Renamed or moved in Nessie while you renamed it. Nessie’s name was kept.",
+      "type_changed": "A file and a folder had the same name. The one on {{name}} was renamed.",
+      "read_only_document_formatting": "This document has formatting a file cannot hold, so it is read-only on {{name}}. Your edit is kept beside it.",
+      "read_only_spreadsheet": "Spreadsheets are read-only on {{name}}; edit them in Nessie. Your edit is kept beside it.",
+      "read_only_published": "You can read this document but not change it. Your edit is kept beside it.",
+      "read_only_no_write_access": "You cannot change this document. Your edit is kept beside it.",
+      "access_removed": "You can no longer open this document, so it was removed from {{name}}.",
+      "access_removed_edit_kept": "You lost access while editing. Your edit was not uploaded and is kept on {{name}}.",
+      "too_large": "Too large to sync. It stays on {{name}}.",
+      "storage_full": "Your organisation’s storage is full. Sync tries again later.",
+      "link_not_synced": "A shortcut or link. Links are never synced.",
+      "file_in_use": "Open in another app. It syncs once that app lets go of it.",
+      "name_not_supported": "Its name cannot be used on {{name}}."
+    },
+    "cancel": "Cancel",
+    "errors": {
+      "change": "That change could not be made. Try again.",
+      "stale": "This changed while you were looking. The screen now shows the latest; choose again."
+    }
   }
 }

@@ -3,6 +3,9 @@
 // Anything only the computer's administrators may read is `null` for everyone
 // else, so the page says who can see it instead of drawing an empty list.
 
+import type {
+  FolderSyncConflictResolution, FolderSyncConflictRow, FolderSyncStatusResponse,
+} from '@nessie/schemas'
 import type { ComputerAccess, ComputerOs, ComputerSummary } from './computers-home-model'
 
 /** A coding tool or command window open on the computer, or one that was. */
@@ -99,6 +102,27 @@ export type ComputerDetail = Omit<ComputerSummary, 'access' | 'os'> & {
   }> | null
   /** Recent work, newest first. */
   history: ComputerHistoryEntry[] | null
+  /**
+   * Its document sync as this reader is answered: the owner manages it and
+   * sees file names, an organisation administrator sees the status. Absent
+   * (or null) where sync is not this reader's to see — a shared computer, or
+   * a reader the server does not answer — and then the page has no Sync tab.
+   */
+  sync?: ComputerSync | null
+}
+
+/** A computer's document sync, exactly as the API answers it (folder-sync person routes). */
+export type ComputerSync = FolderSyncStatusResponse
+
+/** The changes the Sync tab asks for; the container does them. */
+export type ComputerSyncActions = {
+  onAllow: (includeSensitive: boolean) => void
+  onHeldDeletes: (batchId: string, decision: 'confirm' | 'restore') => void
+  onOpenDocument: (pageId: string) => void
+  onResolve: (conflict: FolderSyncConflictRow, resolution: FolderSyncConflictResolution) => void
+  onTransition: (change: 'disable' | 'pause' | 'reauthorize' | 'resume') => void
+  /** A change is on its way; the buttons wait for it. */
+  pending: boolean
 }
 
 export type ComputerSharingChange =
@@ -121,4 +145,6 @@ export type ComputerPageActions = {
   onManageModels?: () => void
   /** Present only inside Nessie Desktop, which can start and stop this computer's program. */
   onOpenDevice?: () => void
+  /** Present wherever the page shows the computer's document sync. */
+  sync?: ComputerSyncActions
 }

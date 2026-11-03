@@ -24,7 +24,8 @@
     "agents": "Agents",
     "people": "Personnes",
     "sessions": "Sessions",
-    "activity": "Activité"
+    "activity": "Activité",
+    "sync": "Synchronisation"
   },
   "condition": {
     "disconnected": {
@@ -78,7 +79,9 @@
     "models": "IA qui tourne sur cet ordinateur",
     "modelsNone": "Aucun modèle n’y est encore prêt",
     "manageModels": "Les éteindre ou les allumer",
-    "renameHint": "Appuyez sur le nom en haut de la page pour le modifier."
+    "renameHint": "Appuyez sur le nom en haut de la page pour le modifier.",
+    "syncRequest": "{{name}} demande à garder une copie de vos documents dans son dossier {{folder}}.",
+    "syncReview": "Vérifier et autoriser"
   },
   "agents": {
     "title": "Agents autorisés à l’utiliser",
@@ -193,5 +196,157 @@
     "lifecycle": "Impossible de lancer cette modification. Réessayez.",
     "rename": "Impossible de renommer l’ordinateur. Réessayez.",
     "share": "Impossible de modifier qui peut l’utiliser. Réessayez."
+  },
+  "sync": {
+    "title": "Vos documents sur cet ordinateur",
+    "description": "Un dossier sur {{name}} garde une copie de vos documents de cette équipe. Une modification faite dans Nessie ou dans le dossier arrive de l’autre côté.",
+    "folderUnknown": "Nessie",
+    "syncingLine": "{{count}} fichiers à mettre à jour.",
+    "syncingLine_one": "Un fichier à mettre à jour.",
+    "syncingLine_other": "{{count}} fichiers à mettre à jour.",
+    "checkingLine": "Recherche de modifications.",
+    "state": {
+      "not_requested": {
+        "label": "Pas configurée",
+        "line": "Ouvrez Nessie Computer sur {{name}}, choisissez un dossier et activez Synchroniser les documents. La demande apparaîtra ici."
+      },
+      "requested": {
+        "label": "Vous attend",
+        "line": "Nessie Computer sur {{name}} demande à garder vos documents dans son dossier {{folder}}."
+      },
+      "starting": {
+        "label": "Démarrage",
+        "line": "Autorisée. {{name}} n’a pas encore envoyé son premier rapport."
+      },
+      "up_to_date": {
+        "label": "À jour",
+        "line": "Le dossier sur {{name}} correspond à Nessie."
+      },
+      "syncing": {
+        "label": "Synchronisation"
+      },
+      "needs_attention": {
+        "label": "Vous attend",
+        "line": "Certaines modifications attendent votre décision ci-dessous."
+      },
+      "paused": {
+        "label": "En pause",
+        "line": "Rien ne circule entre Nessie et {{name}} tant que vous ne reprenez pas."
+      },
+      "needs_reauthorization": {
+        "label": "Arrêtée",
+        "line": "La synchronisation ne peut plus agir en votre nom. Autorisez-la à nouveau pour continuer."
+      },
+      "error": {
+        "label": "Problème",
+        "line": "La synchronisation s’est arrêtée à cause d’un problème sur {{name}}."
+      },
+      "disabled": {
+        "label": "Désactivée",
+        "line": "La synchronisation est désactivée. Les fichiers déjà sur {{name}} y restent. Pour la relancer, activez Synchroniser les documents dans Nessie Computer."
+      },
+      "root_missing": {
+        "label": "Dossier introuvable",
+        "line": "{{name}} ne trouve pas le dossier {{folder}}. Choisissez-le à nouveau dans Nessie Computer ; rien n’est supprimé entre-temps."
+      },
+      "disk_full": {
+        "label": "Disque plein",
+        "line": "{{name}} n’a plus de place pour de nouveaux fichiers. Libérez de l’espace et la synchronisation reprend."
+      },
+      "offline": {
+        "label": "Hors ligne",
+        "line": "{{name}} n’est pas connecté. Les modifications attendent des deux côtés jusqu’à son retour."
+      }
+    },
+    "health": {
+      "needs_reauthorization": "La synchronisation s’est arrêtée car elle ne peut plus agir en votre nom. Appuyez sur Autoriser à nouveau.",
+      "root_missing": "{{name}} ne trouve pas son dossier de synchronisation.",
+      "disk_full": "Le disque de {{name}} est plein.",
+      "engine_error": "La synchronisation sur {{name}} a rencontré un problème. Vérifiez Nessie Computer sur cet ordinateur."
+    },
+    "allow": {
+      "disclosure": "Autoriser ceci stocke des copies de vos documents sans chiffrement sur le disque de {{name}}, dans le dossier {{folder}}, où toute personne utilisant ce compte de l’ordinateur peut les lire.",
+      "sensitive": "Inclure les documents marqués comme sensibles",
+      "sensitiveHint": "Les documents restreints et les espaces propres aux agents ne sont jamais copiés.",
+      "button": "Autoriser la synchronisation sur cet ordinateur"
+    },
+    "facts": {
+      "folder": "Dossier",
+      "files": "Fichiers et dossiers",
+      "lastReport": "Dernier rapport",
+      "never": "Pas encore",
+      "sensitive": "Documents sensibles",
+      "sensitiveIncluded": "Inclus",
+      "sensitiveExcluded": "Exclus"
+    },
+    "notSynced": "{{count}} documents restent uniquement dans Nessie, par exemple les documents restreints.",
+    "notSynced_one": "Un document reste uniquement dans Nessie, par exemple un document restreint.",
+    "notSynced_other": "{{count}} documents restent uniquement dans Nessie, par exemple les documents restreints.",
+    "controls": {
+      "pause": "Mettre en pause",
+      "resume": "Reprendre",
+      "reauthorize": "Autoriser à nouveau",
+      "turnOff": "Désactiver",
+      "decline": "Refuser",
+      "turnOffTitle": "Désactiver la synchronisation sur {{name}} ?",
+      "turnOffBody": "Nessie cesse de mettre le dossier à jour. Les fichiers déjà sur {{name}} y restent ; rien n’est supprimé."
+    },
+    "ownerOnly": "Seule la personne qui a connecté {{name}} voit les noms de fichiers et décide de ce qui est synchronisé. Vous pouvez désactiver la synchronisation.",
+    "held": {
+      "title": "Suppressions en attente",
+      "reason": {
+        "mass_delete": "{{count}} fichiers ont été supprimés d’un coup sur {{name}}. Nessie les garde jusqu’à votre décision.",
+        "mass_delete_one": "Un fichier a été supprimé sur {{name}}. Nessie le garde jusqu’à votre décision.",
+        "mass_delete_other": "{{count}} fichiers ont été supprimés d’un coup sur {{name}}. Nessie les garde jusqu’à votre décision.",
+        "space_folder_missing": "Un dossier entier de documents a disparu de {{name}}. Nessie les garde jusqu’à votre décision.",
+        "team_folder_missing": "Le dossier de cette équipe a disparu de {{name}}. Nessie garde tous les documents jusqu’à votre décision."
+      },
+      "restore": "Remettre les fichiers",
+      "delete": "Supprimer aussi dans Nessie",
+      "confirmTitle": "Supprimer {{count}} documents dans Nessie ?",
+      "confirmTitle_one": "Supprimer un document dans Nessie ?",
+      "confirmTitle_other": "Supprimer {{count}} documents dans Nessie ?",
+      "confirmBody": "Ils sont archivés dans Nessie pour tout le monde. {{name}} garde ses propres copies pendant 30 jours dans Fichiers supprimés de Nessie Computer."
+    },
+    "conflicts": {
+      "title": "En attente de votre décision",
+      "description": "Des fichiers que la synchronisation n’a pas pu régler seule. Rien n’est perdu : les deux versions restent jusqu’à votre choix.",
+      "list": "Fichiers qui demandent une décision",
+      "none": "Rien n’attend votre décision.",
+      "more": "D’autres attendent ; ils apparaîtront ici à mesure que vous déciderez ceux-ci.",
+      "keepMine": "Garder la mienne",
+      "keepMineHint": "Garder la version de {{name}}",
+      "keepNessie": "Garder celle de Nessie",
+      "keepNessieHint": "Garder la version dans Nessie",
+      "dismiss": "Ignorer",
+      "open": "Ouvrir le document",
+      "applying": "Votre choix est appliqué sur {{name}}…"
+    },
+    "reason": {
+      "edited_on_both_sides": "Modifié dans Nessie et sur {{name}} en même temps. Les deux versions sont gardées : la vôtre comme copie en conflit.",
+      "created_on_both_sides": "Créé aux deux endroits avec le même nom. Les deux sont gardés : le vôtre comme copie en conflit.",
+      "deleted_in_nessie_edit_kept": "Supprimé dans Nessie pendant que vous le modifiiez sur {{name}}. Votre modification a été gardée comme nouveau document.",
+      "deleted_here_restored": "Supprimé sur {{name}} pendant qu’il changeait dans Nessie. La version de Nessie a été remise.",
+      "folder_deleted_here_child_restored": "Son dossier a été supprimé sur {{name}}, mais ce fichier a changé dans Nessie, donc les deux ont été remis.",
+      "folder_deleted_in_nessie_child_recreated": "Son dossier a été supprimé dans Nessie pendant que vous modifiiez ce fichier. Les deux ont été recréés.",
+      "renamed_in_nessie": "Renommé ou déplacé dans Nessie pendant que vous le renommiez. Le nom de Nessie a été gardé.",
+      "type_changed": "Un fichier et un dossier portaient le même nom. Celui sur {{name}} a été renommé.",
+      "read_only_document_formatting": "Ce document a une mise en forme qu’un fichier ne peut pas conserver ; il est donc en lecture seule sur {{name}}. Votre modification est gardée à côté.",
+      "read_only_spreadsheet": "Les feuilles de calcul sont en lecture seule sur {{name}} ; modifiez-les dans Nessie. Votre modification est gardée à côté.",
+      "read_only_published": "Vous pouvez lire ce document mais pas le modifier. Votre modification est gardée à côté.",
+      "read_only_no_write_access": "Vous ne pouvez pas modifier ce document. Votre modification est gardée à côté.",
+      "access_removed": "Vous ne pouvez plus ouvrir ce document ; il a donc été retiré de {{name}}.",
+      "access_removed_edit_kept": "Vous avez perdu l’accès pendant la modification. Votre modification n’a pas été envoyée et reste sur {{name}}.",
+      "too_large": "Trop volumineux pour être synchronisé. Il reste sur {{name}}.",
+      "storage_full": "Le stockage de votre organisation est plein. La synchronisation réessaiera plus tard.",
+      "link_not_synced": "Un raccourci ou un lien. Les liens ne sont jamais synchronisés.",
+      "file_in_use": "Ouvert dans une autre application. Il sera synchronisé dès que l’application le libère.",
+      "name_not_supported": "Son nom ne peut pas être utilisé sur {{name}}."
+    },
+    "cancel": "Annuler",
+    "errors": {
+      "change": "Ce changement n’a pas pu être fait. Réessayez.",
+      "stale": "Cela a changé pendant que vous regardiez. L’écran montre maintenant l’état actuel ; choisissez à nouveau."
+    }
   }
 }

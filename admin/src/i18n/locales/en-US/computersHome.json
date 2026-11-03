@@ -111,7 +111,8 @@
     "lastSeen": "last seen {{when}}",
     "running_one": "{{count}} running",
     "running_other": "{{count}} running",
-    "open": "Open {{name}}"
+    "open": "Open {{name}}",
+    "syncing": "Keeps your documents in a folder"
   },
   "connectRow": {
     "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Add team</strong>. When it asks for Nessie’s web address, enter <addr/>. It then shows an eight-digit code: press Add a computer here and type the code in.",
