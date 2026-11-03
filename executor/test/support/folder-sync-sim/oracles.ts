@@ -78,6 +78,10 @@ export const convergence = async (world: SimWorld): Promise<string[]> => {
       if (name.startsWith('.nessie-sync-')) problems.push(`${replica.label}: leftover ${item.relPath}`)
     }
     const present = all.filter((item) => !isIgnoredPath(item.relPath))
+    // A4: while a conflict is open, the canonical file may hold edits its copy page keeps.
+    const preserved = new Map((await readIndex(replica)).entries
+      .filter((entry) => entry.state === 'preserved' && entry.openConflict?.copyHash)
+      .map((entry) => [entry.relPath, entry.openConflict!.copyHash!]))
     const seen = new Set<string>()
     for (const item of present) {
       seen.add(item.relPath)
@@ -93,7 +97,9 @@ export const convergence = async (world: SimWorld): Promise<string[]> => {
         problems.push(`${replica.label}: ${item.relPath} is a ${item.type} here, a ${want.type} in Nessie`)
       } else if (item.type === 'file') {
         const hash = hashOf(await readFile(item.absolute))
-        if (hash !== want.hash) problems.push(`${replica.label}: ${item.relPath} differs from Nessie's head`)
+        if (hash !== want.hash && preserved.get(item.relPath) !== hash) {
+          problems.push(`${replica.label}: ${item.relPath} differs from Nessie's head`)
+        }
       }
     }
     for (const path of expected.keys()) {
