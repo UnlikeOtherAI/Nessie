@@ -312,3 +312,51 @@ test('the server\'s rendering of a document and a re-encoded image become the fi
   assert.equal(h.server.find('Projects/pic.png')!.versions.length, 1)
   assert.equal((await h.state()).state, 'up_to_date')
 })
+
+test('Keep mine from Nessie applies while the row is as the person saw it; a stale choice re-reports the row (C32)', async (t) => {
+  const h = await createSyncHarness()
+  t.after(h.cleanup)
+  const doc = h.server.actor.create({ spaceId: h.space.id, parentPageId: null, kind: 'file', title: 'deck.bin', content: 'base' })
+  await h.enable()
+  await h.settle()
+  h.server.actor.edit(doc.id, 'theirs')
+  await h.write('Projects/deck.bin', 'mine')
+  await h.settle()
+  const [row] = [...h.server.conflicts.values()]
+  assert.ok(row)
+  h.server.instructions = {
+    heldDeletes: null,
+    resolveConflicts: [{ clientConflictId: row.clientConflictId, resolution: 'keep_mine', expectedOccurredAt: '2020-01-01T00:00:00.000Z' }],
+  }
+  h.server.actor.edit(doc.id, 'theirs again')
+  await h.settle()
+  const reopened = h.server.conflicts.get(row.clientConflictId)!
+  assert.equal(reopened.state, 'open')
+  assert.notEqual(reopened.occurredAt, row.occurredAt, 'the row came back with a new version')
+
+  h.server.instructions = {
+    heldDeletes: null,
+    resolveConflicts: [{ clientConflictId: row.clientConflictId, resolution: 'keep_mine', expectedOccurredAt: reopened.occurredAt }],
+  }
+  await h.settle()
+  await h.settle()
+  assert.equal(h.server.text(h.server.pages.get(doc.id)), 'mine')
+  assert.equal(await h.read('Projects/deck.bin'), 'mine')
+  assert.equal(h.server.pages.get(row.copy!.pageId!)!.status, 'archived')
+  assert.equal(h.server.conflicts.get(row.clientConflictId)!.state, 'resolved')
+  assert.equal((await h.state()).state, 'up_to_date')
+})
+
+test('a missing folder marker is root_missing: nothing is archived (C21)', async (t) => {
+  const h = await createSyncHarness()
+  t.after(h.cleanup)
+  const doc = h.server.actor.create({ spaceId: h.space.id, parentPageId: null, kind: 'document', title: 'Safe', content: 's\n' })
+  await h.enable()
+  await h.settle()
+  const { rm: remove } = await import('node:fs/promises')
+  await remove(join(h.root, `.nessie-sync-${h.server.executorId}`))
+  await h.remove('Projects')
+  await h.settle()
+  assert.equal(h.server.pages.get(doc.id)!.status, 'live')
+  assert.equal((await h.state()).state, 'root_missing')
+})
