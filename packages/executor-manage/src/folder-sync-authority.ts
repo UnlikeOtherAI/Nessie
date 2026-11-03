@@ -214,8 +214,9 @@ export const admitFolderSyncRequest = async (
 
 /** The signed payload of a JSON body: everything but its signature. */
 export const signedPayloadOf = <T extends { signature: string }>(body: T): Omit<T, 'signature'> => {
-  const { signature: _signature, ...payload } = body
-  return payload
+  const payload: Partial<T> = { ...body }
+  delete payload.signature
+  return payload as Omit<T, 'signature'>
 }
 
 /** Every byte sync stores or serves is the owner's, for quota and accounting. */

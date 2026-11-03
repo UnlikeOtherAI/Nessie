@@ -69,7 +69,10 @@ export type ExecutorDaemonControlType =
   | 'poll'
   | 'cancel'
   | 'receipt'
-  /** Every folder-sync request (docs/standards/folder-sync.md → "Wire"); its signed `operation` keeps one from being replayed as another. */
+  /**
+   * Every folder-sync request (docs/standards/folder-sync.md → "Wire"); its
+   * signed `operation` keeps one from being replayed as another.
+   */
   | 'sync'
 
 export const verifyExecutorDaemonSignature = (

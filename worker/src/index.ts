@@ -47,6 +47,7 @@ import { startWorkerSweeps } from './worker-sweeps.js'
 import { startClientsSweeps } from './worker-sweeps-clients.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
 import { startDeepCrmToolsSweep } from './control/deepcrm-tools-sweep.js'
+import { startFolderSyncSweeps } from './control/folder-sync-sweeps.js'
 import type { DeepCrmConnection } from './run/deepcrm-transport.js'
 
 const config = loadConfig()
@@ -348,6 +349,7 @@ export const startWorker = async (
   const deepCrmToolsSweep = startDeepCrmToolsSweep({
     connection: deepCrm, pool, prisma, realtime: realtimeTransport, humanAuthorityAdmission,
   })
+  const folderSyncSweeps = startFolderSyncSweeps({ fileService, pool, prisma })
   // Catches only what a lost notification left behind; never the pace of a job.
   const queueReconcileSweep = startQueueReconcileSweep(() => queueProvider.reconcile())
   const deepWater = startDeepWaterWorker({
@@ -396,6 +398,7 @@ export const startWorker = async (
     sweeps.stop()
     clientsSweeps.stop()
     deepCrmToolsSweep.stop()
+    folderSyncSweeps.stop()
     deepWater.stop()
     const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
     if (timedOut) {

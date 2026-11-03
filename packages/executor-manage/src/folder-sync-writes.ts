@@ -206,7 +206,8 @@ export const createFolderSyncPage = async (
     }, async () => undefined))
   if (created.kind === 'conflict') throw folderSyncError('OPERATION_MISMATCH', 'This page key names another request.')
   const pageId = created.receipt.pageId
-  const page = pageId ? await readMirroredPage(prisma, deps, admission, await loadMirrored(prisma, admission), pageId) : null
+  const mirroredNow = await loadMirrored(prisma, admission)
+  const page = pageId ? await readMirroredPage(prisma, deps, admission, mirroredNow, pageId) : null
   if (!page) throw folderSyncError('NOT_FOUND', 'The page this key created is no longer in this mirror.')
   return { outcome: 'created', page: page.described }
 }
@@ -229,7 +230,9 @@ export const moveFolderSyncPage = async (
 ): Promise<FolderSyncPageResponse> => {
   pathMatches(pathPageId, body.pageId)
   const admission = await admitWrite(prisma, deps, body, now)
-  const key = { executorId: admission.executor.id, operationKey: body.operationKey, digest: folderSyncOperationDigest(body) }
+  const key = {
+    executorId: admission.executor.id, operationKey: body.operationKey, digest: folderSyncOperationDigest(body),
+  }
   let stored = await readFolderSyncReceipt(prisma, key)
   if (stored && 'response' in stored) return stored.response as FolderSyncPageResponse
   const target = await requireMirroredPage(prisma, deps, admission, body.pageId)
