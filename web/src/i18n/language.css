@@ -269,7 +269,7 @@ html:is(:lang(ar), :lang(hi), :lang(ja), :lang(zh), :lang(ko)) body * {
 /* Menu labels run up to twice the English length in some languages. They
    keep to one line, and between the phone layout and a wide window the
    header tightens its spacing first. */
-.n-nav a,
+.n-nav > a,
 .n-nav-menu-trigger {
   white-space: nowrap;
 }
@@ -283,7 +283,7 @@ html:is(:lang(ar), :lang(hi), :lang(ja), :lang(zh), :lang(ko)) body * {
     gap: 14px;
   }
 
-  .n-nav a,
+  .n-nav > a,
   .n-nav-menu-trigger {
     font-size: 14px;
   }
@@ -291,4 +291,8 @@ html:is(:lang(ar), :lang(hi), :lang(ja), :lang(zh), :lang(ko)) body * {
   .n-header-actions {
     gap: 10px;
   }
+}
+
+.n-signin {
+  white-space: nowrap;
 }

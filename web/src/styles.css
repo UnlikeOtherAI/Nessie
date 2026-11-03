@@ -1472,7 +1472,7 @@ button {
     justify-content: space-between;
   }
 
-  .n-header-actions > .n-icon-btn:first-child {
+  .n-header-actions > button.n-icon-btn:first-of-type {
     display: none;
   }
 
