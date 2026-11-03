@@ -72,6 +72,9 @@ const refusal = (error: unknown): Error => {
       return new Error('No template of this team has that id. Find one with clients_template_list.')
     case 'OUTREACH_VARIANT_NOT_FOUND':
       return new Error('That template has no wording for this channel. Choose another, or write the message.')
+    case 'OUTREACH_NOBODY_TO_SEND_TO':
+      return new Error(`Nobody in that audience can be sent this (${String(error.details?.skipped ?? '')}). `
+        + 'Nothing was proposed.')
     case 'OUTREACH_SCHEDULE_IN_PAST':
       return new Error('scheduledFor has passed. Give a time in the future, or leave it out to send on approval.')
     default:
@@ -133,6 +136,10 @@ const alreadyProposed = async (context: BuiltinToolRuntimeContext): Promise<stri
 const skippedTotal = (preview: OutreachBatchPreview): number =>
   Object.values(preview.skipped).reduce((sum, count) => sum + count, 0)
 
+/** Who was left out, by reason: `noAddress 2, optedOut 1`. */
+const leftOut = (preview: OutreachBatchPreview): string => Object.entries(preview.skipped)
+  .filter(([, count]) => count > 0).map(([reason, count]) => `${reason} ${count}`).join(', ')
+
 export const runClientsBatchProposeTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
@@ -182,6 +189,11 @@ export const runClientsBatchProposeTool = async (
       .size === 0) throw new OutreachError('OUTREACH_VARIANT_NOT_FOUND', 'The template has no wording for this channel')
     preview = requesterUserId
       ? await outreachProposalPreview(context.prisma, { ...scope, userId: requesterUserId }, batch) : null
+    // A card asking somebody to approve sending to nobody is not a question worth their time.
+    if (preview && preview.recipients === 0) {
+      throw new OutreachError('OUTREACH_NOBODY_TO_SEND_TO', 'Nobody in that audience can be sent this',
+        { skipped: leftOut(preview) })
+    }
     const recipientsLine = `${OUTREACH_CARD_WORDS[ui].recipients}: ${preview
       ? preview.recipients.toLocaleString(ui) : OUTREACH_CARD_WORDS[ui].audienceOnSend}`
     const created = await createApprovalRequestOnce(context.prisma, {
@@ -227,8 +239,7 @@ export const runClientsBatchProposeTool = async (
   const result = { batchId: batch.id, recipients: preview?.recipients ?? null, status: 'proposed' }
   const reach = preview
     ? `It would reach ${preview.recipients} ${preview.recipients === 1 ? 'person' : 'people'}`
-      + (skippedTotal(preview) > 0 ? `; ${skippedTotal(preview)} are left out (${Object.entries(preview.skipped)
-        .filter(([, count]) => count > 0).map(([reason, count]) => `${reason} ${count}`).join(', ')})` : '')
+      + (skippedTotal(preview) > 0 ? `; ${skippedTotal(preview)} are left out (${leftOut(preview)})` : '')
       + '.'
     : 'Who it reaches is worked out when the approver presses Send.'
   return { outputPreview: `${JSON.stringify(result)}\nProposed “${batch.name}” on ${channelName(channel)}. ${reach} `
