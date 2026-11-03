@@ -352,5 +352,19 @@ export { releasedPublishedPage, releasedProjectBodyProjection } from './project-
 
 // Folder sync: the Documents change journal and archive operations.
 export * from './change-journal.js'
-export { archivePage, restoreArchivedPage, type RestoreArchivedPageOptions } from './native-page-archive.js'
+export {
+  archivePage,
+  archivePageInTransaction,
+  KnowledgeArchiveSubtreeChangedError,
+  restoreArchivedPage,
+  type ArchivePageInTransactionOptions,
+  type RestoreArchivedPageOptions,
+} from './native-page-archive.js'
+export { movePageInTransaction } from './native-provider.js'
+export {
+  addFileVersionInTransaction,
+  markdownProjectionForAttachment,
+  updatePageInTransaction,
+  withVersionNumberRetry,
+} from './native-version-writer.js'
 export type { ArchivePageOptions, KnowledgeSpaceChangeOptions } from './types.js'

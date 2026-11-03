@@ -124,69 +124,79 @@ const listPages = async (
 const movePage = async (
   prisma: PrismaClient,
   input: MovePageInput,
-) =>
-  prisma.$transaction(async (tx) => {
-    const page = await getMutablePage(tx, input.organizationId, input.pageId)
-    if (!page) return null
-    if (page.coreDocumentFor) {
-      throw new KnowledgeConflictError(
-        `Required agent instructions must remain at the top level as ${coreDocumentFilename(page.coreDocumentFor.role)}`,
-      )
-    }
-    // Serialize moves per space so cycle checks and the revision CAS observe
-    // one stable tree while this transaction changes the parent relationship.
-    await lockKnowledgeTreeMoves(tx, page.spaceId)
-    if (input.expectedRevision !== undefined && page.revision !== input.expectedRevision) {
-      throw new KnowledgePageRevisionConflictError(page.revision)
-    }
-    if (input.position === undefined && page.parentPageId === (input.parentPageId ?? null)) {
-      return fetchPage(tx, input.organizationId, input.pageId)
-    }
-    const validMove = await assertMoveDoesNotCycle(
-      tx,
-      input.organizationId,
-      input.pageId,
-      input.parentPageId,
+) => prisma.$transaction((tx) => movePageInTransaction(tx, input))
+
+/**
+ * `movePage` inside a caller's transaction, so a folder-sync move and its
+ * operation receipt commit together. Lock order is the writer's own — the
+ * page, then the space's tree lock, then the journal last — so the caller
+ * takes no tree lock before it and no lock after it.
+ */
+export const movePageInTransaction = async (
+  tx: Prisma.TransactionClient,
+  input: MovePageInput,
+) => {
+  const page = await getMutablePage(tx, input.organizationId, input.pageId)
+  if (!page) return null
+  if (page.coreDocumentFor) {
+    throw new KnowledgeConflictError(
+      `Required agent instructions must remain at the top level as ${coreDocumentFilename(page.coreDocumentFor.role)}`,
     )
-    if (!validMove) throw new KnowledgeConflictError('Cannot move a page below itself')
-    if (input.parentPageId) {
-      const parent = await tx.knowledgePage.findFirst({
-        where: {
-          id: input.parentPageId,
-          organizationId: input.organizationId,
-          spaceId: page.spaceId,
-          deletedAt: null,
-          status: { not: 'archived' },
-          kind: 'folder',
-        },
-        select: { id: true },
-      })
-      if (!parent) return null
-    }
-    const moved = await tx.knowledgePage.updateMany({
-      where: {
-        id: input.pageId,
-        organizationId: input.organizationId,
-        ...(input.expectedRevision !== undefined ? { revision: input.expectedRevision } : {}),
-      },
-      data: {
-        parentPageId: input.parentPageId ?? null,
-        position: input.position ?? await nextKnowledgeSiblingPosition(tx, page.spaceId, input.parentPageId, page.id),
-        revision: { increment: 1 },
-      },
-    })
-    if (moved.count === 0 && input.expectedRevision !== undefined) {
-      const current = await getMutablePage(tx, input.organizationId, input.pageId)
-      if (!current) return null
-      throw new KnowledgePageRevisionConflictError(current.revision)
-    }
-    await recordKnowledgeChange(tx, {
-      organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_moved', pageId: input.pageId,
-      revision: page.revision + 1, parentPageId: input.parentPageId ?? null, title: page.title,
-      actor: input.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
-    })
+  }
+  // Serialize moves per space so cycle checks and the revision CAS observe
+  // one stable tree while this transaction changes the parent relationship.
+  await lockKnowledgeTreeMoves(tx, page.spaceId)
+  if (input.expectedRevision !== undefined && page.revision !== input.expectedRevision) {
+    throw new KnowledgePageRevisionConflictError(page.revision)
+  }
+  if (input.position === undefined && page.parentPageId === (input.parentPageId ?? null)) {
     return fetchPage(tx, input.organizationId, input.pageId)
+  }
+  const validMove = await assertMoveDoesNotCycle(
+    tx,
+    input.organizationId,
+    input.pageId,
+    input.parentPageId,
+  )
+  if (!validMove) throw new KnowledgeConflictError('Cannot move a page below itself')
+  if (input.parentPageId) {
+    const parent = await tx.knowledgePage.findFirst({
+      where: {
+        id: input.parentPageId,
+        organizationId: input.organizationId,
+        spaceId: page.spaceId,
+        deletedAt: null,
+        status: { not: 'archived' },
+        kind: 'folder',
+      },
+      select: { id: true },
+    })
+    if (!parent) return null
+  }
+  const moved = await tx.knowledgePage.updateMany({
+    where: {
+      id: input.pageId,
+      organizationId: input.organizationId,
+      ...(input.expectedRevision !== undefined ? { revision: input.expectedRevision } : {}),
+    },
+    data: {
+      parentPageId: input.parentPageId ?? null,
+      position: input.position ?? await nextKnowledgeSiblingPosition(tx, page.spaceId, input.parentPageId, page.id),
+      revision: { increment: 1 },
+    },
   })
+  if (moved.count === 0 && input.expectedRevision !== undefined) {
+    const current = await getMutablePage(tx, input.organizationId, input.pageId)
+    if (!current) return null
+    throw new KnowledgePageRevisionConflictError(current.revision)
+  }
+  await recordKnowledgeChange(tx, {
+    organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_moved', pageId: input.pageId,
+    revision: page.revision + 1, parentPageId: input.parentPageId ?? null, title: page.title,
+    actor: input.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+  })
+  return fetchPage(tx, input.organizationId, input.pageId)
+}
 
 const publishPage = async (
   prisma: PrismaClient,

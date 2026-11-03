@@ -98,30 +98,82 @@ export const archivePage = async (
   if (options.purgeFiles !== false && options.purgePageFiles) {
     for (const id of planned) await options.purgePageFiles(id)
   }
-  const operationId = options.operationId ?? randomUUID()
-  await prisma.$transaction(async (tx) => {
-    const locked = await lockPages(tx, organizationId, Prisma.sql`id = ANY(${uuidArray(planned)})`)
-    const root = locked.find((page) => page.id === pageId)
-    if (!root) return
-    if (options.expectedRevision !== undefined && root.revision !== options.expectedRevision) {
-      throw new KnowledgePageRevisionConflictError(root.revision)
-    }
-    await lockKnowledgeTreeMoves(tx, root.spaceId)
-    // Read again under the tree lock: a page moved in since the plan goes too.
-    const pageIds = await archivablePageIds(tx, organizationId, pageId)
-    const archived = await tx.knowledgePage.updateMany({
-      where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
-      data: { status: 'archived', revision: { increment: 1 }, archivedAt: new Date(), archiveOperationId: operationId },
-    })
-    if (archived.count === 0) return
-    // One row naming the subtree's root; its descendants went with it.
-    await recordKnowledgeChange(tx, {
-      organizationId, spaceId: root.spaceId, kind: 'page_archived', pageId,
-      revision: root.revision + 1, parentPageId: root.parentPageId, title: root.title,
-      actor: options.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
-    })
-  })
+  await prisma.$transaction((tx) => archiveLockedSubtree(tx, organizationId, pageId, planned, options))
   return fetchPage(prisma, organizationId, pageId)
+}
+
+/** The live descendants an archive found under its root differ from what its caller planned on. */
+export class KnowledgeArchiveSubtreeChangedError extends Error {
+  constructor(readonly liveDescendants: number) {
+    super('The folder changed since this delete was planned')
+    this.name = 'KnowledgeArchiveSubtreeChangedError'
+  }
+}
+
+export type ArchivePageInTransactionOptions = Omit<ArchivePageOptions, 'purgeFiles' | 'purgePageFiles'> & {
+  /**
+   * The live descendants the caller planned on. Counted again under the tree
+   * lock; a difference throws `KnowledgeArchiveSubtreeChangedError` and the
+   * transaction archives nothing.
+   */
+  expectedDescendantCount?: number
+}
+
+/**
+ * `archivePage` inside a caller's transaction, without purging any bytes — a
+ * folder-sync delete keeps its files for the retention window and commits with
+ * its operation receipt. The caller takes no tree lock before it (the pages
+ * are locked first, then the tree, as here) and no lock after it. Null when
+ * the page is gone or already archived.
+ */
+export const archivePageInTransaction = async (
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  pageId: string,
+  options: ArchivePageInTransactionOptions = {},
+): Promise<{ archivedPageIds: string[]; operationId: string } | null> => {
+  const core = await tx.agentCoreDocument.findUnique({ where: { pageId }, select: { role: true } })
+  if (core) {
+    throw new KnowledgeConflictError(
+      `Required agent instructions cannot be archived; edit ${coreDocumentFilename(core.role)} instead`,
+    )
+  }
+  const planned = await archivablePageIds(tx, organizationId, pageId)
+  return archiveLockedSubtree(tx, organizationId, pageId, planned, options)
+}
+
+const archiveLockedSubtree = async (
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  pageId: string,
+  planned: readonly string[],
+  options: ArchivePageInTransactionOptions,
+): Promise<{ archivedPageIds: string[]; operationId: string } | null> => {
+  const operationId = options.operationId ?? randomUUID()
+  const locked = await lockPages(tx, organizationId, Prisma.sql`id = ANY(${uuidArray(planned)})`)
+  const root = locked.find((page) => page.id === pageId)
+  if (!root || root.status === 'archived') return null
+  if (options.expectedRevision !== undefined && root.revision !== options.expectedRevision) {
+    throw new KnowledgePageRevisionConflictError(root.revision)
+  }
+  await lockKnowledgeTreeMoves(tx, root.spaceId)
+  // Read again under the tree lock: a page moved in since the plan goes too.
+  const pageIds = await archivablePageIds(tx, organizationId, pageId)
+  if (options.expectedDescendantCount !== undefined && pageIds.length - 1 !== options.expectedDescendantCount) {
+    throw new KnowledgeArchiveSubtreeChangedError(pageIds.length - 1)
+  }
+  const archived = await tx.knowledgePage.updateMany({
+    where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
+    data: { status: 'archived', revision: { increment: 1 }, archivedAt: new Date(), archiveOperationId: operationId },
+  })
+  if (archived.count === 0) return null
+  // One row naming the subtree's root; its descendants went with it.
+  await recordKnowledgeChange(tx, {
+    organizationId, spaceId: root.spaceId, kind: 'page_archived', pageId,
+    revision: root.revision + 1, parentPageId: root.parentPageId, title: root.title,
+    actor: options.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+  })
+  return { archivedPageIds: pageIds, operationId }
 }
 
 export type RestoreArchivedPageOptions = {
