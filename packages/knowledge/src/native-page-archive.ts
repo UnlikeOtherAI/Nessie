@@ -152,7 +152,7 @@ const archiveLockedSubtree = async (
   const operationId = options.operationId ?? randomUUID()
   const locked = await lockPages(tx, organizationId, Prisma.sql`id = ANY(${uuidArray(planned)})`)
   const root = locked.find((page) => page.id === pageId)
-  if (!root || root.status === 'archived') return null
+  if (!root) return null
   if (options.expectedRevision !== undefined && root.revision !== options.expectedRevision) {
     throw new KnowledgePageRevisionConflictError(root.revision)
   }
