@@ -73,3 +73,14 @@ Separate `placementVersion` / `lifecycleVersion` / `stateVersion` / `conflictSet
 
 - **T1 (now):** `ExecutorFolderSyncOperation` table; `ExecutorFolderSyncUpload.completedAt`, `result`; revision bumps on move/archive/restore/publish. No change to `KnowledgePage` or `ExecutorFolderSyncConflict` (`headVersionId`, `copyContentHash`, `reportedAt` live in `detail Json`).
 - **T0.1 (before T2/T5):** `operationKey` fields, `outcome`, `OPERATION_MISMATCH`, `ConflictReport.headVersionId` + `copy.contentHash`, `resolveConflicts[].expectedOccurredAt`, matrix cases C28–C36.
+
+## A11 — Facts reported by T3 that T2 and T5 must honour
+
+- Renditions return bare lower-case hex in `sha256`; the wire format is `sha256:<hex>`, so T2 adds the prefix.
+- Documents: T2 uses `documentRendition(html)` for hash, bytes and fidelity, and `markdownToDocumentHtml(md)` to produce the body for `updatePage`. Markdown re-rendered from the stored body can differ from the uploaded bytes (`_em_`→`*em*`, `*`→`-` bullets, setext→ATX); the response returns the new rendition's hash and T5 rewrites the local file only if it is still the uploaded content.
+- Spreadsheets: `spreadsheetRendition(deps, { organizationId, pageId, versionId?, modifiedAt })`; `modifiedAt` must be tied to the content (version `createdAt`); each call runs a synchronous IronCalc export, so memoise per head/version.
+- Files: Nessie stores a SHA-256 only for Markdown attachments (`sourceContentHash`). For every other file take the digest from the stored bytes (`digestStream`) or persist one.
+- Images: uploads are re-encoded by default (`Organization.stripImageMetadata`), so stored bytes differ from uploaded bytes. The upload response must carry the stored digest and T5 must take the server's bytes as the new base, or every sync will see the local file as changed.
+- Task-list items are `☐`/`☑` text in the editor; they map to `- [ ]`/`- [x]`.
+- T9 documents the normaliser contract (rules listed in T3's report) in `docs/standards/folder-sync.md`.
+- Correction to the plan: there was no HTML→Markdown converter in the worker to move; `knowledge-compose.ts` is unchanged.
