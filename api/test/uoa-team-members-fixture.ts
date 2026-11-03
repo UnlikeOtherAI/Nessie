@@ -131,7 +131,7 @@ export type StubCall = {
   body?: string
 }
 
-type Responder = (call: StubCall) => Response
+type Responder = (call: StubCall) => Response | Promise<Response>
 
 const stubFetch = (calls: StubCall[], respond: Responder): PinnedFetch =>
   {
