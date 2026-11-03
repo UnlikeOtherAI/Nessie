@@ -7,7 +7,7 @@ import { installFile } from '../src/folder-sync/local-fs.js'
 import { mapTree } from '../src/folder-sync/path-mapping.js'
 import {
   NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, effects, entryOf, fileItem, moveLocalItem, ofType,
-  page, pageId, reasons, run, space, syncedWorld, updateRemote,
+  hash, page, pageId, reasons, run, setEntry, space, syncedWorld, updateRemote,
 } from './folder-sync-fixtures.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 import { SimulatedCrash, armRenameCrash, disarmRenameCrash } from './support/folder-sync-sim/fs-hooks.js'
@@ -259,4 +259,24 @@ test('seed 8886: an install that cannot put its engine-made source back leaves n
     expectHash: 'sha256:not-what-is-there', readOnly: false,
   }))
   assert.deepEqual(await readdir(join(root, 'Space')), ['Plan.md'])
+})
+
+test('seed 8149: a file whose conflict is open still follows a rename in Nessie, and its edits still go to the copy', () => {
+  const world = syncedWorld([
+    { n: 1, title: 'logo.bin', kind: 'file', extension: 'bin' },
+    { n: 2, title: 'logo (conflicted copy).bin', kind: 'file', extension: 'bin', content: 'copy' },
+  ])
+  setEntry(world, 1, {
+    openConflict: {
+      clientConflictId: 'c1', copyPageId: pageId(2), copyRelPath: 'Space/logo (conflicted copy).bin', copyHash: hash('copy'),
+    },
+  })
+  editLocal(world, 'Space/logo.bin', 'typed again')
+  updateRemote(world, 1, { title: 'plan.bin' })
+  const plan = run(world)
+  assert.deepEqual(ofType(plan, 'moveLocal').map((move) => [move.fromRelPath, move.toRelPath]), [
+    ['Space/logo.bin', 'Space/plan.bin'],
+  ])
+  const [upload] = ofType(plan, 'upload')
+  assert.deepEqual([upload!.pageId, upload!.relPath], [pageId(2), 'Space/plan.bin'])
 })

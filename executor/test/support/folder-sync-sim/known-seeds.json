@@ -250,6 +250,11 @@
     "found": "a new file in a folder renamed in Nessie was moved aside before the rename carried it there, failing every pass"
   },
   {
+    "seed": 8149,
+    "steps": 12,
+    "found": "a file with an open conflict never followed Nessie's rename of its page"
+  },
+  {
     "seed": 8886,
     "steps": 12,
     "found": "a download that met a changed file could not move its staged copy back and left it under a hidden name"

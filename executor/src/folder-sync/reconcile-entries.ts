@@ -294,7 +294,9 @@ export class EntryPlanner {
     // A4: while a conflict row is open, divergence goes to its copy page.
     const open = openConflictOf(this.ctx, entry)
     if (open && local.contentChanged && entry.kind !== 'folder') {
-      planDivergeIntoCopy(this.ctx, entry, local, page, R, cur, open)
+      // Its name is still Nessie's to change (R6): the file follows a rename first.
+      const at = (!ownLocal || remoteRenamed) && cur !== want ? this.moveLocal(entry, cur, want, local) : cur
+      planDivergeIntoCopy(this.ctx, entry, local, page, R, at, open)
       return
     }
 
