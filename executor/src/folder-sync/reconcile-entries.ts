@@ -515,16 +515,24 @@ export class EntryPlanner {
     const expect = { base: entry.base, local: this.expectNow(local, entry) }
     const holderPath = this.ctx.raw(want)
     // Exact paths: an NFD name and its NFC twin are two files, though one name key.
-    const holder = this.ctx.local.byPath.has(holderPath) && holderPath !== (local.item?.relPath ?? entry.relPath)
-      ? this.ctx.input.entries.find((other) => other.relPath === holderPath && other.pageId !== entry.pageId)
+    // The holder is the entry at that path, or the one whose item was moved there (by its file id).
+    // On a case-insensitive disk an item named like `want` in another case holds it too.
+    const own = local.item?.relPath ?? entry.relPath
+    const held = this.ctx.local.byPath.get(holderPath) ?? [...this.ctx.local.byPath.values()]
+      .find((item) => item.relPath !== own && item.relPath.toLowerCase() === holderPath.toLowerCase())
+    const holder = held && held.relPath !== own
+      ? this.ctx.input.entries.find((other) => other.pageId !== entry.pageId && (other.relPath === holderPath
+        || (held.fileId !== null && other.local?.fileId === held.fileId)))
       : undefined
     let from = cur
     const holderMapped = holder ? this.ctx.mapping.paths.get(holder.pageId) : undefined
     // A holder whose page is gone is trashed before any local move runs,
     // unless an edit keeps it there as a new page (C2, C5b): then wait a pass.
     if (holder && !holderMapped && this.keptInPlace(holder)) return cur
-    if (holder && holderMapped) {
-      if (nameKey(this.ctx.wanted(holderMapped)) !== nameKey(cur)) return cur
+    // Into a path below its own name ("DOCS" into "Docs/DOCS" on a disk that ignores case): park it first.
+    const intoItself = want.toLowerCase().startsWith(`${cur.toLowerCase()}/`)
+    if ((holder && holderMapped) || intoItself) {
+      if (!intoItself && nameKey(this.ctx.wanted(holderMapped!)) !== nameKey(cur)) return cur
       from = `${parentPath(cur)}/.nessie-sync-move-${idTag(entry.pageId)}`
       this.plan.add(PHASE.vacate, { type: 'moveLocal', pageId: entry.pageId, fromRelPath: cur, toRelPath: from, expect }, cur)
     }
