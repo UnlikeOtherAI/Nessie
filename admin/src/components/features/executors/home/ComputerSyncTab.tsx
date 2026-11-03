@@ -58,7 +58,8 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
   const turnOff = sync.canDisable && !['disabled', 'not_requested'].includes(sync.status)
   const held = sync.heldDeletes
   const conflicts = openSyncConflicts(sync).concat(sync.conflicts?.items.filter((row) => row.state === 'resolving') ?? [])
-  const settledLater = ['not_requested', 'requested', 'disabled'].includes(sync.status)
+  // Choices are carried out by the computer, so they are offered only while it syncs.
+  const deciding = !['not_requested', 'requested', 'disabled'].includes(sync.status)
   return (
     <div className="grid max-w-3xl gap-8">
       <Section description={t('sync.description', { name })} title={t('sync.title')}>
@@ -112,7 +113,7 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
         ) : null}
         {owner ? null : <p className="text-sm text-[color:var(--tx3)]">{t('sync.ownerOnly', { name })}</p>}
       </Section>
-      {held ? (
+      {held && deciding ? (
         <Section title={t('sync.held.title')}>
           <Notice tone="warning">{t(`sync.held.reason.${held.reason}`, { count: held.count, name })}</Notice>
           {held.sample.length ? (
@@ -128,7 +129,7 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
           </div>
         </Section>
       ) : null}
-      {owner && !(settledLater && conflicts.length === 0) ? (
+      {owner && deciding ? (
         <ComputerSyncConflicts actions={actions} conflicts={conflicts} more={Boolean(sync.conflicts?.nextCursor)}
           name={name} now={now} />
       ) : null}

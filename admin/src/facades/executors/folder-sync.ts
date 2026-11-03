@@ -105,8 +105,11 @@ export const useFolderSyncActions = (executorId: string) => {
       apiClient.post(`${base}/conflicts/${input.conflictId}/resolve`, {
         expectedOccurredAt: input.expectedOccurredAt, resolution: input.resolution,
       }, undefined, FolderSyncResolveConflictResponseSchema),
-    // The row moved to resolving (or closed); the list is the server's to redraw.
-    onSettled: () => refresh(),
+    // The row moved to resolving (or closed), or it changed under the screen:
+    // either way the list is the server's to redraw. An own onError also keeps
+    // the app-wide toast quiet; the page shows the refusal on its error line.
+    onError: () => { void refresh() },
+    onSuccess: () => { void refresh() },
   })
   return {
     confirm,

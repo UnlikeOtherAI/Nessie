@@ -130,6 +130,13 @@ try {
     const context = await openViewportContext(browser, { name: viewport, token: seed.token })
     const { errors, page } = await context.newPage()
     const pill = page.getByTestId('folder-sync-state')
+    // Every refused API call is named, so a stray failure is never just a toast in a picture.
+    const refused = []
+    page.on('response', (response) => {
+      if (response.url().includes('/api/') && response.status() >= 400) {
+        refused.push(`${response.request().method()} ${new URL(response.url()).pathname} ${response.status()}`)
+      }
+    })
     const syncRow = () => prisma.executorFolderSync.findUniqueOrThrow({ where: { executorId: pc.id } })
     try {
       // 1. The request leads the computer's Overview.
@@ -225,6 +232,9 @@ try {
       })
       await second.getByRole('button', { name: 'Dismiss' }).click()
       await page.getByText('This changed while you were looking.', { exact: false }).waitFor()
+      // Said once: the app-wide error toast stays quiet about a refusal the page shows.
+      await page.waitForTimeout(500)
+      assert.equal(await page.getByText('Something went wrong', { exact: false }).count(), 0)
       await shot(page, '08-stale-choice')
       await second.getByRole('button', { name: 'Dismiss' }).click()
       await second.waitFor({ state: 'detached' })
@@ -254,11 +264,15 @@ try {
         await page.goto(`${ADMIN_URL}/admin/computers`)
         await page.locator('[data-computer-syncing]').first().waitFor()
         await shot(page, '11-computers-list')
+        // The admin follows the person's own theme, not the OS: switch it for one picture.
+        const theme = me.preferences?.theme ?? 'system'
+        await call('/api/auth/me/preferences', { body: { theme: 'midnight' }, method: 'PATCH', token: seed.token })
         await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}?tab=sync`)
         await pill.waitFor()
-        await page.emulateMedia({ colorScheme: 'dark' })
         await shot(page, '12-up-to-date-dark')
-        await page.emulateMedia({ colorScheme: 'light' })
+        await call('/api/auth/me/preferences', { body: { theme }, method: 'PATCH', token: seed.token })
+        await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}?tab=sync`)
+        await pill.waitFor()
       }
 
       // 11. Pause, resume, turn off.
@@ -275,11 +289,20 @@ try {
       assert.equal((await syncRow()).status, 'disabled')
       await shot(page, '15-off')
       assert.deepEqual(errors, [])
+      assert.equal(await page.getByText('Something went wrong', { exact: false }).count(), 0)
+      // No change the journey made was refused except the stale choice it
+      // provokes (step 8). Reads are left out: a local stack refuses some
+      // background reads of its own (alerts and billing 503, missing avatars 404).
+      const unexpected = refused.filter((line) => !line.startsWith('GET ')
+        && !/\/conflicts\/[^/]+\/resolve 409$/.test(line))
+      assert.deepEqual(unexpected, [])
       console.log(`folder-sync e2e: ${viewport} passed`)
     } catch (error) {
       failed = true
       await shot(page, '99-failure').catch(() => undefined)
       console.error(`folder-sync e2e: ${viewport} failed — ${error instanceof Error ? error.stack : String(error)}`)
+      console.error(`folder-sync e2e: ${viewport} refused changes — ${
+        refused.filter((line) => !line.startsWith('GET ')).join('; ') || 'none'}`)
     } finally {
       await context.close()
     }
