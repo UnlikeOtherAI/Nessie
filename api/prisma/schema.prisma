@@ -4206,6 +4206,7 @@ model Agent {
   sendAuthorizationGrants     SendAuthorizationGrant[]
   mailboxAccess               MailboxConnectionAgentAccess[]
   commsEndpointAccess         CommsEndpointAgentAccess[]
+  commsServiceRequests        CommsServiceRequest[]
   phoneVoiceBindings          PhoneVoiceBinding[]
   phoneCalls                  PhoneCall[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
@@ -12988,6 +12989,7 @@ enum CommsActivityKind {
   automation_resumed
   website_chat_changed
   website_chat_installed
+  service_request
 }
 
 enum CommsMetaConnectionStatus {
@@ -13014,6 +13016,37 @@ enum CommsAgentMode {
 enum CommsCrmProvider {
   deepcrm
   hubspot
+}
+
+/// What a channel service does to the system it reaches: `read` looks
+/// something up, `act` changes it (docs/standards/clients-services.md).
+enum CommsServiceEffect {
+  read
+  act
+}
+
+/// Whose data a service may key on: `sender` passes the channel's observed
+/// address structurally, `none` keys on nothing (the only kind website chat offers).
+enum CommsServiceIdentity {
+  sender
+  none
+}
+
+/// Whether a request starts its service run at once or after a manager's Approve.
+enum CommsServiceApproval {
+  ask
+  automatic
+}
+
+enum CommsServiceRequestStatus {
+  proposed
+  awaiting_approval
+  running
+  done
+  not_possible
+  needs_person
+  failed
+  expired
 }
 
 /// Two database rules live only in the migration
@@ -13074,11 +13107,14 @@ model CommsEndpoint {
   comments CommsMetaComment[]
   activities CommsActivity[]
   agentAccess CommsEndpointAgentAccess[]
+  services CommsEndpointService[]
   userAlerts UserAlert[]
   websiteChat CommsWebsiteChatWidget?
   websiteChatVisitors CommsWebsiteChatVisitor[]
 
   @@unique([organizationId, provider, externalAccountId])
+  // Target of the composite key that pins a service to its endpoint's team.
+  @@unique([organizationId, teamId, id])
   @@index([organizationId, teamId, status])
   @@index([metaPageConnectionId])
   @@map("comms_endpoints")
@@ -13603,6 +13639,7 @@ model CommsConversation {
   streams CommsConversationStream[]
   messages CommsMessage[]
   activities CommsActivity[]
+  serviceRequests CommsServiceRequest[]
   userAlerts UserAlert[]
   reads CommsConversationRead[]
   translationPreferences CommsConversationTranslationPreference[]
@@ -13930,6 +13967,94 @@ model CommsQuestion {
   @@unique([conversationId, inboundMessageId, agentId, questionRevision, conversationRevision], map: "comms_questions_customer_question_revision_key")
   @@index([conversationId, answeredAt])
   @@map("comms_questions")
+}
+
+/// One thing a customer may ask a channel to do — "Book a table" — defined by
+/// a channel manager: the steps, the typed fields a customer supplies and the
+/// one capability its run may use (docs/standards/clients-services.md). The
+/// JSON columns are `CommsServiceFieldsSchema`, `CommsServiceCapabilitySchema`
+/// and `CommsServiceLimitsSchema` in `@nessie/schemas`
+/// (`customer-comms-services.ts`), parsed on every read.
+model CommsEndpointService {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  endpointId      String   @map("endpoint_id") @db.Uuid
+  name            String
+  /// The manager's own steps, at most 4 000 characters.
+  procedure       String
+  fields          Json     @db.JsonB
+  capability      Json     @db.JsonB
+  effect          CommsServiceEffect
+  identity        CommsServiceIdentity
+  approval        CommsServiceApproval
+  limits          Json     @db.JsonB
+  /// Who saved it; their standing channel-manager grant is the authority an
+  /// `automatic` request runs under, re-checked at every request start.
+  grantedByUserId String   @map("granted_by_user_id") @db.Uuid
+  /// Original authorizer reference for this saved decision, as
+  /// `CommsEndpointAgentAccess.authorizationOrigin` keeps it.
+  authorizationOrigin Json? @map("authorization_origin")
+  /// Bumps on every edit; a request pins the revision it was proposed against.
+  revision        Int      @default(0)
+  pausedAt        DateTime? @map("paused_at")
+  /// Why the service stopped working (capability health), set with `pausedAt`.
+  healthReason    String?  @map("health_reason")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  /// Composite so a service always belongs to its endpoint's organisation and team.
+  endpoint CommsEndpoint @relation(fields: [organizationId, teamId, endpointId], references: [organizationId, teamId, id], onDelete: Cascade, map: "comms_endpoint_services_endpoint_fkey")
+  requests CommsServiceRequest[]
+
+  @@unique([endpointId, name])
+  @@unique([organizationId, teamId, endpointId, id], map: "comms_endpoint_services_scope_key")
+  @@map("comms_endpoint_services")
+}
+
+/// One customer's typed request for one service, proposed by the confined
+/// customer run and carried out by a separate `clients.service` run that never
+/// sees the conversation. `customerAddress` is copied from the stream, never
+/// from message text; `input` was validated against the pinned revision's
+/// fields (`validateServiceInput`); `result` is `CommsServiceResultSchema`.
+model CommsServiceRequest {
+  id                    String   @id @default(uuid()) @db.Uuid
+  organizationId        String   @map("organization_id") @db.Uuid
+  teamId                String   @map("team_id") @db.Uuid
+  endpointId            String   @map("endpoint_id") @db.Uuid
+  serviceId             String   @map("service_id") @db.Uuid
+  serviceRevision       Int      @map("service_revision")
+  conversationId        String   @map("conversation_id") @db.Uuid
+  inboundMessageId      String   @map("inbound_message_id") @db.Uuid
+  streamId              String   @map("stream_id") @db.Uuid
+  agentId               String   @map("agent_id") @db.Uuid
+  customerAddress       String   @map("customer_address")
+  input                 Json     @db.JsonB
+  status                CommsServiceRequestStatus @default(proposed)
+  approvalRequestId     String?  @unique @map("approval_request_id") @db.Uuid
+  runId                 String?  @unique @map("run_id") @db.Uuid
+  result                Json?    @db.JsonB
+  /// A structural code for a `failed` or `expired` request (`expired`,
+  /// `cancelled`, `off_origin`, `budget`, `authority`), never customer text.
+  failureReason         String?  @map("failure_reason")
+  resultNoteId          String?  @map("result_note_id") @db.Uuid
+  replyKickoffMessageId String?  @unique @map("reply_kickoff_message_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at")
+  settledAt             DateTime? @map("settled_at")
+
+  /// Composite so a request's organisation, team and endpoint are its service's.
+  service      CommsEndpointService @relation(fields: [organizationId, teamId, endpointId, serviceId], references: [organizationId, teamId, endpointId, id], onDelete: Cascade, map: "comms_service_requests_service_fkey")
+  /// Composite so a row cannot name an agent from another tenant.
+  agent        Agent                @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, map: "comms_service_requests_agent_fkey")
+  conversation CommsConversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // One proposal per customer message per service.
+  @@unique([conversationId, inboundMessageId, serviceId], map: "comms_service_requests_one_per_message_key")
+  @@index([serviceId, createdAt])
+  @@index([endpointId, createdAt])
+  @@index([endpointId, customerAddress, createdAt], map: "comms_service_requests_customer_created_idx")
+  @@index([organizationId, agentId])
+  @@map("comms_service_requests")
 }
 
 // One selected customer authority for the exact UOA organisation/team pair.

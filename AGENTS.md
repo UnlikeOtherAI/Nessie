@@ -660,6 +660,7 @@ when one changes, the same turn updates it, not this section.
   the agent's own access says; the key is public, Allowed websites locks
   browsers only, and the limits bound every other caller. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
+- **A customer's message drives real work only as a typed request a separate, confined run carries out**; read [customer services](docs/standards/clients-services.md) before writing code here.
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),
   [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md) and
