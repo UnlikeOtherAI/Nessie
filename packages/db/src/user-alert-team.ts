@@ -25,6 +25,8 @@ export const userAlertTeamWhere = (teamId: string): Prisma.UserAlertWhereInput =
     space: { is: knowledgeSpaceInTeamWhere(teamId) },
   } } },
   { kind: 'clients_attention', commsEndpoint: { is: { teamId } } },
+  // The team the computer's sync was allowed in (`ExecutorFolderSync.teamId`, a local Team id).
+  { kind: 'executor_folder_sync', executor: { is: { folderSync: { is: { teamId } } } } },
   { kind: 'agent_store', agentListingVersion: { is: { listing: { is: { teamId } } } } },
   { kind: 'agent_store', metadata: { path: ['reason'], equals: 'submitted' }, user: { superAdmin: true } },
   { kind: { in: ['billing_attention', 'billing_funding_request'] }, billingTeamId: teamId },
