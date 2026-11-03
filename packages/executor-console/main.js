@@ -5,7 +5,7 @@ let currentExecutorId = null
 let description = null
 let loadFailed = false
 let currentTab = 'teams'
-const TEAM_TABS = ['folders', 'commands']
+const TEAM_TABS = ['folders', 'commands', 'sync']
 const connectionNames = new Map()
 const lookupFailed = new Set()
 const connectionLabel = (connection) => [connection?.organizationName, connection?.teamName].filter(Boolean).join(' / ')
@@ -186,7 +186,7 @@ byId('hide').onclick = () => attempt(async () => { await autosave.flush(); await
 byId('open-nessie').onclick = () => attempt(() => invoke('executor_open_nessie', {
   apiBaseUrl: connectionNames.get(currentExecutorId)?.apiBaseUrl ?? 'nessie',
 }))
-for (const [event, tab] of [['teams', 'teams'], ['settings', 'settings'], ['reach', 'folders'], ['tools', 'commands']]) {
+for (const [event, tab] of [['teams', 'teams'], ['settings', 'settings'], ['reach', 'folders'], ['tools', 'commands'], ['sync', 'sync']]) {
   listen(`tray://section/${event}`, () => attempt(() => showTab(tab)))
 }
 listen('tray://pair', () => attempt(openPairDialog))
