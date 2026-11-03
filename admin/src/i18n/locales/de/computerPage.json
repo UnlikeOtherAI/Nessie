@@ -8,6 +8,11 @@
   "modelsDialog": "KI-Modelle auf diesem Computer",
   "modelsNone": "Auf diesem Computer laufen keine eigenen KI-Modelle.",
   "deviceDialog": "Auf diesem Gerät",
+  "ownerConfirmation": {
+    "body": "Nessie kann nicht bestätigen, dass dieser Computer noch Ihnen gehört. Daher zeigt er sein Team nicht an und kann Ihre persönlichen KI-Tarife nicht nutzen. Bestätigen Sie ihn, um das zu beheben.",
+    "action": "Bestätigen, dass er mir gehört",
+    "failed": "Der Computer konnte nicht bestätigt werden."
+  },
   "lifecycle": {
     "menu": "Ausschalten oder entfernen",
     "pause": "Vorerst ausschalten",
