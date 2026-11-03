@@ -97,6 +97,7 @@ import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-sende
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
 import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-automation.js'
 import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comms-endpoint-agents.js'
+import { registerCustomerCommsEndpointServiceRoutes } from './routes/customer-comms-endpoint-services.js'
 import { registerCustomerCommsWebsiteChatRoutes } from './routes/customer-comms-website-chat.js'
 import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
@@ -313,6 +314,7 @@ export const registerApiRoutes = (
   registerCustomerCommsConversationRoutes(app, deps, commsMeta, { stages: commsStages })
   registerCustomerCommsAutomationRoutes(app, deps)
   registerCustomerCommsEndpointAgentRoutes(app, deps)
+  registerCustomerCommsEndpointServiceRoutes(app, deps)
   registerCustomerCommsWebsiteChatRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)
   // After the Clients runtimes, which its Clients tools share with the routes above.

@@ -341,6 +341,10 @@ export const CommsEndpointServiceInputSchema = z.object({
 export type CommsEndpointServiceInputBody = z.input<typeof CommsEndpointServiceInputSchema>
 export type CommsEndpointServiceInput = z.output<typeof CommsEndpointServiceInputSchema>
 
+/** `DELETE /api/comms/endpoints/:id/services/:serviceId`: removal says so explicitly. */
+export const CommsEndpointServiceRemoveInputSchema = z.object({ remove: z.literal(true) }).strict()
+export type CommsEndpointServiceRemoveInput = z.infer<typeof CommsEndpointServiceRemoveInputSchema>
+
 /** `PUT /api/comms/endpoints/:id/services/:serviceId/pause`. */
 export const CommsEndpointServicePauseInputSchema = z.object({ paused: z.boolean() }).strict()
 export type CommsEndpointServicePauseInput = z.infer<typeof CommsEndpointServicePauseInputSchema>

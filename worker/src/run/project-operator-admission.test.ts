@@ -260,6 +260,7 @@ test('standing work and account discovery run only on a live person\'s turn, on 
     'ticket_board_column_create', 'ticket_board_column_update', 'kb_space_create', 'account_connections_list',
     'kelpie_browsers', 'kelpie_browser', 'kelpie_collect', 'kelpie_job',
       'email_account_actions_set', 'email_account_clients_access', 'email_account_sync_settings', 'project_delete',
+      'clients_service_configure',
       'email_trigger_setup_read', 'email_trigger_setup',
       'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke']
   assert.deepEqual(
