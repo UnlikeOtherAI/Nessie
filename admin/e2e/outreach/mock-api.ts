@@ -2,6 +2,7 @@ import {
   OutreachBatchCreateSchema,
   OutreachBatchReviewSchema,
   OutreachBatchSendSchema,
+  OutreachBatchSummarySchema,
   OutreachBatchUpdateSchema,
   outreachMergeKeys,
   type OutreachBatch,
@@ -48,13 +49,13 @@ const parse = <Output>(schema: Parser<Output>, value: unknown, what: string): Ou
 const json = (data: unknown, status = 200): Response => new Response(JSON.stringify(status < 400 ? { data }
   : { error: data }), { headers: { 'content-type': 'application/json' }, status })
 
-const page = <Row>(rows: Row[]) => ({ meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length }, rows })
+const page = <Row>(rows: Row[]) => ({
+  meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length }, rows,
+})
 
-const summaryOf = (batch: OutreachBatch) => {
-  const { approvalId: _a, audience: _b, audienceProgress: _c, body: _d, estimate: _e, fields: _f, renderings: _g,
-    subject: _h, ...summary } = batch
-  return summary
-}
+/** A list row is the summary's own fields, and no more: the contract's schemas are strict. */
+const summaryOf = (batch: OutreachBatch) => Object.fromEntries(Object.keys(OutreachBatchSummarySchema.shape)
+  .map((key) => [key, batch[key as keyof OutreachBatch]]))
 
 const previewOf = (batch: OutreachBatch): OutreachBatchPreview => {
   const languages = batch.translate ? ['cs', 'de', 'en'] : [batch.sourceLanguage]
@@ -79,8 +80,8 @@ const previewOf = (batch: OutreachBatch): OutreachBatchPreview => {
   }
 }
 
-type Route = { handle: (request: { body: unknown; params: string[]; query: URLSearchParams }) => unknown; method: string;
-  pattern: RegExp }
+type MockRequest = { body: unknown; params: string[]; query: URLSearchParams }
+type Route = { handle: (request: MockRequest) => unknown; method: string; pattern: RegExp }
 const route = (method: string, pattern: RegExp, handle: Route['handle']): Route => ({ handle, method, pattern })
 
 const never = new Promise<Response>(() => undefined)
@@ -122,10 +123,9 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     }),
     route('GET', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ params }) => ({ batch: find(params[0]) })),
     route('PATCH', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ body, params }) => {
-      const patch = parse(OutreachBatchUpdateSchema, body, 'Batch update')
+      const { expectedRevision, ...changes } = parse(OutreachBatchUpdateSchema, body, 'Batch update')
       const batch = find(params[0])
-      if (patch.expectedRevision !== batch.revision) throw new Refusal(409, 'OUTREACH_REVISION_CONFLICT')
-      const { expectedRevision: _r, ...changes } = patch
+      if (expectedRevision !== batch.revision) throw new Refusal(409, 'OUTREACH_REVISION_CONFLICT')
       const onlyName = Object.keys(changes).every((key) => key === 'name')
       const { scheduledFor, subject, templateId, ...rest } = changes
       return put({ ...batch, ...rest,
@@ -141,17 +141,19 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       const malformed = outreachMergeKeys(batch.body).some((key) => key !== 'first_name')
       if (malformed) throw new Refusal(400, 'OUTREACH_MERGE_FIELD_INVALID')
       const ready = step >= 2 && !scenario.has('reading')
-      return { audience: { looked: ready ? 42 : 20, recipients: ready ? 40 : 0, skipped: { declined: 0, duplicate: 1,
-        missingField: 1, noAddress: 0, noApprovedTemplate: 0, notConfirmed: 0, optedOut: 2, restricted: 0, suppressed: 0,
-        tooRecent: 0 }, state: ready ? 'ready' : 'resolving', total: 42 }, preview: ready ? previewOf(batch) : null }
+      const skipped = { declined: 0, duplicate: 1, missingField: 1, noAddress: 0, noApprovedTemplate: 0,
+        notConfirmed: 0, optedOut: 2, restricted: 0, suppressed: 0, tooRecent: 0 }
+      return { audience: { looked: ready ? 42 : 20, recipients: ready ? 40 : 0, skipped,
+        state: ready ? 'ready' : 'resolving', total: 42 }, preview: ready ? previewOf(batch) : null }
     }),
     route('POST', new RegExp(`^${ROOT}/batches/([^/]+)/send$`), ({ body, params }) => {
       const input = parse(OutreachBatchSendSchema, body, 'Send')
       const batch = find(params[0])
       if (input.expectedRevision !== batch.revision) throw new Refusal(409, 'OUTREACH_RENDERING_STALE')
       if (moved) { moved = false; throw new Refusal(409, 'OUTREACH_AUDIENCE_NOT_READY') }
-      return put({ ...batch, counts: { ...batch.counts, pending: 40, recipients: 40 }, sentAt: batch.scheduledFor ? null : NOW_ISO,
-        status: batch.scheduledFor ? 'approved' : 'sending', updatedAt: NOW_ISO })
+      const later = batch.scheduledFor !== null
+      return put({ ...batch, counts: { ...batch.counts, pending: 40, recipients: 40 }, sentAt: later ? null : NOW_ISO,
+        status: later ? 'approved' : 'sending', updatedAt: NOW_ISO })
     }),
     route('POST', new RegExp(`^${ROOT}/batches/([^/]+)/cancel$`), ({ params }) => {
       const batch = find(params[0])
@@ -169,8 +171,9 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       return page(recipientsOf(find(params[0])).filter((row) => (!state || row.state === state)
         && (!q || `${row.name} ${row.address}`.toLocaleLowerCase().includes(q))).slice(0, 50))
     }),
-    route('GET', new RegExp(`^${ROOT}/templates$`), ({ query }) =>
-      ({ templates: TEMPLATES.filter((row) => row.variants.some((variant) => variant.channel === query.get('channel'))) })),
+    route('GET', new RegExp(`^${ROOT}/templates$`), ({ query }) => ({
+      templates: TEMPLATES.filter((row) => row.variants.some((variant) => variant.channel === query.get('channel'))),
+    })),
     route('GET', /^\/api\/comms\/endpoints$/, () => ({ availableMailboxes: [], endpoints: ENDPOINTS })),
     route('GET', /^\/api\/comms\/contact-lists$/, () => ({ lists: LISTS })),
     route('GET', /^\/api\/comms\/newsletter\/records\/([^/]+)$/, () => ({
@@ -178,12 +181,15 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
   ]
   const network = window.fetch.bind(window)
   window.fetch = async (input, init) => {
-    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.href)
+    const href = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const url = new URL(href, window.location.href)
     if (!url.pathname.startsWith('/api/')) return network(input, init)
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
     const ours = url.pathname.startsWith(ROOT)
     if (scenario.has('loading') && ours) return never
-    if (scenario.has('failing') && ours && method === 'GET') return json({ code: 'INTERNAL_ERROR', message: 'Asked to fail.' }, 500)
+    if (scenario.has('failing') && ours && method === 'GET') {
+      return json({ code: 'INTERNAL_ERROR', message: 'Asked to fail.' }, 500)
+    }
     const found = routes.find((entry) => entry.method === method && entry.pattern.test(url.pathname))
     if (!found) {
       if (ours) problem(`no route for ${method} ${url.pathname}`)
@@ -191,7 +197,8 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     }
     try {
       const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
-      const answer = found.handle({ body, params: found.pattern.exec(url.pathname)?.slice(1) ?? [], query: url.searchParams })
+      const params = found.pattern.exec(url.pathname)?.slice(1) ?? []
+      const answer = found.handle({ body, params, query: url.searchParams })
       return answer instanceof Response ? answer : json(answer)
     } catch (error) {
       if (!(error instanceof Refusal)) throw error
