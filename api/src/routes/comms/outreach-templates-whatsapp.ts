@@ -66,7 +66,8 @@ export const registerOutreachWhatsAppTemplateRoutes = (
 
   app.post('/api/comms/outreach/templates/:id/variants/:variantId/submit', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
-    if (!actor || !deps.requireUserActor(actor, reply) || !requireMailMutationRequest(request, reply, deps)) return reply
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(SubmitParams, request.params, reply, 'params')
     const body = params && parseInput(OutreachWhatsAppSubmitSchema, request.body, reply)
     if (!params || !body) return reply
