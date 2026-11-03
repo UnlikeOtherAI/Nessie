@@ -132,6 +132,15 @@ model OutreachRecipient {
 model OutreachSettings { teamId @id; smsOptOutLine Json /* per language */; maxRecipientsPerBatch Int }
 ```
 
+As built (PR 1), where the sketch above moved: variants are unique per
+`(template, channel, language, revision)` so an approved WhatsApp revision
+keeps sending while its successor is reviewed; a template's name is unique
+through `nameKey`; the batch carries `revision`, `fields`, `createdByUserId`
+and `approvedByUserId` and drops `templateRevision` (a rendering names its
+`variantId`); `sendKey` is a fresh UUID per claim, because
+`CommsMessage.clientRequestId` is a UUID and a released row needs a new key.
+[The standard](../standards/outreach.md) is the model as it is.
+
 `CommsMessage` gains `outreachRecipientId String? @unique` so a conversation
 knows which batch opened it, and `SmsOptOut` stays the SMS stop list (keyed by
 number). Nothing here stores a person: the CRM owns identity and consent

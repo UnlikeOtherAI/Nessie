@@ -353,6 +353,8 @@ export const OUTREACH_ERROR_CODES = [
   'OUTREACH_MERGE_FIELD_INVALID',
   /** A translation dropped or invented a merge field; nothing was stored. */
   'OUTREACH_TRANSLATION_FIELDS_CHANGED',
+  /** The batch asks to translate and the team has no translation set up. */
+  'OUTREACH_TRANSLATION_UNAVAILABLE',
   'OUTREACH_AUDIENCE_NOT_READY',
   'OUTREACH_AUDIENCE_TOO_LARGE',
   'OUTREACH_NOBODY_TO_SEND_TO',
