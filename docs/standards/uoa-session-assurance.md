@@ -110,6 +110,17 @@ source is never reconstructed from a later login. These additive columns are
 migration prerequisites; activation also requires the corresponding delivery,
 worker and revocation paths to pass their focused gates.
 
+A computer paired before its owner proof was captured, or whose proof has
+expired or been revoked, cannot resolve its team names or serve personal plans.
+Its page shows the pairing owner, and nobody else, a Confirm notice. Confirming
+is the owner's explicit act from a live session: `POST
+/api/executors/:executorId/owner-confirmation` requires that session's own live
+custody, verifies it against UOA exactly as a pairing claim does, and requires
+the computer's pairing team to be the selected one. It then stores that
+session's proof. It never replaces a proof that is still live, so delegations
+bound to it keep their source. This is a fresh capture by the owner, not a
+reconstruction.
+
 Invitation attention rows retain stable invitation, organisation and team IDs
 only. UOA provides their current names and invitation details at read time.
 
@@ -133,8 +144,9 @@ only for the configured UOA provider. Direct providers and unsupported native
 redirects refuse that flow. The intent grants no admission by itself.
 
 The shared display-cache implementation now lives in `@nessie/runtime`.
-`invalidateUoaLiveCaches` discards bounded display reuse after an authority event;
-it does not turn the cache into an authorization source. The exact-team person
+`invalidateUoaLiveCaches` discards bounded display reuse and the human-admission
+decisions held for reads after an authority event; it does not turn the display
+cache into an authorization source. The exact-team person
 hydrator reuses the existing roster's bounded `subject_ids` filter. Missing or
 unreadable identities remain null, never inferred as globally deleted and never
 replaced by durable profile columns.
@@ -168,7 +180,37 @@ organization/team bindings and checks local encrypted custody on every use.
 A bounded decision map retains only live role/team decisions and their absolute
 upstream deadline, capped at sixty seconds from the start of the authoritative
 read. A hop never slides that deadline forward. Expired decisions require a new
-UOA assurance and membership read; outages never reuse a prior allow.
+UOA assurance and membership read, asked concurrently; outages never reuse a
+prior allow. `prepare(scope, { fresh: true })` skips a held decision and
+replaces it with the new answer. The decision map registers with
+`invalidateUoaLiveCaches`, so a UOA revocation signal drops held decisions and
+orphans reads in flight.
+
+### HTTP request admission
+
+`api/src/services/request-admission.ts` admits a UOA-bound selected-team request
+from one human-admission decision, which also supplies the live organisation
+role, team roles and team membership; it does not read `/org/me` a second time.
+Every request first checks locally, uncached: the signed token, the person's
+token version, the session's revocation and live refresh row, the selected team's
+bindings and the encrypted custody row. Local revocation therefore refuses at
+once.
+
+A GET or HEAD without an Upgrade header may then rely on a decision this
+instance already holds, until UOA's `recheck_by` (at most sixty seconds from
+the read). A person whom UOA revoked or demoted can keep **reading** for that
+long. It ends sooner on every replica when a revocation event revokes the
+custody row, and on the receiving instance when a revocation receipt, roster
+change or directory webhook calls `invalidateUoaLiveCaches`. Every other
+method, every Upgrade, team switches, invitations, executor and credential
+grants and every caller that already passes `fresh: true` ask UOA afresh. Writes
+consume receipts from that fresh preparation. Inside the window a read makes no
+UOA call; outside it the assurance validation and one `/org/me` run together.
+The read's request scope carries that `/org/me` answer to the handler, so one
+request makes at most one `/org/me`. Organisation-only recovery routes
+(`sessionAuthority: 'organization'`) keep their own per-request `/org/me` read
+and no reusable scope. Admission builds no Me response; `GET /api/auth/me`
+builds it on request.
 
 `prepare(scope)` returns the decision and an opaque receipt for allowed work.
 `consume(transaction, scope, receipt)` performs no HTTP: it rechecks stable
@@ -180,7 +222,10 @@ commit ahead of the protected transaction. Callers prepare outside their locks
 and consume inside the transaction owning the protected effect.
 Unknown, serialized,
 cross-instance, mismatched or expired receipts return `expired`, so a caller
-prepares again outside its locks. Allowed decisions include live organization
+prepares again outside its locks. Agent reads (`prepareAgentEntitlementScope`)
+do so once, and answer an outage as `503 UOA_AUTHORIZATION_UNAVAILABLE`, never
+as "agent not found": the client drops an agent a 404 names, so a lapsed or
+unavailable decision used to blank a page that had already rendered it. Allowed decisions include live organization
 role, team IDs and team roles. Public results and receipt snapshots copy their
 arrays and maps so consumer mutation cannot change a later admission. Receipts are process-local and never queued;
 queued work carries only the original stable identity and custody identifier.

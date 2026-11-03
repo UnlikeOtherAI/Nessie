@@ -218,7 +218,7 @@ test('HTTP admission denies integration failures with 503 while preserving authe
   let upstreamStatus = 400
   const deps = requestDeps((async () => json({ error: 'An error occurred' }, upstreamStatus)) as PinnedFetch)
   const admit = createRequestAdmission({
-    authSecret: secret, config: {} as never, getAuthorizationToken,
+    authSecret: secret, getAuthorizationToken,
     isSessionRevokedById: async () => false, prisma,
     authorizeUoaRequest: (org, identity) => authorizeUoaRequest(org, identity, { ...deps, assuranceResolver: async () => 'negative-fixture-ref' }),
   })
