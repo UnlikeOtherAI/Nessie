@@ -110,6 +110,7 @@ export class FolderSyncEngine {
   private lastReportKey = ''
   private lastReportAt = 0
   private lastTrashSweep = 0
+  private lastStatusKey = ''
   private directoriesReady = false
   private handshakeRoot: string | null = null
   offline = false
@@ -440,9 +441,17 @@ export class FolderSyncEngine {
     })
   }
 
+  /**
+   * Written only when something other than its time changed: an idle engine
+   * (sync off) passes every few seconds, and on Windows every private write
+   * runs the state-security helper.
+   */
   private async writeStatus(patch: Partial<FolderSyncStatusFile>): Promise<void> {
     this.status = { ...this.status!, ...patch }
+    const key = JSON.stringify({ ...this.status, updatedAt: null })
+    if (key === this.lastStatusKey) return
     await writeStatusFile(this.options.stateDir, this.status, this.options.security)
+    this.lastStatusKey = key
   }
 
   private async settle(patch: Partial<FolderSyncStatusFile>): Promise<PassResult> {
