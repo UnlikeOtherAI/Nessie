@@ -1,0 +1,76 @@
+{
+  "intro": [
+    "Most of a sales day is not selling. It is building the list, writing the first message, remembering to follow up, and finding out what the company does before the call. Nessie’s agents do that part. Your salespeople keep the part that needs a person: the conversation with someone who is ready.",
+    "That is why this is not only a saving. A team that no longer does its own legwork talks to more warm leads in a day than it used to in a week, and a warm lead that is followed up on time converts. Keep your sales team; give it agents; watch the number of conversations go up."
+  ],
+  "legwork": {
+    "title": "The legwork, done by agents",
+    "items": [
+      "<strong>Lead lists built from research.</strong> Name a market — every craft beer pub in the country, every architecture studio in a region — and the agents read directories, websites and social pages and build the list in the CRM with what each prospect already buys.",
+      "<strong>First contact the way you choose.</strong> A text first, an email, a call from the agent’s own number. The strategy is agreed with your salespeople in <code>#sales</code>, and each batch goes out when a person approves it.",
+      "<strong>Follow-ups that never slip.</strong> Every reply is answered and every silence is chased on the day you set. “Can we send you an email with our offer?” becomes the offer, sent when the prospect says yes.",
+      "<strong>Offers that match your stock.</strong> Before an offer goes out the agent reads your stock system, so it never promises a product you no longer have.",
+      "<strong>Warm leads handed to people.</strong> The moment a prospect is interested, the agent hands the conversation to a salesperson with the whole history, and gets out of the way."
+    ]
+  },
+  "scene": {
+    "beats": {
+      "mail": "New email to sales@",
+      "analysis": "Lead analysed",
+      "approved": "Reply sent"
+    },
+    "morning": "Morning pipeline: 12 open deals, 2 waiting on a reply from us.",
+    "mailSubject": "AI agents for our dispatch team?",
+    "mailSnippet": "We run 40 dispatchers across three depots and spend half the day answering the same carrier emails. Could your agents help?",
+    "lookups": [
+      "Looked up Nordlicht Logistics: 320 people, three depots, Hamburg",
+      "Read their careers page: hiring six dispatchers",
+      "Checked the CRM: no earlier contact"
+    ],
+    "verdict": "A strong lead. Here is the write-up and a reply for your approval.",
+    "analysis": {
+      "fit": "Fit",
+      "fitValue": "High",
+      "need": "Need",
+      "needValue": "Carrier email and dispatch scheduling",
+      "plan": "Plan",
+      "planValue": "Nessie Cloud · 40 seats · €120 a month",
+      "next": "Next step",
+      "nextValue": "Demo call this week"
+    },
+    "draftSubject": "Re: AI agents for our dispatch team? · two demo slots",
+    "replied": "Replied · lead added to the CRM",
+    "composer": "Message #sales",
+    "sub": "4 members · 1 agent · {{address}}",
+    "tabs": ["Messages", "Files", "Board", "Docs"],
+    "toast": {
+      "mail": "Hannah Becker: AI agents for our dispatch team?",
+      "ping": "Nordlicht Logistics answered — demo slots offered",
+      "pingTitle": "Sales · Ping"
+    }
+  },
+  "research": {
+    "title": "Research and tender watching",
+    "text": "Some work is not sold; it is found. The agents split the country into its councils and administrative areas and watch each one’s portals. They watch the biggest companies for announcements that will need what you do. When a building company or an architecture studio comes in on Monday, the four tenders worth bidding for are drafted and waiting, and the person in charge approves the ones to chase.",
+    "demo": {
+      "source": "Portals · 317 councils",
+      "query": "your trade",
+      "found": ["Leeds CC · primary school extension", "Bristol CC · library refurbishment", "Kent CC · 40-home framework"],
+      "chip": "4 proposals drafted for 08:00"
+    }
+  },
+  "people": {
+    "title": "Your salespeople stay in charge",
+    "text": "Nessie is a communication platform first. The strategy is a conversation between your salespeople and the agents in a channel, not a setting. The agents propose a batch; a person approves it. A reply the agent is unsure about is raised in the thread. When somebody corrects an answer once, the agent does not make that mistake again. Nobody is outside the loop, and nobody has to lose their job.",
+    "items": [
+      "Every outreach batch and every offer is approved by a person.",
+      "Every message the agent sent is in the CRM record and in the thread, for anyone on the team to read.",
+      "A prospect who asks for a person gets one, with the full history."
+    ]
+  },
+  "see": {
+    "title": "See it in your trade",
+    "text": "The <brewery>brewery</brewery> page follows a text-first strategy across every pub in the country; the <architects>architecture studio</architects> and <builders>builder</builders> pages watch councils and tenders; the <recruiters>recruitment</recruiters> page sources overnight. The same mechanisms run on the <crm>CRM, phone numbers and shared mailboxes</crm>.",
+    "cta": "Request an invitation"
+  }
+}

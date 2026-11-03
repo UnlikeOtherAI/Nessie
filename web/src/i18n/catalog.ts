@@ -16,6 +16,10 @@ import { use } from 'react'
 import type api from './locales/en-gb/api.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
+import type contact from './locales/en-gb/contact.json'
+import type crm from './locales/en-gb/crm.json'
+import type employees from './locales/en-gb/employees.json'
+import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
 import type industries from './locales/en-gb/industries.json'
@@ -23,6 +27,8 @@ import type industryIndex from './locales/en-gb/industryIndex.json'
 import type installation from './locales/en-gb/installation.json'
 import type mcp from './locales/en-gb/mcp.json'
 import type privacy from './locales/en-gb/privacy.json'
+import type sales from './locales/en-gb/sales.json'
+import type siteAgents from './locales/en-gb/siteAgents.json'
 import type prompt from './locales/en-gb/prompt.json'
 import type terms from './locales/en-gb/terms.json'
 import { useLocale } from './locale-context'
@@ -32,6 +38,10 @@ export type Catalogs = {
   api: typeof api
   common: typeof common
   connect: typeof connect
+  contact: typeof contact
+  crm: typeof crm
+  employees: typeof employees
+  eu: typeof eu
   executors: typeof executors
   executorSetup: typeof executorSetup
   industries: typeof industries
@@ -39,6 +49,8 @@ export type Catalogs = {
   installation: typeof installation
   mcp: typeof mcp
   privacy: typeof privacy
+  sales: typeof sales
+  siteAgents: typeof siteAgents
   prompt: typeof prompt
   terms: typeof terms
 }

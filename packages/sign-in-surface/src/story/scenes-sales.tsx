@@ -20,22 +20,84 @@ const salesSteps: Step[] = [
   { id: 'done', ms: 3600, still: true },
   { id: 'reset', ms: 600 },
 ]
-const lookups = [
-  'Looked up Nordlicht Logistics: 320 people, three depots, Hamburg',
-  'Read their careers page: hiring six dispatchers',
-  'Checked the CRM: no earlier contact',
+
+/** Every word the scene shows; the site passes its own language, English is the default. */
+export type SalesSceneCopy = {
+  beats: { mail: string; analysis: string; approved: string }
+  morning: string
+  mailSubject: string
+  mailSnippet: string
+  /** Three lines, one per lookup step. */
+  lookups: string[]
+  verdict: string
+  analysis: {
+    fit: string
+    fitValue: string
+    need: string
+    needValue: string
+    plan: string
+    planValue: string
+    next: string
+    nextValue: string
+  }
+  draftSubject: string
+  replied: string
+  composer: string
+  /** The channel's subtitle; `{{address}}` is the agent's mailbox. */
+  sub: string
+  /** The first tab is the selected one. */
+  tabs: string[]
+  toast: { mail: string; ping: string; pingTitle: string }
+}
+
+export const salesSceneEnglish: SalesSceneCopy = {
+  analysis: {
+    fit: 'Fit',
+    fitValue: 'High',
+    need: 'Need',
+    needValue: 'Carrier email and dispatch scheduling',
+    next: 'Next step',
+    nextValue: 'Demo call this week',
+    plan: 'Plan',
+    planValue: 'Nessie Cloud · 40 seats · €120 a month',
+  },
+  beats: { analysis: 'Lead analysed', approved: 'Reply sent', mail: 'New email to sales@' },
+  composer: 'Message #sales',
+  draftSubject: 'Re: AI agents for our dispatch team? · two demo slots',
+  lookups: [
+    'Looked up Nordlicht Logistics: 320 people, three depots, Hamburg',
+    'Read their careers page: hiring six dispatchers',
+    'Checked the CRM: no earlier contact',
+  ],
+  mailSnippet: 'We run 40 dispatchers across three depots and spend half the day answering the same carrier emails. Could your agents help?',
+  mailSubject: 'AI agents for our dispatch team?',
+  morning: 'Morning pipeline: 12 open deals, 2 waiting on a reply from us.',
+  replied: 'Replied · lead added to the CRM',
+  sub: '4 members · 1 agent · {{address}}',
+  tabs: ['Messages', 'Files', 'Board', 'Docs'],
+  toast: {
+    mail: 'Hannah Becker: AI agents for our dispatch team?',
+    ping: 'Nordlicht Logistics answered — demo slots offered',
+    pingTitle: 'Sales · Ping',
+  },
+  verdict: 'A strong lead. Here is the write-up and a reply for your approval.',
+}
+
+export const salesBeatsFor = (copy: SalesSceneCopy): Beat[] => [
+  { step: 'mail', text: copy.beats.mail },
+  { step: 'analysis', text: copy.beats.analysis },
+  { step: 'approved', text: copy.beats.approved },
 ]
 
-export const salesBeats: Beat[] = [
-  { step: 'mail', text: 'New email to sales@' },
-  { step: 'analysis', text: 'Lead analysed' },
-  { step: 'approved', text: 'Reply sent' },
-]
+export const salesBeats: Beat[] = salesBeatsFor(salesSceneEnglish)
 
-export function SalesScene(props: SceneProps) {
-  const { frame, timeline } = useScene(salesSteps, props, salesBeats)
+const mailboxAddress = 'sales@unlikeotherai.com'
+
+export function SalesScene({ copy = salesSceneEnglish, ...props }: SceneProps & { copy?: SalesSceneCopy }) {
+  const { frame, timeline } = useScene(salesSteps, props, salesBeatsFor(copy))
   const { past, step } = timeline
-  const looked = past('analysis') ? lookups.length : ['look0', 'look1', 'look2'].filter(past).length - 1
+  const { analysis, toast } = copy
+  const looked = past('analysis') ? copy.lookups.length : ['look0', 'look1', 'look2'].filter(past).length - 1
   return (
     <AppWindow
       fading={step.id === 'reset'}
@@ -43,53 +105,53 @@ export function SalesScene(props: SceneProps) {
       main={{
         body: (
           <>
-            <Msg from={{ agent: 'sales' }} text="Morning pipeline: 12 open deals, 2 waiting on a reply from us." time="08:00" />
+            <Msg from={{ agent: 'sales' }} text={copy.morning} time="08:00" />
             {past('mail') && (
               <Msg from={{ agent: 'sales' }} status={past('analysis') ? undefined : 'analysing'} time="10:14">
                 <MailCard
                   address="h.becker@nordlicht-logistics.de"
                   from="Hannah Becker"
-                  snippet="We run 40 dispatchers across three depots and spend half the day answering the same carrier emails. Could your agents help?"
-                  subject="AI agents for our dispatch team?"
-                  to="sales@unlikeotherai.com"
+                  snippet={copy.mailSnippet}
+                  subject={copy.mailSubject}
+                  to={mailboxAddress}
                 />
-                {past('look0') && <Steps current={looked} lines={lookups} />}
+                {past('look0') && <Steps current={looked} lines={copy.lookups} />}
               </Msg>
             )}
             {past('analysis') && (
               <Msg from={{ agent: 'sales' }} ping={past('ping')} time="10:16">
-                <p>A strong lead. Here is the write-up and a reply for your approval.</p>
+                <p>{copy.verdict}</p>
                 <Analysis
                   rows={[
-                    ['Fit', <span className="n-win-fit-score" key="fit"><i /><i /><i /><i /><i className="n-win-fit-off" /> High</span>],
-                    ['Need', 'Carrier email and dispatch scheduling'],
-                    ['Plan', 'Nessie Cloud · 40 seats · €120 a month'],
-                    ['Next step', 'Demo call this week'],
+                    [analysis.fit, <span className="n-win-fit-score" key="fit"><i /><i /><i /><i /><i className="n-win-fit-off" /> {analysis.fitValue}</span>],
+                    [analysis.need, analysis.needValue],
+                    [analysis.plan, analysis.planValue],
+                    [analysis.next, analysis.nextValue],
                   ]}
                 />
                 {past('draft') && (
                   <DraftList
                     aim="approve-reply"
-                    drafts={[{ subject: 'Re: AI agents for our dispatch team? · two demo slots', to: 'Hannah Becker' }]}
+                    drafts={[{ subject: copy.draftSubject, to: 'Hannah Becker' }]}
                     sent={past('approved')}
                   />
                 )}
-                {past('approved') && <Chip tone="ok">Replied · lead added to the CRM</Chip>}
+                {past('approved') && <Chip tone="ok">{copy.replied}</Chip>}
               </Msg>
             )}
           </>
         ),
-        composer: { placeholder: 'Message #sales' },
-        sub: '4 members · 1 agent · sales@unlikeotherai.com',
-        tab: 'Messages',
-        tabs: ['Messages', 'Files', 'Board', 'Docs'],
+        composer: { placeholder: copy.composer },
+        sub: copy.sub.replace('{{address}}', mailboxAddress),
+        tab: copy.tabs[0] ?? '',
+        tabs: copy.tabs,
         title: '# sales',
       }}
       sidebar={workspaceSidebar({ selected: 'uoa/sales' })}
       timeline={timeline}
       toast={past('ping')
-        ? { shown: true, text: 'Nordlicht Logistics answered — demo slots offered', title: 'Sales · Ping' }
-        : { mail: true, shown: past('mail') && !past('look1'), text: 'Hannah Becker: AI agents for our dispatch team?', title: 'sales@unlikeotherai.com' }}
+        ? { shown: true, text: toast.ping, title: toast.pingTitle }
+        : { mail: true, shown: past('mail') && !past('look1'), text: toast.mail, title: mailboxAddress }}
     />
   )
 }
