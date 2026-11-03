@@ -284,10 +284,11 @@ account is read from it.
   `CommsOutreachTemplatePage`): its wording a channel at a time, a row per
   language (`variantGrid`: the newest revision, and the approved one still
   sending beside it). WhatsApp rows carry the approval chip, Meta's reason
-  for a rejection and **Submit for approval** on a draft. SMS and email rows
-  offer **Translate…**, which asks the team's translation for a language the
-  channel has no wording in. The fields the wording may name are edited on
-  the same page.
+  for a rejection and **Submit for approval** on a draft. The row in the
+  template's own language offers **Translate…**, which asks the team's
+  translation for a language the channel has no wording in (a WhatsApp
+  translation is a draft to submit). The fields the wording may name are
+  edited on the same page.
 - **Doorways.** The reply composer's **Insert template**
   (`InsertTemplate`) offers the templates with wording for the conversation's
   channel. Each comes in the contact's language: exact, else the same base

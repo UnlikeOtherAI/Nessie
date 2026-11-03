@@ -11,9 +11,10 @@ import { canSubmit, type VariantCell } from './template-model'
 
 export type VariantAction = { kind: 'edit' | 'submit' | 'translate'; cell: VariantCell }
 
-const RowMenu = ({ cell, canWrite, onAction }: {
+const RowMenu = ({ cell, canWrite, onAction, sourceLanguage }: {
   cell: VariantCell
   canWrite: boolean
+  sourceLanguage: string
   onAction: (action: VariantAction) => void
 }) => {
   const { i18n, t } = useTranslation('outreachTemplates')
@@ -31,9 +32,11 @@ const RowMenu = ({ cell, canWrite, onAction }: {
       <ContextMenu
         anchor={open ? { kind: 'element', ref: button } : null}
         items={[
-          { id: 'edit', iconName: 'pencil', kind: 'item', label: t('grid.edit'), onSelect: () => onAction({ cell, kind: 'edit' }) },
-          ...(cell.channel === 'whatsapp' ? [] : [{ id: 'translate', iconName: 'sparkles', kind: 'item' as const,
-            label: t('grid.translate'), onSelect: () => onAction({ cell, kind: 'translate' }) }]),
+          { id: 'edit', iconName: 'pencil', kind: 'item', label: t('grid.edit'),
+            onSelect: () => onAction({ cell, kind: 'edit' }) },
+          // Translate starts from the template's own language, so it is offered on that row.
+          ...(cell.language === sourceLanguage ? [{ id: 'translate', iconName: 'sparkles', kind: 'item' as const,
+            label: t('grid.translate'), onSelect: () => onAction({ cell, kind: 'translate' }) }] : []),
           ...(canSubmit(cell.current) ? [{ id: 'submit', iconName: 'shieldCheck', kind: 'item' as const,
             label: t('grid.submit'), onSelect: () => onAction({ cell, kind: 'submit' }) }] : []),
         ]}
@@ -50,8 +53,10 @@ const RowMenu = ({ cell, canWrite, onAction }: {
  * for WhatsApp where Meta stands on them and which approved words still go
  * out while a newer wording waits. A row opens its wording.
  */
-export const VariantTable = ({ canWrite, cells, channel, onAction }: {
+export const VariantTable = ({ canWrite, cells, channel, onAction, sourceLanguage }: {
   canWrite: boolean
+  /** The template's own language: its wording is what Translate starts from. */
+  sourceLanguage: string
   cells: VariantCell[]
   channel: OutreachChannel
   onAction: (action: VariantAction) => void
@@ -79,7 +84,8 @@ export const VariantTable = ({ canWrite, cells, channel, onAction }: {
           </div>
         ) },
         { compact: true, header: t('grid.actions'), headerSrOnly: true, key: 'actions', width: '1px',
-          render: (cell: VariantCell) => <RowMenu canWrite={canWrite} cell={cell} onAction={onAction} /> },
+          render: (cell: VariantCell) => <RowMenu canWrite={canWrite} cell={cell} onAction={onAction}
+            sourceLanguage={sourceLanguage} /> },
       ]}
       expandable={false}
       label={t('grid.label', { channel: t(`channels.${channel}`) })}

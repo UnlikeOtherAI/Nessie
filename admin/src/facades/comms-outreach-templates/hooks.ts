@@ -112,14 +112,17 @@ export const useWriteOutreachVariant = () => {
   })
 }
 
-/** A new language's wording, translated from one the team wrote; merge fields are kept as they are. */
+/**
+ * A channel's wording in a new language, translated by the team's translation
+ * from the template's own language; merge fields are kept as they are.
+ */
 export const useTranslateOutreachVariant = () => {
   const api = useApiClient()
   const settle = useSettle()
   return useMutation({
-    mutationFn: async ({ id, language, variantId }: { id: string; language: string; variantId: string }) =>
-      MessageTemplateResponseSchema.parse(await api.post(`${variantPath(id, variantId)}/translate`,
-        { language })).template,
+    mutationFn: async ({ channel, id, language }: { channel: OutreachChannel; id: string; language: string }) =>
+      MessageTemplateResponseSchema.parse(await api.post(`${templatePath(id)}/variants/translate`,
+        { channel, language })).template,
     onError: quiet,
     onSettled: settle.refresh,
     onSuccess: settle.keep,

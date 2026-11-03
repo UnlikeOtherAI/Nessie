@@ -12,8 +12,8 @@ import { useTemplateRefusal } from './template-errors'
 import { missingLanguages, variantCells, type VariantCell } from './template-model'
 
 /**
- * Translate variant: one wording the team wrote, made into a language it
- * has not got yet on the same channel, by the team's translation. The merge
+ * Translate variant: the wording in the template's own language, made into a
+ * language the channel has not got yet, by the team's translation. The merge
  * fields come back as they went; the new wording is a draft to read before it
  * is used — for WhatsApp, before it is submitted.
  */
@@ -35,7 +35,7 @@ export const TranslateVariantDialog = ({ cell, onClose, template }: {
     event.preventDefault()
     if (!language) return
     setError('')
-    translate.mutateAsync({ id: template.id, language, variantId: cell.current.id })
+    translate.mutateAsync({ channel: cell.channel, id: template.id, language })
       .then(onClose)
       .catch((failure: unknown) => setError(refusal(failure, t('translate.failed'))))
   }
