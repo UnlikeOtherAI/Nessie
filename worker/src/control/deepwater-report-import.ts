@@ -11,6 +11,7 @@ import {
   knowledgeEmbeddingJobKey,
   markdownToHtml,
   readCanonicalMarkdownAttachment,
+  restoreArchivedPage,
 } from '@nessie/knowledge'
 import {
   completeLedgerAttribution,
@@ -263,10 +264,12 @@ const reportPageProblem = (page: ReportPageRow, runId: string, reportFileId: str
  * A person's Retry import puts the run's own report page back. Its id is fixed
  * by the run, so a page deleted (or re-labelled) in Documents before the
  * result was shared can never be created again, and without this every retry
- * would block on it for good. Only that page is touched — undeleted, and its
- * marker rewritten to the run's stored report, which is what the page was made
- * from — and only for an undelivered run whose report is stored. True when it
- * restored something.
+ * would block on it for good. The page is undeleted, and its marker rewritten
+ * to the run's stored report, which is what the page was made from — and only
+ * for an undelivered run whose report is stored. An archived page comes back
+ * through `restoreArchivedPage`, which undoes the archive that took it (the
+ * pages archived with it too) and journals the restore for folder sync. True
+ * when it restored something.
  */
 export const restoreDeepWaterReportPage = async (
   prisma: PrismaClient,
@@ -277,16 +280,16 @@ export const restoreDeepWaterReportPage = async (
   const reportFileId = run.reportFileId
   const scoped = await prepareDeepWaterSource(deps, run)
   if (!scoped?.sourceAuthority) return false
-  return prisma.$transaction(async tx => {
+  const pageId = deepWaterReportPageId(run.organizationId, run.id)
+  const restored = await prisma.$transaction(async tx => {
     await consumeDeepWaterSource(tx, scoped.sourceAuthority!)
-    const pageId = deepWaterReportPageId(run.organizationId, run.id)
     const page = await tx.knowledgePage.findFirst({
       where: { id: pageId, organizationId: run.organizationId },
-      select: { deletedAt: true, status: true, metadata: true },
+      select: { deletedAt: true, status: true, metadata: true, archiveOperationId: true },
     })
-    if (!page) return false
+    if (!page) return null
     const problem = reportPageProblem(page, run.id, reportFileId)
-    if (!problem) return false
+    if (!problem) return null
     const metadata = page.metadata && typeof page.metadata === 'object' && !Array.isArray(page.metadata)
       ? page.metadata as Record<string, unknown>
       : {}
@@ -294,8 +297,9 @@ export const restoreDeepWaterReportPage = async (
       where: { id: pageId },
       data: {
         deletedAt: null,
-        // Created as a draft, which is what an archive took it from.
-        ...(page.status === 'archived' ? { status: 'draft' as const } : {}),
+        // An archive from before archive operations were recorded has no
+        // operation to undo: it was created as a draft, which is what it returns to.
+        ...(page.status === 'archived' && !page.archiveOperationId ? { status: 'draft' as const } : {}),
         metadata: {
           ...metadata,
           deepWaterReport: { runId: run.id, reportFileId: run.reportFileId },
@@ -303,8 +307,13 @@ export const restoreDeepWaterReportPage = async (
       },
     })
     console.info(`[deep-water] run ${run.id}: Retry import restored its report page (${problem})`)
-    return true
+    return { operationId: page.status === 'archived' ? page.archiveOperationId : null }
   })
+  if (!restored) return false
+  if (restored.operationId) {
+    await restoreArchivedPage(prisma, run.organizationId, pageId, { operationId: restored.operationId })
+  }
+  return true
 }
 
 /**

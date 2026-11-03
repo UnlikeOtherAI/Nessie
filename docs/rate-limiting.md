@@ -176,6 +176,8 @@ Applied by the global hook:
 | `executorDaemonIp` | `POST /api/executor-daemon/challenge` (pairing) | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_IP_` | 60 / 10 min |
 | `executorDaemonSessionIp` | daemon claim / heartbeat / descriptor / command poll + receipt, enrollment submit | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_SESSION_IP_` | 6 000 / min |
 | `executorAttachmentIp` | `POST /api/executor-daemon/commands/attachment` (a daemon's image upload, body up to ~5.6 MB) | `NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_` | 120 / min |
+| `executorSyncIp` | every `POST /api/executor-daemon/sync/*` (folder sync's signed JSON routes) | `NESSIE_RATE_LIMIT_EXECUTOR_SYNC_IP_` | 300 / min |
+| `executorSyncBytesIp` | `GET …/sync/pages/:pageId/versions/:versionId/bytes`, `PUT …/sync/uploads/:uploadId/parts/:partNumber` (a version's bytes, an 8 MiB upload part) | `NESSIE_RATE_LIMIT_EXECUTOR_SYNC_BYTES_IP_` | 120 / min |
 | `publicRouteIp` | every other route declaring `config.public`, including the MCP OAuth authorize, token and revoke endpoints | `NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_` | 1 200 / min |
 
 Every executor-daemon route pairs through this table for its per-IP limit. The
@@ -183,6 +185,8 @@ image upload alone adds a limit of its own, in its handler: 60 signed attempts
 a minute per executor, counted after the signature is checked so an unsigned
 request cannot spend another executor's allowance
 ([command-attachments.md](executor-protocol/command-attachments.md)).
+Folder sync does the same after its signature: 600 signed calls and 60 upload
+parts a minute per executor (`FOLDER_SYNC_RATE`, [folder-sync.md](standards/folder-sync.md)).
 
 ## 4) Per-account lockout DoS tradeoff
 

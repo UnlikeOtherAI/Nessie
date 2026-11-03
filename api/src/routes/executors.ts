@@ -53,6 +53,7 @@ import { sendExecutorError } from './executor-route-errors.js'
 import { registerExecutorCodingSessionRoutes } from './executor-coding-sessions.js'
 import { registerExecutorSessionViewRoutes } from './executor-session-views.js'
 import { registerExecutorDaemonRoutes } from './executor-daemon-routes.js'
+import { registerExecutorDaemonSyncRoutes } from './executor-daemon-sync-routes.js'
 import { notifyExecutorLeaseChanges, registerExecutorLeaseRoutes } from './executor-leases.js'
 import { registerExecutorPairingCodeRoutes } from './executor-pairing-codes.js'
 import { registerExecutorManagementReadRoutes } from './executor-management-reads.js'
@@ -474,4 +475,5 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   registerExecutorDaemonRoutes(app, deps)
+  registerExecutorDaemonSyncRoutes(app, deps)
 }
