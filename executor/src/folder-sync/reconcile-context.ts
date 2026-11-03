@@ -1,6 +1,6 @@
 import type { FolderSyncReadOnlyReason, SyncPage } from '@nessie/schemas'
 
-import { LocalIndex } from './reconcile-classify.js'
+import { LocalIndex, type LocalState } from './reconcile-classify.js'
 import {
   PHASE,
   PlanBuilder,
@@ -233,6 +233,19 @@ export class ReconcileContext {
 
   expectEntryLocal(entry: SyncEntry): ExpectedLocal | null {
     return entry.local === null ? null : { fileId: entry.local.fileId, contentHash: entry.local.contentHash }
+  }
+
+  /** What an action on the entry expects to find: the item as scanned, else the entry's last scan. */
+  expectNow(L: LocalState, entry: SyncEntry): ExpectedLocal | null {
+    return L.item ? this.expectItem(L.item, L.contentHash) : this.expectEntryLocal(entry)
+  }
+
+  /** Over the server's limit (C15): the entry rests in error and the row says so. */
+  tooLarge(entry: SyncEntry, L: LocalState, cur: string): boolean {
+    if (!L.item || L.item.size <= this.input.maxUploadBytes) return false
+    this.plan.setState(entry, 'error', { code: 'too_large', message: 'Too large to upload.' })
+    this.plan.record('too_large', { pageId: entry.pageId, relPath: cur }, L.contentHash ?? '')
+    return true
   }
 
   /** The base a write is checked against when the server's content is still the base's. */
